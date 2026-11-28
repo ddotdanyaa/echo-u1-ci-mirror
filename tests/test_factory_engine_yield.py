@@ -8,6 +8,7 @@ ALL = ("free", "free_main", "free_small", "paid", "agent")
 # the audit of 26.11: contracts -> merged by engine (loop_state.contracts_by_engine)
 TABLE = {"free_small": (322, 1), "free+free_main": (93, 0), "free": (378, 13), "free_main": (146, 7),
          "paid": (643, 42), "agent": (89, 7), "agent+solver": (159, 25)}
+FREE = ("free", "free_main", "free_small")
 NOW = 10_000_000.0
 
 
@@ -27,7 +28,8 @@ def test_the_measured_table_does_not_start_with_free_small():
     assert yields["free_small"]["rows"] >= A.YIELD_MIN_ROWS
     for rung in (0, 1, 2):
         order = A.ladder(rung, rungs=ALL, yields=yields)
-        assert order[0] != "free_small" and order[-1] == "free_small" and sorted(order) == sorted(ALL)
+        free = [e for e in order if e in FREE]       # fac-104: by yield reorders only the free steps among themselves
+        assert free[0] != "free_small" and free[-1] == "free_small" and sorted(order) == sorted(ALL)
     full = A.engine_yield({k: v for k, v in cohort().items()}, NOW)      # the whole table, the window cuts to the latest rows
     assert A.ladder(0, rungs=ALL, yields=full)[0] != "free_small"
 
@@ -38,19 +40,20 @@ def test_the_yield_credits_the_first_engine_not_the_last_rung():
     rows.update({"p%d" % i: dict(engine="paid", at=0, merged=False) for i in range(A.YIELD_MIN_ROWS)})
     y = A.engine_yield(rows, NOW)
     assert y["free_small"]["yield"] == 1.0 and y["paid"]["yield"] == 0.0
-    assert A.ladder(1, rungs=ALL, yields=y) == ["free_small", "agent", "free", "free_main", "paid"]
+    assert A.ladder(1, rungs=ALL, yields=y) == ["paid", "agent", "free_small", "free", "free_main"]
     young = {"y": dict(engine="agent", at=NOW, merged=False)}     # still young and unmerged: not counted yet
     assert A.engine_yield(young, NOW) == {}
 
 
 def test_the_probe_share_is_kept():
     loop = SimpleNamespace(clock=lambda: NOW)
-    ls = {"cohort": cohort()}
+    small = {e: (max(A.YIELD_MIN_ROWS, m * A.YIELD_WINDOW // 1900), g * A.YIELD_WINDOW // 1900) for e, (m, g) in TABLE.items()}
+    ls = {"cohort": cohort(small)}       # fac-104: a table the window keeps whole, so the free steps have confirmed yields
     leads = []
     for _ in range(100):
         yields, probe = L.Loop._yield_pick(loop, ls)
         leads.append(A.ladder(0, rungs=ALL, yields=yields, probe=probe)[0])
-    worst = min((e for e in ALL if e in yields), key=lambda e: yields[e]["yield"])
+    worst = min((e for e in FREE if e in yields), key=lambda e: yields[e]["yield"])
     assert leads.count(worst) == 100 // A.PROBE_EVERY
     assert all(lead != worst for i, lead in enumerate(leads) if (i + 1) % A.PROBE_EVERY)
 
@@ -79,8 +82,9 @@ def test_history_is_the_prior_when_the_cohort_is_empty():
     yields = A.engine_yield({}, NOW, by_engine)
     for rung in (0, 1, 2):
         order = A.ladder(rung, rungs=ALL, yields=yields)
-        assert order[0] not in ("free_small", "guard") and order[-1] == "free_small"
-        assert order[0] == "agent"
+        free = [e for e in order if e in FREE]
+        assert free[0] not in ("free_small", "guard") and free[-1] == "free_small"
+        assert (order[0] == "agent") == (rung >= 2)       # fac-104: agent keeps its place, the free block is by yield
     assert A.ladder(0, rungs=ALL, yields=yields, probe=True)[0] == "free_small"       # only the probe share
     loop = SimpleNamespace(clock=lambda: NOW)
     got, _ = L.Loop._yield_pick(loop, {"contracts_by_engine": by_engine})

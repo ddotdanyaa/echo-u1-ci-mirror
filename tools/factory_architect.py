@@ -1213,15 +1213,19 @@ def debt_agent_ok() -> bool:
         return False
 
 
+_FREE_STEPS = ('free', 'free_main', 'free_small')
+
+
 def ladder(rung, *, rungs, red=False, dry=False, base_debt=False, gone=(), yields=None, probe=False, sub_agent=False):
     """W-a4: ``yields`` (engine_yield of the cohort) reorders the available steps by measured yield (by_yield); without it the order is the fixed one.
     W-base0: a row of the old baseline debt (base_debt) is sliced by the free steps only: no paid, no agent; except ``sub_agent``
-    (the key cannot pay and the subscription rung is open, passed explicitly): then the agent goes first.
+    (the key cannot pay and the subscription rung is open, passed explicitly): then the agent is the fallback after the free steps.
+    fac-104: the measured yield (by_yield) reorders only the free steps among themselves; agent and paid keep their place of the order.
     W-prio 2: ``gone`` = the paid steps without money: they are skipped (no unavailable fault each pass); the order of the remaining steps is the usual one (dry/red/rung)."""
     if gone:
         rungs = tuple(e for e in rungs if e not in gone)
     if base_debt:
-        order = ('agent', 'free', 'free_main', 'free_small') if sub_agent else ('free', 'free_main', 'free_small')
+        order = ('free', 'free_main', 'free_small', 'agent') if sub_agent else ('free', 'free_main', 'free_small')
     elif dry and not red:      # W-dry 1: the edit channels are dry: agent, then paid give the finished code; the free steps last
         order = ('agent', 'paid', 'free', 'free_main', 'free_small')
     elif red:           # W-pay 2: a row with a ready red test: the agent reads the code itself and mends a flaw in one re-ask
@@ -1232,7 +1236,9 @@ def ladder(rung, *, rungs, red=False, dry=False, base_debt=False, gone=(), yield
         order = ('paid', 'agent', 'free', 'free_main', 'free_small')
     else:               # W-hard 2: from the second rung Claude Code (it reads the code) goes first, then paid
         order = ('agent', 'paid', 'free', 'free_main', 'free_small')
-    return by_yield([engine for engine in order if engine in rungs], yields, probe)
+    order = [engine for engine in order if engine in rungs]
+    free = iter(by_yield([e for e in order if e in _FREE_STEPS], yields, probe))
+    return [next(free) if e in _FREE_STEPS else e for e in order]
 
 
 _PRIVATE_PARTS = frozenset(('.git', '.ssh', 'secrets_local', 'secrets', 'private', 'credentials', 'tokens', 'evidence',
