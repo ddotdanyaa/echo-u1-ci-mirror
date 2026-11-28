@@ -52,6 +52,15 @@ def asker(*answers):
     return ask
 
 
+def green_cloud():
+    """A fake cloud with a verdict (fac-105: a run without one cuts no card): red on the base, the ready text makes the test pass."""
+    tid = "tests/test_guard.py::test_reply_is_cut"
+
+    def run(root, ids, files):
+        return {"ctl": {"passed": [], "failed": [tid], "text": ""}, "1": {"passed": [tid], "failed": [], "text": ""}}
+    return run
+
+
 # ---- 1-3. the prompt
 def test_the_agent_on_a_red_row_gets_repair_restate_and_what_its_code_is_judged_on():
     system = A.build_prompt(RED, "agent")[0]
@@ -81,7 +90,7 @@ def test_a_row_that_is_not_red_has_none_of_it():
 # ---- 4-6. the check at contract time
 def test_a_stand_that_changes_an_assert_is_asked_again_once_with_the_guidance_then_it_is_the_steps_fault(root):
     ask = asker(rig(WEAK), rig(CLEAN))
-    got = A.contract_for(RED, rung=0, root=root, asks={"agent": ask})
+    got = A.contract_for(RED, rung=0, root=root, asks={"agent": ask}, cloud=green_cloud())
     assert len(ask.seen) == 2 and "rig_weakens:" in ask.seen[1] and "Fix these problems" in ask.seen[1]
     assert "keeps every check" in ask.seen[1] and "restate" in ask.seen[1]
     assert got["engine"] == "agent" and got["contract"]["parts"][0]["file_text"] == CLEAN
@@ -105,7 +114,7 @@ def test_a_clean_ready_contract_costs_no_extra_ask_and_a_part_without_code_is_no
     ask = asker(CODE)
     assert A.contract_for(PACKET, rung=0, root=root, asks={"agent": ask})["engine"] == "agent" and len(ask.seen) == 1
     ask = asker(rig(CLEAN))
-    assert A.contract_for(RED, rung=0, root=root, asks={"agent": ask})["engine"] == "agent" and len(ask.seen) == 1
+    assert A.contract_for(RED, rung=0, root=root, asks={"agent": ask}, cloud=green_cloud())["engine"] == "agent" and len(ask.seen) == 1
     mixed = json.loads(json.dumps(CODE))
     mixed["parts"].append({"file": "echo_sync/table.md", "symbols": [], "anchor": "| a | b |", "instruction": INSTRUCTION})
     calls = []

@@ -2301,7 +2301,8 @@ def author_try(contract, engine, packet, root, *, cloud=None, folder=None):
     """fac-85: ONE cloud run of the row's red ids on the base (control) and with the ready code written over it, for a fix of a strong
     author on a red row whose every part carries ready text. The solver's own call and verdict (factory_solver._verdict, factory_hypo.judge).
     ``dict(kind=...)``: 'not_red' (the ids pass on the base: ``why``), 'proven' (``proof``, booked in <folder>/proofs.jsonl), 'red'
-    (``facts``: what the run showed), 'no_verdict' (the cloud gave none); None when the run does not apply. Never raises."""
+    (``facts``: what the run showed), 'no_verdict' (the run gave none; ``facts`` says which: the code did not apply, the test id did not run on the base, or the cloud
+    gave no result with the type name of its error; the contract is not cut into a card, see contract_for); None when the run does not apply. Never raises."""
     spec = contract.get('test') if isinstance(contract.get('test'), dict) else {}
     use = spec.get('use')
     if not (isinstance(use, str) and use and author_code(engine) and _all_ready(contract)):
@@ -2311,15 +2312,17 @@ def author_try(contract, engine, packet, root, *, cloud=None, folder=None):
         ids = _red_ids(contract, packet)
         texts, faults = applied_texts(_card_of(contract, engine), root)
         if faults or not texts:
-            return dict(kind='no_verdict')
+            shown = F.redact('; '.join(str(f) for f in faults))[:600] or 'no text came out of the parts'
+            return dict(kind='no_verdict', facts='no cloud run was made: your code did not apply: %s' % shown)
         got, run_ids = _cloud_run(ids, root, cloud, texts)
-    except Exception:       # noqa: BLE001
-        return dict(kind='no_verdict')
+    except Exception as exc:       # noqa: BLE001
+        return dict(kind='no_verdict', facts='the cloud run of your code gave no result (%s).' % type(exc).__name__)
     ctl, cand = (got or {}).get(HY.CONTROL), (got or {}).get('1')
     if not (isinstance(ctl, dict) and isinstance(cand, dict)):
-        return dict(kind='no_verdict')
+        return dict(kind='no_verdict', facts='the cloud run of your code gave no result for the base or for your code.')
     if _did_not_run(ctl, use):
-        return dict(kind='no_verdict')      # fac-90: the id never ran on the base: that is no red and no green
+        # fac-90: the id never ran on the base: that is no red and no green
+        return dict(kind='no_verdict', facts='the test %s did not run on the base %s: it is not collected or it does not exist. Name an existing red test.' % (use, Path(root).name[:12]))
     before, passed = set(ctl.get('passed') or ()), set(cand.get('passed') or ())
     base = Path(root).name[:12]
     if all(_passes(i, before) for i in ids):
@@ -2510,10 +2513,10 @@ def contract_for(packet, *, rung, root, asks, named_ok=False, red_given=None, sk
                         return dict(contract=dict(row=contract.get('row'), decision='cannot_reproduce', why=tried['why']), engine=engine,
                                     faults=faults, repaired=repaired, author_try='not_red', **(dict(asks=asks_n) if counted else {}))
                     runs += 1
-                    if tried['kind'] == 'red':
+                    if tried['kind'] in ('red', 'no_verdict'):
                         if runs >= AUTHOR_TRY_RUNS or _now() - begun >= TALK_DEADLINE_S:
-                            fail_try = 'red:%d' % runs
-                            raise ContractFault('author try: still red after %d runs: %s' % (runs, tried['facts']))
+                            fail_try = '%s:%d' % (tried['kind'], runs)
+                            raise ContractFault('author try: %s after %d runs: %s' % ('still red' if tried['kind'] == 'red' else 'no verdict', runs, tried['facts']))
                         user += '\n' + tried['facts'] + '\nRuns left: %d.\nReturn the full contract again.' % (AUTHOR_TRY_RUNS - runs)
                         # on purpose: the next answer goes the whole way again, so its one re-ask of each kind is given anew
                         fixed = code_asked = reach_asked = dry_asked = False

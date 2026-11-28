@@ -1,9 +1,13 @@
 # Factory status (generated, structured data only)
 
-Generated: 2026-11-28T14:59:57Z
-Source commit: shab0daddcf2b00
+Generated: 2026-11-28T16:47:11Z
+Source commit: shacb6cf2c4ad6d
 
 ## Commits (sha, time)
+- shacb6cf2c4 2026-11-28T19:38:32+03:00
+- sha4fff38b1 2026-11-28T19:24:32+03:00
+- sha6443f44c 2026-11-28T19:12:25+03:00
+- sha7cc9d886 2026-11-28T19:10:38+03:00
 - shab0daddcf 2026-11-28T17:48:33+03:00
 - sha50131eb0 2026-11-28T17:37:28+03:00
 - sha789e7dce 2026-11-28T17:35:24+03:00
@@ -20,50 +24,46 @@ Source commit: shab0daddcf2b00
 - shac7c98e1b 2026-11-28T11:17:50+03:00
 - shaf3b9aa3e 2026-11-28T11:17:02+03:00
 - shaf5a9e1a0 2026-11-28T10:23:51+03:00
-- shab9a7648a 2026-11-28T10:13:18+03:00
-- shaa309904d 2026-11-28T10:02:17+03:00
-- shaa4cdee6f 2026-11-28T09:55:12+03:00
-- sha749e0970 2026-11-28T09:54:59+03:00
 
 ## Funnel
 | step | count |
 |---|---|
-| accepted | 234 |
-| claimed | 2156 |
+| accepted | 246 |
+| claimed | 2189 |
 | coded | 231 |
 | found_in_backlog | unknown |
-| gate_pass | 352 |
-| known_to_loop | 1148 |
-| promoted | 347 |
-| ready | 0 |
-| reviewed | 770 |
-| triaged | 889 |
+| gate_pass | 368 |
+| known_to_loop | 1162 |
+| promoted | 362 |
+| ready | 3 |
+| reviewed | 787 |
+| triaged | 899 |
 
-Side counters: blocked=0, parked=0, requeued=25
-Tasks now: DONE=68, FAILED=2055, PROMOTED=313, RUNNING=11
-Accepted: 234
-Promoted: 347
-Free RAM, GB: 3.51
-Telemetry rows: 168666 recognised, 0 unrecognised
+Side counters: blocked=0, parked=0, requeued=27
+Tasks now: DONE=68, FAILED=2076, PROMOTED=328, READY=3
+Accepted: 246
+Promoted: 362
+Free RAM, GB: 5.09
+Telemetry rows: 171624 recognised, 0 unrecognised
 
 ## Spend per model
 | model | calls | tokens_in | tokens_out | usage_unknown | http_429 | errors |
 |---|---|---|---|---|---|---|
 | cohere/command-a-03-2025 | 57 | 131991 | 14708 | 0 | 0 | 0 |
-| cohere/command-a-plus-05-2026 | 23 | 9624 | 659 | 17 | 0 | 17 |
+| cohere/command-a-plus-05-2026 | 24 | 9624 | 659 | 18 | 0 | 18 |
 | cohere/north-mini-code-1.0 | 18 | 18302 | 3543 | 10 | 0 | 10 |
 | google/gemini-3-flash-preview | 151 | 129344 | 12774 | 111 | 45 | 46 |
-| google/gemini-3.1-flash-lite | 3068 | 10096869 | 694319 | 1173 | 12 | 164 |
-| google/gemini-3.1-flash-lite-preview | 1865 | 2597768 | 259945 | 1057 | 25 | 153 |
+| google/gemini-3.1-flash-lite | 3109 | 10198144 | 698472 | 1195 | 12 | 164 |
+| google/gemini-3.1-flash-lite-preview | 1889 | 2646747 | 261730 | 1070 | 25 | 153 |
 | google/gemini-3.5-flash | 114 | 60502 | 5115 | 96 | 46 | 51 |
-| google/gemini-3.5-flash-lite | 4087 | 12619060 | 719296 | 1775 | 13 | 49 |
+| google/gemini-3.5-flash-lite | 4177 | 12743991 | 721344 | 1839 | 13 | 49 |
 | google/gemini-3.6-flash | 212 | 451033 | 22019 | 126 | 29 | 77 |
 | google/gemini-3.7-flash | 93 | 9121 | 14 | 92 | 35 | 52 |
 | google/gemini-3.8-flash | 88 | 21237 | 15 | 85 | 28 | 44 |
 | google/gemini-4-hydrogen | 120 | 34543 | 2187 | 109 | 18 | 28 |
 | google/gemini-robotics-er-2-preview | 131 | 76020 | 4474 | 111 | 27 | 29 |
-| google/gemma-4-26b-a4b-it | 22450 | 10016122 | 1491348 | 18588 | 212 | 4503 |
-| google/gemma-4-31b-it | 19184 | 5397280 | 492216 | 17188 | 193 | 4634 |
+| google/gemma-4-26b-a4b-it | 23271 | 10251013 | 1518210 | 19325 | 212 | 4504 |
+| google/gemma-4-31b-it | 19953 | 5529682 | 502843 | 17902 | 193 | 4634 |
 | openrouter/nvidia/nemotron-3-ultra-550b-a55b:free | 173 | 846691 | 170279 | 3 | 2 | 3 |
 | other | 65 | 1154192 | 66710 | 6 | 0 | 7 |
 
@@ -71,14 +71,14 @@ Telemetry rows: 168666 recognised, 0 unrecognised
 | span | rows | calls |
 |---|---|---|
 | answer | 554 | 0 |
-| gate | 16520 | 0 |
-| infra | 8673 | 0 |
-| loop | 21431 | 0 |
-| other | 78298 | 30681 |
-| promote | 382 | 0 |
-| review | 7687 | 4255 |
-| run | 34245 | 16963 |
-| triage | 876 | 0 |
+| gate | 16689 | 0 |
+| infra | 8687 | 0 |
+| loop | 21806 | 0 |
+| other | 80330 | 32230 |
+| promote | 399 | 0 |
+| review | 7786 | 4313 |
+| run | 34483 | 17102 |
+| triage | 890 | 0 |
 
 ## Channels (model ids)
 - 1db4ab-gemini-3-8-flash
@@ -129,7 +129,7 @@ Telemetry rows: 168666 recognised, 0 unrecognised
 ## Published files
 Modules: 38
 Tests in the cloud: 127
-Tests not in the cloud: 173
+Tests not in the cloud: 174
 - tests/test_agent_factory.py (backlog-id, call-word, env-path, long-run, pid-port)
 - tests/test_factory_503.py (backlog-id, long-run)
 - tests/test_factory_architect.py (backlog-id, email, env-path, path)
@@ -228,6 +228,7 @@ Tests not in the cloud: 173
 - tests/test_factory_need_outline.py (dependency)
 - tests/test_factory_neighbours.py (dependency)
 - tests/test_factory_no_effect.py (dependency)
+- tests/test_factory_no_verdict_no_card.py (long-run)
 - tests/test_factory_noxml.py (long-run)
 - tests/test_factory_optimistic.py (backlog-id)
 - tests/test_factory_optimistic_fix3.py (dependency)

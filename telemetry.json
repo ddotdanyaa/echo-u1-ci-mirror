@@ -1,17 +1,17 @@
 {
- "accepted": 234,
- "free_ram_gb": 3.51,
+ "accepted": 246,
+ "free_ram_gb": 5.09,
  "funnel": {
-  "accepted": 234,
-  "claimed": 2156,
+  "accepted": 246,
+  "claimed": 2189,
   "coded": 231,
   "found_in_backlog": "unknown",
-  "gate_pass": 352,
-  "known_to_loop": 1148,
-  "promoted": 347,
-  "ready": 0,
-  "reviewed": 770,
-  "triaged": 889
+  "gate_pass": 368,
+  "known_to_loop": 1162,
+  "promoted": 362,
+  "ready": 3,
+  "reviewed": 787,
+  "triaged": 899
  },
  "model": {
   "cohere/command-a-03-2025": {
@@ -23,10 +23,10 @@
    "tokens_out": 14708
   },
   "cohere/command-a-plus-05-2026": {
-   "calls": 23,
-   "calls_usage_unknown": 17,
+   "calls": 24,
+   "calls_usage_unknown": 18,
    "errors": {
-    "other": 1,
+    "other": 2,
     "transient": 16
    },
    "http_429": 0,
@@ -55,8 +55,8 @@
    "tokens_out": 12774
   },
   "google/gemini-3.1-flash-lite": {
-   "calls": 3068,
-   "calls_usage_unknown": 1173,
+   "calls": 3109,
+   "calls_usage_unknown": 1195,
    "errors": {
     "rate_day": 12,
     "rate_minute": 10,
@@ -64,12 +64,12 @@
     "transient": 135
    },
    "http_429": 12,
-   "tokens_in": 10096869,
-   "tokens_out": 694319
+   "tokens_in": 10198144,
+   "tokens_out": 698472
   },
   "google/gemini-3.1-flash-lite-preview": {
-   "calls": 1865,
-   "calls_usage_unknown": 1057,
+   "calls": 1889,
+   "calls_usage_unknown": 1070,
    "errors": {
     "rate_day": 22,
     "rate_minute": 10,
@@ -77,8 +77,8 @@
     "transient": 106
    },
    "http_429": 25,
-   "tokens_in": 2597768,
-   "tokens_out": 259945
+   "tokens_in": 2646747,
+   "tokens_out": 261730
   },
   "google/gemini-3.5-flash": {
    "calls": 114,
@@ -93,15 +93,15 @@
    "tokens_out": 5115
   },
   "google/gemini-3.5-flash-lite": {
-   "calls": 4087,
-   "calls_usage_unknown": 1775,
+   "calls": 4177,
+   "calls_usage_unknown": 1839,
    "errors": {
     "rate_day": 13,
     "transient": 36
    },
    "http_429": 13,
-   "tokens_in": 12619060,
-   "tokens_out": 719296
+   "tokens_in": 12743991,
+   "tokens_out": 721344
   },
   "google/gemini-3.6-flash": {
    "calls": 212,
@@ -166,20 +166,20 @@
    "tokens_out": 4474
   },
   "google/gemma-4-26b-a4b-it": {
-   "calls": 22450,
-   "calls_usage_unknown": 18588,
+   "calls": 23271,
+   "calls_usage_unknown": 19325,
    "errors": {
     "rate_minute": 236,
     "timeout": 270,
-    "transient": 3997
+    "transient": 3998
    },
    "http_429": 212,
-   "tokens_in": 10016122,
-   "tokens_out": 1491348
+   "tokens_in": 10251013,
+   "tokens_out": 1518210
   },
   "google/gemma-4-31b-it": {
-   "calls": 19184,
-   "calls_usage_unknown": 17188,
+   "calls": 19953,
+   "calls_usage_unknown": 17902,
    "errors": {
     "other": 1,
     "rate_minute": 228,
@@ -187,8 +187,8 @@
     "transient": 4027
    },
    "http_429": 193,
-   "tokens_in": 5397280,
-   "tokens_out": 492216
+   "tokens_in": 5529682,
+   "tokens_out": 502843
   },
   "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free": {
    "calls": 173,
@@ -213,16 +213,16 @@
    "tokens_out": 66710
   }
  },
- "promoted": 347,
- "rows_recognized": 168666,
+ "promoted": 362,
+ "rows_recognized": 171624,
  "schema": 3,
  "side": {
   "blocked": 0,
   "parked": 0,
-  "requeued": 25
+  "requeued": 27
  },
  "skipped_files": 0,
- "source_sha": "shab0daddcf2b00",
+ "source_sha": "shacb6cf2c4ad6d",
  "span": {
   "answer": {
    "calls": 0,
@@ -243,10 +243,10 @@
    "calls_usage_unknown": 0,
    "errors": {},
    "http_429": 0,
-   "rows": 16520,
+   "rows": 16689,
    "status": {
-    "ok": 11783,
-    "other": 4737
+    "ok": 11898,
+    "other": 4791
    },
    "tokens_in": 0,
    "tokens_out": 0
@@ -256,14 +256,14 @@
    "calls_usage_unknown": 0,
    "errors": {},
    "http_429": 0,
-   "rows": 8673,
+   "rows": 8687,
    "status": {
     "brake": 14,
     "brake_cleared": 1,
     "cleared": 207,
-    "deferred": 2770,
+    "deferred": 2771,
     "error": 1210,
-    "other": 4311,
+    "other": 4324,
     "parked": 18,
     "released": 82,
     "run_failed": 60
@@ -276,40 +276,40 @@
    "calls_usage_unknown": 0,
    "errors": {},
    "http_429": 0,
-   "rows": 21431,
+   "rows": 21806,
    "status": {
-    "BLOCKED": 708,
-    "FAILED": 1409,
-    "READY": 3544,
-    "REVIEW": 360,
+    "BLOCKED": 711,
+    "FAILED": 1427,
+    "READY": 3559,
+    "REVIEW": 377,
     "WAITING_CHANNEL": 1001,
     "added": 16,
     "brake": 25,
-    "deferred": 2597,
-    "empty": 130,
+    "deferred": 2598,
+    "empty": 131,
     "infra": 63,
-    "ok": 8126,
-    "other": 3262,
+    "ok": 8336,
+    "other": 3369,
     "refused": 2,
-    "requeued": 25,
-    "stop": 163
+    "requeued": 27,
+    "stop": 164
    },
    "tokens_in": 0,
    "tokens_out": 0
   },
   "other": {
-   "calls": 30681,
-   "calls_usage_unknown": 30681,
+   "calls": 32230,
+   "calls_usage_unknown": 32230,
    "errors": {},
    "http_429": 0,
-   "rows": 78298,
+   "rows": 80330,
    "status": {
-    "added": 144,
-    "applied": 3328,
+    "added": 155,
+    "applied": 3374,
     "error": 143,
     "failed": 61,
-    "ok": 560,
-    "other": 43008,
+    "ok": 562,
+    "other": 43420,
     "rejected": 27,
     "requeued": 43
    },
@@ -321,17 +321,17 @@
    "calls_usage_unknown": 0,
    "errors": {},
    "http_429": 0,
-   "rows": 382,
+   "rows": 399,
    "status": {
-    "other": 355,
+    "other": 370,
     "refused": 2,
-    "requeued": 25
+    "requeued": 27
    },
    "tokens_in": 0,
    "tokens_out": 0
   },
   "review": {
-   "calls": 4255,
+   "calls": 4313,
    "calls_usage_unknown": 1675,
    "errors": {
     "model_missing": 1,
@@ -341,50 +341,50 @@
     "transient": 1235
    },
    "http_429": 372,
-   "rows": 7687,
+   "rows": 7786,
    "status": {
-    "approved": 376,
+    "approved": 393,
     "error": 1675,
-    "ok": 5636
+    "ok": 5718
    },
-   "tokens_in": 11580196,
-   "tokens_out": 302765
+   "tokens_in": 11888648,
+   "tokens_out": 309576
   },
   "run": {
-   "calls": 16963,
-   "calls_usage_unknown": 8191,
+   "calls": 17102,
+   "calls_usage_unknown": 8193,
    "errors": {
     "model_missing": 3,
-    "other": 2,
+    "other": 3,
     "rate_day": 118,
     "rate_minute": 277,
     "timeout": 630,
-    "transient": 7162
+    "transient": 7163
    },
    "http_429": 313,
-   "rows": 34245,
+   "rows": 34483,
    "status": {
-    "BLOCKED": 791,
-    "FAILED": 1540,
-    "READY": 6609,
-    "REVIEW": 376,
+    "BLOCKED": 794,
+    "FAILED": 1558,
+    "READY": 6625,
+    "REVIEW": 393,
     "WAITING_CHANNEL": 1064,
-    "error": 8192,
-    "ok": 15621,
+    "error": 8194,
+    "ok": 15803,
     "other": 52
    },
-   "tokens_in": 32089503,
-   "tokens_out": 3656856
+   "tokens_in": 32423529,
+   "tokens_out": 3695520
   },
   "triage": {
    "calls": 0,
    "calls_usage_unknown": 0,
    "errors": {},
    "http_429": 0,
-   "rows": 876,
+   "rows": 890,
    "status": {
-    "added": 112,
-    "empty": 756,
+    "added": 113,
+    "empty": 769,
     "hold_dropped": 3,
     "other": 5
    },
@@ -393,39 +393,39 @@
   }
  },
  "status": {
-  "BLOCKED": 1499,
-  "FAILED": 2949,
-  "READY": 10153,
-  "REVIEW": 736,
+  "BLOCKED": 1505,
+  "FAILED": 2985,
+  "READY": 10184,
+  "REVIEW": 770,
   "WAITING_CHANNEL": 2065,
-  "added": 272,
-  "applied": 3862,
-  "approved": 376,
+  "added": 284,
+  "applied": 3908,
+  "approved": 393,
   "brake": 39,
   "brake_cleared": 1,
   "cleared": 207,
-  "deferred": 5369,
-  "empty": 886,
-  "error": 11220,
+  "deferred": 5371,
+  "empty": 900,
+  "error": 11222,
   "failed": 61,
   "hold_dropped": 3,
   "infra": 63,
-  "ok": 41726,
-  "other": 55730,
+  "ok": 42317,
+  "other": 56331,
   "parked": 18,
   "refused": 4,
   "rejected": 45,
   "released": 82,
-  "requeued": 93,
+  "requeued": 97,
   "run_failed": 60,
-  "stop": 163
+  "stop": 164
  },
  "summary": "ok",
  "tasks_now": {
   "DONE": 68,
-  "FAILED": 2055,
-  "PROMOTED": 313,
-  "RUNNING": 11
+  "FAILED": 2076,
+  "PROMOTED": 328,
+  "READY": 3
  },
  "unrecognized_rows": 0
 }
