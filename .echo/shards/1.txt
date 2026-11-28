@@ -1,0 +1,5 @@
+tests/registry/test_fn_8_05.py
+tests/test_c22_break_product.py
+tests/test_c22_tools.py
+tests/test_chaos.py
+tests/test_r_u147_next_answer.py
