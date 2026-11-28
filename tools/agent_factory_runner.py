@@ -1270,8 +1270,8 @@ RECHECK_LENS = (
     'BOTH the change AND the first critic\'s answer above: is every defect it named real, did it miss one? Agreement '
     'without your own reference to a line of the code or the test is not an answer: cite the line you checked.')
 RUBRIC_ASK = (
-    'Answer with exactly this JSON and nothing else: {"defect_assert_line": "<the exact line of the test, copied '
-    'character for character, that observes the defect the task names>", "fix_changes_value": "<what a correct fix '
+    'Answer with exactly this JSON and nothing else: {"defect_assert_line": "<the exact line of the test, or of its '
+    'measured failing output shown above, copied character for character, that observes the defect the task names>", "fix_changes_value": "<what a correct fix '
     'changes at that line: the value before and after>", "independent_asserts": ["<every assert line of the test '
     'that does not depend on the code under test, e.g. a literal compared with a literal; empty list when there is '
     'none>"], "approved": true|false, "reasons": ["each concrete defect"]}. The candidate is approved only when the '
@@ -1327,8 +1327,9 @@ RUBRIC_INVALID_TRIES = 3     # invalid answers of different models one critic se
 
 def rubric_problems(answer: dict, haystack: str) -> list[str]:
     """Why an answer of the critic is not an approval: the cited test line must literally be in the code shown, the fix
-    must name the value it changes, and no assert independent of the code under test may be listed. A missing or
-    malformed rubric is a problem, never an approval."""
+    must name the value it changes, and no assert independent of the code under test may be listed. The code shown is
+    the test files and the measured failing output of the gate (the execution report). A missing or malformed rubric is a
+    problem, never an approval."""
     problems = []
     line = answer.get('defect_assert_line')
     if not isinstance(line, str) or len(_squash(line)) < 3:
@@ -1400,8 +1401,9 @@ def review_candidate(task: Task, workdir: Path, model: str, invoke, *,
                      rejected: str = '', rubric: bool = False, execution: str = '') -> tuple[bool, list[str]]:
     """A separate call sees an immutable copy and returns ``(approved, reasons)``.
 
-    ``rubric``: the critic answers the fixed rubric (RUBRIC_ASK) and an approval stands only when the cited test line is
-    really in the code shown and no independent assert is listed; ``execution``: the mechanical report shown to it.
+    ``rubric``: the critic answers the fixed rubric (RUBRIC_ASK) and an approval stands only when the cited line is
+    really in the test or in the measured failing output (``execution``) and no independent assert is listed;
+    ``execution``: the mechanical report shown to it.
 
     Its opinion never grants DONE. A failed call or an unreadable answer raises ReviewFault
     (the reviewer's fault is not the candidate's strike)."""
@@ -1507,7 +1509,7 @@ def review_candidate(task: Task, workdir: Path, model: str, invoke, *,
             # the cited line must be in a test file; with no test file shown the code and the diff are all there is
             shown = tests_shown or files
             seen = '\n'.join([v.decode('utf-8', 'replace') if isinstance(v, bytes) else str(v)
-                              for v in shown.values()] + ([] if tests_shown else [diff]))
+                              for v in shown.values()] + ([] if tests_shown else [diff]) + [execution])
             problems = rubric_problems(answer, seen)
             invalid = [p for p in problems if p.startswith(RUBRIC_INVALID_TAG) and 'independent_asserts' not in p]
             if invalid:       # not a verdict of the candidate: the next model of the chain is asked in its place

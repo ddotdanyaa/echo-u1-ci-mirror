@@ -1,9 +1,14 @@
 # Factory status (generated, structured data only)
 
-Generated: 2026-11-28T10:35:29Z
-Source commit: sha09ce33384ae1
+Generated: 2026-11-28T13:46:34Z
+Source commit: shacec95686dd35
 
 ## Commits (sha, time)
+- shacec95686 2026-11-28T16:34:32+03:00
+- sha244baf92 2026-11-28T16:23:04+03:00
+- sha3e57dc79 2026-11-28T14:46:56+03:00
+- shaae487589 2026-11-28T14:33:12+03:00
+- sha53d9867f 2026-11-28T14:29:33+03:00
 - sha09ce3338 2026-11-28T13:22:57+03:00
 - sha44cdfa87 2026-11-28T13:10:50+03:00
 - shae54b96f2 2026-11-28T12:55:49+03:00
@@ -19,51 +24,46 @@ Source commit: sha09ce33384ae1
 - sha74458dfe 2026-11-28T09:51:19+03:00
 - sha90420fa5 2026-11-28T09:51:09+03:00
 - shaa78e7d1a 2026-11-28T09:18:48+03:00
-- sha3936ada8 2026-11-28T09:04:57+03:00
-- sha552c4b4b 2026-11-28T08:55:43+03:00
-- shaf13f272e 2026-11-28T08:49:45+03:00
-- sha775c56eb 2026-11-28T08:46:58+03:00
-- sha540ccf25 2026-11-28T08:36:47+03:00
 
 ## Funnel
 | step | count |
 |---|---|
-| accepted | 197 |
-| claimed | 2072 |
+| accepted | 227 |
+| claimed | 2145 |
 | coded | 231 |
 | found_in_backlog | unknown |
-| gate_pass | 316 |
-| known_to_loop | 1126 |
-| promoted | 311 |
-| ready | 4 |
-| reviewed | 719 |
-| triaged | 870 |
+| gate_pass | 345 |
+| known_to_loop | 1141 |
+| promoted | 340 |
+| ready | 6 |
+| reviewed | 763 |
+| triaged | 883 |
 
-Side counters: blocked=0, parked=0, requeued=19
-Tasks now: DONE=68, FAILED=2007, PROMOTED=277, READY=4, RUNNING=3
-Accepted: 197
-Promoted: 311
-Free RAM, GB: 4.89
-Telemetry rows: 160609 recognised, 0 unrecognised
+Side counters: blocked=0, parked=0, requeued=22
+Tasks now: DONE=68, FAILED=2052, PROMOTED=306, READY=6, RUNNING=1
+Accepted: 227
+Promoted: 340
+Free RAM, GB: 5.46
+Telemetry rows: 167068 recognised, 0 unrecognised
 
 ## Spend per model
 | model | calls | tokens_in | tokens_out | usage_unknown | http_429 | errors |
 |---|---|---|---|---|---|---|
-| cohere/command-a-03-2025 | 56 | 125549 | 14605 | 0 | 0 | 0 |
-| cohere/command-a-plus-05-2026 | 20 | 9624 | 659 | 14 | 0 | 14 |
-| cohere/north-mini-code-1.0 | 17 | 18302 | 3543 | 9 | 0 | 9 |
+| cohere/command-a-03-2025 | 57 | 131991 | 14708 | 0 | 0 | 0 |
+| cohere/command-a-plus-05-2026 | 23 | 9624 | 659 | 17 | 0 | 17 |
+| cohere/north-mini-code-1.0 | 18 | 18302 | 3543 | 10 | 0 | 10 |
 | google/gemini-3-flash-preview | 151 | 129344 | 12774 | 111 | 45 | 46 |
-| google/gemini-3.1-flash-lite | 2834 | 9618077 | 672625 | 1042 | 12 | 162 |
-| google/gemini-3.1-flash-lite-preview | 1606 | 2001519 | 234990 | 914 | 25 | 148 |
+| google/gemini-3.1-flash-lite | 3054 | 10061216 | 693184 | 1165 | 12 | 164 |
+| google/gemini-3.1-flash-lite-preview | 1859 | 2585778 | 259560 | 1053 | 25 | 152 |
 | google/gemini-3.5-flash | 114 | 60502 | 5115 | 96 | 46 | 51 |
-| google/gemini-3.5-flash-lite | 3673 | 11856071 | 707007 | 1498 | 13 | 49 |
+| google/gemini-3.5-flash-lite | 4076 | 12591302 | 718839 | 1769 | 13 | 49 |
 | google/gemini-3.6-flash | 212 | 451033 | 22019 | 126 | 29 | 77 |
 | google/gemini-3.7-flash | 93 | 9121 | 14 | 92 | 35 | 52 |
 | google/gemini-3.8-flash | 88 | 21237 | 15 | 85 | 28 | 44 |
 | google/gemini-4-hydrogen | 120 | 34543 | 2187 | 109 | 18 | 28 |
 | google/gemini-robotics-er-2-preview | 131 | 76020 | 4474 | 111 | 27 | 29 |
-| google/gemma-4-26b-a4b-it | 20560 | 9602564 | 1456355 | 16816 | 212 | 4501 |
-| google/gemma-4-31b-it | 17398 | 5158154 | 480094 | 15468 | 193 | 4632 |
+| google/gemma-4-26b-a4b-it | 21945 | 9981352 | 1489840 | 18093 | 212 | 4503 |
+| google/gemma-4-31b-it | 18703 | 5371762 | 491807 | 16712 | 193 | 4634 |
 | openrouter/nvidia/nemotron-3-ultra-550b-a55b:free | 173 | 846691 | 170279 | 3 | 2 | 3 |
 | other | 65 | 1154192 | 66710 | 6 | 0 | 7 |
 
@@ -71,14 +71,14 @@ Telemetry rows: 160609 recognised, 0 unrecognised
 | span | rows | calls |
 |---|---|---|
 | answer | 554 | 0 |
-| gate | 15892 | 0 |
-| infra | 8547 | 0 |
-| loop | 20558 | 0 |
-| other | 73021 | 26649 |
-| promote | 340 | 0 |
-| review | 7107 | 3855 |
-| run | 33743 | 16807 |
-| triage | 847 | 0 |
+| gate | 16470 | 0 |
+| infra | 8663 | 0 |
+| loop | 21185 | 0 |
+| other | 77103 | 29693 |
+| promote | 372 | 0 |
+| review | 7647 | 4235 |
+| run | 34208 | 16954 |
+| triage | 866 | 0 |
 
 ## Channels (model ids)
 - 1db4ab-gemini-3-8-flash
@@ -128,8 +128,8 @@ Telemetry rows: 160609 recognised, 0 unrecognised
 
 ## Published files
 Modules: 38
-Tests in the cloud: 125
-Tests not in the cloud: 174
+Tests in the cloud: 126
+Tests not in the cloud: 173
 - tests/test_agent_factory.py (backlog-id, call-word, env-path, long-run, pid-port)
 - tests/test_factory_503.py (backlog-id, long-run)
 - tests/test_factory_architect.py (backlog-id, email, env-path, path)
@@ -179,7 +179,6 @@ Tests not in the cloud: 174
 - tests/test_factory_fanout.py (long-run, path)
 - tests/test_factory_feed.py (backlog-id, call-word)
 - tests/test_factory_flow.py (long-run)
-- tests/test_factory_free_code_proof.py (long-run)
 - tests/test_factory_gate_neighbour_base.py (dependency)
 - tests/test_factory_gate_red_reuse.py (email)
 - tests/test_factory_gate_unrun.py (dependency)
