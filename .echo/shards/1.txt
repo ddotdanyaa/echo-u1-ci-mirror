@@ -1,0 +1,2 @@
+@tests/test_h3_tempo.py
+tests/test_h3_tempo.py::test_a_late_final_does_not_put_an_armed_timer_off
