@@ -1,9 +1,10 @@
 # Factory status (generated, structured data only)
 
-Generated: 2026-11-28T16:13:09Z
-Source commit: sha6443f44ce3a2
+Generated: 2026-11-28T16:27:01Z
+Source commit: sha4fff38b12ade
 
 ## Commits (sha, time)
+- sha4fff38b1 2026-11-28T19:24:32+03:00
 - sha6443f44c 2026-11-28T19:12:25+03:00
 - sha7cc9d886 2026-11-28T19:10:38+03:00
 - shab0daddcf 2026-11-28T17:48:33+03:00
@@ -23,28 +24,27 @@ Source commit: sha6443f44ce3a2
 - shaf3b9aa3e 2026-11-28T11:17:02+03:00
 - shaf5a9e1a0 2026-11-28T10:23:51+03:00
 - shab9a7648a 2026-11-28T10:13:18+03:00
-- shaa309904d 2026-11-28T10:02:17+03:00
 
 ## Funnel
 | step | count |
 |---|---|
-| accepted | 243 |
-| claimed | 2182 |
+| accepted | 246 |
+| claimed | 2187 |
 | coded | 231 |
 | found_in_backlog | unknown |
-| gate_pass | 362 |
-| known_to_loop | 1163 |
-| promoted | 356 |
-| ready | 8 |
-| reviewed | 782 |
+| gate_pass | 365 |
+| known_to_loop | 1161 |
+| promoted | 359 |
+| ready | 2 |
+| reviewed | 785 |
 | triaged | 898 |
 
-Side counters: blocked=1, parked=0, requeued=26
-Tasks now: BLOCKED=1, DONE=68, FAILED=2068, PROMOTED=322, READY=8, RUNNING=1
-Accepted: 243
-Promoted: 356
-Free RAM, GB: 4.52
-Telemetry rows: 170702 recognised, 0 unrecognised
+Side counters: blocked=0, parked=0, requeued=26
+Tasks now: DONE=68, FAILED=2071, PROMOTED=325, READY=2, RUNNING=7
+Accepted: 246
+Promoted: 359
+Free RAM, GB: 3.52
+Telemetry rows: 171127 recognised, 0 unrecognised
 
 ## Spend per model
 | model | calls | tokens_in | tokens_out | usage_unknown | http_429 | errors |
@@ -53,17 +53,17 @@ Telemetry rows: 170702 recognised, 0 unrecognised
 | cohere/command-a-plus-05-2026 | 24 | 9624 | 659 | 18 | 0 | 18 |
 | cohere/north-mini-code-1.0 | 18 | 18302 | 3543 | 10 | 0 | 10 |
 | google/gemini-3-flash-preview | 151 | 129344 | 12774 | 111 | 45 | 46 |
-| google/gemini-3.1-flash-lite | 3091 | 10161274 | 696467 | 1185 | 12 | 164 |
-| google/gemini-3.1-flash-lite-preview | 1882 | 2635843 | 261220 | 1066 | 25 | 153 |
+| google/gemini-3.1-flash-lite | 3098 | 10168617 | 696587 | 1191 | 12 | 164 |
+| google/gemini-3.1-flash-lite-preview | 1887 | 2643187 | 261489 | 1070 | 25 | 153 |
 | google/gemini-3.5-flash | 114 | 60502 | 5115 | 96 | 46 | 51 |
-| google/gemini-3.5-flash-lite | 4141 | 12703986 | 720653 | 1813 | 13 | 49 |
+| google/gemini-3.5-flash-lite | 4164 | 12716841 | 720778 | 1833 | 13 | 49 |
 | google/gemini-3.6-flash | 212 | 451033 | 22019 | 126 | 29 | 77 |
 | google/gemini-3.7-flash | 93 | 9121 | 14 | 92 | 35 | 52 |
 | google/gemini-3.8-flash | 88 | 21237 | 15 | 85 | 28 | 44 |
 | google/gemini-4-hydrogen | 120 | 34543 | 2187 | 109 | 18 | 28 |
 | google/gemini-robotics-er-2-preview | 131 | 76020 | 4474 | 111 | 27 | 29 |
-| google/gemma-4-26b-a4b-it | 23023 | 10168784 | 1509494 | 19105 | 212 | 4504 |
-| google/gemma-4-31b-it | 19725 | 5482071 | 499226 | 17691 | 193 | 4634 |
+| google/gemma-4-26b-a4b-it | 23131 | 10211120 | 1514377 | 19200 | 212 | 4504 |
+| google/gemma-4-31b-it | 19822 | 5504188 | 500976 | 17780 | 193 | 4634 |
 | openrouter/nvidia/nemotron-3-ultra-550b-a55b:free | 173 | 846691 | 170279 | 3 | 2 | 3 |
 | other | 65 | 1154192 | 66710 | 6 | 0 | 7 |
 
@@ -71,14 +71,14 @@ Telemetry rows: 170702 recognised, 0 unrecognised
 | span | rows | calls |
 |---|---|---|
 | answer | 554 | 0 |
-| gate | 16636 | 0 |
-| infra | 8680 | 0 |
-| loop | 21699 | 0 |
-| other | 79697 | 31759 |
-| promote | 392 | 0 |
-| review | 7754 | 4296 |
-| run | 34403 | 17053 |
-| triage | 887 | 0 |
+| gate | 16656 | 0 |
+| infra | 8684 | 0 |
+| loop | 21748 | 0 |
+| other | 80002 | 31973 |
+| promote | 394 | 0 |
+| review | 7769 | 4305 |
+| run | 34432 | 17070 |
+| triage | 888 | 0 |
 
 ## Channels (model ids)
 - 1db4ab-gemini-3-8-flash
