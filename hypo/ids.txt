@@ -1,0 +1,2 @@
+tests/verify/legacy/test_v_S2.py::test_s2_thirty_questions_in_fifteen_minutes_are_answered_in_place
+@tests/verify/legacy/test_v_S2.py
