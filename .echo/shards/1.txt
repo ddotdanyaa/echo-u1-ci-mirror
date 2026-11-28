@@ -1,0 +1,3 @@
+tests/test_f6_stress.py
+tests/test_p14_stand_scoring.py
+tests/test_w9_rehearsal.py
