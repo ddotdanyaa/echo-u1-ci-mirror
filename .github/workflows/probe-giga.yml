@@ -1,0 +1,24 @@
+name: probe-giga-reach
+on:
+  push:
+    branches: ['probe/**']
+permissions:
+  contents: read
+jobs:
+  reach:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: reach GigaChat AI Studio without a key (401 = reachable)
+        run: |
+          for i in 1 2 3; do curl -s -o /dev/null -w "models_nokey code=%{http_code} t=%{time_total}s ip=%{remote_ip}\n" --max-time 20 https://api.aistudio.giga.chat/v1/models || echo "curl failed rc=$?"; done
+          curl -s --max-time 20 https://api.aistudio.giga.chat/v1/models | head -c 300; echo
+          curl -s --max-time 10 https://ipinfo.io/country || true; echo
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: install ready agent (time it)
+        run: |
+          s=$(date +%s); pip install -q mini-swe-agent litellm >/dev/null 2>&1; echo "pip rc=$? secs=$(( $(date +%s)-s ))"
+          pip show mini-swe-agent | grep -E "^(Name|Version)"; mini --help 2>&1 | head -5
+          nproc; free -g | head -2
