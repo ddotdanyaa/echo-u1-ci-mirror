@@ -45,6 +45,7 @@ env:
 jobs:
   prepare:
     name: prepare
+    needs: [no_such_job]   # DRILL6 deliberate breakage
     runs-on: ubuntu-latest
     timeout-minutes: 20   # К4
     permissions:
