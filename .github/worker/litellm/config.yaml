@@ -1,0 +1,91 @@
+# Конфиг LiteLLM-прокси для заданий GitHub Actions (день 2, Д2.3). Ключи - только из окружения `agents` (os.environ/<ИМЯ>).
+# Имена моделей сверены со списками провайдеров на раннере 05.12 (probe/discover.sh), не по документации.
+# Лестница coder (только готовое LiteLLM: fallbacks / allowed_fails / cooldown_time):
+#   GigaChat AI Studio -> Gemma 4 -> Flash-Lite -> OpenRouter free -> Cohere
+# OpenRouter и Cohere - хвост с суточными лимитами (около 50 и около 30 запросов).
+# fast - мелкие вызовы (слабая модель Aider): Gemma -> Flash-Lite -> Cohere.
+model_list:
+  # GigaChat через AI Studio: ключ Bearer, OAuth и сертификат не нужны; около 25 запросов/мин на аккаунт на все модели.
+  - model_name: giga
+    litellm_params:
+      model: openai/GigaChat-4-708B-A41B
+      api_base: https://api.aistudio.giga.chat/v1
+      api_key: os.environ/GIGACHAT_API_KEY
+      timeout: 60
+      rpm: 20
+  - model_name: coder
+    litellm_params:
+      model: openai/GigaChat-4-708B-A41B
+      api_base: https://api.aistudio.giga.chat/v1
+      api_key: os.environ/GIGACHAT_API_KEY
+      timeout: 60
+      rpm: 20
+
+  # Gemma 4: два ключа - два развёртывания одной группы, нагрузка делится
+  - model_name: gemma
+    litellm_params: {model: gemini/gemma-4-31b-it, api_key: os.environ/GEMINI_API_KEY, rpm: 30, tpm: 16000}
+  - model_name: gemma
+    litellm_params: {model: gemini/gemma-4-31b-it, api_key: os.environ/GEMINI_API_KEY_2, rpm: 30, tpm: 16000}
+
+  - model_name: gemini-flash-lite
+    litellm_params: {model: gemini/gemini-3.5-flash-lite, api_key: os.environ/GEMINI_API_KEY, rpm: 15}
+  - model_name: gemini-flash-lite
+    litellm_params: {model: gemini/gemini-3.5-flash-lite, api_key: os.environ/GEMINI_API_KEY_2, rpm: 15}
+
+  # Хвост: суточные лимиты
+  - model_name: openrouter-free
+    litellm_params:
+      model: openrouter/nvidia/nemotron-3-ultra-550b-a55b:free
+      api_key: os.environ/OPENROUTER_API_KEY
+  - model_name: cohere
+    litellm_params:
+      model: cohere_chat/command-a-03-2025
+      api_key: os.environ/COHERE_API_KEY
+
+  - model_name: fast
+    litellm_params: {model: gemini/gemma-4-31b-it, api_key: os.environ/GEMINI_API_KEY, rpm: 30, tpm: 16000}
+  - model_name: fast
+    litellm_params: {model: gemini/gemma-4-31b-it, api_key: os.environ/GEMINI_API_KEY_2, rpm: 30, tpm: 16000}
+
+litellm_settings:
+  callbacks: usage_log.proxy_handler_instance   # журнал попыток: модель, код, токены, время (usage_log.py рядом)
+  drop_params: true            # лишние параметры (reasoning_effort, thinking, ...) молча отбрасываются, а не роняют вызов
+  set_verbose: false
+  json_logs: true
+  turn_off_message_logging: true   # тела запросов и ответов в журнал не пишем
+  request_timeout: 120
+
+router_settings:
+  routing_strategy: simple-shuffle
+  num_retries: 1
+  retry_after: 2
+  timeout: 120
+  allowed_fails: 1
+  cooldown_time: 60
+  allowed_fails_policy:
+    RateLimitErrorAllowedFails: 0
+    AuthenticationErrorAllowedFails: 0
+    NotFoundErrorAllowedFails: 0
+    TimeoutErrorAllowedFails: 2
+    InternalServerErrorAllowedFails: 2
+  retry_policy:
+    AuthenticationErrorRetries: 0
+    NotFoundErrorRetries: 0
+    RateLimitErrorRetries: 2
+    TimeoutErrorRetries: 1
+    InternalServerErrorRetries: 1
+  fallbacks:
+    - coder: [gemma, gemini-flash-lite, openrouter-free, cohere]
+    - giga: [gemma, gemini-flash-lite, openrouter-free, cohere]
+    - gemma: [gemini-flash-lite, openrouter-free, cohere]
+    - gemini-flash-lite: [openrouter-free, cohere]
+    - openrouter-free: [cohere]
+    - fast: [gemini-flash-lite, cohere]
+  context_window_fallbacks:
+    - coder: [gemini-flash-lite]
+    - fast: [gemini-flash-lite]
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY   # случайный на задание, не из `agents`
+  disable_spend_logs: true
+  disable_error_logs: true
