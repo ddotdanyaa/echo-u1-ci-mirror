@@ -1,0 +1,115 @@
+# Конфиг LiteLLM-прокси для заданий GitHub Actions (день 2, Д2.3, 00.6 пути 1, 12, 14; №55).
+# Запуск в задании: litellm --config litellm/config.yaml --host 127.0.0.1 --port 4000
+# Ключи - только из окружения `agents` (os.environ/<ИМЯ>); в файле ни одного значения ключа.
+# Группы (model_name), к которым обращаются Aider, Pi и мелкие вызовы:
+#   coder  - попытки правки: GigaChat -> Flash -> Flash-Lite -> OpenRouter -> Cohere
+#   fast   - мелкие вызовы (второй голос, разбор падения, сжатие контракта): Gemma -> Flash-Lite -> Cohere
+# ИМЕНА МОДЕЛЕЙ провайдеров проверяет первая живая проба (запрос /v1/models у провайдера): список ниже - по документации.
+model_list:
+  # --- GigaChat, основной API: токен OAuth (живёт ~30 мин) берёт scripts/giga_token.sh из GIGACHAT_API_KEY ---
+  - model_name: giga
+    litellm_params:
+      model: openai/GigaChat-2-Max
+      api_base: https://gigachat.devices.sberbank.ru/api/v1
+      api_key: os.environ/GIGACHAT_ACCESS_TOKEN
+      ssl_verify: os.environ/GIGACHAT_CA_BUNDLE   # certifi + корневой сертификат Минцифры (собирает giga_token.sh)
+      rpm: 25                                      # замер 03.12: 25 запросов/мин на аккаунт
+      max_parallel_requests: 10                    # замер 03.12: 10 параллельно
+  # Запасной вход GigaChat через AI Studio (ключ в стиле OpenAI, сертификат не нужен) включается, если проба
+  # покажет, что основной API с машин GitHub не проходит; нужен отдельный ключ AI Studio, см. README, вопрос 2.
+  # - model_name: giga
+  #   litellm_params:
+  #     model: openai/GigaChat-4-708B-A41B
+  #     api_base: https://api.aistudio.giga.chat/v1
+  #     api_key: os.environ/GIGACHAT_STUDIO_KEY
+  #     rpm: 25
+
+  # --- Google: три канала на Flash; остывание считается на каждый ключ отдельно ---
+  - model_name: gemini-flash
+    litellm_params: {model: gemini/gemini-2.5-flash, api_key: os.environ/GEMINI_API_KEY, rpm: 10}
+  - model_name: gemini-flash
+    litellm_params: {model: gemini/gemini-2.5-flash, api_key: os.environ/GEMINI_API_KEY_2, rpm: 10}
+  - model_name: gemini-flash
+    litellm_params: {model: gemini/gemini-2.5-flash, api_key: os.environ/GOOGLE_API_KEY, rpm: 10}
+
+  - model_name: gemini-flash-lite
+    litellm_params: {model: gemini/gemini-2.5-flash-lite, api_key: os.environ/GEMINI_API_KEY, rpm: 15}
+  - model_name: gemini-flash-lite
+    litellm_params: {model: gemini/gemini-2.5-flash-lite, api_key: os.environ/GEMINI_API_KEY_2, rpm: 15}
+  - model_name: gemini-flash-lite
+    litellm_params: {model: gemini/gemini-2.5-flash-lite, api_key: os.environ/GOOGLE_API_KEY, rpm: 15}
+
+  # Gemma: точное имя Gemma 4 в API проверяет проба; 30 запросов/мин и 16 тыс. токенов/мин на канал (B7:49).
+  - model_name: gemma
+    litellm_params: {model: gemini/gemma-3-27b-it, api_key: os.environ/GEMINI_API_KEY, rpm: 30, tpm: 16000}
+  - model_name: gemma
+    litellm_params: {model: gemini/gemma-3-27b-it, api_key: os.environ/GEMINI_API_KEY_2, rpm: 30, tpm: 16000}
+  - model_name: gemma
+    litellm_params: {model: gemini/gemma-3-27b-it, api_key: os.environ/GOOGLE_API_KEY, rpm: 30, tpm: 16000}
+
+  # --- Резерв: OpenRouter (бесплатная модель) и Cohere ---
+  - model_name: openrouter-free
+    litellm_params:
+      model: openrouter/meta-llama/llama-3.3-70b-instruct:free
+      api_key: os.environ/OPENROUTER_API_KEY
+  - model_name: cohere
+    litellm_params:
+      model: cohere_chat/command-a-03-2025
+      api_key: os.environ/COHERE_API_KEY
+
+  # --- Псевдонимы-цепочки: что вызывает Aider (coder) и что вызывают мелкие шаги (fast) ---
+  # У LiteLLM цепочка запасных задаётся в router_settings.fallbacks; у псевдонима есть свои развёртывания,
+  # поэтому coder = те же развёртывания GigaChat, запасные - ниже.
+  - model_name: coder
+    litellm_params:
+      model: openai/GigaChat-2-Max
+      api_base: https://gigachat.devices.sberbank.ru/api/v1
+      api_key: os.environ/GIGACHAT_ACCESS_TOKEN
+      ssl_verify: os.environ/GIGACHAT_CA_BUNDLE
+      rpm: 25
+      max_parallel_requests: 10
+  - model_name: fast
+    litellm_params: {model: gemini/gemma-3-27b-it, api_key: os.environ/GEMINI_API_KEY, rpm: 30, tpm: 16000}
+  - model_name: fast
+    litellm_params: {model: gemini/gemma-3-27b-it, api_key: os.environ/GEMINI_API_KEY_2, rpm: 30, tpm: 16000}
+
+litellm_settings:
+  drop_params: true            # лишние параметры (reasoning_effort, thinking, ...) молча отбрасываются, а не роняют вызов
+  set_verbose: false
+  json_logs: true
+  turn_off_message_logging: true   # тела запросов и ответов в журнал не пишем (там код и возможные ключи)
+  request_timeout: 120
+
+router_settings:
+  routing_strategy: simple-shuffle   # учитывает rpm/tpm как веса; usage-based-routing-v2 - по замеру, если будут столкновения
+  num_retries: 2
+  retry_after: 2
+  timeout: 120
+  # Остывание: после отказа развёртывание (то есть ключ) выпадает из выбора на cooldown_time секунд.
+  allowed_fails: 1
+  cooldown_time: 60
+  allowed_fails_policy:
+    RateLimitErrorAllowedFails: 0        # первый же 429 - ключ в остывание
+    AuthenticationErrorAllowedFails: 0   # 401/403 - тоже сразу
+    TimeoutErrorAllowedFails: 2
+    InternalServerErrorAllowedFails: 2
+  retry_policy:
+    AuthenticationErrorRetries: 0        # повтор с тем же неверным ключом бессмыслен
+    RateLimitErrorRetries: 2
+    TimeoutErrorRetries: 1
+    InternalServerErrorRetries: 1
+  fallbacks:
+    - coder: [gemini-flash, gemini-flash-lite, openrouter-free, cohere]
+    - giga: [gemini-flash, gemini-flash-lite, openrouter-free, cohere]
+    - gemini-flash: [gemini-flash-lite, openrouter-free, cohere]
+    - gemini-flash-lite: [gemma, openrouter-free, cohere]
+    - fast: [gemini-flash-lite, cohere]
+    - gemma: [cohere]
+  context_window_fallbacks:
+    - coder: [gemini-flash]
+    - fast: [gemini-flash-lite]
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY   # случайный на задание: openssl rand -hex 16 в начале шага; не из `agents`
+  disable_spend_logs: true
+  disable_error_logs: true

@@ -1,0 +1,19 @@
+# Проба стыка БЕЗ ключей: LiteLLM отвечает заранее заданным ответом (mock_response), сетевых вызовов нет.
+model_list:
+  - model_name: coder
+    litellm_params:
+      model: openai/mock-coder
+      api_key: dummy
+      mock_response: "toyproj/core.py\n```python\n<<<<<<< SEARCH\n    return sum(xs) / (len(xs) + 1)\n=======\n    return sum(xs) / len(xs)\n>>>>>>> REPLACE\n```\n"
+  - model_name: fast
+    litellm_params:
+      model: openai/mock-fast
+      api_key: dummy
+      mock_response: "ok"
+litellm_settings:
+  drop_params: true
+  json_logs: true
+  turn_off_message_logging: true
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  disable_spend_logs: true

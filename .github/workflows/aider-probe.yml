@@ -1,0 +1,39 @@
+name: aider-probe
+on:
+  push:
+    branches: [aider-probe]
+permissions:
+  contents: read
+jobs:
+  live:
+    name: live (ключи окружения agents)
+    runs-on: ubuntu-latest
+    environment: agents
+    timeout-minutes: 25
+    env:
+      GIGACHAT_API_KEY: ${{ secrets.GIGACHAT_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+      GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: bash probe/probe.sh live
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: live-out, path: _out/, if-no-files-found: ignore}
+  mock:
+    name: mock (без ключей, ответ модели заранее задан)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: bash probe/probe.sh mock
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: mock-out, path: _out/, if-no-files-found: ignore}

@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Токен OAuth GigaChat и корневой сертификат Минцифры - внутри задания GitHub Actions. Владелец не нужен.
+# Вход (окружение `agents`): GIGACHAT_API_KEY (ключ авторизации, base64 от client_id:secret).
+# Выход: в $GITHUB_ENV пишутся GIGACHAT_ACCESS_TOKEN и GIGACHAT_CA_BUNDLE; токен и ключ в журнал не попадают.
+# Токен живёт около 30 минут: задание, которое идёт дольше, вызывает скрипт повторно и перезапускает прокси.
+set -euo pipefail
+: "${GIGACHAT_API_KEY:?GIGACHAT_API_KEY не задан}"
+: "${GITHUB_ENV:?скрипт рассчитан на задание Actions}"
+: "${RUNNER_TEMP:?}"
+umask 077
+d="$RUNNER_TEMP/giga"; mkdir -p "$d"
+
+# 1. Корневой сертификат Минцифры (публичный). Качаем по https, проверяем, что это именно он.
+curl --fail --silent --show-error --location --max-time 30 --retry 2 \
+  -o "$d/root.cer" https://gu-st.ru/content/Other/doc/russian_trusted_root_ca.cer
+if ! openssl x509 -in "$d/root.cer" -out "$d/root.pem" 2>/dev/null; then
+  openssl x509 -inform DER -in "$d/root.cer" -out "$d/root.pem"
+fi
+openssl x509 -in "$d/root.pem" -noout -subject | grep -qi "Russian Trusted Root CA" \
+  || { echo "::error::скачанный файл не похож на корневой сертификат Минцифры"; exit 3; }
+# Набор для LiteLLM/Python: обычные корни + сертификат Минцифры (иначе остальные провайдеры не проверятся).
+python3 -I -c 'import certifi,sys; sys.stdout.write(open(certifi.where()).read())' > "$d/bundle.pem" 2>/dev/null \
+  || cat /etc/ssl/certs/ca-certificates.crt > "$d/bundle.pem"
+cat "$d/root.pem" >> "$d/bundle.pem"
+
+# 2. Токен. Ключ - в заголовок через файл (не в аргументы процесса).
+printf 'Authorization: Basic %s\n' "$GIGACHAT_API_KEY" > "$d/hdr"
+resp=$(curl --fail --silent --show-error --max-time 30 --retry 2 \
+  --cacert "$d/root.pem" \
+  -H "@$d/hdr" -H "RqUID: $(python3 -c 'import uuid;print(uuid.uuid4())')" \
+  -H 'Content-Type: application/x-www-form-urlencoded' -H 'Accept: application/json' \
+  --data 'scope=GIGACHAT_API_PERS' https://ngw.devices.sberbank.ru:9443/api/v2/oauth) \
+  || { rm -f "$d/hdr"; echo "::error::OAuth GigaChat не ответил (код 3: инфраструктура, не кандидат)"; exit 3; }
+rm -f "$d/hdr"
+tok=$(printf '%s' "$resp" | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["access_token"])') \
+  || { echo "::error::в ответе OAuth нет access_token"; exit 3; }
+echo "::add-mask::$tok"
+{
+  echo "GIGACHAT_ACCESS_TOKEN=$tok"
+  echo "GIGACHAT_CA_BUNDLE=$d/bundle.pem"
+} >> "$GITHUB_ENV"
+echo "GigaChat: токен получен, набор сертификатов собран"

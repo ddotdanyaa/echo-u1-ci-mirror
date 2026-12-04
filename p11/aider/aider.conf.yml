@@ -1,0 +1,34 @@
+# .aider.conf.yml для путей K (одна правка Aider) в заданиях Actions. Имена ключей - по документации Aider
+# (aider.chat/docs/config/aider_conf.html, options.html). Кладётся в корень проверяемого дерева задания
+# ВНЕ коммита (scripts/run_aider.sh копирует и удаляет) либо передаётся --config.
+model: openai/coder                       # группа coder из litellm/config.yaml (запасные там)
+openai-api-base: http://127.0.0.1:4000/v1
+# openai-api-key не пишем: run_aider.sh передаёт LITELLM_MASTER_KEY через окружение (OPENAI_API_KEY)
+weak-model: openai/fast
+show-model-warnings: false                # имена openai/coder Aider не знает, предупреждения не нужны
+
+# Три обязательных флага контракта П11
+yes-always: true                          # --yes-always
+show-release-notes: false                 # --no-show-release-notes
+auto-commits: false                       # --no-auto-commits: коммитит задание, не Aider
+
+# Автозапуск тестов (документация Aider, раздел «Linting and testing»)
+auto-test: true                           # --auto-test
+# test-cmd задаёт run_aider.sh из карточки (точный тест задачи), переменная AIDER_TEST_CMD или --test-cmd
+auto-lint: true
+lint-cmd:
+  - "python: ruff check --select F821,F822,F823"   # 00.3: имена, которых нет; ловит NameError до CI
+
+# Чтобы Aider не оставлял следов в дереве и не создавал лишних коммитов в диффе кандидата
+dirty-commits: false
+gitignore: false                          # не дописывать .aider* в .gitignore (иначе .gitignore попадёт в дифф)
+analytics-disable: true
+check-update: false
+stream: false
+pretty: false
+suggest-shell-commands: false
+detect-urls: false
+timeout: 120
+input-history-file: /tmp/aider/input.history
+chat-history-file: /tmp/aider/chat.history.md
+llm-history-file: /tmp/aider/llm.history        # тела запросов не в дереве
