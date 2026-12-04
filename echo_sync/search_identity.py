@@ -173,21 +173,26 @@ def _lcs(a, b):
 
 
 def _tenses(text):
-    """Tense of every finite verb (a lemma alone erases it: «устанавливает» / «устанавливала» are two questions)."""
+    """Tense of every finite verb (a lemma alone erases it: «устанавливает» / «устанавливала» are two questions), and the case of every noun and pronoun by its lemma («кто убил Каина» / «кого убил Каин» are two questions: the roles are swapped).
+    Returns ``(sorted tenses, {lemma: sorted cases})``."""
     from . import ru_alignment as ru
-    out = []
+    out, cases = [], {}
     for word in re.findall(r'[а-я]+', _low(text)):
-        ru._lemma(word)
+        lemma = ru._lemma(word)
         with ru._LOCK:
             tag = ru._MORPH.parse(word)[0].tag
-        if tag.POS == 'VERB' and tag.tense and ru._lemma(word) not in _IGNORABLE:
+        if tag.POS == 'VERB' and tag.tense and lemma not in _IGNORABLE:
             out.append(tag.tense)
-    return sorted(out)
+        if tag.POS in ('NOUN', 'NPRO') and tag.case:
+            cases.setdefault(lemma, []).append(tag.case)
+    return sorted(out), {lemma: sorted(found) for lemma, found in cases.items()}
 
 
 def same_meaning(a, b):
     try:
-        if _tenses(a) != _tenses(b):
+        tenses_a, cases_a = _tenses(a)
+        tenses_b, cases_b = _tenses(b)
+        if tenses_a != tenses_b or any(cases_a[w] != cases_b[w] for w in cases_a.keys() & cases_b.keys()):
             return False
         left, right = _content(a), _content(b)
         if not left or not right or _protected(left) != _protected(right):
