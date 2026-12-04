@@ -4,6 +4,8 @@
 set -uo pipefail
 W="$GITHUB_WORKSPACE"; T="$RUNNER_TEMP"; WK="$W/w/.github/worker"; TG="$W/target"; OUT="$W/_out"; mkdir -p "$OUT"
 scrub() { sed -E 's/(sk-|AIza|Bearer |Basic |sk-or-v1-)[A-Za-z0-9_=+\/.-]{6,}/\1***/g'; }
+export PYTHONDONTWRITEBYTECODE=1
+PS=(":(exclude,glob)**/__pycache__/**" ":(exclude,glob)**/*.pyc" ":(exclude,glob).pytest_cache/**" ":(exclude,glob).aider*")
 t0=$(date +%s); stamp() { echo "[t+$(( $(date +%s) - t0 ))s] $*"; }
 fail() { echo "::error::sig=$1"; echo "sig=$1" > "$OUT/FAILED"; }
 printf '%s' "$CARD_JSON" > "$OUT/card.json"; printf '%s' "${HINT_PATCH:-}" > "$OUT/hint.patch"
@@ -11,6 +13,7 @@ python3 -I "$WK/card2task.py" --card "$OUT/card.json" --tree "$TG" --hint "$OUT/
 ID=$(python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1]))["id"])' "$OUT/meta.json")
 echo "card=$ID target=$TARGET base=$BASE_SHA drill=${DRILL:-none}"
 cd "$TG" || exit 1
+ORIG_BASE="$BASE_SHA"
 git config user.email worker@example.invalid; git config user.name worker
 # слой под правку (например KIT_tests: помощники тестов, ещё не влитые в цель): применяем и фиксируем локально, дифф считается от него
 if [ -n "${OVERLAY_PATCH:-}" ]; then
@@ -58,10 +61,13 @@ scrub < "$OUT/aider.out.txt" > "$OUT/a.tmp"; mv "$OUT/a.tmp" "$OUT/$ID.aider.log
 stamp "aider rc=$rc"; tail -25 "$OUT/$ID.aider.log"
 cp "$T/usage.jsonl" "$OUT/$ID.usage.jsonl" 2>/dev/null || : > "$OUT/$ID.usage.jsonl"
 
-git add -N -- . ':!.aider*' 2>/dev/null; git diff "$BASE_SHA" -- . ':!.aider*' > "$OUT/$ID.patch"
+git add -N -- . "${PS[@]}" 2>/dev/null; git diff "$BASE_SHA" -- . "${PS[@]}" > "$OUT/$ID.patch"
+# сверка: дифф ложится на базу (с тем же слоем) без правок
+git worktree add -q --detach "$T/vw" "$ORIG_BASE" && ( cd "$T/vw" && { [ ! -s "$OUT/overlay.patch" ] || { git apply "$OUT/overlay.patch" && git add -A; }; } && git apply --check "$OUT/$ID.patch" ) && APPLY=clean || APPLY=FAILED
+echo "apply-check на базе (слой + дифф): $APPLY"
 stamp "узкие тесты"; "$T/va/bin/python" -m pytest -q "${TFILES[@]}" > "$OUT/$ID.tests.txt" 2>&1; prc=$?; tail -5 "$OUT/$ID.tests.txt"
 
-PSECS="$PSECS" ORDER="${ORDER:-0}" GROUP="${GROUP:-aider}" RC=$rc PRC=$prc A0=$a0 A1=$a1 python3 -I - "$OUT" "$ID" <<'PY' | tee "$OUT/$ID.summary.txt"
+APPLY="$APPLY" PSECS="$PSECS" ORDER="${ORDER:-0}" GROUP="${GROUP:-aider}" RC=$rc PRC=$prc A0=$a0 A1=$a1 python3 -I - "$OUT" "$ID" <<'PY' | tee "$OUT/$ID.summary.txt"
 import json, os, re, sys, collections
 out, cid = sys.argv[1], sys.argv[2]
 meta = json.load(open(f"{out}/meta.json", encoding="utf8"))
@@ -72,7 +78,9 @@ models = collections.Counter(r.get("model") for r in ok)
 model = ok[0].get("model") if ok else None
 patch = open(f"{out}/{cid}.patch", encoding="utf8", errors="replace").read()
 files = re.findall(r"^diff --git a/(\S+) b/", patch, flags=re.M)
-tf = set(meta["test_files_added"]); code = [f for f in files if f not in tf and not f.startswith("tests/")]
+newf = re.findall(r"^diff --git a/(\S+) b/\S+
+new file mode", patch, flags=re.M)
+tf = set(meta["test_files_added"]) | {f for f in newf if f.startswith("tests/")}; code = [f for f in files if f not in tf and not f.startswith("tests/")]
 tl = open(f"{out}/{cid}.tests.txt", encoding="utf8", errors="replace").read().strip().splitlines()
 res = {"id": cid, "order": int(os.environ["ORDER"]), "source": f"aider:{model}", "affected_tests": meta["tests"] or meta["test_files"],
        "code_files": code, "test_files_added": sorted(tf & set(files)), "group": os.environ["GROUP"], "note": "",
@@ -80,7 +88,7 @@ res = {"id": cid, "order": int(os.environ["ORDER"]), "source": f"aider:{model}",
        "requests": len(rows), "ok_calls": len(ok), "failed_calls": len(bad), "models": dict(models),
        "tokens": [sum((r.get("tokens") or [0, 0])[0] or 0 for r in ok), sum((r.get("tokens") or [0, 0])[1] or 0 for r in ok)],
        "aider_secs": round(a1 - a0, 1), "first_ok_after_s": round(ok[0]["t_end"] - a0, 1) if ok else None,
-       "first_fail_after_s": round(bad[0]["t_end"] - a0, 1) if bad else None, "aider_rc": int(os.environ["RC"]), "diff_bytes": len(patch), "preflight_secs": float(os.environ.get("PSECS", 0)), "preflight_attempts": [{"model": r.get("model"), "event": r["event"], "code": r.get("code"), "secs": r["secs"]} for r in (json.loads(l) for l in open(f"{out}/preflight.jsonl", encoding="utf8") if l.strip())]}
+       "first_fail_after_s": round(bad[0]["t_end"] - a0, 1) if bad else None, "aider_rc": int(os.environ["RC"]), "diff_bytes": len(patch), "apply_check": os.environ["APPLY"], "preflight_secs": float(os.environ.get("PSECS", 0)), "preflight_attempts": [{"model": r.get("model"), "event": r["event"], "code": r.get("code"), "secs": r["secs"]} for r in (json.loads(l) for l in open(f"{out}/preflight.jsonl", encoding="utf8") if l.strip())]}
 json.dump(res, open(f"{out}/{cid}.json", "w", encoding="utf8"), ensure_ascii=False, indent=1)
 print(json.dumps({k: res[k] for k in ("id", "source", "requests", "ok_calls", "failed_calls", "models", "tokens", "aider_secs", "first_ok_after_s", "first_fail_after_s", "narrow_tests", "code_files")}, ensure_ascii=False))
 for r in bad: print("FAIL", r.get("model"), "code=", r.get("code"), "secs=", r["secs"], "|", (r.get("error") or "")[:300].replace("\n", " "))
@@ -89,5 +97,6 @@ PY
 if grep -rEl '(AIza[A-Za-z0-9_-]{10,}|sk-[A-Za-z0-9]{16,}|Bearer [A-Za-z0-9._-]{16,})' "$OUT"; then echo "::error::sig=infra:secret_in_artifacts"; rm -rf "${OUT:?}"/*; exit 1; fi
 if ! grep -q '"ok"' "$OUT/$ID.usage.jsonl" 2>/dev/null; then fail infra:no_motors; exit 1; fi
 [ -s "$OUT/$ID.patch" ] || { fail card:no_diff; exit 1; }
+[ "$APPLY" = clean ] || { fail card:patch_not_applicable; exit 1; }
 [ "$prc" = 0 ] || { fail card:tests_red; exit 1; }
 exit 0
