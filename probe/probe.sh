@@ -26,7 +26,7 @@ import json, sys, collections
 rows = [json.loads(l) for l in open(sys.argv[1], encoding="utf8") if l.strip()] if __import__("os").path.exists(sys.argv[1]) else []
 ok = [r for r in rows if r["event"] == "ok"]; bad = [r for r in rows if r["event"] == "fail"]
 print(f"attempts_at_proxy={len(rows)} ok={len(ok)} fail={len(bad)}")
-print("answered_models:", dict(collections.Counter(r.get("answered_model") or r.get("model") for r in ok)))
+print("answered_models:", dict(collections.Counter(r.get("model") for r in ok)))
 print("tokens(prompt,completion) per ok:", [r.get("tokens") for r in ok])
 print("secs per ok:", [r["secs"] for r in ok])
 for r in bad: print("FAIL", r.get("model"), "group=", r.get("group"), "code=", r.get("code"), "secs=", r["secs"], "body:", r.get("error"))
