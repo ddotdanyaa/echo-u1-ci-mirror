@@ -14,8 +14,8 @@ def clamp(x, lo, hi):
 
 
 def buggy_mean(xs):
-    # Известная ошибка игрушки: делим на len+1. Красный тест на неё - база красных.
-    return sum(xs) / (len(xs) + 1)
+    # Исправлено TOY-1: делим на len.
+    return sum(xs) / len(xs)
 
 
 def flaky_value():
