@@ -1,0 +1,9 @@
+{
+  "id": "TOY-H",
+  "affected_tests": [
+    "tests/test_toy.py::test_clamp"
+  ],
+  "note": "TOY-H: drill",
+  "order": 12,
+  "rejected": "красный: tests/test_toy.py::test_clamp"
+}
