@@ -9,11 +9,7 @@ cd "$W"; git config user.email probe@example.invalid; git config user.name probe
 python -m pip install -q pytest==9.1.1 2>&1 | tail -1
 stamp "pytest BEFORE"; python -m pytest -q 2>&1 | tail -4
 
-if [ "$MODE" = live ]; then
-  stamp "giga_token.sh"; bash p11/scripts/giga_token.sh 2>&1; echo "giga_token rc=$?"
-else
-  export LITELLM_CONFIG="$W/p11/litellm/config.mock.yaml"
-fi
+[ "$MODE" = mock ] && export LITELLM_CONFIG="$W/p11/litellm/config.mock.yaml"
 stamp "start_proxy.sh"; bash p11/scripts/start_proxy.sh 2>&1; echo "start_proxy rc=$?"
 stamp "run_aider.sh"; a0=$(date +%s)
 timeout 900 bash p11/scripts/run_aider.sh probe/card.txt tests/test_toy.py::test_mean_known_red --read tests/test_toy.py toyproj/core.py > "$OUT/aider.out.txt" 2>&1
@@ -40,7 +36,7 @@ PY
 echo "----- litellm.log: цепочка запасных (очищено, 60 строк)"; grep -iE "fallback|cooldown|exception|error|Rate|429|401|403|404" "$T/litellm.log" | scrub | cut -c1-350 | head -60
 # Проба групп по одной (после карточки, чтобы не вошла в её счёт): код, ответившая модель, тело отказа без ключей
 echo "----- проба групп (по одному запросу, без запасных)"
-for g in giga gemini-flash gemini-flash-lite gemma openrouter-free cohere; do
+for g in giga gemma gemini-flash-lite openrouter-free cohere; do
   k=$(cat "$T/litellm.key"); c=$(curl -sS -m 90 -o "$T/g.json" -w '%{http_code}' http://127.0.0.1:4000/v1/chat/completions     -H "Authorization: Bearer $k" -H 'Content-Type: application/json'     -d "{\"model\":\"$g\",\"messages\":[{\"role\":\"user\",\"content\":\"Say ok\"}],\"max_tokens\":8,\"fallbacks\":[],\"num_retries\":0}" 2>&1) || c="curl-fail"
   echo "$g http=$c $(python3 -I -c 'import json,sys
 try:

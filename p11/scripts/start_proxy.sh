@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Поднять LiteLLM-прокси в задании (свой venv) и дождаться готовности.
-# Вход: окружение `agents` (ключи); GigaChat-токен подхватывается из файла $RUNNER_TEMP/giga/env, если giga_token.sh выполнен (в этом же шаге или раньше).
+# Вход: окружение `agents` (ключи).
 # Необязательно: LITELLM_CONFIG (по умолчанию litellm/config.yaml), LITELLM_VERSION (по умолчанию закреплена ниже).
 # Выход: ключ прокси в файле $RUNNER_TEMP/litellm.key (работает в одном шаге и между шагами), журнал попыток $RUNNER_TEMP/usage.jsonl.
 set -euo pipefail
@@ -13,7 +13,6 @@ else LITELLM_MASTER_KEY="${LITELLM_MASTER_KEY:-sk-$(openssl rand -hex 16)}"; pri
 export LITELLM_MASTER_KEY
 echo "::add-mask::$LITELLM_MASTER_KEY"
 echo "LITELLM_MASTER_KEY=$LITELLM_MASTER_KEY" >> "${GITHUB_ENV:-/dev/null}"
-if [ -s "$T/giga/env" ]; then set -a; . "$T/giga/env"; set +a; fi
 export USAGE_LOG="$T/usage.jsonl"; : > "$USAGE_LOG"
 export PYTHONPATH="$here/litellm${PYTHONPATH:+:$PYTHONPATH}"   # usage_log.py
 python3 -m venv "$T/vl"
