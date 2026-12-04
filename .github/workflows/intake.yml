@@ -22,8 +22,8 @@ on:
         type: boolean
         default: true
       tm_version:
-        description: "версия task-master-ai (после первого запуска закрепить числом)"
-        default: "latest"
+        description: "версия task-master-ai; закреплена 05.12 после первого удачного запуска (run 47446030038)"
+        default: "0.43.1"
       ignore_andon:
         description: "приём только готовит карточки в queue/cards и ничего не выдаёт исполнителям: Андон 'до захвата' его не останавливает, если true"
         type: boolean
