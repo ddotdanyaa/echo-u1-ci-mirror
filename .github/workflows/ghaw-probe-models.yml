@@ -1,0 +1,22 @@
+# GHAW: проба списка моделей Google с машины GitHub (имена моделей, без ключей в выводе). Только dispatch на main.
+name: ghaw-probe-models
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: agents
+    env:
+      K1: ${{ secrets.GEMINI_API_KEY }}
+      K2: ${{ secrets.GEMINI_API_KEY_2 }}
+    steps:
+      - run: |
+          for n in 1 2; do
+            eval k=\$K$n
+            echo "== ключ $n: длина ${#k}"
+            curl -s -o r$n.json -w "http=%{http_code}\n" "https://generativelanguage.googleapis.com/v1beta/models?pageSize=200" -H "x-goog-api-key: $k"
+            jq -r '.models[]? | select(.supportedGenerationMethods|index("generateContent")) | .name' r$n.json | grep -i "flash\|gemma\|pro" | tr '\n' ' '; echo
+            jq -r '.error.message? // empty' r$n.json | cut -c1-200
+          done
