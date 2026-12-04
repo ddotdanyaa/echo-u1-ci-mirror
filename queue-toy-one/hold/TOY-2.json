@@ -1,0 +1,7 @@
+{
+ "id": "TOY-2",
+ "source": "phase A toy: NEGATIVE probe, breaks add()",
+ "affected_tests": ["tests/test_toy.py"],
+ "note": "TOY-2: negative probe - breaks add(), new red test_add must be rejected",
+ "order": 2
+}

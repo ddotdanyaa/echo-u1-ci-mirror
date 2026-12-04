@@ -1,0 +1,7 @@
+{
+ "id": "TOY-1",
+ "source": "phase A toy: fix buggy_mean (divide by len)",
+ "affected_tests": ["tests/test_toy.py"],
+ "note": "TOY-1: fix buggy_mean in toyproj/core.py so test_mean_known_red turns green; tests untouched",
+ "order": 1
+}
