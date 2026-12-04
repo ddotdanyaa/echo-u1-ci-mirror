@@ -572,6 +572,12 @@ def _dash_only(gap):
     return bool(_GAP_DASH.search(gap)) and not re.search(r'[,;:.!?…()]', gap)
 
 
+def _colon_only(gap):
+    """26.11-1: a colon and no other mark between two words. A short phrase with a colon (the whole first sentence fits the first window) is said as ONE portion: the
+    colon sounds as a pause, so a cut at it costs as a dash does (``meaning_cuts``); a sentence too long for the window is still cut there."""
+    return bool(re.fullmatch(r'\s*:\s*', gap))
+
+
 def _meaning_break(token):
     """``_break`` for clauses: a quotation mark is no boundary («безопасный «образец» возбудителя» is one phrase), nor is a dash alone (g27)."""
     if token.brk == 2 and (not _CLAUSE_PUNCTUATION.search(token.gap) or (_sense() and _dash_only(token.gap))):
@@ -1431,6 +1437,8 @@ def meaning_cuts(text, settings, *, final, number=False):
             cost += link - CLAUSE_BONUS[brk]
             if first_end is not None:                   # the rest of the sentence is known: is it long enough to stand alone?
                 cost += _short_cost(first_end - i, False, cfg)
+                if _colon_only(token.gap) and first_end + 1 <= cap and sum(t.syl for t in tokens[:first_end + 1]) <= max_syl:
+                    cost += LINK_DASH                   # 26.11-1: a short phrase with a colon is one portion
         cuts.append(MeaningCut(end, words, syl, cost, brk, whole, not whole and link >= LINK_HEAD, verb))
         if whole:
             complete = True
