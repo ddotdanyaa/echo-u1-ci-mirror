@@ -7,8 +7,8 @@ permissions:
   contents: read
 environment: agents
 engine:
-  id: pi
-  model: google/gemini-3.5-flash-lite
+  id: gemini
+  model: gemini-3.5-flash-lite
 checkout:
   ref: toy/one
   fetch-depth: 0
