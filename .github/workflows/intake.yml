@@ -175,7 +175,7 @@ jobs:
               sel = names
           else:
               sel = [x.strip() for x in want.split(",") if x.strip() in names]
-          pathlib.Path("selected.txt").write_text("\n".join(sel), encoding="utf-8")
+          pathlib.Path("selected.txt").write_text("\n".join(sel) + "\n", encoding="utf-8")
           print("rows in export", len(names), "selected", len(sel))
           PY
         env:
