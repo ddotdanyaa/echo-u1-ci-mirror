@@ -200,9 +200,8 @@ jobs:
     name: s0
     needs: prepare
     if: ${{ needs.prepare.outputs.go == 'true' }}
-    permissions:
-      contents: read
-    uses: ./.github/workflows/s0_missing.yml
+    permissions: {}   # DRILL6
+    uses: ./.github/workflows/s0.yml
     with:
       sha: ${{ needs.prepare.outputs.sha }}
 
