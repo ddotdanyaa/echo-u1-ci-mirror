@@ -112,14 +112,17 @@ jobs:
                   mapfile -t fl < <(echo "$a" | jq -r --arg t "$tt" --arg w "${wf%.yml}" '((if $w=="train" then {target:$t} else {} end) + ((.inputs // {}) | if $w=="train" then . else del(.target) end)) | to_entries[] | select(.value != null and .value != "") | "-f\n\(.key)=\(.value)"')
                   gh workflow run "${wf%.yml}.yml" --ref main "${fl[@]}" ;;
                 rollback)
-                  # откат main на последнюю исправную версию станка: новый коммит с деревом station-lkg, обычный push, без force
-                  if ! git -C rb ls-remote --exit-code --heads origin station-lkg >/dev/null 2>&1; then
-                    echo "rollback: ветки station-lkg нет, откатывать не на что - выход без действий"; continue
-                  fi
-                  git -C rb config user.name "echo-guard"; git -C rb config user.email "echo-guard@users.noreply.github.com"
-                  git -C rb fetch -q origin +refs/heads/station-lkg:refs/heads/station-lkg
-                  python -I -X utf8 gates/gate/lkg.py rollback --repo rb --remote origin; lrc=$?
-                  [ $lrc -eq 0 ] || echo "::error::sig=rollback_failed:rc=$lrc" ;;
+                  # станок не стартует: сторож файлы запуска не откатывает (GITHUB_TOKEN не пишет в .github/workflows,
+                  # дерево station-lkg стёрло бы чужие файлы). Он включает Андон всех целей с подписью; откатывает координатор.
+                  sig=$(echo "$a" | jq -r '.sig // "station_broken"'); why=$(echo "$a" | jq -r '.why // ""')
+                  for T in $TARGETS; do
+                    if andon_on_p "$T"; then echo "andon $T: уже стоит"; continue; fi
+                    af=$(apath "$T")
+                    body=$(jq -nc --arg s "$sig" --arg w "$why" --arg at "$(date -u +%FT%TZ)" '{sig:$s,why:$w,by:"guard",at:$at}')
+                    if gh api -X PUT "repos/$R/contents/$af" -f message="andon $(date -u +%FT%TZ): $sig" \
+                        -f content="$(printf '%s\n' "$body" | base64 -w0)" -f branch=main >/dev/null; then echo "andon $T включён: $sig"
+                    else echo "::error::sig=andon_put_failed:$T"; fi
+                  done ;;
                 andon_on)
                   # ровно тот файл, что назвал сторож (andon_file); запасной путь - по цели
                   at=$(echo "$a" | jq -r --arg d "$MAIN_T" '.target // $d')

@@ -148,13 +148,17 @@ jobs:
               case "$skip" in *",$id,"*) continue ;; esac
               p="../fg/$QDIR/ready/$id.patch"
               # ворота диффа против текущей вершины кандидата (после предыдущих правок пачки)
-              gout=$(python -I -X utf8 ../gates/gate/diff_gate.py --diff "$p" --require-ruff $nokeep); grc=$?
+              # код ворот ловим явно: под bash -e голое `x=$(cmd); grc=$?` роняло всё звено молча на первом же отказе правки
+              if gout=$(python -I -X utf8 ../gates/gate/diff_gate.py --diff "$p" --require-ruff $nokeep); then grc=0; else grc=$?; fi
               echo "diff_gate $id: код $grc"
-              if [ $grc -eq 3 ]; then
+              if [ "$grc" -eq 3 ]; then
                 echo "::error::sig=infra:diff_gate:$(echo "$gout" | jq -r '.detail // "?"' 2>/dev/null | tr -dc 'A-Za-z0-9_ .:=/-' | cut -c1-100)"; exit 1
-              elif [ $grc -ne 0 ]; then
-                rule=$(echo "$gout" | jq -r '.rule // "?"' 2>/dev/null)
+              elif [ "$grc" -eq 1 ]; then
+                rule=$(echo "$gout" | jq -r '.rule // "?"' 2>/dev/null || echo "?")
+                echo "diff_gate $id: отказ, правило $rule"
                 conflicts=$(echo "$conflicts" | jq -c --arg i "$id" --arg w "ворота диффа: $rule" '. + [{id:$i,why:$w}]'); skip="$skip$id,"; continue
+              elif [ "$grc" -ne 0 ]; then
+                echo "::error::sig=gate_code:$grc"; exit 1
               fi
               note=$(jq -r '.note // "patch"' "../fg/$QDIR/ready/$id.json" 2>/dev/null | head -n1 | cut -c1-120)
               if git apply --3way "$p" > ../apply.log 2>&1 && ! git diff --cached --quiet; then
@@ -170,8 +174,9 @@ jobs:
             [ "$applied" = "[]" ] && break
             # gitleaks по base..HEAD; в журнал только код и число находок
             rm -f "$RUNNER_TEMP/gl/report.json"
-            "$RUNNER_TEMP/gl/gitleaks" git . --log-opts="$base..HEAD" --redact --no-banner --log-level fatal --exit-code 7 \
-              --report-format json --report-path "$RUNNER_TEMP/gl/report.json" >/dev/null 2>&1; glrc=$?
+            # код 7 = находка: под bash -e его нельзя оставлять голым `cmd; glrc=$?`
+            if "$RUNNER_TEMP/gl/gitleaks" git . --log-opts="$base..HEAD" --redact --no-banner --log-level fatal --exit-code 7 \
+              --report-format json --report-path "$RUNNER_TEMP/gl/report.json" >/dev/null 2>&1; then glrc=0; else glrc=$?; fi
             nfind=$(jq 'length' "$RUNNER_TEMP/gl/report.json" 2>/dev/null || echo 0)
             echo "gitleaks base..HEAD: код $glrc, находок $nfind"
             if [ $glrc -eq 0 ]; then break; fi
@@ -333,12 +338,20 @@ jobs:
           ready_count() { ls fg/$QDIR/ready/*.patch 2>/dev/null | wc -l; }
           next_link() {    # next_link [-f ids=...] [-f retry=...]
             echo "следующее звено: $*"
-            gh workflow run train.yml --ref "$GITHUB_REF_NAME" -f target="$TARGET" "$@"
+            local out dc
+            if ! out=$(gh workflow run train.yml --ref "$GITHUB_REF_NAME" -f target="$TARGET" "$@" 2>&1); then
+              dc=$(echo "$out" | grep -oE 'HTTP [0-9]+' | head -n1 | tr -dc '0-9')
+              echo "$out" | head -c 600
+              echo "::error::sig=infra:dispatch_rejected:${dc:-unknown}"; exit 1
+            fi
           }
           reject() {       # reject ID причина
             mkdir -p fg/$QDIR/rejected
             [ -f "fg/$QDIR/ready/$1.patch" ] && mv "fg/$QDIR/ready/$1.patch" fg/$QDIR/rejected/
-            [ -f "fg/$QDIR/ready/$1.json" ] && jq --arg w "$2" '. + {rejected:$w}' "fg/$QDIR/ready/$1.json" > "fg/$QDIR/rejected/$1.json" && rm "fg/$QDIR/ready/$1.json"
+            if [ -f "fg/$QDIR/ready/$1.json" ]; then
+              jq --arg w "$2" '. + {rejected:$w}' "fg/$QDIR/ready/$1.json" > "fg/$QDIR/rejected/$1.json" && rm "fg/$QDIR/ready/$1.json"
+            fi
+            return 0
           }
           fg_push() {      # fg_push "сообщение": коммит и push с повтором при гонке писателей
             git -C fg add -A
