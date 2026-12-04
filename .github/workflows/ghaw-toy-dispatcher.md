@@ -20,8 +20,8 @@ permissions:
   contents: read
 environment: agents
 engine:
-  id: pi
-  model: google/gemini-3.5-flash-lite
+  id: gemini
+  model: gemini-3.5-flash-lite
 network:
   allowed: [defaults, generativelanguage.googleapis.com]
 tools:
