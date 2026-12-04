@@ -96,7 +96,12 @@ jobs:
             jq -c '.actions[]?' watch_out.json | while read -r a; do
               do_=$(echo "$a" | jq -r .do); run=$(echo "$a" | jq -r '.run_id // empty'); wf=$(echo "$a" | jq -r '.workflow // empty')
               case "$do_" in
-                cancel)        gh run cancel "$run" ;;
+                cancel)
+                  # sig=hang считает время с createdAt: запуск, ждущий свободных машин, выглядит зависшим. Не снимаем, пока есть задания в очереди.
+                  if [ "$(echo "$a" | jq -r .sig)" = "hang" ] && gh run view "$run" --json jobs --jq 'any(.jobs[]; .status=="queued" or .status=="waiting" or .status=="pending")' 2>/dev/null | grep -q true; then
+                    echo "запуск $run: задания ждут машины, это не зависание - отмена пропущена (sig=queue_wait)"; continue
+                  fi
+                  gh run cancel "$run" ;;
                 rerun_failed)  gh run rerun "$run" --failed ;;
                 dispatch)
                   tt=$(echo "$a" | jq -r --arg d "$MAIN_T" '.inputs.target // $d')
