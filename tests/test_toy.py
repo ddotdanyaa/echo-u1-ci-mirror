@@ -26,3 +26,8 @@ def test_flaky_switch():
 def test_double():
     from toyproj.core import double
     assert double(4) == 8
+
+
+def test_halve():
+    from toyproj.core import halve
+    assert halve(8) == 4
