@@ -10,6 +10,7 @@ on:
       target: {description: "ветка цели (toy/one или claude/one)", required: true, type: string}
       base_sha: {description: "SHA базы на цели", required: true, type: string}
       hint_patch: {description: "подсказка: прежний патч (необязательно)", required: false, type: string, default: ""}
+      overlay_patch: {description: "слой под правку: патч, который применяется до работы (например KIT_tests); дифф результата считается от него", required: false, type: string, default: ""}
       order: {required: false, type: number, default: 0}
       group: {required: false, type: string, default: "aider"}
       drill: {description: "учение: wrongname | hang | allbad", required: false, type: string, default: ""}
@@ -24,6 +25,7 @@ on:
       target: {description: "ветка цели", required: true, type: string}
       base_sha: {description: "SHA базы", required: true, type: string}
       hint_patch: {description: "подсказка: прежний патч", required: false, type: string, default: ""}
+      overlay_patch: {description: "слой под правку: патч, который применяется до работы (например KIT_tests); дифф результата считается от него", required: false, type: string, default: ""}
       order: {required: false, type: number, default: 0}
       group: {required: false, type: string, default: "aider"}
       drill: {required: false, type: string, default: ""}
@@ -71,6 +73,7 @@ jobs:
           TARGET: ${{ inputs.target }}
           BASE_SHA: ${{ inputs.base_sha }}
           HINT_PATCH: ${{ inputs.hint_patch }}
+          OVERLAY_PATCH: ${{ inputs.overlay_patch }}
           ORDER: ${{ inputs.order }}
           GROUP: ${{ inputs.group }}
           DRILL: ${{ inputs.drill }}
