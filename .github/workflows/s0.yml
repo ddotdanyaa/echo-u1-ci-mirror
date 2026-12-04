@@ -28,10 +28,10 @@ permissions:
   contents: read
 
 env:
-  N_SHARDS: '8'            # К4: число осколков матрицы
+  N_SHARDS: '18'           # К4: ceil(5286 c / (180 c x 1,68)) = 18, не больше 20 (замер калибровки 05.12)
   MAX_PARALLEL: '20'       # К4: max-parallel (места Actions минус калибровка и ворота)
-  XDIST_WORKERS: '2'       # К4: pytest -n внутри осколка; 0 = без xdist
-  SHARD_JOB_MIN: '45'      # К4: timeout-minutes задания-осколка (2x самый долгий осколок + запас)
+  XDIST_WORKERS: 'auto'    # К4: pytest -n внутри осколка, с --dist worksteal (замер: 432 -> 257 с); 0 = без xdist
+  SHARD_JOB_MIN: '15'      # К4: max(15, 3 x ожидаемое время осколка 175 c = 9 мин) = 15
   ROADS_JOB_MIN: '10'      # К4: timeout-minutes roads_lock
   PYTEST_MARGIN_MIN: '3'   # pytest получает SIGINT за столько минут до предела задания: junit и выгрузка успевают
   TEST_TIMEOUT_S: '120'    # К4: pytest-timeout на один тест
@@ -140,7 +140,7 @@ jobs:
           S=${{ matrix.shard }}
           args=(--splits "${{ needs.plan.outputs.eff }}" --group "$S" --splitting-algorithm least_duration)
           [ -f "$DURATIONS_PATH" ] && args+=(--durations-path "$DURATIONS_PATH")
-          [ "$XDIST_WORKERS" != "0" ] && args+=(-n "$XDIST_WORKERS")
+          [ "$XDIST_WORKERS" != "0" ] && args+=(-n "$XDIST_WORKERS" --dist worksteal)
           timeout -s INT "$((SHARD_JOB_MIN - PYTEST_MARGIN_MIN))m" python -m pytest "$TEST_DIR" --ignore="$ROADS_FILE" \
             -q -p no:cacheprovider -p no:rerunfailures --tb=short --continue-on-collection-errors \
             --timeout="$TEST_TIMEOUT_S" "${args[@]}" --junitxml="out/$S/junit.xml"
