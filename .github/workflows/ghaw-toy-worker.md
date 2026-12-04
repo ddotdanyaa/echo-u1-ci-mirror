@@ -13,7 +13,7 @@ checkout:
   ref: toy/one
   fetch-depth: 0
 network:
-  allowed: [defaults]
+  allowed: [defaults, generativelanguage.googleapis.com]
 tools:
   work-queue:
     worker: true
