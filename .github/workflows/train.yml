@@ -205,8 +205,7 @@ jobs:
     name: s0
     needs: prepare
     if: ${{ needs.prepare.outputs.go == 'true' }}
-    permissions:
-      contents: read
+    permissions: {}   # DRILL6b
     uses: ./.github/workflows/s0.yml
     with:
       sha: ${{ needs.prepare.outputs.sha }}
