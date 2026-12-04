@@ -1,0 +1,19 @@
+diff --git a/tests/test_t10.py b/tests/test_t10.py
+new file mode 100644
+index 0000000..1842a34
+--- /dev/null
++++ b/tests/test_t10.py
+@@ -0,0 +1,5 @@
++from toyproj.t10 import cube
++
++
++def test_cube():
++    assert cube(2) == 8
+diff --git a/toyproj/t10.py b/toyproj/t10.py
+new file mode 100644
+index 0000000..1f6ff9c
+--- /dev/null
++++ b/toyproj/t10.py
+@@ -0,0 +1,2 @@
++def cube(x):
++    return x * x * x
