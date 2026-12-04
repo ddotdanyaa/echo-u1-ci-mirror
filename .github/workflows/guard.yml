@@ -136,7 +136,7 @@ jobs:
             andon=false; andon_on_p "$T" && andon=true
             # страховка цели: очередь цели непуста, её Андона нет, её звена нет - запустить звено
             if [ "$andon" != "true" ] && ! train_active "$T"; then
-              cnt=$(gh api "repos/$R/contents/$(qdir "$T")/ready?ref=$GATES_BRANCH" -q '[.[] | select(.name|endswith(".patch"))] | length' 2>/dev/null || echo 0)
+              cnt=$(gh api "repos/$R/contents/$(qdir "$T")/ready?ref=$GATES_BRANCH" -q '[.[] | select(.name|endswith(".patch"))] | length' 2>/dev/null || true); case "$cnt" in ''|*[!0-9]*) cnt=0 ;; esac
               if [ "${cnt:-0}" -gt 0 ]; then
                 echo "очередь $T: $cnt, звена нет - запуск"
                 dispatch_train "$T"
