@@ -12,6 +12,11 @@ ID=$(python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1]))["id"])' "
 echo "card=$ID target=$TARGET base=$BASE_SHA drill=${DRILL:-none}"
 cd "$TG" || exit 1
 git config user.email worker@example.invalid; git config user.name worker
+# слой под правку (например KIT_tests: помощники тестов, ещё не влитые в цель): применяем и фиксируем локально, дифф считается от него
+if [ -n "${OVERLAY_PATCH:-}" ]; then
+  printf '%s' "$OVERLAY_PATCH" > "$OUT/overlay.patch"
+  if git apply "$OUT/overlay.patch"; then git add -A && git commit -qm overlay && BASE_SHA=$(git rev-parse HEAD); echo "слой применён, дифф от $BASE_SHA"; else fail card:overlay_failed; exit 1; fi
+fi
 # тесты из подсказки (только файлы test_files_added): без них нечем проверять
 if [ -s "$OUT/hint.patch" ]; then
   inc=(); for f in $(python3 -I -c 'import json,sys;print(" ".join(json.load(open(sys.argv[1]))["test_files_added"]))' "$OUT/meta.json"); do inc+=("--include=$f"); done
@@ -42,8 +47,7 @@ import json, sys
 t0 = float(sys.argv[2])
 for l in open(sys.argv[1], encoding="utf8"):
     if l.strip():
-        r = json.loads(l); print("preflight", r["event"], r.get("model"), "code=", r.get("code"), "t_end=+%.1fs" % (r["t_end"] - t0), "|", (r.get("error") or "")[:200].replace("
-", " "))
+        r = json.loads(l); print("preflight", r["event"], r.get("model"), "code=", r.get("code"), "t_end=+%.1fs" % (r["t_end"] - t0), "|", (r.get("error") or "")[:200].replace(chr(10), " "))
 PY
 echo "preflight http=$pc secs=$PSECS"
 if [ "$pc" != 200 ]; then head -c 400 "$T/pre.json" | scrub; echo; fail infra:no_motors; exit 1; fi
