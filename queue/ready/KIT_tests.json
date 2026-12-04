@@ -1,0 +1,7 @@
+{
+ "id": "KIT_tests",
+ "source": "test helpers from 41b4752e (read-only scratch objects), additions only, LF",
+ "affected_tests": [],
+ "order": 0,
+ "note": "no backlog row (decision 19). Files: tests/break/answer_route/bk_common.py, tests/helpers_fast_fake.py, tests/verify/kind_a/kind_a_kit.py, tests/verify/portion/portion_kit.py, tests/verify/question/question_kit.py. Imports of these files into the product code (echo_sync names absent on f23dbb3b) are not fixable by additions: see README"
+}

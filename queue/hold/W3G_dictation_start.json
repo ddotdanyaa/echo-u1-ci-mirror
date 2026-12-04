@@ -1,0 +1,19 @@
+{
+ "id": "W3G_dictation_start",
+ "source": "s3_lane2 card d5f0a291 (kind row, base-v8 41b4752e minus fix); fix = git diff d5f0a291 41b4752e -- echo_sync, 3-way on f23dbb3b; test files from 41b4752e, LF",
+ "affected_tests": [
+  "tests/test_c22_repeat_wiring.py::test_a_stop_inside_the_portion_while_dictating_is_helped_later_from_its_word",
+  "tests/verify/portion/test_v_F9.py::test_silence_while_dictating_brings_the_same_portion_again_in_about_a_second",
+  "tests/test_c24_lecture.py::test_the_connected_talk"
+ ],
+ "note": "",
+ "order": 12,
+ "code_files": [
+  "echo_sync/cm_kind.py"
+ ],
+ "test_files_added": [
+  "tests/verify/portion/test_v_F9.py"
+ ],
+ "group": "extra",
+ "hold_reason": "tests need names absent in f23dbb3b (pen_wait / timer_policy.*) (decision 28, day1_dag.md); day-2 card"
+}

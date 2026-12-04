@@ -1,0 +1,19 @@
+{
+ "id": "bv_w22_phone_drop_clean",
+ "source": "s3_lane2 card 31336eeb (kind row, base-v8 41b4752e minus fix); fix = git diff 31336eeb 41b4752e -- echo_sync, 3-way on f23dbb3b; test files from 41b4752e, LF",
+ "affected_tests": [
+  "tests/break/world/test_w_host_world.py::test_w22_the_phone_line_drops_in_the_middle_of_the_answer_the_host_ends_cleanly_without_errors",
+  "tests/break/world/test_w_host_world.py::test_w21_the_helper_pipe_dies_in_the_middle_of_the_call_the_next_question_is_not_met_with_silence",
+  "tests/break/world/test_w_host_world.py::test_w23_the_owner_breaks_in_while_the_cloud_still_streams_the_old_answer_the_old_rest_is_never_voiced"
+ ],
+ "note": " Test imports bk_common from tests/break/answer_route: needs tests/break/world/conftest.py sys.path (conftest is refused by gate P2), so it fails on import until that is decided.",
+ "order": 5,
+ "code_files": [
+  "echo_sync/controlled_host.py"
+ ],
+ "test_files_added": [
+  "tests/break/world/test_w_host_world.py"
+ ],
+ "group": "registry8",
+ "hold_reason": "tests need names absent in f23dbb3b / new conftest (decision 28, day1_dag.md); day-2 card"
+}

@@ -1,0 +1,16 @@
+{
+ "id": "rel_base_g3_matrix_bystander_joined",
+ "source": "s3_lane2 card 0c195083 (kind rel, base-v8 41b4752e minus fix); fix = git diff 0c195083 41b4752e -- echo_sync, 3-way on f23dbb3b; test files from 41b4752e, LF",
+ "affected_tests": [
+  "tests/test_g3_matrix.py::test_dev[by_question]",
+  "tests/test_g3_matrix.py::test_holdout[by_question]"
+ ],
+ "note": "",
+ "order": 9,
+ "code_files": [
+  "echo_sync/cm_answer.py",
+  "echo_sync/cm_question.py"
+ ],
+ "test_files_added": [],
+ "group": "extra"
+}

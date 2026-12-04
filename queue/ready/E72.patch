@@ -1,0 +1,48 @@
+diff --git a/echo_sync/utterance_judge.py b/echo_sync/utterance_judge.py
+index 547564b1..58c74557 100644
+--- a/echo_sync/utterance_judge.py
++++ b/echo_sync/utterance_judge.py
+@@ -81,7 +81,7 @@ def not_addressed(text, sources, *, share=None, min_words=None, long_words=None,
+     return None
+ 
+ 
+-ASK_ANSWER_STEMS, ASK_ANSWER_WORDS = 3, 8      # U35 (a): a long breath with no form is a task when the model's reply is a reply of substance (this many words) that carries this many significant words of it
++ASK_ANSWER_STEMS, ASK_ANSWER_WORDS = 3, 7      # U35 (a): a long breath with no form is a task when the model's reply is a reply of substance (this many words) that carries this many significant words of it. E72: было 8; факт короткий («Битва при Калке произошла в 1223 году.» — 7 слов, 3 слова вопроса), реплей звонка 10:27 (реплики на 151 и 253 с); порог ответа один, второго нет
+ ANSWER_STEMS, ANSWER_WORDS = 2, 4              # U117: a remark of somebody else answers the question asked when it is no shorter than this and says this many of the question's own significant words; «хороший вопрос» is a remark about it
+ 
+ 
+diff --git a/tests/test_e72_short_fact.py b/tests/test_e72_short_fact.py
+new file mode 100644
+index 00000000..60346ab1
+--- /dev/null
++++ b/tests/test_e72_short_fact.py
+@@ -0,0 +1,29 @@
++"""E72: a long remark with no question form that ends on a question is answered by a short fact (7 words, 3 words of the question), not dropped by ``_talk_no_question``.
++A reply that carries fewer than 3 words of the remark stays talk (h29 / U35). Through the real ControlledMedia (the stand of test_h3_tempo)."""
++import sys
++from pathlib import Path
++
++import pytest
++
++sys.path.insert(0, str(Path(__file__).resolve().parent))
++from test_h3_tempo import call      # noqa: F401 - call is the fixture
++from test_h5_live import asked
++from test_h7 import CALL_1027, SAID_KALKA, job_answers
++
++
++def run(call, said, reply):
++    rig = call(**CALL_1027)
++    asked(rig, said)
++    rig.pump(0.4)
++    job_answers(rig, 0, reply)
++    rig.pump(0.2)
++    return rig
++
++
++def test_a_short_fact_of_seven_words_with_the_words_of_the_question_is_said(call):
++    assert run(call, SAID_KALKA, 'Битва при Калке произошла в 1223 году.').said() == ['Битва при Калке произошла в 1223 году.']
++
++
++@pytest.mark.parametrize('reply', ['Битва была давно, в тринадцатом веке, это известно.', 'Да, это интересная тема, давай обсудим её подробнее потом.'])
++def test_a_reply_with_fewer_than_three_words_of_the_remark_stays_talk(call, reply):
++    assert run(call, SAID_KALKA, reply).said() == []

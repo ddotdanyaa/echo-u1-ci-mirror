@@ -1,0 +1,32 @@
+{
+ "id": "rel_f6fb83d6_1",
+ "source": "s3_lane2 card 8783f05b (kind rel, base-v8 41b4752e minus fix); fix = git diff 8783f05b 41b4752e -- echo_sync, 3-way on f23dbb3b; test files from 41b4752e, LF",
+ "affected_tests": [
+  "tests/break/answer_route/test_night_q05_correction_roads.py::test_a_denied_answer_is_corrected_at_once_and_only_the_corrected_one_sounds_in_every_order_of_the_three_roads",
+  "tests/break/answer_route/test_b_answer_order.py::test_b01_the_late_road_of_the_old_question_is_never_heard_after_the_new_question",
+  "tests/break/answer_route/test_b_answer_order.py::test_b02_two_questions_in_one_tick_of_the_ear_only_the_second_is_answered_once",
+  "tests/break/answer_route/test_b_answer_order.py::test_b03_the_second_question_a_moment_after_the_first_is_not_answered_with_the_first",
+  "tests/break/answer_route/test_b_answer_order.py::test_b04_the_cloud_answers_the_old_question_after_the_new_one_it_is_not_spoken_as_the_new_answer",
+  "tests/break/answer_route/test_b_answer_order.py::test_b05_the_same_question_three_times_before_the_answer_is_answered_once",
+  "tests/break/answer_route/test_b_answer_order.py::test_b06_the_late_road_after_the_phrase_of_the_system_says_nothing",
+  "tests/break/answer_route/test_b_answer_order.py::test_b07_a_blip_of_the_network_that_is_over_in_a_second_does_not_hold_the_next_question",
+  "tests/break/answer_route/test_b_answer_roads.py::test_b08_every_road_torn_off_after_its_first_word_no_fragment_is_dictated_and_the_listener_is_not_left_silent",
+  "tests/break/answer_route/test_b_answer_roads.py::test_b09_a_reserve_road_torn_off_after_its_word_the_next_reserve_road_answers_whole",
+  "tests/break/answer_route/test_night_r04_late_cloud.py::test_the_cloud_that_came_at_the_7th_second_is_not_announced_as_gone_before_a_question_that_needs_it",
+  "tests/test_r_e22_3_cloud_for_late_job.py::test_a_cloud_text_comes_in_the_time_of_a_silent_job_and_is_said",
+  "tests/test_r_e22_3_cloud_for_late_job.py::test_a_refused_cloud_text_leaves_the_job_alive_and_it_answers"
+ ],
+ "note": "",
+ "order": 8,
+ "code_files": [
+  "echo_sync/cm_answer.py"
+ ],
+ "test_files_added": [
+  "tests/break/answer_route/test_b_answer_order.py",
+  "tests/break/answer_route/test_b_answer_roads.py",
+  "tests/break/answer_route/test_night_q05_correction_roads.py",
+  "tests/break/answer_route/test_night_r04_late_cloud.py",
+  "tests/test_r_e22_3_cloud_for_late_job.py"
+ ],
+ "group": "registry8"
+}

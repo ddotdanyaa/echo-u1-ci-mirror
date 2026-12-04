@@ -1,0 +1,14 @@
+{
+ "id": "rel_base_fn_4_09b_colon_one_portion",
+ "source": "s3_lane2 card e8787d04 (kind rel, base-v8 41b4752e minus fix); fix = git diff e8787d04 41b4752e -- echo_sync, 3-way on f23dbb3b; test files from 41b4752e, LF",
+ "affected_tests": [
+  "tests/registry/test_fn_4_09b.py::test_control_a_question_only_the_bank_holds_is_answered_from_the_bank"
+ ],
+ "note": "",
+ "order": 10,
+ "code_files": [
+  "echo_sync/portioner.py"
+ ],
+ "test_files_added": [],
+ "group": "extra"
+}

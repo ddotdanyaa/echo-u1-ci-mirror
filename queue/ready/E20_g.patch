@@ -1,0 +1,26 @@
+diff --git a/echo_sync/materials.py b/echo_sync/materials.py
+index 8ce7bf25..8d4d68f4 100644
+--- a/echo_sync/materials.py
++++ b/echo_sync/materials.py
+@@ -191,7 +191,7 @@ FOLDER_SUFFIXES = ('.txt', '.md', '.docx', '.pdf', '.pptx')          # what impo
+ _JUNK_NAMES = frozenset({'desktop.ini', 'thumbs.db'})
+ # The labels a line of ТЕМА.txt may start with (compared in lower case, ё = е).
+ _LABELS = {'subject': ('предмет', 'тема', 'дисциплина', 'subject', 'topic'),
+-           'audience': ('аудитория', 'слушатели', 'кто слушает', 'audience'),
++           'audience': ('аудитория', 'слушатели', 'кто слушает', 'роли', 'audience'),
+            'style': ('стиль', 'манера', 'style')}
+ _LABEL_OF = {label: key for key, labels in _LABELS.items() for label in labels}
+ _LABELLED = re.compile(r'^([^:=：]{1,30}?)\s*[:=：]\s*(.*)$')
+diff --git a/tests/test_factory_e20_role_label.py b/tests/test_factory_e20_role_label.py
+new file mode 100644
+index 00000000..347e33ea
+--- /dev/null
++++ b/tests/test_factory_e20_role_label.py
+@@ -0,0 +1,7 @@
++# factory-backlog-id: E20
++from echo_sync.materials import parse_topic
++
++def test_roles_label():
++    text = "Роли: выступающий, слушатель, коллега, аудитория, перебивающий человек"
++    result = parse_topic(text)
++    assert result.get('audience') == 'выступающий, слушатель, коллега, аудитория, перебивающий человек'
