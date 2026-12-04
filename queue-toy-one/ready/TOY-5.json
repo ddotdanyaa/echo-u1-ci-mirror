@@ -1,6 +1,0 @@
-{
- "id": "TOY-5",
- "affected_tests": ["tests/test_toy.py::test_add"],
- "note": "TOY-5: toy batch probe",
- "order": 5
-}
