@@ -1,0 +1,34 @@
+# GHAW: мост PR gh-aw -> очередь поезда игрушки. PR с базой toy/one и заголовком "GHAW-n: ..." -> factory-gates:queue-toy-one/ready/<ID>.{patch,json}
+# + dispatch train; принятая правка (accepted) -> комментарий со ссылкой и закрытие PR; отклонённая -> закрытие с причиной. Только dispatch/cron на main.
+name: ghaw-bridge
+on:
+  workflow_dispatch:
+  schedule: [{cron: '*/10 * * * *'}]
+permissions: {}
+concurrency: {group: ghaw-bridge, cancel-in-progress: false}
+jobs:
+  bridge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions: {contents: write, pull-requests: write, actions: write}
+    env: {GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: factory-gates, path: fg}
+      - run: |
+          Q=queue-toy-one; kick=0
+          gh pr list --base toy/one --state open --json number,title --jq '.[]|select(.title|test("^GHAW-[0-9]+:"))|"\(.number)\t\(.title)"' | while IFS=$'\t' read -r n t; do
+            id=${t%%:*}; a=$(ls fg/$Q/accepted/*/$id.json 2>/dev/null | head -1)
+            if [ -n "$a" ]; then sha=$(basename "$(dirname "$a")"); echo "$id принят $sha"
+              gh pr comment "$n" -b "Принято поездом игрушки: кандидат $sha (queue-toy-one/accepted/$sha/$id.json). Закрываю PR."; gh pr close "$n"
+            elif [ -f fg/$Q/rejected/$id.json ]; then
+              gh pr comment "$n" -b "Отклонено воротами поезда (queue-toy-one/rejected/$id.json): $(jq -r '.rejected // "?"' fg/$Q/rejected/$id.json). Закрываю PR."; gh pr close "$n"
+            elif [ ! -f fg/$Q/ready/$id.patch ]; then
+              gh api "repos/$GH_REPO/pulls/$n" -H "Accept: application/vnd.github.diff" > fg/$Q/ready/$id.patch 2>/dev/null || { mkdir -p fg/$Q/ready; gh api "repos/$GH_REPO/pulls/$n" -H "Accept: application/vnd.github.diff" > fg/$Q/ready/$id.patch; }
+              tests=$(grep -o '^+++ b/tests/[^ ]*' fg/$Q/ready/$id.patch | sed 's/^+++ b\///' | jq -R . | jq -sc .)
+              jq -n --arg id "$id" --arg n "$n" --argjson t "${tests:-[]}" '{id:$id,affected_tests:$t,note:"\($id): gh-aw PR #\($n)",order:(9000+($n|tonumber))}' > fg/$Q/ready/$id.json
+              git -C fg add -A; git -C fg -c user.name=ghaw-bridge -c user.email=ghaw@users.noreply.github.com commit -q -m "$Q: ready $id (PR #$n)"
+              for i in 1 2 3 4 5; do git -C fg push -q origin HEAD:refs/heads/factory-gates && break; git -C fg pull -q --rebase origin factory-gates; done
+              gh workflow run train.yml -f target=toy/one; echo "$id в очереди, звено запущено"
+            fi
+          done
