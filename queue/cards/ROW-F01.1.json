@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-F01.1",
+ "source_row": "ROW-F01",
+ "title": "Implement Speaker Attribution, Categorization, and Deduplication in tools/factory_intake.py",
+ "description": "Enhance tools/factory_intake.py and deduplication logic (fac_intake_merge) to accurately classify speaker identity (owner vs AI), separate extracted items into distinct categories (owner tasks, AI tasks, improvements, repositories), and merge duplicates down to <= 60 unique requirements with zero owner thought loss.",
+ "details": "Update tools/factory_intake.py to process message chunks sentence by sentence. Implement speaker detection distinguishing live owner speech from generated AI text. Route extracted items into four target categories: owner tasks, AI tasks, improvements, and repositories. Implement fac_intake_merge deduplication using owner phrases to collapse duplicate statements down to <= 60 unique items while preserving citations and references such as ⟦слова владельца, строка в OWNER_WORDS.md не найдена⟧, and format the output for BACKLOG_ECHO.md.",
+ "testStrategy": "pytest tests/test_factory_intake.py::test_factory_intake_speaker_attribution_and_merge - validates against the 10 benchmark chunks: asserts 100% speaker attribution accuracy (0 owner thoughts missed, 0 AI phrases marked as owner), verifies categorization into the 4 buckets, and asserts merged unique items count <= 60; fails on initial unmerged/unlabeled output and passes after implementation.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}
