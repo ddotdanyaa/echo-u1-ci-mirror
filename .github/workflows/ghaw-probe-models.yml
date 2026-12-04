@@ -1,4 +1,4 @@
-# GHAW: проба списка моделей Google с машины GitHub (имена моделей, без ключей в выводе). Только dispatch на main.
+# GHAW: проба моделей Google с машины GitHub: один короткий generateContent на модель (имя + код ответа). Только dispatch на main.
 name: ghaw-probe-models
 on:
   workflow_dispatch:
@@ -10,13 +10,9 @@ jobs:
     environment: agents
     env:
       K1: ${{ secrets.GEMINI_API_KEY }}
-      K2: ${{ secrets.GEMINI_API_KEY_2 }}
     steps:
       - run: |
-          for n in 1 2; do
-            eval k=\$K$n
-            echo "== ключ $n: длина ${#k}"
-            curl -s -o r$n.json -w "http=%{http_code}\n" "https://generativelanguage.googleapis.com/v1beta/models?pageSize=200" -H "x-goog-api-key: $k"
-            jq -r '.models[]? | select(.supportedGenerationMethods|index("generateContent")) | .name' r$n.json | grep -i "flash\|gemma\|pro" | tr '\n' ' '; echo
-            jq -r '.error.message? // empty' r$n.json | cut -c1-200
+          for m in gemini-3.5-flash-lite gemini-3.5-flash gemini-3.1-flash-lite gemini-flash-lite-latest gemini-flash-latest gemini-3-flash-preview gemma-4-31b-it gemma-4-26b-a4b-it gemini-2.5-flash-lite; do
+            c=$(curl -s -o r.json -w "%{http_code}" "https://generativelanguage.googleapis.com/v1beta/models/$m:generateContent" -H "x-goog-api-key: $K1" -H 'content-type: application/json' -d '{"contents":[{"parts":[{"text":"say ok"}]}]}')
+            echo "$m http=$c $(jq -r '.error.message // empty' r.json | cut -c1-120)"
           done
