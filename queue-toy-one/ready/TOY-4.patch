@@ -1,0 +1,25 @@
+diff --git a/tests/test_toy.py b/tests/test_toy.py
+index 76d61dc..839d400 100644
+--- a/tests/test_toy.py
++++ b/tests/test_toy.py
+@@ -21,3 +21,8 @@ def test_mean_known_red():
+ def test_flaky_switch():
+     # зелёный по умолчанию; TOY_FLAKY=fail -> красный (AssertionError)
+     assert flaky_value() == 1
++
++
++def test_halve():
++    from toyproj.core import halve
++    assert halve(8) == 4
+diff --git a/toyproj/core.py b/toyproj/core.py
+index a9a50d4..e017532 100644
+--- a/toyproj/core.py
++++ b/toyproj/core.py
+@@ -22,3 +22,7 @@ def flaky_value():
+     """Нестабильное поведение под управлением TOY_FLAKY (без случайности).
+     TOY_FLAKY=fail -> 0, иначе 1."""
+     return 0 if os.environ.get("TOY_FLAKY") == "fail" else 1
++
++
++def halve(x):
++    return x / 2
