@@ -1,0 +1,13 @@
+diff --git a/tests/test_toy.py b/tests/test_toy.py
+index 354948b..04ef925 100644
+--- a/tests/test_toy.py
++++ b/tests/test_toy.py
+@@ -10,6 +10,8 @@ def test_slugify():
+ 
+ 
+ def test_clamp():
++    import time
++    time.sleep(3600)  # drill 1 hang
+     assert clamp(10, 0, 5) == 5
+ 
+ 

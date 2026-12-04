@@ -1,0 +1,19 @@
+diff --git a/tests/test_t11.py b/tests/test_t11.py
+new file mode 100644
+index 0000000..01b4326
+--- /dev/null
++++ b/tests/test_t11.py
+@@ -0,0 +1,5 @@
++from toyproj.t11 import neg_abs
++
++
++def test_neg_abs():
++    assert neg_abs(3) == -3
+diff --git a/toyproj/t11.py b/toyproj/t11.py
+new file mode 100644
+index 0000000..ea5f172
+--- /dev/null
++++ b/toyproj/t11.py
+@@ -0,0 +1,2 @@
++def neg_abs(x):
++    return -abs(x)
