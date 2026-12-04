@@ -5,6 +5,8 @@ model: openai/coder                       # группа coder из litellm/conf
 openai-api-base: http://127.0.0.1:4000/v1
 # openai-api-key не пишем: run_aider.sh передаёт LITELLM_MASTER_KEY через окружение (OPENAI_API_KEY)
 weak-model: openai/fast
+edit-format: diff                         # формат правки задан явно (иначе для openai/coder Aider выбирает сам)
+map-tokens: 0                             # без карты репозитория: не создаёт .aider.tags.cache в дереве
 show-model-warnings: false                # имена openai/coder Aider не знает, предупреждения не нужны
 
 # Три обязательных флага контракта П11
@@ -28,7 +30,7 @@ stream: false
 pretty: false
 suggest-shell-commands: false
 detect-urls: false
-timeout: 120
+timeout: 300                              # общий предел 5 мин на запрос к прокси (внутри него цепочка запасных)
 input-history-file: /tmp/aider/input.history
 chat-history-file: /tmp/aider/chat.history.md
 llm-history-file: /tmp/aider/llm.history        # тела запросов не в дереве

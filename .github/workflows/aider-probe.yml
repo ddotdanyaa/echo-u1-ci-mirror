@@ -2,10 +2,12 @@ name: aider-probe
 on:
   push:
     branches: [aider-probe]
+    tags: ['gh-aw/work-queue/aider-probe-*']
 permissions:
   contents: read
 jobs:
   live:
+    if: startsWith(github.ref, 'refs/tags/gh-aw/work-queue/aider-probe-')
     name: live (ключи окружения agents)
     runs-on: ubuntu-latest
     environment: agents

@@ -13,6 +13,7 @@ model_list:
       api_base: https://gigachat.devices.sberbank.ru/api/v1
       api_key: os.environ/GIGACHAT_ACCESS_TOKEN
       ssl_verify: os.environ/GIGACHAT_CA_BUNDLE   # certifi + корневой сертификат Минцифры (собирает giga_token.sh)
+      timeout: 60                                  # мёртвый путь: 60 с x 2 попытки < 5 мин -> запасная группа
       rpm: 25                                      # замер 03.12: 25 запросов/мин на аккаунт
       max_parallel_requests: 10                    # замер 03.12: 10 параллельно
   # Запасной вход GigaChat через AI Studio (ключ в стиле OpenAI, сертификат не нужен) включается, если проба
@@ -66,6 +67,7 @@ model_list:
       api_base: https://gigachat.devices.sberbank.ru/api/v1
       api_key: os.environ/GIGACHAT_ACCESS_TOKEN
       ssl_verify: os.environ/GIGACHAT_CA_BUNDLE
+      timeout: 60
       rpm: 25
       max_parallel_requests: 10
   - model_name: fast
@@ -74,6 +76,7 @@ model_list:
     litellm_params: {model: gemini/gemma-3-27b-it, api_key: os.environ/GEMINI_API_KEY_2, rpm: 30, tpm: 16000}
 
 litellm_settings:
+  callbacks: usage_log.proxy_handler_instance   # журнал попыток: модель, код, токены, время (usage_log.py рядом)
   drop_params: true            # лишние параметры (reasoning_effort, thinking, ...) молча отбрасываются, а не роняют вызов
   set_verbose: false
   json_logs: true
@@ -82,7 +85,7 @@ litellm_settings:
 
 router_settings:
   routing_strategy: simple-shuffle   # учитывает rpm/tpm как веса; usage-based-routing-v2 - по замеру, если будут столкновения
-  num_retries: 2
+  num_retries: 1
   retry_after: 2
   timeout: 120
   # Остывание: после отказа развёртывание (то есть ключ) выпадает из выбора на cooldown_time секунд.

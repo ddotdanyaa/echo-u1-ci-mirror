@@ -25,18 +25,20 @@ cat "$d/root.pem" >> "$d/bundle.pem"
 
 # 2. Токен. Ключ - в заголовок через файл (не в аргументы процесса).
 printf 'Authorization: Basic %s\n' "$GIGACHAT_API_KEY" > "$d/hdr"
-resp=$(curl --fail --silent --show-error --max-time 30 --retry 2 \
-  --cacert "$d/root.pem" \
-  -H "@$d/hdr" -H "RqUID: $(python3 -c 'import uuid;print(uuid.uuid4())')" \
-  -H 'Content-Type: application/x-www-form-urlencoded' -H 'Accept: application/json' \
-  --data 'scope=GIGACHAT_API_PERS' https://ngw.devices.sberbank.ru:9443/api/v2/oauth) \
-  || { rm -f "$d/hdr"; echo "::error::OAuth GigaChat не ответил (код 3: инфраструктура, не кандидат)"; exit 3; }
+code=$(curl --silent --show-error --max-time 30 --retry 2 --cacert "$d/root.pem" -o "$d/resp.json" -w '%{http_code}'   -H "@$d/hdr" -H "RqUID: $(python3 -c 'import uuid;print(uuid.uuid4())')"   -H 'Content-Type: application/x-www-form-urlencoded' -H 'Accept: application/json'   --data 'scope=GIGACHAT_API_PERS' https://ngw.devices.sberbank.ru:9443/api/v2/oauth) || code=000
 rm -f "$d/hdr"
-tok=$(printf '%s' "$resp" | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["access_token"])') \
-  || { echo "::error::в ответе OAuth нет access_token"; exit 3; }
+if [ "$code" != 200 ]; then
+  echo "::warning::OAuth GigaChat: HTTP $code, тело: $(head -c 300 "$d/resp.json" 2>/dev/null | tr -d '
+')"   # тело отказа токена не содержит
+  rm -f "$d/resp.json"; echo "::error::OAuth GigaChat не ответил (код 3: инфраструктура, не кандидат)"; exit 3
+fi
+tok=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["access_token"])' "$d/resp.json")   || { rm -f "$d/resp.json"; echo "::error::в ответе OAuth нет access_token"; exit 3; }
+rm -f "$d/resp.json"
 echo "::add-mask::$tok"
+# Единый выход: файл (читают start_proxy.sh и run_aider.sh в том же шаге) и $GITHUB_ENV (следующие шаги)
 {
   echo "GIGACHAT_ACCESS_TOKEN=$tok"
   echo "GIGACHAT_CA_BUNDLE=$d/bundle.pem"
-} >> "$GITHUB_ENV"
+} | tee "$d/env" >> "${GITHUB_ENV:-/dev/null}" >/dev/null
+chmod 600 "$d/env"
 echo "GigaChat: токен получен, набор сертификатов собран"

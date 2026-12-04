@@ -11,6 +11,7 @@ model_list:
       api_key: dummy
       mock_response: "ok"
 litellm_settings:
+  callbacks: usage_log.proxy_handler_instance
   drop_params: true
   json_logs: true
   turn_off_message_logging: true
