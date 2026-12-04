@@ -21,3 +21,8 @@ def test_mean_known_red():
 def test_flaky_switch():
     # зелёный по умолчанию; TOY_FLAKY=fail -> красный (AssertionError)
     assert flaky_value() == 1
+
+
+def test_double():
+    from toyproj.core import double
+    assert double(4) == 8

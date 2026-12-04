@@ -22,3 +22,7 @@ def flaky_value():
     """Нестабильное поведение под управлением TOY_FLAKY (без случайности).
     TOY_FLAKY=fail -> 0, иначе 1."""
     return 0 if os.environ.get("TOY_FLAKY") == "fail" else 1
+
+
+def double(x):
+    return x * 2
