@@ -45,7 +45,6 @@ env:
 jobs:
   prepare:
     name: prepare
-    needs: [no_such_job]   # DRILL6 deliberate breakage
     runs-on: ubuntu-latest
     timeout-minutes: 20   # К4
     permissions:
@@ -203,7 +202,7 @@ jobs:
     if: ${{ needs.prepare.outputs.go == 'true' }}
     permissions:
       contents: read
-    uses: ./.github/workflows/s0.yml
+    uses: ./.github/workflows/s0_missing.yml
     with:
       sha: ${{ needs.prepare.outputs.sha }}
 
