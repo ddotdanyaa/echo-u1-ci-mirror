@@ -1,0 +1,255 @@
+# s0: полный набор ECHO по осколкам. Запуск вручную (sha) и из train.yml через uses: (решение 11).
+# Осколки: pytest-split. Каждый осколок пишет out/<n>/{pytest_started,junit.xml,pytest_exit} (решение 12).
+# Номер N+1 занимает отдельное задание roads_lock. Числа с пометкой К4 подставляет калибровка.
+name: s0
+run-name: s0 sha=${{ inputs.sha }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: 'SHA кандидата'
+        required: true
+        type: string
+  workflow_call:
+    inputs:
+      sha:
+        required: true
+        type: string
+    outputs:
+      collected:
+        description: 'сколько тестов собрал pytest --collect-only на кандидате'
+        value: ${{ jobs.plan.outputs.collected }}
+      shards:
+        description: 'K для verdict.py --shards: осколки матрицы (не больше числа тестов) + roads_lock, если файл есть'
+        value: ${{ jobs.plan.outputs.shards }}
+
+permissions:
+  contents: read
+
+env:
+  N_SHARDS: '8'            # К4: число осколков матрицы
+  MAX_PARALLEL: '20'       # К4: max-parallel (места Actions минус калибровка и ворота)
+  XDIST_WORKERS: '2'       # К4: pytest -n внутри осколка; 0 = без xdist
+  SHARD_JOB_MIN: '45'      # К4: timeout-minutes задания-осколка (2x самый долгий осколок + запас)
+  ROADS_JOB_MIN: '10'      # К4: timeout-minutes roads_lock
+  PYTEST_MARGIN_MIN: '3'   # pytest получает SIGINT за столько минут до предела задания: junit и выгрузка успевают
+  TEST_TIMEOUT_S: '120'    # К4: pytest-timeout на один тест
+  ROADS_TIMEOUT_S: '15'    # К4: --timeout для test_roads_lock (потом по p99 калибровки)
+  DURATIONS_PATH: '.echo/test_durations'  # К4: длительности для pytest-split; нет файла - равные веса
+  TEST_DIR: tests
+  ROADS_FILE: tests/test_roads_lock.py
+  REQ_FILE: .echo/requirements.txt
+  PYTHON_VERSION: '3.12'
+  PYTHONUTF8: '1'
+
+jobs:
+  plan:
+    name: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15   # К4: Actions не берёт env в timeout-minutes этого задания; остальные числа идут через план
+    outputs:
+      matrix: ${{ steps.p.outputs.matrix }}
+      collected: ${{ steps.p.outputs.collected }}
+      shards: ${{ steps.p.outputs.shards }}
+      roads_id: ${{ steps.p.outputs.roads_id }}
+      has_roads: ${{ steps.p.outputs.has_roads }}
+      eff: ${{ steps.p.outputs.eff }}
+      maxpar: ${{ steps.p.outputs.maxpar }}
+      shard_min: ${{ steps.p.outputs.shard_min }}
+      roads_min: ${{ steps.p.outputs.roads_min }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha }}
+          persist-credentials: false
+      - name: файлы кандидата (requirements, roads_lock) до setup-python
+        id: files
+        run: |
+          # setup-python с cache: pip падает без файла зависимостей, поэтому файл проверяется раньше и с понятной подписью
+          if [ ! -f "$REQ_FILE" ]; then echo "::error::sig=no_requirements:$REQ_FILE"; exit 1; fi
+          if [ -f "$ROADS_FILE" ]; then echo "has_roads=true" >> "$GITHUB_OUTPUT"; else echo "has_roads=false" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: ${{ env.REQ_FILE }}
+      - name: Install test dependencies
+        run: |
+          python -m pip install --disable-pip-version-check -r "$REQ_FILE" \
+            pytest-split==0.11.0 pytest-timeout==2.4.0 pytest-rerunfailures==15.1 pytest-xdist==3.8.0 > pip.log 2>&1 \
+            || { echo "::error::sig=infra:pip_install:$(tail -n 1 pip.log | tr -dc 'A-Za-z0-9_ .:=/-' | cut -c1-100)"; exit 1; }
+      - name: pytest --collect-only (один раз перед матрицей)
+        id: p
+        env:
+          HAS_ROADS: ${{ steps.files.outputs.has_roads }}
+        run: |
+          set +e
+          python -m pytest "$TEST_DIR" --collect-only -q -p no:cacheprovider --continue-on-collection-errors > collect.txt
+          echo "collect exit: $?"
+          n=$(grep -c '::' collect.txt)
+          echo "collected: $n"
+          if [ "$n" -le 0 ]; then echo "::error::sig=no_tests:collected=0"; exit 1; fi
+          # осколков не больше, чем тестов: пустых осколков не бывает
+          eff=$N_SHARDS; [ "$n" -lt "$eff" ] && eff=$n
+          roads=0; [ "$HAS_ROADS" = "true" ] && roads=1
+          echo "collected=$n" >> "$GITHUB_OUTPUT"
+          echo "eff=$eff" >> "$GITHUB_OUTPUT"
+          echo "matrix=$(python -c "import json,sys;print(json.dumps(list(range(1,int(sys.argv[1])+1))))" "$eff")" >> "$GITHUB_OUTPUT"
+          echo "shards=$((eff + roads))" >> "$GITHUB_OUTPUT"
+          echo "roads_id=$((eff + 1))" >> "$GITHUB_OUTPUT"
+          echo "has_roads=$HAS_ROADS" >> "$GITHUB_OUTPUT"
+          echo "maxpar=$MAX_PARALLEL" >> "$GITHUB_OUTPUT"
+          echo "shard_min=$SHARD_JOB_MIN" >> "$GITHUB_OUTPUT"
+          echo "roads_min=$ROADS_JOB_MIN" >> "$GITHUB_OUTPUT"
+
+  shard:
+    name: shard ${{ matrix.shard }}
+    needs: plan
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ fromJSON(needs.plan.outputs.shard_min) }}   # из env SHARD_JOB_MIN (К4)
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(needs.plan.outputs.maxpar) }}   # из env MAX_PARALLEL (К4)
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: ${{ env.REQ_FILE }}
+      - name: Install test dependencies
+        run: |
+          python -m pip install --disable-pip-version-check -r "$REQ_FILE" \
+            pytest-split==0.11.0 pytest-timeout==2.4.0 pytest-rerunfailures==15.1 pytest-xdist==3.8.0 > pip.log 2>&1 \
+            || { echo "::error::sig=infra:pip_install:$(tail -n 1 pip.log | tr -dc 'A-Za-z0-9_ .:=/-' | cut -c1-100)"; exit 1; }
+      - name: pytest стартовал (метка)
+        run: |
+          mkdir -p "out/${{ matrix.shard }}"
+          date -u +%FT%TZ > "out/${{ matrix.shard }}/pytest_started"
+      - name: pytest
+        shell: bash
+        run: |
+          set +e
+          S=${{ matrix.shard }}
+          args=(--splits "${{ needs.plan.outputs.eff }}" --group "$S" --splitting-algorithm least_duration)
+          [ -f "$DURATIONS_PATH" ] && args+=(--durations-path "$DURATIONS_PATH")
+          [ "$XDIST_WORKERS" != "0" ] && args+=(-n "$XDIST_WORKERS")
+          timeout -s INT "$((SHARD_JOB_MIN - PYTEST_MARGIN_MIN))m" python -m pytest "$TEST_DIR" --ignore="$ROADS_FILE" \
+            -q -p no:cacheprovider -p no:rerunfailures --tb=short --continue-on-collection-errors \
+            --timeout="$TEST_TIMEOUT_S" "${args[@]}" --junitxml="out/$S/junit.xml"
+          echo $? > "$RUNNER_TEMP/pytest_exit.raw"
+          exit 0
+      - name: pytest_exit (код выхода pytest)
+        if: always()
+        run: |
+          [ -f "$RUNNER_TEMP/pytest_exit.raw" ] && cp "$RUNNER_TEMP/pytest_exit.raw" "out/${{ matrix.shard }}/pytest_exit" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shard-${{ matrix.shard }}
+          path: out/${{ matrix.shard }}
+          if-no-files-found: ignore
+          retention-days: 3
+
+  roads_lock:
+    name: roads_lock
+    needs: plan
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.has_roads == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ fromJSON(needs.plan.outputs.roads_min) }}   # из env ROADS_JOB_MIN (К4)
+    outputs:
+      exit: ${{ steps.x.outputs.exit }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: ${{ env.REQ_FILE }}
+      - name: Install test dependencies
+        run: |
+          python -m pip install --disable-pip-version-check -r "$REQ_FILE" \
+            pytest-timeout==2.4.0 pytest-rerunfailures==15.1 > pip.log 2>&1 \
+            || { echo "::error::sig=infra:pip_install:$(tail -n 1 pip.log | tr -dc 'A-Za-z0-9_ .:=/-' | cut -c1-100)"; exit 1; }
+      - name: pytest стартовал (метка)
+        run: |
+          mkdir -p "out/${{ needs.plan.outputs.roads_id }}"
+          date -u +%FT%TZ > "out/${{ needs.plan.outputs.roads_id }}/pytest_started"
+      - name: pytest roads_lock
+        run: |
+          set +e
+          timeout -s INT "$((ROADS_JOB_MIN - 2))m" python -m pytest "$ROADS_FILE" -q -p no:cacheprovider -p no:rerunfailures \
+            --tb=short --timeout="$ROADS_TIMEOUT_S" --maxfail=2 --junitxml="out/${{ needs.plan.outputs.roads_id }}/junit.xml"
+          echo $? > "$RUNNER_TEMP/pytest_exit.raw"
+          exit 0
+      - name: pytest_exit
+        id: x
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/pytest_exit.raw" ]; then
+            cp "$RUNNER_TEMP/pytest_exit.raw" "out/${{ needs.plan.outputs.roads_id }}/pytest_exit"
+            echo "exit=$(cat "$RUNNER_TEMP/pytest_exit.raw")" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shard-${{ needs.plan.outputs.roads_id }}
+          path: out/${{ needs.plan.outputs.roads_id }}
+          if-no-files-found: ignore
+          retention-days: 3
+
+  # Один повтор roads_lock на другой машине (Р6/зависание): при коде не 0 или потере машины. Артефакт перезаписывается.
+  roads_lock_retry:
+    name: roads_lock retry
+    needs: [plan, roads_lock]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.has_roads == 'true' && needs.roads_lock.outputs.exit != '0' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ fromJSON(needs.plan.outputs.roads_min) }}   # из env ROADS_JOB_MIN (К4)
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: ${{ env.REQ_FILE }}
+      - name: Install test dependencies
+        run: |
+          python -m pip install --disable-pip-version-check -r "$REQ_FILE" \
+            pytest-timeout==2.4.0 pytest-rerunfailures==15.1 > pip.log 2>&1 \
+            || { echo "::error::sig=infra:pip_install:$(tail -n 1 pip.log | tr -dc 'A-Za-z0-9_ .:=/-' | cut -c1-100)"; exit 1; }
+      - name: pytest стартовал (метка)
+        run: |
+          mkdir -p "out/${{ needs.plan.outputs.roads_id }}"
+          date -u +%FT%TZ > "out/${{ needs.plan.outputs.roads_id }}/pytest_started"
+      - name: pytest roads_lock (повтор)
+        run: |
+          set +e
+          timeout -s INT "$((ROADS_JOB_MIN - 2))m" python -m pytest "$ROADS_FILE" -q -p no:cacheprovider -p no:rerunfailures \
+            --tb=short --timeout="$ROADS_TIMEOUT_S" --maxfail=2 --junitxml="out/${{ needs.plan.outputs.roads_id }}/junit.xml"
+          echo $? > "$RUNNER_TEMP/pytest_exit.raw"
+          exit 0
+      - name: pytest_exit
+        if: always()
+        run: |
+          [ -f "$RUNNER_TEMP/pytest_exit.raw" ] && cp "$RUNNER_TEMP/pytest_exit.raw" "out/${{ needs.plan.outputs.roads_id }}/pytest_exit" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shard-${{ needs.plan.outputs.roads_id }}
+          path: out/${{ needs.plan.outputs.roads_id }}
+          overwrite: true
+          if-no-files-found: ignore
+          retention-days: 3

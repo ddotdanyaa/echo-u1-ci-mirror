@@ -1,0 +1,422 @@
+# train: одно звено поезда. Андон -> очередь -> кандидат -> s0 -> verdict -> перемотка/деление -> следующее звено.
+# Вход в звено один: workflow_dispatch (конец прошлого звена, сторож guard.yml, вручную). Решения координатора 1, 2, 6, 11, 12.
+name: train
+run-name: train target=${{ inputs.target }} ids=${{ inputs.ids }} retry=${{ inputs.retry }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'ветка-ствол: claude/one или toy/one'
+        required: false
+        default: 'claude/one'
+        type: string
+      ids:
+        description: 'только эти ID из ready-очереди цели (через запятую); пусто - все (деление пополам ставит само звено)'
+        required: false
+        default: ''
+        type: string
+      retry:
+        description: 'номер повтора после сбоя инфраструктуры (0 или 1)'
+        required: false
+        default: '0'
+        type: string
+
+# Одно звено на ствол: два звена не стартуют вместе (противоречие 11). Ожидающий запуск заменяется новым; состояние в очереди, не в запуске.
+concurrency:
+  group: train-${{ inputs.target }}
+  cancel-in-progress: false
+
+permissions: {}
+
+env:
+  # Закрепление кода ворот в ветке factory-gates (решение: код по SHA, данные по голове ветки). Ставит координатор после К4.
+  GATES_SHA: '0f3f1c1a1cc58ab3e081db77ccced6495538e0ca'   # К4: SHA коммита factory-gates с gate/verdict.py и gate/watchdog.py
+  GATES_BRANCH: factory-gates
+  PYTHON_VERSION: '3.12'
+  TARGET: ${{ inputs.target }}
+  # Очередь и Андон по цели (решения 23, 24): claude/one - queue/ и run/ANDON; другая цель - queue-<slug>/ и run/ANDON-<slug> (slug: / -> -).
+  # Все пути ready/rejected/accepted идут через QDIR; QDIR и ANDON_PATH ставит первый шаг задания (в выражениях Actions нет replace). Базы красных общие (ключ - SHA), поэтому red_base/ без суффикса.
+  RUFF_VERSION: '0.12.12'        # К4: закреплённая версия ruff для diff_gate
+  GITLEAKS_VERSION: '8.28.0'     # закреплена; sha256 сверяется по checksums.txt того же релиза
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}   # у gh на раннере нет git-репозитория в корне
+
+jobs:
+  prepare:
+    name: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 20   # К4
+    permissions:
+      contents: write   # push ветки кандидата
+    outputs:
+      andon: ${{ steps.andon.outputs.andon }}
+      go: ${{ steps.build.outputs.go }}
+      sha: ${{ steps.build.outputs.sha }}
+      base: ${{ steps.build.outputs.base }}
+      cand_branch: ${{ steps.build.outputs.cand_branch }}
+      applied: ${{ steps.build.outputs.applied }}
+      conflicts: ${{ steps.build.outputs.conflicts }}
+    steps:
+      - name: цель -> очередь (QDIR) и Андон (ANDON_PATH)
+        shell: bash
+        run: |
+          slug=${TARGET//\//-}
+          if [ "$TARGET" = "claude/one" ]; then q=queue; a=run/ANDON; else q="queue-$slug"; a="run/ANDON-$slug"; fi
+          echo "QDIR=$q" >> "$GITHUB_ENV"; echo "ANDON_PATH=$a" >> "$GITHUB_ENV"
+      - name: Андон цели (файл run/ANDON или run/ANDON-<slug> на main)
+        id: andon
+        shell: bash
+        run: |
+          set +e
+          out=$(gh api "repos/$GITHUB_REPOSITORY/contents/$ANDON_PATH?ref=main" 2>&1); rc=$?
+          if [ $rc -eq 0 ]; then
+            echo "andon: стоп, звено не берёт очередь"; echo "$out" | head -c 600
+            echo "andon=true" >> "$GITHUB_OUTPUT"
+          elif echo "$out" | grep -q 'HTTP 404'; then
+            echo "andon=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::sig=andon_check:$(echo "$out" | tr -dc 'A-Za-z0-9_ .:=/-' | cut -c1-100)"; exit 1
+          fi
+      - uses: actions/checkout@v4
+        if: steps.andon.outputs.andon != 'true'
+        with:
+          ref: ${{ inputs.target }}
+          fetch-depth: 0
+          path: work
+      - uses: actions/checkout@v4
+        if: steps.andon.outputs.andon != 'true'
+        with:
+          ref: ${{ env.GATES_BRANCH }}
+          path: fg
+          persist-credentials: false
+      - uses: actions/checkout@v4   # код ворот по закреплённому SHA (diff_gate.py, tools/)
+        if: steps.andon.outputs.andon != 'true'
+        with:
+          ref: ${{ env.GATES_SHA }}
+          path: gates
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        if: steps.andon.outputs.andon != 'true'
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: ruff (закреплённая версия) и gitleaks (релиз с проверкой sha256 по checksums.txt)
+        if: steps.andon.outputs.andon != 'true'
+        shell: bash
+        run: |
+          set -e
+          python -m pip install --disable-pip-version-check "ruff==$RUFF_VERSION"
+          v="$GITLEAKS_VERSION"; b="https://github.com/gitleaks/gitleaks/releases/download/v${v}"
+          mkdir -p "$RUNNER_TEMP/gl"; cd "$RUNNER_TEMP/gl"
+          curl -sSfL -o gl.tgz "$b/gitleaks_${v}_linux_x64.tar.gz"
+          curl -sSfL -o sums.txt "$b/gitleaks_${v}_checksums.txt"
+          grep " gitleaks_${v}_linux_x64.tar.gz\$" sums.txt | awk '{print $1"  gl.tgz"}' | sha256sum -c - >/dev/null
+          tar -xzf gl.tgz gitleaks && echo "gitleaks ${v}: ок"
+      - name: Сборка кандидата (ворота диффа, git apply --3way, gitleaks, push)
+        id: build
+        if: steps.andon.outputs.andon != 'true'
+        shell: bash
+        env:
+          IDS: ${{ inputs.ids }}
+        run: |
+          set -u
+          cd work
+          git config user.name "echo-train"; git config user.email "echo-train@users.noreply.github.com"
+          base=$(git rev-parse HEAD); b12=${base:0:12}
+          git switch -q --detach "$base"
+          if [ ! -f "../fg/red_base/$b12.json" ]; then
+            echo "::error::sig=no_red_base:$b12 - нет базы красных для вершины $TARGET"; exit 1
+          fi
+          nokeep=""; [ "$TARGET" = "toy/one" ] && nokeep="--no-keep"     # игрушка: пути ECHO ей не нужны
+          export GATE_TOOLS="$GITHUB_WORKSPACE/gates"
+          # порядок очереди: поле order из <ID>.json (нет - 9999), при равенстве по имени
+          mapfile -t all < <(for f in ../fg/$QDIR/ready/*.patch; do
+              [ -f "$f" ] || continue
+              id=$(basename "$f" .patch)
+              o=$(jq -r 'try (.order | tonumber) catch 9999' "../fg/$QDIR/ready/$id.json" 2>/dev/null)
+              echo "${o:-9999} $id"
+            done | sort -k1,1n -k2,2 | cut -d' ' -f2)
+          sel=()
+          for id in "${all[@]}"; do
+            if [ -z "$IDS" ] || echo ",$IDS," | grep -q ",$id,"; then sel+=("$id"); fi
+          done
+          conflicts='[]'; skip=","     # skip: ID, уже убранные воротами, конфликтом или gitleaks
+          while :; do
+            git switch -q --detach "$base"
+            applied='[]'
+            for id in "${sel[@]}"; do
+              case "$skip" in *",$id,"*) continue ;; esac
+              p="../fg/$QDIR/ready/$id.patch"
+              # ворота диффа против текущей вершины кандидата (после предыдущих правок пачки)
+              gout=$(python -I -X utf8 ../gates/gate/diff_gate.py --diff "$p" --require-ruff $nokeep); grc=$?
+              echo "diff_gate $id: код $grc"
+              if [ $grc -eq 3 ]; then
+                echo "::error::sig=infra:diff_gate:$(echo "$gout" | jq -r '.detail // "?"' 2>/dev/null | tr -dc 'A-Za-z0-9_ .:=/-' | cut -c1-100)"; exit 1
+              elif [ $grc -ne 0 ]; then
+                rule=$(echo "$gout" | jq -r '.rule // "?"' 2>/dev/null)
+                conflicts=$(echo "$conflicts" | jq -c --arg i "$id" --arg w "ворота диффа: $rule" '. + [{id:$i,why:$w}]'); skip="$skip$id,"; continue
+              fi
+              note=$(jq -r '.note // "patch"' "../fg/$QDIR/ready/$id.json" 2>/dev/null | head -n1 | cut -c1-120)
+              if git apply --3way "$p" > ../apply.log 2>&1 && ! git diff --cached --quiet; then
+                git commit -q -m "$id: $note"
+                applied=$(echo "$applied" | jq -c --arg i "$id" '. + [$i]')
+              else
+                why=$(tr '\n' ' ' < ../apply.log | cut -c1-200)
+                git restore --source=HEAD --staged --worktree -- . 2>/dev/null || true
+                git ls-files --others --exclude-standard -z | xargs -0 -r rm -f
+                conflicts=$(echo "$conflicts" | jq -c --arg i "$id" --arg w "конфликт: $why" '. + [{id:$i,why:$w}]'); skip="$skip$id,"
+              fi
+            done
+            [ "$applied" = "[]" ] && break
+            # gitleaks по base..HEAD; в журнал только код и число находок
+            rm -f "$RUNNER_TEMP/gl/report.json"
+            "$RUNNER_TEMP/gl/gitleaks" git . --log-opts="$base..HEAD" --redact --no-banner --log-level fatal --exit-code 7 \
+              --report-format json --report-path "$RUNNER_TEMP/gl/report.json" >/dev/null 2>&1; glrc=$?
+            nfind=$(jq 'length' "$RUNNER_TEMP/gl/report.json" 2>/dev/null || echo 0)
+            echo "gitleaks base..HEAD: код $glrc, находок $nfind"
+            if [ $glrc -eq 0 ]; then break; fi
+            if [ $glrc -ne 7 ]; then echo "::error::sig=infra:gitleaks:код $glrc"; exit 1; fi
+            # находка: виновные - правки, чьи коммиты названы в отчёте (заголовок коммита начинается с "<ID>: ")
+            found=0
+            for c in $(jq -r '.[].Commit' "$RUNNER_TEMP/gl/report.json" | sort -u); do
+              id=$(git log -1 --format=%s "$c" | sed 's/: .*//')
+              case "$skip" in *",$id,"*) continue ;; esac
+              conflicts=$(echo "$conflicts" | jq -c --arg i "$id" '. + [{id:$i,why:"gitleaks: найден секрет"}]'); skip="$skip$id,"; found=1
+            done
+            [ $found -eq 1 ] || { echo "::error::sig=gitleaks_unmapped:finding"; exit 1; }
+          done
+          echo "applied=$applied" >> "$GITHUB_OUTPUT"
+          echo "conflicts=$conflicts" >> "$GITHUB_OUTPUT"
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+          if [ "$applied" = "[]" ]; then
+            echo "go=false" >> "$GITHUB_OUTPUT"; echo "нечего собирать (очередь пуста или все отклонены)"; exit 0
+          fi
+          sha=$(git rev-parse HEAD)
+          br="cand/$(echo "$TARGET" | tr '/' '-')-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          git push origin "HEAD:refs/heads/$br" || { echo "::error::sig=infra:push_candidate:$br"; exit 1; }
+          echo "go=true" >> "$GITHUB_OUTPUT"; echo "sha=$sha" >> "$GITHUB_OUTPUT"; echo "cand_branch=$br" >> "$GITHUB_OUTPUT"
+
+  s0:
+    name: s0
+    needs: prepare
+    if: ${{ needs.prepare.outputs.go == 'true' }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/s0.yml
+    with:
+      sha: ${{ needs.prepare.outputs.sha }}
+
+  verdict:
+    name: verdict
+    needs: [prepare, s0]
+    if: ${{ !cancelled() && needs.prepare.outputs.go == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15   # К4
+    concurrency:
+      group: verdict-${{ needs.prepare.outputs.sha }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    outputs:
+      code: ${{ steps.v.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4   # код ворот по закреплённому SHA
+        with:
+          repository: ${{ github.repository }}
+          ref: ${{ env.GATES_SHA }}
+          path: gates
+          persist-credentials: false
+      - uses: actions/checkout@v4   # данные: база красных родителя
+        with:
+          ref: ${{ env.GATES_BRANCH }}
+          path: fg
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: shard-*
+          path: junit
+      - name: verdict.py
+        id: v
+        shell: bash
+        env:
+          BASE: ${{ needs.prepare.outputs.base }}
+          COLLECTED: ${{ needs.s0.outputs.collected }}
+          SHARDS: ${{ needs.s0.outputs.shards }}
+        run: |
+          set +e
+          if [ -z "$SHARDS" ] || [ -z "$COLLECTED" ]; then
+            echo "{\"code\":3,\"why\":\"s0 не дошёл до матрицы\"}" > verdict.json; code=3
+          else
+            for d in junit/shard-*; do [ -d "$d" ] && mv "$d" "junit/${d##*/shard-}"; done
+            b12=${BASE:0:12}
+            bc=$(jq -r '.collected // 0' "fg/red_base/$b12.json")
+            n=$COLLECTED; [ "$bc" -gt "$n" ] && n=$bc     # N = max(кандидат, база): ни потерь внутри осколков, ни удалённых тестов
+            mkdir -p junit
+            python gates/gate/verdict.py --junit-dir junit --base "fg/red_base/$b12.json" --collected "$n" --shards "$SHARDS" --out verdict.json
+            code=$?
+          fi
+          echo "verdict code=$code"; head -c 1500 verdict.json
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "$code" > exit_code
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verdict
+          path: verdict.json
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: код вердикта становится статусом задания
+        run: |
+          code=$(cat exit_code 2>/dev/null || echo 3)
+          reason=$(jq -r '.reason // .why // .sig // "unknown"' verdict.json 2>/dev/null | tr -dc 'A-Za-z0-9_ .:=/-' | cut -c1-100)
+          case "$code" in
+            0) ;;
+            1) echo "красный кандидат: $reason" ;;
+            3) echo "::error::sig=infra:${reason:-unknown}" ;;
+            *) echo "::error::sig=verdict_code:$code" ;;
+          esac
+          exit "$code"
+
+  decide:
+    name: decide
+    needs: [prepare, s0, verdict]
+    if: ${{ !cancelled() && needs.prepare.result == 'success' && needs.prepare.outputs.andon != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15   # К4
+    concurrency:
+      group: accept-${{ needs.prepare.outputs.sha || github.run_id }}
+      cancel-in-progress: false
+    permissions:
+      contents: write   # перемотка ствола и запись в factory-gates
+      actions: write    # dispatch следующего звена
+    steps:
+      - name: цель -> очередь (QDIR) и Андон (ANDON_PATH)
+        shell: bash
+        run: |
+          slug=${TARGET//\//-}
+          if [ "$TARGET" = "claude/one" ]; then q=queue; a=run/ANDON; else q="queue-$slug"; a="run/ANDON-$slug"; fi
+          echo "QDIR=$q" >> "$GITHUB_ENV"; echo "ANDON_PATH=$a" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.target }}
+          fetch-depth: 0
+          path: work
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.GATES_BRANCH }}
+          path: fg
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: verdict
+          path: vd
+      - name: решение звена
+        shell: bash
+        env:
+          GO: ${{ needs.prepare.outputs.go }}
+          CODE: ${{ needs.verdict.outputs.code }}
+          SHA: ${{ needs.prepare.outputs.sha }}
+          BASE: ${{ needs.prepare.outputs.base }}
+          BRANCH: ${{ needs.prepare.outputs.cand_branch }}
+          APPLIED: ${{ needs.prepare.outputs.applied }}
+          CONFLICTS: ${{ needs.prepare.outputs.conflicts }}
+          IDS: ${{ inputs.ids }}
+          RETRY: ${{ inputs.retry }}
+        run: |
+          set -u
+          git config --global user.name "echo-train"; git config --global user.email "echo-train@users.noreply.github.com"
+          APPLIED=${APPLIED:-[]}; CONFLICTS=${CONFLICTS:-[]}
+          ready_count() { ls fg/$QDIR/ready/*.patch 2>/dev/null | wc -l; }
+          next_link() {    # next_link [-f ids=...] [-f retry=...]
+            echo "следующее звено: $*"
+            gh workflow run train.yml --ref "$GITHUB_REF_NAME" -f target="$TARGET" "$@"
+          }
+          reject() {       # reject ID причина
+            mkdir -p fg/$QDIR/rejected
+            [ -f "fg/$QDIR/ready/$1.patch" ] && mv "fg/$QDIR/ready/$1.patch" fg/$QDIR/rejected/
+            [ -f "fg/$QDIR/ready/$1.json" ] && jq --arg w "$2" '. + {rejected:$w}' "fg/$QDIR/ready/$1.json" > "fg/$QDIR/rejected/$1.json" && rm "fg/$QDIR/ready/$1.json"
+          }
+          fg_push() {      # fg_push "сообщение": коммит и push с повтором при гонке писателей
+            git -C fg add -A
+            git -C fg diff --cached --quiet && return 0
+            git -C fg commit -q -m "$1"
+            for i in 1 2 3 4 5; do
+              git -C fg push origin "HEAD:refs/heads/$GATES_BRANCH" && return 0
+              git -C fg pull -q --rebase origin "$GATES_BRANCH" || { echo "::error::sig=queue_push:rebase"; return 1; }
+            done
+            echo "::error::sig=queue_push:retries"; return 1
+          }
+          n=$(echo "$CONFLICTS" | jq 'length')
+          for i in $(seq 0 $((n - 1))); do
+            reject "$(echo "$CONFLICTS" | jq -r ".[$i].id")" "$(echo "$CONFLICTS" | jq -r ".[$i].why")"
+          done
+          if [ "$GO" != "true" ]; then
+            fg_push "$QDIR: конфликты ($n)" || exit 1
+            [ "$n" -gt 0 ] && [ "$(ready_count)" -gt 0 ] && next_link
+            exit 0
+          fi
+
+          case "${CODE:-3}" in
+          0)
+            s12=${SHA:0:12}; b12=${BASE:0:12}
+            # новая база красных = старая база, сокращённая красными кандидата (база только сокращается); готовую даёт verdict.json
+            if jq -e '.red_base_next' vd/verdict.json >/dev/null 2>&1; then
+              jq --arg s "$SHA" '.red_base_next + {sha:$s}' vd/verdict.json > "fg/red_base/$s12.json"
+            else
+              jq --arg s "$SHA" --slurpfile v vd/verdict.json '.sha=$s | .failed |= with_entries(select(.key as $k | ($v[0].failed // null) == null or ($v[0].failed | has($k))))' "fg/red_base/$b12.json" > "fg/red_base/$s12.json"
+            fi
+            fg_push "red_base: $s12" || exit 1
+            git -C work fetch -q origin "$BRANCH"
+            if ! git -C work push origin "$SHA:refs/heads/$TARGET"; then      # только fast-forward, без force
+              echo "ствол сдвинулся, перемотка невозможна: кандидат пересобирается"
+              next_link; exit 0
+            fi
+            d="fg/$QDIR/accepted/$s12"; mkdir -p "$d"
+            for id in $(echo "$APPLIED" | jq -r '.[]'); do mv "fg/$QDIR/ready/$id".* "$d/" 2>/dev/null || true; done
+            jq -n --arg sha "$SHA" --arg base "$BASE" --arg t "$TARGET" --arg run "$GITHUB_RUN_ID" --argjson ids "$APPLIED" \
+              '{sha:$sha,base:$base,target:$t,ids:$ids,run:$run,at:(now|todate)}' > "$d/accepted.json"
+            fg_push "accepted $s12" || exit 1
+            git -C work push origin --delete "$BRANCH" || true
+            echo "ПРИНЯТО $SHA"
+            [ "$(ready_count)" -gt 0 ] && next_link
+            ;;
+          3)
+            if [ "${RETRY:-0}" -lt 1 ]; then
+              next_link -f ids="$IDS" -f retry=1
+            else
+              echo "повтор не помог: sig=infra:$(jq -r '.reason // .why // .sig // "unknown"' vd/verdict.json 2>/dev/null | tr -dc 'A-Za-z0-9_ .:=/-' | cut -c1-100); сторож решает про Андон"; exit 1
+              exit 1
+            fi
+            ;;
+          1)
+            mapfile -t reds < <(jq -r '(.new_red // .new_failed // [])[]' vd/verdict.json 2>/dev/null)
+            culprits=()
+            for id in $(echo "$APPLIED" | jq -r '.[]'); do
+              hit=0
+              for a in $(jq -r '.affected_tests[]?' "fg/$QDIR/ready/$id.json" 2>/dev/null); do
+                for t in "${reds[@]}"; do [[ "$t" == "$a"* ]] && hit=1; done
+              done
+              [ $hit -eq 1 ] && culprits+=("$id")
+            done
+            total=$(echo "$APPLIED" | jq 'length')
+            if [ "${#culprits[@]}" -gt 0 ]; then
+              for id in "${culprits[@]}"; do reject "$id" "красный: ${reds[*]:0:3}"; done
+              fg_push "$QDIR: убраны ${culprits[*]}" || exit 1
+              next_link -f ids="$IDS"
+            elif [ "$total" -eq 1 ]; then
+              reject "$(echo "$APPLIED" | jq -r '.[0]')" "красный (единственная правка): ${reds[*]:0:3}"
+              fg_push "$QDIR: убрана единственная красная правка" || exit 1
+              [ "$(ready_count)" -gt 0 ] && next_link
+            else
+              half=$(( (total + 1) / 2 ))
+              first=$(echo "$APPLIED" | jq -r --argjson h "$half" '.[:$h] | join(",")')
+              fg_push "$QDIR: конфликты" || exit 1
+              next_link -f ids="$first"      # вторая половина остаётся в ready-очереди, её возьмёт следующее звено
+            fi
+            ;;
+          *) echo "::error::sig=verdict_code:${CODE:-}"; exit 1 ;;
+          esac
