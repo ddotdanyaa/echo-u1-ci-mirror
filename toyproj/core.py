@@ -34,3 +34,7 @@ def halve(x):
 
 def triple(x):
     return x * 3
+
+
+def negate(x):
+    return -x
