@@ -13,6 +13,7 @@ export OPENAI_API_BASE=http://127.0.0.1:4000/v1
 mkdir -p /tmp/aider
 python3 -m venv "$T/va"
 "$T/va/bin/pip" install --quiet --disable-pip-version-check "aider-chat==${AIDER_VERSION}" "pytest==${PYTEST_VERSION}" "ruff==${RUFF_VERSION}"
+[ -n "${EXTRA_REQ:-}" ] && [ -f "$EXTRA_REQ" ] && "$T/va/bin/pip" install --quiet --disable-pip-version-check -r "$EXTRA_REQ"
 export PATH="$T/va/bin:$PATH"       # aider, ruff и python для test-cmd - из этого venv
 export AIDER_TEST_CMD="python -m pytest -x -q ${test_args}"
 rc=0

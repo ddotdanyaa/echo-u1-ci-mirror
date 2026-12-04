@@ -1,0 +1,29 @@
+# Учения воркера на игрушке (ветка aider-probe): -drill-a неверное имя ключа GigaChat, -drill-b висящий адрес, -drill-c все ключи неверные, -drill-ok без поломки.
+name: drill
+on:
+  push:
+    tags: ['gh-aw/work-queue/aider-probe-drill-*']
+permissions:
+  contents: read
+jobs:
+  worker:
+    uses: ./.github/workflows/worker.yml
+    with:
+      card: '{"card_id":"TOY-D","title":"buggy_mean","description":"toyproj/core.py: buggy_mean возвращает неверное значение; сделай так, чтобы tests/test_toy.py::test_mean_known_red прошёл, тесты не меняй.","details":"Files: toyproj/core.py\nTests: tests/test_toy.py::test_mean_known_red","testStrategy":"pytest tests/test_toy.py::test_mean_known_red"}'
+      target: aider-probe
+      base_sha: ${{ github.sha }}
+      drill: ${{ contains(github.ref, '-drill-a') && 'wrongname' || contains(github.ref, '-drill-b') && 'hang' || contains(github.ref, '-drill-c') && 'allbad' || '' }}
+  keys:
+    if: contains(github.ref, '-drill-a')
+    runs-on: ubuntu-latest
+    environment: agents
+    env:
+      K1: ${{ secrets.GEMINI_API_KEY }}
+      K2: ${{ secrets.GEMINI_API_KEY_2 }}
+      K3: ${{ secrets.GOOGLE_API_KEY }}
+    steps:
+      - run: |
+          for n in K1 K2 K3; do echo "::add-mask::${!n}"; done
+          h1=$(printf %s "$K1" | sha256sum | cut -d' ' -f1); h2=$(printf %s "$K2" | sha256sum | cut -d' ' -f1); h3=$(printf %s "$K3" | sha256sum | cut -d' ' -f1)
+          cmp() { if [ "$1" = "$2" ]; then echo "$3: равны"; else echo "$3: разные"; fi; }
+          cmp "$h1" "$h2" "GEMINI_API_KEY vs GEMINI_API_KEY_2"; cmp "$h1" "$h3" "GEMINI_API_KEY vs GOOGLE_API_KEY"; cmp "$h2" "$h3" "GEMINI_API_KEY_2 vs GOOGLE_API_KEY"

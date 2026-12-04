@@ -2,7 +2,7 @@ name: aider-probe
 on:
   push:
     branches: [aider-probe]
-    tags: ['gh-aw/work-queue/aider-probe-*']
+    tags: ['gh-aw/work-queue/aider-probe-[0-9]*']
 permissions:
   contents: read
 jobs:

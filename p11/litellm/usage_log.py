@@ -18,7 +18,7 @@ def _rec(kind, kwargs, start, end):
     lp = kwargs.get("litellm_params") or {}
     md = lp.get("metadata") or {}
     r = {"event": kind, "model": kwargs.get("model"), "group": md.get("model_group"),
-         "secs": round((end - start).total_seconds(), 2)}
+         "secs": round((end - start).total_seconds(), 2), "t_end": round(end.timestamp(), 2)}
     return r
 
 
