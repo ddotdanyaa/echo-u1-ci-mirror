@@ -23,7 +23,7 @@ engine:
   id: pi
   model: google/gemini-3.5-flash-lite
 network:
-  allowed: [defaults]
+  allowed: [defaults, generativelanguage.googleapis.com]
 tools:
   work-queue: true
 safe-outputs:
