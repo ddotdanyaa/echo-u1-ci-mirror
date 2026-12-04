@@ -35,11 +35,6 @@ jobs:
           ref: ${{ env.GATES_SHA }}
           path: gates
           persist-credentials: false
-      - uses: actions/checkout@v4   # main целиком: для rollback (lkg.py делает новый коммит и обычный push)
-        with:
-          ref: main
-          fetch-depth: 0
-          path: rb
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'

@@ -16,4 +16,4 @@ jobs:
       - name: actionlint
         run: |
           bash <(curl -sS https://raw.githubusercontent.com/rhysd/actionlint/v1.7.7/scripts/download-actionlint.bash) 1.7.7
-          ./actionlint -color -ignore 'shellcheck reported issue in this script: SC[0-9]+:(info|style|warning):'
+          ./actionlint -color -ignore 'shellcheck reported issue in this script: SC[0-9]+:(info|style|warning):' .github/workflows/train.yml .github/workflows/s0.yml .github/workflows/guard.yml .github/workflows/actionlint.yml .github/workflows/replay14.yml
