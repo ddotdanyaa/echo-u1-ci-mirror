@@ -1,0 +1,6 @@
+{
+ "id": "TOY-6",
+ "affected_tests": ["tests/test_toy.py::test_triple"],
+ "note": "TOY-6: toy drill 6 probe",
+ "order": 6
+}
