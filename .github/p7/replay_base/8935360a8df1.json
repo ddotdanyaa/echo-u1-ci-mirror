@@ -1,0 +1,146 @@
+[
+ {
+  "replay14": {
+   "at": "2026-12-04T23:48:52Z",
+   "base": "",
+   "calls": {
+    "249e5b8b01ce": {
+     "cues": 2,
+     "into_speech": 0
+    },
+    "28afbf0c208f": {
+     "cues": 9,
+     "into_speech": 0
+    },
+    "6254cf3028ff": {
+     "cues": 2,
+     "into_speech": 0
+    },
+    "8842851bf0ad": {
+     "cues": 7,
+     "into_speech": 0
+    },
+    "9fb603083b39": {
+     "cues": 3,
+     "into_speech": 0
+    },
+    "a507e45426ec": {
+     "cues": 3,
+     "into_speech": 0
+    },
+    "c83720ceec2a": {
+     "cues": 65,
+     "into_speech": 0
+    },
+    "cd452450dbdb": {
+     "cues": 2,
+     "into_speech": 0
+    },
+    "d1602b19346c": {
+     "cues": 3,
+     "into_speech": 0
+    },
+    "d4ba319ecd6c": {
+     "cues": 4,
+     "into_speech": 0
+    },
+    "d7cf7ecc8924": {
+     "cues": 14,
+     "into_speech": 0
+    },
+    "d80344c40966": {
+     "cues": 2,
+     "into_speech": 0
+    },
+    "d8b7fa64111d": {
+     "cues": 3,
+     "into_speech": 0
+    },
+    "ea2708f209cf": {
+     "cues": 3,
+     "into_speech": 0
+    }
+   },
+   "manifest_sha256": "e0b143d6bcd58ba2298347d673c00dde2d8faf4c22b4076f8414f1d263938712",
+   "n_expected": 14,
+   "n_ok": 14,
+   "n_processed": 14,
+   "reasons": [],
+   "run_id": "47448739134",
+   "sha": "8935360a8df106fee85d7f6b744fce3a0e05a5ad",
+   "verdict": "green"
+  }
+ },
+ {
+  "replay14": {
+   "at": "2026-12-04T23:55:05Z",
+   "base": "",
+   "calls": {
+    "249e5b8b01ce": {
+     "cues": 2,
+     "into_speech": 0
+    },
+    "28afbf0c208f": {
+     "cues": 9,
+     "into_speech": 0
+    },
+    "6254cf3028ff": {
+     "cues": 2,
+     "into_speech": 0
+    },
+    "8842851bf0ad": {
+     "cues": 7,
+     "into_speech": 0
+    },
+    "9fb603083b39": {
+     "cues": 3,
+     "into_speech": 0
+    },
+    "a507e45426ec": {
+     "cues": 3,
+     "into_speech": 0
+    },
+    "c83720ceec2a": {
+     "cues": 65,
+     "into_speech": 0
+    },
+    "cd452450dbdb": {
+     "cues": 2,
+     "into_speech": 0
+    },
+    "d1602b19346c": {
+     "cues": 3,
+     "into_speech": 0
+    },
+    "d4ba319ecd6c": {
+     "cues": 4,
+     "into_speech": 0
+    },
+    "d7cf7ecc8924": {
+     "cues": 14,
+     "into_speech": 0
+    },
+    "d80344c40966": {
+     "cues": 2,
+     "into_speech": 0
+    },
+    "d8b7fa64111d": {
+     "cues": 3,
+     "into_speech": 0
+    },
+    "ea2708f209cf": {
+     "cues": 3,
+     "into_speech": 0
+    }
+   },
+   "manifest_sha256": "e0b143d6bcd58ba2298347d673c00dde2d8faf4c22b4076f8414f1d263938712",
+   "n_expected": 14,
+   "n_ok": 14,
+   "n_processed": 14,
+   "reasons": [],
+   "run_id": "47448751982",
+   "sha": "8935360a8df106fee85d7f6b744fce3a0e05a5ad",
+   "verdict": "green"
+  }
+ }
+]
