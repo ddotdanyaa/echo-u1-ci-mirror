@@ -356,7 +356,7 @@ jobs:
           done
           if [ "$GO" != "true" ]; then
             fg_push "$QDIR: конфликты ($n)" || exit 1
-            [ "$n" -gt 0 ] && [ "$(ready_count)" -gt 0 ] && next_link
+            if [ "$n" -gt 0 ] && [ "$(ready_count)" -gt 0 ]; then next_link; fi
             exit 0
           fi
 
@@ -382,7 +382,7 @@ jobs:
             fg_push "accepted $s12" || exit 1
             git -C work push origin --delete "$BRANCH" || true
             echo "ПРИНЯТО $SHA"
-            [ "$(ready_count)" -gt 0 ] && next_link
+            if [ "$(ready_count)" -gt 0 ]; then next_link; fi
             ;;
           3)
             if [ "${RETRY:-0}" -lt 1 ]; then
@@ -410,7 +410,7 @@ jobs:
             elif [ "$total" -eq 1 ]; then
               reject "$(echo "$APPLIED" | jq -r '.[0]')" "красный (единственная правка): ${reds[*]:0:3}"
               fg_push "$QDIR: убрана единственная красная правка" || exit 1
-              [ "$(ready_count)" -gt 0 ] && next_link
+              if [ "$(ready_count)" -gt 0 ]; then next_link; fi
             else
               half=$(( (total + 1) / 2 ))
               first=$(echo "$APPLIED" | jq -r --argjson h "$half" '.[:$h] | join(",")')
