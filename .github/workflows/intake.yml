@@ -1,0 +1,259 @@
+# П10б. Приём: открытые строки бэклога -> карточки с тестом приёмки (Task Master, провайдер Google).
+# Кладётся на main зеркала как .github/workflows/intake.yml (контракт day1_dag.md §1).
+# Берёт у координатора в ветке factory-gates: intake/backlog_open.md (выгрузка export.py) и gate/make_cards.py.
+# Карточки без testStrategy не выдаются. Живой запуск делает координатор после публикации; здесь только заготовка.
+name: intake
+
+on:
+  workflow_dispatch:
+    inputs:
+      rows:
+        description: "first | all | список через запятую (ROW-F01,ROW-F02)"
+        default: "first"
+      num_tasks:
+        description: "сколько задач просить у parse-prd на одну строку"
+        default: "3"
+      expand:
+        description: "раскрывать задачи на подзадачи (expand --all)"
+        type: boolean
+        default: true
+      publish:
+        description: "положить выданные карточки в factory-gates:queue/cards/"
+        type: boolean
+        default: true
+      tm_version:
+        description: "версия task-master-ai (после первого запуска закрепить числом)"
+        default: "latest"
+      provider:
+        description: "google | gigachat (запасной: OpenAI-совместимый адрес AI Studio)"
+        default: "google"
+      model:
+        description: "auto = выбрать из списка моделей на раннере; либо точное имя"
+        default: "auto"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: intake
+  cancel-in-progress: false
+
+jobs:
+  intake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    # ключи лежат в окружении agents; вход разрешён ветке по умолчанию (main) и тегам gh-aw/work-queue/*
+    environment: agents
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY || secrets.GEMINI_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.GOOGLE_API_KEY }}
+      GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+      GIGACHAT_API_KEY: ${{ secrets.GIGACHAT_API_KEY }}
+      TASK_MASTER_TELEMETRY: "false"
+    steps:
+      - name: andon
+        run: |
+          # Андон = файл run/ANDON на main. 200 -> стоп до захвата (код 0), 404 -> идём.
+          code=$(gh api "repos/${{ github.repository }}/contents/run/ANDON?ref=main" --silent -i 2>/dev/null | head -1 | awk '{print $2}')
+          echo "andon http=${code:-none}"
+          if [ "$code" = "200" ]; then echo "andon: stop"; echo "STOP=1" >> "$GITHUB_ENV"; fi
+
+      - name: checkout gates
+        if: env.STOP != '1'
+        uses: actions/checkout@v4
+        with:
+          ref: factory-gates
+          path: gates
+
+      - uses: actions/setup-node@v4
+        if: env.STOP != '1'
+        with:
+          node-version: "20"
+
+      - uses: actions/setup-python@v5
+        if: env.STOP != '1'
+        with:
+          python-version: "3.12"
+
+      - name: install task-master
+        if: env.STOP != '1'
+        run: |
+          set -e
+          npm install -g "task-master-ai@${{ inputs.tm_version }}"
+          task-master --version || npx -y task-master-ai --version
+          test -n "$GOOGLE_API_KEY" || { echo "нет ключа Google в окружении agents (exit 3: сбой инфраструктуры)"; exit 3; }
+
+      - name: resolve model (имена из списка на раннере, не угадываются)
+        if: env.STOP != '1'
+        run: |
+          python -I -X utf8 - <<'PY'
+          import os, re, json, urllib.request, urllib.error
+          prov, want = os.environ["PROVIDER"], os.environ["WANT"]
+          def call(url, key, body=None, hdr="x-goog-api-key"):
+              h = {"Content-Type": "application/json"}
+              if hdr == "bearer": h["Authorization"] = "Bearer " + key
+              else: h[hdr] = key
+              r = urllib.request.Request(url, data=None if body is None else json.dumps(body).encode(), headers=h)
+              try:
+                  with urllib.request.urlopen(r, timeout=60) as x: return x.status, x.read().decode("utf-8", "replace")
+              except urllib.error.HTTPError as e: return e.code, e.read().decode("utf-8", "replace")[:300]
+              except Exception as e: return 0, type(e).__name__
+          envf = open(os.environ["GITHUB_ENV"], "a")
+          if prov == "gigachat":
+              k = os.environ["GIGACHAT_API_KEY"]; base = "https://api.aistudio.giga.chat/v1"
+              st, txt = call(base + "/models", k, hdr="bearer"); print("giga list", st)
+              names = [m["id"] for m in json.loads(txt).get("data", [])] if st == 200 else []
+              print("giga models:", names)
+              pick = want if want != "auto" else (names[0] if names else "")
+              if not pick: raise SystemExit("нет моделей GigaChat")
+              st, txt = call(base + "/chat/completions", k, {"model": pick, "messages": [{"role": "user", "content": "ответь: ок"}], "max_tokens": 8}, hdr="bearer")
+              print("giga probe", pick, st, txt[:120] if st != 200 else "")
+              if st != 200: raise SystemExit("GigaChat не ответил")
+              envf.write(f"TM_PROVIDER=openai\nTM_MODEL={pick}\nTM_BASEURL={base}\nOPENAI_API_KEY={k}\nOPENAI_BASE_URL={base}\n")
+              raise SystemExit(0)
+          keys = [(n, os.environ.get(n, "")) for n in ("GEMINI_API_KEY", "GEMINI_API_KEY_2", "GOOGLE_API_KEY")]
+          keys = [(n, k) for n, k in keys if k]
+          seen = set(); keys = [(n, k) for n, k in keys if not (k in seen or seen.add(k))]
+          base = "https://generativelanguage.googleapis.com/v1beta"
+          models = None
+          for n, k in keys:
+              st, txt = call(base + "/models?pageSize=200", k)
+              print("list", n, st)
+              if st == 200: models = json.loads(txt).get("models", []); break
+          if models is None: raise SystemExit("список моделей не получен")
+          gen = [m["name"].split("/", 1)[1] for m in models if "generateContent" in m.get("supportedGenerationMethods", [])]
+          print("generateContent models:", gen)
+          bad = re.compile(r"image|tts|live|audio|embed|vision|robotics|computer|thinking-exp|customtools|learnlm|aqa|imagen|veo")
+          def ver(x):
+              m = re.search(r"gemini-(\d+(?:\.\d+)?)", x); return float(m.group(1)) if m else 0.0
+          flash = sorted([x for x in gen if re.match(r"gemini-.*flash$", x) and not bad.search(x)] , key=lambda x: -ver(x))
+          lite  = sorted([x for x in gen if re.match(r"gemini-.*flash-lite", x) and not bad.search(x)], key=lambda x: -ver(x))
+          gem4  = [x for x in gen if x.startswith("gemma-4") and not bad.search(x)]
+          cand = ([want] if want != "auto" else []) + flash[:3] + lite[:2] + gem4[:2] + [x for x in gen if x.startswith("gemini-flash")][:2]
+          print("кандидаты:", cand)
+          good = []
+          for c in cand:
+              for n, k in keys:
+                  st, txt = call(f"{base}/models/{c}:generateContent", k, {"contents": [{"parts": [{"text": "ответь: ок"}]}], "generationConfig": {"maxOutputTokens": 16}})
+                  print("probe", c, n, st, "" if st == 200 else re.sub(r"\s+", " ", txt)[:100])
+                  if st == 200:
+                      good.append((c, n, k)); break
+              if len(good) >= 2: break
+          if not good: raise SystemExit("ни одна модель Google не ответила")
+          c, n, k = good[0]
+          print("ВЫБРАНО main:", c, "ключ", n, "; запасная:", good[1][0] if len(good) > 1 else "нет")
+          envf.write(f"TM_PROVIDER=google\nTM_MODEL={c}\nTM_FALLBACK={good[1][0] if len(good) > 1 else c}\nGOOGLE_API_KEY={k}\nGEMINI_API_KEY={k}\n")
+          PY
+        env:
+          PROVIDER: ${{ inputs.provider }}
+          WANT: ${{ inputs.model }}
+
+      - name: split rows
+        if: env.STOP != '1'
+        run: |
+          set -e
+          test -f gates/intake/backlog_open.md || { echo "нет gates/intake/backlog_open.md: координатор не выложил выгрузку (exit 3)"; exit 3; }
+          python -I -X utf8 - <<'PY'
+          import re, pathlib, os
+          src = pathlib.Path("gates/intake/backlog_open.md").read_text(encoding="utf-8")
+          parts = re.split(r"(?m)^(?=## ROW-)", src)[1:]
+          out = pathlib.Path("rows"); out.mkdir()
+          want = os.environ.get("ROWS", "first")
+          names = []
+          for p in parts:
+              name = re.match(r"## (ROW-\S+)", p).group(1)
+              names.append(name)
+              (out / f"{name}.md").write_text(p, encoding="utf-8")
+          if want == "first":
+              sel = names[:1]
+          elif want == "all":
+              sel = names
+          else:
+              sel = [x.strip() for x in want.split(",") if x.strip() in names]
+          pathlib.Path("selected.txt").write_text("\n".join(sel), encoding="utf-8")
+          print("rows in export", len(names), "selected", len(sel))
+          PY
+        env:
+          ROWS: ${{ inputs.rows }}
+
+      - name: parse-prd and expand per row
+        if: env.STOP != '1'
+        run: |
+          set -u
+          mkdir -p w cards_out
+          fail=0
+          while read -r row; do
+            [ -z "$row" ] && continue
+            echo "::group::$row"
+            d="w/$row"; mkdir -p "$d"
+            ( cd "$d" && task-master init --yes --name "$row" --no-git --no-aliases --skip-install >/dev/null 2>&1 || true
+              mkdir -p .taskmaster/docs
+              # конфиг Task Master: провайдер Google (как в примерах авторов: .taskmaster/config.json)
+              ROWNAME="$row" python -I -X utf8 - <<'PYC'
+          import json, os
+          bu = os.environ.get("TM_BASEURL")
+          def role(m, t):
+              d = {"provider": os.environ["TM_PROVIDER"], "modelId": m, "maxTokens": 16000, "temperature": t}
+              if bu: d["baseURL"] = bu
+              return d
+          m = os.environ["TM_MODEL"]; f = os.environ.get("TM_FALLBACK", m)
+          cfg = {"models": {"main": role(m, 0.2), "research": role(m, 0.1), "fallback": role(f, 0.2)},
+                 "global": {"logLevel": "info", "debug": False, "defaultNumTasks": int(os.environ["NUM"]), "defaultSubtasks": 4,
+                            "defaultPriority": "medium", "projectName": os.environ.get("ROWNAME", "echo")}}
+          open(".taskmaster/config.json", "w", encoding="utf-8").write(json.dumps(cfg, indent=1))
+          PYC
+              {
+                echo "# Задача: одна строка бэклога ECHO-SYNCHRON"
+                echo
+                echo "Требования к выходу: каждая задача и подзадача ОБЯЗАНА иметь поле testStrategy —"
+                echo "конкретный исполняемый тест приёмки (файл pytest::имя, что он проверяет, красный до правки и зелёный после)."
+                echo "Основа — поле «готово, когда» строки. Задача без проверяемого теста недопустима."
+                echo "ЕСЛИ строка не про код продукта (исследование, проверка на телефоне, решение владельца, организационное, правка бэклога/статуса):"
+                echo "верни РОВНО ОДНУ задачу, title которой начинается с «NOT_CODE:» и далее причина одной фразой; testStrategy пустая."
+                echo "Ссылки вида ⟦OWNER_WORDS.md:N⟧ — слова владельца, оставь их ссылками как есть."
+                echo
+                cat "../../rows/$row.md"
+              } > .taskmaster/docs/prd.txt
+              task-master parse-prd .taskmaster/docs/prd.txt --num-tasks "$NUM" --force
+              if [ "$EXPAND" = "true" ]; then task-master expand --all --force || echo "expand: ошибка, продолжаем без подзадач"; fi
+            ) || { echo "::warning::$row: task-master сбой"; fail=$((fail+1)); }
+            f="$d/.taskmaster/tasks/tasks.json"
+            if [ -f "$f" ]; then
+              python -I -X utf8 gates/gate/make_cards.py --tasks "$f" --row "$row" --out "cards_out/$row" || true
+            else
+              echo "::warning::$row: нет tasks.json"
+            fi
+            echo "::endgroup::"
+          done < selected.txt
+          echo "строк со сбоем task-master: $fail"
+          # итог: числа, без текста
+          python -I -X utf8 - <<'PY'
+          import json, pathlib
+          tot = {"issued": 0, "rejected_no_test": 0, "rows": 0}
+          for s in pathlib.Path("cards_out").glob("*/summary.json"):
+              d = json.loads(s.read_text(encoding="utf-8")); tot["rows"] += 1
+              tot["issued"] += d["issued"]; tot["rejected_no_test"] += d["rejected_no_test"]
+          print("ИТОГ", json.dumps(tot))
+          pathlib.Path("tot.json").write_text(json.dumps(tot))
+          PY
+        env:
+          NUM: ${{ inputs.num_tasks }}
+          EXPAND: ${{ inputs.expand }}
+
+      - name: publish cards to factory-gates
+        if: env.STOP != '1' && inputs.publish
+        run: |
+          set -e
+          cd gates
+          git config user.name "intake"; git config user.email "intake@users.noreply.github.com"
+          mkdir -p queue/cards queue/cards_rejected
+          for r in ../cards_out/*/; do
+            n=$(basename "$r")
+            [ -d "$r/cards" ] && cp -f "$r"/cards/*.json queue/cards/ 2>/dev/null || true
+            [ -d "$r/rejected" ] && cp -f "$r"/rejected/*.json queue/cards_rejected/ 2>/dev/null || true
+          done
+          git add queue
+          git diff --cached --quiet && { echo "новых карточек нет"; exit 0; }
+          git commit -m "intake: карточки ($(ls queue/cards | wc -l) выдано всего)"
+          for i in 1 2 3; do git push origin HEAD:factory-gates && break || { git pull --rebase origin factory-gates; }; done
