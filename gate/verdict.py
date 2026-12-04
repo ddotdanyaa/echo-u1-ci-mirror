@@ -22,7 +22,7 @@ def decide(cand, base, collected):
         b = bfailed.get(nid)
         if b is None:
             new_red.append(nid)
-        elif b.get("exc") != sig["exc"] or not junitlib.same_place(b.get("where", ""), sig["where"]):
+        elif not junitlib.sig_match(b, sig):
             changed_sig.append(nid)
     new_skip = sorted(set(cand["skipped"]) - set(base.get("skipped", [])))
     n = len(cand["tests"])

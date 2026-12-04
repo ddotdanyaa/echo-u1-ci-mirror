@@ -4,6 +4,7 @@ import os
 import re
 import xml.etree.ElementTree as ET
 
+_TIMEOUT = re.compile(r"Timeout\s*\(>\s*[\d.]+\s*s\)\s*from pytest-timeout|\+{3,}\s*Timeout\s*\+{3,}")
 _FRAME = re.compile(r"([\w./\\\-]+\.py):(\d+)")
 
 
@@ -31,6 +32,8 @@ def nodeid(tc):
 def signature(el):
     """(exc, where): exc = тип исключения, where = последний кадр 'файл.py:строка'."""
     text = (el.text or "") + "\n" + (el.get("message") or "")
+    if _TIMEOUT.search(text):  # pytest-timeout: место случайное, подпись одна
+        return "Timeout", ""
     exc = el.get("type") or ""
     if not exc:
         m = re.search(r"^E\s+([A-Za-z_][\w.]*)", text, re.M)
@@ -44,6 +47,17 @@ def signature(el):
 def same_place(a, b):
     """Место совпадает по файлу (номер строки при правке кода сдвигается)."""
     return a.rsplit(":", 1)[0] == b.rsplit(":", 1)[0]
+
+
+def sig_match(base, cand):
+    """base, cand = {exc, where}. Тайм-аут: место не сравнивается; старые базы (до G2) хранили
+    тайм-аут как exc=Failed с случайным местом, поэтому Failed в базе тоже принимает Timeout кандидата."""
+    be, ce = base.get("exc"), cand.get("exc")
+    if ce == "Timeout":
+        return be in ("Timeout", "Failed")
+    if be == "Timeout":
+        return False
+    return be == ce and same_place(base.get("where", ""), cand.get("where", ""))
 
 
 def load_dir(d):
