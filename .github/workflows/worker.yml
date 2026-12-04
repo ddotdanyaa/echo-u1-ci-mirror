@@ -43,13 +43,12 @@ jobs:
       GIGACHAT_API_KEY: ${{ secrets.GIGACHAT_API_KEY }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
-      GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
     steps:
       - name: mask keys
         run: |
-          for n in GIGACHAT_API_KEY GEMINI_API_KEY GEMINI_API_KEY_2 GOOGLE_API_KEY OPENROUTER_API_KEY COHERE_API_KEY; do echo "::add-mask::${!n}"; done
+          for n in GIGACHAT_API_KEY GEMINI_API_KEY GEMINI_API_KEY_2 OPENROUTER_API_KEY COHERE_API_KEY; do echo "::add-mask::${!n}"; done
       - name: checkout worker files
         uses: actions/checkout@v4
         with:

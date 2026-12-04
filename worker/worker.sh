@@ -32,6 +32,21 @@ esac
 export PYTHONPATH="$WK/litellm"
 stamp "start_proxy"; bash "$WK/scripts/start_proxy.sh" 2>&1 || { fail infra:no_proxy; exit 1; }
 [ -f "$TG/.echo/requirements.txt" ] && export EXTRA_REQ="$TG/.echo/requirements.txt"
+# предполётная проверка лестницы: один короткий вызов группы coder (LiteLLM сам проходит запасных). Мёртвая лестница = сбой станка за минуты, а не зависание Aider.
+stamp "preflight"; p0=$(date +%s.%N)
+pc=$(curl -sS -m 290 -o "$T/pre.json" -w '%{http_code}' http://127.0.0.1:4000/v1/chat/completions -H "Authorization: Bearer $(cat "$T/litellm.key")" -H 'Content-Type: application/json'   -d '{"model":"coder","messages":[{"role":"user","content":"Say ok"}],"max_tokens":8}') || pc=000
+p1=$(date +%s.%N); PSECS=$(python3 -I -c 'import sys;print(round(float(sys.argv[2])-float(sys.argv[1]),1))' "$p0" "$p1")
+mv "$T/usage.jsonl" "$OUT/preflight.jsonl" 2>/dev/null || : > "$OUT/preflight.jsonl"
+python3 -I - "$OUT/preflight.jsonl" "$p0" <<'PY'
+import json, sys
+t0 = float(sys.argv[2])
+for l in open(sys.argv[1], encoding="utf8"):
+    if l.strip():
+        r = json.loads(l); print("preflight", r["event"], r.get("model"), "code=", r.get("code"), "t_end=+%.1fs" % (r["t_end"] - t0), "|", (r.get("error") or "")[:200].replace("
+", " "))
+PY
+echo "preflight http=$pc secs=$PSECS"
+if [ "$pc" != 200 ]; then head -c 400 "$T/pre.json" | scrub; echo; fail infra:no_motors; exit 1; fi
 stamp "aider"; a0=$(date +%s.%N)
 timeout 600 bash "$WK/scripts/run_aider.sh" "$OUT/task.txt" "${TFILES[*]}" "${READ[@]}" "${CODE[@]}" > "$OUT/aider.out.txt" 2>&1
 rc=$?; a1=$(date +%s.%N)
@@ -42,7 +57,7 @@ cp "$T/usage.jsonl" "$OUT/$ID.usage.jsonl" 2>/dev/null || : > "$OUT/$ID.usage.js
 git add -N -- . ':!.aider*' 2>/dev/null; git diff "$BASE_SHA" -- . ':!.aider*' > "$OUT/$ID.patch"
 stamp "узкие тесты"; "$T/va/bin/python" -m pytest -q "${TFILES[@]}" > "$OUT/$ID.tests.txt" 2>&1; prc=$?; tail -5 "$OUT/$ID.tests.txt"
 
-ORDER="${ORDER:-0}" GROUP="${GROUP:-aider}" RC=$rc PRC=$prc A0=$a0 A1=$a1 python3 -I - "$OUT" "$ID" <<'PY' | tee "$OUT/$ID.summary.txt"
+PSECS="$PSECS" ORDER="${ORDER:-0}" GROUP="${GROUP:-aider}" RC=$rc PRC=$prc A0=$a0 A1=$a1 python3 -I - "$OUT" "$ID" <<'PY' | tee "$OUT/$ID.summary.txt"
 import json, os, re, sys, collections
 out, cid = sys.argv[1], sys.argv[2]
 meta = json.load(open(f"{out}/meta.json", encoding="utf8"))
@@ -61,7 +76,7 @@ res = {"id": cid, "order": int(os.environ["ORDER"]), "source": f"aider:{model}",
        "requests": len(rows), "ok_calls": len(ok), "failed_calls": len(bad), "models": dict(models),
        "tokens": [sum((r.get("tokens") or [0, 0])[0] or 0 for r in ok), sum((r.get("tokens") or [0, 0])[1] or 0 for r in ok)],
        "aider_secs": round(a1 - a0, 1), "first_ok_after_s": round(ok[0]["t_end"] - a0, 1) if ok else None,
-       "first_fail_after_s": round(bad[0]["t_end"] - a0, 1) if bad else None, "aider_rc": int(os.environ["RC"]), "diff_bytes": len(patch)}
+       "first_fail_after_s": round(bad[0]["t_end"] - a0, 1) if bad else None, "aider_rc": int(os.environ["RC"]), "diff_bytes": len(patch), "preflight_secs": float(os.environ.get("PSECS", 0)), "preflight_attempts": [{"model": r.get("model"), "event": r["event"], "code": r.get("code"), "secs": r["secs"]} for r in (json.loads(l) for l in open(f"{out}/preflight.jsonl", encoding="utf8") if l.strip())]}
 json.dump(res, open(f"{out}/{cid}.json", "w", encoding="utf8"), ensure_ascii=False, indent=1)
 print(json.dumps({k: res[k] for k in ("id", "source", "requests", "ok_calls", "failed_calls", "models", "tokens", "aider_secs", "first_ok_after_s", "first_fail_after_s", "narrow_tests", "code_files")}, ensure_ascii=False))
 for r in bad: print("FAIL", r.get("model"), "code=", r.get("code"), "secs=", r["secs"], "|", (r.get("error") or "")[:300].replace("\n", " "))
