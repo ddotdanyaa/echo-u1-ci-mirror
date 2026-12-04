@@ -30,6 +30,12 @@ rm -f "$d/hdr"
 if [ "$code" != 200 ]; then
   echo "::warning::OAuth GigaChat: HTTP $code, тело: $(head -c 300 "$d/resp.json" 2>/dev/null | tr -d '
 ')"   # тело отказа токена не содержит
+  # форма ключа (не значение): длина, пробелы/переводы строк, приставка Basic, разбор base64 и двоеточие
+  python3 -I -c 'import base64,os,sys
+k=os.environ["GIGACHAT_API_KEY"]; r=k.strip()
+try: dec=base64.b64decode(r.split()[-1],validate=True); ok=True; colon=b":" in dec
+except Exception: ok=False; colon=False
+print("::warning::форма GIGACHAT_API_KEY: len=%d ws_edges=%s inner_ws=%s basic_prefix=%s b64_ok=%s decoded_has_colon=%s"%(len(k),k!=r,any(c.isspace() for c in r),r.lower().startswith("basic"),ok,colon))'
   rm -f "$d/resp.json"; echo "::error::OAuth GigaChat не ответил (код 3: инфраструктура, не кандидат)"; exit 3
 fi
 tok=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["access_token"])' "$d/resp.json")   || { rm -f "$d/resp.json"; echo "::error::в ответе OAuth нет access_token"; exit 3; }

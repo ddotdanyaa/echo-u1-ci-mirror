@@ -37,6 +37,7 @@ for r in bad: print("FAIL", r.get("model"), "group=", r.get("group"), "code=", r
 for l in open(sys.argv[2], encoding="utf8"):
     if l.startswith("Tokens:"): print("aider:", l.strip())
 PY
+echo "----- litellm.log: цепочка запасных (очищено, 60 строк)"; grep -iE "fallback|cooldown|exception|error|Rate|429|401|403|404" "$T/litellm.log" | scrub | cut -c1-350 | head -60
 echo "mode=$MODE aider_rc=$rc pytest_after_rc=$prc wall_aider_s=$((a1-a0))" | tee -a "$OUT/summary.txt"
 if grep -rEl '(AIza[A-Za-z0-9_-]{10,}|sk-[A-Za-z0-9]{16,}|Bearer [A-Za-z0-9._-]{16,})' "$OUT"; then echo "::error::в артефактах похоже на ключ"; rm -rf "$OUT"/*; exit 1; fi
 [ "$rc" = 0 ] && [ "$prc" = 0 ]
