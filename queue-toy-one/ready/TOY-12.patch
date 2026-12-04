@@ -1,0 +1,17 @@
+diff --git a/DRILL_137 b/DRILL_137
+new file mode 100644
+index 0000000..261eb2c
+--- /dev/null
++++ b/DRILL_137
+@@ -0,0 +1 @@
++учения класса 2: метка включает os._exit(137) при GITHUB_RUN_ATTEMPT=1; снять метку - удалить файл
+diff --git a/tests/conftest.py b/tests/conftest.py
+new file mode 100644
+index 0000000..3afea1c
+--- /dev/null
++++ b/tests/conftest.py
+@@ -0,0 +1,4 @@
++# поломка 2: временный сбой инфраструктуры (код 137) только при первой попытке запуска
++import os
++if os.path.exists(os.path.join(os.path.dirname(__file__), "..", "DRILL_137")) and os.environ.get("GITHUB_RUN_ATTEMPT") == "1":
++    os._exit(137)
