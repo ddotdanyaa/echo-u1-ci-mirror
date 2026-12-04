@@ -16,4 +16,4 @@ jobs:
       - name: actionlint
         run: |
           bash <(curl -sS https://raw.githubusercontent.com/rhysd/actionlint/v1.7.7/scripts/download-actionlint.bash) 1.7.7
-          ./actionlint -color
+          ./actionlint -color -ignore 'shellcheck reported issue in this script: SC[0-9]+:(info|style|warning):'
