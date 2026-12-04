@@ -31,7 +31,7 @@ safe-outputs:
   dispatch-workflow:
     workflows: [ghaw-toy-worker]
     target-ref: ${{ github.event.repository.default_branch }}
-    max: 1
+    max: 4
 steps:
   - name: Stage card as Work and one bounded dispatch
     uses: actions/github-script@v9.0.0
@@ -46,7 +46,7 @@ steps:
             resource_scope: { version: 1, resources: [{ host: "github.com", repository: `${context.repo.owner}/${context.repo.repo}`, repository_id: String(context.payload.repository.id) }] },
             effect_contract: { version: 1, outputs: [{ type: "create_pull_request", min: 1, max: 1 }] } },
           depends_on: [] }],
-          dispatch: { pool: "default", max_claims: 1, max_dispatches: 1 } };
+          dispatch: { pool: "default", max_claims: 4, max_dispatches: 4 } };
         stagePlanIntents(path.join(process.env.RUNNER_TEMP, "gh-aw/safeoutputs/work-queue/work-queue.intents.jsonl"), plan);
 timeout-minutes: 10
 strict: true
