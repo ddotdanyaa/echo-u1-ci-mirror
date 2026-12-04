@@ -65,6 +65,12 @@ def main():
             "origin": "task-master",
             "status": "ready",
         }
+        if re.match(r"\s*NOT_CODE\s*:", leaf.get("title", "")):
+            card["status"] = "rejected"
+            card["reason"] = "не код: " + re.sub(r"^\s*NOT_CODE\s*:\s*", "", leaf.get("title", ""))[:300]
+            (out / "rejected" / f"{safe}.json").write_text(json.dumps(card, ensure_ascii=False, indent=1), encoding="utf-8")
+            rejected += 1
+            continue
         if has_test(leaf):
             (out / "cards" / f"{safe}.json").write_text(json.dumps(card, ensure_ascii=False, indent=1), encoding="utf-8")
             issued += 1
@@ -73,7 +79,7 @@ def main():
             card["reason"] = "нет testStrategy (или короче %d символов)" % MIN_TEST
             (out / "rejected" / f"{safe}.json").write_text(json.dumps(card, ensure_ascii=False, indent=1), encoding="utf-8")
             rejected += 1
-    summ = {"row": a.row, "issued": issued, "rejected_no_test": rejected}
+    summ = {"row": a.row, "issued": issued, "rejected_no_test": rejected, "rejected": rejected}
     (out / "summary.json").write_text(json.dumps(summ, ensure_ascii=False), encoding="utf-8")
     print(json.dumps(summ, ensure_ascii=False))
     return 0 if issued else 2
