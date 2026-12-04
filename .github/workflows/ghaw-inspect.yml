@@ -1,0 +1,24 @@
+# GHAW: операторские команды очереди gh-aw v1.2.2 внутри задания (state/stats/inspect/explain/cancel-claim...). Только dispatch на main.
+name: ghaw-inspect
+on:
+  workflow_dispatch:
+    inputs:
+      args:
+        description: 'аргументы после "work-queue", напр.: state | stats --json | inspect --work-id ID'
+        default: 'stats --json'
+        type: string
+permissions:
+  contents: read
+  actions: read
+  issues: read
+  pull-requests: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env: {GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}', GHAW_VERSION: v1.2.2}
+    steps:
+      - run: |
+          gh release download "$GHAW_VERSION" -R github/gh-aw -p linux-amd64 -p checksums.txt -D /tmp/gha
+          (cd /tmp/gha && grep " linux-amd64$" checksums.txt | sha256sum -c - >/dev/null) && install -m755 /tmp/gha/linux-amd64 /usr/local/bin/gh-aw
+          echo "== work-queue ${{ inputs.args }}"; gh-aw work-queue --repo "$GH_REPO" ${{ inputs.args }} 2>&1 | head -c 12000
