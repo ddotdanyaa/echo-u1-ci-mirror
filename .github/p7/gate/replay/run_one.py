@@ -16,7 +16,8 @@ a = ap.parse_args()
 t0 = stt.call_clock_start(a.timeline)
 segs = [(t0 + on, t0 + off, text) for on, off, text in stt.transcribe(a.mic, os.environ['VOSK_MODEL_DIR'])]
 if not segs:
-    sys.exit('no speech recognised')
+    print(json.dumps({'utterances': 0, 'pytest_exit': -1, 'no_speech': 1}))
+    sys.exit(1)
 EAR_LAG, CLOUD_LAG = 0.5, 1.0        # допущение: когда текст уха и финал облака приходят после конца реплики (в записи их нет); К4 - замер по фикстуре 1027
 cloud = [row for n, (on, off, text) in enumerate(segs) for row in ((on, 'ustart', f'u{n}', ''), (off + CLOUD_LAG, 'user', f'u{n}', text))]
 fx = {'source': 'recorded', 'ear': [(on, off, off + EAR_LAG, text) for on, off, text in segs], 'cloud': sorted(cloud), 'until': segs[-1][1] + CLOUD_LAG + 20.0}
