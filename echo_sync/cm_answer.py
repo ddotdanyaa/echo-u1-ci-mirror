@@ -26,15 +26,17 @@ class AnswerMixin:
         return bool(last and last['valid'] and last['final'] and last['role']=='assistant' and not _ENDS_SENTENCE.search(last['text']))
     def _adopt_reply(self,pieces,tid):
         """sc01: the cloud heard the question whole and began its answer after the first piece (« Объясни» -> « Конденсация — это когда газ
-        охлаждается и его молекулы», cut by the rest of the question), and its next segment goes on with that sentence. So the last reply
-        to a piece, when it was cut mid-sentence and asks nothing back, is where the answer to the joined question begins: the cloud's
-        next segment is weighed against it as usual (joined, or taking its place: ``_restart_verdict``), and when none comes it is the
-        answer as it stands (the grace window, ``_settle``)."""
-        replies=[t for t in self.ledger.history() if t['role']=='assistant' and self.owners.get(t['id']) in pieces
-                 and t['id'] not in self.retired_assistants]
-        if not replies:return
-        last=replies[-1]
-        if not last['valid'] or not last['final'] or _ENDS_SENTENCE.search(last['text']) or '?' in last['text'] or not _content(last['text']):
+    охлаждается и его молекулы», cut by the rest of the question), and its next segment goes on with that sentence. So the last reply
+    to a piece, when it was cut mid-sentence and asks nothing back, is where the answer to the joined question begins: the cloud's
+    next segment is weighed against it as usual (joined, or taking its place: ``_restart_verdict``), and when none comes it is the
+    answer as it stands (the grace window, ``_settle``). A whole reply to a piece, retired or not (the cloud answered the talk the question was joined from),
+    is nothing to go on with: the question is marked ``piece_answered`` so that the answer watchdog does not tell the listener about a missing answer (``_declined``)."""
+        said=[t for t in self.ledger.history() if t['role']=='assistant' and self.owners.get(t['id']) in pieces]
+        replies=[t for t in said if t['id'] not in self.retired_assistants]
+        last=replies[-1] if replies else None
+        if last is None or not last['valid'] or not last['final'] or _ENDS_SENTENCE.search(last['text']) or '?' in last['text'] or not _content(last['text']):
+            if any(t['valid'] and t['final'] and _ENDS_SENTENCE.search(t['text']) and '?' not in t['text'] and _content(t['text']) and not self._backchannel(t['text']) for t in said):
+                self.piece_answered=tid
             return
         self.owners[last['id']]=tid;self.source_segment_id=last['id'];self.answer_head=(tid,last['id'])
         self.unsettled=(last['id'],self.clock())

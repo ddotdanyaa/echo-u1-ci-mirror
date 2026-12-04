@@ -194,8 +194,10 @@ class QuestionMixin:
         return entry if type(spoken) is int and 0<=spoken<len(entry['chunks']) else None
     def _declined(self,qid):
         """Did the cloud answer this question with no more than a backchannel («Угу», «Хорошо, рад помочь!») or the older answer told again? Then it took the
-        turn for nothing to answer. H2: the verdict is the job's; the cloud's word counts only for a question handed back to it (or with no channel)."""
+    turn for nothing to answer. H2: the verdict is the job's; the cloud's word counts only for a question handed back to it (or with no channel).
+    A question joined from pieces the cloud already answered whole (``_adopt_reply``: ``piece_answered``) is owed nothing either."""
         if qid and self.fast_declined==qid:return True
+        if qid and getattr(self,'piece_answered',None)==qid:return True
         if self.fast_on and self.fast_handed!=qid:return False
         return self.plan_told==qid or any(self.owners.get(t['id'])==qid and t['role']=='assistant' and t['final'] and self._backchannel(t['text'])
                                           for t in self.ledger.history())
