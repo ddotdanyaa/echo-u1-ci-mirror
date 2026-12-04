@@ -31,3 +31,8 @@ def test_double():
 def test_halve():
     from toyproj.core import halve
     assert halve(8) == 4
+
+
+def test_triple():
+    from toyproj.core import triple
+    assert triple(2) == 6
