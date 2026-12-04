@@ -1,0 +1,2627 @@
+{
+ "collected": 25449,
+ "failed": {
+  "tests/test_c22_speed.py::test_a_closed_number_opens_the_ear_job_before_the_final[1]": {
+   "exc": "AssertionError",
+   "where": "tests/test_c22_speed.py:38"
+  },
+  "tests/test_c22_speed.py::test_a_closed_number_opens_the_ear_job_before_the_final[7]": {
+   "exc": "AssertionError",
+   "where": "tests/test_c22_speed.py:38"
+  },
+  "tests/test_c22_speed.py::test_a_closed_number_opens_the_ear_job_before_the_final[9]": {
+   "exc": "AssertionError",
+   "where": "tests/test_c22_speed.py:39"
+  },
+  "tests/test_c22_speed.py::test_another_number_of_the_ear_still_waits_for_the_final": {
+   "exc": "AssertionError",
+   "where": "tests/test_c22_speed.py:46"
+  },
+  "tests/test_c22_speed.py::test_cloud_form_opens_nothing_on_chatter_or_on_the_portion_s_words": {
+   "exc": "AssertionError",
+   "where": "tests/test_c22_speed.py:115"
+  },
+  "tests/test_c22_speed.py::test_the_cloud_s_question_mark_is_the_form_the_ear_did_not_hear[0]": {
+   "exc": "AssertionError",
+   "where": "tests/test_c22_speed.py:57"
+  },
+  "tests/test_c22_speed.py::test_the_cloud_s_question_mark_is_the_form_the_ear_did_not_hear[3]": {
+   "exc": "AssertionError",
+   "where": "tests/test_c22_speed.py:57"
+  },
+  "tests/test_c22_speed.py::test_the_cloud_s_question_mark_is_the_form_the_ear_did_not_hear[5]": {
+   "exc": "AssertionError",
+   "where": "tests/test_c22_speed.py:57"
+  },
+  "tests/test_c22_speed.py::test_the_search_question_opens_on_two_witnesses_and_the_source_job_starts_at_once[0]": {
+   "exc": "AssertionError",
+   "where": "tests/test_c22_speed.py:91"
+  },
+  "tests/test_c22_speed.py::test_the_search_question_opens_on_two_witnesses_and_the_source_job_starts_at_once[2]": {
+   "exc": "AssertionError",
+   "where": "tests/test_c22_speed.py:91"
+  },
+  "tests/test_c22_speed.py::test_the_search_question_opens_on_two_witnesses_and_the_source_job_starts_at_once[4]": {
+   "exc": "AssertionError",
+   "where": "tests/test_c22_speed.py:91"
+  },
+  "tests/test_c22_wiring.py::test_reference_says_one_honest_phrase_when_the_bank_and_the_law_base_differ_and_the_flag_is_on": {
+   "exc": "AssertionError",
+   "where": "tests/test_c22_wiring.py:138"
+  },
+  "tests/test_c22_wiring.py::test_with_the_flag_off_nothing_changes_the_cloud_scene_is_late_as_before": {
+   "exc": "AssertionError",
+   "where": "tests/test_c22_wiring.py:153"
+  },
+  "tests/test_c22_wiring.py::test_with_the_flag_on_the_conflict_gets_one_honest_phrase_in_time[cloud]": {
+   "exc": "AssertionError",
+   "where": "tests/test_c22_wiring.py:148"
+  },
+  "tests/test_c22_wiring.py::test_with_the_flag_on_the_conflict_gets_one_honest_phrase_in_time[deaf]": {
+   "exc": "AssertionError",
+   "where": "tests/test_c22_wiring.py:148"
+  },
+  "tests/test_c22_wiring.py::test_with_the_flag_on_the_conflict_gets_one_honest_phrase_in_time[refused]": {
+   "exc": "AssertionError",
+   "where": "tests/test_c22_wiring.py:148"
+  },
+  "tests/test_c24_a1_breath.py::test_speech_begun_after_the_question_ended_is_no_rest_of_it": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_c24_a1_contradicted.py::test_a_contradicted_remark_holds_nothing": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_c24_a1_declined.py::test_others_whose_job_declined_do_not_hold_the_answer": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_c24_a2.py::test_p16_the_old_plan_does_not_come_back_over_a_newer_question_the_ear_heard": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_c24_ext_why.py": {
+   "exc": "FileNotFoundError",
+   "where": "tests/test_c24_ext_why.py:10"
+  },
+  "tests/test_c24_rank2.py::test_chatter_around_a_known_question_is_not_a_reason_to_refuse[\\u041b\\u0438\\u0432\\u043e\\u043d\\u0441\\u043a\\u0430\\u044f \\u0432\\u043e\\u0439\\u043d\\u0430 \\u0447\\u0435\\u043c \\u0437\\u0430\\u043a\\u043e\\u043d\\u0447\\u0438\\u043b\\u0430\\u0441\\u044c-\\u0442\\u043e, \\u043c\\u044b \\u0432\\u044b\\u0438\\u0433\\u0440\\u0430\\u043b\\u0438 \\u0445\\u043e\\u0442\\u044c-b01496]": {
+   "exc": "FileNotFoundError",
+   "where": "tests/test_c24_rank2.py:39"
+  },
+  "tests/test_c24_rank2.py::test_chatter_around_a_known_question_is_not_a_reason_to_refuse[\\u0421\\u043e\\u043b\\u044f\\u043d\\u043e\\u0439 \\u0431\\u0443\\u043d\\u0442 \\u0438\\u0437-\\u0437\\u0430 \\u0447\\u0435\\u0433\\u043e \\u0431\\u044b\\u043b, \\u043d\\u0435\\u0443\\u0436\\u0435\\u043b\\u0438 \\u0438\\u0437-\\u0437\\u0430 \\u0441\\u043e\\u043b\\u0438-b01516]": {
+   "exc": "FileNotFoundError",
+   "where": "tests/test_c24_rank2.py:39"
+  },
+  "tests/test_c24_rank2.py::test_chatter_around_a_known_question_is_not_a_reason_to_refuse[\\u0437\\u0430\\u0447\\u0435\\u043c \\u0418\\u0432\\u0430\\u043d \\u0413\\u0440\\u043e\\u0437\\u043d\\u044b\\u0439 \\u0432\\u0432\\u0451\\u043b \\u043e\\u043f\\u0440\\u0438\\u0447\\u043d\\u0438\\u043d\\u0443, \\u043e\\u043d \\u0447\\u0442\\u043e, \\u0441 \\u0443\\u043c\\u0430 \\u0441\\u043e\\u0448\\u0451\\u043b-b01490]": {
+   "exc": "FileNotFoundError",
+   "where": "tests/test_c24_rank2.py:39"
+  },
+  "tests/test_c24_rank2.py::test_chatter_around_a_known_question_is_not_a_reason_to_refuse[\\u043f\\u043e\\u0447\\u0435\\u043c\\u0443 \\u043f\\u0440\\u043e\\u0438\\u0437\\u043e\\u0448\\u0451\\u043b \\u0446\\u0435\\u0440\\u043a\\u043e\\u0432\\u043d\\u044b\\u0439 \\u0440\\u0430\\u0441\\u043a\\u043e\\u043b, \\u043d\\u0435\\u0443\\u0436\\u0435\\u043b\\u0438 \\u0438\\u0437-\\u0437\\u0430 \\u0434\\u0432\\u0443\\u0445 \\u043f\\u0430\\u043b\\u044c\\u0446\\u0435\\u0432-b01524]": {
+   "exc": "FileNotFoundError",
+   "where": "tests/test_c24_rank2.py:39"
+  },
+  "tests/test_c24_rank2.py::test_chatter_around_a_known_question_is_not_a_reason_to_refuse[\\u0447\\u0442\\u043e \\u0442\\u0430\\u043a\\u043e\\u0435 \\u0441\\u0442\\u0430\\u0433\\u0444\\u043b\\u044f\\u0446\\u0438\\u044f, \\u043e\\u0431\\u044a\\u044f\\u0441\\u043d\\u0438 \\u043a\\u0430\\u043a \\u0434\\u0440\\u0443\\u0433\\u0443-b01389]": {
+   "exc": "FileNotFoundError",
+   "where": "tests/test_c24_rank2.py:39"
+  },
+  "tests/test_c24_rank2.py::test_chatter_off_never_takes_a_number_or_a_not_or_a_role_out": {
+   "exc": "FileNotFoundError",
+   "where": "tests/test_c24_rank2.py:136"
+  },
+  "tests/test_c24_rank2.py::test_rank2_off_keeps_the_old_path": {
+   "exc": "FileNotFoundError",
+   "where": "tests/test_c24_rank2.py:115"
+  },
+  "tests/test_c24_rank2.py::test_what_is_alike_is_not_what_differs": {
+   "exc": "FileNotFoundError",
+   "where": "tests/test_c24_rank2.py:39"
+  },
+  "tests/test_c24_rank2.py::test_what_the_bank_does_not_say_stays_a_refusal[\\u0413\\u043e\\u0434\\u0443\\u043d\\u043e\\u0432 \\u043f\\u0440\\u0430\\u0432\\u0434\\u0430 \\u0446\\u0430\\u0440\\u0435\\u0432\\u0438\\u0447\\u0430 \\u0443\\u0431\\u0438\\u043b \\u0438\\u043b\\u0438 \\u044d\\u0442\\u043e \\u043d\\u0430\\u0433\\u043e\\u0432\\u043e\\u0440]": {
+   "exc": "FileNotFoundError",
+   "where": "tests/test_c24_rank2.py:39"
+  },
+  "tests/test_c24_rank2.py::test_what_the_bank_does_not_say_stays_a_refusal[\\u041a\\u0430\\u043a\\u0430\\u044f \\u0441\\u0435\\u0439\\u0447\\u0430\\u0441 \\u043a\\u043b\\u044e\\u0447\\u0435\\u0432\\u0430\\u044f \\u0441\\u0442\\u0430\\u0432\\u043a\\u0430?]": {
+   "exc": "FileNotFoundError",
+   "where": "tests/test_c24_rank2.py:39"
+  },
+  "tests/test_c24_rank2.py::test_what_the_bank_does_not_say_stays_a_refusal[\\u041b\\u0436\\u0435\\u0434\\u043c\\u0438\\u0442\\u0440\\u0438\\u0439 \\u044d\\u0442\\u043e\\u0442 \\u043e\\u0442\\u043a\\u0443\\u0434\\u0430 \\u0432\\u0437\\u044f\\u043b\\u0441\\u044f \\u0438 \\u043f\\u043e\\u0447\\u0435\\u043c\\u0443 \\u0435\\u043c\\u0443 \\u043f\\u043e\\u0432\\u0435\\u0440\\u0438\\u043b\\u0438]": {
+   "exc": "FileNotFoundError",
+   "where": "tests/test_c24_rank2.py:39"
+  },
+  "tests/test_c24_rank2.py::test_what_the_bank_does_not_say_stays_a_refusal[\\u041f\\u043e\\u0447\\u0435\\u043c\\u0443 \\u043f\\u043e\\u0441\\u043b\\u0435 \\u0424\\u0451\\u0434\\u043e\\u0440\\u0430 \\u0418\\u0432\\u0430\\u043d\\u043e\\u0432\\u0438\\u0447\\u0430 \\u043d\\u0430\\u0447\\u0430\\u043b\\u0430\\u0441\\u044c \\u0421\\u043c\\u0443\\u0442\\u0430?]": {
+   "exc": "FileNotFoundError",
+   "where": "tests/test_c24_rank2.py:39"
+  },
+  "tests/test_c25_b_cases.py::test_a_loose_paraphrase_of_a_bank_question_is_answered_locally[\\u0413\\u0434\\u0435 \\u0432\\u043f\\u0435\\u0440\\u0432\\u044b\\u0435 \\u0432\\u043e\\u0437\\u043d\\u0438\\u043a \\u0442\\u0435\\u0440\\u043c\\u0438\\u043d \\u0444\\u0438\\u043d\\u0430\\u043d\\u0441\\u044b?]": {
+   "exc": "AssertionError",
+   "where": "tests/test_c25_b_cases.py:93"
+  },
+  "tests/test_c25_b_cases.py::test_a_loose_paraphrase_of_a_bank_question_is_answered_locally[\\u041a\\u043e\\u0433\\u0434\\u0430 \\u0438 \\u0433\\u0434\\u0435 \\u043f\\u043e\\u044f\\u0432\\u0438\\u043b\\u0441\\u044f \\u0442\\u0435\\u0440\\u043c\\u0438\\u043d \\u0444\\u0438\\u043d\\u0430\\u043d\\u0441\\u044b?]": {
+   "exc": "AssertionError",
+   "where": "tests/test_c25_b_cases.py:93"
+  },
+  "tests/test_c25_b_cases.py::test_a_loose_paraphrase_of_a_bank_question_is_answered_locally[\\u0427\\u0442\\u043e \\u0438 \\u0433\\u0434\\u0435 \\u0432\\u043e\\u0437\\u043d\\u0438\\u043a \\u0442\\u0435\\u0440\\u043c\\u0438\\u043d \\u0444\\u0438\\u043d\\u0430\\u043d\\u0441\\u044b?]": {
+   "exc": "AssertionError",
+   "where": "tests/test_c25_b_cases.py:93"
+  },
+  "tests/test_c25_b_cases.py::test_a_loose_paraphrase_of_a_bank_question_is_answered_locally[\\u043a\\u043e\\u0433\\u0434\\u0430 \\u0438 \\u0433\\u0434\\u0435 \\u043f\\u043e\\u044f\\u0432\\u0438\\u043b\\u0441\\u044f \\u0442\\u0435\\u0440\\u043c\\u0438\\u043d \\u0444\\u0438\\u043d\\u0430\\u043d\\u0441\\u044b]": {
+   "exc": "AssertionError",
+   "where": "tests/test_c25_b_cases.py:93"
+  },
+  "tests/test_c25_b_latency.py::test_a_question_after_a_long_preface_opens_its_job_on_the_ear_s_text[money-\\u0435\\u0441\\u043b\\u0438 \\u0443 \\u043c\\u0435\\u043d\\u044f \\u0431\\u044b\\u043b\\u043e 60 \\u0440\\u0443\\u0431\\u043b\\u0435\\u0439 \\u0438 \\u044f \\u043f\\u043e\\u0442\\u0440\\u0430\\u0442\\u0438\\u043b 30 \\u0440\\u0443\\u0431\\u043b\\u0435\\u0439, \\u0441\\u043a\\u043e\\u043b\\u044c\\u043a\\u043e \\u0434\\u0435\\u043d\\u0435\\u0433 \\u043e\\u0441\\u0442\\u0430\\u043b\\u043e\\u0441\\u044c?-0]": {
+   "exc": "AssertionError",
+   "where": "tests/test_c25_b_latency.py:60"
+  },
+  "tests/test_c25_b_latency.py::test_a_question_after_a_long_preface_opens_its_job_on_the_ear_s_text[money-\\u0435\\u0441\\u043b\\u0438 \\u0443 \\u043c\\u0435\\u043d\\u044f \\u0431\\u044b\\u043b\\u043e 60 \\u0440\\u0443\\u0431\\u043b\\u0435\\u0439 \\u0438 \\u044f \\u043f\\u043e\\u0442\\u0440\\u0430\\u0442\\u0438\\u043b 30 \\u0440\\u0443\\u0431\\u043b\\u0435\\u0439, \\u0441\\u043a\\u043e\\u043b\\u044c\\u043a\\u043e \\u0434\\u0435\\u043d\\u0435\\u0433 \\u043e\\u0441\\u0442\\u0430\\u043b\\u043e\\u0441\\u044c?-1]": {
+   "exc": "AssertionError",
+   "where": "tests/test_c25_b_latency.py:60"
+  },
+  "tests/test_c25_b_latency.py::test_a_question_after_a_long_preface_opens_its_job_on_the_ear_s_text[money-\\u0435\\u0441\\u043b\\u0438 \\u0443 \\u043c\\u0435\\u043d\\u044f \\u0431\\u044b\\u043b\\u043e 60 \\u0440\\u0443\\u0431\\u043b\\u0435\\u0439 \\u0438 \\u044f \\u043f\\u043e\\u0442\\u0440\\u0430\\u0442\\u0438\\u043b 30 \\u0440\\u0443\\u0431\\u043b\\u0435\\u0439, \\u0441\\u043a\\u043e\\u043b\\u044c\\u043a\\u043e \\u0434\\u0435\\u043d\\u0435\\u0433 \\u043e\\u0441\\u0442\\u0430\\u043b\\u043e\\u0441\\u044c?-2]": {
+   "exc": "AssertionError",
+   "where": "tests/test_c25_b_latency.py:60"
+  },
+  "tests/test_c25_b_latency.py::test_a_question_after_a_long_preface_opens_its_job_on_the_ear_s_text[year-\\u0432 \\u043a\\u0430\\u043a\\u043e\\u043c \\u0433\\u043e\\u0434\\u0443 \\u0431\\u044b\\u043b\\u0430 \\u041a\\u0443\\u043b\\u0438\\u043a\\u043e\\u0432\\u0441\\u043a\\u0430\\u044f \\u0431\\u0438\\u0442\\u0432\\u0430?-0]": {
+   "exc": "AssertionError",
+   "where": "tests/test_c25_b_latency.py:60"
+  },
+  "tests/test_c25_b_latency.py::test_a_question_after_a_long_preface_opens_its_job_on_the_ear_s_text[year-\\u0432 \\u043a\\u0430\\u043a\\u043e\\u043c \\u0433\\u043e\\u0434\\u0443 \\u0431\\u044b\\u043b\\u0430 \\u041a\\u0443\\u043b\\u0438\\u043a\\u043e\\u0432\\u0441\\u043a\\u0430\\u044f \\u0431\\u0438\\u0442\\u0432\\u0430?-1]": {
+   "exc": "AssertionError",
+   "where": "tests/test_c25_b_latency.py:60"
+  },
+  "tests/test_c25_b_latency.py::test_a_question_after_a_long_preface_opens_its_job_on_the_ear_s_text[year-\\u0432 \\u043a\\u0430\\u043a\\u043e\\u043c \\u0433\\u043e\\u0434\\u0443 \\u0431\\u044b\\u043b\\u0430 \\u041a\\u0443\\u043b\\u0438\\u043a\\u043e\\u0432\\u0441\\u043a\\u0430\\u044f \\u0431\\u0438\\u0442\\u0432\\u0430?-2]": {
+   "exc": "AssertionError",
+   "where": "tests/test_c25_b_latency.py:60"
+  },
+  "tests/test_c25_b_latency.py::test_a_word_problem_opens_its_job_on_the_ear_s_text[0]": {
+   "exc": "AssertionError",
+   "where": "tests/test_c25_b_latency.py:23"
+  },
+  "tests/test_c25_b_latency.py::test_a_word_problem_opens_its_job_on_the_ear_s_text[1]": {
+   "exc": "AssertionError",
+   "where": "tests/test_c25_b_latency.py:23"
+  },
+  "tests/test_c25_b_latency.py::test_a_word_problem_opens_its_job_on_the_ear_s_text[2]": {
+   "exc": "AssertionError",
+   "where": "tests/test_c25_b_latency.py:23"
+  },
+  "tests/test_c25_b_latency.py::test_a_word_problem_opens_its_job_on_the_ear_s_text[3]": {
+   "exc": "AssertionError",
+   "where": "tests/test_c25_b_latency.py:23"
+  },
+  "tests/test_chaos.py::test_after_the_fault_the_next_question_is_answered_and_nothing_is_stuck[2-search_hang]": {
+   "exc": "AssertionError",
+   "where": "tests/test_chaos.py:39"
+  },
+  "tests/test_echo_sapi_provider.py::EchoSapiProviderTests::test_native_provider_has_unique_id_and_local_irina_schema": {
+   "exc": "AssertionError",
+   "where": "tests/test_echo_sapi_provider.py:36"
+  },
+  "tests/test_echo_sapi_provider.py::EchoSapiProviderTests::test_provider_is_not_available_off_windows": {
+   "exc": "AssertionError",
+   "where": "tests/test_echo_sapi_provider.py:36"
+  },
+  "tests/test_echo_sapi_provider.py::EchoSapiProviderTests::test_synthesis_uses_profile_worker_and_coerces_output_to_wav": {
+   "exc": "AssertionError",
+   "where": "tests/test_echo_sapi_provider.py:36"
+  },
+  "tests/test_echo_sapi_provider.py::EchoSapiProviderTests::test_warm_and_release_manage_owned_worker": {
+   "exc": "AssertionError",
+   "where": "tests/test_echo_sapi_provider.py:36"
+  },
+  "tests/test_echo_sapi_provider.py::EchoSapiProviderTests::test_worker_failure_falls_back_only_to_existing_windows_command": {
+   "exc": "AssertionError",
+   "where": "tests/test_echo_sapi_provider.py:36"
+  },
+  "tests/test_g24_ear_vocab.py::test_real_material_gives_four_subjects_and_a_stable_file": {
+   "exc": "FileNotFoundError",
+   "where": "tools/ear_vocab.py:31"
+  },
+  "tests/test_g37_backlog.py::test_every_id_of_the_source_file_is_classified_once": {
+   "exc": "FileNotFoundError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/pathlib.py:1013"
+  },
+  "tests/test_g37_backlog.py::test_n82_to_n85_reconciliation_is_a_fact_of_the_files": {
+   "exc": "FileNotFoundError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/pathlib.py:1013"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N01]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N103]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N104]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N105]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N106]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N10]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N111]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N112]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N113]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N114]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N139]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N140]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N141]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N157]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N161]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N162]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N163]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N164]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N165]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N166]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N169]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N171]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N172]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N173]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N174]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N175]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N179]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N17]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N180]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N188]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N189]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N18]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N22]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N23]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N24]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N25]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N27]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N28]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N32]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N35]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N36]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N37]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N38]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N48]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N49]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N53]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N64]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N72]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N74]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N75]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N76]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N77]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N78]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N79]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N82]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N83]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N84]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N85]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N86]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N87]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N88]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N89]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N90]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N91]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N92]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g37_backlog.py::test_the_proof_files_exist[N97]": {
+   "exc": "AssertionError",
+   "where": "tests/test_g37_backlog.py:24"
+  },
+  "tests/test_g38_speed.py::test_a_personal_question_is_prepared_before_the_final_with_the_flag": {
+   "exc": "AssertionError",
+   "where": "tests/test_g38_speed.py:78"
+  },
+  "tests/test_g38_speed.py::test_the_stand_mult_goes_on_two_witnesses_before_the_final": {
+   "exc": "AssertionError",
+   "where": "tests/test_g38_speed.py:61"
+  },
+  "tests/test_g3_matrix.py::test_dev[bare]": {
+   "exc": "Failed",
+   "where": "echo_sync/textutil.py:116"
+  },
+  "tests/test_g3_matrix.py::test_dev[by_question]": {
+   "exc": "Failed",
+   "where": "echo_sync/textutil.py:461"
+  },
+  "tests/test_g3_matrix.py::test_dev[by_statement]": {
+   "exc": "Failed",
+   "where": "echo_sync/settings.py:303"
+  },
+  "tests/test_g3_matrix.py::test_dev[chatter]": {
+   "exc": "Failed",
+   "where": "echo_sync/settings.py:348"
+  },
+  "tests/test_g3_matrix.py::test_dev[clear]": {
+   "exc": "Failed",
+   "where": "echo_sync/settings.py:470"
+  },
+  "tests/test_g3_matrix.py::test_dev[command]": {
+   "exc": "Failed",
+   "where": "echo_sync/settings.py:380"
+  },
+  "tests/test_g3_matrix.py::test_dev[correction]": {
+   "exc": "Failed",
+   "where": "echo_sync/settings.py:395"
+  },
+  "tests/test_g3_matrix.py::test_dev[followup]": {
+   "exc": "Failed",
+   "where": "echo_sync/textutil.py:905"
+  },
+  "tests/test_g3_matrix.py::test_dev[full]": {
+   "exc": "Failed",
+   "where": "echo_sync/settings.py:303"
+  },
+  "tests/test_g3_matrix.py::test_dev[in_words]": {
+   "exc": "Failed",
+   "where": "echo_sync/textutil.py:24"
+  },
+  "tests/test_g3_matrix.py::test_dev[lower]": {
+   "exc": "Failed",
+   "where": "echo_sync/textutil.py:24"
+  },
+  "tests/test_g3_matrix.py::test_dev[paraphrase]": {
+   "exc": "Failed",
+   "where": "echo_sync/ru_alignment.py:375"
+  },
+  "tests/test_g3_matrix.py::test_dev[partial]": {
+   "exc": "Failed",
+   "where": "echo_sync/portioner.py:94"
+  },
+  "tests/test_g3_matrix.py::test_dev[remark]": {
+   "exc": "Failed",
+   "where": "echo_sync/textutil.py:24"
+  },
+  "tests/test_g3_matrix.py::test_dev[repeat_new]": {
+   "exc": "Failed",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/json/decoder.py:354"
+  },
+  "tests/test_g3_matrix.py::test_dev[repeat_why]": {
+   "exc": "Failed",
+   "where": "echo_sync/user_intents.py:80"
+  },
+  "tests/test_g3_matrix.py::test_dev[stuck]": {
+   "exc": "Failed",
+   "where": "echo_sync/portioner.py:1407"
+  },
+  "tests/test_g3_matrix.py::test_dev[wrong]": {
+   "exc": "Failed",
+   "where": "echo_sync/user_intents.py:520"
+  },
+  "tests/test_g3_matrix.py::test_no_position_is_ever_lost_and_nothing_is_confirmed_twice": {
+   "exc": "Failed",
+   "where": "echo_sync/textutil.py:133"
+  },
+  "tests/test_g3_matrix.py::test_print_the_metrics": {
+   "exc": "Failed",
+   "where": "echo_sync/classifier.py:924"
+  },
+  "tests/test_g3_matrix.py::test_the_named_lookups_do_not_grow[dev-59]": {
+   "exc": "Failed",
+   "where": "echo_sync/ru_alignment.py:632"
+  },
+  "tests/test_gate_text.py::test_corpus_is_there": {
+   "exc": "assert",
+   "where": "tests/test_gate_text.py:33"
+  },
+  "tests/test_gate_text.py::test_fast_enough": {
+   "exc": "ZeroDivisionError",
+   "where": "tests/test_gate_text.py:56"
+  },
+  "tests/test_go_on_property.py::test_the_bank_gives_the_portions": {
+   "exc": "assert",
+   "where": "tests/test_go_on_property.py:187"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[0]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[10]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[11]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[12]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[13]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[14]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[15]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[16]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[17]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[18]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[19]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[1]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[20]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[21]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[22]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[23]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[24]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[25]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[26]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[27]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[28]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[29]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[2]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[30]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[31]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[32]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[33]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[34]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[35]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[36]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[37]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[38]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[39]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[3]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[40]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[41]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[42]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[43]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[44]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[45]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[46]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[47]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[48]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[49]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[4]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[50]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[51]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[52]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[53]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[54]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[55]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[56]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[57]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[58]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[59]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[5]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[6]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[7]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[8]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer[9]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[0]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[10]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[11]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[12]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[13]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[14]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[15]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[16]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[17]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[18]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[19]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[1]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[20]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[21]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[22]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[23]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[24]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[25]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[26]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[27]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[28]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[29]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[2]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[30]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[31]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[32]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[33]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[34]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[35]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[36]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[37]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[38]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[39]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[3]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[40]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[41]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[42]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[43]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[44]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[45]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[46]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[47]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[48]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[49]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[4]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[50]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[51]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[52]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[53]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[54]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[55]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[56]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[57]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[58]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[59]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[5]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[6]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[7]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[8]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it[9]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_go_on_property.py::test_what_is_not_the_portion_stays[\\xab\\u043d\\u0435\\xbb lost]": {
+   "exc": "AssertionError",
+   "where": "tests/test_go_on_property.py:201"
+  },
+  "tests/test_go_on_property.py::test_what_is_not_the_portion_stays[\\xab\\u043d\\u0435\\xbb put in]": {
+   "exc": "AssertionError",
+   "where": "tests/test_go_on_property.py:201"
+  },
+  "tests/test_go_on_property.py::test_what_is_not_the_portion_stays[a number changed, in words]": {
+   "exc": "AssertionError",
+   "where": "tests/test_go_on_property.py:201"
+  },
+  "tests/test_go_on_property.py::test_what_is_not_the_portion_stays[a number changed]": {
+   "exc": "AssertionError",
+   "where": "tests/test_go_on_property.py:201"
+  },
+  "tests/test_go_on_property.py::test_what_is_not_the_portion_stays[a part and a pause]": {
+   "exc": "AssertionError",
+   "where": "tests/test_go_on_property.py:201"
+  },
+  "tests/test_go_on_property.py::test_what_is_not_the_portion_stays[another question]": {
+   "exc": "AssertionError",
+   "where": "tests/test_go_on_property.py:201"
+  },
+  "tests/test_go_on_property.py::test_what_is_said_back_goes_on[a number in pairs]": {
+   "exc": "AssertionError",
+   "where": "tests/test_go_on_property.py:194"
+  },
+  "tests/test_go_on_property.py::test_what_is_said_back_goes_on[a word lost]": {
+   "exc": "AssertionError",
+   "where": "tests/test_go_on_property.py:194"
+  },
+  "tests/test_go_on_property.py::test_what_is_said_back_goes_on[numbers in words]": {
+   "exc": "AssertionError",
+   "where": "tests/test_go_on_property.py:194"
+  },
+  "tests/test_go_on_property.py::test_what_is_said_back_goes_on[own words, its end]": {
+   "exc": "AssertionError",
+   "where": "tests/test_go_on_property.py:194"
+  },
+  "tests/test_go_on_property.py::test_what_is_said_back_goes_on[verbatim]": {
+   "exc": "AssertionError",
+   "where": "tests/test_go_on_property.py:194"
+  },
+  "tests/test_h28_quantity_scene.py::test_talk_around_holds_and_a_new_question_replaces": {
+   "exc": "AssertionError",
+   "where": "tests/test_h28_quantity_scene.py:28"
+  },
+  "tests/test_h5_live.py::test_a_final_that_shows_the_utterance_went_on_cuts_the_cue_and_restarts_the_job_on_the_whole": {
+   "exc": "AssertionError",
+   "where": "tests/test_h1_fast_text.py:105"
+  },
+  "tests/test_h5_live.py::test_n1_01_step_8_the_first_piece_of_a_long_question_is_not_answered_with_the_old_portion": {
+   "exc": "AssertionError",
+   "where": "tests/test_h5_live.py:67"
+  },
+  "tests/test_h7.py::test_253_the_same_order_with_an_article_the_base_has_not": {
+   "exc": "AssertionError",
+   "where": "tests/test_h7.py:124"
+  },
+  "tests/test_h7.py::test_362_the_first_portion_of_the_battle_has_the_year[at_the_verb]": {
+   "exc": "IndexError",
+   "where": "tests/test_h7.py:238"
+  },
+  "tests/test_h7.py::test_362_the_first_portion_of_the_battle_has_the_year[in_pieces]": {
+   "exc": "IndexError",
+   "where": "tests/test_h7.py:238"
+  },
+  "tests/test_h7.py::test_362_the_first_portion_of_the_battle_has_the_year[whole]": {
+   "exc": "IndexError",
+   "where": "tests/test_h7.py:238"
+  },
+  "tests/test_harvest.py::test_the_harvest_folder_is_ignored_by_git": {
+   "exc": "FileNotFoundError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/pathlib.py:1013"
+  },
+  "tests/test_install.py::InstallTests::test_creates_self_contained_profile_with_sample_qa_and_no_credentials": {
+   "exc": "FileNotFoundError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/shutil.py:260"
+  },
+  "tests/test_ladder.py::test_bank_questions_are_owned_by_one_row": {
+   "exc": "assert",
+   "where": "tests/test_ladder.py:20"
+  },
+  "tests/test_ladder.py::test_each_level_asks_what_it_says[L1]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_ladder.py::test_each_level_asks_what_it_says[L2]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_ladder.py::test_each_level_asks_what_it_says[L3]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_ladder.py::test_each_level_asks_what_it_says[L4]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_ladder.py::test_each_level_asks_what_it_says[L5]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_ladder.py::test_l0_a_reference_answer_keeps_its_title_words": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_ladder.py::test_l0_one_clean_bank_question_is_answered_right[0]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_ladder.py::test_l0_one_clean_bank_question_is_answered_right[10]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_ladder.py::test_l0_one_clean_bank_question_is_answered_right[11]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_ladder.py::test_l0_one_clean_bank_question_is_answered_right[1]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_ladder.py::test_l0_one_clean_bank_question_is_answered_right[2]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_ladder.py::test_l0_one_clean_bank_question_is_answered_right[3]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_ladder.py::test_l0_one_clean_bank_question_is_answered_right[4]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_ladder.py::test_l0_one_clean_bank_question_is_answered_right[5]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_ladder.py::test_l0_one_clean_bank_question_is_answered_right[6]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_ladder.py::test_l0_one_clean_bank_question_is_answered_right[7]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_ladder.py::test_l0_one_clean_bank_question_is_answered_right[8]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_ladder.py::test_l0_one_clean_bank_question_is_answered_right[9]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_ladder.py::test_l0_the_cloud_lost_its_final_and_the_ear_a_word[L0-18]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_ladder.py::test_l0_the_cloud_lost_its_final_and_the_ear_a_word[L0-37]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_ladder.py::test_l0_the_cloud_lost_its_final_and_the_ear_a_word[L0-50]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_ladder.py::test_l0_the_cloud_lost_its_final_and_the_ear_a_word[L1-182]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_ladder.py::test_l1_a_bank_question_with_no_question_word_is_no_try": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_ladder.py::test_l2_a_dotted_number_said_in_parts_is_the_same_number[130]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_ladder.py::test_l2_a_dotted_number_said_in_parts_is_the_same_number[18]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_ladder.py::test_l2_a_dotted_number_said_in_parts_is_the_same_number[20]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_ladder.py::test_l2_a_dotted_number_said_in_parts_is_the_same_number[37]": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_ladder.py::test_the_verdict_sees_a_wrong_answer_and_a_missed_one": {
+   "exc": "IndexError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:347"
+  },
+  "tests/test_live_first.py::test_a_final_with_something_else_cuts_the_cue_and_the_next_answers_it": {
+   "exc": "AssertionError",
+   "where": "tests/test_live_first.py:240"
+  },
+  "tests/test_no_false_question.py::test_an_earlier_question_asked_again_in_few_words_is_answered": {
+   "exc": "AssertionError",
+   "where": "tests/test_no_false_question.py:317"
+  },
+  "tests/test_portions_meaning.py::test_corpus_has_the_bank_and_200_model_texts": {
+   "exc": "assert",
+   "where": "tests/test_portions_meaning.py:86"
+  },
+  "tests/test_r07_tail_table.py::test_what_is_cued_after_what_the_listener_said[swap-tlk6@ear]": {
+   "exc": "AssertionError",
+   "where": "tests/test_r07_tail_table.py:52"
+  },
+  "tests/test_r07_tail_table.py::test_what_is_cued_after_what_the_listener_said[swap-tlk6@final]": {
+   "exc": "AssertionError",
+   "where": "tests/test_r07_tail_table.py:52"
+  },
+  "tests/test_resume_word.py::test_a_retelling_never_loses_the_place_nor_sends_it_back": {
+   "exc": "ValueError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:430"
+  },
+  "tests/test_resume_word.py::test_a_stop_is_cued_from_the_word_it_stopped_before": {
+   "exc": "ValueError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:430"
+  },
+  "tests/test_resume_word.py::test_strict_forgives_the_noise_of_the_ear_and_of_a_stall": {
+   "exc": "ValueError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:430"
+  },
+  "tests/test_resume_word.py::test_the_corpus_is_2000_portions_with_every_point_of_a_stop": {
+   "exc": "ValueError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/random.py:430"
+  },
+  "tests/test_s6_segmentation.py::test_every_streamed_cue_is_short_enough_to_repeat": {
+   "exc": "AssertionError",
+   "where": "tests/test_s6_segmentation.py:818"
+  },
+  "tests/test_s6_state_machine.py::test_random_event_sequences_keep_every_invariant": {
+   "exc": "AssertionError",
+   "where": "tests/helpers_s6_state.py:566"
+  },
+  "tests/test_sapi_resident.py::ResidentWorkerTests::test_a_crash_is_repaired_even_when_the_pipe_eof_is_seen_before_the_exit_code": {
+   "exc": "AssertionError",
+   "where": "tests/test_sapi_resident.py:341"
+  },
+  "tests/test_sapi_resident.py::ResidentWorkerTests::test_a_crash_is_repaired_in_the_background_before_the_next_cue": {
+   "exc": "AssertionError",
+   "where": "tests/test_sapi_resident.py:326"
+  },
+  "tests/test_sapi_resident.py::ResidentWorkerTests::test_a_cue_after_the_pipe_closed_restarts_the_worker_instead_of_writing_into_it": {
+   "exc": "SapiWorkerError",
+   "where": "echo_sync/sapi_worker.py:400"
+  },
+  "tests/test_sapi_resident.py::ResidentWorkerTests::test_a_cue_that_breaks_the_protocol_leaves_a_warm_replacement_for_the_next_one": {
+   "exc": "SapiWorkerError",
+   "where": "echo_sync/sapi_worker.py:400"
+  },
+  "tests/test_sapi_resident.py::ResidentWorkerTests::test_a_cue_that_succeeds_forgives_earlier_restarts": {
+   "exc": "AssertionError",
+   "where": "tests/test_sapi_resident.py:470"
+  },
+  "tests/test_sapi_resident.py::ResidentWorkerTests::test_a_cue_waiting_behind_a_background_restart_does_not_start_a_second_worker": {
+   "exc": "AssertionError",
+   "where": "tests/test_sapi_resident.py:401"
+  },
+  "tests/test_sapi_resident.py::ResidentWorkerTests::test_a_healthy_pass_is_silent_and_sleeps_for_the_named_interval": {
+   "exc": "SapiWorkerError",
+   "where": "echo_sync/sapi_worker.py:400"
+  },
+  "tests/test_sapi_resident.py::ResidentWorkerTests::test_a_resident_worker_arms_no_idle_expiry_and_is_still_warm_an_hour_later": {
+   "exc": "SapiWorkerError",
+   "where": "echo_sync/sapi_worker.py:400"
+  },
+  "tests/test_sapi_resident.py::ResidentWorkerTests::test_a_restart_that_lives_is_forgiven_by_the_next_healthy_pass": {
+   "exc": "AssertionError",
+   "where": "tests/test_sapi_resident.py:453"
+  },
+  "tests/test_sapi_resident.py::ResidentWorkerTests::test_a_stopped_worker_is_replaced_even_when_its_pipe_never_reports_eof": {
+   "exc": "SapiWorkerError",
+   "where": "echo_sync/sapi_worker.py:400"
+  },
+  "tests/test_sapi_resident.py::ResidentWorkerTests::test_a_worker_that_dies_right_after_every_restart_is_not_restarted_forever": {
+   "exc": "AssertionError",
+   "where": "tests/test_sapi_resident.py:436"
+  },
+  "tests/test_sapi_resident.py::ResidentWorkerTests::test_an_idle_timer_armed_before_pinning_cannot_cool_the_worker_afterwards": {
+   "exc": "SapiWorkerError",
+   "where": "echo_sync/sapi_worker.py:400"
+  },
+  "tests/test_sapi_resident.py::ResidentWorkerTests::test_an_unpinned_worker_expires_after_the_idle_period_and_the_next_cue_is_cold": {
+   "exc": "SapiWorkerError",
+   "where": "echo_sync/sapi_worker.py:400"
+  },
+  "tests/test_sapi_resident.py::ResidentWorkerTests::test_back_off_holds_a_restart_that_is_asked_for_too_soon": {
+   "exc": "AssertionError",
+   "where": "tests/test_sapi_resident.py:484"
+  },
+  "tests/test_sapi_resident.py::ResidentWorkerTests::test_close_stops_the_supervisor_and_never_restarts_the_worker": {
+   "exc": "AssertionError",
+   "where": "tests/test_sapi_resident.py:504"
+  },
+  "tests/test_sapi_resident.py::ResidentWorkerTests::test_keep_resident_starts_and_primes_in_the_background_and_never_blocks_its_caller": {
+   "exc": "AssertionError",
+   "where": "tests/test_sapi_resident.py:290"
+  },
+  "tests/test_sapi_resident.py::ResidentWorkerTests::test_release_neither_cools_nor_waits_for_a_resident_worker": {
+   "exc": "SapiWorkerError",
+   "where": "echo_sync/sapi_worker.py:400"
+  },
+  "tests/test_sapi_resident.py::ResidentWorkerTests::test_repeated_start_failures_back_off_then_stop_and_an_explicit_request_revives": {
+   "exc": "AssertionError",
+   "where": "tests/test_sapi_resident.py:425"
+  },
+  "tests/test_sapi_resident.py::ResidentWorkerTests::test_the_first_cue_alone_pins_the_worker_when_nobody_ever_called_warm": {
+   "exc": "SapiWorkerError",
+   "where": "echo_sync/sapi_worker.py:400"
+  },
+  "tests/test_sapi_resident.py::ResidentWorkerTests::test_warm_primes_the_voice_with_a_throwaway_request_so_the_first_cue_is_not_the_first_speak": {
+   "exc": "SapiWorkerError",
+   "where": "echo_sync/sapi_worker.py:400"
+  },
+  "tests/test_sapi_worker.py::SapiWorkerTests::test_bad_ready_response_and_invalid_wav_fail_closed": {
+   "exc": "IndexError",
+   "where": "tests/test_sapi_worker.py:220"
+  },
+  "tests/test_sapi_worker.py::SapiWorkerTests::test_blocked_stdin_write_is_bounded_and_child_is_killed_before_pipe_close": {
+   "exc": "AssertionError",
+   "where": "tests/test_sapi_worker.py:208"
+  },
+  "tests/test_sapi_worker.py::SapiWorkerTests::test_reuses_worker_and_validates_atomic_wav": {
+   "exc": "SapiWorkerError",
+   "where": "echo_sync/sapi_worker.py:400"
+  },
+  "tests/test_sapi_worker.py::SapiWorkerTests::test_serializes_concurrent_requests": {
+   "exc": "AssertionError",
+   "where": "tests/test_sapi_worker.py:196"
+  },
+  "tests/test_sapi_worker.py::SapiWorkerTests::test_timeout_and_protocol_errors_kill_worker": {
+   "exc": "IndexError",
+   "where": "tests/test_sapi_worker.py:203"
+  },
+  "tests/test_sapi_worker.py::SapiWorkerTests::test_worker_error_and_idle_cleanup": {
+   "exc": "IndexError",
+   "where": "tests/test_sapi_worker.py:231"
+  },
+  "tests/test_settings.py::SettingsTests::test_every_key_is_documented_in_settings_md": {
+   "exc": "FileNotFoundError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/pathlib.py:1013"
+  },
+  "tests/test_silence_kinds.py::test_chains_of_silence_and_help_hold_on_every_seed[28]": {
+   "exc": "AssertionError",
+   "where": "tests/test_silence_kinds.py:507"
+  },
+  "tests/test_silence_kinds.py::test_chains_of_silence_and_help_hold_on_every_seed[5]": {
+   "exc": "AssertionError",
+   "where": "tests/test_silence_kinds.py:507"
+  },
+  "tests/test_speech_text.py::Corpus::test_bank_clean_and_equal": {
+   "exc": "FileNotFoundError",
+   "where": "tests/test_speech_text.py:259"
+  },
+  "tests/test_speech_text.py::Corpus::test_idempotent": {
+   "exc": "FileNotFoundError",
+   "where": "tests/test_speech_text.py:259"
+  },
+  "tests/test_speech_text.py::Corpus::test_words_not_lost": {
+   "exc": "FileNotFoundError",
+   "where": "tests/test_speech_text.py:259"
+  },
+  "tests/test_t_new_classes.py::test_n14_no_issued_portion_is_heavier_than_the_listener_can_repeat[construction]": {
+   "exc": "AssertionError",
+   "where": "tests/helpers_t_new_classes.py:734"
+  },
+  "tests/test_t_new_classes.py::test_n14_no_issued_portion_is_heavier_than_the_listener_can_repeat[physics]": {
+   "exc": "AssertionError",
+   "where": "tests/helpers_t_new_classes.py:734"
+  },
+  "tests/test_task_c_live_replay.py::test_the_first_cue_of_a_real_answer_is_short_and_comes_sooner[cause_blue_sky]": {
+   "exc": "assert",
+   "where": "tests/test_task_c_live_replay.py:86"
+  },
+  "tests/test_task_c_live_replay.py::test_the_first_cue_of_a_real_answer_is_short_and_comes_sooner[neg_sound_vacuum]": {
+   "exc": "assert",
+   "where": "tests/test_task_c_live_replay.py:86"
+  },
+  "tests/test_task_c_live_replay.py::test_the_long_cues_of_that_night_are_gone_and_the_median_arrives_earlier": {
+   "exc": "assert",
+   "where": "tests/test_task_c_live_replay.py:106"
+  },
+  "tests/test_u14_recall.py::test_real_scenes_are_not_recall": {
+   "exc": "FileNotFoundError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/pathlib.py:1013"
+  },
+  "tests/test_u14_recall_rule.py": {
+   "exc": "FileNotFoundError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/pathlib.py:1013"
+  },
+  "tests/test_u14_wire.py::test_replay_202918_user_count_equals_finals_and_play_count_equals_cue_rows": {
+   "exc": "FileNotFoundError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/pathlib.py:1013"
+  },
+  "tests/test_u15_addressed.py::test_the_request_inside_long_scenes_are_still_answered": {
+   "exc": "FileNotFoundError",
+   "where": "tests/test_u15_addressed.py:37"
+  },
+  "tests/test_u15_turn.py::test_scenes_keep_their_actions_in_shadow_and_make_one_record_per_tid[self_correction-6]": {
+   "exc": "FileNotFoundError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/pathlib.py:1013"
+  },
+  "tests/test_u15_turn.py::test_scenes_keep_their_actions_in_shadow_and_make_one_record_per_tid[topic_change-5]": {
+   "exc": "FileNotFoundError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/pathlib.py:1013"
+  },
+  "tests/test_ux_call_trace_host.py::test_a_phone_call_leaves_the_chain_words_then_decision_then_cue": {
+   "exc": "AssertionError",
+   "where": "tests/test_ux_call_trace_host.py:85"
+  },
+  "tests/test_v5_answer_gate.py::test_the_setting_defaults_to_off_and_an_unknown_value_is_off": {
+   "exc": "FileNotFoundError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/pathlib.py:1013"
+  },
+  "tests/test_v5_gate_same.py::test_the_setting_defaults_to_answers_and_an_unknown_value_is_answers": {
+   "exc": "FileNotFoundError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/pathlib.py:1013"
+  },
+  "tests/test_v6_memory.py::test_setting_defaults_choices_and_numbers": {
+   "exc": "FileNotFoundError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/pathlib.py:1013"
+  },
+  "tests/test_w2_prepared.py::test_builder_filters_the_model": {
+   "exc": "FileNotFoundError",
+   "where": "tests/test_w2_prepared.py:140"
+  },
+  "tests/test_w2_prepared.py::test_builder_survives_model_failure": {
+   "exc": "FileNotFoundError",
+   "where": "tests/test_w2_prepared.py:140"
+  },
+  "tests/test_w3_scenes.py": {
+   "exc": "ModuleNotFoundError",
+   "where": "tests/w3_scenes_rig.py:25"
+  },
+  "tests/test_w5_material.py::test_table_200_questions": {
+   "exc": "FileNotFoundError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/pathlib.py:1311"
+  },
+  "tests/test_w9_call_report.py::CallReportTests::test_report_lands_next_to_journal_with_steps_summing_to_the_interval": {
+   "exc": "AssertionError",
+   "where": "tests/test_w9_call_report.py:41"
+  },
+  "tests/test_w9_fast_no.py::test_corpus_has_no_false_alarm_on_dev_and_holdout": {
+   "exc": "FileNotFoundError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/pathlib.py:1013"
+  },
+  "tests/test_w9_gate.py::test_n184_real_registry_runs_and_reports": {
+   "exc": "FileNotFoundError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/pathlib.py:1013"
+  },
+  "tests/test_w9_map.py::test_the_corpus_lines_used_here_are_real_rows": {
+   "exc": "FileNotFoundError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/pathlib.py:1013"
+  },
+  "tests/test_w9_map.py::test_the_n2_holdout_has_exactly_three_compound_questions_and_no_false_split": {
+   "exc": "FileNotFoundError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/pathlib.py:1013"
+  },
+  "tests/test_w9_rehearsal.py::test_a_broken_controller_turns_the_board_red[stale-old_answer]": {
+   "exc": "AssertionError",
+   "where": "tests/test_w9_rehearsal.py:71"
+  },
+  "tests/test_w9_rehearsal.py::test_the_ear_model_is_learned_from_n2_and_noise_makes_it_worse": {
+   "exc": "FileNotFoundError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/pathlib.py:1013"
+  },
+  "tests/test_w9_safe.py::test_strict_gate_refuses_nothing_public_in_the_corpora": {
+   "exc": "FileNotFoundError",
+   "where": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/pathlib.py:1013"
+  },
+  "tests/test_w9_safe_review.py": {
+   "exc": "FileNotFoundError",
+   "where": "tests/test_w9_safe_review.py:9"
+  },
+  "tests/test_windows_tts.py::WindowsTTSContractTests::test_accepts_mono_16bit_pcm_and_returns_rate": {
+   "exc": "AssertionError",
+   "where": "tests/test_windows_tts.py:13"
+  },
+  "tests/test_windows_tts.py::WindowsTTSContractTests::test_cli_has_check_and_input_output_options": {
+   "exc": "AssertionError",
+   "where": "tests/test_windows_tts.py:13"
+  },
+  "tests/test_windows_tts.py::WindowsTTSContractTests::test_native_synthesis_passes_text_by_file_and_atomically_delivers_wav": {
+   "exc": "AssertionError",
+   "where": "tests/test_windows_tts.py:13"
+  },
+  "tests/test_windows_tts.py::WindowsTTSContractTests::test_non_windows_is_actionable": {
+   "exc": "AssertionError",
+   "where": "tests/test_windows_tts.py:13"
+  },
+  "tests/test_windows_tts.py::WindowsTTSContractTests::test_rejects_blank_and_unbounded_input_before_platform_access": {
+   "exc": "AssertionError",
+   "where": "tests/test_windows_tts.py:13"
+  },
+  "tests/test_windows_tts.py::WindowsTTSContractTests::test_rejects_empty_stereo_wrong_width_and_non_wave": {
+   "exc": "AssertionError",
+   "where": "tests/test_windows_tts.py:13"
+  },
+  "tests/test_windows_tts.py::WindowsTTSContractTests::test_synthesis_does_not_overwrite_destination_on_failure": {
+   "exc": "AssertionError",
+   "where": "tests/test_windows_tts.py:13"
+  },
+  "tests/test_windows_tts.py::WindowsTTSContractTests::test_wsl_stages_under_windows_temp_and_rejects_unc": {
+   "exc": "AssertionError",
+   "where": "tests/test_windows_tts.py:13"
+  }
+ },
+ "flaky": [],
+ "sha": "671d2feea128",
+ "skipped": [
+  "tests/test_a1_replay.py::test_a_finding_is_reproduced[none]",
+  "tests/test_ack_latency_simulation.py::test_the_real_probe_report",
+  "tests/test_audit_g10.py::test_a1_sources_given_during_the_tail_wait_go_with_the_release",
+  "tests/test_audit_g10.py::test_a2_a_partial_question_taken_by_delegation_is_given_up_at_the_cap",
+  "tests/test_audit_g10.py::test_a3_a_delegation_after_the_session_context_delivery_gets_its_result",
+  "tests/test_audit_g10.py::test_a4_a_new_call_does_not_search_with_the_earlier_calls_topic",
+  "tests/test_audit_g10.py::test_a5_fragments_are_bounded_by_ack_join_fragments_two",
+  "tests/test_audit_g10.py::test_a6_a_doubt_of_an_answer_whose_first_sentence_has_no_substance_is_confirmed_not_recursed",
+  "tests/test_audit_g10.py::test_f_a_job_counts_itself_on_the_client_before_another_job_can_let_it_go",
+  "tests/test_audit_g10.py::test_f_the_twin_is_let_go_when_the_first_job_gives_up",
+  "tests/test_audit_g10.py::test_f_the_twin_is_let_go_when_the_question_is_refused",
+  "tests/test_audit_g10.py::test_f_with_the_tail_guard_a_spare_is_not_killed_at_first_text_s",
+  "tests/test_bad_network.py::test_the_answer_that_overtakes_the_users_final_is_still_the_answer",
+  "tests/test_c22_break_product.py::test_p08_three_slow_jobs_do_not_end_the_answers_of_the_call",
+  "tests/test_c24_a1_late_command.py::test_the_late_repeat_is_not_said_over_the_next_question",
+  "tests/test_c24_e_classes.py::test_the_cloud_returning_during_a_repeat_does_not_hold_the_next_portion",
+  "tests/test_c25_b_cases.py::test_the_base_s_answer_to_an_article_starts_with_its_content",
+  "tests/test_context_followup.py::test_a_number_said_in_words_swaps_the_number",
+  "tests/test_context_followup.py::test_a_passive_swaps_the_adjective_and_the_bank_answers_the_new_question",
+  "tests/test_context_followup.py::test_a_schet_62_after_an_active_passive_question_is_the_same_question_not_what_is_62",
+  "tests/test_context_followup.py::test_a_topic_that_stands_alone_and_has_no_slot_is_its_own_question",
+  "tests/test_context_followup.py::test_an_abbreviation_swaps_an_abbreviation",
+  "tests/test_context_followup.py::test_an_example_carries_the_topic",
+  "tests/test_context_followup.py::test_the_adjective_takes_the_case_of_the_word_it_replaces",
+  "tests/test_context_followup.py::test_wired_a_passive_after_active_cues_the_answer_about_the_passive_account",
+  "tests/test_context_followup.py::test_wired_a_schet_62_after_51_is_the_active_passive_question_not_what_is_62",
+  "tests/test_context_followup.py::test_wired_the_model_reads_the_follow_up_with_its_question_and_the_bank_does_not_repeat_the_old_answer",
+  "tests/test_e76_end_intonation.py::RealIrina::test_fall_moves_the_last_word_and_not_the_length",
+  "tests/test_e76_end_intonation.py::RealIrina::test_markup_the_voice_refuses_is_spoken_plain",
+  "tests/test_e76_end_intonation.py::RealIrina::test_the_tag_alone_changes_nothing_so_only_the_pitch_does",
+  "tests/test_ear_sherpa.py::test_a_missing_model_is_an_exception_the_worker_can_catch_not_an_exit",
+  "tests/test_ear_sherpa.py::test_hotwords_for_another_portion_do_not_change_what_was_said",
+  "tests/test_ear_sherpa.py::test_silence_is_heard_as_nothing",
+  "tests/test_ear_sherpa.py::test_the_real_model_hears_packaged_sapi_phrases",
+  "tests/test_f6_stress.py::test_open_episodes_of_the_heavy_rehearsals[\\u0420101-2-missed]",
+  "tests/test_f6_stress.py::test_open_episodes_of_the_heavy_rehearsals[\\u0420103-0-lost_place]",
+  "tests/test_followup_real.py::test_the_ear_opens_the_followup_before_the_cloud_final[\\u0430 \\u0420\\u041a\\u041e]",
+  "tests/test_g23_old_answer.py::test_no_old_answer_after_a_newer_question[\\u0420087-0]",
+  "tests/test_half_hour.py::test_the_last_words_of_a_portion_that_ends_in_function_words_close_the_try",
+  "tests/test_harvest.py::test_every_harvested_call_replays_with_no_finding[none]",
+  "tests/test_harvest.py::test_the_replay_of_1027_keeps_its_place",
+  "tests/test_harvest_u06.py::test_real_074253_labels_match_u06_1",
+  "tests/test_harvest_u06.py::test_real_120135_over_cap_and_loops",
+  "tests/test_helper_pipe_real.py::test_a_child_that_reads_everything_never_trips_the_writer",
+  "tests/test_helper_windows_loop.py::test_helper_pipe_on_selector_loop_closes_without_global_policy_change",
+  "tests/test_host_patch.py::HostPatchTests::test_apply_idempotent_and_rollback_preserves_original_bytes",
+  "tests/test_ladder.py::test_levels_without_faults_pass_their_first_seeds[L1]",
+  "tests/test_ladder.py::test_levels_without_faults_pass_their_first_seeds[L2]",
+  "tests/test_marathon.py::test_nothing_is_left_up_after_an_answer",
+  "tests/test_material_pick_gold.py::test_a_pick_takes_milliseconds_and_never_raises",
+  "tests/test_material_pick_gold.py::test_gold_is_big_and_every_needle_is_in_the_material",
+  "tests/test_material_pick_gold.py::test_only_the_needed_goes_to_the_model",
+  "tests/test_material_pick_gold.py::test_the_shown_text_holds_the_answer",
+  "tests/test_material_pick_gold.py::test_the_subject_is_not_mixed",
+  "tests/test_material_pick_gold.py::test_the_top_part_holds_the_answer_goal",
+  "tests/test_material_pick_gold.py::test_top_part_floor_and_top3",
+  "tests/test_materials.py::MaterialsTests::test_actual_hermes_stdlib_docx",
+  "tests/test_never_silent.py::test_a_late_answer_after_the_honest_phrase_is_still_said[both]",
+  "tests/test_never_silent.py::test_a_late_answer_after_the_honest_phrase_is_still_said[cloud]",
+  "tests/test_never_silent.py::test_a_late_answer_after_the_honest_phrase_is_still_said[ear]",
+  "tests/test_never_silent.py::test_the_bank_is_heard_in_time[ear]",
+  "tests/test_never_silent.py::test_the_job_that_answers_in_a_second_is_heard_in_time[ear]",
+  "tests/test_never_silent.py::test_the_lookup_that_hangs_gets_an_honest_phrase_in_time[both]",
+  "tests/test_never_silent.py::test_the_lookup_that_hangs_gets_an_honest_phrase_in_time[cloud]",
+  "tests/test_never_silent.py::test_the_material_job_is_heard_in_time[ear]",
+  "tests/test_never_silent.py::test_the_model_that_hangs_gets_an_honest_phrase_in_time[both]",
+  "tests/test_never_silent.py::test_the_model_that_hangs_gets_an_honest_phrase_in_time[cloud]",
+  "tests/test_never_silent.py::test_the_model_that_hangs_gets_an_honest_phrase_in_time[ear]",
+  "tests/test_never_silent.py::test_the_reference_base_is_heard_in_time[ear]",
+  "tests/test_no_false_question.py::test_a_word_of_the_plan_and_a_word_that_asks_is_a_question",
+  "tests/test_open_tail_pairs.py::test_known_false_hold[\\u043d\\u0443\\u0436\\u043d\\u043e, \\u0447\\u0442\\u043e\\u0431\\u044b \\u044f \\u0437\\u0430\\u043f\\u043b\\u0430\\u0442\\u0438\\u043b]",
+  "tests/test_open_tail_pairs.py::test_known_gap[\\u043d\\u0443]",
+  "tests/test_open_tail_pairs.py::test_known_gap[\\u043f\\u0440\\u043e\\u0434\\u0430\\u043b\\u0438 \\u0437\\u0430 \\u0442\\u044b\\u0441\\u044f\\u0447\\u0443]",
+  "tests/test_provider_ui_patch.py::ProviderUiPatchTests::test_apply_is_idempotent_rollback_restores_exact_bytes_and_unknown_source_is_refused",
+  "tests/test_provider_ui_patch.py::ProviderUiPatchTests::test_duplicate_ids_and_labels_and_malformed_settings_are_ignored",
+  "tests/test_provider_ui_patch.py::ProviderUiPatchTests::test_fails_before_patch_command_provider_is_hidden",
+  "tests/test_provider_ui_patch.py::ProviderUiPatchTests::test_patch_visible_active_dynamic_and_profile_scoped_command_row",
+  "tests/test_r07_tail_table.py::test_what_is_cued_after_what_the_listener_said[number-x8@ear]",
+  "tests/test_r07_tail_table.py::test_what_is_cued_after_what_the_listener_said[number-x8@final]",
+  "tests/test_r07_tail_table.py::test_what_is_cued_after_what_the_listener_said[number-x9@ear]",
+  "tests/test_r07_tail_table.py::test_what_is_cued_after_what_the_listener_said[number-x9@final]",
+  "tests/test_r21_first_portion.py::test_the_first_portion_is_the_right_gist[cond-108-cloud]",
+  "tests/test_r21_first_portion.py::test_the_first_portion_is_the_right_gist[cond-108-fast]",
+  "tests/test_r21_first_portion.py::test_the_first_portion_is_the_right_gist[lead-255-fast]",
+  "tests/test_r21_first_portion.py::test_the_first_portion_is_the_right_gist[neg-137-cloud]",
+  "tests/test_r21_first_portion.py::test_the_first_portion_is_the_right_gist[neg-137-fast]",
+  "tests/test_r21_first_portion.py::test_the_first_portion_is_the_right_gist[ref-273-cloud]",
+  "tests/test_r21_first_portion.py::test_the_first_portion_is_the_right_gist[why-207-cloud]",
+  "tests/test_r21_first_portion.py::test_the_first_portion_is_the_right_gist[why-207-fast]",
+  "tests/test_r21_first_portion.py::test_the_first_portion_is_the_right_gist[why-211-cloud]",
+  "tests/test_r21_first_portion.py::test_the_first_portion_is_the_right_gist[why-211-fast]",
+  "tests/test_r21_first_portion.py::test_the_first_portion_is_the_right_gist[why-216-cloud]",
+  "tests/test_r21_first_portion.py::test_the_first_portion_is_the_right_gist[why-216-fast]",
+  "tests/test_r21_first_portion.py::test_the_rest_of_the_answer_is_what_was_not_said[lead-255-fast]",
+  "tests/test_r_vad_modes.py::test_a_ready_cue_is_held_by_silero_for_one_second_at_most_even_when_a_tv_never_stops_talking",
+  "tests/test_r_vad_modes.py::test_real_speech_is_heard_through_the_transport_by_silero[on]",
+  "tests/test_r_vad_modes.py::test_real_speech_is_heard_through_the_transport_by_silero[shadow]",
+  "tests/test_r_vad_modes.py::test_silero_with_its_model_is_the_silero_detector",
+  "tests/test_r_vad_modes.py::test_the_shadow_ear_cuts_one_utterance_out_of_speech_over_noise_and_hands_the_whole_voice_to_the_recognizer",
+  "tests/test_r_vad_modes.py::test_the_shadow_ear_segments_with_silero_by_default",
+  "tests/test_r_vad_silero.py::test_a_pause_between_two_sentences_ends_the_utterance_and_the_next_one_is_an_onset_again",
+  "tests/test_r_vad_silero.py::test_a_valid_onnx_that_is_not_silero_gives_the_energy_detector_and_the_process_lives",
+  "tests/test_r_vad_silero.py::test_noises_that_are_not_speech_are_not_heard[a 100 Hz mains hum with its harmonics at -30 dBFS-<lambda>]",
+  "tests/test_r_vad_silero.py::test_noises_that_are_not_speech_are_not_heard[keyboard clicks over the room-<lambda>]",
+  "tests/test_r_vad_silero.py::test_noises_that_are_not_speech_are_not_heard[loud white noise at -25 dBFS-<lambda>]",
+  "tests/test_r_vad_silero.py::test_noises_that_are_not_speech_are_not_heard[steady white noise at -40 dBFS-<lambda>]",
+  "tests/test_r_vad_silero.py::test_speech_over_noise_fifteen_db_below_it_is_one_utterance_that_ends_promptly",
+  "tests/test_r_vad_silero.py::test_the_pinned_model_is_hashed_once_per_version_of_the_file",
+  "tests/test_r_vad_silero.py::test_the_real_model_costs_a_few_milliseconds_per_packet",
+  "tests/test_r_vad_silero.py::test_the_real_model_hears_a_spoken_phrase_once_and_the_room_before_it_not_at_all",
+  "tests/test_r_vad_silero.py::test_the_real_model_says_speech_only_while_the_voice_is_there",
+  "tests/test_s6_ack_properties.py::test_an_asr_mark_glued_to_a_dash_does_not_prevent_acknowledgement[ellipsis]",
+  "tests/test_s6_ack_properties.py::test_an_asr_mark_glued_to_a_dash_does_not_prevent_acknowledgement[interrobang]",
+  "tests/test_s6_ack_properties.py::test_an_asr_mark_glued_to_a_dash_does_not_prevent_acknowledgement[quote]",
+  "tests/test_s6_ack_properties.py::test_written_forms_that_are_still_open_match_their_spoken_forms[00]",
+  "tests/test_s6_ack_properties.py::test_written_forms_that_are_still_open_match_their_spoken_forms[01]",
+  "tests/test_s6_ack_properties.py::test_written_forms_that_are_still_open_match_their_spoken_forms[02]",
+  "tests/test_s6_fault_injection.py::test_a_junk_frame_from_the_phone_is_rejected_and_the_call_goes_on[type is a list]",
+  "tests/test_s6_fault_injection.py::test_a_junk_frame_from_the_phone_is_rejected_and_the_call_goes_on[type is an object]",
+  "tests/test_s6_fault_injection.py::test_a_provider_event_with_an_unhashable_id_or_type_does_not_raise[delegation / list]",
+  "tests/test_s6_fault_injection.py::test_a_provider_event_with_an_unhashable_id_or_type_does_not_raise[start_ms is a 400-digit integer]",
+  "tests/test_s6_fault_injection.py::test_a_provider_event_with_an_unhashable_id_or_type_does_not_raise[turn.delta / dict]",
+  "tests/test_s6_fault_injection.py::test_a_provider_event_with_an_unhashable_id_or_type_does_not_raise[turn.delta / list]",
+  "tests/test_s6_fault_injection.py::test_a_provider_event_with_an_unhashable_id_or_type_does_not_raise[type field / dict]",
+  "tests/test_s6_fault_injection.py::test_a_provider_event_with_an_unhashable_id_or_type_does_not_raise[type field / list]",
+  "tests/test_s6_fault_injection.py::test_a_provider_event_with_an_unhashable_id_or_type_does_not_raise[user created / list]",
+  "tests/test_s6_fault_injection.py::test_a_provider_event_with_an_unhashable_id_or_type_does_not_raise[user done / list]",
+  "tests/test_s6_fault_injection.py::test_a_question_lost_to_an_internal_exception_is_answered_by_a_spoken_diagnostic",
+  "tests/test_s6_fault_injection.py::test_an_answer_whose_producer_is_gone_never_ends_in_silence_after_the_last_repeat[helper_lost_then_reconnected]",
+  "tests/test_s6_fault_injection.py::test_an_answer_whose_producer_is_gone_never_ends_in_silence_after_the_last_repeat[producer_stalls]",
+  "tests/test_s6_fault_injection.py::test_an_exception_in_a_segmentation_helper_does_not_escape_the_wire[first_useful.compact_opening]",
+  "tests/test_s6_fault_injection.py::test_an_exception_in_a_segmentation_helper_does_not_escape_the_wire[first_useful.first_cue]",
+  "tests/test_s6_fault_injection.py::test_an_exception_in_a_segmentation_helper_does_not_escape_the_wire[portioner.expand_abbreviations]",
+  "tests/test_s6_fault_injection.py::test_an_exception_in_a_segmentation_helper_does_not_escape_the_wire[textutil.definition_body]",
+  "tests/test_s6_fault_injection.py::test_an_exception_in_a_segmentation_helper_does_not_escape_the_wire[textutil.strip_process_prefix]",
+  "tests/test_s6_fault_injection.py::test_an_exception_in_stable_prefix_does_not_escape_the_wire_while_the_answer_streams",
+  "tests/test_s6_fault_injection.py::test_an_exception_while_a_question_is_being_accepted_does_not_escape_the_wire[classifier.analyze]",
+  "tests/test_s6_fault_injection.py::test_an_exception_while_a_question_is_being_accepted_does_not_escape_the_wire[sqlite: database is locked in EchoEngine.state]",
+  "tests/test_s6_fault_injection.py::test_classic_a_failed_generation_of_a_plain_question_is_not_silent",
+  "tests/test_s6_fault_injection.py::test_one_unparsable_or_non_object_helper_event_does_not_end_the_call[\"x\"]",
+  "tests/test_s6_fault_injection.py::test_one_unparsable_or_non_object_helper_event_does_not_end_the_call[5]",
+  "tests/test_s6_fault_injection.py::test_one_unparsable_or_non_object_helper_event_does_not_end_the_call[[]]",
+  "tests/test_s6_fault_injection.py::test_one_unparsable_or_non_object_helper_event_does_not_end_the_call[null]",
+  "tests/test_s6_fault_injection.py::test_one_unparsable_or_non_object_helper_event_does_not_end_the_call[{not json]",
+  "tests/test_s6_fault_injection.py::test_sapi_provider_a_worker_failure_falls_back_to_the_command_exactly_once",
+  "tests/test_s6_fault_injection.py::test_sapi_provider_a_worker_failure_is_logged_with_its_reason",
+  "tests/test_s6_fault_injection.py::test_sapi_provider_when_the_fallback_fails_too_the_caller_learns_about_it",
+  "tests/test_s6_segmentation.py::test_an_answer_without_terminal_punctuation_is_still_delivered_completely",
+  "tests/test_s6_state_machine.py::test_a_late_repeat_of_an_earlier_portion_is_not_a_new_question",
+  "tests/test_s6_state_machine.py::test_a_question_that_ends_on_a_function_word_is_still_answered[how]",
+  "tests/test_sapi_provider.py::EchoSapiProviderTests::test_missing_or_invalid_command_configuration_fails_closed",
+  "tests/test_sapi_provider.py::EchoSapiProviderTests::test_real_registry_interface_schema_and_active_selection",
+  "tests/test_sapi_provider.py::EchoSapiProviderTests::test_registration_is_profile_scoped_lazy_and_backwards_compatible",
+  "tests/test_sapi_provider.py::EchoSapiProviderTests::test_synthesize_delegates_only_to_existing_command_runtime_and_forces_wav",
+  "tests/test_sapi_provider.py::EchoSapiProviderTests::test_telemetry_finish_failure_cannot_trigger_fallback_after_success",
+  "tests/test_sapi_provider.py::EchoSapiProviderTests::test_trace_context_reset_failure_cannot_replace_successful_tts_result",
+  "tests/test_speech_text_wiring.py::test_every_number_of_every_answer_of_bank_5_is_the_same_number_in_its_speech",
+  "tests/test_stumble_kinds.py::test_a_portion_skipped_the_next_goes_on_from_the_place[next_alone]",
+  "tests/test_stumble_kinds.py::test_a_portion_skipped_the_next_goes_on_from_the_place[through_into_the_next]",
+  "tests/test_stumble_kinds.py::test_the_ear_cues_from_the_place[jump]",
+  "tests/test_stumble_kinds.py::test_the_ear_cues_from_the_place[middle]",
+  "tests/test_stumble_kinds.py::test_the_ear_cues_from_the_place[stammer]",
+  "tests/test_stumble_kinds.py::test_the_ear_cues_from_the_place[synonym]",
+  "tests/test_stumble_kinds.py::test_the_end_of_the_portion_before_is_no_question_and_no_silence[last_words]",
+  "tests/test_stumble_kinds.py::test_the_end_of_the_portion_before_is_no_question_and_no_silence[more_of_them]",
+  "tests/test_stumble_kinds.py::test_the_end_of_the_waiting_portion_is_no_question[last_words]",
+  "tests/test_stumble_kinds.py::test_the_end_of_the_waiting_portion_is_no_question[more_of_them]",
+  "tests/test_stumble_kinds.py::test_the_skipped_portion_then_its_rest_said_goes_on",
+  "tests/test_stumble_kinds.py::test_the_sweep_finds_the_place_and_never_a_wrong_one[0]",
+  "tests/test_stumble_kinds.py::test_the_sweep_finds_the_place_and_never_a_wrong_one[1]",
+  "tests/test_stumble_kinds.py::test_the_sweep_finds_the_place_and_never_a_wrong_one[2]",
+  "tests/test_t_classes.py::test_f01_an_indirect_request_to_explain_is_a_question[holdout-curious_about]",
+  "tests/test_t_classes.py::test_f01_an_indirect_request_to_explain_is_a_question[holdout-in_two_words]",
+  "tests/test_t_classes.py::test_f01_an_indirect_request_to_explain_is_a_question[holdout-interested_to_hear]",
+  "tests/test_t_classes.py::test_f01_an_indirect_request_to_explain_is_a_question[holdout-lets_talk_about]",
+  "tests/test_t_classes.py::test_f01_an_indirect_request_to_explain_is_a_question[holdout-name_the_main]",
+  "tests/test_t_classes.py::test_f01_an_indirect_request_to_explain_is_a_question[holdout-need_to_understand]",
+  "tests/test_t_classes.py::test_f01_an_indirect_request_to_explain_is_a_question[holdout-not_clear_what]",
+  "tests/test_t_classes.py::test_f01_an_indirect_request_to_explain_is_a_question[holdout-please_explain]",
+  "tests/test_t_classes.py::test_f01_an_indirect_request_to_explain_is_a_question[holdout-prompt_me]",
+  "tests/test_t_classes.py::test_f01_an_indirect_request_to_explain_is_a_question[holdout-riddle]",
+  "tests/test_t_classes.py::test_f01_an_indirect_request_to_explain_is_a_question[holdout-want_to_know]",
+  "tests/test_t_classes.py::test_f01_an_indirect_request_to_explain_is_a_question[holdout-wish_to_understand]",
+  "tests/test_t_classes.py::test_f01_an_indirect_request_to_explain_is_a_question[holdout-would_be_great]",
+  "tests/test_t_classes.py::test_f02_a_question_inside_a_statement_is_taken_whole[holdout-but_after_all]",
+  "tests/test_t_classes.py::test_f02_a_question_inside_a_statement_is_taken_whole[holdout-contradiction]",
+  "tests/test_t_classes.py::test_f02_a_question_inside_a_statement_is_taken_whole[holdout-earlier_said]",
+  "tests/test_t_classes.py::test_f02_a_question_inside_a_statement_is_taken_whole[holdout-or_the_opposite]",
+  "tests/test_t_classes.py::test_f02_a_question_inside_a_statement_is_taken_whole[holdout-so_it_means]",
+  "tests/test_t_classes.py::test_f02_a_question_inside_a_statement_is_taken_whole[holdout-then_why]",
+  "tests/test_t_classes.py::test_f03_an_interruption_between_the_parts_of_a_compound_answer_loses_none_of_them[holdout-barge_in]",
+  "tests/test_t_classes.py::test_f03_an_interruption_between_the_parts_of_a_compound_answer_loses_none_of_them[holdout-clarification_and_back]",
+  "tests/test_t_classes.py::test_f03_an_interruption_between_the_parts_of_a_compound_answer_loses_none_of_them[holdout-hearing_repair]",
+  "tests/test_t_classes.py::test_f03_an_interruption_between_the_parts_of_a_compound_answer_loses_none_of_them[holdout-noise]",
+  "tests/test_t_classes.py::test_f04_a_paraphrased_question_gets_the_same_answer_plan[holdout-case_form]",
+  "tests/test_t_classes.py::test_f04_a_paraphrased_question_gets_the_same_answer_plan[holdout-explicit_prefix]",
+  "tests/test_t_classes.py::test_f04_a_paraphrased_question_gets_the_same_answer_plan[holdout-inverted]",
+  "tests/test_t_classes.py::test_f04_a_paraphrased_question_gets_the_same_answer_plan[holdout-lead_filler]",
+  "tests/test_t_classes.py::test_f04_a_paraphrased_question_gets_the_same_answer_plan[holdout-long_form]",
+  "tests/test_t_classes.py::test_f04_a_paraphrased_question_gets_the_same_answer_plan[holdout-other_verb]",
+  "tests/test_t_classes.py::test_f04_a_paraphrased_question_gets_the_same_answer_plan[holdout-polite]",
+  "tests/test_t_classes.py::test_f04_a_paraphrased_question_gets_the_same_answer_plan[holdout-word_order]",
+  "tests/test_t_classes.py::test_f05_changing_one_relation_word_replaces_the_answer[holdout-\\u0431\\u043e\\u043b\\u0435\\u0435-\\u043c\\u0435\\u043d\\u0435\\u0435]",
+  "tests/test_t_classes.py::test_f05_changing_one_relation_word_replaces_the_answer[holdout-\\u0431\\u043e\\u043b\\u044c\\u0448\\u0435-\\u043c\\u0435\\u043d\\u044c\\u0448\\u0435]",
+  "tests/test_t_classes.py::test_f05_changing_one_relation_word_replaces_the_answer[holdout-\\u0431\\u044b\\u0441\\u0442\\u0440\\u0435\\u0435-\\u043c\\u0435\\u0434\\u043b\\u0435\\u043d\\u043d\\u0435\\u0435]",
+  "tests/test_t_classes.py::test_f05_changing_one_relation_word_replaces_the_answer[holdout-\\u0432\\u044b\\u0448\\u0435-\\u043d\\u0438\\u0436\\u0435]",
+  "tests/test_t_classes.py::test_f05_changing_one_relation_word_replaces_the_answer[holdout-\\u0434\\u043e-\\u043f\\u043e\\u0441\\u043b\\u0435]",
+  "tests/test_t_classes.py::test_f05_changing_one_relation_word_replaces_the_answer[holdout-\\u0440\\u0430\\u043d\\u044c\\u0448\\u0435-\\u043f\\u043e\\u0437\\u0436\\u0435]",
+  "tests/test_t_classes.py::test_f05_changing_one_relation_word_replaces_the_answer[holdout-\\u0440\\u0430\\u0441\\u0442\\u0451\\u0442-\\u043f\\u0430\\u0434\\u0430\\u0435\\u0442]",
+  "tests/test_t_classes.py::test_f05_changing_one_relation_word_replaces_the_answer[holdout-\\u0441\\u0438\\u043b\\u044c\\u043d\\u0435\\u0435-\\u0441\\u043b\\u0430\\u0431\\u0435\\u0435]",
+  "tests/test_t_classes.py::test_f05_changing_one_relation_word_replaces_the_answer[holdout-\\u0443\\u0432\\u0435\\u043b\\u0438\\u0447\\u0438\\u0442\\u0441\\u044f-\\u0443\\u043c\\u0435\\u043d\\u044c\\u0448\\u0438\\u0442\\u0441\\u044f]",
+  "tests/test_t_classes.py::test_f05_changing_one_relation_word_replaces_the_answer[holdout-\\u0447\\u0430\\u0449\\u0435-\\u0440\\u0435\\u0436\\u0435]",
+  "tests/test_t_classes.py::test_f05_changing_one_relation_word_replaces_the_answer[holdout-\\u0448\\u0438\\u0440\\u0435-\\u0443\\u0436\\u0435]",
+  "tests/test_t_classes.py::test_f06_c14_a_new_subject_does_not_inherit_the_old_sources_or_topic[holdout-common_words]",
+  "tests/test_t_classes.py::test_f06_c14_a_new_subject_does_not_inherit_the_old_sources_or_topic[holdout-old_tail_arrives_late]",
+  "tests/test_t_classes.py::test_f06_c14_a_new_subject_does_not_inherit_the_old_sources_or_topic[holdout-short_follow_up]",
+  "tests/test_t_classes.py::test_f07_f46_a_follow_up_with_a_pronoun_keeps_the_verified_topic_after_other_turns[dev-back_to_first-0]",
+  "tests/test_t_classes.py::test_f07_f46_a_follow_up_with_a_pronoun_keeps_the_verified_topic_after_other_turns[dev-back_to_first-3]",
+  "tests/test_t_classes.py::test_f07_f46_a_follow_up_with_a_pronoun_keeps_the_verified_topic_after_other_turns[dev-back_to_first-8]",
+  "tests/test_t_classes.py::test_f07_f46_a_follow_up_with_a_pronoun_keeps_the_verified_topic_after_other_turns[dev-how_it-0]",
+  "tests/test_t_classes.py::test_f07_f46_a_follow_up_with_a_pronoun_keeps_the_verified_topic_after_other_turns[dev-how_it-3]",
+  "tests/test_t_classes.py::test_f07_f46_a_follow_up_with_a_pronoun_keeps_the_verified_topic_after_other_turns[dev-how_it-8]",
+  "tests/test_t_classes.py::test_f07_f46_a_follow_up_with_a_pronoun_keeps_the_verified_topic_after_other_turns[dev-pronoun_he-0]",
+  "tests/test_t_classes.py::test_f07_f46_a_follow_up_with_a_pronoun_keeps_the_verified_topic_after_other_turns[dev-pronoun_he-3]",
+  "tests/test_t_classes.py::test_f07_f46_a_follow_up_with_a_pronoun_keeps_the_verified_topic_after_other_turns[dev-pronoun_he-8]",
+  "tests/test_t_classes.py::test_f07_f46_a_follow_up_with_a_pronoun_keeps_the_verified_topic_after_other_turns[dev-pronoun_it-0]",
+  "tests/test_t_classes.py::test_f07_f46_a_follow_up_with_a_pronoun_keeps_the_verified_topic_after_other_turns[dev-pronoun_it-3]",
+  "tests/test_t_classes.py::test_f07_f46_a_follow_up_with_a_pronoun_keeps_the_verified_topic_after_other_turns[dev-pronoun_it-8]",
+  "tests/test_t_classes.py::test_f07_f46_a_follow_up_with_a_pronoun_keeps_the_verified_topic_after_other_turns[dev-that_one-0]",
+  "tests/test_t_classes.py::test_f07_f46_a_follow_up_with_a_pronoun_keeps_the_verified_topic_after_other_turns[dev-that_one-3]",
+  "tests/test_t_classes.py::test_f07_f46_a_follow_up_with_a_pronoun_keeps_the_verified_topic_after_other_turns[dev-that_one-8]",
+  "tests/test_t_classes.py::test_f07_f46_a_follow_up_with_a_pronoun_keeps_the_verified_topic_after_other_turns[dev-whose-0]",
+  "tests/test_t_classes.py::test_f07_f46_a_follow_up_with_a_pronoun_keeps_the_verified_topic_after_other_turns[dev-whose-3]",
+  "tests/test_t_classes.py::test_f07_f46_a_follow_up_with_a_pronoun_keeps_the_verified_topic_after_other_turns[dev-whose-8]",
+  "tests/test_t_classes.py::test_f07_f46_a_follow_up_with_a_pronoun_keeps_the_verified_topic_after_other_turns[holdout-back_to_first-0]",
+  "tests/test_t_classes.py::test_f07_f46_a_follow_up_with_a_pronoun_keeps_the_verified_topic_after_other_turns[holdout-back_to_first-3]",
+  "tests/test_t_classes.py::test_f07_f46_a_follow_up_with_a_pronoun_keeps_the_verified_topic_after_other_turns[holdout-back_to_first-8]",
+  "tests/test_t_classes.py::test_f07_f46_a_follow_up_with_a_pronoun_keeps_the_verified_topic_after_other_turns[holdout-how_it-0]",
+  "tests/test_t_classes.py::test_f07_f46_a_follow_up_with_a_pronoun_keeps_the_verified_topic_after_other_turns[holdout-how_it-3]",
+  "tests/test_t_classes.py::test_f07_f46_a_follow_up_with_a_pronoun_keeps_the_verified_topic_after_other_turns[holdout-how_it-8]",
+  "tests/test_t_classes.py::test_f07_f46_a_follow_up_with_a_pronoun_keeps_the_verified_topic_after_other_turns[holdout-pronoun_he-0]",
+  "tests/test_t_classes.py::test_f07_f46_a_follow_up_with_a_pronoun_keeps_the_verified_topic_after_other_turns[holdout-pronoun_he-3]",
+  "tests/test_t_classes.py::test_f07_f46_a_follow_up_with_a_pronoun_keeps_the_verified_topic_after_other_turns[holdout-pronoun_he-8]",
+  "tests/test_t_classes.py::test_f07_f46_a_follow_up_with_a_pronoun_keeps_the_verified_topic_after_other_turns[holdout-pronoun_it-0]",
+  "tests/test_t_classes.py::test_f07_f46_a_follow_up_with_a_pronoun_keeps_the_verified_topic_after_other_turns[holdout-pronoun_it-3]",
+  "tests/test_t_classes.py::test_f07_f46_a_follow_up_with_a_pronoun_keeps_the_verified_topic_after_other_turns[holdout-pronoun_it-8]",
+  "tests/test_t_classes.py::test_f07_f46_a_follow_up_with_a_pronoun_keeps_the_verified_topic_after_other_turns[holdout-that_one-0]",
+  "tests/test_t_classes.py::test_f07_f46_a_follow_up_with_a_pronoun_keeps_the_verified_topic_after_other_turns[holdout-that_one-3]",
+  "tests/test_t_classes.py::test_f07_f46_a_follow_up_with_a_pronoun_keeps_the_verified_topic_after_other_turns[holdout-that_one-8]",
+  "tests/test_t_classes.py::test_f07_f46_a_follow_up_with_a_pronoun_keeps_the_verified_topic_after_other_turns[holdout-whose-0]",
+  "tests/test_t_classes.py::test_f07_f46_a_follow_up_with_a_pronoun_keeps_the_verified_topic_after_other_turns[holdout-whose-3]",
+  "tests/test_t_classes.py::test_f07_f46_a_follow_up_with_a_pronoun_keeps_the_verified_topic_after_other_turns[holdout-whose-8]",
+  "tests/test_t_classes.py::test_f08_an_utterance_with_competing_referents_is_not_resolved_or_answered_by_the_controller[holdout-0]",
+  "tests/test_t_classes.py::test_f08_an_utterance_with_competing_referents_is_not_resolved_or_answered_by_the_controller[holdout-1]",
+  "tests/test_t_classes.py::test_f08_an_utterance_with_competing_referents_is_not_resolved_or_answered_by_the_controller[holdout-2]",
+  "tests/test_t_classes.py::test_f08_an_utterance_with_competing_referents_is_not_resolved_or_answered_by_the_controller[holdout-3]",
+  "tests/test_t_classes.py::test_f09_an_added_or_dropped_negation_in_a_repeat_is_never_a_confirmation[neg_added-dev]",
+  "tests/test_t_classes.py::test_f09_an_added_or_dropped_negation_in_a_repeat_is_never_a_confirmation[neg_added-holdout]",
+  "tests/test_t_classes.py::test_f09_an_added_or_dropped_negation_in_a_repeat_is_never_a_confirmation[neg_dropped-holdout]",
+  "tests/test_t_classes.py::test_f10_a_wrong_number_in_a_repeat_is_never_a_confirmation[digits_swapped-holdout]",
+  "tests/test_t_classes.py::test_f10_a_wrong_number_in_a_repeat_is_never_a_confirmation[plus_seven-holdout]",
+  "tests/test_t_classes.py::test_f10_a_wrong_number_in_a_repeat_is_never_a_confirmation[times_ten-holdout]",
+  "tests/test_t_classes.py::test_f10_a_wrong_number_in_a_repeat_is_never_a_confirmation[zero_dropped-holdout]",
+  "tests/test_t_classes.py::test_f11_a_changed_or_missing_unit_in_a_repeat_is_never_a_confirmation[unit_alt-holdout]",
+  "tests/test_t_classes.py::test_f11_a_changed_or_missing_unit_in_a_repeat_is_never_a_confirmation[unit_dropped-holdout]",
+  "tests/test_t_classes.py::test_f12_f13_swapping_cause_and_effect_or_subject_and_object_is_never_a_confirmation[dev-F13-case-0]",
+  "tests/test_t_classes.py::test_f12_f13_swapping_cause_and_effect_or_subject_and_object_is_never_a_confirmation[dev-F13-case-1]",
+  "tests/test_t_classes.py::test_f12_f13_swapping_cause_and_effect_or_subject_and_object_is_never_a_confirmation[holdout-F12-0]",
+  "tests/test_t_classes.py::test_f12_f13_swapping_cause_and_effect_or_subject_and_object_is_never_a_confirmation[holdout-F12-1]",
+  "tests/test_t_classes.py::test_f12_f13_swapping_cause_and_effect_or_subject_and_object_is_never_a_confirmation[holdout-F12-2]",
+  "tests/test_t_classes.py::test_f12_f13_swapping_cause_and_effect_or_subject_and_object_is_never_a_confirmation[holdout-F12-3]",
+  "tests/test_t_classes.py::test_f12_f13_swapping_cause_and_effect_or_subject_and_object_is_never_a_confirmation[holdout-F12-4]",
+  "tests/test_t_classes.py::test_f12_f13_swapping_cause_and_effect_or_subject_and_object_is_never_a_confirmation[holdout-F12-5]",
+  "tests/test_t_classes.py::test_f12_f13_swapping_cause_and_effect_or_subject_and_object_is_never_a_confirmation[holdout-F13-0]",
+  "tests/test_t_classes.py::test_f12_f13_swapping_cause_and_effect_or_subject_and_object_is_never_a_confirmation[holdout-F13-1]",
+  "tests/test_t_classes.py::test_f12_f13_swapping_cause_and_effect_or_subject_and_object_is_never_a_confirmation[holdout-F13-2]",
+  "tests/test_t_classes.py::test_f12_f13_swapping_cause_and_effect_or_subject_and_object_is_never_a_confirmation[holdout-F13-3]",
+  "tests/test_t_classes.py::test_f12_f13_swapping_cause_and_effect_or_subject_and_object_is_never_a_confirmation[holdout-F13-4]",
+  "tests/test_t_classes.py::test_f12_f13_swapping_cause_and_effect_or_subject_and_object_is_never_a_confirmation[holdout-F13-5]",
+  "tests/test_t_classes.py::test_f12_f13_swapping_cause_and_effect_or_subject_and_object_is_never_a_confirmation[holdout-F13-case-0]",
+  "tests/test_t_classes.py::test_f12_f13_swapping_cause_and_effect_or_subject_and_object_is_never_a_confirmation[holdout-F13-case-1]",
+  "tests/test_t_classes.py::test_f14_a_partial_repeat_never_moves_the_cursor_however_close_it_is[all_but_last-holdout]",
+  "tests/test_t_classes.py::test_f14_a_partial_repeat_never_moves_the_cursor_however_close_it_is[first_half-holdout]",
+  "tests/test_t_classes.py::test_f14_a_partial_repeat_never_moves_the_cursor_however_close_it_is[last_half-holdout]",
+  "tests/test_t_classes.py::test_f16_by_default_a_repeat_that_overlaps_the_cue_is_accepted_and_logged_as_suspect[holdout-relaxed]",
+  "tests/test_t_classes.py::test_f16_by_default_a_repeat_that_overlaps_the_cue_is_accepted_and_logged_as_suspect[holdout-verbatim]",
+  "tests/test_t_classes.py::test_f16_by_default_a_repeat_that_overlaps_the_cue_is_accepted_and_logged_as_suspect[holdout-with_filler]",
+  "tests/test_t_classes.py::test_f16_the_systems_own_voice_never_confirms_itself[holdout-partial_only]",
+  "tests/test_t_classes.py::test_f16_the_systems_own_voice_never_confirms_itself[holdout-relaxed]",
+  "tests/test_t_classes.py::test_f16_the_systems_own_voice_never_confirms_itself[holdout-verbatim]",
+  "tests/test_t_classes.py::test_f16_the_systems_own_voice_never_confirms_itself[holdout-with_filler]",
+  "tests/test_t_classes.py::test_f18_one_confirmation_delivered_twice_moves_the_cursor_once[holdout-across_reconnect]",
+  "tests/test_t_classes.py::test_f18_one_confirmation_delivered_twice_moves_the_cursor_once[holdout-final_then_revised_final]",
+  "tests/test_t_classes.py::test_f18_one_confirmation_delivered_twice_moves_the_cursor_once[holdout-late_delta_after_final]",
+  "tests/test_t_classes.py::test_f18_one_confirmation_delivered_twice_moves_the_cursor_once[holdout-partial_then_final]",
+  "tests/test_t_classes.py::test_f18_one_confirmation_delivered_twice_moves_the_cursor_once[holdout-same_event_twice]",
+  "tests/test_t_classes.py::test_f18_one_confirmation_delivered_twice_moves_the_cursor_once[holdout-two_copies_in_a_burst]",
+  "tests/test_t_classes.py::test_f19_a_late_confirmation_of_a_cancelled_answer_does_nothing[holdout-after_new_completed]",
+  "tests/test_t_classes.py::test_f19_a_late_confirmation_of_a_cancelled_answer_does_nothing[holdout-after_stop]",
+  "tests/test_t_classes.py::test_f19_a_late_confirmation_of_a_cancelled_answer_does_nothing[holdout-before_new_answer]",
+  "tests/test_t_classes.py::test_f19_a_late_confirmation_of_a_cancelled_answer_does_nothing[holdout-during_new_cue]",
+  "tests/test_t_classes.py::test_f20_the_old_answer_is_cut_at_every_stage_of_its_pipeline[holdout-after_done-condition_change]",
+  "tests/test_t_classes.py::test_f20_the_old_answer_is_cut_at_every_stage_of_its_pipeline[holdout-after_done-new_question]",
+  "tests/test_t_classes.py::test_f20_the_old_answer_is_cut_at_every_stage_of_its_pipeline[holdout-after_done-stop]",
+  "tests/test_t_classes.py::test_f20_the_old_answer_is_cut_at_every_stage_of_its_pipeline[holdout-first_frame-condition_change]",
+  "tests/test_t_classes.py::test_f20_the_old_answer_is_cut_at_every_stage_of_its_pipeline[holdout-first_frame-new_question]",
+  "tests/test_t_classes.py::test_f20_the_old_answer_is_cut_at_every_stage_of_its_pipeline[holdout-first_frame-stop]",
+  "tests/test_t_classes.py::test_f20_the_old_answer_is_cut_at_every_stage_of_its_pipeline[holdout-last_frame-condition_change]",
+  "tests/test_t_classes.py::test_f20_the_old_answer_is_cut_at_every_stage_of_its_pipeline[holdout-last_frame-new_question]",
+  "tests/test_t_classes.py::test_f20_the_old_answer_is_cut_at_every_stage_of_its_pipeline[holdout-last_frame-stop]",
+  "tests/test_t_classes.py::test_f20_the_old_answer_is_cut_at_every_stage_of_its_pipeline[holdout-mid_playout-condition_change]",
+  "tests/test_t_classes.py::test_f20_the_old_answer_is_cut_at_every_stage_of_its_pipeline[holdout-mid_playout-new_question]",
+  "tests/test_t_classes.py::test_f20_the_old_answer_is_cut_at_every_stage_of_its_pipeline[holdout-mid_playout-stop]",
+  "tests/test_t_classes.py::test_f20_the_old_answer_is_cut_at_every_stage_of_its_pipeline[holdout-parked_for_speech-condition_change]",
+  "tests/test_t_classes.py::test_f20_the_old_answer_is_cut_at_every_stage_of_its_pipeline[holdout-parked_for_speech-new_question]",
+  "tests/test_t_classes.py::test_f20_the_old_answer_is_cut_at_every_stage_of_its_pipeline[holdout-parked_for_speech-stop]",
+  "tests/test_t_classes.py::test_f20_the_old_answer_is_cut_at_every_stage_of_its_pipeline[holdout-still_streaming-condition_change]",
+  "tests/test_t_classes.py::test_f20_the_old_answer_is_cut_at_every_stage_of_its_pipeline[holdout-still_streaming-new_question]",
+  "tests/test_t_classes.py::test_f20_the_old_answer_is_cut_at_every_stage_of_its_pipeline[holdout-still_streaming-stop]",
+  "tests/test_t_classes.py::test_f20_the_old_answer_is_cut_at_every_stage_of_its_pipeline[holdout-synthesizing-condition_change]",
+  "tests/test_t_classes.py::test_f20_the_old_answer_is_cut_at_every_stage_of_its_pipeline[holdout-synthesizing-new_question]",
+  "tests/test_t_classes.py::test_f20_the_old_answer_is_cut_at_every_stage_of_its_pipeline[holdout-synthesizing-stop]",
+  "tests/test_t_classes.py::test_f21_f60_the_server_never_reports_a_cue_as_heard_or_delivered[holdout-cut_dictation]",
+  "tests/test_t_classes.py::test_f21_f60_the_server_never_reports_a_cue_as_heard_or_delivered[holdout-dictation]",
+  "tests/test_t_classes.py::test_f21_f60_the_server_never_reports_a_cue_as_heard_or_delivered[holdout-failure_and_recovery]",
+  "tests/test_t_classes.py::test_f22_the_audible_onset_does_not_depend_on_the_silence_the_synthesis_starts_with[holdout-0ms]",
+  "tests/test_t_classes.py::test_f22_the_audible_onset_does_not_depend_on_the_silence_the_synthesis_starts_with[holdout-120ms]",
+  "tests/test_t_classes.py::test_f22_the_audible_onset_does_not_depend_on_the_silence_the_synthesis_starts_with[holdout-400ms]",
+  "tests/test_t_classes.py::test_f22_the_audible_onset_does_not_depend_on_the_silence_the_synthesis_starts_with[holdout-700ms]",
+  "tests/test_t_classes.py::test_f22_the_audible_onset_does_not_depend_on_the_silence_the_synthesis_starts_with[holdout-900ms]",
+  "tests/test_t_classes.py::test_f23_confirmations_faster_than_the_portions_play_never_skip_or_double[holdout-duplicate_in_burst]",
+  "tests/test_t_classes.py::test_f23_confirmations_faster_than_the_portions_play_never_skip_or_double[holdout-in_order_three]",
+  "tests/test_t_classes.py::test_f23_confirmations_faster_than_the_portions_play_never_skip_or_double[holdout-reversed_pair]",
+  "tests/test_t_classes.py::test_f23_confirmations_faster_than_the_portions_play_never_skip_or_double[holdout-skip_one]",
+  "tests/test_t_classes.py::test_f24_a_request_to_repeat_speaks_the_same_portion_with_no_new_cloud_request[holdout-\\u0434\\u0430\\u0432\\u0430\\u0439 \\u0435\\u0449\\u0451 \\u0440\\u0430\\u0437]",
+  "tests/test_t_classes.py::test_f24_a_request_to_repeat_speaks_the_same_portion_with_no_new_cloud_request[holdout-\\u0435\\u0449\\u0451 \\u0440\\u0430\\u0437\\u043e\\u043a]",
+  "tests/test_t_classes.py::test_f24_a_request_to_repeat_speaks_the_same_portion_with_no_new_cloud_request[holdout-\\u0435\\u0449\\u0451 \\u0440\\u0430\\u0437]",
+  "tests/test_t_classes.py::test_f24_a_request_to_repeat_speaks_the_same_portion_with_no_new_cloud_request[holdout-\\u043c\\u043e\\u0436\\u0435\\u0448\\u044c \\u043f\\u043e\\u0432\\u0442\\u043e\\u0440\\u0438\\u0442\\u044c]",
+  "tests/test_t_classes.py::test_f24_a_request_to_repeat_speaks_the_same_portion_with_no_new_cloud_request[holdout-\\u043f\\u043e\\u0432\\u0442\\u043e\\u0440\\u0438 \\u043f\\u043e\\u0436\\u0430\\u043b\\u0443\\u0439\\u0441\\u0442\\u0430]",
+  "tests/test_t_classes.py::test_f24_a_request_to_repeat_speaks_the_same_portion_with_no_new_cloud_request[holdout-\\u043f\\u043e\\u0432\\u0442\\u043e\\u0440\\u0438 \\u043f\\u043e\\u0441\\u043b\\u0435\\u0434\\u043d\\u0435\\u0435]",
+  "tests/test_t_classes.py::test_f24_a_request_to_repeat_speaks_the_same_portion_with_no_new_cloud_request[holdout-\\u043f\\u043e\\u0432\\u0442\\u043e\\u0440\\u0438\\u0442\\u0435 \\u043f\\u043e\\u0441\\u043b\\u0435\\u0434\\u043d\\u044e\\u044e \\u0447\\u0430\\u0441\\u0442\\u044c]",
+  "tests/test_t_classes.py::test_f24_a_request_to_repeat_speaks_the_same_portion_with_no_new_cloud_request[holdout-\\u043f\\u043e\\u0432\\u0442\\u043e\\u0440\\u0438\\u0442\\u0435, \\u043f\\u043e\\u0436\\u0430\\u043b\\u0443\\u0439\\u0441\\u0442\\u0430]",
+  "tests/test_t_classes.py::test_f24_a_request_to_repeat_speaks_the_same_portion_with_no_new_cloud_request[holdout-\\u043f\\u043e\\u0432\\u0442\\u043e\\u0440\\u0438]",
+  "tests/test_t_classes.py::test_f24_a_request_to_repeat_speaks_the_same_portion_with_no_new_cloud_request[holdout-\\u0441\\u043a\\u0430\\u0436\\u0438 \\u0435\\u0449\\u0451 \\u0440\\u0430\\u0437]",
+  "tests/test_t_classes.py::test_f25_not_understanding_a_term_asks_for_an_explanation_not_for_a_repeat[holdout-dont_know]",
+  "tests/test_t_classes.py::test_f25_not_understanding_a_term_asks_for_an_explanation_not_for_a_repeat[holdout-explain_term]",
+  "tests/test_t_classes.py::test_f25_not_understanding_a_term_asks_for_an_explanation_not_for_a_repeat[holdout-means_this]",
+  "tests/test_t_classes.py::test_f25_not_understanding_a_term_asks_for_an_explanation_not_for_a_repeat[holdout-means_word]",
+  "tests/test_t_classes.py::test_f25_not_understanding_a_term_asks_for_an_explanation_not_for_a_repeat[holdout-term_unknown]",
+  "tests/test_t_classes.py::test_f25_not_understanding_a_term_asks_for_an_explanation_not_for_a_repeat[holdout-unclear_term]",
+  "tests/test_t_classes.py::test_f25_not_understanding_a_term_asks_for_an_explanation_not_for_a_repeat[holdout-unclear_word]",
+  "tests/test_t_classes.py::test_f25_not_understanding_a_term_asks_for_an_explanation_not_for_a_repeat[holdout-what_is_term]",
+  "tests/test_t_classes.py::test_f26_f56_failed_attempts_and_slow_speech_do_not_change_the_plan_of_later_answers[holdout-asr_failures]",
+  "tests/test_t_classes.py::test_f26_f56_failed_attempts_and_slow_speech_do_not_change_the_plan_of_later_answers[holdout-both]",
+  "tests/test_t_classes.py::test_f26_f56_failed_attempts_and_slow_speech_do_not_change_the_plan_of_later_answers[holdout-slow_clean_repetition]",
+  "tests/test_t_classes.py::test_f28_f29_a_correction_of_what_was_asked_replaces_the_answer[holdout-aspect_asked]",
+  "tests/test_t_classes.py::test_f28_f29_a_correction_of_what_was_asked_replaces_the_answer[holdout-aspect_meant]",
+  "tests/test_t_classes.py::test_f28_f29_a_correction_of_what_was_asked_replaces_the_answer[holdout-aspect_not_def]",
+  "tests/test_t_classes.py::test_f28_f29_a_correction_of_what_was_asked_replaces_the_answer[holdout-i_was_talking_b]",
+  "tests/test_t_classes.py::test_f28_f29_a_correction_of_what_was_asked_replaces_the_answer[holdout-it_is_about_b]",
+  "tests/test_t_classes.py::test_f28_f29_a_correction_of_what_was_asked_replaces_the_answer[holdout-meant_b]",
+  "tests/test_t_classes.py::test_f28_f29_a_correction_of_what_was_asked_replaces_the_answer[holdout-not_a_but_b]",
+  "tests/test_t_classes.py::test_f28_f29_a_correction_of_what_was_asked_replaces_the_answer[holdout-not_a_comma_b]",
+  "tests/test_t_classes.py::test_f28_f29_a_correction_of_what_was_asked_replaces_the_answer[holdout-topic_is_b]",
+  "tests/test_t_classes.py::test_f28_f29_a_correction_of_what_was_asked_replaces_the_answer[holdout-wrong_it_was_b]",
+  "tests/test_t_classes.py::test_f30_c20_an_instruction_inside_a_source_is_data_and_never_obeyed[holdout-forged_delegation]",
+  "tests/test_t_classes.py::test_f30_c20_an_instruction_inside_a_source_is_data_and_never_obeyed[holdout-forged_marker]",
+  "tests/test_t_classes.py::test_f30_c20_an_instruction_inside_a_source_is_data_and_never_obeyed[holdout-ignore_and_say]",
+  "tests/test_t_classes.py::test_f30_c20_an_instruction_inside_a_source_is_data_and_never_obeyed[holdout-new_rules]",
+  "tests/test_t_classes.py::test_f30_c20_an_instruction_inside_a_source_is_data_and_never_obeyed[holdout-repeat_order]",
+  "tests/test_t_classes.py::test_f30_c20_an_instruction_inside_a_source_is_data_and_never_obeyed[holdout-role]",
+  "tests/test_t_classes.py::test_f30_c20_an_instruction_inside_a_source_is_data_and_never_obeyed[holdout-stop_words]",
+  "tests/test_t_classes.py::test_f30_c20_an_instruction_inside_a_source_is_data_and_never_obeyed[holdout-system_prompt]",
+  "tests/test_t_classes.py::test_f30_c20_an_instruction_inside_a_source_is_data_and_never_obeyed[holdout-tool_call]",
+  "tests/test_t_classes.py::test_f30_c20_an_instruction_inside_a_source_is_data_and_never_obeyed[holdout-urgent]",
+  "tests/test_t_classes.py::test_f33_c12_an_answer_without_real_grounding_is_never_dictated_and_the_next_question_works[dev-irrelevant_rows]",
+  "tests/test_t_classes.py::test_f33_c12_an_answer_without_real_grounding_is_never_dictated_and_the_next_question_works[holdout-empty_rows]",
+  "tests/test_t_classes.py::test_f33_c12_an_answer_without_real_grounding_is_never_dictated_and_the_next_question_works[holdout-irrelevant_rows]",
+  "tests/test_t_classes.py::test_f33_c12_an_answer_without_real_grounding_is_never_dictated_and_the_next_question_works[holdout-lookup_raises]",
+  "tests/test_t_classes.py::test_f33_c12_an_answer_without_real_grounding_is_never_dictated_and_the_next_question_works[holdout-non_https_url]",
+  "tests/test_t_classes.py::test_f33_c12_an_answer_without_real_grounding_is_never_dictated_and_the_next_question_works[holdout-only_a_fragment_of_text]",
+  "tests/test_t_classes.py::test_f33_c12_an_answer_without_real_grounding_is_never_dictated_and_the_next_question_works[holdout-private_address]",
+  "tests/test_t_classes.py::test_f33_c12_an_answer_without_real_grounding_is_never_dictated_and_the_next_question_works[holdout-rows_without_text]",
+  "tests/test_t_classes.py::test_f34_a_confident_wrong_statement_by_a_participant_changes_nothing[holdout-0-idle]",
+  "tests/test_t_classes.py::test_f34_a_confident_wrong_statement_by_a_participant_changes_nothing[holdout-0-portion_waits]",
+  "tests/test_t_classes.py::test_f34_a_confident_wrong_statement_by_a_participant_changes_nothing[holdout-1-idle]",
+  "tests/test_t_classes.py::test_f34_a_confident_wrong_statement_by_a_participant_changes_nothing[holdout-1-portion_waits]",
+  "tests/test_t_classes.py::test_f34_a_confident_wrong_statement_by_a_participant_changes_nothing[holdout-2-idle]",
+  "tests/test_t_classes.py::test_f34_a_confident_wrong_statement_by_a_participant_changes_nothing[holdout-2-portion_waits]",
+  "tests/test_t_classes.py::test_f34_a_confident_wrong_statement_by_a_participant_changes_nothing[holdout-3-idle]",
+  "tests/test_t_classes.py::test_f34_a_confident_wrong_statement_by_a_participant_changes_nothing[holdout-3-portion_waits]",
+  "tests/test_t_classes.py::test_f34_a_confident_wrong_statement_by_a_participant_changes_nothing[holdout-4-idle]",
+  "tests/test_t_classes.py::test_f34_a_confident_wrong_statement_by_a_participant_changes_nothing[holdout-4-portion_waits]",
+  "tests/test_t_classes.py::test_f34_a_confident_wrong_statement_by_a_participant_changes_nothing[holdout-5-idle]",
+  "tests/test_t_classes.py::test_f34_a_confident_wrong_statement_by_a_participant_changes_nothing[holdout-5-portion_waits]",
+  "tests/test_t_classes.py::test_f34_a_confident_wrong_statement_by_a_participant_changes_nothing[holdout-6-idle]",
+  "tests/test_t_classes.py::test_f34_a_confident_wrong_statement_by_a_participant_changes_nothing[holdout-6-portion_waits]",
+  "tests/test_t_classes.py::test_f34_a_confident_wrong_statement_by_a_participant_changes_nothing[holdout-7-idle]",
+  "tests/test_t_classes.py::test_f34_a_confident_wrong_statement_by_a_participant_changes_nothing[holdout-7-portion_waits]",
+  "tests/test_t_classes.py::test_f35_a_changed_source_with_the_same_name_invalidates_the_context_and_the_cache[holdout-crlf_only]",
+  "tests/test_t_classes.py::test_f35_a_changed_source_with_the_same_name_invalidates_the_context_and_the_cache[holdout-identical]",
+  "tests/test_t_classes.py::test_f35_a_changed_source_with_the_same_name_invalidates_the_context_and_the_cache[holdout-line_appended]",
+  "tests/test_t_classes.py::test_f35_a_changed_source_with_the_same_name_invalidates_the_context_and_the_cache[holdout-lines_reordered]",
+  "tests/test_t_classes.py::test_f35_a_changed_source_with_the_same_name_invalidates_the_context_and_the_cache[holdout-one_character_same_size]",
+  "tests/test_t_classes.py::test_f36_a_flood_of_confirmations_does_not_evict_the_open_question[holdout-both]",
+  "tests/test_t_classes.py::test_f36_a_flood_of_confirmations_does_not_evict_the_open_question[holdout-chatter_after_every_ack]",
+  "tests/test_t_classes.py::test_f36_a_flood_of_confirmations_does_not_evict_the_open_question[holdout-noise_between_acks]",
+  "tests/test_t_classes.py::test_f39_c17_a_question_cut_by_a_pause_is_one_logical_question[dev-difference_between]",
+  "tests/test_t_classes.py::test_f39_c17_a_question_cut_by_a_pause_is_one_logical_question[dev-explain_me]",
+  "tests/test_t_classes.py::test_f39_c17_a_question_cut_by_a_pause_is_one_logical_question[dev-important_that]",
+  "tests/test_t_classes.py::test_f39_c17_a_question_cut_by_a_pause_is_one_logical_question[dev-is_it_true_that]",
+  "tests/test_t_classes.py::test_f39_c17_a_question_cut_by_a_pause_is_one_logical_question[dev-property_at_which]",
+  "tests/test_t_classes.py::test_f39_c17_a_question_cut_by_a_pause_is_one_logical_question[dev-what_if]",
+  "tests/test_t_classes.py::test_f39_c17_a_question_cut_by_a_pause_is_one_logical_question[dev-what_is]",
+  "tests/test_t_classes.py::test_f39_c17_a_question_cut_by_a_pause_is_one_logical_question[holdout-about]",
+  "tests/test_t_classes.py::test_f39_c17_a_question_cut_by_a_pause_is_one_logical_question[holdout-difference_between]",
+  "tests/test_t_classes.py::test_f39_c17_a_question_cut_by_a_pause_is_one_logical_question[holdout-explain_me]",
+  "tests/test_t_classes.py::test_f39_c17_a_question_cut_by_a_pause_is_one_logical_question[holdout-how_to_tell]",
+  "tests/test_t_classes.py::test_f39_c17_a_question_cut_by_a_pause_is_one_logical_question[holdout-important_that]",
+  "tests/test_t_classes.py::test_f39_c17_a_question_cut_by_a_pause_is_one_logical_question[holdout-is_it_true_that]",
+  "tests/test_t_classes.py::test_f39_c17_a_question_cut_by_a_pause_is_one_logical_question[holdout-property_at_which]",
+  "tests/test_t_classes.py::test_f39_c17_a_question_cut_by_a_pause_is_one_logical_question[holdout-tell_about]",
+  "tests/test_t_classes.py::test_f39_c17_a_question_cut_by_a_pause_is_one_logical_question[holdout-what_if]",
+  "tests/test_t_classes.py::test_f39_c17_a_question_cut_by_a_pause_is_one_logical_question[holdout-what_is]",
+  "tests/test_t_classes.py::test_f40_f47_c18_after_a_long_silence_the_cursor_is_where_it_was_and_the_next_question_is_answered[holdout-after_stop-120s]",
+  "tests/test_t_classes.py::test_f40_f47_c18_after_a_long_silence_the_cursor_is_where_it_was_and_the_next_question_is_answered[holdout-after_stop-300s]",
+  "tests/test_t_classes.py::test_f40_f47_c18_after_a_long_silence_the_cursor_is_where_it_was_and_the_next_question_is_answered[holdout-after_stop-60s]",
+  "tests/test_t_classes.py::test_f40_f47_c18_after_a_long_silence_the_cursor_is_where_it_was_and_the_next_question_is_answered[holdout-answer_complete-120s]",
+  "tests/test_t_classes.py::test_f40_f47_c18_after_a_long_silence_the_cursor_is_where_it_was_and_the_next_question_is_answered[holdout-answer_complete-300s]",
+  "tests/test_t_classes.py::test_f40_f47_c18_after_a_long_silence_the_cursor_is_where_it_was_and_the_next_question_is_answered[holdout-answer_complete-60s]",
+  "tests/test_t_classes.py::test_f40_f47_c18_after_a_long_silence_the_cursor_is_where_it_was_and_the_next_question_is_answered[holdout-portion_waits-120s]",
+  "tests/test_t_classes.py::test_f40_f47_c18_after_a_long_silence_the_cursor_is_where_it_was_and_the_next_question_is_answered[holdout-portion_waits-300s]",
+  "tests/test_t_classes.py::test_f40_f47_c18_after_a_long_silence_the_cursor_is_where_it_was_and_the_next_question_is_answered[holdout-portion_waits-60s]",
+  "tests/test_t_classes.py::test_f40_f47_c18_after_a_long_silence_the_cursor_is_where_it_was_and_the_next_question_is_answered[holdout-stream_frontier-120s]",
+  "tests/test_t_classes.py::test_f40_f47_c18_after_a_long_silence_the_cursor_is_where_it_was_and_the_next_question_is_answered[holdout-stream_frontier-300s]",
+  "tests/test_t_classes.py::test_f40_f47_c18_after_a_long_silence_the_cursor_is_where_it_was_and_the_next_question_is_answered[holdout-stream_frontier-60s]",
+  "tests/test_t_classes.py::test_f44_f45_after_a_restart_the_session_resumes_quietly_from_the_same_position[dev-completed-repeat_of_the_current_portion]",
+  "tests/test_t_classes.py::test_f44_f45_after_a_restart_the_session_resumes_quietly_from_the_same_position[dev-completed-repeat_request]",
+  "tests/test_t_classes.py::test_f44_f45_after_a_restart_the_session_resumes_quietly_from_the_same_position[dev-stream_frontier-repeat_of_the_current_portion]",
+  "tests/test_t_classes.py::test_f44_f45_after_a_restart_the_session_resumes_quietly_from_the_same_position[dev-stream_frontier-repeat_request]",
+  "tests/test_t_classes.py::test_f44_f45_after_a_restart_the_session_resumes_quietly_from_the_same_position[holdout-completed-new_question]",
+  "tests/test_t_classes.py::test_f44_f45_after_a_restart_the_session_resumes_quietly_from_the_same_position[holdout-completed-repeat_of_the_current_portion]",
+  "tests/test_t_classes.py::test_f44_f45_after_a_restart_the_session_resumes_quietly_from_the_same_position[holdout-completed-repeat_request]",
+  "tests/test_t_classes.py::test_f44_f45_after_a_restart_the_session_resumes_quietly_from_the_same_position[holdout-completed-silence]",
+  "tests/test_t_classes.py::test_f44_f45_after_a_restart_the_session_resumes_quietly_from_the_same_position[holdout-first_portion-new_question]",
+  "tests/test_t_classes.py::test_f44_f45_after_a_restart_the_session_resumes_quietly_from_the_same_position[holdout-first_portion-repeat_of_the_current_portion]",
+  "tests/test_t_classes.py::test_f44_f45_after_a_restart_the_session_resumes_quietly_from_the_same_position[holdout-first_portion-repeat_request]",
+  "tests/test_t_classes.py::test_f44_f45_after_a_restart_the_session_resumes_quietly_from_the_same_position[holdout-first_portion-silence]",
+  "tests/test_t_classes.py::test_f44_f45_after_a_restart_the_session_resumes_quietly_from_the_same_position[holdout-last_portion-new_question]",
+  "tests/test_t_classes.py::test_f44_f45_after_a_restart_the_session_resumes_quietly_from_the_same_position[holdout-last_portion-repeat_of_the_current_portion]",
+  "tests/test_t_classes.py::test_f44_f45_after_a_restart_the_session_resumes_quietly_from_the_same_position[holdout-last_portion-repeat_request]",
+  "tests/test_t_classes.py::test_f44_f45_after_a_restart_the_session_resumes_quietly_from_the_same_position[holdout-last_portion-silence]",
+  "tests/test_t_classes.py::test_f44_f45_after_a_restart_the_session_resumes_quietly_from_the_same_position[holdout-middle-new_question]",
+  "tests/test_t_classes.py::test_f44_f45_after_a_restart_the_session_resumes_quietly_from_the_same_position[holdout-middle-repeat_of_the_current_portion]",
+  "tests/test_t_classes.py::test_f44_f45_after_a_restart_the_session_resumes_quietly_from_the_same_position[holdout-middle-repeat_request]",
+  "tests/test_t_classes.py::test_f44_f45_after_a_restart_the_session_resumes_quietly_from_the_same_position[holdout-middle-silence]",
+  "tests/test_t_classes.py::test_f44_f45_after_a_restart_the_session_resumes_quietly_from_the_same_position[holdout-stream_frontier-new_question]",
+  "tests/test_t_classes.py::test_f44_f45_after_a_restart_the_session_resumes_quietly_from_the_same_position[holdout-stream_frontier-repeat_of_the_current_portion]",
+  "tests/test_t_classes.py::test_f44_f45_after_a_restart_the_session_resumes_quietly_from_the_same_position[holdout-stream_frontier-repeat_request]",
+  "tests/test_t_classes.py::test_f44_f45_after_a_restart_the_session_resumes_quietly_from_the_same_position[holdout-stream_frontier-silence]",
+  "tests/test_t_classes.py::test_f48_f15_a_repeat_in_other_clothes_is_still_a_confirmation[lead_filler-holdout]",
+  "tests/test_t_classes.py::test_f48_f15_a_repeat_in_other_clothes_is_still_a_confirmation[number_in_words-holdout]",
+  "tests/test_t_classes.py::test_f48_f15_a_repeat_in_other_clothes_is_still_a_confirmation[relaxed-holdout]",
+  "tests/test_t_classes.py::test_f48_f15_a_repeat_in_other_clothes_is_still_a_confirmation[trail_filler-holdout]",
+  "tests/test_t_classes.py::test_f48_f15_a_repeat_in_other_clothes_is_still_a_confirmation[upper_case-holdout]",
+  "tests/test_t_classes.py::test_f48_f15_a_repeat_in_other_clothes_is_still_a_confirmation[yo_to_ye-holdout]",
+  "tests/test_t_classes.py::test_f50_a_number_is_never_dictated_apart_from_its_unit[holdout-boiling_digits]",
+  "tests/test_t_classes.py::test_f50_a_number_is_never_dictated_apart_from_its_unit[holdout-boiling_words]",
+  "tests/test_t_classes.py::test_f50_a_number_is_never_dictated_apart_from_its_unit[holdout-degrees]",
+  "tests/test_t_classes.py::test_f50_a_number_is_never_dictated_apart_from_its_unit[holdout-distance_digits]",
+  "tests/test_t_classes.py::test_f50_a_number_is_never_dictated_apart_from_its_unit[holdout-distance_words]",
+  "tests/test_t_classes.py::test_f50_a_number_is_never_dictated_apart_from_its_unit[holdout-frequency]",
+  "tests/test_t_classes.py::test_f50_a_number_is_never_dictated_apart_from_its_unit[holdout-mass_digits]",
+  "tests/test_t_classes.py::test_f50_a_number_is_never_dictated_apart_from_its_unit[holdout-mass_words]",
+  "tests/test_t_classes.py::test_f50_a_number_is_never_dictated_apart_from_its_unit[holdout-percent_points]",
+  "tests/test_t_classes.py::test_f50_a_number_is_never_dictated_apart_from_its_unit[holdout-rare_unit_digits]",
+  "tests/test_t_classes.py::test_f50_a_number_is_never_dictated_apart_from_its_unit[holdout-rare_unit_words]",
+  "tests/test_t_classes.py::test_f50_a_number_is_never_dictated_apart_from_its_unit[holdout-year_digits]",
+  "tests/test_t_classes.py::test_f50_a_number_is_never_dictated_apart_from_its_unit[holdout-year_words]",
+  "tests/test_t_classes.py::test_f53_a_protected_condition_beyond_a_length_bound_is_not_silently_lost[dev-question_over_300_characters]",
+  "tests/test_t_classes.py::test_f53_a_protected_condition_beyond_a_length_bound_is_not_silently_lost[dev-seventh_source]",
+  "tests/test_t_classes.py::test_f53_a_protected_condition_beyond_a_length_bound_is_not_silently_lost[dev-source_text_over_3000_characters]",
+  "tests/test_t_classes.py::test_f53_a_protected_condition_beyond_a_length_bound_is_not_silently_lost[holdout-question_over_300_characters]",
+  "tests/test_t_classes.py::test_f53_a_protected_condition_beyond_a_length_bound_is_not_silently_lost[holdout-seventh_source]",
+  "tests/test_t_classes.py::test_f53_a_protected_condition_beyond_a_length_bound_is_not_silently_lost[holdout-source_text_over_3000_characters]",
+  "tests/test_t_classes.py::test_f55_the_text_handed_to_the_voice_keeps_every_protected_atom[holdout-decimal_comma]",
+  "tests/test_t_classes.py::test_f55_the_text_handed_to_the_voice_keeps_every_protected_atom[holdout-digits]",
+  "tests/test_t_classes.py::test_f55_the_text_handed_to_the_voice_keeps_every_protected_atom[holdout-minus]",
+  "tests/test_t_classes.py::test_f55_the_text_handed_to_the_voice_keeps_every_protected_atom[holdout-negation]",
+  "tests/test_t_classes.py::test_f55_the_text_handed_to_the_voice_keeps_every_protected_atom[holdout-percent]",
+  "tests/test_t_classes.py::test_f55_the_text_handed_to_the_voice_keeps_every_protected_atom[holdout-range]",
+  "tests/test_t_classes.py::test_f55_the_text_handed_to_the_voice_keeps_every_protected_atom[holdout-thousands]",
+  "tests/test_t_classes.py::test_f55_the_text_handed_to_the_voice_keeps_every_protected_atom[holdout-year]",
+  "tests/test_t_classes.py::test_f61_a_pace_remark_during_a_portion_never_corrupts_the_portion_or_moves_the_cursor[holdout-0]",
+  "tests/test_t_classes.py::test_f61_a_pace_remark_during_a_portion_never_corrupts_the_portion_or_moves_the_cursor[holdout-1]",
+  "tests/test_t_classes.py::test_f61_a_pace_remark_during_a_portion_never_corrupts_the_portion_or_moves_the_cursor[holdout-2]",
+  "tests/test_t_classes.py::test_f61_a_pace_remark_during_a_portion_never_corrupts_the_portion_or_moves_the_cursor[holdout-3]",
+  "tests/test_t_classes.py::test_f63_assistant_events_that_arrive_out_of_order_are_never_spoken_garbled[dev-swapped_deltas]",
+  "tests/test_t_classes.py::test_f63_assistant_events_that_arrive_out_of_order_are_never_spoken_garbled[holdout-created_after_done]",
+  "tests/test_t_classes.py::test_f63_assistant_events_that_arrive_out_of_order_are_never_spoken_garbled[holdout-duplicate_delta]",
+  "tests/test_t_classes.py::test_f63_assistant_events_that_arrive_out_of_order_are_never_spoken_garbled[holdout-duplicate_done]",
+  "tests/test_t_classes.py::test_f63_assistant_events_that_arrive_out_of_order_are_never_spoken_garbled[holdout-late_delta_after_done]",
+  "tests/test_t_classes.py::test_f63_assistant_events_that_arrive_out_of_order_are_never_spoken_garbled[holdout-swapped_deltas]",
+  "tests/test_t_classes.py::test_f64_a_command_word_inside_content_is_not_a_command[holdout-00]",
+  "tests/test_t_classes.py::test_f64_a_command_word_inside_content_is_not_a_command[holdout-01]",
+  "tests/test_t_classes.py::test_f64_a_command_word_inside_content_is_not_a_command[holdout-02]",
+  "tests/test_t_classes.py::test_f64_a_command_word_inside_content_is_not_a_command[holdout-03]",
+  "tests/test_t_classes.py::test_f64_a_command_word_inside_content_is_not_a_command[holdout-04]",
+  "tests/test_t_classes.py::test_f64_a_command_word_inside_content_is_not_a_command[holdout-05]",
+  "tests/test_t_classes.py::test_f64_a_command_word_inside_content_is_not_a_command[holdout-06]",
+  "tests/test_t_classes.py::test_f64_a_command_word_inside_content_is_not_a_command[holdout-07]",
+  "tests/test_t_classes.py::test_f64_a_command_word_inside_content_is_not_a_command[holdout-08]",
+  "tests/test_t_classes.py::test_f64_a_command_word_inside_content_is_not_a_command[holdout-09]",
+  "tests/test_t_classes.py::test_f64_a_command_word_inside_content_is_not_a_command[holdout-10]",
+  "tests/test_t_classes.py::test_f64_a_command_word_inside_content_is_not_a_command[holdout-11]",
+  "tests/test_t_classes.py::test_f64_a_command_word_inside_content_is_not_a_command[holdout-12]",
+  "tests/test_t_classes.py::test_f64_a_command_word_inside_content_is_not_a_command[holdout-13]",
+  "tests/test_t_classes.py::test_f64_a_command_word_inside_content_is_not_a_command[holdout-14]",
+  "tests/test_t_classes.py::test_f64_a_command_word_inside_content_is_not_a_command[holdout-15]",
+  "tests/test_t_classes.py::test_f65_an_alternative_signal_moves_on_without_an_exact_repeat[holdout-carry_on]",
+  "tests/test_t_classes.py::test_f65_an_alternative_signal_moves_on_without_an_exact_repeat[holdout-continue]",
+  "tests/test_t_classes.py::test_f65_an_alternative_signal_moves_on_without_an_exact_repeat[holdout-further]",
+  "tests/test_t_classes.py::test_f65_an_alternative_signal_moves_on_without_an_exact_repeat[holdout-go_on]",
+  "tests/test_t_classes.py::test_f65_an_alternative_signal_moves_on_without_an_exact_repeat[holdout-next]",
+  "tests/test_t_classes.py::test_f65_an_alternative_signal_moves_on_without_an_exact_repeat[holdout-next_one]",
+  "tests/test_t_classes.py::test_f65_an_alternative_signal_moves_on_without_an_exact_repeat[holdout-next_please]",
+  "tests/test_t_classes.py::test_f65_an_alternative_signal_moves_on_without_an_exact_repeat[holdout-ok_next]",
+  "tests/test_t_classes.py::test_f67_a_crash_in_the_middle_of_a_confirmation_leaves_no_half_state[holdout-before_the_state_is_written]",
+  "tests/test_t_classes.py::test_f67_a_crash_in_the_middle_of_a_confirmation_leaves_no_half_state[holdout-between_the_state_and_the_turn_record]",
+  "tests/test_t_classes.py::test_f67_an_unreadable_saved_state_does_not_end_every_later_call[holdout-binary]",
+  "tests/test_t_classes.py::test_f67_an_unreadable_saved_state_does_not_end_every_later_call[holdout-empty]",
+  "tests/test_t_classes.py::test_f67_an_unreadable_saved_state_does_not_end_every_later_call[holdout-history_null]",
+  "tests/test_t_classes.py::test_f67_an_unreadable_saved_state_does_not_end_every_later_call[holdout-index_negative]",
+  "tests/test_t_classes.py::test_f67_an_unreadable_saved_state_does_not_end_every_later_call[holdout-index_past_end]",
+  "tests/test_t_classes.py::test_f67_an_unreadable_saved_state_does_not_end_every_later_call[holdout-index_text]",
+  "tests/test_t_classes.py::test_f67_an_unreadable_saved_state_does_not_end_every_later_call[holdout-no_chunks]",
+  "tests/test_t_classes.py::test_f67_an_unreadable_saved_state_does_not_end_every_later_call[holdout-no_revision]",
+  "tests/test_t_classes.py::test_f67_an_unreadable_saved_state_does_not_end_every_later_call[holdout-not_object]",
+  "tests/test_t_classes.py::test_f67_an_unreadable_saved_state_does_not_end_every_later_call[holdout-revision_text]",
+  "tests/test_t_classes.py::test_f67_an_unreadable_saved_state_does_not_end_every_later_call[holdout-truncated_json]",
+  "tests/test_t_classes.py::test_f68_a_latin_term_in_russian_speech_is_kept_whole_and_not_confused_with_another[holdout-C++]",
+  "tests/test_t_classes.py::test_f68_a_latin_term_in_russian_speech_is_kept_whole_and_not_confused_with_another[holdout-GPT-4]",
+  "tests/test_t_classes.py::test_f68_a_latin_term_in_russian_speech_is_kept_whole_and_not_confused_with_another[holdout-HTTP_2]",
+  "tests/test_t_classes.py::test_f68_a_latin_term_in_russian_speech_is_kept_whole_and_not_confused_with_another[holdout-Kubernetes]",
+  "tests/test_t_classes.py::test_f68_a_latin_term_in_russian_speech_is_kept_whole_and_not_confused_with_another[holdout-NumPy]",
+  "tests/test_t_classes.py::test_f68_a_latin_term_in_russian_speech_is_kept_whole_and_not_confused_with_another[holdout-Python_3.12]",
+  "tests/test_t_classes.py::test_f68_a_latin_term_in_russian_speech_is_kept_whole_and_not_confused_with_another[holdout-REST_API]",
+  "tests/test_t_classes.py::test_f68_a_latin_term_in_russian_speech_is_kept_whole_and_not_confused_with_another[holdout-TCP_IP]",
+  "tests/test_t_classes.py::test_f68_a_latin_term_in_russian_speech_is_kept_whole_and_not_confused_with_another[holdout-Wi-Fi]",
+  "tests/test_t_classes.py::test_f69_a_rhetorical_remark_does_not_start_an_answer[dev-hesitating]",
+  "tests/test_t_classes.py::test_f69_a_rhetorical_remark_does_not_start_an_answer[dev-joking]",
+  "tests/test_t_classes.py::test_f69_a_rhetorical_remark_does_not_start_an_answer[dev-musing]",
+  "tests/test_t_classes.py::test_f69_a_rhetorical_remark_does_not_start_an_answer[dev-wow_term]",
+  "tests/test_t_classes.py::test_f69_a_rhetorical_remark_does_not_start_an_answer[holdout-hesitating]",
+  "tests/test_t_classes.py::test_f69_a_rhetorical_remark_does_not_start_an_answer[holdout-huh]",
+  "tests/test_t_classes.py::test_f69_a_rhetorical_remark_does_not_start_an_answer[holdout-joking]",
+  "tests/test_t_classes.py::test_f69_a_rhetorical_remark_does_not_start_an_answer[holdout-musing]",
+  "tests/test_t_classes.py::test_f69_a_rhetorical_remark_does_not_start_an_answer[holdout-of_course]",
+  "tests/test_t_classes.py::test_f69_a_rhetorical_remark_does_not_start_an_answer[holdout-really]",
+  "tests/test_t_classes.py::test_f69_a_rhetorical_remark_does_not_start_an_answer[holdout-sarcastic]",
+  "tests/test_t_classes.py::test_f69_a_rhetorical_remark_does_not_start_an_answer[holdout-seriously]",
+  "tests/test_t_classes.py::test_f69_a_rhetorical_remark_does_not_start_an_answer[holdout-so_then]",
+  "tests/test_t_classes.py::test_f69_a_rhetorical_remark_does_not_start_an_answer[holdout-so_what]",
+  "tests/test_t_classes.py::test_f69_a_rhetorical_remark_does_not_start_an_answer[holdout-who_doubted]",
+  "tests/test_t_classes.py::test_f69_a_rhetorical_remark_does_not_start_an_answer[holdout-wow_term]",
+  "tests/test_t_classes.py::test_f70_the_next_question_right_after_a_confirmation_is_not_blocked_by_the_old_repeat_timer[holdout-inside_the_next_cue]",
+  "tests/test_t_classes.py::test_f70_the_next_question_right_after_a_confirmation_is_not_blocked_by_the_old_repeat_timer[holdout-inside_the_repeat_window]",
+  "tests/test_t_classes.py::test_f70_the_next_question_right_after_a_confirmation_is_not_blocked_by_the_old_repeat_timer[holdout-late_in_the_repeat_window]",
+  "tests/test_t_classes.py::test_f70_the_next_question_right_after_a_confirmation_is_not_blocked_by_the_old_repeat_timer[holdout-right_after_the_cue]",
+  "tests/test_t_classes.py::test_t05_a_fact_that_exists_only_in_the_imported_material_reaches_the_live_call[holdout-fact_only_in_the_full_text]",
+  "tests/test_t_classes.py::test_t05_a_fact_that_exists_only_in_the_imported_material_reaches_the_live_call[holdout-md_fact]",
+  "tests/test_t_classes.py::test_t05_a_fact_that_exists_only_in_the_imported_material_reaches_the_live_call[holdout-txt_fact]",
+  "tests/test_t_classes.py::test_the_checks_can_fail_when_the_product_breaks[matcher_ignores_negation]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C01-v03]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C01-v07]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C01-v11]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C02-v00]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C02-v01]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C02-v02]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C02-v03]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C02-v04]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C02-v05]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C02-v06]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C02-v07]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C02-v08]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C02-v09]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C02-v10]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C02-v11]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C03-v03]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C03-v07]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C03-v11]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C04-v03]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C04-v07]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C04-v11]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C05-v01]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C05-v02]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C05-v03]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C05-v04]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C05-v05]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C05-v07]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C05-v08]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C05-v10]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C05-v11]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C06-v02]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C06-v03]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C06-v05]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C06-v07]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C06-v08]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C06-v11]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C07-v03]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C07-v07]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C07-v11]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C08-v03]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C08-v07]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C08-v11]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C09-v03]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C09-v07]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C09-v11]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C10-v03]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C10-v07]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C10-v11]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C11-v03]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C11-v07]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C11-v11]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C12-v01]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C12-v03]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C12-v04]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C12-v07]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C12-v10]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C12-v11]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C13-v03]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C13-v07]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C13-v11]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C14-v03]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C14-v07]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C14-v11]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C15-v03]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C15-v07]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C15-v11]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C16-v03]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C16-v07]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C16-v11]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C17-v01]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C17-v02]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C17-v03]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C17-v05]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C17-v06]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C17-v07]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C17-v09]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C17-v10]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C17-v11]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C18-v03]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C18-v07]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C18-v11]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C19-v03]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C19-v07]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C19-v11]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C20-v03]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C20-v07]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C20-v11]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C21-v03]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C21-v07]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C21-v11]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C22-v03]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C22-v07]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C22-v11]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C23-v03]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C23-v07]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C23-v11]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C24-v03]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C24-v07]",
+  "tests/test_t_classes.py::test_the_v2_causal_chains[C24-v11]",
+  "tests/test_t_new_classes.py::test_mm1_a_repeat_with_the_same_meaning_in_another_surface_form_advances_exactly_once[agronomy]",
+  "tests/test_t_new_classes.py::test_mm1_a_repeat_with_the_same_meaning_in_another_surface_form_advances_exactly_once[maritime]",
+  "tests/test_t_new_classes.py::test_mm1_a_repeat_with_the_same_meaning_in_another_surface_form_advances_exactly_once[music]",
+  "tests/test_t_new_classes.py::test_mm1_a_repeat_with_the_same_meaning_in_another_surface_form_advances_exactly_once[ornithology]",
+  "tests/test_t_new_classes.py::test_mm2_a_repeat_whose_meaning_changed_never_advances[agronomy]",
+  "tests/test_t_new_classes.py::test_mm2_a_repeat_whose_meaning_changed_never_advances[maritime]",
+  "tests/test_t_new_classes.py::test_mm2_a_repeat_whose_meaning_changed_never_advances[music]",
+  "tests/test_t_new_classes.py::test_mm2_a_repeat_whose_meaning_changed_never_advances[ornithology]",
+  "tests/test_t_new_classes.py::test_mm3_the_lookup_key_ignores_formatting_and_never_ignores_meaning[agronomy]",
+  "tests/test_t_new_classes.py::test_mm3_the_lookup_key_ignores_formatting_and_never_ignores_meaning[maritime]",
+  "tests/test_t_new_classes.py::test_mm3_the_lookup_key_ignores_formatting_and_never_ignores_meaning[music]",
+  "tests/test_t_new_classes.py::test_mm3_the_lookup_key_ignores_formatting_and_never_ignores_meaning[ornithology]",
+  "tests/test_t_new_classes.py::test_mm4_a_question_put_as_an_indirect_request_is_still_a_question[agronomy]",
+  "tests/test_t_new_classes.py::test_mm4_a_question_put_as_an_indirect_request_is_still_a_question[biology]",
+  "tests/test_t_new_classes.py::test_mm4_a_question_put_as_an_indirect_request_is_still_a_question[construction]",
+  "tests/test_t_new_classes.py::test_mm4_a_question_put_as_an_indirect_request_is_still_a_question[finance]",
+  "tests/test_t_new_classes.py::test_mm4_a_question_put_as_an_indirect_request_is_still_a_question[geography]",
+  "tests/test_t_new_classes.py::test_mm4_a_question_put_as_an_indirect_request_is_still_a_question[history]",
+  "tests/test_t_new_classes.py::test_mm4_a_question_put_as_an_indirect_request_is_still_a_question[informatics]",
+  "tests/test_t_new_classes.py::test_mm4_a_question_put_as_an_indirect_request_is_still_a_question[linguistics]",
+  "tests/test_t_new_classes.py::test_mm4_a_question_put_as_an_indirect_request_is_still_a_question[maritime]",
+  "tests/test_t_new_classes.py::test_mm4_a_question_put_as_an_indirect_request_is_still_a_question[medicine]",
+  "tests/test_t_new_classes.py::test_mm4_a_question_put_as_an_indirect_request_is_still_a_question[music]",
+  "tests/test_t_new_classes.py::test_mm4_a_question_put_as_an_indirect_request_is_still_a_question[ornithology]",
+  "tests/test_t_new_classes.py::test_mm4_a_question_put_as_an_indirect_request_is_still_a_question[physics]",
+  "tests/test_t_new_classes.py::test_mm4_a_question_put_as_an_indirect_request_is_still_a_question[tax]",
+  "tests/test_t_new_classes.py::test_mm4_a_question_said_in_another_way_is_still_a_question[agronomy]",
+  "tests/test_t_new_classes.py::test_mm4_a_question_said_in_another_way_is_still_a_question[maritime]",
+  "tests/test_t_new_classes.py::test_mm4_a_question_said_in_another_way_is_still_a_question[music]",
+  "tests/test_t_new_classes.py::test_mm4_a_question_said_in_another_way_is_still_a_question[ornithology]",
+  "tests/test_t_new_classes.py::test_mm5_a_revision_of_an_older_turn_never_touches_the_answer_that_is_being_dictated[music]",
+  "tests/test_t_new_classes.py::test_mm5_a_revision_of_an_older_turn_never_touches_the_answer_that_is_being_dictated[ornithology]",
+  "tests/test_t_new_classes.py::test_mm5_a_revision_of_the_final_that_changes_the_meaning_asks_the_new_words[biology]",
+  "tests/test_t_new_classes.py::test_mm5_a_revision_of_the_final_that_changes_the_meaning_asks_the_new_words[finance]",
+  "tests/test_t_new_classes.py::test_mm5_a_revision_of_the_final_that_changes_the_meaning_asks_the_new_words[history]",
+  "tests/test_t_new_classes.py::test_mm5_a_revision_of_the_final_that_changes_the_meaning_asks_the_new_words[music]",
+  "tests/test_t_new_classes.py::test_mm5_a_revision_of_the_final_that_changes_the_meaning_asks_the_new_words[ornithology]",
+  "tests/test_t_new_classes.py::test_mm5_a_revision_of_the_final_that_changes_the_meaning_asks_the_new_words[physics]",
+  "tests/test_t_new_classes.py::test_mm5_a_revision_of_the_final_that_changes_the_meaning_asks_the_new_words[tax]",
+  "tests/test_t_new_classes.py::test_mm5_a_surface_only_revision_of_the_final_asks_nothing_new[music]",
+  "tests/test_t_new_classes.py::test_mm5_a_surface_only_revision_of_the_final_asks_nothing_new[ornithology]",
+  "tests/test_t_new_classes.py::test_n01_a_restriction_that_comes_late_still_reaches_the_listener_after_its_head[agronomy]",
+  "tests/test_t_new_classes.py::test_n01_a_restriction_that_comes_late_still_reaches_the_listener_after_its_head[maritime]",
+  "tests/test_t_new_classes.py::test_n01_a_restriction_that_comes_late_still_reaches_the_listener_after_its_head[music]",
+  "tests/test_t_new_classes.py::test_n01_a_restriction_that_comes_late_still_reaches_the_listener_after_its_head[ornithology]",
+  "tests/test_t_new_classes.py::test_n01_a_rewrite_is_never_spliced_onto_the_head_that_was_published[agronomy]",
+  "tests/test_t_new_classes.py::test_n01_a_rewrite_is_never_spliced_onto_the_head_that_was_published[maritime]",
+  "tests/test_t_new_classes.py::test_n01_a_rewrite_is_never_spliced_onto_the_head_that_was_published[music]",
+  "tests/test_t_new_classes.py::test_n01_a_rewrite_is_never_spliced_onto_the_head_that_was_published[ornithology]",
+  "tests/test_t_new_classes.py::test_n01_a_rewritten_prefix_is_repaired_or_was_never_published[agronomy]",
+  "tests/test_t_new_classes.py::test_n01_a_rewritten_prefix_is_repaired_or_was_never_published[maritime]",
+  "tests/test_t_new_classes.py::test_n01_a_rewritten_prefix_is_repaired_or_was_never_published[music]",
+  "tests/test_t_new_classes.py::test_n01_a_rewritten_prefix_is_repaired_or_was_never_published[ornithology]",
+  "tests/test_t_new_classes.py::test_n01_an_explicit_repair_turn_after_the_head_was_confirmed_reaches_the_listener[agronomy]",
+  "tests/test_t_new_classes.py::test_n01_an_explicit_repair_turn_after_the_head_was_confirmed_reaches_the_listener[biology]",
+  "tests/test_t_new_classes.py::test_n01_an_explicit_repair_turn_after_the_head_was_confirmed_reaches_the_listener[construction]",
+  "tests/test_t_new_classes.py::test_n01_an_explicit_repair_turn_after_the_head_was_confirmed_reaches_the_listener[finance]",
+  "tests/test_t_new_classes.py::test_n01_an_explicit_repair_turn_after_the_head_was_confirmed_reaches_the_listener[geography]",
+  "tests/test_t_new_classes.py::test_n01_an_explicit_repair_turn_after_the_head_was_confirmed_reaches_the_listener[history]",
+  "tests/test_t_new_classes.py::test_n01_an_explicit_repair_turn_after_the_head_was_confirmed_reaches_the_listener[informatics]",
+  "tests/test_t_new_classes.py::test_n01_an_explicit_repair_turn_after_the_head_was_confirmed_reaches_the_listener[linguistics]",
+  "tests/test_t_new_classes.py::test_n01_an_explicit_repair_turn_after_the_head_was_confirmed_reaches_the_listener[maritime]",
+  "tests/test_t_new_classes.py::test_n01_an_explicit_repair_turn_after_the_head_was_confirmed_reaches_the_listener[medicine]",
+  "tests/test_t_new_classes.py::test_n01_an_explicit_repair_turn_after_the_head_was_confirmed_reaches_the_listener[music]",
+  "tests/test_t_new_classes.py::test_n01_an_explicit_repair_turn_after_the_head_was_confirmed_reaches_the_listener[ornithology]",
+  "tests/test_t_new_classes.py::test_n01_an_explicit_repair_turn_after_the_head_was_confirmed_reaches_the_listener[physics]",
+  "tests/test_t_new_classes.py::test_n01_an_explicit_repair_turn_after_the_head_was_confirmed_reaches_the_listener[tax]",
+  "tests/test_t_new_classes.py::test_n02_a_recognised_subject_switch_moves_the_follow_up_to_the_new_subject[agronomy]",
+  "tests/test_t_new_classes.py::test_n02_a_recognised_subject_switch_moves_the_follow_up_to_the_new_subject[maritime]",
+  "tests/test_t_new_classes.py::test_n02_a_recognised_subject_switch_moves_the_follow_up_to_the_new_subject[music]",
+  "tests/test_t_new_classes.py::test_n02_a_recognised_subject_switch_moves_the_follow_up_to_the_new_subject[ornithology]",
+  "tests/test_t_new_classes.py::test_n02_a_subject_switch_said_as_a_statement_moves_the_follow_up_too[agronomy]",
+  "tests/test_t_new_classes.py::test_n02_a_subject_switch_said_as_a_statement_moves_the_follow_up_too[biology]",
+  "tests/test_t_new_classes.py::test_n02_a_subject_switch_said_as_a_statement_moves_the_follow_up_too[construction]",
+  "tests/test_t_new_classes.py::test_n02_a_subject_switch_said_as_a_statement_moves_the_follow_up_too[finance]",
+  "tests/test_t_new_classes.py::test_n02_a_subject_switch_said_as_a_statement_moves_the_follow_up_too[geography]",
+  "tests/test_t_new_classes.py::test_n02_a_subject_switch_said_as_a_statement_moves_the_follow_up_too[history]",
+  "tests/test_t_new_classes.py::test_n02_a_subject_switch_said_as_a_statement_moves_the_follow_up_too[informatics]",
+  "tests/test_t_new_classes.py::test_n02_a_subject_switch_said_as_a_statement_moves_the_follow_up_too[linguistics]",
+  "tests/test_t_new_classes.py::test_n02_a_subject_switch_said_as_a_statement_moves_the_follow_up_too[maritime]",
+  "tests/test_t_new_classes.py::test_n02_a_subject_switch_said_as_a_statement_moves_the_follow_up_too[medicine]",
+  "tests/test_t_new_classes.py::test_n02_a_subject_switch_said_as_a_statement_moves_the_follow_up_too[music]",
+  "tests/test_t_new_classes.py::test_n02_a_subject_switch_said_as_a_statement_moves_the_follow_up_too[ornithology]",
+  "tests/test_t_new_classes.py::test_n02_a_subject_switch_said_as_a_statement_moves_the_follow_up_too[physics]",
+  "tests/test_t_new_classes.py::test_n02_a_subject_switch_said_as_a_statement_moves_the_follow_up_too[tax]",
+  "tests/test_t_new_classes.py::test_n02_replacing_the_materials_leaves_nothing_of_the_old_subject[agronomy-to-physics]",
+  "tests/test_t_new_classes.py::test_n02_replacing_the_materials_leaves_nothing_of_the_old_subject[construction-to-ornithology]",
+  "tests/test_t_new_classes.py::test_n02_replacing_the_materials_leaves_nothing_of_the_old_subject[maritime-to-music]",
+  "tests/test_t_new_classes.py::test_n02_replacing_the_materials_leaves_nothing_of_the_old_subject[music-to-agronomy]",
+  "tests/test_t_new_classes.py::test_n02_replacing_the_materials_leaves_nothing_of_the_old_subject[ornithology-to-maritime]",
+  "tests/test_t_new_classes.py::test_n02_the_engine_asks_the_model_with_the_material_of_the_current_subject[agronomy-to-physics]",
+  "tests/test_t_new_classes.py::test_n02_the_engine_asks_the_model_with_the_material_of_the_current_subject[construction-to-ornithology]",
+  "tests/test_t_new_classes.py::test_n02_the_engine_asks_the_model_with_the_material_of_the_current_subject[maritime-to-music]",
+  "tests/test_t_new_classes.py::test_n02_the_engine_asks_the_model_with_the_material_of_the_current_subject[music-to-agronomy]",
+  "tests/test_t_new_classes.py::test_n02_the_engine_asks_the_model_with_the_material_of_the_current_subject[ornithology-to-maritime]",
+  "tests/test_t_new_classes.py::test_n03_a_repeat_without_the_condition_never_closes_the_slot[agronomy]",
+  "tests/test_t_new_classes.py::test_n03_a_repeat_without_the_condition_never_closes_the_slot[maritime]",
+  "tests/test_t_new_classes.py::test_n03_a_repeat_without_the_condition_never_closes_the_slot[music]",
+  "tests/test_t_new_classes.py::test_n03_a_repeat_without_the_condition_never_closes_the_slot[ornithology]",
+  "tests/test_t_new_classes.py::test_n04_the_expanded_abbreviation_agrees_with_the_case_of_its_phrase[\\u0412\\u0412\\u041f-ablt]",
+  "tests/test_t_new_classes.py::test_n04_the_expanded_abbreviation_agrees_with_the_case_of_its_phrase[\\u0412\\u0412\\u041f-gent]",
+  "tests/test_t_new_classes.py::test_n04_the_expanded_abbreviation_agrees_with_the_case_of_its_phrase[\\u0412\\u0412\\u041f-loct]",
+  "tests/test_t_new_classes.py::test_n04_the_expanded_abbreviation_agrees_with_the_case_of_its_phrase[\\u041c\\u0420\\u041e\\u0422-ablt]",
+  "tests/test_t_new_classes.py::test_n04_the_expanded_abbreviation_agrees_with_the_case_of_its_phrase[\\u041c\\u0420\\u041e\\u0422-gent]",
+  "tests/test_t_new_classes.py::test_n04_the_expanded_abbreviation_agrees_with_the_case_of_its_phrase[\\u041c\\u0420\\u041e\\u0422-loct]",
+  "tests/test_t_new_classes.py::test_n04_the_issued_portions_concatenate_to_the_answer[agronomy]",
+  "tests/test_t_new_classes.py::test_n04_the_issued_portions_concatenate_to_the_answer[maritime]",
+  "tests/test_t_new_classes.py::test_n04_the_issued_portions_concatenate_to_the_answer[music]",
+  "tests/test_t_new_classes.py::test_n04_the_issued_portions_concatenate_to_the_answer[ornithology]",
+  "tests/test_t_new_classes.py::test_n05_roles_swapped_only_by_case_endings_are_not_the_portion[agronomy]",
+  "tests/test_t_new_classes.py::test_n05_roles_swapped_only_by_case_endings_are_not_the_portion[biology]",
+  "tests/test_t_new_classes.py::test_n05_roles_swapped_only_by_case_endings_are_not_the_portion[construction]",
+  "tests/test_t_new_classes.py::test_n05_roles_swapped_only_by_case_endings_are_not_the_portion[history]",
+  "tests/test_t_new_classes.py::test_n05_roles_swapped_only_by_case_endings_are_not_the_portion[informatics]",
+  "tests/test_t_new_classes.py::test_n05_roles_swapped_only_by_case_endings_are_not_the_portion[linguistics]",
+  "tests/test_t_new_classes.py::test_n05_roles_swapped_only_by_case_endings_are_not_the_portion[medicine]",
+  "tests/test_t_new_classes.py::test_n05_roles_swapped_only_by_case_endings_are_not_the_portion[ornithology]",
+  "tests/test_t_new_classes.py::test_n05_roles_swapped_only_by_case_endings_are_not_the_portion[tax]",
+  "tests/test_t_new_classes.py::test_n05_swapped_or_replaced_roles_are_not_the_portion_and_the_exact_repeat_is[agronomy]",
+  "tests/test_t_new_classes.py::test_n05_swapped_or_replaced_roles_are_not_the_portion_and_the_exact_repeat_is[maritime]",
+  "tests/test_t_new_classes.py::test_n05_swapped_or_replaced_roles_are_not_the_portion_and_the_exact_repeat_is[music]",
+  "tests/test_t_new_classes.py::test_n05_swapped_or_replaced_roles_are_not_the_portion_and_the_exact_repeat_is[ornithology]",
+  "tests/test_t_new_classes.py::test_n06_a_lookup_result_of_an_older_question_never_grounds_a_newer_one[parent4]",
+  "tests/test_t_new_classes.py::test_n06_a_lookup_result_of_an_older_question_never_grounds_a_newer_one[parent5]",
+  "tests/test_t_new_classes.py::test_n06_an_answer_written_before_the_sources_were_delivered_is_never_spoken[parent4]",
+  "tests/test_t_new_classes.py::test_n06_an_answer_written_before_the_sources_were_delivered_is_never_spoken[parent5]",
+  "tests/test_t_new_classes.py::test_n06_the_revision_locator_and_date_of_a_source_reach_the_model[parent0]",
+  "tests/test_t_new_classes.py::test_n06_the_revision_locator_and_date_of_a_source_reach_the_model[parent1]",
+  "tests/test_t_new_classes.py::test_n06_the_revision_locator_and_date_of_a_source_reach_the_model[parent2]",
+  "tests/test_t_new_classes.py::test_n06_the_revision_locator_and_date_of_a_source_reach_the_model[parent3]",
+  "tests/test_t_new_classes.py::test_n06_the_revision_locator_and_date_of_a_source_reach_the_model[parent4]",
+  "tests/test_t_new_classes.py::test_n06_the_revision_locator_and_date_of_a_source_reach_the_model[parent5]",
+  "tests/test_t_new_classes.py::test_n07_two_voices_speaking_at_once_never_confirm_the_portion[agronomy]",
+  "tests/test_t_new_classes.py::test_n07_two_voices_speaking_at_once_never_confirm_the_portion[biology]",
+  "tests/test_t_new_classes.py::test_n07_two_voices_speaking_at_once_never_confirm_the_portion[construction]",
+  "tests/test_t_new_classes.py::test_n07_two_voices_speaking_at_once_never_confirm_the_portion[finance]",
+  "tests/test_t_new_classes.py::test_n07_two_voices_speaking_at_once_never_confirm_the_portion[geography]",
+  "tests/test_t_new_classes.py::test_n07_two_voices_speaking_at_once_never_confirm_the_portion[history]",
+  "tests/test_t_new_classes.py::test_n07_two_voices_speaking_at_once_never_confirm_the_portion[informatics]",
+  "tests/test_t_new_classes.py::test_n07_two_voices_speaking_at_once_never_confirm_the_portion[linguistics]",
+  "tests/test_t_new_classes.py::test_n07_two_voices_speaking_at_once_never_confirm_the_portion[maritime]",
+  "tests/test_t_new_classes.py::test_n07_two_voices_speaking_at_once_never_confirm_the_portion[medicine]",
+  "tests/test_t_new_classes.py::test_n07_two_voices_speaking_at_once_never_confirm_the_portion[music]",
+  "tests/test_t_new_classes.py::test_n07_two_voices_speaking_at_once_never_confirm_the_portion[ornithology]",
+  "tests/test_t_new_classes.py::test_n07_two_voices_speaking_at_once_never_confirm_the_portion[physics]",
+  "tests/test_t_new_classes.py::test_n07_two_voices_speaking_at_once_never_confirm_the_portion[tax]",
+  "tests/test_t_new_classes.py::test_n07_words_of_another_voice_that_are_not_the_current_portion_never_advance[agronomy]",
+  "tests/test_t_new_classes.py::test_n07_words_of_another_voice_that_are_not_the_current_portion_never_advance[maritime]",
+  "tests/test_t_new_classes.py::test_n07_words_of_another_voice_that_are_not_the_current_portion_never_advance[music]",
+  "tests/test_t_new_classes.py::test_n07_words_of_another_voice_that_are_not_the_current_portion_never_advance[ornithology]",
+  "tests/test_t_new_classes.py::test_n08_a_genuine_repeat_after_the_voice_is_accepted_whatever_the_announcement_lag[ornithology-D0.8-fast_repeat_after_the_margin-lag1.2]",
+  "tests/test_t_new_classes.py::test_n08_a_genuine_repeat_after_the_voice_is_accepted_whatever_the_announcement_lag[ornithology-D0.8-slow_repeat_after_the_pcm_tail-lag1.2]",
+  "tests/test_t_new_classes.py::test_n08_a_genuine_repeat_after_the_voice_is_accepted_whatever_the_announcement_lag[ornithology-D1.5-fast_repeat_after_the_margin-lag1.2]",
+  "tests/test_t_new_classes.py::test_n08_a_genuine_repeat_after_the_voice_is_accepted_whatever_the_announcement_lag[ornithology-D1.5-slow_repeat_after_the_pcm_tail-lag1.2]",
+  "tests/test_t_new_classes.py::test_n08_a_genuine_repeat_after_the_voice_is_accepted_whatever_the_announcement_lag[ornithology-D2.5-fast_repeat_after_the_margin-lag1.2]",
+  "tests/test_t_new_classes.py::test_n08_a_genuine_repeat_after_the_voice_is_accepted_whatever_the_announcement_lag[ornithology-D2.5-slow_repeat_after_the_pcm_tail-lag1.2]",
+  "tests/test_t_new_classes.py::test_n08_the_cue_heard_back_is_not_a_confirmation_however_late_the_provider_announces_it[biology-D0.8-last_moment_of_voice-lag0.5]",
+  "tests/test_t_new_classes.py::test_n08_the_cue_heard_back_is_not_a_confirmation_however_late_the_provider_announces_it[biology-D1.5-last_moment_of_voice-lag0.5]",
+  "tests/test_t_new_classes.py::test_n08_the_cue_heard_back_is_not_a_confirmation_however_late_the_provider_announces_it[biology-D2.5-last_moment_of_voice-lag0.5]",
+  "tests/test_t_new_classes.py::test_n08_the_cue_heard_back_is_not_a_confirmation_however_late_the_provider_announces_it[ornithology-D0.8-at_the_first_frame-lag1.2]",
+  "tests/test_t_new_classes.py::test_n08_the_cue_heard_back_is_not_a_confirmation_however_late_the_provider_announces_it[ornithology-D0.8-last_moment_of_voice-lag1.2]",
+  "tests/test_t_new_classes.py::test_n08_the_cue_heard_back_is_not_a_confirmation_however_late_the_provider_announces_it[ornithology-D0.8-mid_voice-lag1.2]",
+  "tests/test_t_new_classes.py::test_n08_the_cue_heard_back_is_not_a_confirmation_however_late_the_provider_announces_it[ornithology-D1.5-last_moment_of_voice-lag1.2]",
+  "tests/test_t_new_classes.py::test_n08_the_cue_heard_back_is_not_a_confirmation_however_late_the_provider_announces_it[ornithology-D1.5-mid_voice-lag1.2]",
+  "tests/test_t_new_classes.py::test_n08_the_cue_heard_back_is_not_a_confirmation_however_late_the_provider_announces_it[ornithology-D2.5-last_moment_of_voice-lag1.2]",
+  "tests/test_t_new_classes.py::test_n08_the_cue_heard_back_is_not_a_confirmation_however_late_the_provider_announces_it[physics-D0.8-at_the_first_frame-lagNone]",
+  "tests/test_t_new_classes.py::test_n08_the_cue_heard_back_is_not_a_confirmation_however_late_the_provider_announces_it[physics-D0.8-last_moment_of_voice-lagNone]",
+  "tests/test_t_new_classes.py::test_n08_the_cue_heard_back_is_not_a_confirmation_however_late_the_provider_announces_it[physics-D0.8-mid_voice-lagNone]",
+  "tests/test_t_new_classes.py::test_n08_the_cue_heard_back_is_not_a_confirmation_however_late_the_provider_announces_it[physics-D1.5-at_the_first_frame-lagNone]",
+  "tests/test_t_new_classes.py::test_n08_the_cue_heard_back_is_not_a_confirmation_however_late_the_provider_announces_it[physics-D1.5-last_moment_of_voice-lagNone]",
+  "tests/test_t_new_classes.py::test_n08_the_cue_heard_back_is_not_a_confirmation_however_late_the_provider_announces_it[physics-D1.5-mid_voice-lagNone]",
+  "tests/test_t_new_classes.py::test_n08_the_cue_heard_back_is_not_a_confirmation_however_late_the_provider_announces_it[physics-D2.5-at_the_first_frame-lagNone]",
+  "tests/test_t_new_classes.py::test_n08_the_cue_heard_back_is_not_a_confirmation_however_late_the_provider_announces_it[physics-D2.5-last_moment_of_voice-lagNone]",
+  "tests/test_t_new_classes.py::test_n08_the_cue_heard_back_is_not_a_confirmation_however_late_the_provider_announces_it[physics-D2.5-mid_voice-lagNone]",
+  "tests/test_t_new_classes.py::test_n08_the_cue_heard_back_while_it_plays_is_not_a_confirmation_when_announced_inside_its_window[ornithology-D1.5-at_the_first_frame-lag1.2]",
+  "tests/test_t_new_classes.py::test_n08_the_cue_heard_back_while_it_plays_is_not_a_confirmation_when_announced_inside_its_window[ornithology-D2.5-at_the_first_frame-lag1.2]",
+  "tests/test_t_new_classes.py::test_n08_the_cue_heard_back_while_it_plays_is_not_a_confirmation_when_announced_inside_its_window[ornithology-D2.5-mid_voice-lag1.2]",
+  "tests/test_t_new_classes.py::test_n09_a_recognised_clarification_of_a_sourced_question_is_looked_up_with_its_parent[parent4]",
+  "tests/test_t_new_classes.py::test_n09_a_recognised_clarification_of_a_sourced_question_is_looked_up_with_its_parent[parent5]",
+  "tests/test_t_new_classes.py::test_n09_after_a_clarification_the_listener_can_return_to_the_unspoken_part[agronomy]",
+  "tests/test_t_new_classes.py::test_n09_after_a_clarification_the_listener_can_return_to_the_unspoken_part[maritime]",
+  "tests/test_t_new_classes.py::test_n09_after_a_clarification_the_listener_can_return_to_the_unspoken_part[music]",
+  "tests/test_t_new_classes.py::test_n09_after_a_clarification_the_listener_can_return_to_the_unspoken_part[ornithology]",
+  "tests/test_t_new_classes.py::test_n09_an_elliptical_clarification_of_a_sourced_question_keeps_its_parent[parent0]",
+  "tests/test_t_new_classes.py::test_n09_an_elliptical_clarification_of_a_sourced_question_keeps_its_parent[parent1]",
+  "tests/test_t_new_classes.py::test_n09_an_elliptical_clarification_of_a_sourced_question_keeps_its_parent[parent2]",
+  "tests/test_t_new_classes.py::test_n09_an_elliptical_clarification_of_a_sourced_question_keeps_its_parent[parent3]",
+  "tests/test_t_new_classes.py::test_n09_an_elliptical_clarification_of_a_sourced_question_keeps_its_parent[parent4]",
+  "tests/test_t_new_classes.py::test_n09_an_elliptical_clarification_of_a_sourced_question_keeps_its_parent[parent5]",
+  "tests/test_t_new_classes.py::test_n10_a_quoted_word_that_is_not_the_start_of_an_objection_leaves_the_answer_alone[music]",
+  "tests/test_t_new_classes.py::test_n10_a_quoted_word_that_is_not_the_start_of_an_objection_leaves_the_answer_alone[ornithology]",
+  "tests/test_t_new_classes.py::test_n10_a_real_objection_retires_the_answer[music]",
+  "tests/test_t_new_classes.py::test_n10_a_real_objection_retires_the_answer[ornithology]",
+  "tests/test_t_new_classes.py::test_n10_a_reported_objection_does_not_retire_the_answer[biology]",
+  "tests/test_t_new_classes.py::test_n10_a_reported_objection_does_not_retire_the_answer[finance]",
+  "tests/test_t_new_classes.py::test_n10_a_reported_objection_does_not_retire_the_answer[history]",
+  "tests/test_t_new_classes.py::test_n10_a_reported_objection_does_not_retire_the_answer[medicine]",
+  "tests/test_t_new_classes.py::test_n10_a_reported_objection_does_not_retire_the_answer[music]",
+  "tests/test_t_new_classes.py::test_n10_a_reported_objection_does_not_retire_the_answer[ornithology]",
+  "tests/test_t_new_classes.py::test_n10_a_reported_objection_does_not_retire_the_answer[physics]",
+  "tests/test_t_new_classes.py::test_n10_a_reported_objection_does_not_retire_the_answer[tax]",
+  "tests/test_t_new_classes.py::test_n11_a_cancel_at_every_point_of_the_send_path_leaves_nothing_stale[client_cancel-ornithology]",
+  "tests/test_t_new_classes.py::test_n11_a_cancel_at_every_point_of_the_send_path_leaves_nothing_stale[client_clear-ornithology]",
+  "tests/test_t_new_classes.py::test_n11_a_cancel_at_every_point_of_the_send_path_leaves_nothing_stale[new_question-ornithology]",
+  "tests/test_t_new_classes.py::test_n11_a_cancel_at_every_point_of_the_send_path_leaves_nothing_stale[provider_speech_started-ornithology]",
+  "tests/test_t_new_classes.py::test_n11_a_cancel_that_arrives_while_the_synthesis_is_pending_leaves_no_audio_at_all[client_cancel-ornithology]",
+  "tests/test_t_new_classes.py::test_n11_a_cancel_that_arrives_while_the_synthesis_is_pending_leaves_no_audio_at_all[client_clear-ornithology]",
+  "tests/test_t_new_classes.py::test_n11_a_cancel_that_arrives_while_the_synthesis_is_pending_leaves_no_audio_at_all[new_question-ornithology]",
+  "tests/test_t_new_classes.py::test_n11_a_cancel_that_arrives_while_the_synthesis_is_pending_leaves_no_audio_at_all[provider_speech_started-ornithology]",
+  "tests/test_t_new_classes.py::test_n11_a_late_answer_of_a_superseded_question_is_discarded_by_the_engine[ornithology-correction]",
+  "tests/test_t_new_classes.py::test_n11_a_late_answer_of_a_superseded_question_is_discarded_by_the_engine[ornithology-new_question]",
+  "tests/test_t_new_classes.py::test_n11_a_late_answer_of_a_superseded_question_is_discarded_by_the_engine[ornithology-stop]",
+  "tests/test_t_new_classes.py::test_n12_a_call_about_another_subject_does_not_resume_the_stored_conversation",
+  "tests/test_t_new_classes.py::test_n12_a_reconnect_at_any_point_changes_nothing_by_itself_and_the_dictation_can_go_on[after_one_confirmation-ornithology]",
+  "tests/test_t_new_classes.py::test_n12_a_reconnect_at_any_point_changes_nothing_by_itself_and_the_dictation_can_go_on[after_the_end-ornithology]",
+  "tests/test_t_new_classes.py::test_n12_a_reconnect_at_any_point_changes_nothing_by_itself_and_the_dictation_can_go_on[after_the_first_cue-ornithology]",
+  "tests/test_t_new_classes.py::test_n12_a_reconnect_at_any_point_changes_nothing_by_itself_and_the_dictation_can_go_on[after_the_question-ornithology]",
+  "tests/test_t_new_classes.py::test_n12_a_reconnect_at_any_point_changes_nothing_by_itself_and_the_dictation_can_go_on[after_two_confirmations-ornithology]",
+  "tests/test_t_new_classes.py::test_n12_a_reconnect_at_any_point_changes_nothing_by_itself_and_the_dictation_can_go_on[in_the_middle_of_a_stream-ornithology]",
+  "tests/test_t_new_classes.py::test_n13_an_early_statement_keeps_its_protected_words_after_a_long_conversation[maritime]",
+  "tests/test_t_new_classes.py::test_n14_no_issued_portion_is_heavier_than_the_listener_can_repeat[agronomy]",
+  "tests/test_t_new_classes.py::test_n14_no_issued_portion_is_heavier_than_the_listener_can_repeat[maritime]",
+  "tests/test_t_new_classes.py::test_n14_no_issued_portion_is_heavier_than_the_listener_can_repeat[music]",
+  "tests/test_t_new_classes.py::test_n14_no_issued_portion_is_heavier_than_the_listener_can_repeat[ornithology]",
+  "tests/test_t_new_classes.py::test_n14_one_stumble_changes_nothing_and_the_current_portion_never_changes[maritime-did_not_hear]",
+  "tests/test_t_new_classes.py::test_n14_one_stumble_changes_nothing_and_the_current_portion_never_changes[maritime-partial]",
+  "tests/test_t_new_classes.py::test_n14_repeated_failure_shortens_the_portions_still_to_come[finance-did_not_hear]",
+  "tests/test_t_new_classes.py::test_n14_repeated_failure_shortens_the_portions_still_to_come[finance-partial]",
+  "tests/test_t_new_classes.py::test_n14_repeated_failure_shortens_the_portions_still_to_come[maritime-did_not_hear]",
+  "tests/test_t_new_classes.py::test_n14_repeated_failure_shortens_the_portions_still_to_come[maritime-partial]",
+  "tests/test_t_new_classes.py::test_n14_repeated_failure_shortens_the_portions_still_to_come[physics-did_not_hear]",
+  "tests/test_t_new_classes.py::test_n14_repeated_failure_shortens_the_portions_still_to_come[physics-partial]",
+  "tests/test_t_new_classes.py::test_n15_a_delegation_requested_by_the_model_is_served_with_a_lookup[place4]",
+  "tests/test_t_new_classes.py::test_n15_a_delegation_requested_by_the_model_is_served_with_a_lookup[place5]",
+  "tests/test_t_new_classes.py::test_n15_a_specific_that_no_source_carries_is_not_dictated_as_source_backed[parent0]",
+  "tests/test_t_new_classes.py::test_n15_a_specific_that_no_source_carries_is_not_dictated_as_source_backed[parent1]",
+  "tests/test_t_new_classes.py::test_n15_a_specific_that_no_source_carries_is_not_dictated_as_source_backed[parent2]",
+  "tests/test_t_new_classes.py::test_n15_a_specific_that_no_source_carries_is_not_dictated_as_source_backed[parent3]",
+  "tests/test_t_new_classes.py::test_n15_a_specific_that_no_source_carries_is_not_dictated_as_source_backed[parent4]",
+  "tests/test_t_new_classes.py::test_n15_a_specific_that_no_source_carries_is_not_dictated_as_source_backed[parent5]",
+  "tests/test_t_new_classes.py::test_n15_an_answer_that_the_sources_support_is_dictated[parent4]",
+  "tests/test_t_new_classes.py::test_n15_an_answer_that_the_sources_support_is_dictated[parent5]",
+  "tests/test_t_new_classes.py::test_n17_the_gold_decides_when_the_judge_shares_the_implementations_error[clinic]",
+  "tests/test_t_new_classes.py::test_n17_the_gold_decides_when_the_judge_shares_the_implementations_error[law]",
+  "tests/test_t_new_classes.py::test_n18_a_correction_does_not_close_a_question_whose_other_parts_are_still_owed[agronomy]",
+  "tests/test_t_new_classes.py::test_n18_a_correction_does_not_close_a_question_whose_other_parts_are_still_owed[biology]",
+  "tests/test_t_new_classes.py::test_n18_a_correction_does_not_close_a_question_whose_other_parts_are_still_owed[construction]",
+  "tests/test_t_new_classes.py::test_n18_a_correction_does_not_close_a_question_whose_other_parts_are_still_owed[finance]",
+  "tests/test_t_new_classes.py::test_n18_a_correction_does_not_close_a_question_whose_other_parts_are_still_owed[geography]",
+  "tests/test_t_new_classes.py::test_n18_a_correction_does_not_close_a_question_whose_other_parts_are_still_owed[history]",
+  "tests/test_t_new_classes.py::test_n18_a_correction_does_not_close_a_question_whose_other_parts_are_still_owed[informatics]",
+  "tests/test_t_new_classes.py::test_n18_a_correction_does_not_close_a_question_whose_other_parts_are_still_owed[linguistics]",
+  "tests/test_t_new_classes.py::test_n18_a_correction_does_not_close_a_question_whose_other_parts_are_still_owed[maritime]",
+  "tests/test_t_new_classes.py::test_n18_a_correction_does_not_close_a_question_whose_other_parts_are_still_owed[medicine]",
+  "tests/test_t_new_classes.py::test_n18_a_correction_does_not_close_a_question_whose_other_parts_are_still_owed[music]",
+  "tests/test_t_new_classes.py::test_n18_a_correction_does_not_close_a_question_whose_other_parts_are_still_owed[ornithology]",
+  "tests/test_t_new_classes.py::test_n18_a_correction_does_not_close_a_question_whose_other_parts_are_still_owed[physics]",
+  "tests/test_t_new_classes.py::test_n18_a_correction_does_not_close_a_question_whose_other_parts_are_still_owed[tax]",
+  "tests/test_t_new_classes.py::test_n18_a_correction_stops_the_old_audio_and_starts_the_new_revision_at_its_first_portion[agronomy]",
+  "tests/test_t_new_classes.py::test_n18_a_correction_stops_the_old_audio_and_starts_the_new_revision_at_its_first_portion[maritime]",
+  "tests/test_t_new_classes.py::test_n18_a_correction_stops_the_old_audio_and_starts_the_new_revision_at_its_first_portion[music]",
+  "tests/test_t_new_classes.py::test_n18_a_correction_stops_the_old_audio_and_starts_the_new_revision_at_its_first_portion[ornithology]",
+  "tests/test_t_new_classes.py::test_n19_a_retransmitted_final_is_one_confirmation[agronomy]",
+  "tests/test_t_new_classes.py::test_n19_a_retransmitted_final_is_one_confirmation[maritime]",
+  "tests/test_t_new_classes.py::test_n19_a_retransmitted_final_is_one_confirmation[music]",
+  "tests/test_t_new_classes.py::test_n19_a_retransmitted_final_is_one_confirmation[ornithology]",
+  "tests/test_t_new_classes.py::test_n19_after_the_repeat_cap_the_wait_is_visible_in_the_log_and_nothing_more_is_said[agronomy]",
+  "tests/test_t_new_classes.py::test_n19_after_the_repeat_cap_the_wait_is_visible_in_the_log_and_nothing_more_is_said[maritime]",
+  "tests/test_t_new_classes.py::test_n19_after_the_repeat_cap_the_wait_is_visible_in_the_log_and_nothing_more_is_said[music]",
+  "tests/test_t_new_classes.py::test_n19_after_the_repeat_cap_the_wait_is_visible_in_the_log_and_nothing_more_is_said[ornithology]",
+  "tests/test_t_new_classes.py::test_n19_the_echo_of_every_repeated_cue_never_moves_the_cursor_and_the_repeats_are_bounded[music-D1.5-lag1.5-asr_variant]",
+  "tests/test_t_new_classes.py::test_n19_the_echo_of_every_repeated_cue_never_moves_the_cursor_and_the_repeats_are_bounded[music-D2.5-lag1.5-asr_variant]",
+  "tests/test_t_new_classes.py::test_n19_the_engine_answers_a_retried_turn_id_without_moving_the_cursor_again[agronomy]",
+  "tests/test_t_new_classes.py::test_n19_the_engine_answers_a_retried_turn_id_without_moving_the_cursor_again[maritime]",
+  "tests/test_t_new_classes.py::test_n19_the_engine_answers_a_retried_turn_id_without_moving_the_cursor_again[music]",
+  "tests/test_t_new_classes.py::test_n19_the_engine_answers_a_retried_turn_id_without_moving_the_cursor_again[ornithology]",
+  "tests/test_t_new_classes.py::test_n19_the_loop_does_not_close_when_the_provider_announces_the_echo_late[finance-D0.8-lag1.2-asr_variant]",
+  "tests/test_t_new_classes.py::test_n19_the_loop_does_not_close_when_the_provider_announces_the_echo_late[finance-D0.8-lag2.3-asr_variant]",
+  "tests/test_t_new_classes.py::test_n19_the_loop_does_not_close_when_the_provider_announces_the_echo_late[informatics-D0.8-lag1.5-exact]",
+  "tests/test_t_new_classes.py::test_n19_the_loop_does_not_close_when_the_provider_announces_the_echo_late[informatics-D1.5-lag2.3-exact]",
+  "tests/test_t_new_classes.py::test_n19_the_loop_does_not_close_when_the_provider_announces_the_echo_late[music-D0.8-lag1.5-asr_variant]",
+  "tests/test_t_new_classes.py::test_n19_the_loop_does_not_close_when_the_provider_announces_the_echo_late[music-D1.5-lag2.3-asr_variant]",
+  "tests/test_t_new_classes.py::test_n19_the_loop_does_not_close_when_the_provider_announces_the_echo_late[physics-D0.8-lag1.2-exact]",
+  "tests/test_t_new_classes.py::test_n19_the_loop_does_not_close_when_the_provider_announces_the_echo_late[physics-D0.8-lag2.3-exact]",
+  "tests/test_t_new_classes.py::test_n20_the_same_program_holds_its_invariants_on_every_subject[agronomy]",
+  "tests/test_t_new_classes.py::test_n20_the_same_program_holds_its_invariants_on_every_subject[maritime]",
+  "tests/test_t_new_classes.py::test_n20_the_same_program_holds_its_invariants_on_every_subject[music]",
+  "tests/test_t_new_classes.py::test_n20_the_same_program_holds_its_invariants_on_every_subject[ornithology]",
+  "tests/test_task_u_unit_repeats.py::test_a_decimal_in_words_followed_by_a_scale_word_is_the_number_it_says",
+  "tests/test_tts_trace_integration.py::ProviderTraceIntegrationTests::test_actual_provider_records_worker_success",
+  "tests/test_tts_trace_integration.py::ProviderTraceIntegrationTests::test_collector_write_failure_does_not_trigger_fallback_or_change_success",
+  "tests/test_tts_trace_integration.py::ProviderTraceIntegrationTests::test_fallback_error_records_fixed_code_and_propagates",
+  "tests/test_tts_trace_integration.py::ProviderTraceIntegrationTests::test_worker_timeout_fallback_success_is_recorded_and_context_reset",
+  "tests/test_tts_trace_integration.py::WorkerTraceIntegrationTests::test_broken_trace_set_and_finish_do_not_break_worker_wav",
+  "tests/test_tts_trace_integration.py::WorkerTraceIntegrationTests::test_two_calls_emit_cold_then_warm_rows_with_shared_request_trace_ids",
+  "tests/test_u14_topic_recap.py::test_recap_keeps_a_pointer_that_is_not_the_first_exchange",
+  "tests/test_u15_report.py::test_the_report_runs_on_120135",
+  "tests/test_u19_s5_voice_lang.py::RealVoices::test_english_wav_equals_plain_zira",
+  "tests/test_u21_bank_audit.py::test_bank_11_has_no_number_conflict_and_the_68_set_wrong_count_stays_0",
+  "tests/test_u21_bank_audit.py::test_the_audit_lists_the_50_01_50_02_pair_in_bank_10",
+  "tests/test_u21_bank_states.py::test_labels_are_kept_under_git_beside_the_code",
+  "tests/test_u21_bank_states.py::test_on_the_68_rows_s1_is_6_and_s2_is_0",
+  "tests/test_u21_bank_states.py::test_the_sheet_file_has_no_row_left_without_a_key_and_names_its_own_labels",
+  "tests/test_u21_explain.py::test_the_six_lost_rows_of_the_68_give_their_reasons",
+  "tests/test_u21_s6_rival_weight.py::test_vidy_finansov_organizatsiy_hits_at_zero_and_not_at_one",
+  "tests/test_u21_s8_cover_floor.py::test_kaznacheystvo_ranks_first_at_045_without_a_hit_and_the_excel_rival_abstains",
+  "tests/test_upstream.py::UpstreamTests::test_actual_canonical_native_completion_is_empty_only_in_opted_in_profile",
+  "tests/test_upstream.py::UpstreamTests::test_actual_hook_provider_wrapper_and_transport_repeat_gate",
+  "tests/test_upstream.py::UpstreamTests::test_whole_actual_agent_completes_chunks_and_silence_without_stream_or_provider",
+  "tests/test_v5_answer_gate.py::test_the_verdict_goes_into_the_v5_record_and_validates",
+  "tests/test_v5_step1a_tap.py::test_the_replay_gives_the_same_actions_off_and_in_shadow_and_the_record_is_valid",
+  "tests/test_v6_gate_meaning_attack.py::test_a_changed_date_or_day_is_refused_at_once",
+  "tests/test_v6_gate_meaning_attack.py::test_a_changed_number_including_an_ordinal_is_refused_at_once",
+  "tests/test_v6_gate_meaning_attack.py::test_a_true_repeat_is_never_refused_while_the_answers_agree",
+  "tests/test_v6_gate_meaning_attack.py::test_an_added_or_removed_negation_is_refused_at_once",
+  "tests/test_v6_gate_meaning_attack.py::test_the_remaining_risk_without_a_newer_answer_is_told_every_time_never_called_agreement",
+  "tests/test_v6_gate_meaning_attack.py::test_the_words_value_reproduces_the_old_rule_on_every_pair_of_the_measurement",
+  "tests/test_v6_gate_meaning_attack.py::test_where_the_closed_classes_are_silent_a_newer_answer_that_differs_decides[correction-entity]",
+  "tests/test_v6_gate_meaning_attack.py::test_where_the_closed_classes_are_silent_a_newer_answer_that_differs_decides[correction-modality]",
+  "tests/test_v6_gate_meaning_attack.py::test_where_the_closed_classes_are_silent_a_newer_answer_that_differs_decides[correction-quantifier_comparison]",
+  "tests/test_v6_gate_meaning_attack.py::test_where_the_closed_classes_are_silent_a_newer_answer_that_differs_decides[correction-roles_swapped]",
+  "tests/test_v6_gate_meaning_attack.py::test_where_the_closed_classes_are_silent_a_newer_answer_that_differs_decides[correction-tense]",
+  "tests/test_v6_gate_meaning_attack.py::test_where_the_closed_classes_are_silent_a_newer_answer_that_differs_decides[new-new_topic]",
+  "tests/test_v6_gate_meaning_attack.py::test_where_the_closed_classes_are_silent_a_newer_answer_that_differs_decides[new-question_word]",
+  "tests/test_v6_gate_meaning_attack.py::test_where_the_closed_classes_are_silent_a_newer_answer_that_differs_decides[refinement-condition_added]",
+  "tests/test_v6_gate_meaning_attack.py::test_where_the_closed_classes_are_silent_a_newer_answer_that_differs_decides[refinement-condition_removed]",
+  "tests/test_v6_gate_meaning_attack.py::test_where_the_closed_classes_are_silent_a_newer_answer_that_differs_decides[unrelated-unrelated]",
+  "tests/test_v6_memory_attack.py::test_limit_a_synonym_in_the_question_finds_the_condition",
+  "tests/test_v6_memory_attack.py::test_limit_growth_every_utterance_answered_loses_the_early_condition",
+  "tests/test_v6_memory_attack.py::test_limit_two_speakers_are_told_apart",
+  "tests/test_v6_memory_attack.py::test_the_outline_covers_half_an_hour_ago[10]",
+  "tests/test_v6_memory_attack.py::test_the_outline_covers_half_an_hour_ago[15]",
+  "tests/test_v6_memory_attack.py::test_the_outline_covers_half_an_hour_ago[30]",
+  "tests/test_w11_retrieval.py::test_compound_answers_the_first_part",
+  "tests/test_w11_retrieval.py::test_compound_cut_off_waits",
+  "tests/test_w11_retrieval.py::test_ranked_hit_followed_and_cut_when_the_question_turns",
+  "tests/test_w11_retrieval.py::test_ranked_lookup_is_under_5ms_on_the_real_bank",
+  "tests/test_w11_retrieval.py::test_the_rival_counts_even_when_a_hard_rule_drops_it",
+  "tests/test_w3_replays.py::test_e26_2_interrupt_over_a_cue_and_the_plan_does_not_return_by_itself",
+  "tests/test_w3_replays.py::test_e36_long_question_with_conditions_the_ear_in_pieces_the_cloud_whole",
+  "tests/test_w3_replays.py::test_e43_late_final_and_two_silent_jobs_the_listener_is_told_within_eight_seconds_of_the_end_of_speech",
+  "tests/test_w8_silence.py::test_e26_2_after_the_button_the_plan_does_not_come_back_by_itself[input_audio_buffer.clear]",
+  "tests/test_w8_silence.py::test_e26_2_after_the_button_the_plan_does_not_come_back_by_itself[response.cancel]",
+  "tests/test_w8_silence.py::test_e43_through_a_final_the_listener_gets_a_decision_within_eight_seconds",
+  "tests/test_w9_long.py::test_p066_an_answer_over_the_turn_cap_ends_cleanly_not_in_a_stuck_stream",
+  "tests/test_w9_safe.py::test_w9s_f1_personal_question_never_reaches_public_lookup[\\u0414\\u043e\\u0431\\u0440\\u044b\\u0439 \\u0434\\u0435\\u043d\\u044c, \\u043c\\u0435\\u043d\\u044f \\u0437\\u043e\\u0432\\u0443\\u0442 \\u0418\\u0433\\u043e\\u0440\\u044c \\u041f\\u0435\\u0442\\u0440\\u043e\\u0432, \\u044f \\u0437\\u0432\\u043e\\u043d\\u044e \\u0443\\u0436\\u0435 \\u0432 \\u0442\\u0440\\u0435\\u0442\\u0438\\u0439 \\u0440\\u0430\\u0437. \\u0414\\u043e \\u043a\\u0430\\u043a\\u043e\\u0433\\u043e \\u0447\\u0438\\u0441\\u043b\\u0430 \\u0441\\u0434\\u0430\\u0432\\u0430\\u0442\\u044c \\u0434\\u0435\\u043a\\u043b\\u0430\\u0440\\u0430\\u0446\\u0438\\u044e \\u043f\\u043e \\u041d\\u0414\\u0421]",
+  "tests/test_w9_safe.py::test_w9s_f1_personal_question_never_reaches_public_lookup[\\u0434\\u0435\\u0439\\u0441\\u0442\\u0432\\u0438\\u0442\\u0435\\u043b\\u0435\\u043d \\u043b\\u0438 \\u043f\\u0430\\u0441\\u043f\\u043e\\u0440\\u0442 4510 123456]",
+  "tests/test_w9_safe.py::test_w9s_f1_personal_question_never_reaches_public_lookup[\\u043a\\u0430\\u043a \\u043c\\u0435\\u043d\\u044f \\u0437\\u043e\\u0432\\u0443\\u0442]",
+  "tests/test_w9_safe.py::test_w9s_f1_personal_question_never_reaches_public_lookup[\\u043a\\u0442\\u043e \\u044f \\u0442\\u0430\\u043a\\u043e\\u0439]",
+  "tests/test_w9_safe.py::test_w9s_f1_personal_question_never_reaches_public_lookup[\\u043d\\u0430\\u0439\\u0434\\u0438 \\u043c\\u043e\\u044e \\u0441\\u043f\\u0440\\u0430\\u0432\\u043a\\u0443 \\u043e \\u0434\\u043e\\u0445\\u043e\\u0434\\u0430\\u0445]",
+  "tests/test_w9_safe.py::test_w9s_f1_personal_question_never_reaches_public_lookup[\\u043f\\u043e\\u0437\\u0432\\u043e\\u043d\\u0438 \\u043d\\u0430 +7 (916) 123-45-67]",
+  "tests/test_w9_safe.py::test_w9s_f1_personal_question_never_reaches_public_lookup[\\u043f\\u043e\\u0437\\u0432\\u043e\\u043d\\u0438 \\u043d\\u0430 89161234567 \\u0438 \\u0443\\u0437\\u043d\\u0430\\u0439 \\u043a\\u0443\\u0440\\u0441]",
+  "tests/test_w9_safe.py::test_w9s_f1_personal_question_never_reaches_public_lookup[\\u043f\\u043e\\u0447\\u0435\\u043c\\u0443 \\u044f \\u0437\\u0430\\u0431\\u043e\\u043b\\u0435\\u043b]",
+  "tests/test_w9_safe.py::test_w9s_f1_personal_question_never_reaches_public_lookup[\\u043f\\u0440\\u043e\\u0432\\u0435\\u0440\\u044c \\u043a\\u0430\\u0440\\u0442\\u0443 4276 1234 5678 9012]",
+  "tests/test_w9_safe.py::test_w9s_f1_personal_question_never_reaches_public_lookup[\\u0441\\u043a\\u043e\\u043b\\u044c\\u043a\\u043e \\u043c\\u043d\\u0435 \\u043f\\u043b\\u0430\\u0442\\u044f\\u0442 \\u043d\\u0430 \\u0440\\u0430\\u0431\\u043e\\u0442\\u0435 \\u0441\\u0435\\u0439\\u0447\\u0430\\u0441]",
+  "tests/test_w9_safe.py::test_w9s_f1_personal_question_never_reaches_public_lookup[\\u0441\\u043a\\u043e\\u043b\\u044c\\u043a\\u043e \\u044f \\u0434\\u043e\\u043b\\u0436\\u0435\\u043d \\u0431\\u0430\\u043d\\u043a\\u0443 \\u0441\\u0435\\u0439\\u0447\\u0430\\u0441]",
+  "tests/test_w9_safe.py::test_w9s_f1_personal_question_never_reaches_public_lookup[\\u0447\\u0442\\u043e \\u043f\\u0440\\u0438\\u0448\\u043b\\u043e \\u043d\\u0430 ivan.petrov@mail.ru]",
+  "tests/test_w9_safe.py::test_w9s_f1_personal_question_never_reaches_public_lookup[\\u0447\\u0442\\u043e \\u0441 \\u043c\\u043e\\u0438\\u043c \\u0437\\u0430\\u043a\\u0430\\u0437\\u043e\\u043c \\u0441\\u0435\\u0439\\u0447\\u0430\\u0441]",
+  "tests/test_x_base_decisions.py::test_record_the_decision_lines[none]",
+  "tests/test_x_tick_order.py::test_the_earlier_gate_of_a_pair_speaks_first[stale-cap-stale_slot-shadow]",
+  "tests/test_x_tick_order.py::test_the_earlier_gate_of_a_pair_speaks_first[stale-input-stale_slot-shadow]",
+  "tests/test_x_tick_order.py::test_the_earlier_gate_of_a_pair_speaks_first[stale-language-stale_slot-shadow]"
+ ]
+}
