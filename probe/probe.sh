@@ -10,11 +10,11 @@ python -m pip install -q pytest==9.1.1 2>&1 | tail -1
 stamp "pytest BEFORE"; python -m pytest -q 2>&1 | tail -4
 
 if [ "$MODE" = live ]; then
-  stamp "giga_token.sh"; bash p11/scripts/giga_token.sh 2>&1 | scrub; echo "giga_token rc=${PIPESTATUS[0]}"
+  stamp "giga_token.sh"; bash p11/scripts/giga_token.sh 2>&1; echo "giga_token rc=$?"
 else
   export LITELLM_CONFIG="$W/p11/litellm/config.mock.yaml"
 fi
-stamp "start_proxy.sh"; bash p11/scripts/start_proxy.sh 2>&1 | scrub; echo "start_proxy rc=${PIPESTATUS[0]}"
+stamp "start_proxy.sh"; bash p11/scripts/start_proxy.sh 2>&1; echo "start_proxy rc=$?"
 stamp "run_aider.sh"; a0=$(date +%s)
 timeout 900 bash p11/scripts/run_aider.sh probe/card.txt tests/test_toy.py::test_mean_known_red --read tests/test_toy.py toyproj/core.py > "$OUT/aider.out.txt" 2>&1
 rc=$?; a1=$(date +%s)
@@ -38,6 +38,15 @@ for l in open(sys.argv[2], encoding="utf8"):
     if l.startswith("Tokens:"): print("aider:", l.strip())
 PY
 echo "----- litellm.log: цепочка запасных (очищено, 60 строк)"; grep -iE "fallback|cooldown|exception|error|Rate|429|401|403|404" "$T/litellm.log" | scrub | cut -c1-350 | head -60
+# Проба групп по одной (после карточки, чтобы не вошла в её счёт): код, ответившая модель, тело отказа без ключей
+echo "----- проба групп (по одному запросу, без запасных)"
+for g in giga gemini-flash gemini-flash-lite gemma openrouter-free cohere; do
+  k=$(cat "$T/litellm.key"); c=$(curl -sS -m 90 -o "$T/g.json" -w '%{http_code}' http://127.0.0.1:4000/v1/chat/completions     -H "Authorization: Bearer $k" -H 'Content-Type: application/json'     -d "{\"model\":\"$g\",\"messages\":[{\"role\":\"user\",\"content\":\"Say ok\"}],\"max_tokens\":8,\"fallbacks\":[],\"num_retries\":0}" 2>&1) || c="curl-fail"
+  echo "$g http=$c $(python3 -I -c 'import json,sys
+try:
+  d=json.load(open(sys.argv[1])); print("model=",d.get("model"),"|",str(d.get("error") or "")[:350].replace(chr(10)," "))
+except Exception as e: print("no-json")' "$T/g.json" | scrub)"
+done
 echo "mode=$MODE aider_rc=$rc pytest_after_rc=$prc wall_aider_s=$((a1-a0))" | tee -a "$OUT/summary.txt"
 if grep -rEl '(AIza[A-Za-z0-9_-]{10,}|sk-[A-Za-z0-9]{16,}|Bearer [A-Za-z0-9._-]{16,})' "$OUT"; then echo "::error::в артефактах похоже на ключ"; rm -rf "$OUT"/*; exit 1; fi
 [ "$rc" = 0 ] && [ "$prc" = 0 ]
