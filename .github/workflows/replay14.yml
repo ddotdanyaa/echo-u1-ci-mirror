@@ -8,11 +8,13 @@ on:
       sha: {description: 'SHA кандидата (вершина claude/one после Р3)', required: true, type: string}
       tag: {description: 'тег черновика с записями', required: false, default: 'recordings-14', type: string}
       only: {description: 'проба: id одного звонка (тогда ждём 1, а не 14)', required: false, default: '', type: string}
+      base: {description: 'первые 12 знаков SHA родительского дерева: база подсказок .github/p7/replay_base/<s12>.json на main; пусто = только запись базы (метрика «подсказки пропали» не считается)', required: false, default: '', type: string}
   workflow_call:
     inputs:
       sha: {required: true, type: string}
       tag: {required: false, default: 'recordings-14', type: string}
       only: {required: false, default: '', type: string}
+      base: {required: false, default: '', type: string}
 
 # черновики релиза видны только праву записи; read, по описанию GitHub, их не отдаёт [проверить в К0/К4]
 permissions:
@@ -184,7 +186,8 @@ jobs:
         run: |
           gate="${{ needs.prepare.result }}"; [ "${{ needs.replay.result }}" = "skipped" ] && gate="$gate+replay_skipped"
           set +e
-          python3 -I -X utf8 .github/p7/summarize.py --results "$RUNNER_TEMP/res" --manifest "$RUNNER_TEMP/rec/manifest.json" --expected "$EXPECTED_CALLS" \
+          base_arg=""; [ -n "${{ inputs.base }}" ] && base_arg=".github/p7/replay_base/${{ inputs.base }}.json"
+          python3 -I -X utf8 .github/p7/summarize.py ${base_arg:+--base "$base_arg"} --results "$RUNNER_TEMP/res" --manifest "$RUNNER_TEMP/rec/manifest.json" --expected "$EXPECTED_CALLS" \
             --gate "$gate" --only "${{ inputs.only }}" --sha "${{ inputs.sha }}" --run-id "${{ github.run_id }}" --label-out "$RUNNER_TEMP/replay14_label.json"
           code=$?
           cat "$RUNNER_TEMP/replay14_label.json" | sed 's/^/метка: /'
