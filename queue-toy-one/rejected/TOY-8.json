@@ -1,0 +1,9 @@
+{
+  "id": "TOY-8",
+  "affected_tests": [
+    "tests/test_toy.py"
+  ],
+  "note": "TOY-8: batch probe F1",
+  "order": 8,
+  "rejected": "ворота диффа: apply"
+}
