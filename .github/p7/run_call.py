@@ -66,9 +66,15 @@ def main(argv=None):
                 except subprocess.TimeoutExpired:
                     code = 124
             res.update(ok=(code == 0), why='' if code == 0 else f'exit_{code}', code=code)
+            try:                                    # последняя строка вывода команды - только числа (JSON-объект); текста там быть не должно
+                last = log.read_text(encoding='utf-8', errors='replace').strip().splitlines()[-1]
+                detail = json.loads(last)
+                res['detail'] = {k: v for k, v in detail.items() if isinstance(v, (int, float, bool))}
+            except (OSError, ValueError, IndexError):
+                pass
     Path(a.out).mkdir(parents=True, exist_ok=True)
     (Path(a.out) / f'{a.call}.json').write_text(json.dumps(res, sort_keys=True), encoding='utf-8')
-    print(f'call {a.call[:6]} ok={res["ok"]} why={res["why"]}')
+    print(f'call {a.call[:6]} ok={res["ok"]} why={res["why"]} detail={res.get("detail", {})}')
     return 0 if res['ok'] else 1
 
 
