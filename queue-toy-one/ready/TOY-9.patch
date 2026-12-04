@@ -1,0 +1,19 @@
+diff --git a/tests/test_t9.py b/tests/test_t9.py
+new file mode 100644
+index 0000000..cfcff50
+--- /dev/null
++++ b/tests/test_t9.py
+@@ -0,0 +1,5 @@
++from toyproj.t9 import square
++
++
++def test_square():
++    assert square(3) == 9
+diff --git a/toyproj/t9.py b/toyproj/t9.py
+new file mode 100644
+index 0000000..caf28fe
+--- /dev/null
++++ b/toyproj/t9.py
+@@ -0,0 +1,2 @@
++def square(x):
++    return x * x
