@@ -24,6 +24,10 @@ on:
       tm_version:
         description: "версия task-master-ai (после первого запуска закрепить числом)"
         default: "latest"
+      ignore_andon:
+        description: "приём только готовит карточки в queue/cards и ничего не выдаёт исполнителям: Андон 'до захвата' его не останавливает, если true"
+        type: boolean
+        default: false
       provider:
         description: "google | gigachat (запасной: OpenAI-совместимый адрес AI Studio)"
         default: "google"
@@ -57,7 +61,7 @@ jobs:
           # Андон = файл run/ANDON на main. 200 -> стоп до захвата (код 0), 404 -> идём.
           code=$(gh api "repos/${{ github.repository }}/contents/run/ANDON?ref=main" --silent -i 2>/dev/null | head -1 | awk '{print $2}')
           echo "andon http=${code:-none}"
-          if [ "$code" = "200" ]; then echo "andon: stop"; echo "STOP=1" >> "$GITHUB_ENV"; fi
+          if [ "$code" = "200" ] && [ "${{ inputs.ignore_andon }}" != "true" ]; then echo "andon: stop"; echo "STOP=1" >> "$GITHUB_ENV"; fi
 
       - name: checkout gates
         if: env.STOP != '1'
