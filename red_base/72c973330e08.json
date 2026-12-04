@@ -1,0 +1,12 @@
+{
+ "collected": 5,
+ "failed": {
+  "tests/test_toy.py::test_mean_known_red": {
+   "exc": "assert",
+   "where": "tests/test_toy.py:18"
+  }
+ },
+ "flaky": [],
+ "sha": "72c973330e08",
+ "skipped": []
+}
