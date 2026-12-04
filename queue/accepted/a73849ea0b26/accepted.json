@@ -1,0 +1,10 @@
+{
+  "sha": "a73849ea0b261717ca5dab4efbd18e5ba33511b5",
+  "base": "376c289f6246c06dcda38c4077cb54e32c2a703d",
+  "target": "claude/one",
+  "ids": [
+    "KIT_tests"
+  ],
+  "run": "47448610455",
+  "at": "2026-12-04T23:50:07Z"
+}
