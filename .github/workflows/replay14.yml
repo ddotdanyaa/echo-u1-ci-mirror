@@ -1,0 +1,194 @@
+# П7: повтор 14 записанных звонков (Д1.3, 00.9). Лежит на main зеркала. Записи - вложения ЧЕРНОВИКА релиза (решение 4 от 05.12 01:12),
+# ни в git, ни в артефактах их нет. Первый шаг каждого задания с записями - gitleaks. В журнал идут только строки итога.
+# Файлы run_call.py и summarize.py лежат на main рядом: .github/p7/ (публикует координатор).
+name: replay14
+on:
+  workflow_dispatch:
+    inputs:
+      sha: {description: 'SHA кандидата (вершина claude/one после Р3)', required: true, type: string}
+      tag: {description: 'тег черновика с записями', required: false, default: 'recordings-14', type: string}
+      only: {description: 'проба: id одного звонка (тогда ждём 1, а не 14)', required: false, default: '', type: string}
+  workflow_call:
+    inputs:
+      sha: {required: true, type: string}
+      tag: {required: false, default: 'recordings-14', type: string}
+      only: {required: false, default: '', type: string}
+
+# черновики релиза видны только праву записи; read, по описанию GitHub, их не отдаёт [проверить в К0/К4]
+permissions:
+  contents: write
+
+env:
+  EXPECTED_CALLS: ${{ inputs.only != '' && '1' || '14' }}
+  GITLEAKS_VERSION: '8.28.0'              # закреплена; хэш сверяется по checksums.txt того же релиза
+  PYTHON_VERSION: '3.12'                  # та же переменная, что в s0.yml (p4_train); уточнит калибровка
+  REQ_FILE: .echo/requirements.txt        # как в s0.yml
+  REPLAY_CMD: 'python -I -X utf8 ../ctl/.github/p7/gate/replay/run_one.py --mic {mic} --timeline {timeline}'   # распознавание Vosk -> фикстура -> машина test_h7; пусто = красный
+  VOSK_VERSION: '0.3.45'
+  VOSK_MODEL: 'vosk-model-small-ru-0.22'
+  VOSK_MODEL_SHA256: ''                   # закрепить после первой пробы (хэш печатается в журнал); пусто = предупреждение
+  REPLAY_TIMEOUT_S: '900'                 # К4: по замеру
+
+concurrency:
+  group: replay14-${{ inputs.sha }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      calls: ${{ steps.list.outputs.calls }}
+    steps:
+      # Андон (решение 1): 200 - стоп без красного
+      - name: andon
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          if gh api "repos/${{ github.repository }}/contents/run/ANDON?ref=main" >/dev/null 2>&1; then echo "andon: стоп"; exit 1; fi
+      # ПЕРВЫЙ шаг с записями: готовый gitleaks, скачивается здесь, на ноутбук не идёт
+      - name: gitleaks binary
+        run: |
+          v="$GITLEAKS_VERSION"; b="https://github.com/gitleaks/gitleaks/releases/download/v${v}"
+          mkdir -p "$RUNNER_TEMP/gl" && cd "$RUNNER_TEMP/gl"
+          curl -sSfL -o gl.tgz "$b/gitleaks_${v}_linux_x64.tar.gz"
+          curl -sSfL -o sums.txt "$b/gitleaks_${v}_checksums.txt"
+          grep " gitleaks_${v}_linux_x64.tar.gz\$" sums.txt | awk '{print $1"  gl.tgz"}' | sha256sum -c - >/dev/null
+          tar -xzf gl.tgz gitleaks && echo "gitleaks ${v}: ок"
+      - name: download manifest and timelines (text only)
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          set -euo pipefail
+          rid=$(gh api --paginate "repos/${{ github.repository }}/releases" --jq ".[] | select(.name==\"${{ inputs.tag }}\") | .id" | head -1)
+          [ -n "$rid" ] || { echo "нет черновика ${{ inputs.tag }}"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/rec"
+          gh api "repos/${{ github.repository }}/releases/$rid" --jq '.assets[] | select(.name=="manifest.json" or (.name|endswith(".timeline.jsonl"))) | "\(.id) \(.name)"' \
+            | while read -r id name; do gh api -H "Accept: application/octet-stream" "repos/${{ github.repository }}/releases/assets/$id" > "$RUNNER_TEMP/rec/$name"; done
+          echo "rid=$rid" >> "$GITHUB_ENV"
+      - name: gitleaks over text files
+        run: |
+          # --redact; находки в журнал не идут (только код возврата и число)
+          "$RUNNER_TEMP/gl/gitleaks" dir "$RUNNER_TEMP/rec" --redact --no-banner --log-level fatal --exit-code 7 --report-format json --report-path "$RUNNER_TEMP/gl/report.json" >/dev/null 2>&1 && c=0 || c=$?
+          n=$(python3 -I -c "import json,sys;print(len(json.load(open(sys.argv[1]))))" "$RUNNER_TEMP/gl/report.json" 2>/dev/null || echo 0)
+          echo "gitleaks (текст): код $c, находок $n"
+          [ "$c" = 0 ] && [ "$n" = 0 ] || exit 1
+      - id: list
+        run: |
+          python3 -I -X utf8 - <<'PYEOF'
+          import json, os
+          m = json.load(open(os.environ['RUNNER_TEMP'] + '/rec/manifest.json', encoding='utf-8'))['calls']
+          ids = [c['id'] for c in m]
+          only = '${{ inputs.only }}'
+          if only:
+              assert only in ids, 'такого звонка нет в манифесте'
+              ids = [only]
+              m = [c for c in m if c['id'] == only]
+          assert len(ids) == len(set(ids)) == int(os.environ['EXPECTED_CALLS']), f'в манифесте {len(set(ids))} звонков, нужно {os.environ["EXPECTED_CALLS"]}'
+          open(os.environ['GITHUB_OUTPUT'], 'a').write('calls=' + json.dumps(ids) + '\n')
+          print('в манифесте', len(ids), 'звонков')
+          PYEOF
+
+  replay:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30                     # К4
+    strategy:
+      fail-fast: false
+      matrix:
+        call: ${{ fromJSON(needs.prepare.outputs.calls) }}
+    steps:
+      - name: gitleaks binary
+        run: |
+          v="$GITLEAKS_VERSION"; b="https://github.com/gitleaks/gitleaks/releases/download/v${v}"
+          mkdir -p "$RUNNER_TEMP/gl" && cd "$RUNNER_TEMP/gl"
+          curl -sSfL -o gl.tgz "$b/gitleaks_${v}_linux_x64.tar.gz"; curl -sSfL -o sums.txt "$b/gitleaks_${v}_checksums.txt"
+          grep " gitleaks_${v}_linux_x64.tar.gz\$" sums.txt | awk '{print $1"  gl.tgz"}' | sha256sum -c - >/dev/null
+          tar -xzf gl.tgz gitleaks
+      - name: download this call only
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          set -euo pipefail
+          c="${{ matrix.call }}"
+          rid=$(gh api --paginate "repos/${{ github.repository }}/releases" --jq ".[] | select(.name==\"${{ inputs.tag }}\") | .id" | head -1)
+          mkdir -p "$RUNNER_TEMP/rec"
+          gh api "repos/${{ github.repository }}/releases/$rid" --jq ".assets[] | select(.name==\"manifest.json\" or (.name|startswith(\"$c.\"))) | \"\(.id) \(.name)\"" \
+            | while read -r id name; do gh api -H "Accept: application/octet-stream" "repos/${{ github.repository }}/releases/assets/$id" > "$RUNNER_TEMP/rec/$name"; done
+      - name: gitleaks over this call
+        run: |
+          "$RUNNER_TEMP/gl/gitleaks" dir "$RUNNER_TEMP/rec" --redact --no-banner --log-level fatal --exit-code 7 >/dev/null 2>&1 && c=0 || c=$?
+          echo "gitleaks: код $c"; [ "$c" = 0 ]
+      # токен дальше не передаётся: код кандидата работает без него
+      - uses: actions/checkout@v4                 # управляющие скрипты: main
+        with: {ref: '${{ github.sha }}', path: ctl, persist-credentials: false}
+      - uses: actions/checkout@v4                 # код кандидата
+        with: {ref: '${{ inputs.sha }}', path: cand, persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '${{ env.PYTHON_VERSION }}', cache: pip, cache-dependency-path: 'cand/${{ env.REQ_FILE }}'}
+      - name: install product dependencies
+        working-directory: cand
+        run: python -m pip install --disable-pip-version-check -r "$REQ_FILE"
+      - name: recognizer (Vosk) and ffmpeg
+        run: |
+          set -euo pipefail
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
+          python -m pip install --disable-pip-version-check "vosk==$VOSK_VERSION"
+          mkdir -p "$RUNNER_TEMP/vosk" && cd "$RUNNER_TEMP/vosk"
+          curl -sSfL -o m.zip "https://alphacephei.com/vosk/models/$VOSK_MODEL.zip"
+          h=$(sha256sum m.zip | cut -d' ' -f1); echo "vosk model sha256: $h"
+          if [ -n "$VOSK_MODEL_SHA256" ] && [ "$h" != "$VOSK_MODEL_SHA256" ]; then echo "хэш модели не совпал"; exit 1; fi
+          [ -n "$VOSK_MODEL_SHA256" ] || echo "::warning::хэш модели не закреплён"
+          unzip -q m.zip && echo "VOSK_MODEL_DIR=$RUNNER_TEMP/vosk/$VOSK_MODEL" >> "$GITHUB_ENV"
+      - name: replay one call
+        working-directory: cand
+        run: |
+          mkdir -p "$RUNNER_TEMP/res"
+          t0=$(date +%s)
+          trap 'echo "replay_seconds=$(( $(date +%s) - t0 ))"' EXIT
+          python -I -X utf8 ../ctl/.github/p7/run_call.py --call "${{ matrix.call }}" --rec "$RUNNER_TEMP/rec" --manifest "$RUNNER_TEMP/rec/manifest.json" --out "$RUNNER_TEMP/res" --sha "${{ inputs.sha }}"
+      - name: "smoke: сцена стенда по сиду из хэша записи (НЕ повтор записи, в итог не входит)"
+        if: always()
+        continue-on-error: true
+        working-directory: cand
+        run: python -I -X utf8 ../ctl/.github/p7/gate/replay/smoke_stand.py --mic "$RUNNER_TEMP/rec/${{ matrix.call }}.mic.wav" --timeline "$RUNNER_TEMP/rec/${{ matrix.call }}.timeline.jsonl"
+      - name: result only (no recordings, no logs)
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/pub"; cp "$RUNNER_TEMP/res/${{ matrix.call }}.json" "$RUNNER_TEMP/pub/" 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: result-${{ matrix.call }}
+          path: ${{ runner.temp }}/pub/${{ matrix.call }}.json
+          if-no-files-found: ignore
+          retention-days: 7
+
+  summary:
+    needs: [prepare, replay]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: false}
+      - name: manifest
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          rid=$(gh api --paginate "repos/${{ github.repository }}/releases" --jq ".[] | select(.name==\"${{ inputs.tag }}\") | .id" | head -1)
+          mkdir -p "$RUNNER_TEMP/rec" "$RUNNER_TEMP/res"
+          id=$(gh api "repos/${{ github.repository }}/releases/$rid" --jq '.assets[] | select(.name=="manifest.json") | .id')
+          gh api -H "Accept: application/octet-stream" "repos/${{ github.repository }}/releases/assets/$id" > "$RUNNER_TEMP/rec/manifest.json"
+        continue-on-error: true
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'result-*', path: '${{ runner.temp }}/res', merge-multiple: true}
+        continue-on-error: true
+      - name: итог
+        run: |
+          gate="${{ needs.prepare.result }}"; [ "${{ needs.replay.result }}" = "skipped" ] && gate="$gate+replay_skipped"
+          set +e
+          python3 -I -X utf8 .github/p7/summarize.py --results "$RUNNER_TEMP/res" --manifest "$RUNNER_TEMP/rec/manifest.json" --expected "$EXPECTED_CALLS" \
+            --gate "$gate" --only "${{ inputs.only }}" --sha "${{ inputs.sha }}" --run-id "${{ github.run_id }}" --label-out "$RUNNER_TEMP/replay14_label.json"
+          code=$?
+          cat "$RUNNER_TEMP/replay14_label.json" | sed 's/^/метка: /'
+          exit $code
+      - uses: actions/upload-artifact@v4          # метка: SHA, номер запуска, итог; записей в ней нет
+        if: always()
+        with: {name: replay14-label, path: '${{ runner.temp }}/replay14_label.json', retention-days: 30, if-no-files-found: ignore}
