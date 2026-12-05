@@ -82,14 +82,19 @@ nbcheck() {
   [ ${#NB[@]} -eq 0 ] && return 0
   nbrun "$OUT/neighbors.tests.txt" "${NB[@]}"; nrc=$?; echo "соседние тесты (${#NB[@]} файлов): rc=$nrc"; tail -2 "$OUT/neighbors.tests.txt"
   if [ "$nrc" != 0 ]; then
-    mapfile -t FAILS < <(grep -E '^(FAILED|ERROR) ' "$OUT/neighbors.tests.txt" | sed -E 's/^(FAILED|ERROR) //; s/ - .*//' | sort -u)
+    # fac-153: только id тестов (путь.py::имя). 05.12 чужая строка «ERROR echo-sync:settings.py:554 …» в аргументах дала «no tests ran»,
+    # перепроверка вернула пустой список, и PR 47 с красным test_w14_package ушёл в Trunk
+    mapfile -t FAILS < <(grep -E '^(FAILED|ERROR) ' "$OUT/neighbors.tests.txt" | sed -E 's/^(FAILED|ERROR) //; s/ - .*//' | grep -E '^[^ ]+\.py::' | sort -u)
     # нестабильные на базе (red_base/<sha12>.json, поле flaky) не считаются
-    FL=$(python3 -I -c 'import json,sys;print(chr(10).join(json.load(open(sys.argv[1])).get("flaky",[])))' "$OUT/red_base.json" 2>/dev/null || true)
+    FL=$(python3 -I -c 'import json,sys;d=json.load(open(sys.argv[1]));print(chr(10).join(list(d.get("flaky",[]))+list(d.get("failed",{}))))' "$OUT/red_base.json" 2>/dev/null || true)
     if [ -n "$FL" ]; then mapfile -t FAILS < <(printf '%s\n' "${FAILS[@]}" | grep -vxFf <(printf '%s\n' "$FL") || true); fi
     if [ ${#FAILS[@]} -gt 0 ] && [ "${FAILS[0]}" != "" ]; then
       # красное при параллельном прогоне перепроверяем по одному на изменённом дереве, затем сверяем с базой
-      timeout 900 "$T/vt/bin/python" -m pytest -q -p no:cacheprovider "${FAILS[@]}" > "$OUT/neighbors.serial.txt" 2>&1
-      mapfile -t FAILS < <(grep -E '^(FAILED|ERROR) ' "$OUT/neighbors.serial.txt" | sed -E 's/^(FAILED|ERROR) //; s/ - .*//' | sort -u)
+      timeout 900 "$T/vt/bin/python" -m pytest -q -p no:cacheprovider "${FAILS[@]}" > "$OUT/neighbors.serial.txt" 2>&1; src=$?
+      # rc 0/1 - перепроверка решила; иначе (124 тайм-аут, 2-5 ошибка запуска) остаются все красные параллельного прогона
+      if [ "$src" = 0 ] || [ "$src" = 1 ]; then
+        mapfile -t FAILS < <(grep -E '^(FAILED|ERROR) ' "$OUT/neighbors.serial.txt" | sed -E 's/^(FAILED|ERROR) //; s/ - .*//' | grep -E '^[^ ]+\.py::' | sort -u)
+      fi
       [ ${#FAILS[@]} -gt 0 ] && git worktree add -q --detach "$T/vw" "$ORIG_BASE" 2>/dev/null
       if [ ${#FAILS[@]} -gt 0 ]; then
         ( cd "$T/vw" && timeout 900 "$T/vt/bin/python" -m pytest -q -p no:cacheprovider "${FAILS[@]}" > "$OUT/neighbors.base.txt" 2>&1 )
