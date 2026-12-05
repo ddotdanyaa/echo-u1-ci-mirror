@@ -3,12 +3,17 @@
     "ddotdanyaa/echo-u1-ci-mirror/.github/actions/aider-worker@main": {
       "repo": "ddotdanyaa/echo-u1-ci-mirror/.github/actions/aider-worker",
       "version": "main",
-      "sha": "35a1439e6067b5ef5f0fed8123734296ec0a7f18"
+      "sha": "e4a2190e9670db01e50e2ae03757dfb140a05615"
     },
-    "github/gh-aw-actions/setup@v1.2.2": {
+    "github/gh-aw-actions/setup-cli@v1.4.8": {
+      "repo": "github/gh-aw-actions/setup-cli",
+      "version": "v1.4.8",
+      "sha": "77d9990c6365a3aec005be071518ac236abafce5"
+    },
+    "github/gh-aw-actions/setup@v1.4.8": {
       "repo": "github/gh-aw-actions/setup",
-      "version": "v1.2.2",
-      "sha": "53d0749e19424a918acd82b4d140264ce48f2f14"
+      "version": "v1.4.8",
+      "sha": "77d9990c6365a3aec005be071518ac236abafce5"
     }
   }
 }
