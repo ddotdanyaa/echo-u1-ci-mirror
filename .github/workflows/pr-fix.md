@@ -1,4 +1,5 @@
 ---
+# без strategy: centralized (иначе нужен agentic_commands.yml; прямой триггер issue_comment проще)
 # source: githubnext/agentics/workflows/pr-fix.md (адаптировано: engine gemini, environment agents, allowed-files как у ghaw-echo-worker, add-labels trunk-merge-queue-submit)
 source: githubnext/agentics/workflows/pr-fix.md@main
 description: |
@@ -11,7 +12,7 @@ description: |
 on:
   slash_command:
     name: pr-fix
-    strategy: centralized
+    events: [issue_comment, pull_request_comment]
   reaction: "eyes"
 
 permissions: read-all
