@@ -112,6 +112,8 @@ pre-agent-steps:
         timeout 900 aider "${AOPT[@]}" --no-auto-test --map-tokens 2048 --message-file "$W/task_test.txt" "$TEST_PATH" || true
         [ -s "$TEST_PATH" ] || { echo "card:no_test_written"; echo "status=failed" >> "$GITHUB_OUTPUT"; STATUS=failed; }
       fi
+      # Aider при записи теста мог заодно написать код: оставляем только файл теста, иначе база «зелёная» и карточка ложно already_done
+      if [ "$MODE" = card ] && [ -s "$TEST_PATH" ]; then cp "$TEST_PATH" "$W/t.py"; git checkout -q -- .; git clean -fdq; mkdir -p "$(dirname "$TEST_PATH")"; cp "$W/t.py" "$TEST_PATH"; fi
       STATUS=${STATUS:-}
       if [ -z "$STATUS" ]; then
         python -m pytest -x -q -p no:cacheprovider "${TF[@]}" > "$W/base.txt" 2>&1; rc=$?; tail -n 15 "$W/base.txt"
