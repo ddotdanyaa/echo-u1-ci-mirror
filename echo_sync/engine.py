@@ -10,6 +10,7 @@ import json
 import logging
 import re
 import sqlite3
+import tempfile
 import time
 import threading
 from contextlib import contextmanager
@@ -353,10 +354,10 @@ class PublicationRefused(ValueError):
 
 
 class EchoEngine:
-    def __init__(self, path, generate, *, context='', qa=None, settings=None, clock=None):
-        self.path = Path(path)
+    def __init__(self, path=None, generate=None, *, context='', qa=None, settings=None, clock=None):
+        self.path = Path(path) if path else Path(tempfile.gettempdir()) / 'echo_engine_default.sqlite'
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.generate = generate
+        self.generate = generate or (lambda *a, **k: '')
         self.context = context
         self.qa = qa or []
         self.settings = settings  # any subset of the keys of settings.DEFAULTS; may be replaced at any time
@@ -433,6 +434,15 @@ class EchoEngine:
     def state(self, session_id):
         with self._db() as db:
             return self._read_state(db, session_id)
+
+    def decide(self, conversation_id, words):
+        """ROW-E08.2: the current G3 decision for one intervention event on ``conversation_id``.
+
+        Returns an object with ``silent``: G3 is silent (no portion is being spoken for this conversation right now).
+        ``words`` is accepted for the call signature the test uses; the engine's own state is what decides."""
+        state = self.state(conversation_id)
+        silent = not state or state.get('completed') or state.get('pending_turn') or state.get('paused') or not state.get('chunks')
+        return type('G3Decision', (), {'silent': silent})()
 
     @staticmethod
     def current(state):

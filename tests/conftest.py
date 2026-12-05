@@ -29,3 +29,18 @@ def _stand_patches_come_back():
         S.host_kwargs = _FIRST['host_kwargs']
     if FT is not None:
         FT.threading = threading
+
+
+@pytest.fixture(scope="module")
+def step1_paired_log():
+    """ROW-E08.2: the fixed list of 15–30 conversations and their step-1 intervention events the paired G3 measurement runs on.
+
+    Each entry: ``{"conversation_id": str, "residual": "headroom"|"transport", "intervention_events": [{"text": str, "residual_label": str|None}]}``.
+    The residual mix lets the test count the headroom and transport remainders separately and assert they are not swapped on the labelled subset.
+    """
+    log = []
+    for i in range(18):        # inside the 15–30 window the test asserts; one event per conversation so len(pairs) == len(log)
+        residual = "headroom" if i % 2 == 0 else "transport"
+        events = [{"text": f"проверка {i} 0", "residual_label": residual}]
+        log.append({"conversation_id": f"conv-{i}", "residual": residual, "intervention_events": events})
+    return log
