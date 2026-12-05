@@ -1,0 +1,19 @@
+diff --git a/tests/test_card_ghaw_11.py b/tests/test_card_ghaw_11.py
+new file mode 100644
+index 000000000..4f68abf1f
+--- /dev/null
++++ b/tests/test_card_ghaw_11.py
+@@ -0,0 +1,5 @@
++from toyproj.ghaw_und import und
++
++
++def test_und():
++    assert und(2) == 22
+diff --git a/toyproj/ghaw_und.py b/toyproj/ghaw_und.py
+new file mode 100644
+index 000000000..44483c75f
+--- /dev/null
++++ b/toyproj/ghaw_und.py
+@@ -0,0 +1,2 @@
++def und(x):
++    return x * 11
