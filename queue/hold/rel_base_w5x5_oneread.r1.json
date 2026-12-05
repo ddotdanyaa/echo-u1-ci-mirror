@@ -1,0 +1,47 @@
+{
+ "id": "rel_base_w5x5_oneread.r1",
+ "order": 3,
+ "status": "red",
+ "reason": "tests_red: тесты PR красные (или пропущены) на текущей базе: 3 errors in 1.31s",
+ "source": "none",
+ "source_row": "",
+ "mode": "patch",
+ "affected_tests": [
+  "tests/test_k_one_reading.py"
+ ],
+ "code_files": [
+  "echo_sync/near_voice.py"
+ ],
+ "test_files_added": [
+  "tests/test_k_one_reading.py"
+ ],
+ "group": "ghaw",
+ "note": " gh-aw PR #27",
+ "narrow_tests": {
+  "rc": 1,
+  "summary": "3 errors in 1.31s"
+ },
+ "missing": [],
+ "base_signature": "",
+ "neighbors": {},
+ "passes": 0,
+ "tier_final": "coder",
+ "requests": 0,
+ "ok_calls": 0,
+ "failed_calls": 0,
+ "models": {},
+ "tokens": [
+  0,
+  0
+ ],
+ "aider_secs": 0.0,
+ "first_ok_after_s": null,
+ "first_fail_after_s": null,
+ "diff_bytes": 4721,
+ "apply_check": "",
+ "preflight_secs": 0.0,
+ "requires": null,
+ "class": "",
+ "contract": "",
+ "hold_reason": "tests_red: тесты PR красные (или пропущены) на текущей базе: 3 errors in 1.31s"
+}
