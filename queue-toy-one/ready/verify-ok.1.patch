@@ -1,6 +1,6 @@
 diff --git a/tests/test_vprobe.py b/tests/test_vprobe.py
 new file mode 100644
-index 000000000..f32cd0478
+index 0000000..f32cd04
 --- /dev/null
 +++ b/tests/test_vprobe.py
 @@ -0,0 +1,5 @@
@@ -11,7 +11,7 @@ index 000000000..f32cd0478
 +    assert double(4) == 8
 diff --git a/toyproj/vprobe.py b/toyproj/vprobe.py
 new file mode 100644
-index 000000000..c12b30ac6
+index 0000000..c12b30a
 --- /dev/null
 +++ b/toyproj/vprobe.py
 @@ -0,0 +1,2 @@
