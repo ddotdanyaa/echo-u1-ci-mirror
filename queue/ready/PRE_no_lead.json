@@ -18,6 +18,5 @@
     "rc": 0,
     "summary": "91 passed in 5.72s"
   },
-  "apply_check": "clean",
-  "rejected": "красный (единственная правка): tests/test_local_fallback.py::test_a_channel_that_dies_mid_call_falls_into_local_mode_in_place"
+  "apply_check": "clean"
 }

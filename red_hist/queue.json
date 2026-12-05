@@ -905,5 +905,16 @@
       "tests/test_u15_stale_return.py::test_shadow_goes_on_as_before_and_tells"
     ],
     "at": "2026-12-05T05:44:33Z"
+  },
+  {
+    "run": "47485366719",
+    "ids": [
+      "E72"
+    ],
+    "reds": [
+      "tests/test_local_fallback.py::test_a_channel_that_dies_mid_call_falls_into_local_mode_in_place"
+    ],
+    "base": "7548cfdd66ab",
+    "at": "2026-12-05T05:51:38Z"
   }
 ]
