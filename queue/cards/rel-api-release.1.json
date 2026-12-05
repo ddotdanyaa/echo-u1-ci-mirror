@@ -10,5 +10,10 @@
  "dependencies": [],
  "parent_task": null,
  "origin": "coordinator-contract",
- "status": "ready"
+ "status": "superseded",
+ "superseded_by": [
+  "rel-api-release.1a",
+  "rel-api-release.1b"
+ ],
+ "note": "05.12 разрезана на 1a (release_info) и 1b (strict_version_check): в карточке было две задачи и не было пути и формата файла выкладки"
 }
