@@ -1,0 +1,75 @@
+diff --git a/echo_sync/search_race.py b/echo_sync/search_race.py
+index e97a381..bde7eea 100644
+--- a/echo_sync/search_race.py
++++ b/echo_sync/search_race.py
+@@ -103,7 +103,11 @@ async def race(question,lookup,job,*,cache=None,lookup_timeout=4.0,clock=None):
+     if not draft:return Release('late',why='empty',sources=found,seconds=clock()-t0)
+     missing=unconfirmed_numbers(draft,question,found)
+     if missing:return Release('refuse',draft,found,'number_unconfirmed:'+','.join(sorted(map(str,missing))),False,clock()-t0)
+-    return Release('release',draft,found,'' if found else 'no_source',bool(found),clock()-t0)
++    if not found:
++        # H6.1: a job that returned a draft with no source rows (failed or empty lookup) is refused,
++        # never released as playback: the caller makes the job again WITH the rows (rule 3 fallback).
++        return Release('refuse',draft,found,'no_source',False,clock()-t0)
++    return Release('release',draft,found,'',True,clock()-t0)
+ 
+ 
+ async def _call(job,question):
+diff --git a/tests/test_card_row_e34_1.py b/tests/test_card_row_e34_1.py
+new file mode 100644
+index 0000000..40e9751
+--- /dev/null
++++ b/tests/test_card_row_e34_1.py
+@@ -0,0 +1,52 @@
++"""ROW-E34.1: cloud answers reject a bare 'Да.' for non-yes/no questions and a failed job lookup falls back (rule H6.1).
++
++The checks go through the real project code (``echo_sync.classifier.portion_share`` for the
++answer-decision gate, ``echo_sync.search_race.race`` for the lookup/job fallback), not a stub.
++"""
++import asyncio
++
++import pytest
++
++from echo_sync.classifier import portion_share
++from echo_sync.search_race import race
++from echo_sync.textutil import norm_words
++
++
++def _year_state():
++    """A state whose waiting answer is a year question (non-yes/no)."""
++    return {'chunks': ['Это было в две тысячи двадцать третьем году.'], 'chunk_index': 0}
++
++
++def test_fallback_rejection_rules():
++    """A non-yes/no year question must not be answered with a bare 'Да.'.
++
++    Before the fix the decision tree accepts the bare yes-word (test is red);
++    after the fix ``portion_share`` returns ``None`` for it and the caller
++    triggers the rule-3 fallback (test is green).
++    """
++    state = _year_state()
++
++    # A bare 'Да.' carries none of the year question's content stems: reject it.
++    share = portion_share('Да.', state)
++    assert share is None
++
++    # A real answer that shares content stems is accepted (not a bare yes).
++    real_answer = 'Это было в две тысячи двадцать третьем году.'
++    real_share = portion_share(real_answer, state)
++    assert real_share is not None
++
++
++def test_job_lookup_failure_falls_back_not_playback():
++    """When the job returns a bare 'Да.' and the lookup is empty, ``race`` must not release it.
++
++    A non-yes/no year question answered with 'Да.' is refused (rule 3 fallback), never 'release'.
++    """
++    async def job(question):
++        return 'Да.'
++
++    async def lookup(question):
++        return []
++
++    release = asyncio.run(race('В каком году это было?', lookup, job))
++    assert release.verdict != 'release'
++    assert release.verdict in ('refuse', 'late')
