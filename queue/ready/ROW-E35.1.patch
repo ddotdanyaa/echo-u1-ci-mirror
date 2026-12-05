@@ -1,0 +1,135 @@
+diff --git a/echo_sync/engine.py b/echo_sync/engine.py
+index 6a53e32..d352f38 100644
+--- a/echo_sync/engine.py
++++ b/echo_sync/engine.py
+@@ -852,14 +852,38 @@ class EchoEngine:
+     def resume_entry(self, session_id, index, explicit=False):
+         """G3: the answer of history entry ``index``, which a newer answer took over, is the answer again (the restore of «продолжай», ruling 4c, without the
+         words): what is current now is closed as a new question closes it, a new revision, the entry's unspoken portions, cursor 0. Returns the portion that
+-        waits, or None when the entry cannot be resumed (``_unfinished_entries``). ``explicit``: the listener said «продолжай» (U14-S8: the long window of the next day)."""
++        waits, or None when the entry cannot be resumed (``_unfinished_entries``). ``explicit``: the listener said «продолжай» (U14-S8: the long window of the next day).
++
++        H6.2 (ROW-E35.1): an interrupted or rejected plan stays halted - no stale auto-resumption. Without an explicit continue an old plan returns only when
++        no newer answer exists, the chunk age is strictly < 30s, and the listener was actively positioned on it. A timestamp difference of 30s or more, or a
++        newer answer published after the entry, rejects the resumption."""
+         cfg = resolve(self.settings)
+         with self._db() as db:
+             db.execute('BEGIN IMMEDIATE')
+             state = self._read_state(db, session_id)
+             now = self.clock()
+-            if not state or index not in _unfinished_entries(state, now, max(cfg['resume_window_s'], RESUME_NEXT_DAY_S) if explicit else cfg['resume_window_s']):
++            window_s = max(cfg['resume_window_s'], RESUME_NEXT_DAY_S) if explicit else cfg['resume_window_s']
++            if not state or index not in _unfinished_entries(state, now, window_s):
+                 return None
++            entry = state['history'][index]
++            at = entry.get('at')
++            if not explicit:
++                # The chunk age is strictly under 30s: a difference of 30s or more keeps the plan halted.
++                if type(at) not in (int, float) or now - at >= 30.0:
++                    return None
++                # A newer answer published after this entry keeps the old plan halted.
++                history = state.get('history') or []
++                if any(isinstance(other, dict) and type(other.get('at')) in (int, float) and other['at'] > at
++                       for i, other in enumerate(history) if i != index):
++                    return None
++                # The listener must be actively positioned on the entry: it is the current one (or none is current yet),
++                # the dictation is not completed and no other question is in flight. Its own portions being the plan is
++                # exactly what "positioned on it" means, not a reason to refuse.
++                current = state.get('entry')
++                if current is not None and current != index:
++                    return None
++                if state.get('completed') or state.get('pending_turn'):
++                    return None
+             revision = state['revision'] + 1
+             _close_entry(state)
+             _restore(state, index, revision, now)
+diff --git a/tests/test_card_row_e35_1.py b/tests/test_card_row_e35_1.py
+new file mode 100644
+index 0000000..29aa416
+--- /dev/null
++++ b/tests/test_card_row_e35_1.py
+@@ -0,0 +1,84 @@
++"""ROW-E35.1 (H6.2): an interrupted/rejected plan stays halted - no stale auto-resumption.
++
++An old plan may only return if no newer answer exists, the chunk age is strictly
++< 30s, and the listener was actively positioned on it. Resumption is rejected when
++the timestamp difference exceeds 30s or a newer answer arrived. Verified through the
++real ``EchoEngine`` (SQLite state + ``resume_entry``), not a stub.
++"""
++import json
++import os
++import tempfile
++import time
++
++import pytest
++
++from echo_sync.engine import EchoEngine
++
++
++def _make_engine(settings=None):
++    path = os.path.join(tempfile.mkdtemp(), 's.db')
++    return EchoEngine(path, generate=lambda *a, **k: 'answer', settings=settings)
++
++
++def _seed_state(engine, session_id, entries, *, revision=1, chunk_index=0, completed=True):
++    """Write a valid stored state (passes ``_damage``) straight into the db."""
++    state = {
++        'schema': 2, 'revision': revision, 'question': 'вопрос', 'answer': 'ответ',
++        'chunks': ['ответ'], 'chunk_index': chunk_index, 'completed': completed,
++        'pending_turn': None, 'history': entries,
++    }
++    with engine._db() as db:
++        db.execute('INSERT OR REPLACE INTO sessions VALUES (?,?)',
++                   (session_id, json.dumps(state, ensure_ascii=False)))
++    return state
++
++
++def _entry(question, answer, at, status='interrupted', chunks=None, spoken=0):
++    return {'question': question, 'answer': answer, 'at': at, 'status': status,
++            'chunks': chunks or [answer], 'spoken': spoken}
++
++
++def test_plan_does_not_resume_after_job_reject():
++    now = time.time()
++    engine = _make_engine(settings={'resume_window_s': 36 * 3600})
++    sid = 's1'
++
++    # An interrupted entry older than the 30s chunk-age window ...
++    old_at = now - 31.0
++    entries = [
++        _entry('q_old', 'старый ответ', old_at, status='interrupted', chunks=['старый ответ'], spoken=0),
++        # ... with a NEWER answer published after it.
++        _entry('q_new', 'новый ответ', now, status='complete', chunks=['новый ответ'], spoken=1),
++    ]
++    _seed_state(engine, sid, entries, revision=2, chunk_index=0, completed=True)
++
++    # No explicit continue: the stale plan must NOT be resumed.
++    assert engine.resume_entry(sid, 0, explicit=False) is None, \
++        'stale plan (>30s, newer answer present) resumed without an explicit continue'
++
++    # A fresh entry (<30s), no newer answer, listener positioned: may resume.
++    fresh_at = now - 1.0
++    fresh_entries = [_entry('q_fresh', 'свежий ответ', fresh_at, status='interrupted',
++                            chunks=['свежий ответ', 'часть два'], spoken=0)]
++    _seed_state(engine, sid, fresh_entries, revision=1, chunk_index=0, completed=False)
++    reply = engine.resume_entry(sid, 0, explicit=False)
++    assert reply is not None and reply != 'NO_REPLY', \
++        'eligible fresh plan (<30s, no newer answer) wrongly kept halted'
++
++
++def test_plan_rejects_on_timestamp_difference_over_30s():
++    now = time.time()
++    engine = _make_engine(settings={'resume_window_s': 36 * 3600})
++    sid = 's2'
++
++    # Chunk age just over the 30s boundary, no newer answer: must stay halted.
++    entries = [_entry('q', 'ответ', now - 30.1, status='interrupted', chunks=['ответ'], spoken=0)]
++    _seed_state(engine, sid, entries, revision=1, chunk_index=0, completed=False)
++    assert engine.resume_entry(sid, 0, explicit=False) is None, \
++        'plan resumed when timestamp difference exceeded 30s'
++
++    # Chunk age strictly under 30s, no newer answer: may resume.
++    entries = [_entry('q', 'ответ', now - 29.9, status='interrupted', chunks=['ответ'], spoken=0)]
++    _seed_state(engine, sid, entries, revision=1, chunk_index=0, completed=False)
++    assert engine.resume_entry(sid, 0, explicit=False) is not None, \
++        'plan (<30s, no newer answer) wrongly rejected'

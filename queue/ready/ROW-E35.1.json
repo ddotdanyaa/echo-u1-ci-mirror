@@ -1,0 +1,31 @@
+{
+ "id": "ROW-E35.1",
+ "order": 3,
+ "source": "aider:GigaChat-4-708B-A41B",
+ "affected_tests": [
+  "tests/verify/question/test_v_E35.py::test_plan_does_not_resume_after_job_reject"
+ ],
+ "code_files": [
+  "echo_sync/engine.py"
+ ],
+ "test_files_added": [
+  "tests/test_card_row_e35_1.py"
+ ],
+ "group": "registry8",
+ "note": "",
+ "narrow_tests": {
+  "rc": 0,
+  "summary": "2 passed in 0.69s"
+ },
+ "missing": [],
+ "status": "ready",
+ "passes": 1,
+ "tier_final": "coder",
+ "neighbors": {
+  "files": [
+   "tests/test_c22_wiring.py"
+  ],
+  "regressions": []
+ },
+ "source_row": "E35"
+}
