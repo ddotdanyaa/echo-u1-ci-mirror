@@ -1648,7 +1648,8 @@
     "tests/test_go_on_property.py::test_what_is_not_the_portion_stays[another",
     "tests/test_go_on_property.py::test_what_is_said_back_goes_on[a",
     "tests/test_go_on_property.py::test_what_is_said_back_goes_on[numbers",
-    "tests/test_go_on_property.py::test_what_is_said_back_goes_on[own"
+    "tests/test_go_on_property.py::test_what_is_said_back_goes_on[own",
+    "tests/test_local_fallback.py::test_the_setup_fails_the_call_opens_and_the_bank_answers"
   ],
   "skipped": [
     "tests/registry/test_fn_1_04.py::test_the_number_at_the_edge_of_the_cloud_turn_contradicts_the_ear[hall]",

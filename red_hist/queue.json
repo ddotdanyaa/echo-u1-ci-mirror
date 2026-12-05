@@ -237,5 +237,18 @@
       "tests/test_w14_package.py::test_no_module_imports_its_own_package_absolutely"
     ],
     "at": "2026-12-05T03:39:27Z"
+  },
+  {
+    "run": "47474460775",
+    "ids": [
+      "rel-api-release.1b",
+      "E72"
+    ],
+    "reds": [
+      "tests/test_local_fallback.py::test_a_slow_cloud_does_not_hold_the_handshake_and_the_late_open_upgrades_the_call",
+      "tests/test_local_fallback.py::test_the_setup_fails_the_call_opens_and_the_bank_answers",
+      "tests/test_w14_package.py::test_no_module_imports_its_own_package_absolutely"
+    ],
+    "at": "2026-12-05T03:45:35Z"
   }
 ]
