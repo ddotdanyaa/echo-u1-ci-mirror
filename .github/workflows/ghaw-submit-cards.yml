@@ -1,0 +1,63 @@
+# Стык «приём -> очередь исполнителей» (план v5, 00.8 «Производитель»: gh aw work submit). Своего раздатчика нет:
+# карточки, которые нарезал Task Master (intake.yml / intake-matrix.yml -> factory-gates:queue/cards), кладутся в очередь
+# gh-aw готовой командой `gh-aw work-queue submit-work`. Уже поданные карточки (card_id есть в replay очереди) второй раз
+# не подаются. Приоритет карточки Task Master (high/medium/low) -> встроенный приоритет очереди gh-aw (1/2/3).
+# После подачи будится диспетчер gh-aw. Срабатывает сам после каждого приёма и вручную.
+name: ghaw-submit-cards
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run: {description: 'только показать, что будет подано', type: boolean, default: false}
+  workflow_run:
+    workflows: [intake, intake-matrix]
+    types: [completed]
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: ghaw-submit-cards
+  cancel-in-progress: false
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env: {GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}', GHAW_VERSION: v1.4.8}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: factory-gates, sparse-checkout: queue/cards}
+      - name: gh-aw ${{ env.GHAW_VERSION }} (sha256 по checksums.txt релиза)
+        run: |
+          gh release download "$GHAW_VERSION" -R github/gh-aw -p linux-amd64 -p checksums.txt -D /tmp/gha
+          (cd /tmp/gha && grep " linux-amd64$" checksums.txt | sha256sum -c - >/dev/null) && install -m755 /tmp/gha/linux-amd64 /usr/local/bin/gh-aw
+      - name: submit-work по карточкам, которых нет в очереди
+        run: |
+          set -uo pipefail
+          gh-aw work-queue --repo "$GH_REPO" replay > /tmp/replay.json || { echo "replay упал"; exit 1; }
+          jq -r '[.. | objects | .card_id? | strings] | unique | .[]' /tmp/replay.json > /tmp/have.txt || { echo "replay не JSON"; head -c 500 /tmp/replay.json; exit 1; }
+          # очередь не пуста (в ней уже были карточки): пустой список значит, что replay прочитан неверно - не подаём дубли
+          [ -s /tmp/have.txt ] || { echo "в replay нет ни одного card_id - стоп, чтобы не подать дубли"; head -c 500 /tmp/replay.json; exit 1; }
+          echo "в очереди уже карточек: $(wc -l < /tmp/have.txt)"
+          DRY='${{ inputs.dry_run }}'
+          ok=0; skip=0; bad=0
+          for f in queue/cards/*.json; do
+            id=$(jq -r '.card_id // empty' "$f") || { bad=$((bad+1)); continue; }
+            [ -n "$id" ] || { bad=$((bad+1)); continue; }
+            if grep -qxF "$id" /tmp/have.txt; then skip=$((skip+1)); continue; fi
+            case "$(jq -r '.status // "ready"' "$f")" in done|cancelled|deferred) skip=$((skip+1)); continue;; esac
+            pr=$(jq -r '{"high":1,"medium":2,"low":3}[.priority // "medium"] // 2' "$f")
+            if [ "$DRY" = true ]; then ok=$((ok+1)); echo "(dry) + $id p$pr"; continue; fi
+            jq '{card: ., card_id: .card_id, title: .title, target: "claude/one",
+                 effect_contract: {outputs: [{max: 1, min: 1, type: "create_pull_request"}], version: 1},
+                 resource_scope: {resources: [{host: "github.com", repository: "ddotdanyaa/echo-u1-ci-mirror", repository_id: "1461611779"}], version: 1}}' "$f" > /tmp/w.json
+            if gh-aw work-queue --repo "$GH_REPO" submit-work --file /tmp/w.json --worker-profile ghaw-echo-worker \
+                 --pool echo --priority "$pr" --graph-id "echo:$id" --node-key card > /tmp/out.txt 2>&1; then
+              ok=$((ok+1)); echo "+ $id p$pr"
+            else
+              bad=$((bad+1)); echo "! $id: $(tail -c 300 /tmp/out.txt)"
+            fi
+          done
+          echo "подано=$ok уже_было=$skip отказ=$bad" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "OK=$ok" >> "$GITHUB_ENV"
+      - name: разбудить диспетчер gh-aw
+        if: env.OK != '0' && inputs.dry_run != true
+        run: gh workflow run ghaw-toy-dispatcher.lock.yml --ref main
