@@ -2,7 +2,9 @@
 Без модели: детерминированно. Правила (координатор 05.12):
  - берём только «красный: …» и «красный (единственная правка): …»; «ворота диффа: …» модель не чинит;
  - тесты с подписью Timeout не кладём (плавающие, ими занят поезд); если ничего не осталось — карточки нет;
- - круг N = число прежних карточек этой правки + 1, 1..4; после 4-го — строка карантина queue/quarantine/<ID>.json;
+ - «конфликт: …» (правка не сливается с текущей базой, fac-149): сделать заново, зелёными должны быть affected_tests карточки;
+ - круг N = число прежних карточек этой правки + 1, 1..4; круги считаются по всей цепочке X -> X.r1 -> X.r1.r1 (не больше 4 всего);
+   после 4-го — строка карантина queue/quarantine/<ID>.json;
  - одна и та же запись отказа (подпись = хэш текста отказа и патча) второй раз карточку не даёт.
 Запуск: python repair_cards.py --root . [--skip E35_g,PRE_no_lead]
 """
@@ -67,15 +69,17 @@ def main():
         rid = d.get("id") or jf.stem
         rej = (d.get("rejected") or "").strip()
         pf = jf.with_suffix(".patch")
-        why = None
+        why, conflict = None, False
         if rid in live: why = "правка уже в ready/accepted"
         elif rid in skip: why = "в списке пропуска (вернёт владелец поезда)"
         elif rej.startswith("ворота диффа"): why = "отказ ворот диффа: модель не чинит"
         elif not pf.exists(): why = "нет файла .patch"
         else:
             tests = failing_tests(rej)
+            conflict = tests is None and rej.startswith("конфликт")
+            if conflict: tests = list(d.get("affected_tests") or [])
             if tests is None: why = "неизвестный формат отказа"
-            elif not tests: why = "остались только Timeout-тесты"
+            elif not tests: why = "конфликт, а тестов у карточки нет" if conflict else "остались только Timeout-тесты"
         if why:
             log.append(f"{rid}: пропуск — {why}"); continue
         sig = hashlib.sha1((rej + hashlib.sha1(pf.read_bytes().replace(bytes([13,10]), bytes([10]))).hexdigest()).encode("utf-8")).hexdigest()[:12]
@@ -83,7 +87,9 @@ def main():
         if any(c.get("rejected_sig") == sig for c in prev):
             log.append(f"{rid}: пропуск — карточка по этой записи отказа уже есть"); continue
         n = max([c.get("round", 0) for c in prev] + [0]) + 1
-        if n > MAX_ROUND:
+        # круги по всей цепочке: отказ карточки-починки X.r1 даёт X.r1.r1, а не круг 1 заново (правило владельца - не больше 4 кругов)
+        depth = len(re.findall(r"\.r\d+", re.search(r"(?:\.r\d+)*$", rid).group(0)))
+        if n > MAX_ROUND or depth + n > MAX_ROUND:
             q = root / "queue" / "quarantine"; q.mkdir(parents=True, exist_ok=True)
             qf = q / f"{rid}.json"
             if not qf.exists():
@@ -96,12 +102,13 @@ def main():
             "card_id": f"{rid}.r{n}",
             "source_row": rid,
             "title": f"Починить {rid} на текущей claude/one",
-            "description": f"Правка {rid} отклонена поездом ({rej[:120]}). Исправить правку так, чтобы красные тесты стали зелёными и affected_tests остались зелёными.",
+            "description": (f"Правка {rid} не сливается с текущей claude/one ({rej[:120]}). Перенести правку из патча на текущую claude/one, сохранив её смысл; тесты карточки зелёные."
+                            if conflict else f"Правка {rid} отклонена поездом ({rej[:120]}). Исправить правку так, чтобы красные тесты стали зелёными и affected_tests остались зелёными."),
             "details": (f"Патч: queue/rejected/{rid}.patch. Источник: {d.get('source', '')}. Файлы: {', '.join(d.get('code_files') or [])}. "
                         + (f"Подозрение: {d.get('suspect_of')}. " if d.get("suspect_of") else "")
                         + (f"Примечание: {d['note']}" if d.get("note") else "")).strip(),
             "patch": f"queue/rejected/{rid}.patch",
-            "testStrategy": ("Красные до правки, зелёные после: " + " ".join(tests)
+            "testStrategy": ("Зелёные после переноса на текущую claude/one: " + " ".join(tests)) if conflict else ("Красные до правки, зелёные после: " + " ".join(tests)
                              + (". Плюс affected_tests исходной правки (остаются зелёными): " + " ".join(aff) if aff else "")),
             "priority": "high",
             "dependencies": [],
