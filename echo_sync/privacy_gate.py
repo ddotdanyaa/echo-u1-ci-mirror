@@ -7,6 +7,9 @@ own ``_FIRST_PERSON_WORDS`` lists (so a refused question takes the designed way:
 «я» after a question word, and contact or document data (an e-mail, a phone number, a card number, digits after паспорт/СНИЛС/ИНН/полис).
 Plural «мы/нас/наш» is NOT added: «какая у нас в стране ставка НДС» is public; the owner decides (report w9-safe, D-safe-1).
 Pure, no I/O, a few µs. Off until the coordinator applies the patch of the report (``ControlledMedia.privacy_gate``, default 'base').
+
+ROW-E41.3: ``public_lookup_request`` is the point where an utterance is offered to the public lookup. Only an utterance that passed the
+admission as a question (``gate_admit_as_question``) is sent; a foreign utterance not addressed to the owner is not a question and is dropped.
 """
 import re
 
@@ -46,3 +49,21 @@ def public_lookup_allowed(question, mode='strict'):
     if mode not in MODES:
         raise ValueError('Unknown privacy gate mode')
     return base_allowed(question) if mode == 'base' else personal_reason(question) is None
+
+
+def gate_admit_as_question(utterance):
+    """ROW-E41.3: the named gate of the acceptance. An utterance is admitted as a question when ``question_lead._read`` can read a
+    question out of it (a command, a remark addressed to someone else, small talk read as None are not). Falls back to the lead being
+    present when the analyzer is unavailable."""
+    try:
+        from .question_lead import _read
+        return _read(utterance) is not None
+    except Exception:
+        from .question_lead import lead
+        return lead(utterance) is not None
+
+
+def public_lookup_request(utterance):
+    """ROW-E41.3: the point where an utterance is offered to the public lookup. Only what passed the admission as a question is sent;
+    ``public_lookup_allowed`` does not cut foreign speech by definition (E88 closes words only), so the named gate does the cutting."""
+    return gate_admit_as_question(utterance)
