@@ -1,0 +1,9 @@
+{
+  "id": "TOY-19",
+  "affected_tests": [
+    "tests/test_ph.py"
+  ],
+  "note": "TOY-19: drill",
+  "order": 2,
+  "rejected": "красный (единственная правка): tests/test_known.py::test_known_red"
+}
