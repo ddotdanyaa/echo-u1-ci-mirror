@@ -49,6 +49,7 @@
   "apply_check": "clean",
   "preflight_secs": 3.5,
   "rest_after": [
+    "E20_g.r1",
     "E72",
     "ROW-E35.1",
     "ROW-E88.2"

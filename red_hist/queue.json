@@ -519,5 +519,19 @@
       "tests/test_w14_package.py::test_no_module_imports_its_own_package_absolutely"
     ],
     "at": "2026-12-05T04:24:22Z"
+  },
+  {
+    "run": "47478477345",
+    "ids": [
+      "PRE_no_lead.r1",
+      "rel-api-release.1b",
+      "E20_g.r1"
+    ],
+    "reds": [
+      "tests/test_helper_stall.py::test_a_repeat_that_falls_due_while_the_channel_phrase_plays_does_not_cut_it[x_frame]",
+      "tests/test_s6_state_machine.py::test_random_event_sequences_keep_every_invariant",
+      "tests/test_w14_package.py::test_no_module_imports_its_own_package_absolutely"
+    ],
+    "at": "2026-12-05T04:31:21Z"
   }
 ]

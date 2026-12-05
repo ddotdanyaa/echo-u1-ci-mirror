@@ -6,6 +6,7 @@
   ],
   "note": " gh-aw PR #10",
   "rest_after": [
+    "E20_g.r1",
     "E72",
     "ROW-E35.1",
     "ROW-E88.2"
