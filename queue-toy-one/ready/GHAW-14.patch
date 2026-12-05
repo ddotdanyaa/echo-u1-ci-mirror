@@ -1,0 +1,19 @@
+diff --git a/tests/test_ghaw_t14.py b/tests/test_ghaw_t14.py
+new file mode 100644
+index 000000000..7ff7cb904
+--- /dev/null
++++ b/tests/test_ghaw_t14.py
+@@ -0,0 +1,5 @@
++from toyproj.ghaw_t14 import t14
++
++
++def test_t14():
++    assert t14(1) == 14
+diff --git a/toyproj/ghaw_t14.py b/toyproj/ghaw_t14.py
+new file mode 100644
+index 000000000..af0e29f3b
+--- /dev/null
++++ b/toyproj/ghaw_t14.py
+@@ -0,0 +1,2 @@
++def t14(x):
++    return x * 14
