@@ -4,5 +4,11 @@
   "affected_tests": [
     "tests/test_factory_e20_role_label.py"
   ],
-  "note": " gh-aw PR #11"
+  "note": " gh-aw PR #11",
+  "rest_after": [
+    "E72",
+    "ROW-E35.1",
+    "ROW-E88.2"
+  ],
+  "parent_reds": 63
 }

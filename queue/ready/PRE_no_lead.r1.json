@@ -4,5 +4,11 @@
   "affected_tests": [
     "tests/conftest.py"
   ],
-  "note": " gh-aw PR #10"
+  "note": " gh-aw PR #10",
+  "rest_after": [
+    "E72",
+    "ROW-E35.1",
+    "ROW-E88.2"
+  ],
+  "parent_reds": 63
 }
