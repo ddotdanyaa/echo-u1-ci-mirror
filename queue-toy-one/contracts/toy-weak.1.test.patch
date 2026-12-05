@@ -1,0 +1,10 @@
+diff --git a/tests/test_card_toy_weak_1.py b/tests/test_card_toy_weak_1.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_card_toy_weak_1.py
+@@ -0,0 +1,5 @@
++from toyproj.core import impossible
++
++
++def test_impossible():
++    assert impossible(1) == 2 and impossible(1) == 3
