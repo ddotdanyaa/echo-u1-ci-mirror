@@ -1639,6 +1639,7 @@
     "tests/test_go_on_property.py::test_what_is_said_back_goes_on[a",
     "tests/test_go_on_property.py::test_what_is_said_back_goes_on[numbers",
     "tests/test_go_on_property.py::test_what_is_said_back_goes_on[own",
+    "tests/test_local_fallback.py::test_a_slow_cloud_does_not_hold_the_handshake_and_the_late_open_upgrades_the_call",
     "tests/test_local_fallback.py::test_the_setup_fails_the_call_opens_and_the_bank_answers",
     "tests/test_s6_state_machine.py::test_random_event_sequences_keep_every_invariant",
     "tests/test_u89_card_growth.py::test_a_request_on_4500_replies_costs_about_twice_one_on_2250_not_four_times"
