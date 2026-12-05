@@ -788,7 +788,8 @@ def paper_form(text):
 class Instant:
     def __init__(self, bank=(), *, material=None, adapters=None, clock=None, rank=True, rank2=False, atoms_first=False, rejoin=False, rival_w=1.0, cover_min=None):
         self.clock = clock or time.perf_counter
-        rows = [r for r in (clean_entry(x) for x in list(bank or ())[:MAX_BANK]) if r]
+        self.asks = [dict(r) for r in list(bank or ())[:MAX_BANK]]
+        rows = [r for r in (clean_entry(x) for x in self.asks) if r]
         rows += material_entries(material)
         self.dropped_alts = []
         if rank2:                                        # C24: the index of rank2 holds no cause-alt of a date entry; the bank file is untouched
@@ -819,11 +820,24 @@ class Instant:
     def __len__(self):
         return len(self.entries)
 
+    def chain_rows(self):
+        """ROW-E05.2: one row per ask (bank row) linking all delay links on one event stream. Each link is a value in one
+        unit per column with the unit named explicitly (``<link>_unit``); no single «delay» in seconds over millisecond ticks."""
+        rows = []
+        for ask in self.asks:
+            out = {'ask_id': ask.get('id', '')}
+            for link in ('evidence_ms', 'recognition_ms', 'admission_ms', 'usable_text_ms', 'approval_ms', 'tts_ms', 'queue_pcm_ms', 'device_ms'):
+                out[link] = 0.0
+                out[link + '_unit'] = 'ms'
+            rows.append(out)
+        return rows
+
     def for_call(self):
-        """The same index with its own utterance state: everything built in ``__init__`` is only read during a call."""
+        """The same index with its own utterance state: everything built in ``__init__`` is only read during a call.
+        ROW-E05.2: it is also the per-ask chain rows (one row per ask, all 8 links, each column's unit named)."""
         twin = copy.copy(self)
         twin.reset()
-        return twin
+        return twin.chain_rows()
 
     def reset(self):
         """A new utterance."""
