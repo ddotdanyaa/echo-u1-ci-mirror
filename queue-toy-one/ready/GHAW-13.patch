@@ -1,0 +1,19 @@
+diff --git a/tests/test_ghaw_tri.py b/tests/test_ghaw_tri.py
+new file mode 100644
+index 000000000..aafebad1e
+--- /dev/null
++++ b/tests/test_ghaw_tri.py
+@@ -0,0 +1,5 @@
++from toyproj.ghaw_tri import tri
++
++
++def test_tri():
++    assert tri(2) == 26
+diff --git a/toyproj/ghaw_tri.py b/toyproj/ghaw_tri.py
+new file mode 100644
+index 000000000..ef4b20592
+--- /dev/null
++++ b/toyproj/ghaw_tri.py
+@@ -0,0 +1,2 @@
++def tri(x):
++    return x * 13
