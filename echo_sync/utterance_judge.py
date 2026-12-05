@@ -81,7 +81,7 @@ def not_addressed(text, sources, *, share=None, min_words=None, long_words=None,
     return None
 
 
-ASK_ANSWER_STEMS, ASK_ANSWER_WORDS = 3, 8      # U35 (a): a long breath with no form is a task when the model's reply is a reply of substance (this many words) that carries this many significant words of it
+ASK_ANSWER_STEMS, ASK_ANSWER_WORDS = 3, 7      # U35 (a): a long breath with no form is a task when the model's reply is a reply of substance (this many words) that carries this many significant words of it. E72: было 8; факт короткий («Битва при Калке произошла в 1223 году.» — 7 слов, 3 слова вопроса), реплей звонка 10:27 (реплики на 151 и 253 с); порог ответа один, второго нет
 ANSWER_STEMS, ANSWER_WORDS = 2, 4              # U117: a remark of somebody else answers the question asked when it is no shorter than this and says this many of the question's own significant words; «хороший вопрос» is a remark about it
 
 
