@@ -1,0 +1,9 @@
+{
+  "note": "verify probe gh-aw PR #17",
+  "source_row": "probe-verify",
+  "id": "verify-ok.1",
+  "affected_tests": [
+    "tests/test_vprobe.py"
+  ],
+  "order": 9017
+}

@@ -1,0 +1,19 @@
+diff --git a/tests/test_vprobe.py b/tests/test_vprobe.py
+new file mode 100644
+index 000000000..f32cd0478
+--- /dev/null
++++ b/tests/test_vprobe.py
+@@ -0,0 +1,5 @@
++from toyproj.vprobe import double
++
++
++def test_double():
++    assert double(4) == 8
+diff --git a/toyproj/vprobe.py b/toyproj/vprobe.py
+new file mode 100644
+index 000000000..c12b30ac6
+--- /dev/null
++++ b/toyproj/vprobe.py
+@@ -0,0 +1,2 @@
++def double(x):
++    return x * 2
