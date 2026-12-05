@@ -1,0 +1,48 @@
+{
+ "id": "ROW-E88.3",
+ "order": 28,
+ "status": "red",
+ "reason": "tests_red: тесты PR красные (или пропущены) на текущей базе: 1 error in 0.65s",
+ "source": "none",
+ "source_row": "E88",
+ "mode": "patch",
+ "affected_tests": [
+  "tests/test_a_e88_calls.py::test_e88_integ_c15_merge"
+ ],
+ "code_files": [
+  "echo_sync/controlled_media.py"
+ ],
+ "test_files_added": [
+  "finalize.tests/test_card_row_e88_3.py",
+  "tests/test_card_row_e88_3.py"
+ ],
+ "group": "ghaw",
+ "note": " gh-aw PR #51",
+ "narrow_tests": {
+  "rc": 1,
+  "summary": "1 error in 0.65s"
+ },
+ "missing": [],
+ "base_signature": "",
+ "neighbors": {},
+ "passes": 0,
+ "tier_final": "coder",
+ "requests": 0,
+ "ok_calls": 0,
+ "failed_calls": 0,
+ "models": {},
+ "tokens": [
+  0,
+  0
+ ],
+ "aider_secs": 0.0,
+ "first_ok_after_s": null,
+ "first_fail_after_s": null,
+ "diff_bytes": 9013,
+ "apply_check": "",
+ "preflight_secs": 0.0,
+ "requires": null,
+ "class": "",
+ "contract": "",
+ "hold_reason": "tests_red: тесты PR красные (или пропущены) на текущей базе: 1 error in 0.65s"
+}

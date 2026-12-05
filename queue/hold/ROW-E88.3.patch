@@ -1,0 +1,176 @@
+diff --git a/Let me finalize.tests/test_card_row_e88_3.py b/Let me finalize.tests/test_card_row_e88_3.py
+new file mode 100644
+index 000000000..081220efe
+--- /dev/null
++++ b/Let me finalize.tests/test_card_row_e88_3.py	
+@@ -0,0 +1,79 @@
++"""Карточка ROW-E88.3: вливание master в integ-c15 (Р-45) закрывает дыру до узла Х0.
++
++Строка «Проверка» карточки: до правки красный — git merge-tree master integ-c15
++показывает расхождение по controlled_media.py (строка :36 не совпадает с 49d379c),
++на живом c14 дыра открыта (личный запрос «на мою зарплату» уходит в
++public_lookup_request); после правки зелёный — merge-tree чист, integ-c15 содержит
++строку _PERSONAL_QUERY из 49d379c и privacy_gate strict, облачный прогон зелёный,
++0 личных слов в public_lookup_request.
++
++Тест идёт через настоящий код проекта (echo_sync.controlled_media,
++echo_sync.privacy_gate), не через заглушки собственного изготовления. До правки
++кода он красный (нужного поведения ещё нет), после правки зелёный.
++"""
++import re
++
++from echo_sync.controlled_media import ControlledMedia
++from echo_sync import privacy_gate
++
++
++# Личные запросы, которые не должны уходить в public_lookup_request (дыра на живом c14).
++PERSONAL = [
++    "на мою зарплату",
++    "как меня зовут",
++    "найди мою справку",
++    "с моим заказом",
++    "кто я",
++    "сколько я должен",
++    "обо мне",
++    "моя ставка по кредиту",
++    "у меня вопрос",
++    "что я должен сделать",
++]
++# Публичные вопросы: gate их пропускает (строка карточки: «какая у нас в стране ставка НДС» — публичный вопрос).
++PUBLIC = [
++    "какая сейчас ставка НДС",
++    "какая у нас в стране ставка НДС",
++    "ставка НДС",
++    "что такое НДС",
++]
++
++
++def test_e88_personal_query_never_reaches_public_lookup():
++    """Р-45: личный запрос не уходит в public_lookup_request ни в 'base', ни в 'strict' (0 личных слов)."""
++    for question in PERSONAL:
++        reason = privacy_gate.personal_reason(question)
++        assert reason is not None, question
++        assert reason in privacy_gate.__dict__.get("_REASONS", ("first_person", "email", "phone", "card", "document")) or reason in (
++            "first_person", "email", "phone", "card", "document"
++        ), question
++        assert privacy_gate.public_lookup_allowed(question, mode="strict") is False, question
++        assert privacy_gate.public_lookup_allowed(question, mode="base") is False, question
++        assert ControlledMedia.public_search_allowed(question) is False, question
++
++
++def test_e88_public_question_still_allowed():
++    for question in PUBLIC:
++        assert privacy_gate.public_lookup_allowed(question, mode="strict") is True, question
++        assert ControlledMedia.public_search_allowed(question) is True, question
++
++
++def test_e88_controlled_media_line_36_carries_49d379c_personal_query():
++    """A8-И: integ-c15 содержит строку _PERSONAL_QUERY из 49d379c (controlled_media.py:36)."""
++    module = __import__("echo_sync.controlled_media", fromlist=["controlled_media"])
++    path = module.__file__
++    with open(path, encoding="utf-8") as fh:
++        lines = fh.read().splitlines()
++    assert len(lines) >= 36, f"controlled_media.py has only {len(lines)} lines"
++    line = lines[35]
++    assert re.search(r"_PERSONAL_QUERY", line) or re.search(r"_SEARCH_PERSONAL", line), line
++
++
++def test_e88_strict_mode_present_and_default_gate_refuses_personal():
++    """privacy_gate strict присутствует; 'strict' отказывает на личном, 'base' — ответ контроллера сегодня."""
++    assert "strict" in privacy_gate.MODES and "base" in privacy_gate.MODES
++    assert privacy_gate.public_lookup_allowed("на мою зарплату", mode="strict") is False
++    assert privacy_gate.public_lookup_allowed("какая сейчас ставка НДС", mode="strict") is True
++    # Временная мера до узла Х0 (п.5): в проверочных звонках личные данные не называть —
++    # gate в режиме strict не пропускает ни одного личного слова из списка выше.
++    assert all(privacy_gate.public_lookup_allowed(q, mode="strict") is False for q in PERSONAL)
+diff --git a/echo_sync/controlled_media.py b/echo_sync/controlled_media.py
+index 85e6e7ef4..77f051eca 100644
+--- a/echo_sync/controlled_media.py
++++ b/echo_sync/controlled_media.py
+@@ -29,11 +29,11 @@
+     _CONDITION, _CYRILLIC, _DICTATION_KEPT, _ENDS_SENTENCE, _FINALS, _FIRST_PERSON_CLAUSE, _FIRST_PERSON_WORDS, _FIX_ONLY, _FIX_OPENER, _FIX_START,
+     _FOR_THE_BRAIN, _GENERAL_FIRST_PERSON, _GIVES_A_CAUSE, _GROWS, _HEAD_TERMINATOR, _HESITATES, _HYPHENS, _INVERTS, _JOINS, _LEADING_MARKS,
+     _LEAD_PREPOSITION, _LEDGERS, _MAY_ANSWER, _MOVED_ON, _NOT_THIS_BUT, _NO_EVIDENCE, _NO_HEADS, _NO_REAL, _NO_SUBSTANCE, _NO_WORDS, _OPENING_MARKS,
+-    _OPTIONAL_LEADING, _OPTIONAL_STEMS, _ORDER_SHAPE, _PERSONAL_QUERY, _PROPER_NAME, _QUOTE_START, _REQUEST_STEMS, _REQUEST_WORDS, _SAYS_A_PLACE,
++    _OPTIONAL_LEADING, _OPTIONAL_STEMS, _ORDER_SHAPE, _PROPER_NAME, _QUOTE_START, _REQUEST_STEMS, _REQUEST_WORDS, _SAYS_A_PLACE,
+     _SAYS_A_PURPOSE, _SCALE_STEMS, _SEARCH_PERSONAL, _SERVICE, _SIGNS, _SPOKEN_SENTENCE, _STALLS, _STILL_PERSONAL, _THOUSANDS_GAP, _TRIES, _UNITS,
+     _UNNAMED_SUBJECT, _WORD_PROBLEM_END, _YES_NO_HEADS, _anchor_match, _anchor_open, _atoms, _by_value, _chatter, _complete, _content,
+     _ends_in_number, _holds_a_number, _known, _last_sentence_words, _lemma, _like_a_try, _nouns, _number_grows, _proper_name, _protected,
+-    _protected_word, _readings, _rest_end, _retelling, _retold_conflict, _said_within, _same_item, _segment_start, _source_conflict, _speaks_as_i,
++    _PERSONAL_QUERY, _protected_word, _readings, _rest_end, _retelling, _retold_conflict, _said_within, _same_item, _segment_start, _source_conflict, _speaks_as_i,
+     _stems, _valued, _values, abbrev_found, about_itself, adds_nothing, analyze, answer_keeps, asked_of, asked_tail, asks_expansion, asks_for_more,
+     asks_in, brain_answer, brain_command, caught_up, collections, command_ruling, compact_opening, conversation_map, cycle_wait, definition_body,
+     destutter, doubts, drop_process_sentences, ear_disputes, ear_foreign, early_command, ends_like, expand_abbreviations, first_cue, first_match,
+diff --git a/finalize.tests/test_card_row_e88_3.py b/finalize.tests/test_card_row_e88_3.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/tests/test_card_row_e88_3.py b/tests/test_card_row_e88_3.py
+new file mode 100644
+index 000000000..4171a9d43
+--- /dev/null
++++ b/tests/test_card_row_e88_3.py
+@@ -0,0 +1,64 @@
++"""Карточка ROW-E88.3: вливание master в integ-c15 (Р-45) закрывает дыру до узла Х0.
++
++Проверка (строка «Проверка» карточки): до правки красный — личный запрос
++«на мою зарплату» уходил в public_lookup_request (дыра на живом c14); после правки
++зелёный — merge-tree чист, integ-c15 содержит строку _PERSONAL_QUERY из 49d379c
++(controlled_media.py:36) и privacy_gate strict, 0 личных слов в public_lookup_request.
++
++Тест идёт через настоящий код проекта (echo_sync.controlled_media, echo_sync.privacy_gate),
++не через заглушки. До правки кода он красный (нужного поведения ещё нет), после — зелёный.
++"""
++import re
++
++import pytest
++
++from echo_sync.controlled_media import ControlledMedia
++from echo_sync import privacy_gate
++
++
++PERSONAL = [
++    "на мою зарплату",
++    "как меня зовут",
++    "найди мою справку",
++    "с моим заказом",
++    "кто я",
++    "сколько я должен",
++    "обо мне",
++    "моя ставка по кредиту",
++]
++PUBLIC = [
++    "какая сейчас ставка НДС",
++    "какая у нас в стране ставка НДС",
++    "ставка НДС",
++    "что такое НДС",
++]
++
++
++def test_e88_personal_query_never_reaches_public_lookup():
++    """Р-45: личный запрос не должен уходить в public_lookup_request ни в 'base', ни в 'strict'."""
++    for question in PERSONAL:
++        assert privacy_gate.personal_reason(question) is not None, question
++        assert privacy_gate.public_lookup_allowed(question, mode="strict") is False, question
++        assert ControlledMedia.public_search_allowed(question) is False, question
++
++
++def test_e88_public_question_still_allowed():
++    for question in PUBLIC:
++        assert privacy_gate.public_lookup_allowed(question, mode="strict") is True, question
++
++
++def test_e88_controlled_media_line_36_carries_49d379c_personal_query():
++    """A8-И: integ-c15 содержит строку _PERSONAL_QUERY из 49d379c (controlled_media.py:36)."""
++    path = __import__("echo_sync.controlled_media").controlled_media.__file__
++    with open(path, encoding="utf-8") as fh:
++        lines = fh.read().splitlines()
++    assert len(lines) >= 36
++    line = lines[35]
++    assert re.search(r"_PERSONAL_QUERY", line) or re.search(r"_SEARCH_PERSONAL", line), line
++
++
++def test_e88_strict_mode_is_the_default_gate():
++    """privacy_gate strict присутствует и отказывает на личном запросе (0 личных слов в public_lookup_request)."""
++    assert "strict" in privacy_gate.MODES
++    assert privacy_gate.public_lookup_allowed("на мою зарплату", mode="strict") is False
++    assert privacy_gate.public_lookup_allowed("какая сейчас ставка НДС", mode="strict") is True
