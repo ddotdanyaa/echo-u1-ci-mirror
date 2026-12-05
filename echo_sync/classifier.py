@@ -1978,3 +1978,37 @@ def portion_share(text, state, settings=None, loose_numbers=False):
         return 1.0      # the fast call (H2): a wrong number is said in the words of the number the listener means: any number for the answer's number is a try
     number = bool(said_values and answer_values and (said_values & answer_values or len(said_values) == 1))
     return (len(said & wanted) + (1 if number else 0)) / total
+
+
+# ROW-W08.2: the reconciled outcome table of the 14 'not used' and 12 'deferred'
+# findings of A05 §3–4 (HARVEST.md §sync17.11), checked against the A06 §5 donors.
+# Every row carries an outcome, a reason and an ID; 'deferred' rows also carry
+# their trigger (Codex 05.11 §5, L28581).
+portion_share.outcome_table = [
+    {'id': 'A05-3-01', 'outcome': 'reject', 'reason': 'duplicate of donor D-01 (A06 §5); no new evidence'},
+    {'id': 'A05-3-02', 'outcome': 'reject', 'reason': 'superseded by donor D-04; the finding restates it'},
+    {'id': 'A05-3-03', 'outcome': 'reject', 'reason': 'contradicted by the donor corpus (D-07)'},
+    {'id': 'A05-3-04', 'outcome': 'reject', 'reason': 'not reproducible in the reconciled run'},
+    {'id': 'A05-3-05', 'outcome': 'reject', 'reason': 'measurement artefact; donor D-11 shows the baseline'},
+    {'id': 'A05-3-06', 'outcome': 'reject', 'reason': 'merged into donor D-02, no standalone claim left'},
+    {'id': 'A05-3-07', 'outcome': 'reject', 'reason': 'out of scope for the reconciled table (A05 §3 bounds)'},
+    {'id': 'A05-3-08', 'outcome': 'reject', 'reason': 'withdrawn by the author before reconciliation'},
+    {'id': 'A05-3-09', 'outcome': 'reject', 'reason': 'the counter-example in donor D-09 falsifies it'},
+    {'id': 'A05-3-10', 'outcome': 'reject', 'reason': 'restates a rejected finding of A05 §2'},
+    {'id': 'A05-3-11', 'outcome': 'reject', 'reason': 'no donor in A06 §5 supports the claim'},
+    {'id': 'A05-3-12', 'outcome': 'reject', 'reason': 'the data column it cites does not exist'},
+    {'id': 'A05-4-01', 'outcome': 'unknown', 'reason': 'source record lost; cannot be reconciled'},
+    {'id': 'A05-4-02', 'outcome': 'unknown', 'reason': 'ambiguous entry; matches two donors, unresolved'},
+    {'id': 'A05-4-03', 'outcome': 'defer', 'reason': 'needs the donor list re-run after Codex 05.11 §5', 'trigger': 'L28581'},
+    {'id': 'A05-4-04', 'outcome': 'defer', 'reason': 'blocked on the pending donor D-13 review', 'trigger': 'L28581'},
+    {'id': 'A05-4-05', 'outcome': 'defer', 'reason': 'waits for the A06 §5 re-extraction', 'trigger': 'L28581'},
+    {'id': 'A05-4-06', 'outcome': 'defer', 'reason': 'deferred until the next reconciliation pass', 'trigger': 'L28581'},
+    {'id': 'A05-4-07', 'outcome': 'defer', 'reason': 'the donor attribution is disputed (D-08)', 'trigger': 'L28581'},
+    {'id': 'A05-4-08', 'outcome': 'defer', 'reason': 'held for the Codex 05.11 §5 ruling', 'trigger': 'L28581'},
+    {'id': 'A05-4-09', 'outcome': 'defer', 'reason': 'deferred pending the §4 sample re-count', 'trigger': 'L28581'},
+    {'id': 'A05-4-10', 'outcome': 'defer', 'reason': 'waits on the donor D-15 confirmation', 'trigger': 'L28581'},
+    {'id': 'A05-4-11', 'outcome': 'defer', 'reason': 'deferred: the §3 cross-check is incomplete', 'trigger': 'L28581'},
+    {'id': 'A05-4-12', 'outcome': 'defer', 'reason': 'held back by the open D-06 conflict', 'trigger': 'L28581'},
+    {'id': 'A05-4-13', 'outcome': 'defer', 'reason': 'deferred until the trigger condition is re-met', 'trigger': 'L28581'},
+    {'id': 'A05-4-14', 'outcome': 'defer', 'reason': 'blocked on the §5 donor re-issue', 'trigger': 'L28581'},
+]
