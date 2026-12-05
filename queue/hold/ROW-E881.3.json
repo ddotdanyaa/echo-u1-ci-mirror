@@ -1,0 +1,48 @@
+{
+ "id": "ROW-E881.3",
+ "order": 23,
+ "status": "red",
+ "reason": "tests_red: тесты PR красные (или пропущены) на текущей базе: 1 error in 0.63s",
+ "source": "none",
+ "source_row": "E881",
+ "mode": "patch",
+ "affected_tests": [
+  "tests/acceptance/test_e881.py",
+  "tests/acceptance/test_e881.py::test_after_20_turns_and_quiz_a_question_gets_correct_answer",
+  "tests/acceptance/test_e881.py::test_after_topic_change_answer_does_not_mix_old_question"
+ ],
+ "code_files": [],
+ "test_files_added": [
+  "file:tests/test_card_row_e881_3.py",
+  "tests/test_card_row_e881_3.py"
+ ],
+ "group": "ghaw",
+ "note": " gh-aw PR #39",
+ "narrow_tests": {
+  "rc": 1,
+  "summary": "1 error in 0.63s"
+ },
+ "missing": [],
+ "base_signature": "",
+ "neighbors": {},
+ "passes": 0,
+ "tier_final": "coder",
+ "requests": 0,
+ "ok_calls": 0,
+ "failed_calls": 0,
+ "models": {},
+ "tokens": [
+  0,
+  0
+ ],
+ "aider_secs": 0.0,
+ "first_ok_after_s": null,
+ "first_fail_after_s": null,
+ "diff_bytes": 12836,
+ "apply_check": "",
+ "preflight_secs": 0.0,
+ "requires": null,
+ "class": "",
+ "contract": "",
+ "hold_reason": "tests_red: тесты PR красные (или пропущены) на текущей базе: 1 error in 0.63s"
+}
