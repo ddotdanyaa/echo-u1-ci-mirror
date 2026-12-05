@@ -1,0 +1,14 @@
+diff --git a/tests/test_card_toy_weak_2.py b/tests/test_card_toy_weak_2.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_card_toy_weak_2.py
+@@ -0,0 +1,9 @@
++from toyproj.core import median
++
++
++def test_median_is_two():
++    assert median([1, 2, 3]) == 2
++
++
++def test_median_is_three():
++    assert median([1, 2, 3]) == 3
