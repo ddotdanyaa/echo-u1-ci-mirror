@@ -6,6 +6,9 @@ on:
   schedule:
     - cron: '*/5 * * * *'
   workflow_dispatch:
+  workflow_run:      # каждое завершённое звено само запускает страховку (cron на зеркале не срабатывает)
+    workflows: [train]
+    types: [completed]
 
 concurrency:
   group: guard
