@@ -1,6 +1,10 @@
 {
- "id": "TOY-36",
- "affected_tests": ["tests/test_t36.py"],
- "note": "TOY-36: drill",
- "order": 2
+  "id": "TOY-36",
+  "affected_tests": [
+    "tests/test_t36.py"
+  ],
+  "note": "TOY-36: drill",
+  "order": 2,
+  "suspect": true,
+  "suspect_of": "47469329783"
 }
