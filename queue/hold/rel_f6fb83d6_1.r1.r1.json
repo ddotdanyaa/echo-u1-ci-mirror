@@ -1,0 +1,55 @@
+{
+ "id": "rel_f6fb83d6_1.r1.r1",
+ "order": 8,
+ "status": "red",
+ "reason": "tests_red: тесты PR красные (или пропущены) на текущей базе: 10 failed, 14 passed in 6.88s",
+ "source": "none",
+ "source_row": "",
+ "mode": "patch",
+ "affected_tests": [
+  "tests/break/answer_route/test_b_answer_order.py",
+  "tests/break/answer_route/test_b_answer_roads.py",
+  "tests/break/answer_route/test_night_q05_correction_roads.py",
+  "tests/break/answer_route/test_night_r04_late_cloud.py",
+  "tests/test_r_e22_3_cloud_for_late_job.py"
+ ],
+ "code_files": [
+  "echo_sync/cm_answer.py"
+ ],
+ "test_files_added": [
+  "tests/break/answer_route/test_b_answer_order.py",
+  "tests/break/answer_route/test_b_answer_roads.py",
+  "tests/break/answer_route/test_night_q05_correction_roads.py",
+  "tests/break/answer_route/test_night_r04_late_cloud.py",
+  "tests/test_r_e22_3_cloud_for_late_job.py"
+ ],
+ "group": "ghaw",
+ "note": " gh-aw PR #50",
+ "narrow_tests": {
+  "rc": 1,
+  "summary": "10 failed, 14 passed in 6.88s"
+ },
+ "missing": [],
+ "base_signature": "",
+ "neighbors": {},
+ "passes": 0,
+ "tier_final": "coder",
+ "requests": 0,
+ "ok_calls": 0,
+ "failed_calls": 0,
+ "models": {},
+ "tokens": [
+  0,
+  0
+ ],
+ "aider_secs": 0.0,
+ "first_ok_after_s": null,
+ "first_fail_after_s": null,
+ "diff_bytes": 27254,
+ "apply_check": "",
+ "preflight_secs": 0.0,
+ "requires": null,
+ "class": "",
+ "contract": "",
+ "hold_reason": "tests_red: тесты PR красные (или пропущены) на текущей базе: 10 failed, 14 passed in 6.88s"
+}

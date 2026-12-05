@@ -1,0 +1,449 @@
+diff --git a/echo_sync/cm_answer.py b/echo_sync/cm_answer.py
+index a07c97a12..82148710e 100644
+--- a/echo_sync/cm_answer.py
++++ b/echo_sync/cm_answer.py
+@@ -669,6 +669,7 @@ def fast_feed(self,turn,qid,kind,text=''):
+     def _fast_answers(self,turn,answer):
+         """The job's text is the answer of the open question: an assistant turn owned by it, through the ordinary path, in the event shapes the provider sends."""
+         self.fast_turn=turn;self.owners[turn]=self.question_id;self.fast_said=answer
++        if self.source_segment_id and self.source_segment_id!=turn and self.owners.get(self.source_segment_id)==self.question_id and not self._answered():self.source_segment_id=None;self.source_segment_prefix='';self.answer_head=None      # a cloud turn of this question that was weighed and held with nothing published is no earlier segment of the job's answer: its text is not joined in front of it
+         logger.info('echo-sync decision kind=answer reason=fast_text_owns revision=%s',(self.state() or {}).get('revision'))
+         return self.provider({'type':'turn.created','turn':{'id':turn,'role':'assistant','transcript':answer}})
+     def _fast_close(self,turn):
+diff --git a/tests/break/answer_route/test_b_answer_order.py b/tests/break/answer_route/test_b_answer_order.py
+new file mode 100644
+index 000000000..1f6d1ce7d
+--- /dev/null
++++ b/tests/break/answer_route/test_b_answer_order.py
+@@ -0,0 +1,131 @@
++"""U237 break tests, family «answer»: the ORDER of answers. What the owner did again and again: asked a second question before the first was answered, asked two at once, let the model answer the old
++question after the new one, repeated a question that was not answered yet. The REAL host (controlled_host.serve, ControlledMedia) with only its boundaries faked (tests/helpers_always_answer.py).
++A red test here is a found defect: it is never to be weakened."""
++import helpers_always_answer as H
++from bk_common import (ALIVE_BOUND_S, MARKS, Heard, BStand, M, Q_INERTIA, Q_PHOTO, SYNTH_TICK_S, TOPIC, fail, hang, late, local_call, ok, run_stand)
++
++
++def test_b01_the_late_road_of_the_old_question_is_never_heard_after_the_new_question(tmp_path):
++    """Class «the old answer after the new question» (K8). Codex answers question 1 at 6 s; question 2 comes at 1.3 s and Codex answers it at once. The late text of question 1 must be let go."""
++    stand = BStand({'codex': late(6.0)})
++
++    async def body(host, stand):
++        q1 = await stand.ask(host, Q_INERTIA, uid='u1', lag=0.0)
++        await host.advance(1.0)
++        stand.plan['codex'] = ok()
++        q2 = await stand.ask(host, Q_PHOTO, uid='u2', lag=0.0)
++        await host.advance(16.0)
++        return Heard(host, q1), q2
++    saw, q2 = run_stand(tmp_path, stand, body)
++    assert TOPIC[Q_INERTIA] not in saw.text, f'the answer of the OLD question was heard: {saw.text!r}'
++    assert TOPIC[Q_PHOTO] in saw.text, f'the NEW question was not answered: {saw.text!r}'
++
++
++def test_b02_two_questions_in_one_tick_of_the_ear_only_the_second_is_answered_once(tmp_path):
++    """Class «two questions in a row» (K13). The ear hands both in one poll (a stumble: the owner starts again at once). One answer, of the second."""
++    stand = BStand({'codex': ok()})
++
++    async def body(host, stand):
++        t0 = host.now()
++        await H.open_local(host)
++        await host.advance(1.0)
++        q1 = await stand.ask(host, Q_INERTIA, cloud=False, uid='u1')
++        await stand.ask(host, Q_PHOTO, cloud=False, uid='u2')          # no await between the two: the same poll
++        await host.advance(14.0)
++        return Heard(host, q1)
++    saw = run_stand(tmp_path, stand, body, **local_call())
++    assert TOPIC[Q_PHOTO] in saw.text, f'the second question was not answered: {saw.text!r}'
++    assert TOPIC[Q_INERTIA] not in saw.text, f'the answer of the first (abandoned) question was heard: {saw.text!r}'
++    assert saw.text.count(MARKS['codex']) == 1, f'the answer was said {saw.text.count(MARKS["codex"])} times: {saw.text!r}'
++
++
++def test_b03_the_second_question_a_moment_after_the_first_is_not_answered_with_the_first(tmp_path):
++    """Class «the old answer after the new question». Question 2 follows question 1 by 0.3 s with the cloud live and silent; Codex needs 0.8 s for each, so the text of question 1 is due 0.5 s AFTER question 2. No response that begins after question 2 may be the answer of question 1."""
++    stand = BStand({'codex': late(0.8)})
++
++    async def body(host, stand):
++        q1 = await stand.ask(host, Q_INERTIA, uid='u1', lag=0.0)
++        q2 = host.now()
++        await stand.ask(host, Q_PHOTO, uid='u2', lag=0.0)
++        await host.advance(14.0)
++        return Heard(host, q1), q2
++    saw, q2 = run_stand(tmp_path, stand, body)
++    late_items = [i for i in saw.answers + saw.other if i['start'] >= q2 and TOPIC[Q_INERTIA] in i['text']]
++    assert not late_items, f'a response of the old question began after the new question: {[i["text"] for i in late_items]}'
++    assert TOPIC[Q_PHOTO] in saw.text, f'the new question was not answered: {saw.text!r}'
++
++
++def test_b04_the_cloud_answers_the_old_question_after_the_new_one_it_is_not_spoken_as_the_new_answer(tmp_path):
++    """Class «the answer of an old question after the new» (K8, K13, U94.2). Every road is dead; the model of the cloud answers question 1 after question 2 was asked. Its text is of another question:
++    the listener must not hear it, and must not be left in silence about question 2 either."""
++    stand = BStand({'codex': fail('http_429')})
++
++    async def body(host, stand):
++        await stand.ask(host, Q_INERTIA, uid='u1', lag=0.0)
++        await host.advance(0.7)
++        q2 = await stand.ask(host, Q_PHOTO, uid='u2', lag=0.0)
++        await host.advance(0.5)
++        await host.answer(H.cloud_answer(Q_INERTIA)[0], tid='a1')
++        await host.advance(18.0)
++        return Heard(host, q2), q2
++    saw, q2 = run_stand(tmp_path, stand, body)
++    assert H.cloud_answer(Q_INERTIA)[1] not in saw.text.lower(), f'the answer of question 1 was spoken after question 2: {saw.text!r}'
++    first = saw.first_sound()
++    assert first is not None and first <= ALIVE_BOUND_S + SYNTH_TICK_S, f'silence about question 2 (first sound {first}): {saw.text!r}'
++
++
++def test_b05_the_same_question_three_times_before_the_answer_is_answered_once(tmp_path):
++    """Class "the answer starts anew" (K13). The first road hangs, the second answers at 0.8 s; the owner repeats the question twice while he waits. One answer, not three."""
++    stand = BStand({'codex': hang(), 'groq1': late(0.8)})
++
++    async def body(host, stand):
++        q1 = await stand.ask(host, Q_INERTIA, uid='u1', lag=0.0)
++        await host.advance(0.3)
++        await stand.ask(host, Q_INERTIA, uid='u2', lag=0.0)
++        await host.advance(0.3)
++        await stand.ask(host, Q_INERTIA, uid='u3', lag=0.0)
++        await host.advance(16.0)
++        return Heard(host, q1)
++    saw = run_stand(tmp_path, stand, body)
++    said = saw.text.count(MARKS['groq1'])
++    assert said == 1, f'the answer was heard {said} times (expected once): {saw.text!r}'
++
++
++def test_b06_the_late_road_after_the_phrase_of_the_system_says_nothing(tmp_path):
++    """Class «the late answer after the refusal» (K8, F20). Codex says its text at 15 s, the other roads are dead: the question is let go at 12 s and the listener heard the phrase. A text that comes after
++    the phrase is never dictated."""
++    stand = BStand({'codex': late(15.0)})
++
++    async def body(host, stand):
++        q1 = await stand.ask(host, Q_INERTIA, uid='u1', lag=0.2)
++        await host.advance(26.0)
++        return Heard(host, q1)
++    saw = run_stand(tmp_path, stand, body)
++    first = saw.first_sound(saw.service)
++    assert first is not None and first <= ALIVE_BOUND_S + 0.5, f'no phrase of the system in time (at {first}): {saw.text!r}'
++    assert not saw.answers, f'an answer that came after the question was let go was dictated: {[i["text"] for i in saw.answers]}'
++
++
++def test_b07_a_blip_of_the_network_that_is_over_in_a_second_does_not_hold_the_next_question(tmp_path):
++    """Class «the road rests longer than the failure» (D cells, only 429 there). Every road fails with ConnectError, the network is back after 1 s, the next question comes 3 s later (Codex rests 30 s, the reserve
++    60 s: a rest is an order, never a ban): it is answered at once, with no phrase."""
++    stand = BStand({'codex': fail('ConnectError'), 'groq1': fail('ConnectError'), 'groq2': fail('ConnectError'), 'gemini': fail('ConnectError')}, default=fail('ConnectError'))
++
++    async def body(host, stand):
++        q1 = await stand.ask(host, Q_INERTIA, uid='u1', lag=0.2)
++
++        def alive():
++            stand.plan.clear()
++            stand.default = ok()
++        host.loop.call_at(q1 + 1.0, alive)
++        await host.advance(3.0)
++        q2 = await stand.ask(host, Q_PHOTO, uid='u2', lag=0.2)
++        await host.advance(10.0)
++        return Heard(host, q2), q2
++    saw, q2 = run_stand(tmp_path, stand, body)
++    assert TOPIC[Q_PHOTO] in saw.text, f'question 2 was not answered after the network came back: {saw.text!r}'
++    first = saw.first_sound(saw.answers)
++    assert first is not None and first <= 4.0, f'the answer after the blip came {first} s after the question'
++
++import pytest as _pt_no_lead
++pytestmark = _pt_no_lead.mark.usefixtures('no_lead')      # the lead is not the matter of these scenes (tests/conftest.py)
+diff --git a/tests/break/answer_route/test_b_answer_roads.py b/tests/break/answer_route/test_b_answer_roads.py
+new file mode 100644
+index 000000000..9c043c396
+--- /dev/null
++++ b/tests/break/answer_route/test_b_answer_roads.py
+@@ -0,0 +1,62 @@
++"""U237 break tests, families «answer» and «the road to the model / reserve»: the roads of the text say garbage, break in the middle, or all fail. What the owner met on the phone: a cloud that is silent,
++an answer of one word, a model that returned nothing but a mark, a link that fell in the middle of a sentence. The REAL host with only the roads of the text faked (tests/helpers_always_answer.py).
++A red test here is a found defect: it is never to be weakened."""
++import pytest
++
++import helpers_always_answer as H
++from bk_common import ALIVE_BOUND_S, MARKS, Heard, BStand, M, Q_INERTIA, SYNTH_TICK_S, TOPIC, core, cut, fail, hang, late, ok, run_stand, words_of
++
++
++@pytest.mark.usefixtures('no_lead')
++def test_b08_every_road_torn_off_after_its_first_word_no_fragment_is_dictated_and_the_listener_is_not_left_silent(tmp_path):
++    """Class «the link fell in the middle of the answer» + «the reserve fell too». Each road says one word and breaks (RemoteProtocolError). A one-word fragment is not an answer: the phone hears either a whole
++    answer or the phrase of the system, within the bound of «never silence»."""
++    plan = {'codex': cut('RemoteProtocolError'), 'groq1': cut('RemoteProtocolError'), 'groq2': cut('RemoteProtocolError'), 'gemini': cut('RemoteProtocolError')}
++    stand = BStand(plan, default=cut('RemoteProtocolError'))
++
++    async def body(host, stand):
++        q = await stand.ask(host, Q_INERTIA, uid='u1', lag=0.2)
++        await host.advance(18.0)
++        return Heard(host, q)
++    saw = run_stand(tmp_path, stand, body)
++    fragments = [i['text'] for i in saw.answers + saw.other if len(words_of(i['text'])) < 3]
++    assert not fragments, f'a fragment of a road that broke was dictated: {fragments!r}'
++    first = saw.first_sound()
++    assert first is not None and first <= ALIVE_BOUND_S + SYNTH_TICK_S, f'silence after every road broke (first sound {first}): {saw.text!r}'
++
++
++def test_b09_a_reserve_road_torn_off_after_its_word_the_next_reserve_road_answers_whole(tmp_path):
++    """Class «the reserve is cut in the middle». Codex refuses, the first Groq says one word and breaks, the second Groq is healthy: the listener hears the whole answer of the second, not the word of the first."""
++    stand = BStand({'codex': fail('http_429'), 'groq1': cut('RemoteProtocolError'), 'groq2': ok()})
++
++    async def body(host, stand):
++        q = await stand.ask(host, Q_INERTIA, uid='u1', lag=0.2)
++        await host.advance(16.0)
++        return Heard(host, q)
++    saw = run_stand(tmp_path, stand, body)
++    assert MARKS['groq2'] in saw.text, f'the healthy road did not answer: {saw.text!r}'
++    fragments = [i['text'] for i in saw.answers + saw.other if len(words_of(i['text'])) < 3]
++    assert not fragments, f'a fragment of the broken road was dictated: {fragments!r}'
++    first = saw.first_sound(saw.answers)
++    assert first is not None and first <= M + SYNTH_TICK_S, f'the whole answer came {first} s after the question'
++
++
++JUNK = ['...', '—', '​', ' . ', 'None', 'null', '[]']
++
++
++@pytest.mark.parametrize('junk', JUNK, ids=['dots', 'dash', 'zero-width', 'dot', 'None', 'null', 'brackets'])
++def test_b10_a_road_that_returns_a_mark_and_no_words_is_no_answer(tmp_path, junk):
++    """Class «the model returned emptiness or rubbish». The first road streams a text with no word in it (a mark, a null, a zero-width space; a blank is already no word, a mark is not). The next road is healthy.
++    The phone must not hear the rubbish as the answer: it hears a real answer or the phrase of the system, in time."""
++    stand = BStand({'codex': ok(junk), 'groq1': late(0.5)})
++
++    async def body(host, stand):
++        q = await stand.ask(host, Q_INERTIA, uid='u1', lag=0.2)
++        await host.advance(18.0)
++        return Heard(host, q)
++    saw = run_stand(tmp_path, stand, body)
++    rubbish = [i['text'] for i in saw.items if core(i['text']) in (core(junk), '') or core(i['text']) in ('none', 'null')]
++    assert not rubbish, f'the rubbish of the road was dictated as the answer: {rubbish!r} (all: {saw.text!r})'
++    first = saw.first_sound()
++    assert first is not None and first <= ALIVE_BOUND_S + SYNTH_TICK_S, f'silence (first sound {first}): {saw.text!r}'
++    assert TOPIC[Q_INERTIA] in saw.text or saw.service, f'neither the answer of the next road nor the phrase of the system was heard: {saw.text!r}'
+diff --git a/tests/break/answer_route/test_night_q05_correction_roads.py b/tests/break/answer_route/test_night_q05_correction_roads.py
+new file mode 100644
+index 000000000..e7ae4048f
+--- /dev/null
++++ b/tests/break/answer_route/test_night_q05_correction_roads.py
+@@ -0,0 +1,64 @@
++# factory-backlog-id: E-Q05
++"""E-Q05 (SC6 «a correction and three roads»): «Это неверно» after an answer gives the corrected answer at once, and only it sounds, whatever the order of the three roads.
++
++Decision 26.11-2: a remark that denies the answer just said is a correction by its meaning; ECHO gives the corrected answer and does not ask what to correct; the answer is spoken once, whichever road brings it.
++Scene in seconds: 0 s «Сколько будет двенадцать умножить на пять?», the answer «Шестьдесят.» sounds; at 6 s the person says «Это неверно».
++After the correction the corrected answer «Семьдесят два.» can come from three roads: the cloud (GPT-Live), the first road of the text, the reserve road of the text; they are due 0.6 s, 1.8 s and 3.2 s after the correction (the reserve road counts from its own start) in all 6 orders.
++At 4 s after the correction the cloud also brings the OLD answer «Шестьдесят.» of the first question, last of everything.
++One rule for all 6 orders (the first 5.5 s after the correction): «Семьдесят два» is heard once, the old «Шестьдесят» is not heard after the correction, the system does not ask what to correct and says no phrase of itself.
++The REAL host (controlled_host.serve, ControlledMedia, NativeMediaSocket), only the phone, the helper pipe, SAPI and the roads are the stand's."""
++import itertools
++
++import pytest
++
++from bk_common import BStand, Heard, late, ok, run_stand
++
++pytestmark = pytest.mark.usefixtures('no_lead')      # the lead is not the matter of this scene (tests/conftest.py)
++
++QUESTION = 'Сколько будет двенадцать умножить на пять?'
++OLD = 'Шестьдесят.'
++NEW = 'Семьдесят два.'
++CORRECTION = 'Это неверно'
++ARRIVE_S = (0.6, 1.8, 3.2)           # after the correction: the first, the second, the third road
++OLD_LATE_S = 4.0                     # after the correction: the old answer of the cloud comes, last of all
++WINDOW_S = 5.5                       # what is judged: the first 5.5 s after the correction (a spoken answer that nobody confirmed is repeated by the host about 6 s later, that is another rule)
++ROADS = ('cloud', 'codex', 'groq1')
++
++
++def _norm(text):
++    return ' '.join(str(text).casefold().replace('ё', 'е').split())
++
++
++def _scene(tmp_path, order):
++    """``order``: the roads in the order of their arrival. Returns what was heard after the correction."""
++    at = dict(zip(order, ARRIVE_S))
++    stand = BStand({'codex': ok(OLD)})
++
++    async def body(host, stand):
++        t1 = await stand.ask(host, QUESTION, uid='u1', lag=0.0)
++        await host.advance(6.0)
++        before = Heard(host, t1)
++        assert 'шестьдесят' in _norm(before.text), f'the first answer did not sound before the correction: {before.text!r}'
++        stand.plan.clear()
++        stand.plan['codex'] = late(at['codex'], NEW)
++        stand.plan['groq1'] = late(at['groq1'], NEW)
++        t_c = await stand.ask(host, CORRECTION, uid='u2', lag=0.0)
++        await host.advance(at['cloud'])
++        await host.answer(NEW, tid='a2')
++        await host.advance(OLD_LATE_S - at['cloud'])
++        await host.answer(OLD, tid='a1')
++        await host.advance(14.0)
++        return Heard(host, t_c, until=t_c + WINDOW_S)
++    return run_stand(tmp_path, stand, body)
++
++
++def test_a_denied_answer_is_corrected_at_once_and_only_the_corrected_one_sounds_in_every_order_of_the_three_roads(tmp_path):
++    faults = []
++    for n, order in enumerate(itertools.permutations(ROADS)):
++        saw = _scene(tmp_path / f'o{n}', order)
++        text = _norm(saw.text)
++        heard_new, old, service = text.count('семьдесят два'), 'шестьдесят' in text, len(saw.service)
++        first = saw.first_sound(saw.answers)
++        if heard_new != 1 or old or service:
++            faults.append(f'[{" > ".join(order)}] 72 heard {heard_new}x (must be 1), old 60 heard: {old}, phrases of the system: {service}, first sound at {first} s')
++    assert not faults, ' | '.join(faults)
+diff --git a/tests/break/answer_route/test_night_r04_late_cloud.py b/tests/break/answer_route/test_night_r04_late_cloud.py
+new file mode 100644
+index 000000000..e606057cd
+--- /dev/null
++++ b/tests/break/answer_route/test_night_r04_late_cloud.py
+@@ -0,0 +1,63 @@
++# factory-backlog-id: E-R04
++"""E-R04 (SC3 «the cloud is late and silent»): the cloud connects at the 7th second of a call, and nothing says «Облако недоступно» before a question that needs the cloud.
++
++Decision 26.11-4: the cloud is not announced as unavailable until a question is asked that needs the cloud's answer.
++Scene in seconds: 0 s the phone opens the call, the helper offers nothing; at 6 s the call opens from the local bases (LOCAL_OPEN_GRACE_S), at 7 s the offer comes and the same call takes the cloud.
++Order of events: (quiet) nobody asks anything for 10 s after the cloud came; (after) a question 2 s after the cloud, answered by the cloud. In neither order is the cloud announced as gone before the question that needs it.
++The REAL host (controlled_host.serve, ControlledMedia, NativeMediaSocket), only the phone, the helper pipe, SAPI and the roads are the stand's."""
++import helpers_always_answer as H
++from echo_sync import reserve_text
++from bk_common import BStand, Heard, Q_INERTIA, fail, local_call, run_stand
++
++class RestingRoads(dict):
++    """The rest of every reserve road of the text, whatever its key and model: every road rests until the end of the call."""
++
++    def get(self, road, default=0.0):
++        return 1e12
++
++
++def rest_every_road(host):
++    """What an earlier call left (the state of the roads is kept across the calls of the process): the first road rests too; the reserve roads rest through ``RestingRoads`` (patched in by the scene)."""
++    with reserve_text._LOCK:
++        reserve_text._PRIMARY['until'] = 1e12
++
++
++CLOUD_AT_S = 7.0            # the offer of the helper comes this long after the phone's session.update
++PHRASE = 'облако недоступно'
++
++
++def _announced(saw, before):
++    """The phrases of the system that began before ``before`` (virtual time) and say that the cloud is gone."""
++    return [i['text'] for i in saw.service if i['first'] < before and PHRASE in ' '.join(str(i['text']).casefold().split())]
++
++
++def _scene(tmp_path, ask_after):
++    stand = BStand({'codex': fail('http_429')})
++
++    async def body(host, stand):
++        rest_every_road(host)
++        t_start = host.now()
++        _, ready = await H.open_local(host)
++        assert ready, 'the call did not open at all'
++        await host.advance(max(0.0, CLOUD_AT_S - (host.now() - t_start)))
++        host.bridge.push('O', b'v=0\n')                  # the cloud connects: the 7th second
++        await host.advance(2.0)
++        if ask_after is None:                             # nobody asks: ten quiet seconds
++            await host.advance(10.0)
++            return Heard(host, t_start), host.now(), None
++        t_q = await stand.ask(host, Q_INERTIA, uid='u1', lag=0.0)
++        await host.advance(0.8)
++        await host.answer(H.cloud_answer(Q_INERTIA)[0], tid='a1')
++        await host.advance(18.0)
++        return Heard(host, t_start), t_q, t_q
++    return run_stand(tmp_path, stand, body, patches=((reserve_text, '_REST', RestingRoads()),), **local_call())
++
++
++def test_the_cloud_that_came_at_the_7th_second_is_not_announced_as_gone_before_a_question_that_needs_it(tmp_path):
++    saw, bound, t_q = _scene(tmp_path / 'quiet', None)
++    said = _announced(saw, bound)
++    assert not said, f'quiet call, the cloud came at {CLOUD_AT_S} s and nobody had asked yet, but ECHO said {said!r}'
++    saw, bound, t_q = _scene(tmp_path / 'after', 1)
++    said = _announced(saw, t_q)
++    assert not said, f'the cloud came at {CLOUD_AT_S} s, the question was asked after it, but before the question ECHO said {said!r}'
++    assert 'свойство тела сохранять' in saw.text.lower(), f'the question after the late cloud was not answered: {saw.text!r}'
+diff --git a/tests/test_r_e22_3_cloud_for_late_job.py b/tests/test_r_e22_3_cloud_for_late_job.py
+new file mode 100644
+index 000000000..720972812
+--- /dev/null
++++ b/tests/test_r_e22_3_cloud_for_late_job.py
+@@ -0,0 +1,87 @@
++"""E22.3 (the owner, 14.11 L31710: «чтобы вот всегда быстрый ответ… двойные системы, тройные системы»; D-8): the job of the open question has said nothing for ``reserve_text.NEXT_ROAD_S`` and
++the cloud has a text for it: the cloud's text is weighed at once by the SAME judges as after a failure of the job (numbers, «не», privacy), and said if they pass. The job that comes later is nobody's
++answer (it is let go as a failed one: ``cm_route._cloud_for_late_job``). A job that speaks within the bound is the answer, as before. Real ControlledMedia and wire (rig ``call``); the clock is the
++world's. Written, not run on the laptop (cloud only)."""
++from test_h3_tempo import TICK, call                                          # noqa: F401 - call is the fixture
++from test_h5_live import BAPTISM, LIVE, RIGHT, WRONG_YEAR, asked, cloud
++from echo_sync.reserve_text import NEXT_ROAD_S
++
++CAPITAL = 'Какая столица Австралии вообще'
++CLOUD_RIGHT = 'Столица Австралии — Канберра.'
++JOB_RIGHT = 'Столица Австралии — Канберра, город на юго-востоке страны.'
++
++
++import pytest
++@pytest.mark.usefixtures('no_lead')      # the lead is not the matter of this scene (tests/conftest.py)
++def test_a_cloud_text_comes_in_the_time_of_a_silent_job_and_is_said(call):
++    rig = call(**LIVE)
++    asked(rig, CAPITAL, uid='u1')
++    rig.pump(NEXT_ROAD_S + 0.5)                       # the job has said nothing
++    assert rig.said() == [], 'precondition: nothing is said while the job is silent and the cloud is mute'
++    cloud(rig, 'a1', CLOUD_RIGHT)
++    assert any('Канберра' in t for t in rig.said()), rig.said()
++
++
++@pytest.mark.usefixtures('no_lead')      # the lead is not the matter of this scene (tests/conftest.py)
++def test_a_refused_cloud_text_leaves_the_job_alive_and_it_answers(call):
++    """Critic R 2: the judges' refusal of the cloud's text does not kill the job: what the listener hears is the job's answer."""
++    rig = call(**LIVE)
++    asked(rig, BAPTISM, uid='u1')
++    rig.pump(NEXT_ROAD_S + 0.5)
++    cloud(rig, 'a1', WRONG_YEAR)
++    rig.pump(TICK * 5)
++    assert not any('восьмой' in t for t in rig.said()), 'the judges of the failure path hold here too'
++    assert not rig.fake.run(0).ended.is_set(), 'the job is still at work'
++    rig.job_says(0, RIGHT)
++    rig.job_ends(0)
++    rig.pump(TICK * 3)
++    assert any('988' in t for t in rig.said()), rig.said()
++
++
++@pytest.mark.usefixtures('no_lead')      # the lead is not the matter of this scene (tests/conftest.py)
++def test_a_cloud_that_ended_before_the_bound_is_weighed_on_the_tick(call):
++    """Critic R 3: the cloud's text came at once (1-1.5 s), the job is silent: no event of the cloud comes later, the tick weighs it when the job is NEXT_ROAD_S late."""
++    rig = call(**LIVE)
++    asked(rig, CAPITAL, uid='u1')
++    cloud(rig, 'a1', CLOUD_RIGHT)
++    assert rig.said() == [], 'precondition: set aside while the job has its time'
++    rig.pump(NEXT_ROAD_S + 0.5)
++    assert any('Канберра' in t for t in rig.said()), rig.said()
++
++
++def test_a_lead_already_said_does_not_hold_the_cloud_forever(call):
++    """Critic R 1: the lead (``lead_said``) is published before the cloud text: a late job is not let go for it, and the cloud's text after the lead is said."""
++    rig = call(**LIVE)
++    asked(rig, 'Что такое инфляция', uid='u1')
++    rig.pump(0.5)
++    assert any('Инфляция' in t for t in rig.said()), 'precondition: the lead was said'
++    rig.pump(NEXT_ROAD_S + 0.5)
++    cloud(rig, 'a1', 'Инфляция — рост цен на товары и услуги.')
++    assert any('рост цен' in t.lower() for t in rig.said()), rig.said()
++
++
++@pytest.mark.usefixtures('no_lead')      # the lead is not the matter of this scene (tests/conftest.py)
++def test_a_job_that_speaks_before_the_bound_is_the_answer_not_the_cloud(call):
++    rig = call(**LIVE)
++    asked(rig, CAPITAL, uid='u1')
++    cloud(rig, 'a1', 'Столица Австралии — Сидней.')   # in time of the job: set aside
++    assert rig.said() == [], 'the cloud is set aside while the job has its time'
++    rig.job_says(0, JOB_RIGHT)
++    rig.job_ends(0)
++    rig.pump(TICK * 3)
++    said = ' '.join(rig.said())
++    assert 'Канберра' in said and 'Сидней' not in said, said
++
++
++@pytest.mark.usefixtures('no_lead')      # the lead is not the matter of this scene (tests/conftest.py)
++def test_the_job_that_comes_after_the_cloud_text_does_not_say_it_twice(call):
++    rig = call(**LIVE)
++    asked(rig, CAPITAL, uid='u1')
++    rig.pump(NEXT_ROAD_S + 0.5)
++    cloud(rig, 'a1', CLOUD_RIGHT)
++    before = list(rig.said())
++    assert before, 'precondition: the cloud stood in'
++    rig.job_says(0, JOB_RIGHT)
++    rig.job_ends(0)
++    rig.pump(TICK * 5)
++    assert rig.said() == before, 'the late job does not break in on a portion that was said'
