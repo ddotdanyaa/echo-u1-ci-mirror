@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-E37.2",
+ "source_row": "E37",
+ "row_priority": "P0",
+ "order": 5,
+ "title": "R4 stop->ear-first->divergent final: pause without repeat",
+ "description": "Implement and verify the R4 guard: after 'stop', an ear-first divergent final must pause the stopped plan and must not revive/repeat it.",
+ "details": "1) Add tests/verify/legacy/test_v_E37.py::test_r4_stop_ear_first_divergent_final_pauses covering the sequence stop -> ear-first -> divergent final. 2) Implement state machine: on stop set plan_state=STOPPED; on ear-first while STOPPED set pending_pause=true and suppress plan revival; on divergent final while STOPPED emit pause only, assert no repeat/resume of the stopped plan. 3) Ensure the guard is exercised through real ControlledMedia on the integ-c15 branch and passes the cloud run. Pseudo-code: on_stop(){ plan_state=STOPPED; } on_ear_first(){ if(plan_state==STOPPED) pending_pause=true; } on_divergent_final(){ if(plan_state==STOPPED){ emit_pause(); suppress_repeat(); } }.",
+ "testStrategy": "tests/verify/legacy/test_v_E37.py::test_r4_stop_ear_first_divergent_final_pauses — red before fix (stopped plan revives/repeats on divergent final), green after (single pause emitted, no repeat, plan stays STOPPED). Validate via real ControlledMedia; confirm cloud run w5/V5 8379fd1c is green and fixing commit 'E37:' is reconciled with test-guard d593f6f8.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

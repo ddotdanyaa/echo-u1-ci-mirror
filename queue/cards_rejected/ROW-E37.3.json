@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-E37.3",
+ "source_row": "E37",
+ "row_priority": "P0",
+ "order": 5,
+ "title": "NOT_CODE: live stop requires phone route E24, not product code in this row",
+ "description": "The live 'stop' on the owner route is acceptance-tracked by protocol E24 and needs a phone (per evidence: 'живой стоп нужен телефон (E24)'); it is not a code task for this row. Microphone block E07.1 and voiceless stop E26.2 are separate rows.",
+ "details": "No code change. Record that the live-stop portion of ROW-E377 acceptance ('живой стоп — в протоколе E24') is owned by E24 (phone test) and is out of scope for product-code tasks here; keep owner-word links as-is. Update backlog/status only, no pytest required.",
+ "testStrategy": "",
+ "priority": "low",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "не код: live stop requires phone route E24, not product code in this row"
+}

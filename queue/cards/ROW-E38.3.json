@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E38.3",
+ "source_row": "E38",
+ "row_priority": "P0",
+ "order": 6,
+ "title": "Bind target test to SHA claude/one and wire two failing script-tests to non-H6 cause",
+ "description": "Per the evidence note, the remaining work is to bind the target test 'early answer does not cut the rest of WAV, explicit barge-in allowed' to SHA claude/one, and to record that the two script-tests that currently fail do so for reasons other than H6 (L10 not done; L13/L14 unused by scenes), so the row's PASS→FAIL flip is traceable and the blocker state is explained, not silently carried.",
+ "details": "1) Register the target test in the out-of-git test registry with the binding `sha: claude/one` and the acceptance text verbatim from the evidence line. 2) Add a cause annotation for the two failing script-tests: record `cause != H6` with the stated reasons (L10 not done; L13/L14 not used by scenes) so the row's PASS→FAIL flip is justified by evidence, not by the failing tests. 3) Do not move the checker or the paired measurement into the repo (sync17.11 decision: no code and no test place on the branch; handed to I2/I4) — the binding lives in the out-of-git registry next to the freeze marker from task 1. 4) Update the row state: blocker stays, `частично` evidence updated with the new binding and cause annotations; owner-word links ⟦OWNER_WORDS.md:N⟧ kept as-is.",
+ "testStrategy": "pytest::test_target_test_bound_to_sha_claude_one — read the registry entry for the target test; assert sha equals claude/one and the acceptance text matches verbatim (red before binding: entry missing or sha mismatched; green after: exact match). pytest::test_two_script_failures_annotated_not_h6 — assert both failing script-test IDs carry a cause annotation with `cause != H6` and the stated reason text; assert the row verdict flip PASS→FAIL references these annotations rather than the raw failures.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-E38.1",
+ "source_row": "E38",
+ "row_priority": "P0",
+ "order": 6,
+ "title": "Freeze checker_id and recalculate c13/c14 with one version",
+ "description": "Implement the acceptance condition for ROW-E38: freeze the checker_id (cdb5b6559b97a246) by the end of node H0 (A4), recalculate corpora c13 and c14 with a single checker version, and guarantee that raw numbers and old SUMMARY files are never overwritten. scripts/scenario_engine.py is outside git, so the freeze is a hash-pinned marker, not an in-repo commit.",
+ "details": "1) Add a freeze routine in the out-of-git checker workspace: write checker_id (cdb5b6559b97a246) plus a SHA of the current scripts/scenario_engine.py tree into a marker file (e.g. checker.freeze.json) at the end of node H0; the marker is the only accepted input for any later c13/c14 run. 2) Implement recalc: a single entry point `recalc_corpus(c13|c14, freeze_marker)` that reads the frozen checker_id, runs both corpora with that exact version, and writes results to NEW files (raw numbers and old SUMMARY are opened read-only; any write attempt to them raises). 3) Patch a4-stand only up to the freeze marker; after the marker, every change requires a new checker_id plus a full re-both-sides recalc. Pseudo-code: `def freeze_checker(ws): marker = {\"checker_id\": ws.current_id, \"tree_sha\": sha(ws.tree)}; write_new(marker_path, marker); lock_paths(RAW_PATHS, SUMMARY_PATHS)`. 4) Keep owner-word references ⟦OWNER_WORDS.md:N⟧ as literal links in the marker metadata.",
+ "testStrategy": "pytest::test_freeze_writes_marker_and_locks_raws — run freeze_checker on a fixture workspace containing sample raw numbers and an old SUMMARY; assert marker file exists with checker_id cdb5b6559b97a246 and tree_sha matching the fixture tree; assert a subsequent recalc attempt to write a raw/SUMMARY path raises (red before the lock: write succeeds; green after: write raises). pytest::test_recalc_c13_c14_single_version — run recalc_corpus for c13 and c14 against the same marker; assert both result files carry the same checker_id and neither raw numbers nor old SUMMARY changed on disk (hash before/after).",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}
