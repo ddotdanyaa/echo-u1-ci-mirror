@@ -37,6 +37,9 @@ steps:
         for (const pool of ["toy", "echo"]) stageIntent(file, { version: INTENT_VERSION, intent_id: `intent:${crypto.randomUUID()}`, kind: "dispatch_next", parameters: { pool, max_claims: 20, max_dispatches: 20 } });
         fs.mkdirSync("/tmp/gh-aw/agent", { recursive: true });
         fs.writeFileSync("/tmp/gh-aw/agent/harness.sh", "#!/bin/bash\necho '{\"type\":\"result\",\"status\":\"success\",\"stats\":{}}'\n", { mode: 0o755 });
+concurrency:
+  group: ghaw-dispatcher
+  cancel-in-progress: false
 timeout-minutes: 10
 strict: true
 ---
