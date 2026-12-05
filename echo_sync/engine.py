@@ -26,6 +26,7 @@ from .textutil import STOPWORDS, WORDS, norm_words, normalize, stems, syllables
 from .user_intents import return_topic
 
 SILENT = 'NO_REPLY'  # The explicitly opted-in host profile hides this successful marker.
+UNASKED = 'UNASKED'  # A question turn that has not been asked yet.
 READY_REPLY = 'Я готов. Задайте вопрос.'
 INLINE_GAP = ' … '
 # The replays that are a REQUEST to hear the portion («не расслышал», «что?», «как?», a phrase of the clarification list): they end a
@@ -840,7 +841,7 @@ class EchoEngine:
             revision = state['revision'] + 1
             state.update(revision=revision, answer='', chunks=[], chunk_index=0, completed=True, pending_turn=None)
             for key in ('sources', 'retrieval_status', 'retrieved_at', 'streaming', 'stream_waiting_next', 'stream_turn_id',
-                        'paused', 'spoken_base', 'attempt_at', 'abandoned'):
+                        'spoken_base', 'attempt_at', 'abandoned'):
                 state.pop(key, None)
             if reason == 'abandoned' and entry is not None and entry.get('status') == 'interrupted' and type(state.get('entry')) is int:
                 state['abandoned'] = state['entry']      # c8b: «повтори» may bring it back (going_on)
