@@ -47,7 +47,7 @@ jobs:
             elif verify_base "$base"; then
               if [ -f fg/$Q/ready/$id.json ] && [ "$base" = claude/one ]; then
                 # fac-147: claude/one сливает Trunk Merge Queue; проверенный воркером PR ставится в очередь меткой один раз
-                if gh pr view "$n" --json labels --jq '[.labels[].name]|index("trunk-sent")' | grep -q null; then
+                if ! gh pr view "$n" --json labels --jq '.labels[].name' | grep -qx trunk-sent; then
                   gh pr edit "$n" --add-label trunk-merge-queue-submit --add-label trunk-sent >/dev/null && echo "$id: проверен воркером -> очередь Trunk"
                 else echo "$id: уже отдан в Trunk"; fi
               elif [ -f fg/$Q/ready/$id.json ]; then kick="$kick $base"; echo "$id: ready лежит (проверен воркером)"
