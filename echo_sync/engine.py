@@ -852,14 +852,38 @@ class EchoEngine:
     def resume_entry(self, session_id, index, explicit=False):
         """G3: the answer of history entry ``index``, which a newer answer took over, is the answer again (the restore of «продолжай», ruling 4c, without the
         words): what is current now is closed as a new question closes it, a new revision, the entry's unspoken portions, cursor 0. Returns the portion that
-        waits, or None when the entry cannot be resumed (``_unfinished_entries``). ``explicit``: the listener said «продолжай» (U14-S8: the long window of the next day)."""
+        waits, or None when the entry cannot be resumed (``_unfinished_entries``). ``explicit``: the listener said «продолжай» (U14-S8: the long window of the next day).
+
+        H6.2 (ROW-E35.1): an interrupted or rejected plan stays halted - no stale auto-resumption. Without an explicit continue an old plan returns only when
+        no newer answer exists, the chunk age is strictly < 30s, and the listener was actively positioned on it. A timestamp difference of 30s or more, or a
+        newer answer published after the entry, rejects the resumption."""
         cfg = resolve(self.settings)
         with self._db() as db:
             db.execute('BEGIN IMMEDIATE')
             state = self._read_state(db, session_id)
             now = self.clock()
-            if not state or index not in _unfinished_entries(state, now, max(cfg['resume_window_s'], RESUME_NEXT_DAY_S) if explicit else cfg['resume_window_s']):
+            window_s = max(cfg['resume_window_s'], RESUME_NEXT_DAY_S) if explicit else cfg['resume_window_s']
+            if not state or index not in _unfinished_entries(state, now, window_s):
                 return None
+            entry = state['history'][index]
+            at = entry.get('at')
+            if not explicit:
+                # The chunk age is strictly under 30s: a difference of 30s or more keeps the plan halted.
+                if type(at) not in (int, float) or now - at >= 30.0:
+                    return None
+                # A newer answer published after this entry keeps the old plan halted.
+                history = state.get('history') or []
+                if any(isinstance(other, dict) and type(other.get('at')) in (int, float) and other['at'] > at
+                       for i, other in enumerate(history) if i != index):
+                    return None
+                # The listener must be actively positioned on the entry: it is the current one (or none is current yet),
+                # the dictation is not completed and no other question is in flight. Its own portions being the plan is
+                # exactly what "positioned on it" means, not a reason to refuse.
+                current = state.get('entry')
+                if current is not None and current != index:
+                    return None
+                if state.get('completed') or state.get('pending_turn'):
+                    return None
             revision = state['revision'] + 1
             _close_entry(state)
             _restore(state, index, revision, now)
