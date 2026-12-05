@@ -1,5 +1,10 @@
 {
   "entries": {
+    "ddotdanyaa/echo-u1-ci-mirror/.github/actions/aider-worker@main": {
+      "repo": "ddotdanyaa/echo-u1-ci-mirror/.github/actions/aider-worker",
+      "version": "main",
+      "sha": "35a1439e6067b5ef5f0fed8123734296ec0a7f18"
+    },
     "github/gh-aw-actions/setup@v1.2.2": {
       "repo": "github/gh-aw-actions/setup",
       "version": "v1.2.2",
