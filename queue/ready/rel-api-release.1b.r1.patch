@@ -1,0 +1,83 @@
+diff --git a/echo_sync/build_info.py b/echo_sync/build_info.py
+index 984ea50..643694a 100644
+--- a/echo_sync/build_info.py
++++ b/echo_sync/build_info.py
+@@ -72,3 +72,29 @@ def fingerprint(settings=None):
+     out = {'build': build_id(), 'modules': modules, 'prompt': prompt, 'flags': flags}
+     out['digest'] = hashlib.sha256(json.dumps(out, sort_keys=True).encode()).hexdigest()[:12]
+     return out
++
++
++def _release_sha(root=None):
++    """rel-api-release.1b: the SHA of the deployed tree at ``root``: ``release_info(root)['sha']`` when that module is available, else the build_id of the folder (12 hex, first word). Never raises."""
++    try:
++        from echo_sync.release_info import release_info
++        return (release_info(root) or {}).get('sha') or 'unknown'
++    except Exception:     # noqa: BLE001 - rel-api-release.1a not loaded yet: fall back to the build id
++        return _build_id_at(root) if root is not None else build_id(root)
++
++
++def strict_version_check(expected, root=None):
++    """rel-api-release.1b (-StrictVersion): compare the SHA of the deployed tree (``_release_sha(root)``) with ``expected``.
++
++    Returns ``{'ok': bool, 'expected': str, 'actual': str}``. ``ok`` is true only when ``actual == expected`` and ``actual != 'unknown'``.
++    ``expected`` is normalized to its first 12 lower-case hex characters; an empty or non-hex ``expected`` yields ``ok=False``. Never raises.
++    """
++    actual = (_release_sha(root) or 'unknown').strip().lower()
++    exp = (expected or '').strip().lower()[:12]
++    try:
++        int(exp, 16)
++        hex_ok = bool(exp)
++    except ValueError:
++        hex_ok = False
++    ok = hex_ok and actual != 'unknown' and actual == exp
++    return {'ok': ok, 'expected': exp, 'actual': actual}
+diff --git a/tests/test_card_rel_api_release_1b.py b/tests/test_card_rel_api_release_1b.py
+new file mode 100644
+index 0000000..cf04bf5
+--- /dev/null
++++ b/tests/test_card_rel_api_release_1b.py
+@@ -0,0 +1,43 @@
++"""Карточка rel-api-release.1b: Проверка версии при выкладке (-StrictVersion).
++
++``strict_version_check`` в ``echo_sync/build_info.py`` сверяет SHA выложенного
++дерева (release_info(root)['sha']) с ожидаемым; при несовпадении ok=False (откат
++выкладки - отдельная работа вне этой карточки). До правки кода функции нет -
++тест красный; после правки зелёный. Тест идёт через настоящий код проекта.
++"""
++import pathlib
++
++import pytest
++
++from echo_sync.build_info import strict_version_check
++
++
++def _write_build(root, text):
++    pathlib.Path(root, 'BUILD').write_text(text, encoding='utf-8')
++
++
++def test_build_matches_full_sha_ok(tmp_path):
++    _write_build(tmp_path, 'a1b2c3d4e5f6')
++    got = strict_version_check('a1b2c3d4e5f6aaaaaaaa', root=str(tmp_path))
++    assert got['ok'] is True
++    assert got['expected'] == 'a1b2c3d4e5f6'
++    assert got['actual'] == 'a1b2c3d4e5f6'
++
++
++def test_build_mismatched_sha_ok_false(tmp_path):
++    _write_build(tmp_path, 'a1b2c3d4e5f6')
++    got = strict_version_check('ffffffffffff', root=str(tmp_path))
++    assert got['ok'] is False
++    assert got['actual'] == 'a1b2c3d4e5f6'
++
++
++def test_no_build_ok_false_even_with_unknown_expected(tmp_path):
++    got = strict_version_check('unknown', root=str(tmp_path))
++    assert got['ok'] is False
++
++
++@pytest.mark.parametrize('expected', ['', 'zzz'])
++def test_empty_or_nonhex_expected_ok_false_no_exception(tmp_path, expected):
++    _write_build(tmp_path, 'a1b2c3d4e5f6')
++    got = strict_version_check(expected, root=str(tmp_path))
++    assert got['ok'] is False
