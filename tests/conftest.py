@@ -29,3 +29,11 @@ def _stand_patches_come_back():
         S.host_kwargs = _FIRST['host_kwargs']
     if FT is not None:
         FT.threading = threading
+
+
+@pytest.fixture
+def no_lead(monkeypatch):
+    """The lead of the question is not the matter of the scenes that name this fixture: it is taken out of THEIR scenes only (the lead has its own scenes)."""
+    from echo_sync import cm_answer
+    monkeypatch.setattr(cm_answer, 'lead_for_call', lambda *args, **kwargs: None)
+    yield
