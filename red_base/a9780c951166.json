@@ -1,13 +1,17 @@
 {
-  "collected": 23,
-  "failed": {
-    "tests/test_known.py::test_known_red": {
-      "exc": "assert",
-      "where": "tests/test_known.py:2"
-    }
+ "collected": 23,
+ "failed": {
+  "tests/test_known.py::test_known_red": {
+   "exc": "assert",
+   "where": "tests/test_known.py:2"
   },
-  "flaky": [],
-  "skipped": [],
-  "sha": "a9780c95116698b69bc335b83ee24faf6f69169c",
-  "since_full": 0
+  "tests/test_known.py::test_fake_timeout": {
+   "exc": "Timeout",
+   "where": ""
+  }
+ },
+ "flaky": [],
+ "skipped": [],
+ "sha": "a9780c95116698b69bc335b83ee24faf6f69169c",
+ "since_full": 5
 }
