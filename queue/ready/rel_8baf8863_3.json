@@ -1,0 +1,22 @@
+{
+ "id": "rel_8baf8863_3",
+ "source": "s3_lane2 card 1ffdace7 (kind rel, base-v8 41b4752e minus fix); fix = git diff 1ffdace7 41b4752e -- echo_sync, 3-way on f23dbb3b; test files from 41b4752e, LF",
+ "affected_tests": [
+  "tests/test_search_identity_meaning.py::test_same_meaning_distinguishes_cases",
+  "tests/test_a3_search.py::test_same_meaning_with_numbers_and_negation_protected",
+  "tests/test_q_ends.py::test_two_roads_over_the_same_places_are_not_one_question",
+  "tests/test_q_ends.py::test_the_same_road_said_twice_is_one_question"
+ ],
+ "note": "",
+ "order": 11,
+ "code_files": [
+  "echo_sync/search_identity.py"
+ ],
+ "test_files_added": [
+  "tests/test_q_ends.py",
+  "tests/test_search_identity_meaning.py"
+ ],
+ "group": "extra",
+ "suspect": true,
+ "suspect_of": "47449860937"
+}
