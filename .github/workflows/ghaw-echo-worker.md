@@ -29,11 +29,6 @@ safe-outputs:
     max-patch-files: 20
     labels: [trunk-merge-queue-submit]
     github-token: ${{ secrets.GH_AW_GITHUB_TOKEN }}
-  dispatch-workflow:
-    workflows: [ghaw-toy-dispatcher]
-    target-ref: ${{ github.event.repository.default_branch }}
-    max: 1
-    github-token: ${{ secrets.GITHUB_TOKEN }}
 pre-agent-steps:
   - name: Stage 0 - apply card patch without a model
     id: stage0
@@ -114,11 +109,24 @@ pre-agent-steps:
           pr = {"title": c["card_id"] + ": " + c["title"], "body": body, "branch": "ghaw/" + c["card_id"]}
           lines.append("safeoutputs create_pull_request " + shlex.quote(json.dumps(pr, ensure_ascii=False)))
           lines.append(fin("completed"))
-      lines.append("safeoutputs dispatch_workflow " + shlex.quote(json.dumps({"workflow_name": "ghaw-toy-dispatcher"})))
       lines.append("""echo '{"type":"result","status":"success","stats":{}}'""")
       open("/tmp/gh-aw/agent/harness.sh", "w").write(chr(10).join(lines) + chr(10))
       os.chmod("/tmp/gh-aw/agent/harness.sh", 0o755)
       PY
+jobs:
+  kick-dispatcher:
+    needs: [safe_outputs]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: write
+    steps:
+      - name: Kick dispatcher (workflow_dispatch by GITHUB_TOKEN)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run ghaw-toy-dispatcher.lock.yml --ref main
 concurrency:
   group: "gh-aw-ghaw-echo-worker-${{ github.run_id }}"
   cancel-in-progress: false
