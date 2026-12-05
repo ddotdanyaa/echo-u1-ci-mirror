@@ -1,0 +1,45 @@
+{
+ "id": "toy-wsum.1",
+ "order": 6,
+ "status": "already_done",
+ "reason": "тест карточки зелёный на базе: поведение уже есть",
+ "source": "aider:GigaChat-4-708B-A41B",
+ "source_row": "toy-wsum",
+ "mode": "card",
+ "affected_tests": [
+  "tests/test_card_toy_wsum_1.py"
+ ],
+ "code_files": [],
+ "test_files_added": [],
+ "group": "toy",
+ "note": "",
+ "narrow_tests": {
+  "rc": 0,
+  "summary": "3 passed in 0.01s"
+ },
+ "missing": [],
+ "base_signature": "ok",
+ "neighbors": {},
+ "passes": 0,
+ "tier_final": "coder",
+ "requests": 4,
+ "ok_calls": 3,
+ "failed_calls": 1,
+ "models": {
+  "GigaChat-4-708B-A41B": 2,
+  "gemma-4-31b-it": 1
+ },
+ "tokens": [
+  5837,
+  1643
+ ],
+ "aider_secs": 89.5,
+ "first_ok_after_s": 42.7,
+ "first_fail_after_s": 43.2,
+ "diff_bytes": 0,
+ "apply_check": "none",
+ "preflight_secs": 3.3,
+ "class": "",
+ "contract": "",
+ "hold_reason": "тест карточки зелёный на базе: поведение уже есть"
+}
