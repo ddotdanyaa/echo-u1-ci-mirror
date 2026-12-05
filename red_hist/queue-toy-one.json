@@ -94,5 +94,18 @@
       "tests/test_t42.py::test_t42_bad"
     ],
     "at": "2026-12-05T03:43:09Z"
+  },
+  {
+    "run": "47474796533",
+    "ids": [
+      "TOY-43",
+      "toy-lerp.1",
+      "GHAW-14",
+      "GHAW-15"
+    ],
+    "reds": [
+      "tests/test_t43.py::test_t43_bad"
+    ],
+    "at": "2026-12-05T03:49:19Z"
   }
 ]
