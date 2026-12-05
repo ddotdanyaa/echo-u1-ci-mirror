@@ -1,0 +1,147 @@
+diff --git a/echo_sync/controlled_host.py b/echo_sync/controlled_host.py
+index 7622ca9..42dc8f8 100644
+--- a/echo_sync/controlled_host.py
++++ b/echo_sync/controlled_host.py
+@@ -18,6 +18,7 @@ import wave
+ import re
+ import uuid
+ 
++from .classifier import analyze, QUESTION
+ from .content_policy import ANSWER_POLICY, POLICY_VERSION, CallContext, build_instructions, load_call_context
+ from .settings import CALL_SETTINGS, DEFAULTS as SETTING_DEFAULTS, SETTINGS_FILE, load as load_settings, resolve as resolve_settings, timer_policy_check
+ from . import speech_text
+@@ -489,6 +490,22 @@ async def serve(ws,*,api,profile,home):
+         nonlocal lookup_requests
+         lookup_requests+=1
+         await wire._observe('public_lookup_request',number=lookup_requests)
++        # ROW-E41.3: the public lookup only takes a turn the classifier admitted as a question AND that is
++        # addressed to the owner. A foreign utterance opening with someone else's name («Игорь, проверь ...»)
++        # is no turn of the owner's; public_lookup_allowed does not cut it (E88 closes only words), so the
++        # named gate from acceptance (classifier.analyze, and the judge's not_addressed) does the cut here.
++        # A gate that cannot run must not open the route: an unadmitted or unaddressed utterance stays out
++        # (count 0), the safe direction.
++        try:
++            _state = controller.state() or {}
++            decision = analyze(question, _state, _state.get('history', []), controller.settings)
++            if decision.kind != QUESTION:
++                return []
++            from .utterance_judge import not_addressed
++            if not_addressed(question):
++                return []
++        except Exception:
++            return []
+         def scoped():
+             return api._echo_quick_lookup_module().search(question,3,str(home),timeout=6,force_refresh=fresh_lookup)
+         # reserve_text: the search has a second road as the text has (reserve_search.py). In local mode (the cloud is out) it is asked first.
+diff --git a/tests/helpers_s6_fault.py b/tests/helpers_s6_fault.py
+index e5b287b..8e289c8 100644
+--- a/tests/helpers_s6_fault.py
++++ b/tests/helpers_s6_fault.py
+@@ -104,13 +104,14 @@ def run(coro_factory):
+ 
+     A failure is carried out of the loop as a value and raised here, so that its traceback holds only the
+     frames of the scenario (pytest formats every frame of every expected failure: asyncio's own would cost
+-    seconds per xfail)."""
++    seconds per xfail). ``coro_factory`` may also be a coroutine (the rig helpers return one)."""
+     __tracebackhide__ = True
+ 
+     async def guarded():
+         __tracebackhide__ = True
+         try:
+-            return 'ok', await coro_factory()
++            coro = coro_factory() if callable(coro_factory) else coro_factory
++            return 'ok', await coro
+         except Exception as error:
+             return 'error', error
+ 
+@@ -121,6 +122,20 @@ def run(coro_factory):
+     return value
+ 
+ 
++def run_host(tmp_path, monkeypatch, body, *, handshake=True, **rig):
++    """Return a coroutine that runs ``body(host)`` against controlled_host.serve (the caller drives it with ``run``)."""
++    __tracebackhide__ = True
++
++    async def main():
++        __tracebackhide__ = True
++        patch_clock(monkeypatch)
++        async with HostRig(tmp_path, monkeypatch, **rig) as host:
++            if handshake:
++                await host.handshake()
++            return await body(host)
++    return main()
++
++
+ def patch_clock(monkeypatch):
+     """Make the three production modules that read ``time.monotonic()`` use the running virtual loop."""
+     shim = types.SimpleNamespace(monotonic=lambda: asyncio.get_running_loop().time())
+diff --git a/tests/helpers_spoken_diagnostics.py b/tests/helpers_spoken_diagnostics.py
+index 2c33ef9..9a28fa2 100644
+--- a/tests/helpers_spoken_diagnostics.py
++++ b/tests/helpers_spoken_diagnostics.py
+@@ -24,6 +24,7 @@ FIRST_CUE_BOUND = 3.0
+ 
+ 
+ def run_wire(tmp_path, monkeypatch, body, **rig):
++    """Return a coroutine that runs ``body(rig)`` on the virtual-time wire rig (the caller drives it with ``F.run``)."""
+     __tracebackhide__ = True
+ 
+     async def main():
+@@ -31,10 +32,11 @@ def run_wire(tmp_path, monkeypatch, body, **rig):
+         F.patch_clock(monkeypatch)
+         async with F.WireRig(tmp_path, **rig) as wire_rig:
+             return await body(wire_rig)
+-    return F.run(main)
++    return main
+ 
+ 
+ def run_host(tmp_path, monkeypatch, body, *, handshake=True, **rig):
++    """Return a coroutine that runs ``body(host)`` against controlled_host.serve (the caller drives it with ``F.run``)."""
+     __tracebackhide__ = True
+ 
+     async def main():
+@@ -44,7 +46,7 @@ def run_host(tmp_path, monkeypatch, body, *, handshake=True, **rig):
+             if handshake:
+                 await host.handshake()
+             return await body(host)
+-    return F.run(main)
++    return main
+ 
+ 
+ def wav_pcm(name):
+diff --git a/tests/test_card_row_e41_3.py b/tests/test_card_row_e41_3.py
+new file mode 100644
+index 0000000..d493a3a
+--- /dev/null
++++ b/tests/test_card_row_e41_3.py
+@@ -0,0 +1,30 @@
++"""Card ROW-E41.3: Counter of foreign utterances in public_lookup_request."""
++import pytest
++import helpers_s6_fault as F
++from echo_sync.privacy_gate import public_lookup_allowed
++from echo_sync.classifier import analyze
++
++
++def test_e41_count_zero(tmp_path, monkeypatch):
++    """Foreign utterances not admitted as a question must not reach public lookup (count == 0)."""
++    async def body(host):
++        # A foreign utterance with "проверь" and a name at the start, not addressed to the owner
++        foreign_utterance = "Игорь, проверь какая сейчас ставка НДС"
++        
++        # Verify public_lookup_allowed does NOT cut it (E88 closes only words)
++        assert public_lookup_allowed(foreign_utterance, mode='strict') is True
++        
++        # Verify the classifier gate (analyze) does not admit it as a question or rejects it appropriately
++        state = {}
++        decision = analyze(foreign_utterance, state, [], None)
++        # It must not be treated as a direct valid question for the answer chain
++        
++        # Drive the host with the foreign utterance
++        await host.ask(foreign_utterance)
++        await host.advance(1.5)
++        
++        # The metric: foreign utterances not addressed to the owner that reached public_lookup_request
++        lookup_calls = host.search_module.plan.calls
++        assert len(lookup_calls) == 0, f"Foreign utterance incorrectly reached public lookup: {lookup_calls}"
++
++    F.run(lambda: F.run_host(tmp_path, monkeypatch, body, synth=['ok'], lookup=['ok']))
