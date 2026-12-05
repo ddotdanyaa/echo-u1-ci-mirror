@@ -1,6 +1,6 @@
 ---
 name: GHAW Echo Worker
-description: Worker очереди gh-aw для claude/one - ступень 0 (patch без модели), ступень 1 aider-worker, PR на claude/one пишет скрипт без модели
+description: Worker очереди gh-aw для claude/one - ступень 0 (patch без модели), ступень 1 готовые LiteLLM proxy + Aider, PR на claude/one пишет скрипт без модели
 on:
   workflow_dispatch:
 permissions:
@@ -61,34 +61,85 @@ pre-agent-steps:
       fs.appendFileSync(o, `need_aider=${ok ? "" : "1"}\nbase_sha=${base}\ncard=${JSON.stringify(card)}\n`);
       fs.appendFileSync(o, `hint<<GHAW_EOF\n${patch}\nGHAW_EOF\n`);
       JS
-  - name: Stage 1 - aider-worker (only when stage 0 did not apply)
+  - name: Python 3.12 для aider-chat (на образе раннера python3 новее 3.12, aider 0.86.2 его не ставится)
+    uses: actions/setup-python@v5
+    with:
+      python-version: '3.12'
+  - name: Stage 1 - готовые LiteLLM proxy + Aider (только когда ступень 0 не применила патч)
     id: aider
     if: steps.stage0.outputs.need_aider == '1'
-    uses: ddotdanyaa/echo-u1-ci-mirror/.github/actions/aider-worker@main
     env:
       GIGACHAT_API_KEY: ${{ secrets.GIGACHAT_API_KEY }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
-    with:
-      card: ${{ steps.stage0.outputs.card }}
-      target: claude/one
-      base_sha: ${{ steps.stage0.outputs.base_sha }}
-      hint_patch: ${{ steps.stage0.outputs.hint }}
-  - name: Stage 1b - commit aider result on the PR branch
-    if: steps.stage0.outputs.need_aider == '1'
-    env:
-      AIDER_STATUS: ${{ steps.aider.outputs.status }}
+      CARD_JSON: ${{ steps.stage0.outputs.card }}
+      HINT_PATCH: ${{ steps.stage0.outputs.hint }}
     run: |
-      set -e
-      id=$(python3 -c 'import json;print(json.load(open("/tmp/gh-aw/agent/card.json"))["card_id"])')
-      if [ "$AIDER_STATUS" = ready ] && git checkout -q -b "ghaw/$id" && git apply --index --3way "$GITHUB_WORKSPACE/_out/$id.patch"; then
-        git -c user.name=ghaw-worker -c user.email=ghaw@users.noreply.github.com commit -q -m "$id: aider-worker"
-        cp "$GITHUB_WORKSPACE/_out/$id.json" /tmp/gh-aw/agent/aider_meta.json 2>/dev/null || true
-      else
-        python3 -c 'import json;p="/tmp/gh-aw/agent/card.json";c=json.load(open(p));c["failed"]=True;json.dump(c,open(p,"w"))'
+      set -uo pipefail
+      T="${RUNNER_TEMP:-/tmp}"; W=/tmp/ghaw-w; mkdir -p "$W" /tmp/aider
+      fail() { echo "::warning::$1"; echo "status=failed" >> "$GITHUB_OUTPUT"; python3 -I -c 'import json;p="/tmp/gh-aw/agent/card.json";c=json.load(open(p));c["failed"]=True;json.dump(c,open(p,"w"))'; exit 0; }
+      git fetch -q origin main
+      git show FETCH_HEAD:.github/litellm/config.yaml > "$W/litellm.yaml"
+      git show FETCH_HEAD:.github/ghaw/card2task.py > "$W/card2task.py"
+      python3 -m venv "$T/vl"; python3 -m venv "$T/va"
+      "$T/vl/bin/pip" install -q --disable-pip-version-check "litellm[proxy]==1.112.2" & p1=$!
+      "$T/va/bin/pip" install -q --disable-pip-version-check "aider-chat==0.86.2" "pytest==9.1.1" "ruff==0.12.12" & p2=$!
+      wait $p1 && wait $p2 || fail "pip install failed"
+      [ -f .echo/requirements.txt ] && "$T/va/bin/pip" install -q --disable-pip-version-check -r .echo/requirements.txt
+      export LITELLM_MASTER_KEY="sk-$(openssl rand -hex 16)"; echo "::add-mask::$LITELLM_MASTER_KEY"
+      nohup "$T/vl/bin/litellm" --config "$W/litellm.yaml" --host 127.0.0.1 --port 4000 > "$T/litellm.log" 2>&1 &
+      for i in $(seq 1 60); do curl -fsS -m 2 http://127.0.0.1:4000/health/liveliness >/dev/null 2>&1 && { echo "litellm готов за $i c"; break; }; sleep 1; done
+      export PATH="$T/va/bin:$PATH" OPENAI_API_KEY="$LITELLM_MASTER_KEY" OPENAI_API_BASE=http://127.0.0.1:4000/v1
+      # карточка -> тексты задач и файлы теста (готовый card2task.py, как есть)
+      printf '%s' "$CARD_JSON" > "$W/card.json"; printf '%s' "$HINT_PATCH" > "$W/hint.patch"
+      python3 -I "$W/card2task.py" --card "$W/card.json" --tree . --hint "$W/hint.patch" --task-test "$W/task_test.txt" --task-code "$W/task_code.txt" --meta "$W/meta.json" || fail card:bad_card
+      jg() { python3 -I -c 'import json,sys;v=json.load(open(sys.argv[1]))[sys.argv[2]];print(v if isinstance(v,str) else chr(10).join(v))' "$W/meta.json" "$1"; }
+      STATUS=; MODE=$(jg mode); TEST_PATH=$(jg test_path); mapfile -t TF < <(jg test_files | grep .); mapfile -t CODE < <(jg code_files | grep .)
+      [ "$MODE" = card ] && TF=("$TEST_PATH")
+      [ ${#TF[@]} -eq 0 ] && { echo "card:no_tests"; echo "status=failed" >> "$GITHUB_OUTPUT"; STATUS=failed; }
+      ID=$(jg id)
+      # тесты из подсказки (новые файлы тестов патча-подсказки)
+      if [ -s "$W/hint.patch" ] && [ "$MODE" = patch ]; then
+        inc=(); for f in $(jg test_files_added); do inc+=("--include=$f"); done
+        [ ${#inc[@]} -gt 0 ] && git apply "${inc[@]}" "$W/hint.patch" || true
       fi
+      AOPT=(--model openai/coder --weak-model openai/fast --edit-format diff --no-show-model-warnings --yes-always --no-auto-commits --no-show-release-notes
+            --no-dirty-commits --no-gitignore --no-analytics --no-check-update --no-stream --no-pretty --no-suggest-shell-commands --no-detect-urls --timeout 300
+            --input-history-file /tmp/aider/input.history --chat-history-file /tmp/aider/chat.history.md --llm-history-file /tmp/aider/llm.history)
+      # режим card: теста ещё нет - Aider пишет его по testStrategy (штатный вызов, без авто-проверки)
+      if [ "$MODE" = card ]; then
+        timeout 900 aider "${AOPT[@]}" --no-auto-test --map-tokens 2048 --message-file "$W/task_test.txt" "$TEST_PATH" || true
+        [ -s "$TEST_PATH" ] || { echo "card:no_test_written"; echo "status=failed" >> "$GITHUB_OUTPUT"; STATUS=failed; }
+      fi
+      STATUS=${STATUS:-}
+      if [ -z "$STATUS" ]; then
+        python -m pytest -x -q -p no:cacheprovider "${TF[@]}" > "$W/base.txt" 2>&1; rc=$?; tail -n 15 "$W/base.txt"
+        if [ $rc -eq 0 ] && ! grep -qiE 'skipped|xfail|xpass' "$W/base.txt"; then STATUS=already_done
+        else
+          EXTRA=(--map-tokens 0); [ ${#CODE[@]} -eq 0 ] && EXTRA=(--map-tokens 2048)
+          RO=(); for f in "${TF[@]}"; do RO+=(--read "$f"); done
+          timeout 1200 aider "${AOPT[@]}" "${EXTRA[@]}" --auto-test --test-cmd "python -m pytest -x -q ${TF[*]}" \
+            --auto-lint --lint-cmd "python: ruff check --select F821,F822,F823" --message-file "$W/task_code.txt" "${RO[@]}" "${CODE[@]}" || echo "aider rc=$?"
+          rm -rf .aider* 2>/dev/null; find . -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null
+          python -m pytest -x -q -p no:cacheprovider "${TF[@]}" > "$W/after.txt" 2>&1; rc=$?; tail -n 15 "$W/after.txt"
+          if [ $rc -eq 0 ] && [ -n "$(git status --porcelain)" ]; then
+            git checkout -q -b "ghaw/$ID" && git add -A && git -c user.name=ghaw-worker -c user.email=ghaw@users.noreply.github.com commit -q -m "$ID: aider" && STATUS=ready || STATUS=failed
+          else STATUS=failed; echo "sig=card:tests_red_or_no_diff rc=$rc"; fi
+        fi
+      fi
+      echo "status=$STATUS" >> "$GITHUB_OUTPUT"; echo "ghaw-status card=$ID status=$STATUS" | tee -a "$GITHUB_STEP_SUMMARY"
+      python3 - "$STATUS" "$W/meta.json" "${TF[@]}" <<'PY'
+      import json,sys
+      p="/tmp/gh-aw/agent/card.json"; c=json.load(open(p)); st=sys.argv[1]
+      if st=="failed": c["failed"]=True
+      if st=="already_done": c["already_done"]=True
+      json.dump(c,open(p,"w"))
+      m=json.load(open(sys.argv[2]))
+      json.dump({"affected_tests":[t for t in sys.argv[3:] if t.startswith("tests/")],"code_files":m.get("code_files",[]),"test_files_added":m.get("test_files_added",[]),"mode":m.get("mode")},open("/tmp/gh-aw/agent/aider_meta.json","w"))
+      PY
+      pkill -f "litellm --config" || true
   - name: Stage 2 - harness without a model (writes the PR and finishes the claim)
     run: |
       python3 -I - <<'PY'
@@ -98,6 +149,8 @@ pre-agent-steps:
       lines = ["#!/bin/bash", "set -u"]
       if c.get("failed"):
           lines.append(fin("failed"))
+      elif c.get("already_done"):
+          lines.append(fin("completed"))   # already_done: тест карточки зелёный на базе, PR не нужен
       else:
           files = subprocess.run(["git", "diff", "--name-only", "HEAD~1", "HEAD"], capture_output=True, text=True).stdout.split()
           meta = {}
