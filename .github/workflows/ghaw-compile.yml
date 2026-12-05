@@ -25,7 +25,7 @@ jobs:
           (cd /tmp/gha && grep " linux-amd64$" checksums.txt | sha256sum -c -) && install -m755 /tmp/gha/linux-amd64 /usr/local/bin/gh-aw
           gh-aw version
       - name: compile
-        run: gh-aw compile ${{ inputs.names }} --verbose 2>&1 | tail -n 60
+        run: set -o pipefail; gh-aw compile ${{ inputs.names }} --verbose 2>&1 | tail -n 60
       - run: git status --short; mkdir -p out; cp -r .github/workflows/*.lock.yml out/ ; ls .github/aw 2>/dev/null && cp -r .github/aw out/aw || true
       - uses: actions/upload-artifact@v4
         with: {name: ghaw-locks, path: out/}
