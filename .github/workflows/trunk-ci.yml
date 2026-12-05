@@ -1,6 +1,6 @@
 # trunk-ci: проверка веток Trunk Merge Queue (trunk-merge/**) готовыми инструментами:
 # pytest-split (осколки по .echo/test_durations), pytest-rerunfailures (--reruns 2), trunk-io/analytics-uploader (junit в Trunk Flaky Tests, карантин решает Trunk).
-# Обязательный статус в Trunk - задание verdict (имя сохранено). Наши s0.yml и gate/verdict.py здесь не вызываются.
+# Красные базы снимает только карантин Trunk (без своих списков). Обязательный статус в Trunk - задание verdict (имя сохранено). Наши s0.yml, gate/verdict.py и red_base здесь не используются.
 name: trunk-ci
 on:
   push:
@@ -13,32 +13,8 @@ env:
   ROADS_FILE: tests/test_roads_lock.py
   PYTHONUTF8: '1'
 jobs:
-  base:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions: {contents: read}
-    outputs:
-      base: ${{ steps.b.outputs.base }}
-    steps:
-      - uses: actions/checkout@v4
-        with: {fetch-depth: 300, path: work, persist-credentials: false}
-      - uses: actions/checkout@v4
-        with: {ref: factory-gates, path: fg, sparse-checkout: red_base, persist-credentials: false}
-      # Временно, убрать после карантина Trunk: ближайший предок с базой красных (файл из ветки factory-gates, только чтение)
-      - id: b
-        shell: bash
-        run: |
-          for c in $(git -C work rev-list --first-parent -n 300 HEAD); do
-            f="fg/red_base/${c:0:12}.json"
-            if [ -f "$f" ]; then
-              echo "base=$c" >> "$GITHUB_OUTPUT"; echo "база красных: $c"; exit 0
-            fi
-          done
-          echo "базы красных не найдено - тесты не пропускаются"
-          echo "base=" >> "$GITHUB_OUTPUT"
   shard:
     name: shard ${{ matrix.shard }}
-    needs: base
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions: {contents: read}
@@ -48,15 +24,11 @@ jobs:
       matrix:
         shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, roads]
     env:
-      BASE: ${{ needs.base.outputs.base }}
       # загрузка в Trunk включается, только когда есть и секрет, и id коллекции (переменная репозитория TRUNK_COLLECTION_ID)
       TRUNK_ON: ${{ secrets.TRUNK_API_KEY != '' && vars.TRUNK_COLLECTION_ID != '' }}
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
-      - uses: actions/checkout@v4
-        if: ${{ needs.base.outputs.base != '' }}
-        with: {ref: factory-gates, path: fg, sparse-checkout: red_base, persist-credentials: false}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -64,15 +36,6 @@ jobs:
           cache-dependency-path: ${{ env.REQ_FILE }}
       - name: Install test dependencies
         run: python -m pip install --disable-pip-version-check -r "$REQ_FILE" pytest-split==0.11.0 pytest-rerunfailures==16.7 pytest-xdist==3.8.0
-      # Временно, убрать после карантина Trunk: известные красные базы пропускаются штатным --deselect
-      - name: красные базы -> --deselect
-        shell: bash
-        run: |
-          : > "$RUNNER_TEMP/deselect.txt"
-          if [ -n "$BASE" ] && [ -f "fg/red_base/${BASE:0:12}.json" ]; then
-            jq -r '.failed | keys[]' "fg/red_base/${BASE:0:12}.json" > "$RUNNER_TEMP/deselect.txt"
-          fi
-          echo "пропуск красных базы: $(wc -l < "$RUNNER_TEMP/deselect.txt")"
       - name: pytest
         id: t
         continue-on-error: true
@@ -86,7 +49,6 @@ jobs:
           else
             args+=(tests --ignore="$ROADS_FILE" --splits "$SPLITS" --group "$S" --splitting-algorithm least_duration --durations-path "$DURATIONS_PATH" -n auto --dist worksteal)
           fi
-          while IFS= read -r l; do [ -n "$l" ] && args+=(--deselect "$l"); done < "$RUNNER_TEMP/deselect.txt"
           timeout -s INT 12m python -m pytest -q -p no:cacheprovider --tb=short --continue-on-collection-errors "${args[@]}" --junitxml="out/junit-$S.xml"
       - name: загрузка junit в Trunk Flaky Tests
         id: up
