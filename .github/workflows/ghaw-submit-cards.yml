@@ -32,10 +32,11 @@ jobs:
       - name: submit-work по карточкам, которых нет в очереди
         run: |
           set -uo pipefail
-          gh-aw work-queue --repo "$GH_REPO" replay --json > /tmp/replay.json || { echo "replay упал"; exit 1; }
-          jq -r '[.. | objects | .card_id? | strings] | unique | .[]' /tmp/replay.json > /tmp/have.txt || { echo "replay не JSON"; head -c 500 /tmp/replay.json; exit 1; }
+          # уже поданные карточки - из журнала самой очереди gh-aw (ветка work-queue, work-queue.jsonl хранит payload)
+          gh api -H "Accept: application/vnd.github.raw" "repos/$GH_REPO/contents/work-queue.jsonl?ref=work-queue" > /tmp/wq.jsonl || { echo "журнал очереди не прочитан"; exit 1; }
+          grep -o '"card_id":"[^"]*"' /tmp/wq.jsonl | cut -d'"' -f4 | sort -u > /tmp/have.txt
           # очередь не пуста (в ней уже были карточки): пустой список значит, что replay прочитан неверно - не подаём дубли
-          [ -s /tmp/have.txt ] || { echo "в replay нет ни одного card_id - стоп, чтобы не подать дубли"; head -c 500 /tmp/replay.json; exit 1; }
+          [ -s /tmp/have.txt ] || { echo "в replay нет ни одного card_id - стоп, чтобы не подать дубли"; exit 1; }
           echo "в очереди уже карточек: $(wc -l < /tmp/have.txt)"
           DRY='${{ inputs.dry_run }}'
           ok=0; skip=0; bad=0
