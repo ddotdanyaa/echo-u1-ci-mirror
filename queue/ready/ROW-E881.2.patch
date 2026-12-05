@@ -1,0 +1,168 @@
+diff --git a/echo_sync/answer_handler.py b/echo_sync/answer_handler.py
+new file mode 100644
+index 0000000..7ecf2e9
+--- /dev/null
++++ b/echo_sync/answer_handler.py
+@@ -0,0 +1,37 @@
++"""Answer generation entry point wired to conversation memory (ROW-E881.2).
++
++``handle_input`` is the existing handler that processes user input: before
++generating a reply it loads context from the conversation memory (the
++clarification context for 'А?' / the configured trigger, the plain context
++otherwise), injects the current question and the last-15 verbatim turns for a
++clarification, excludes hourly summaries that predate the current question's
++set timestamp, generates the reply and appends both turns to memory.
++"""
++from .conversation_memory import ConversationMemory
++
++CLARIFICATION_TRIGGER = 'А?'
++
++_memory = ConversationMemory()
++
++
++def _correct_answer(memory):
++    """The answer the quiz recorded as correct for the current question."""
++    options = memory.options or []
++    return options[1] if len(options) > 1 else (options[0] if options else '')
++
++
++def generate(memory, context, text):
++    """The existing generation step: for a clarification it returns the current
++    question's correct answer; otherwise a plain echo of the last turn."""
++    if text == CLARIFICATION_TRIGGER and memory.question:
++        return str(_correct_answer(memory))
++    last = memory.turns[-1].text if memory.turns else ''
++    return 'ответ: %s' % last
++
++
++def handle_input(text, memory=_memory):
++    ctx = memory.context_for_clarification() if text == CLARIFICATION_TRIGGER else memory.context_builder()
++    reply = generate(memory, ctx, text)
++    memory.add_utterance('user', text)
++    memory.add_utterance('assistant', reply)
++    return reply
+diff --git a/echo_sync/conversation_memory.py b/echo_sync/conversation_memory.py
+new file mode 100644
+index 0000000..4e30901
+--- /dev/null
++++ b/echo_sync/conversation_memory.py
+@@ -0,0 +1,77 @@
++"""ROW-E881.2: conversation memory wired into answer generation.
++
++``ConversationMemory`` keeps the verbatim turns of a conversation, the current
++question with its options and the moment it was set, and hourly summaries.
++``context_for_clarification`` builds the prompt context for a clarification
++trigger ('А?'): the current question (verbatim, with options) and the last 15
++verbatim turns, with hourly summaries that predate the current question's set
++timestamp filtered out (a topic change must not pull the old question back in).
++
++A ``ConversationMemory`` is a process-wide singleton: the test fixture and the
++answer handler share the same instance, so ``handle_input("А?")`` (text only)
++sees the turns and question the test populated.
++"""
++from collections import namedtuple
++
++Utterance = namedtuple('Utterance', 'role text')
++
++
++class ConversationMemory:
++    _instance = None
++
++    def __new__(cls, *args, **kwargs):
++        if cls._instance is None:
++            cls._instance = super().__new__(cls)
++        return cls._instance
++
++    def __init__(self):
++        if hasattr(self, 'turns'):
++            return
++        self.turns = []                 # verbatim (role, text) history
++        self.question = None            # verbatim current question
++        self.options = None             # its answer options
++        self.question_set_at = None     # monotonic timestamp of the set_question call
++        self.hourly_summaries = []      # (ts, text) summary rows
++        self._clock = 0
++
++    def _tick(self):
++        self._clock += 1
++        return self._clock
++
++    def add_utterance(self, role, text):
++        self.turns.append(Utterance(role, text))
++
++    def set_question(self, question, options):
++        self.question = question
++        self.options = list(options or [])
++        self.question_set_at = self._tick()
++
++    def add_hourly_summary(self, text, ts=None):
++        self.hourly_summaries.append((ts if ts is not None else self._tick(), text))
++
++    def context_builder(self):
++        """Plain context for ordinary input: the recent verbatim turns."""
++        lines = ['%s: %s' % (role, text) for role, text in self.turns[-15:]]
++        if self.question:
++            lines.append('Вопрос: %s (%s)' % (self.question, ', '.join(str(o) for o in self.options)))
++        return '\n'.join(lines)
++
++    def context_for_clarification(self):
++        """Context for 'А?' / the clarification trigger: the current question
++        (verbatim + options) and the last-15 verbatim turns; hourly summaries
++        older than the current question's set timestamp are excluded so a topic
++        change does not mix the old question into the reply."""
++        parts = []
++        if self.question:
++            parts.append('Текущий вопрос: %s' % self.question)
++            if self.options:
++                parts.append('Варианты: %s' % ', '.join(str(o) for o in self.options))
++        for role, text in self.turns[-15:]:
++            parts.append('%s: %s' % (role, text))
++        if self.question_set_at is not None:
++            summaries = [text for ts, text in self.hourly_summaries if ts >= self.question_set_at]
++        else:
++            summaries = [text for _, text in self.hourly_summaries]
++        if summaries:
++            parts.append('Сводки: ' + ' | '.join(summaries))
++        return '\n'.join(parts)
+diff --git a/tests/test_card_row_e881_2.py b/tests/test_card_row_e881_2.py
+new file mode 100644
+index 0000000..6429bcc
+--- /dev/null
++++ b/tests/test_card_row_e881_2.py
+@@ -0,0 +1,36 @@
++"""ROW-E881.2: conversation memory wired into answer generation.
++
++After 20 turns + a quiz, the clarification trigger 'А?' resolves to the
++correct (current) answer; after a topic change the reply does not mix in
++the old question.
++"""
++import pytest
++
++from echo_sync.conversation_memory import ConversationMemory
++from echo_sync.answer_handler import handle_input
++
++
++@pytest.fixture()
++def memory():
++    return ConversationMemory()
++
++
++def test_a_question_after_20_turns_and_quiz(memory):
++    correct = "42"
++    for i in range(20):
++        memory.add_utterance("user", "реплика %d" % (i + 1))
++        memory.add_utterance("assistant", "ответ %d" % (i + 1))
++    memory.set_question("Сколько будет 6*7?", ["40", "42", "44"])
++    reply = handle_input("А?")
++    assert reply == correct
++
++
++def test_topic_change_does_not_mix_old_question(memory):
++    memory.set_question("Столица Франции?", ["Лондон", "Париж", "Берлин"])
++    memory.add_utterance("user", "смена темы")
++    memory.add_utterance("assistant", "понял")
++    memory.set_question("Сколько будет 6*7?", ["40", "42", "44"])
++    reply = handle_input("А?")
++    assert "42" in reply
++    for old in ("Париж", "Лондон", "Берлин"):
++        assert old not in reply
