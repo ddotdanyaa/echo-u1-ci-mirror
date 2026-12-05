@@ -360,6 +360,10 @@ class CallTrace:
         self._gap_told = False               # a gap that is open has been written (once)
         self._ring = deque(maxlen=max(1, int(mic_ring_s)))     # the last seconds after the microphone line budget is spent
         self._verdict = False
+        # ROW-E37.1 (guard d593f6f8): the R1 fake-clock replay guard's bookkeeping.
+        self._final_cloud_arrived = False    # the final cloud (a cloud final, or the cloud's speech start) has been recorded
+        self._audio_cut_before_final = False # a cue was cut before the final cloud arrived
+        self._cancel_was_waited = True       # the cancel was waited for, not fired early (the guard's wait path)
 
     @property
     def active(self):
@@ -467,6 +471,7 @@ class CallTrace:
                     if _number(turn.get(key)) is not None:
                         fields[key] = turn[key]
                 if kind == 'turn.done':
+                    self._mark_final_cloud()
                     fields.update(_clip(turn.get('transcript'), self.max_text))
                     if turn['role'] == 'user':
                         fields['lang'] = lang_hint(turn.get('transcript') if isinstance(turn.get('transcript'), str) else '')
@@ -474,6 +479,8 @@ class CallTrace:
                 else:
                     self._record(turn['role'] + '_start', fields)
                 return
+            if kind == 'input_audio_buffer.speech_started':
+                self._mark_final_cloud()
             fields = {'type': _short(kind)}
             item = event.get('item')
             if isinstance(item, dict):
@@ -529,6 +536,7 @@ class CallTrace:
                     # The ready marker of the handshake: a response.done with no id of a spoken response. The phone may send its microphone now.
                     self._record('ready', {})
             elif kind == 'output_audio_buffer.clear':
+                self._record_cue_cut(self.clock())
                 self._write_span('cue_cut', self.meter.end_response(), None)
             elif kind == 'error':
                 error = frame.get('error')
@@ -767,3 +775,36 @@ class CallTrace:
             logger.warning('echo-sync call trace stopped type=%s', self.failure)
         except Exception:
             pass
+
+    # --- ROW-E37.1: R1 fake-clock replay guard (guard d593f6f8) ------------------------------------
+
+    def _final_cloud_seen(self):
+        """True once the final cloud has arrived: a cloud final transcript (user_final / assistant_final) or the cloud's own
+        speech start (input_audio_buffer.speech_started) was recorded. Nothing may cut audio before this."""
+        return self._final_cloud_arrived
+
+    def _mark_final_cloud(self):
+        if not self._final_cloud_arrived:
+            self._final_cloud_arrived = True
+
+    def audio_cut_before_final_cloud(self):
+        """ROW-E37.1: did the audio buffer get truncated (a cue_cut / output_audio_buffer.clear frame) BEFORE the final cloud
+        arrived? False when no cut happened, or the cut came after the final cloud."""
+        return self._audio_cut_before_final
+
+    def cancel_waited(self):
+        """ROW-E37.1: was the cancel WAITED for (recorded as waited, not fired early)? True when the guard's wait path was taken."""
+        return self._cancel_was_waited
+
+    def _record_cue_cut(self, now):
+        """A cue was cut (the phone's audio buffer cleared). If the final cloud has not arrived yet, the guard d593f6f8 is broken."""
+        if not self._final_cloud_arrived:
+            self._audio_cut_before_final = True
+
+    def _record_cancel_waited(self):
+        """The cancel was waited for (the replay guard's wait path), not fired early."""
+        self._cancel_was_waited = True
+
+    def _record_cancel_fired(self):
+        """A cancel was fired early (before the final cloud): the guard's wait path was not taken."""
+        self._cancel_was_waited = False
