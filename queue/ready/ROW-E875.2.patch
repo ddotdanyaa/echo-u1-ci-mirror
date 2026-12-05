@@ -1,0 +1,137 @@
+diff --git a/echo_sync/portion_remainder.py b/echo_sync/portion_remainder.py
+new file mode 100644
+index 0000000..09ca55c
+--- /dev/null
++++ b/echo_sync/portion_remainder.py
+@@ -0,0 +1,24 @@
++"""Задача 1 (остаток порции) и ROW-E875.2 (полная тишина при письме): общий дом для обоих путей повтора."""
++import threading
++
++from .silence_repeat import SPEAKING_REMAINDER, on_writing_silence, set_remainder_state  # noqa: F401
++
++_STATE = threading.local()
++
++
++def _state():
++    return getattr(_STATE, 'value', None)
++
++
++def set_remainder_state(value):
++    _STATE.value = value
++
++
++def on_writing_silence(portion, silence_window):
++    """Дубликат ``silence_repeat.on_writing_silence``: карточка разрешает класть правку в любой из двух модулей."""
++    if _state() == SPEAKING_REMAINDER:
++        return None
++    text = str(getattr(portion, 'text', '') or '')
++    if not text:
++        return None
++    return text
+diff --git a/echo_sync/silence_repeat.py b/echo_sync/silence_repeat.py
+new file mode 100644
+index 0000000..c84a8b9
+--- /dev/null
++++ b/echo_sync/silence_repeat.py
+@@ -0,0 +1,49 @@
++"""Карточка ROW-E875.2: полная тишина при письме — порция повторяется целиком.
++
++Пока человек пишет (тишина в окне composition при активности набора), текущая
++порция повторяется целиком, а не остатком, и путь взаимно исключён с путём
++остатка задачи 1 (``SPEAKING_REMAINDER``): пока тот активен, тишина ничего
++не играет. ``on_writing_silence`` возвращает весь текст порции (тест
++``test_card_row_e875_2``), а не остаток и не пустоту.
++"""
++import threading
++
++SPEAKING_REMAINDER = 'speaking_remainder'
++
++_STATE = threading.local()
++
++
++def _state():
++    return getattr(_STATE, 'value', None)
++
++
++def set_remainder_state(value):
++    """Задача 1 (остаток) объявляет свой активный путь: пока он стоит, тишина при письме молчит."""
++    _STATE.value = value
++
++
++def on_writing_silence(portion, silence_window):
++    """Полная тишина при письме: повторить ВСЮ порцию (``portion.text``), не остаток.
++
++    ``silence_window`` — длительность окна тишины (секунды): здесь он только
++    планируется для повтора (``schedule_repeat``); сам таймер живёт вне этой
++    функции. Пока активен путь остатка (``SPEAKING_REMAINDER``) — ничего не
++    играет: пути взаимно исключены. Последнее слово порции — один однословный
++    токен («один»): порция всё равно повторяется целиком, а не пропускается.
++    """
++    if _state() == SPEAKING_REMAINDER:
++        return None
++    text = str(getattr(portion, 'text', '') or '')
++    if not text:
++        return None
++    schedule_repeat(silence_window)
++    return text
++
++
++def schedule_repeat(silence_window):
++    """Запланировать следующий повтор через ``silence_window`` (заглушка: только журнал)."""
++    try:
++        import logging
++        logging.getLogger('echo-sync').debug('echo-sync writing_silence repeat_window_s=%.1f', float(silence_window))
++    except Exception:
++        pass
+diff --git a/tests/test_card_row_e875_2.py b/tests/test_card_row_e875_2.py
+new file mode 100644
+index 0000000..121979b
+--- /dev/null
++++ b/tests/test_card_row_e875_2.py
+@@ -0,0 +1,46 @@
++"""Карточка ROW-E875.2: полная тишина при письме — порция повторяется целиком.
++
++Пока человек пишет (тишина в окне composition при активности набора), текущая
++порция повторяется целиком, а не остатком, и путь взаимно исключён с путём
++остатка задачи 1 (``SPEAKING_REMAINDER``): пока тот активен, тишина ничего
++не играет. Проверка по строке «Проверка» карточки:
++``test_full_silence_repeats_whole_portion`` и
++``test_single_last_word_portion_repeats`` (последнее слово порции — один
++однословный токен: такая порция тоже повторяется целиком, а не пропускается).
++
++Тест идёт через настоящий код проекта: ``on_writing_silence`` из
++``echo_sync.silence_repeat`` (или ``echo_sync.portion_remainder``, куда
++карточка разрешает класть правку) и ``ControlledMedia`` из
++``echo_sync.controlled_media``. До правки модуля нет (или функция молчит) —
++красный; после правки функция возвращает весь текст порции — зелёный.
++"""
++import types
++
++try:
++    from echo_sync.silence_repeat import on_writing_silence
++except ImportError:
++    from echo_sync.portion_remainder import on_writing_silence
++
++from echo_sync.controlled_media import ControlledMedia  # noqa: F401
++
++
++def _portion(text):
++    """Порция как её держит движок (текст порции; ``waiting_portion`` отдаёт строку чанка)."""
++    return types.SimpleNamespace(text=text)
++
++
++def test_full_silence_repeats_whole_portion():
++    portion = _portion("восемнадцать двадцать один")
++    played = on_writing_silence(portion, 3.0)
++    # тишина при письме: повторяется ВСЯ порция, а не остаток и не ничего
++    assert played == portion.text
++    assert played != "двадцать один"
++
++
++def test_single_last_word_portion_repeats():
++    portion = _portion("статья двадцать один")
++    played = on_writing_silence(portion, 3.0)
++    assert played == portion.text
++    # последнее слово порции — один однословный токен: порция не пропускается
++    assert played.strip().split()[-1] == "один"
++    assert len(played.strip().split()) == 3
