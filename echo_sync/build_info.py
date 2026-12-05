@@ -64,3 +64,29 @@ def fingerprint(settings=None):
     out = {'build': build_id(), 'modules': modules, 'prompt': prompt, 'flags': flags}
     out['digest'] = hashlib.sha256(json.dumps(out, sort_keys=True).encode()).hexdigest()[:12]
     return out
+
+
+def _release_sha(root=None):
+    """rel-api-release.1b: the SHA of the deployed tree at ``root``: ``release_info(root)['sha']`` when that module is available, else the build_id of the folder (12 hex, first word). Never raises."""
+    try:
+        from echo_sync.release_info import release_info
+        return (release_info(root) or {}).get('sha') or 'unknown'
+    except Exception:     # noqa: BLE001 - rel-api-release.1a not loaded yet: fall back to the build id
+        return _build_id_at(root) if root is not None else build_id(root)
+
+
+def strict_version_check(expected, root=None):
+    """rel-api-release.1b (-StrictVersion): compare the SHA of the deployed tree (``_release_sha(root)``) with ``expected``.
+
+    Returns ``{'ok': bool, 'expected': str, 'actual': str}``. ``ok`` is true only when ``actual == expected`` and ``actual != 'unknown'``.
+    ``expected`` is normalized to its first 12 lower-case hex characters; an empty or non-hex ``expected`` yields ``ok=False``. Never raises.
+    """
+    actual = (_release_sha(root) or 'unknown').strip().lower()
+    exp = (expected or '').strip().lower()[:12]
+    try:
+        int(exp, 16)
+        hex_ok = bool(exp)
+    except ValueError:
+        hex_ok = False
+    ok = hex_ok and actual != 'unknown' and actual == exp
+    return {'ok': ok, 'expected': exp, 'actual': actual}
