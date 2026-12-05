@@ -53,6 +53,12 @@ def sig_match(base, cand):
     """base, cand = {exc, where}. Тайм-аут: место не сравнивается; старые базы (до G2) хранили
     тайм-аут как exc=Failed с случайным местом, поэтому Failed в базе тоже принимает Timeout кандидата."""
     be, ce = base.get("exc"), cand.get("exc")
+    # повтор упавшего теста (rerunfailures) на втором заходе валится внутри pytest: AssertionError в _pytest/fixtures.py вместо настоящей причины;
+    # такая подпись - след режима прогона, не изменение теста: любая красная в паре с ней считается той же
+    if be == "AssertionError" and "/_pytest/" in (base.get("where") or "") and ce != "Timeout":
+        return True
+    if ce == "AssertionError" and "/_pytest/" in (cand.get("where") or "") and be != "Timeout":
+        return True
     if ce == "Timeout":
         return be in ("Timeout", "Failed")
     if be == "Timeout":
