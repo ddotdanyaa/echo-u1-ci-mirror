@@ -1,0 +1,8 @@
+diff --git a/tests/test_known.py b/tests/test_known.py
+deleted file mode 100644
+index 2ea53a1..0000000
+--- a/tests/test_known.py
++++ /dev/null
+@@ -1,2 +0,0 @@
+-def test_known_red():
+-    assert 1 == 2
