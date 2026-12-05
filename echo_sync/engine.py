@@ -28,6 +28,7 @@ from .user_intents import return_topic
 SILENT = 'NO_REPLY'  # The explicitly opted-in host profile hides this successful marker.
 READY_REPLY = 'Я готов. Задайте вопрос.'
 INLINE_GAP = ' … '
+_YES_NO_HEADS = re.compile(r'^\s*(?:(?:да|нет|yes|no)\b[\.!\?]?\s*)?(?:ли\b|что\s+такое|как(?:ой|ая|ое|ие|ую|им|ом|ого|ему|их)?\b|сколько|когда|где|куда|откуда|почему|зачем|кто|кому|кем|кого|чем|чему|какой\b|который\b|в\s+каком\b|в\s+какой\b)', re.I)
 # The replays that are a REQUEST to hear the portion («не расслышал», «что?», «как?», a phrase of the clarification list): they end a
 # pause like «повтори» (ruling 1). Every other replay is a try at the portion, which a paused answer leaves alone.
 EXPLICIT_REPLAYS = frozenset({'replay_hearing_repair', 'attempt_clarification'})
@@ -716,8 +717,19 @@ class EchoEngine:
         self._update_generation_tracking(session_id, revision, cancellation_event, invalidate_previous)
         self._log(session_id, turn_id, kind, reason, state, text)
         if pending is None:
-            return reply
+            return self._reject_bare_yes_no(reply, decision, text)
         return self._produce(session_id, turn_id, pending, cfg, request, model)
+
+    @staticmethod
+    def _reject_bare_yes_no(reply, decision, text):
+        """ROW-E34.1 (rule H6.1 / rule 3): a bare yes/no word is never the answer to a question that is not a yes/no question
+        («Какой сейчас год?» answered «Да.»). Such a reply is rejected and the rule-3 fallback is returned instead, so the
+        listener hears «Не нашёл» rather than a bare yes/no. A yes/no question keeps its answer."""
+        if reply and reply.strip() in {'Да.', 'Да', 'Нет.', 'Нет', 'Yes.', 'Yes', 'No.', 'No'}:
+            question = getattr(decision, 'question', None) or text or ''
+            if not _YES_NO_HEADS.search(question):
+                return 'Не нашёл'
+        return reply
 
     def _produce(self, session_id, turn_id, pending, cfg, request, model):
         """Make the answer of a claimed turn and publish it. Wave G, the publication contract: what is refused here is the MATERIAL
