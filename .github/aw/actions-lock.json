@@ -3,7 +3,7 @@
     "ddotdanyaa/echo-u1-ci-mirror/.github/actions/aider-worker@main": {
       "repo": "ddotdanyaa/echo-u1-ci-mirror/.github/actions/aider-worker",
       "version": "main",
-      "sha": "4d0afa0c001f0af2adcda3f3d682e5f9b1d1b289"
+      "sha": "72f5953e34a5f406468e09ffdd0badeaa8a52b5e"
     },
     "github/gh-aw-actions/setup-cli@v1.4.8": {
       "repo": "github/gh-aw-actions/setup-cli",
