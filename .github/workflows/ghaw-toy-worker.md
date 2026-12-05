@@ -20,6 +20,7 @@ tools:
     require-assignment: true
   bash:
     - cat /tmp/gh-aw/agent/card.json
+    - safeoutputs
 safe-outputs:
   threat-detection: false
   create-pull-request:
