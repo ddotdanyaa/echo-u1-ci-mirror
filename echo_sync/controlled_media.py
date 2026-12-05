@@ -308,6 +308,9 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
             if not self.tempo_speaking:self.repeat_at=self.clock()+self._repeat_wait()      # the ear hears nobody, and nobody will tell the end of what is cut
         if self.cue_outstanding and getattr(self,'facts_why',False):why_journal.why(self,'drop','cue','listener_speech_started','hearing_seconds',self.epoch,by='speech_started')      # V5 step 0 (b): journal only
         self.hearing=True      # the transport cuts a playing cue off
+        trace = getattr(self, 'trace_note', None)
+        if trace is not None and hasattr(trace, '_record_cancel_waited'):
+            trace._record_cancel_waited()      # ROW-E37.1: the cancel is waited for, not fired early (guard d593f6f8)
         return self._act('cut_sound','speech_started')[1]
 
     # ---- night-gate, step 1: the ONE place for what cannot be taken back -----------------------------------------------------------------------------------------------
