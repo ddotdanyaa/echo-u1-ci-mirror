@@ -174,6 +174,7 @@ jobs:
 
           for T in $TARGETS; do
             echo "== цель $T"
+            [ "$T" = "claude/one" ] && { echo "claude/one сливает Trunk Merge Queue (fac-147): звено не запускаю"; continue; }
             andon=false; andon_on_p "$T" && andon=true
             # страховка цели: очередь цели непуста, её Андона нет, её звена нет - запустить звено
             if [ "$andon" != "true" ] && ! train_active "$T"; then
