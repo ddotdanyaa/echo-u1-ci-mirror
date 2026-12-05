@@ -429,9 +429,12 @@ jobs:
             # самопочинка ступени 1 (решение 49): база красных вершины построена заново; сходится с базой родителя - принять и снять Андон
             b12=${BASE:0:12}
             if [ "${CODE:-3}" != "0" ] || [ ! -f vd/newbase.json ]; then echo "::error::sig=infra:rebuild_failed"; exit 1; fi
-            par=$(git -C work rev-parse "$BASE^" 2>/dev/null || true)
-            pf="fg/red_base/${par:0:12}.json"
-            if [ -z "$par" ] || [ ! -f "$pf" ]; then echo "нет базы родителя для сверки"; echo "::error::sig=infra:rebuild_no_parent"; exit 1; fi
+            par=""; pf=""
+            # ближайший предок по первым родителям, у которого есть база (внутри принятой пачки у промежуточных коммитов базы нет)
+            for c in $(git -C work rev-list --first-parent -n 60 "$BASE^" 2>/dev/null); do
+              if [ -f "fg/red_base/${c:0:12}.json" ]; then par=$c; pf="fg/red_base/${c:0:12}.json"; break; fi
+            done
+            if [ -z "$par" ]; then echo "нет базы родителя для сверки"; echo "::error::sig=infra:rebuild_no_parent"; exit 1; fi
             new=$(jq -c '.failed | keys' vd/newbase.json); prev=$(jq -c '.failed | keys' "$pf")
             echo "красные новой базы: $new"; echo "красные базы родителя: $prev"
             if [ "$new" != "$prev" ]; then
