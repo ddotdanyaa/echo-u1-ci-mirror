@@ -15,7 +15,8 @@
   "group": "registry8",
   "rest_after": [
     "ROW-E35.1",
-    "ROW-E88.2"
+    "ROW-E88.2",
+    "ROW-W03.2"
   ],
   "parent_reds": 74
 }

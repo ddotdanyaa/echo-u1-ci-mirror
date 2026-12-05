@@ -41,5 +41,11 @@
   "first_fail_after_s": 200.3,
   "diff_bytes": 1965,
   "apply_check": "clean",
-  "preflight_secs": 2.4
+  "preflight_secs": 2.4,
+  "rest_after": [
+    "ROW-E35.1",
+    "ROW-E88.2",
+    "ROW-W03.2"
+  ],
+  "parent_reds": 65
 }

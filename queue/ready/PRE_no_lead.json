@@ -18,5 +18,11 @@
     "rc": 0,
     "summary": "91 passed in 5.72s"
   },
-  "apply_check": "clean"
+  "apply_check": "clean",
+  "rest_after": [
+    "ROW-E35.1",
+    "ROW-E88.2",
+    "ROW-W03.2"
+  ],
+  "parent_reds": 65
 }

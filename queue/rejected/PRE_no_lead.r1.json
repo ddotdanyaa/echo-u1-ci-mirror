@@ -12,5 +12,7 @@
     "ROW-E88.2",
     "rel-api-release.1b"
   ],
-  "parent_reds": 63
+  "parent_reds": 63,
+  "rejected": "ворота диффа: apply",
+  "reds": []
 }

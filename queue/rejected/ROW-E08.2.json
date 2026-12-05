@@ -48,5 +48,7 @@
   "first_fail_after_s": 124.4,
   "diff_bytes": 7261,
   "apply_check": "clean",
-  "preflight_secs": 2.6
+  "preflight_secs": 2.6,
+  "rejected": "ворота диффа: apply",
+  "reds": []
 }
