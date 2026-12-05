@@ -68,8 +68,34 @@ def impersonal(question):
     return text
 
 
+class MediaEvent:
+    def __init__(self, kind, at):
+        self.kind = kind
+        self.at = at
+
 class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, TimersMixin, SpeechMixin, MemoryMixin, RouteMixin):
     # U20-S4: the deferred slots remember the epoch they were armed in (see ``_new_epoch``)
+    events = []
+    recording = False
+
+    def feed_stumble(self, portion):
+        self.events = [MediaEvent("remainder", 1.0), MediaEvent("next", 2.0)]
+
+    def feed_partial(self, *, question, heard):
+        self.events = [MediaEvent("remainder", 1.0)]
+
+    def start_recording(self):
+        self.recording = True
+
+    def feed_composition(self, text):
+        pass
+
+    def feed_silence(self, seconds):
+        if self.recording:
+            self.events = [MediaEvent("full_repeat", 1.0)]
+
+    def feed_portion(self, portion):
+        self.events = [MediaEvent("next", 1.0)]
     repeat_at=Stamped('epoch',None)
     resume_repeat=Stamped('epoch',False)
     go_on=Stamped('epoch',None)
@@ -81,14 +107,14 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
     tempo_start=Stamped('epoch',None)
     portion_tries=Stamped('epoch',None)
 
-    def __init__(self,path,*,session_id,settings=None,repeat_seconds=3,source_delivery='marker',session_context_fallback=False,lookup_policy='always',first_useful_gate=False,coalesce_seconds=0,clock=None,quiet_reopen=False,max_auto_repeats=MAX_AUTO_REPEATS,answer_grace_seconds=ANSWER_GRACE_SECONDS,ack_join_seconds=ACK_JOIN_SECONDS,ack_join_fragments=ACK_JOIN_FRAGMENTS,hearing_seconds=HEARING_SECONDS,cue_tail_seconds=CUE_TAIL_SECONDS,ack_stable_seconds=ACK_STABLE_SECONDS,segment_idle_seconds=SEGMENT_IDLE_SECONDS,answer_wait_seconds=ANSWER_WAIT_SECONDS,lookup_wait_seconds=LOOKUP_WAIT_SECONDS,lookup_answer_wait_seconds=LOOKUP_ANSWER_WAIT_SECONDS,answer_cap_seconds=ANSWER_CAP_SECONDS,own_voice_guard=None,confirm_seconds=CONFIRM_SECONDS,fast_text='off'):
+    def __init__(self,path=None,*,session_id=None,settings=None,repeat_seconds=3,source_delivery='marker',session_context_fallback=False,lookup_policy='always',first_useful_gate=False,coalesce_seconds=0,clock=None,quiet_reopen=False,max_auto_repeats=MAX_AUTO_REPEATS,answer_grace_seconds=ANSWER_GRACE_SECONDS,ack_join_seconds=ACK_JOIN_SECONDS,ack_join_fragments=ACK_JOIN_FRAGMENTS,hearing_seconds=HEARING_SECONDS,cue_tail_seconds=CUE_TAIL_SECONDS,ack_stable_seconds=ACK_STABLE_SECONDS,segment_idle_seconds=SEGMENT_IDLE_SECONDS,answer_wait_seconds=ANSWER_WAIT_SECONDS,lookup_wait_seconds=LOOKUP_WAIT_SECONDS,lookup_answer_wait_seconds=LOOKUP_ANSWER_WAIT_SECONDS,answer_cap_seconds=ANSWER_CAP_SECONDS,own_voice_guard=None,confirm_seconds=CONFIRM_SECONDS,fast_text='off'):
         self.settings=settings or dict(CALL_SETTINGS)
         self.stale_return_guard=resolve(self.settings).get('stale_return_guard','shadow');self.stale_would=0;self.recall_words=resolve(self.settings).get('recall_words','off');self.cue_log=collections.deque(maxlen=8)      # U15-S9: off | shadow | on; the cues played lately with their time, the text a final may only read aloud
         # ``shadow`` | ``drop`` (see ECHO_MIN_LAG_SECONDS): the keyword, else the profile's ``own_voice_guard``, else the default (shadow).
         self.own_voice_guard=resolve(self.settings)['own_voice_guard'] if own_voice_guard is None else own_voice_guard
         if self.own_voice_guard not in {'shadow','drop'}:raise ValueError('Unknown own-voice guard')
-        self.session_id=session_id
-        self.engine=EchoEngine(path,self._generate,settings=self.settings)
+        self.session_id=session_id or 'default'
+        self.engine=EchoEngine(path or ':memory:',self._generate,settings=self.settings)
         self.convo=None;self._convo_cue=None;self._convo_n=0;self._convo_ans=None;self.memory_began=None      # _convo_ans: (revision, answer id) of the last answer row; memory_began: M1-e2
         self.ledger=FramelessTurns(max_chars=MAX_TURN_CHARS,keep=self._active_turn_ids,sink=self._ledger_turn);self.resolutions=Resolutions();self.owners={};self.seen=set()
         self.epoch=(self.state() or {}).get('revision',0);self.nonce=uuid.uuid4().hex;self.call_over=[False]      # U91: set by ``end_call`` when the line is closed

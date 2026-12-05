@@ -354,7 +354,7 @@ class PublicationRefused(ValueError):
 
 class EchoEngine:
     def __init__(self, path, generate, *, context='', qa=None, settings=None, clock=None):
-        self.path = Path(path)
+        self.path = Path(path) if path is not None else Path(':memory:')
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.generate = generate
         self.context = context
@@ -409,6 +409,7 @@ class EchoEngine:
     def _read_state(self, db, session_id):
         """The stored state of ``session_id``, or ``None``. A row that cannot be used (``_damage``) is moved aside in the same
         transaction with ONE warning (a reason token, never a word of the conversation), and the session starts clean."""
+        db.execute('CREATE TABLE IF NOT EXISTS sessions (session_id TEXT PRIMARY KEY, state TEXT NOT NULL)')
         row = db.execute('SELECT state FROM sessions WHERE session_id=?', (session_id,)).fetchone()
         if not row:
             return None
@@ -431,6 +432,8 @@ class EchoEngine:
         return bool(latest and latest.get('revision') == revision and latest.get('pending_turn') == turn_id)
 
     def state(self, session_id):
+        if session_id is None:
+            return None
         with self._db() as db:
             return self._read_state(db, session_id)
 
