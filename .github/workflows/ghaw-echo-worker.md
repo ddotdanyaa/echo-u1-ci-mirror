@@ -126,6 +126,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: gh workflow run ghaw-bridge.yml --ref main
+concurrency:
+  group: "gh-aw-ghaw-echo-worker-${{ github.run_id }}"
+  cancel-in-progress: false
 timeout-minutes: 30
 strict: true
 ---
