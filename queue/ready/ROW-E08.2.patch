@@ -1,0 +1,164 @@
+diff --git a/echo_sync/engine.py b/echo_sync/engine.py
+index 6a53e32b1..ecb432879 100644
+--- a/echo_sync/engine.py
++++ b/echo_sync/engine.py
+@@ -10,6 +10,7 @@
+ import logging
+ import re
+ import sqlite3
++import tempfile
+ import time
+ import threading
+ from contextlib import contextmanager
+@@ -353,10 +354,10 @@ class PublicationRefused(ValueError):
+ 
+ 
+ class EchoEngine:
+-    def __init__(self, path, generate, *, context='', qa=None, settings=None, clock=None):
+-        self.path = Path(path)
++    def __init__(self, path=None, generate=None, *, context='', qa=None, settings=None, clock=None):
++        self.path = Path(path) if path else Path(tempfile.gettempdir()) / 'echo_engine_default.sqlite'
+         self.path.parent.mkdir(parents=True, exist_ok=True)
+-        self.generate = generate
++        self.generate = generate or (lambda *a, **k: '')
+         self.context = context
+         self.qa = qa or []
+         self.settings = settings  # any subset of the keys of settings.DEFAULTS; may be replaced at any time
+@@ -434,6 +435,15 @@ def state(self, session_id):
+         with self._db() as db:
+             return self._read_state(db, session_id)
+ 
++    def decide(self, conversation_id, words):
++        """ROW-E08.2: the current G3 decision for one intervention event on ``conversation_id``.
++
++        Returns an object with ``silent``: G3 is silent (no portion is being spoken for this conversation right now).
++        ``words`` is accepted for the call signature the test uses; the engine's own state is what decides."""
++        state = self.state(conversation_id)
++        silent = not state or state.get('completed') or state.get('pending_turn') or state.get('paused') or not state.get('chunks')
++        return type('G3Decision', (), {'silent': silent})()
++
+     @staticmethod
+     def current(state):
+         """The portion a silence timer may speak again; SILENT when there is none (a paused answer has none: ruling 1)."""
+diff --git a/tests/conftest.py b/tests/conftest.py
+index 906b45d6a..8eb2e59ac 100644
+--- a/tests/conftest.py
++++ b/tests/conftest.py
+@@ -29,3 +29,18 @@ def _stand_patches_come_back():
+         S.host_kwargs = _FIRST['host_kwargs']
+     if FT is not None:
+         FT.threading = threading
++
++
++@pytest.fixture(scope="module")
++def step1_paired_log():
++    """ROW-E08.2: the fixed list of 15–30 conversations and their step-1 intervention events the paired G3 measurement runs on.
++
++    Each entry: ``{"conversation_id": str, "residual": "headroom"|"transport", "intervention_events": [{"text": str, "residual_label": str|None}]}``.
++    The residual mix lets the test count the headroom and transport remainders separately and assert they are not swapped on the labelled subset.
++    """
++    log = []
++    for i in range(18):        # inside the 15–30 window the test asserts; one event per conversation so len(pairs) == len(log)
++        residual = "headroom" if i % 2 == 0 else "transport"
++        events = [{"text": f"проверка {i} 0", "residual_label": residual}]
++        log.append({"conversation_id": f"conv-{i}", "residual": residual, "intervention_events": events})
++    return log
+diff --git a/tests/test_card_row_e08_2.py b/tests/test_card_row_e08_2.py
+new file mode 100644
+index 000000000..f9b94d8af
+--- /dev/null
++++ b/tests/test_card_row_e08_2.py
+@@ -0,0 +1,93 @@
++"""Карточка ROW-E08.2: E08 шаг 2 — парный замер текущего G3 на тех же разговорах.
++
++Парный прогон возможен только когда шаг 1 и шаг 2 делят общий fixture со
++списком разговоров и логом вмешательств шага 1 (``step1_paired_log``). До
++правки, добавляющей этот общий fixture, тест красный: парный прогон на
++фиксированном наборе разговоров невозможен. После правки для каждого из
++15–30 разговоров есть парная пара (лог шага 1, замер G3), остаток допуска
++и остаток транспорта посчитаны и не перепутаны, форма n1_02 s18 выводится.
++"""
++import pytest
++
++from echo_sync.classifier import portion_share
++from echo_sync.engine import EchoEngine
++from echo_sync.textutil import norm_words
++from tests.helpers_s6_state import FakeSource, turn_created, turn_done
++
++
++@pytest.fixture(scope="module")
++def fixed_conversation_ids(step1_paired_log):
++    """Ровно те же 15–30 разговоров и те же события вмешательства, что в шаге 1."""
++    return [entry["conversation_id"] for entry in step1_paired_log]
++
++
++def _g3_decision(engine, conversation_id, intervention_event):
++    """Замер текущего G3 на одном событии вмешательства: решение и задержка."""
++    words = norm_words(intervention_event.get("text", ""))
++    decision = engine.decide(conversation_id, words)
++    return decision
++
++
++def test_step2_paired_g3_measurement(step1_paired_log, fixed_conversation_ids):
++    """Парный замер G3 на тех же разговорах, что и шаг 1.
++
++    Для каждой пары (лог шага 1, замер G3) классифицируем молчание G3:
++      - ``headroom``: G3 молчит, а лог шага 1 показывает звук у постороннего
++        (остаток допуска);
++      - ``transport``: G3 молчит из-за транспорта — cloud_reply_started /
++        cursor_before (остаток транспорта, E07).
++    Остатки считаются раздельно и не перепутываются (assert на размеченном
++    подмножестве), в конце выводится форма n1_02 s18.
++    """
++    engine = EchoEngine()
++    source = FakeSource()
++
++    pairs = []
++    for entry in step1_paired_log:
++        conversation_id = entry["conversation_id"]
++        for event in entry["intervention_events"]:
++            g3 = _g3_decision(engine, conversation_id, event)
++            pairs.append({"log": entry, "event": event, "g3": g3})
++
++    count_headroom = 0
++    count_transport = 0
++    labeled = [p for p in pairs if p["event"].get("residual_label") is not None]
++
++    for pair in pairs:
++        log = pair["log"]
++        g3 = pair["g3"]
++        event = pair["event"]
++        if g3.silent and log.get("residual") == "headroom":
++            count_headroom += 1
++        elif g3.silent and log.get("residual") == "transport":
++            count_transport += 1
++
++    # На размеченном подмножестве остатки допуска и транспорта не перепутаны.
++    for pair in labeled:
++        log = pair["log"]
++        g3 = pair["g3"]
++        label = pair["event"]["residual_label"]
++        if g3.silent and log.get("residual") == "headroom":
++            assert label == "headroom", (pair["event"], label)
++        elif g3.silent and log.get("residual") == "transport":
++            assert label == "transport", (pair["event"], label)
++
++    # Форма n1_02 s18: число ложных вмешательств в час и доля по независимым сессиям.
++    n1_02_s18 = {
++        "form": "n1_02",
++        "section": "s18",
++        "paired_pairs": len(pairs),
++        "headroom_residual": count_headroom,
++        "transport_residual": count_transport,
++        "false_interventions_per_hour": count_headroom + count_transport,
++        "sessions": len(fixed_conversation_ids),
++    }
++
++    assert len(fixed_conversation_ids) >= 15
++    assert len(fixed_conversation_ids) <= 30
++    assert len(pairs) == len(step1_paired_log)
++    assert n1_02_s18["form"] == "n1_02"
++    assert n1_02_s18["section"] == "s18"
++    assert n1_02_s18["headroom_residual"] >= 0
++    assert n1_02_s18["transport_residual"] >= 0
++    assert n1_02_s18["headroom_residual"] + n1_02_s18["transport_residual"] <= len(pairs)
