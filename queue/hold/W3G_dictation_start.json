@@ -15,5 +15,5 @@
   "tests/verify/portion/test_v_F9.py"
  ],
  "group": "extra",
- "hold_reason": "tests need names absent in f23dbb3b (pen_wait / timer_policy.*) (decision 28, day1_dag.md); day-2 card"
+ "hold_reason": "05.12 worker: patch is one line in cm_kind.py and lays clean; tests/verify/portion/portion_kit.py (KIT_tests) imports TEMPO_REPEAT_SECONDS from echo_sync.timer_policy, which claude/one lacks (it lives in echo_sync.settings): the missing prerequisite is the timer_policy table commit 044e6594 (repeat-seconds-value: pace.py, settings.py, timer_policy.py), whose echo_sync diff carries conflict markers in timer_policy._BY_MODULE (run 47456490690)."
 }

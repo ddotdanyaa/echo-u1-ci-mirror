@@ -15,5 +15,5 @@
   "tests/break/world/test_w_host_world.py"
  ],
  "group": "registry8",
- "hold_reason": "tests need names absent in f23dbb3b / new conftest (decision 28, day1_dag.md); day-2 card"
+ "hold_reason": "05.12 worker: tests/break/world/test_w_host_world.py imports bk_common from its own directory, but KIT_tests puts bk_common in tests/break/answer_route/ only; tests/break/world/bk_common.py (with _Host.until and run_stand) is in no git history on hand. Needs the kit file of the base-v8 or a path shim; model-made copy fails 4 of 5 (run 47456494212)."
 }

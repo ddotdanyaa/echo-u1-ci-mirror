@@ -20,5 +20,5 @@
   "tests/verify/question/test_v_E87.py"
  ],
  "group": "registry8",
- "hold_reason": "tests need names absent in f23dbb3b (settings.controller_settings / timer_policy.*) (decision 28, day1_dag.md); day-2 card"
+ "hold_reason": "05.12 worker: after PRE_no_lead + E35_g (UNASKED) stage 0 git apply --3way lays clean, imports pass, tests 20 failed 21 passed (run 47457135294): behaviour of prepare_wide 'a sum the code works out has no job to prepare' is absent in claude/one; the patch carries less than the tests need. Aider (GigaChat/Flash-Lite, 11 calls) did not close it either."
 }
