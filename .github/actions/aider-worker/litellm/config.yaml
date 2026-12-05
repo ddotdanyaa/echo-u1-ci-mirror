@@ -11,14 +11,14 @@ model_list:
       model: openai/GigaChat-4-708B-A41B
       api_base: https://api.aistudio.giga.chat/v1
       api_key: os.environ/GIGACHAT_API_KEY
-      timeout: 60
+      timeout: 240   # замер 05.12: 31 обрыв GigaChat ровно на 60 с за ночь; предел Aider 300 с (aider.conf.yml)
       rpm: 20
   - model_name: coder
     litellm_params:
       model: openai/GigaChat-4-708B-A41B
       api_base: https://api.aistudio.giga.chat/v1
       api_key: os.environ/GIGACHAT_API_KEY
-      timeout: 60
+      timeout: 240   # замер 05.12: 31 обрыв GigaChat ровно на 60 с за ночь; предел Aider 300 с (aider.conf.yml)
       rpm: 20
 
   # Gemma 4: два ключа - два развёртывания одной группы, нагрузка делится
