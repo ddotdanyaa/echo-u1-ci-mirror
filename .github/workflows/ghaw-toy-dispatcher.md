@@ -13,8 +13,19 @@ on:
         required: true
         type: string
       patch_b64:
-        description: unified diff правки в base64
-        required: true
+        description: unified diff правки в base64 (пусто - карточка без патча, делает aider-worker)
+        required: false
+        default: ""
+        type: string
+      description:
+        description: описание карточки для aider-worker
+        required: false
+        default: ""
+        type: string
+      test_strategy:
+        description: testStrategy карточки
+        required: false
+        default: ""
         type: string
 permissions:
   contents: read
@@ -42,7 +53,7 @@ steps:
         const i = context.payload.inputs;
         const plan = { version: 1, nodes: [{
           graph_id: `ghaw:${i.card_id}:${context.runId}`, node_key: "card", pool: "default", priority: 1, worker_profile: "ghaw-toy-worker",
-          payload: { card_id: i.card_id, title: i.title, patch_b64: i.patch_b64,
+          payload: { card_id: i.card_id, title: i.title, patch_b64: i.patch_b64 || "", description: i.description || "", test_strategy: i.test_strategy || "",
             resource_scope: { version: 1, resources: [{ host: "github.com", repository: `${context.repo.owner}/${context.repo.repo}`, repository_id: String(context.payload.repository.id) }] },
             effect_contract: { version: 1, outputs: [{ type: "create_pull_request", min: 1, max: 1 }] } },
           depends_on: [] }],
