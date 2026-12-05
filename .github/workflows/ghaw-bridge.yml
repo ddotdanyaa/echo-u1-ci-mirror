@@ -40,3 +40,4 @@ jobs:
           for b in $(echo $kick | xargs -n1 | sort -u); do
             if train_active "$b"; then echo "звено $b уже есть - не запускаю"; else gh workflow run train.yml --ref main -f target=$b; fi
           done
+          gh workflow run ghaw-echo-feed.yml --ref main || true
