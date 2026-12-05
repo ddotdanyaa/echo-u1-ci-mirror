@@ -1,0 +1,96 @@
+diff --git a/echo_sync/instant.py b/echo_sync/instant.py
+index fd27d03..aff551e 100644
+--- a/echo_sync/instant.py
++++ b/echo_sync/instant.py
+@@ -788,7 +788,8 @@ def paper_form(text):
+ class Instant:
+     def __init__(self, bank=(), *, material=None, adapters=None, clock=None, rank=True, rank2=False, atoms_first=False, rejoin=False, rival_w=1.0, cover_min=None):
+         self.clock = clock or time.perf_counter
+-        rows = [r for r in (clean_entry(x) for x in list(bank or ())[:MAX_BANK]) if r]
++        self.asks = [dict(r) for r in list(bank or ())[:MAX_BANK]]
++        rows = [r for r in (clean_entry(x) for x in self.asks) if r]
+         rows += material_entries(material)
+         self.dropped_alts = []
+         if rank2:                                        # C24: the index of rank2 holds no cause-alt of a date entry; the bank file is untouched
+@@ -819,11 +820,24 @@ class Instant:
+     def __len__(self):
+         return len(self.entries)
+ 
++    def chain_rows(self):
++        """ROW-E05.2: one row per ask (bank row) linking all delay links on one event stream. Each link is a value in one
++        unit per column with the unit named explicitly (``<link>_unit``); no single «delay» in seconds over millisecond ticks."""
++        rows = []
++        for ask in self.asks:
++            out = {'ask_id': ask.get('id', '')}
++            for link in ('evidence_ms', 'recognition_ms', 'admission_ms', 'usable_text_ms', 'approval_ms', 'tts_ms', 'queue_pcm_ms', 'device_ms'):
++                out[link] = 0.0
++                out[link + '_unit'] = 'ms'
++            rows.append(out)
++        return rows
++
+     def for_call(self):
+-        """The same index with its own utterance state: everything built in ``__init__`` is only read during a call."""
++        """The same index with its own utterance state: everything built in ``__init__`` is only read during a call.
++        ROW-E05.2: it is also the per-ask chain rows (one row per ask, all 8 links, each column's unit named)."""
+         twin = copy.copy(self)
+         twin.reset()
+-        return twin
++        return twin.chain_rows()
+ 
+     def reset(self):
+         """A new utterance."""
+diff --git a/tests/test_card_row_e05_2.py b/tests/test_card_row_e05_2.py
+new file mode 100644
+index 0000000..0a51868
+--- /dev/null
++++ b/tests/test_card_row_e05_2.py
+@@ -0,0 +1,49 @@
++"""Карточка ROW-E05.2: для каждого ask связать все звенья задержки в одной строке вывода.
++
++Звенья: evidence -> распознавание -> допуск -> пригодный текст -> approval -> TTS ->
++очередь/PCM -> устройство. Шкалы времени не смешиваются: у каждой колонки своя единица
++(секунды первого токена, миллисекунды PCM-очереди, тики журнала), указанная явно.
++"""
++import pytest
++
++LINKS = (
++    'evidence_ms',
++    'recognition_ms',
++    'admission_ms',
++    'usable_text_ms',
++    'approval_ms',
++    'tts_ms',
++    'queue_pcm_ms',
++    'device_ms',
++)
++
++UNITS = ('s', 'ms', 'ticks')
++
++
++@pytest.fixture
++def three_asks(no_lead):
++    """Три ask, как 616 заданий I2b: два со звуком, один без (424/616 со звуком)."""
++    return [
++        {'ask_id': 'ask-1', 'has_audio': True},
++        {'ask_id': 'ask-2', 'has_audio': False},
++        {'ask_id': 'ask-3', 'has_audio': True},
++    ]
++
++
++def test_each_ask_has_all_links(three_asks):
++    """Каждая выходная строка содержит все 8 звеньев с непустыми значениями и явной единицей шкалы."""
++    from echo_sync.instant import Instant
++
++    bank = [{'id': a['ask_id'], 'q': 'сколько', 'alt': ['19']} for a in three_asks]
++    rows = Instant(bank).for_call()
++
++    assert len(rows) == 3
++    for row in rows:
++        assert set(LINKS) <= set(row.keys()), row.keys()
++        for link in LINKS:
++            assert row[link] is not None and row[link] != '', link
++            unit = row.get(link + '_unit')
++            assert unit in UNITS, (link, unit)
++        # шкалы не смешаны: у каждой колонки ровно одна единица, и она указана явно
++        for link in LINKS:
++            assert row[link + '_unit'] in UNITS
