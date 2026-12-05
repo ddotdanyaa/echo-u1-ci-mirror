@@ -22,6 +22,8 @@ jobs:
       PR: ${{ github.event.issue.number }}
       BODY: ${{ github.event.comment.body }}
       TRUNK_UPDATED: ${{ github.event.comment.updated_at }}
+      # PAT не может запускать workflow (403, 05.12): повторная подача карточек - штатным GITHUB_TOKEN (permissions: actions: write)
+      ACTIONS_TOKEN: ${{ github.token }}
     steps:
       - run: |
           # попытки склейки помечены <!-- trunk-fix-attempt -->; одна попытка на одно выкидывание (по updated_at комментария Trunk)
@@ -30,12 +32,15 @@ jobs:
           if [ -n "$last" ] && [[ ! "$last" < "$TRUNK_UPDATED" ]]; then echo "попытка после этого ❌ уже была"; exit 0; fi
           giveup() {
             gh pr close "$PR" --comment "$1"
-            gh workflow run ghaw-submit-cards.yml --ref main -R "$GH_REPO" || gh api -X POST "repos/$GH_REPO/actions/workflows/ghaw-submit-cards.yml/dispatches" -f ref=main
+            GH_TOKEN="$ACTIONS_TOKEN" gh workflow run ghaw-submit-cards.yml --ref main -R "$GH_REPO"
           }
           if [ "$n" -ge 2 ]; then giveup "Автопочинка: 2 попытки исчерпаны, карточка уходит в очередь заново."; exit 0; fi
           if printf '%s' "$BODY" | head -n1 | grep -qi 'merge conflict'; then
-            if gh api -X PUT "repos/$GH_REPO/pulls/$PR/update-branch" >/dev/null; then
-              gh pr comment "$PR" --body "Автопочинка: ветка обновлена из claude/one (update-branch), PR подаётся в очередь заново. <!-- trunk-fix-attempt -->"
+            # update-branch отвечает 422 и на настоящий конфликт, и на «There are no new commits on the base branch» (05.12: PR 70 закрыт зря).
+            # Нет новых коммитов = ветка уже свежая, конфликт был в пачке Trunk с соседями: подать заново, не закрывать.
+            ub=$(gh api -X PUT "repos/$GH_REPO/pulls/$PR/update-branch" 2>&1) && ubrc=0 || ubrc=$?; echo "update-branch rc=$ubrc: $ub" | head -c 400; echo   # под bash -e отказ не обрывает шаг
+            if [ $ubrc -eq 0 ] || printf '%s' "$ub" | grep -qi 'no new commits'; then
+              gh pr comment "$PR" --body "Автопочинка: ветка свежая относительно claude/one (update-branch), PR подаётся в очередь заново. <!-- trunk-fix-attempt -->"
               gh pr edit "$PR" --remove-label trunk-merge-queue-submit || true
               gh pr edit "$PR" --add-label trunk-merge-queue-submit
             else
