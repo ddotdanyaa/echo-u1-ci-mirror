@@ -1,0 +1,31 @@
+{
+ "id": "rel-api-release.1a",
+ "order": 0,
+ "source": "aider:GigaChat-4-708B-A41B",
+ "affected_tests": [
+  "tests/test_release_info.py"
+ ],
+ "code_files": [
+  "echo_sync/build_info.py"
+ ],
+ "test_files_added": [
+  "tests/test_card_rel_api_release_1a.py"
+ ],
+ "group": "registry8",
+ "note": "",
+ "narrow_tests": {
+  "rc": 0,
+  "summary": "3 passed in 0.64s"
+ },
+ "missing": [],
+ "status": "ready",
+ "passes": 1,
+ "tier_final": "coder",
+ "neighbors": {
+  "files": [
+   "tests/test_w13_fingerprint.py"
+  ],
+  "regressions": []
+ },
+ "source_row": "rel-api-release"
+}
