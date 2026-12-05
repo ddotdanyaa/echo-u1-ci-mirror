@@ -13,8 +13,7 @@ jget() { python3 -I -c 'import json,sys;v=json.load(open(sys.argv[1])).get(sys.a
 jlist() { python3 -I -c 'import json,sys;print(chr(10).join(str(x) for x in json.load(open(sys.argv[1])).get(sys.argv[2],[])))' "$1" "$2"; }
 printf '%s' "$CARD_JSON" > "$OUT/card.json"; printf '%s' "${HINT_PATCH:-}" > "$OUT/hint.patch"
 # карточка-починка: поле patch = путь внутри ветки gates_ref (например queue/rejected/<ID>.patch); вход hint_patch важнее
-PREF=$(python3 -I -c 'import json,sys;v=json.load(open(sys.argv[1])).get("patch");print(v if isinstance(v,str) and "
-" not in v and not v.startswith("diff") else "")' "$OUT/card.json")
+PREF=$(python3 -I -c 'import json,sys;v=json.load(open(sys.argv[1])).get("patch");print(v if isinstance(v,str) and chr(10) not in v and not v.startswith("diff") else "")' "$OUT/card.json")
 if [ ! -s "$OUT/hint.patch" ] && [ -n "$PREF" ]; then
   if gh api -H "Accept: application/vnd.github.raw" "repos/$GITHUB_REPOSITORY/contents/$PREF?ref=${GATES_REF:-factory-gates}" > "$OUT/hint.patch" 2> "$OUT/patchfetch.err" && [ -s "$OUT/hint.patch" ]; then echo "патч карточки-починки: $PREF ($(wc -c < "$OUT/hint.patch") байт)"
   else echo "::warning::патч $PREF не получен: $(head -c 200 "$OUT/patchfetch.err")"; : > "$OUT/hint.patch"; fi
