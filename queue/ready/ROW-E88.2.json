@@ -1,0 +1,32 @@
+{
+ "id": "ROW-E88.2",
+ "order": 28,
+ "source": "aider:GigaChat-4-708B-A41B",
+ "affected_tests": [
+  "tests/test_a_e88_calls.py::test_personal_forms_block_public_lookup",
+  "tests/test_a_e88_calls.py"
+ ],
+ "code_files": [
+  "echo_sync/privacy_gate.py"
+ ],
+ "test_files_added": [
+  "tests/test_card_row_e88_2.py"
+ ],
+ "group": "registry8",
+ "note": "",
+ "narrow_tests": {
+  "rc": 0,
+  "summary": "26 passed in 1.34s"
+ },
+ "missing": [],
+ "status": "ready",
+ "passes": 1,
+ "tier_final": "coder",
+ "neighbors": {
+  "files": [
+   "tests/test_w9_safe.py"
+  ],
+  "regressions": []
+ },
+ "source_row": "E88"
+}

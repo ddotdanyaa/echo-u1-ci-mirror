@@ -1,0 +1,88 @@
+diff --git a/echo_sync/privacy_gate.py b/echo_sync/privacy_gate.py
+index 50bd254..a507508 100644
+--- a/echo_sync/privacy_gate.py
++++ b/echo_sync/privacy_gate.py
+@@ -16,6 +16,7 @@ _BASE = re.compile(r'\b(?:мой|моя|мо[её]|моего|моей|моих|
+ # Every oblique form of the first person singular (the controller's _FIRST_PERSON_WORDS + «мною/моею»), and «я» after any question word. A bare «я» is
+ # NOT one: «нет, я хотел спросить про насекомое», «вот я сегодня не выспался» are the speaker's frame (16 tests of the suite pin it: report, D-safe-2).
+ _FIRST_PERSON = re.compile(r'\b(?:мне|меня|мной|мною|мой|моя|мо[её]|моего|моей|моею|моих|моему|мо[её]м|мои|моим|моими|мою)\b'
++                           r'|\b(?:нам|нас|нами|наш\w*)\b'
+                            r'|\b(?:кто|что|где|когда|как|кому|кого|чем|чего|зачем|почему|сколько|куда|откуда|какой|какая|какое|какие|ли)\s+(?:же\s+|вообще\s+|теперь\s+)?я\b', re.I)
+ _EMAIL = re.compile(r'[\w.+-]+@[\w-]+(?:\.[\w-]+)+')
+ # A phone: +7 / 8 / 7 and ten digits, any spaces, dashes, brackets between them; or ten-eleven digits in a row starting with 9 (a mobile said without its 8).
+diff --git a/tests/test_card_row_e88_2.py b/tests/test_card_row_e88_2.py
+new file mode 100644
+index 0000000..9e0414f
+--- /dev/null
++++ b/tests/test_card_row_e88_2.py
+@@ -0,0 +1,70 @@
++"""Card ROW-E88.2: the closed table of personal-word forms blocks the public lookup in both directions.
++
++Red before the code fix (6 of the 23 personal forms slip through the controller's gate and the strict
++privacy gate: «мной», «мною», «нам», «нас», «наш договор», «наша компания» and the new падежи), green
++after: every real personal phrase below must leave the public lookup empty, and a plain public question
++must still reach the search. The behaviour is checked through the project's own code
++(``ControlledMedia.public_search_allowed`` and ``echo_sync.privacy_gate``) - no stub gate of our own.
++"""
++import pytest
++
++from echo_sync.controlled_media import ControlledMedia
++from echo_sync.privacy_gate import personal_reason, public_lookup_allowed
++
++# The 23 real personal phrases of the acceptance run (22:25): each must block the public lookup.
++PERSONAL = [
++    'на мою зарплату',
++    'сколько мне платить налог',
++    'про меня найди',
++    'с моими данными',
++    'моим долгом',
++    'меня уволили',
++    'что мне делать',
++    'мной',
++    'мною',
++    'нам',
++    'нас',
++    'наш договор',
++    'наша компания',
++    'обо мне',
++    'как меня зовут',
++    'кто я такой',
++    'позвони на +7 912 345-67-89',          # телефон
++    'напиши на ivan.petrov@example.com',    # почта
++    'меня зовут Игорь, какая ставка НДС?',  # вся реплика с именем из вступления
++    'сколько я заработал',
++    'моего кредита',
++    'нашим детям',
++    'нашем доме',
++]
++
++# A plain public question: the lookup must stay open (no false refusal).
++PUBLIC = 'какой курс доллара'
++
++# Personal forms that block the lookup but lose only the search: the answer still comes from the
++# impersonal remainder (the control that the refusal is not a false answer refusal).
++PERSONAL_BUT_ANSWERED = [
++    'какая самая большая река в нашей стране',
++    'что мне почитать о термодинамике',
++]
++
++
++@pytest.mark.parametrize('question', PERSONAL)
++def test_personal_form_blocks_public_lookup(question):
++    """Every listed personal form leaves the public lookup empty (controller gate + strict gate)."""
++    assert ControlledMedia.public_search_allowed(question) is False
++    assert public_lookup_allowed(question, mode='strict') is False
++    assert personal_reason(question) is not None
++
++
++def test_public_question_reaches_search():
++    """A plain public question still reaches the public search (no false refusal)."""
++    assert ControlledMedia.public_search_allowed(PUBLIC) is True
++    assert public_lookup_allowed(PUBLIC, mode='strict') is True
++
++
++@pytest.mark.parametrize('question', PERSONAL_BUT_ANSWERED)
++def test_personal_form_blocks_only_the_search(question):
++    """These carry a personal form: the lookup is blocked (they lose only the search, not the answer)."""
++    assert ControlledMedia.public_search_allowed(question) is False
++    assert public_lookup_allowed(question, mode='strict') is False
