@@ -92,7 +92,6 @@ matrix={json.dumps({'shard': list(range(s))})}
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     environment: agents
-    environment: agents
     env:
       GH_TOKEN: ${{ github.token }}
       GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY || secrets.GEMINI_API_KEY }}
