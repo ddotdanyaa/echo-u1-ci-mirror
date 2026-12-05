@@ -1,30 +1,35 @@
 {
- "id": "toy-lerp.1",
- "order": 7,
- "source": "aider:GigaChat-4-708B-A41B",
- "affected_tests": [
-  "tests/test_card_toy_lerp_1.py"
- ],
- "code_files": [
-  "toyproj/core.py"
- ],
- "test_files_added": [
-  "tests/test_card_toy_lerp_1.py"
- ],
- "group": "toy",
- "note": "",
- "narrow_tests": {
-  "rc": 0,
-  "summary": "1 passed in 0.01s"
- },
- "missing": [],
- "status": "ready",
- "passes": 1,
- "tier_final": "coder",
- "neighbors": {
-  "files": [],
-  "regressions": []
- },
- "source_row": "toy-lerp",
- "test_patch": "queue-toy-one/contracts/toy-lerp.1.test.patch"
+  "id": "toy-lerp.1",
+  "order": 7,
+  "source": "aider:GigaChat-4-708B-A41B",
+  "affected_tests": [
+    "tests/test_card_toy_lerp_1.py"
+  ],
+  "code_files": [
+    "toyproj/core.py"
+  ],
+  "test_files_added": [
+    "tests/test_card_toy_lerp_1.py"
+  ],
+  "group": "toy",
+  "note": "",
+  "narrow_tests": {
+    "rc": 0,
+    "summary": "1 passed in 0.01s"
+  },
+  "missing": [],
+  "status": "ready",
+  "passes": 1,
+  "tier_final": "coder",
+  "neighbors": {
+    "files": [],
+    "regressions": []
+  },
+  "source_row": "toy-lerp",
+  "test_patch": "queue-toy-one/contracts/toy-lerp.1.test.patch",
+  "rest_after": [
+    "GHAW-14",
+    "GHAW-15"
+  ],
+  "parent_reds": 2
 }
