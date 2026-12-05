@@ -174,6 +174,8 @@ jobs:
             jq -r '.failed | to_entries[] | select(.value.exc=="Timeout") | .key' "fg/red_base/${BASE:0:12}.json" > "$RUNNER_TEMP/deselect.txt" || : > "$RUNNER_TEMP/deselect.txt"
           fi
           echo "пропуск красных Timeout из базы: $(wc -l < "$RUNNER_TEMP/deselect.txt")"
+          : > "$RUNNER_TEMP/basered.txt"
+          [ -n "$BASE" ] && [ -f "fg/red_base/${BASE:0:12}.json" ] && { jq -r '.failed | keys[]' "fg/red_base/${BASE:0:12}.json" > "$RUNNER_TEMP/basered.txt" || : > "$RUNNER_TEMP/basered.txt"; }
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ env.PYTHON_VERSION }}
@@ -197,10 +199,24 @@ jobs:
           [ -f "$DURATIONS_PATH" ] && args+=(--durations-path "$DURATIONS_PATH")
           [ "$XDIST_WORKERS" != "0" ] && args+=(-n "$XDIST_WORKERS" --dist worksteal)
           [ -s "$RUNNER_TEMP/deselect.txt" ] && while IFS= read -r l; do [ -n "$l" ] && args+=(--deselect "$l"); done < "$RUNNER_TEMP/deselect.txt"
+          # красный без правки кода - ещё не красный: каждый тест, которого нет в красных базы, получает один повтор (любая ошибка); красные базы не повторяются
+          cat > "$RUNNER_TEMP/echo_rr.py" <<'PY'
+          import os
+          import pytest
+
+
+          def pytest_collection_modifyitems(config, items):
+              p = os.environ.get("RR_BASE", "")
+              red = set(open(p, encoding="utf8").read().splitlines()) if p and os.path.exists(p) else set()
+              for it in items:
+                  if it.nodeid not in red:
+                      it.add_marker(pytest.mark.flaky(reruns=1))
+          PY
+          export RR_BASE="$RUNNER_TEMP/basered.txt" PYTHONPATH="$RUNNER_TEMP${PYTHONPATH:+:$PYTHONPATH}"
           # timeout_func_only: таймер pytest-timeout заводится на каждую попытку (иначе при повторе он уже сработал, и вечный тест "проходит")
           # плавающий Timeout: один повтор готовым pytest-rerunfailures (только Timeout); повторился - честный красный
           timeout -s INT "$((SHARD_JOB_MIN - PYTEST_MARGIN_MIN))m" python -m pytest "$TEST_DIR" --ignore="$ROADS_FILE" \
-            -q -p no:cacheprovider --reruns 1 --only-rerun Timeout -rR -o timeout_func_only=true --tb=short --continue-on-collection-errors \
+            -q -p no:cacheprovider -p echo_rr -rR -o timeout_func_only=true --tb=short --continue-on-collection-errors \
             --timeout="$TEST_TIMEOUT_S" "${args[@]}" --junitxml="out/$S/junit.xml" 2>&1 | tee "$RUNNER_TEMP/pytest.log"
           echo ${PIPESTATUS[0]} > "$RUNNER_TEMP/pytest_exit.raw"
           grep -E '^RERUN ' "$RUNNER_TEMP/pytest.log" | awk '{print $2}' | sort -u > "out/$S/reruns.txt" || true

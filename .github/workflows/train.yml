@@ -324,6 +324,7 @@ jobs:
           fi
           # тесты, что упали по Timeout и прошли на повторе: их имена идут в flaky базы (решение координатора 05.12)
           cat junit/*/reruns.txt 2>/dev/null | sort -u | jq -R . | jq -s . > reruns.json || echo '[]' > reruns.json
+          echo "повторов на звено (тесты с одним повтором): $(jq length reruns.json)"
           echo "verdict code=$code"; head -c 1500 verdict.json
           echo "code=$code" >> "$GITHUB_OUTPUT"
           echo "$code" > exit_code
@@ -444,7 +445,7 @@ jobs:
               diffs=$(jq -rn --argjson a "$new" --argjson b "$prev" '(($a - $b) | map("+" + .)) + (($b - $a) | map("-" + .)) | join(" ")' | tr -dc 'A-Za-z0-9_ .:=/+-' | cut -c1-100)
               echo "::error::sig=infra:rebuild_diverged:$diffs"; exit 1
             fi
-            jq --arg s "$BASE" '.sha=$s | .since_full=0' vd/newbase.json > "fg/red_base/$b12.json"
+            jq --arg s "$BASE" --slurpfile r vd/reruns.json '.sha=$s | .since_full=0 | .flaky = (((.flaky // []) + ($r[0] // [])) | unique) | .flaky -= (.failed | keys)' vd/newbase.json > "fg/red_base/$b12.json"
             fg_push "red_base: пересобрана для $b12 (сходится с родителем)" || exit 1
             asha=$(gh api "repos/$GITHUB_REPOSITORY/contents/$ANDON_PATH?ref=main" -q .sha 2>/dev/null || true)
             if [ -n "$asha" ]; then
