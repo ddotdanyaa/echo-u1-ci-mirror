@@ -7,6 +7,7 @@ on:
     workflows: ["GHAW Toy Worker", "GHAW Echo Worker"]
     types: [completed]
     branches: [main]
+  bots: ["github-actions[bot]"]
 permissions:
   contents: read
 environment: agents
