@@ -150,8 +150,7 @@ jobs:
             lift=$(gh api "repos/$R/commits?path=$(apath "$T")&sha=main&per_page=1" -q '.[0].commit.committer.date' 2>/dev/null || true)
             if [ -n "$lift" ] && [[ "$lift" > "$rat" ]]; then echo "звено $rid ($isig) старше изменения Андона $lift: пропуск"; continue; fi
             body=$(jq -nc --arg s "$isig" --arg w "подпись infra:* у звена $rid: поломка станка (решение 49)" --arg at "$(date -u +%FT%TZ)" '{sig:$s,why:$w,by:"guard",at:$at}')
-            if gh api -X PUT "repos/$R/contents/$(apath "$T")" -f message="andon $T: $isig" -f content="$(printf '%s
-' "$body" | base64 -w0)" -f branch=main >/dev/null; then
+            if gh api -X PUT "repos/$R/contents/$(apath "$T")" -f message="andon $T: $isig" -f content="$(printf '%s\n' "$body" | base64 -w0)" -f branch=main >/dev/null; then
               echo "andon $T включён сразу: $isig (звено $rid)"
             else echo "::error::sig=andon_put_failed:$T"; fi
           done
