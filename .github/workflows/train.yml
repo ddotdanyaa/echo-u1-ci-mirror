@@ -622,3 +622,10 @@ jobs:
             ;;
           *) echo "::error::sig=verdict_code:${CODE:-}"; exit 1 ;;
           esac
+
+      - name: страховка после звена (явный запуск guard)
+        if: ${{ always() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run guard.yml --ref main || echo "::warning::guard не запущен"
