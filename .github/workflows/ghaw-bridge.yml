@@ -37,7 +37,6 @@ jobs:
           done < <(gh pr list --state open --limit 100 --json number,baseRefName,headRefName,title,body --jq '.[]|select(.headRefName|startswith("ghaw/"))|select(.title|test("^[A-Za-z0-9_.-]+: "))|"\(.number)\t\(.baseRefName)\t\(.headRefName)\t\(.title|gsub("\t";" "))\t\(.body|gsub("[\t\n]";" "))"')
           # звено цели уже стоит или идёт (как train_active в guard.yml): новый dispatch стёр бы ждущее звено в группе concurrency. Тогда не запускаем: decide следующего звена берёт всю ready, guard страхует простой.
           train_active() { gh run list --workflow train.yml --limit 50 --json status,displayTitle | jq -e --arg t "$1" 'any(.[]; (.status|IN("in_progress","queued","pending","waiting","requested")) and ((.displayTitle // "") | contains("target=" + $t + " ")))' >/dev/null; }
-          for b in $(echo $kick | tr ' ' '
-' | sort -u); do
+          for b in $(echo $kick | xargs -n1 | sort -u); do
             if train_active "$b"; then echo "звено $b уже есть - не запускаю"; else gh workflow run train.yml --ref main -f target=$b; fi
           done
