@@ -1,4 +1,5 @@
 """g37/c24-e: the register of the backlog N01-N200 and the rehearsals Р001-Р100: class + proof + six separate stages of each row. python -m tools.backlog_register [--md PATH] [--json PATH] [--run-tests PATH] [--reconcile PATH].
+# тест-страж карточки ROW-E34.3: d593f6f8 (внесён sync17.11, ID не закрыт)
 Class = what the cloud snapshot can say, and no more. DONE: code and a test in this snapshot, NOT a working and accepted product (c24-e: the old «141/200» summary read it so). FLAG (done behind a flag that is off, waits for a laptop measurement),
 WIRE (module and test exist, the call into controlled_media is the coordinator's: patch in the report), OPEN (closable, not closed yet: the row says why), OWNER (only the owner can: the phone, the ear, a decision, a file or a person),
 AGENT (an agent on the laptop can do it itself: Windows, the real model, the network, the disk; `rest` names what stays for the owner), LATER (the backlog itself says «позже»).
