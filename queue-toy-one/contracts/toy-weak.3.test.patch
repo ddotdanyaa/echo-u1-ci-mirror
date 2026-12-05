@@ -1,0 +1,10 @@
+diff --git a/tests/test_card_toy_weak_3.py b/tests/test_card_toy_weak_3.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_card_toy_weak_3.py
+@@ -0,0 +1,5 @@
++from toyproj.core import median
++
++
++def test_never_green():
++    assert median([1, 2, 3]) == 2 and False
