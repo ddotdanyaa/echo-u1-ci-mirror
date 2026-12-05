@@ -15,6 +15,9 @@ code = c.get("code_files") or [p for p in found if not p.startswith("tests/") an
 code = [p for p in code if os.path.isfile(os.path.join(a.tree, p))]
 tests = c.get("affected_tests") or re.findall(r"tests/[\w./-]+\.py(?:::[\w\[\]\-.]+)?", text)
 added = c.get("test_files_added") or []
+_h = open(a.hint, encoding="utf8", errors="replace").read() if a.hint and os.path.exists(a.hint) else ""
+if not added and _h:
+    added = [m for m in re.findall(r"^diff --git a/\S+ b/(\S+)[\r]?[\n]new file mode", _h, re.M) if re.search(r"(^|/)(test_[^/]*|[^/]*_test|conftest)\.py$", m) and "tests/" in m]
 tfiles = list(dict.fromkeys([t.split("::")[0] for t in tests] + added))
 mode = "patch" if tfiles else "card"
 test_path = f"{a.test_dir}/test_card_{re.sub(r'[^a-z0-9]+', '_', cid.lower()).strip('_')}.py"

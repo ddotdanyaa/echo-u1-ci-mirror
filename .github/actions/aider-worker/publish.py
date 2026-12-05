@@ -9,8 +9,20 @@ def gh(*a, inp=None):
     return json.loads(r.stdout) if r.stdout.strip() else {}
 res = json.load(open(f"{out}/{cid}.json", encoding="utf8"))
 keep = ("id", "order", "source", "affected_tests", "code_files", "test_files_added", "group", "note", "narrow_tests", "missing", "status", "passes", "tier_final", "requires", "neighbors", "source_row")
-ready_json = {k: res[k] for k in keep if k in res}
-files = {f"{ready}/{cid}.json": json.dumps(ready_json, ensure_ascii=False, indent=1) + "\n", f"{ready}/{cid}.patch": open(f"{out}/{cid}.patch", encoding="utf8", newline="").read().replace("\r\n", "\n")}
+NL = chr(10)
+def lf(path):
+    return open(path, encoding="utf8", newline="").read().replace(chr(13) + NL, NL)
+if res.get("status") == "ready":
+    ready_json = {k: res[k] for k in keep if k in res}
+    files = {f"{ready}/{cid}.json": json.dumps(ready_json, ensure_ascii=False, indent=1) + NL, f"{ready}/{cid}.patch": lf(f"{out}/{cid}.patch")}
+else:  # red | regression | already_done: не в ready, причина - в <родитель ready_dir>/hold/<ID>.json (патч, если он есть, рядом)
+    hold = ready.rsplit("/", 1)[0] + "/hold"
+    hj = dict(res); hj["hold_reason"] = res.get("reason") or res.get("status")
+    files = {f"{hold}/{cid}.json": json.dumps(hj, ensure_ascii=False, indent=1) + NL}
+    pp = f"{out}/{cid}.patch"
+    if os.path.isfile(pp) and os.path.getsize(pp) > 0 and res.get("status") != "already_done":
+        files[f"{hold}/{cid}.patch"] = lf(pp)
+    ready = hold
 for att in range(5):
     try:
         head = gh(f"repos/{R}/git/ref/heads/{ref}")["object"]["sha"]

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Воркер станка (составное действие aider-worker): карточка -> ступень 0 (git apply --3way, без модели) -> [тест по testStrategy, красный на базе] ->
 # Aider через LiteLLM (лестница, повтор пока красных меньше, две остановки подряд - ступень сильнее) -> соседние тесты -> статус.
-# Среда: GITHUB_WORKSPACE (target/ - дерево цели на SHA базы), RUNNER_TEMP, GITHUB_ACTION_PATH, CARD_JSON, TARGET, BASE_SHA, HINT_PATCH, OVERLAY_PATCH, PRE_PATCH, ORDER, GROUP, DRILL, STAGE0_OFF, TEST_DIR.
+# Среда: GITHUB_WORKSPACE (target/ - дерево цели на SHA базы), RUNNER_TEMP, GITHUB_ACTION_PATH, CARD_JSON, TARGET, BASE_SHA, HINT_PATCH, OVERLAY_PATCH, PRE_PATCH, ORDER, GROUP, DRILL, STAGE0_OFF, TEST_DIR, GATES_REF, GH_TOKEN (чтение поля patch).
 set -uo pipefail
 W="$GITHUB_WORKSPACE"; T="$RUNNER_TEMP"; WK="$GITHUB_ACTION_PATH"; TG="$W/target"; OUT="$W/_out"; mkdir -p "$OUT"
 scrub() { sed -E 's/(sk-|AIza|Bearer |Basic |sk-or-v1-)[A-Za-z0-9_=+\/.-]{6,}/\1***/g'; }
@@ -12,6 +12,13 @@ fail() { echo "::error::sig=$1"; echo "sig=$1" > "$OUT/FAILED"; }
 jget() { python3 -I -c 'import json,sys;v=json.load(open(sys.argv[1])).get(sys.argv[2]);print("" if v is None else v)' "$1" "$2"; }
 jlist() { python3 -I -c 'import json,sys;print(chr(10).join(str(x) for x in json.load(open(sys.argv[1])).get(sys.argv[2],[])))' "$1" "$2"; }
 printf '%s' "$CARD_JSON" > "$OUT/card.json"; printf '%s' "${HINT_PATCH:-}" > "$OUT/hint.patch"
+# карточка-починка: поле patch = путь внутри ветки gates_ref (например queue/rejected/<ID>.patch); вход hint_patch важнее
+PREF=$(python3 -I -c 'import json,sys;v=json.load(open(sys.argv[1])).get("patch");print(v if isinstance(v,str) and "
+" not in v and not v.startswith("diff") else "")' "$OUT/card.json")
+if [ ! -s "$OUT/hint.patch" ] && [ -n "$PREF" ]; then
+  if gh api -H "Accept: application/vnd.github.raw" "repos/$GITHUB_REPOSITORY/contents/$PREF?ref=${GATES_REF:-factory-gates}" > "$OUT/hint.patch" 2> "$OUT/patchfetch.err" && [ -s "$OUT/hint.patch" ]; then echo "патч карточки-починки: $PREF ($(wc -c < "$OUT/hint.patch") байт)"
+  else echo "::warning::патч $PREF не получен: $(head -c 200 "$OUT/patchfetch.err")"; : > "$OUT/hint.patch"; fi
+fi
 python3 -I "$WK/card2task.py" --card "$OUT/card.json" --tree "$TG" --hint "$OUT/hint.patch" --task-test "$OUT/task_test.txt" --task-code "$OUT/task_code.txt" --meta "$OUT/meta.json" --test-dir "${TEST_DIR:-tests}" || { fail card:bad_card; exit 1; }
 ID=$(jget "$OUT/meta.json" id); MODE=$(jget "$OUT/meta.json" mode); TEST_PATH=$(jget "$OUT/meta.json" test_path)
 echo "card=$ID mode=$MODE target=$TARGET base=$BASE_SHA drill=${DRILL:-none}"
