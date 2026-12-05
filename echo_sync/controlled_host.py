@@ -19,7 +19,7 @@ import re
 import uuid
 
 from .content_policy import ANSWER_POLICY, POLICY_VERSION, CallContext, build_instructions, load_call_context
-from .settings import CALL_SETTINGS, DEFAULTS as SETTING_DEFAULTS, SETTINGS_FILE, load as load_settings, resolve as resolve_settings, timer_policy_check
+from .settings import CONTROLLER_KEYS, controller_settings, CALL_SETTINGS, DEFAULTS as SETTING_DEFAULTS, SETTINGS_FILE, load as load_settings, resolve as resolve_settings, timer_policy_check
 from . import speech_text
 from .speech_text import speak
 from .call_trace import CallTrace
@@ -125,21 +125,6 @@ def probe_flags(settings,query,trace):
     comes with it, it is a part of it; what else it needs stays the profile's, ``resolve`` reads that."""
     asked={**({'prepare_wide':'on','live_first':'on'} if query.get('echo_live_first')=='1' else {}),**({'answer_witness':'shadow'} if query.get('echo_answer_witness')=='1' else {})} if trace else None      # ``answer_witness``: its line in the trace, the same way
     return {**settings,**asked} if asked else settings
-
-# ROOT-1 (09.11, code review): the ONE way a call's controller gets its settings, and it gets them BEFORE it is built. Before: the
-# controller was built with the defaults and 18 listed flags were copied in afterwards; ten flags the controller reads only in
-# ``__init__`` (order_guard, stale_return_guard, recall_words,
-# refuse_anchor, own_voice_guard) and twelve more (conversation_ledger, ear_en, topic_recap, ...) could never be switched on by the
-# profile, and the replay stand that copied them in late reported them "no change". Now: CALL_SETTINGS, the listed flags, and every
-# key the profile CHANGED from its default (an unchanged key is the default either way, so no call changes unless the owner asked).
-# CALL_SETTINGS' own keys (preset, ack_match, on_mismatch) stay the call's, as before.
-CONTROLLER_KEYS=('gate_text','end_intonation','ack_garble','repeat_rule','dictation','dictation_cycle','cycle_max_repeats','repeat_scope','record_mode','input_state','stumble_place','bank_why','resume_word','number_ranges')
-
-def controller_settings(profile_settings):
-    out=dict(CALL_SETTINGS)
-    out.update({key:profile_settings[key] for key in CONTROLLER_KEYS if key in profile_settings})
-    out.update({key:value for key,value in profile_settings.items() if key in SETTING_DEFAULTS and key not in CALL_SETTINGS and value!=SETTING_DEFAULTS[key]})
-    return out
 
 async def read_profile_settings(home):
     """The validated settings of the profile, read once when a call opens, off the event loop. A file that cannot be read - or a read
