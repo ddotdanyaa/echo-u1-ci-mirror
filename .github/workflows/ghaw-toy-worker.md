@@ -76,7 +76,7 @@ pre-agent-steps:
       CARD_JSON: ${{ steps.stage0.outputs.card }}
       HINT_PATCH: ${{ steps.stage0.outputs.hint }}
     run: |
-      set -uo pipefail
+      set +e; set -uo pipefail   # шелл раннера запускает bash -e: красный pytest не должен убивать шаг
       T="${RUNNER_TEMP:-/tmp}"; W=/tmp/ghaw-w; mkdir -p "$W" /tmp/aider
       fail() { echo "::warning::$1"; echo "status=failed" >> "$GITHUB_OUTPUT"; python3 -I -c 'import json;p="/tmp/gh-aw/agent/card.json";c=json.load(open(p));c["failed"]=True;json.dump(c,open(p,"w"))'; exit 0; }
       git fetch -q origin main
