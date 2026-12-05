@@ -29,8 +29,7 @@ fi
 STAGE0=no
 if [ -s "$OUT/hint.patch" ] && [ "${STAGE0_OFF:-}" != 1 ]; then
   if git apply --3way "$OUT/hint.patch" 2> "$OUT/stage0.err"; then
-    mapfile -t T0 < <(python3 -I -c 'import json,sys,os;print("
-".join(f for f in json.load(open(sys.argv[1]))["test_files"] if os.path.isfile(f)))' "$OUT/meta.json")
+    mapfile -t T0 < <(python3 -I -c 'import json,sys,os;print(chr(10).join(f for f in json.load(open(sys.argv[1]))["test_files"] if os.path.isfile(f)))' "$OUT/meta.json")
     if [ ${#T0[@]} -gt 0 ]; then
       python3 -m venv "$T/vt" && "$T/vt/bin/pip" install --quiet --disable-pip-version-check "pytest==9.1.1" && { [ ! -f "$TG/.echo/requirements.txt" ] || "$T/vt/bin/pip" install --quiet --disable-pip-version-check -r "$TG/.echo/requirements.txt"; }
       "$T/vt/bin/python" -m pytest -q "${T0[@]}" > "$OUT/stage0.tests.txt" 2>&1; r0=$?; echo "ступень 0 (git apply --3way): тесты rc=$r0"; tail -3 "$OUT/stage0.tests.txt"
