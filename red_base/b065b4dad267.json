@@ -1,22 +1,28 @@
 {
+  "sha": "b065b4dad26779dc69640d9ba39cea77d072b398",
   "collected": 37,
   "failed": {
+    "tests/test_known.py::test_known_red": {
+      "exc": "assert",
+      "where": "tests/test_known.py:2"
+    },
     "tests/test_t25.py::test_t25_always_hangs": {
       "exc": "Timeout",
       "where": ""
     },
-    "tests/test_known.py::test_known_red": {
+    "tests/test_t50.py::test_t50_unstable": {
       "exc": "assert",
-      "where": "tests/test_known.py:2"
+      "where": "tests/test_t50.py:2"
     }
   },
   "flaky": [
+    "tests/test_known.py::test_known_red",
     "tests/test_t24.py::test_t24_sleeps_long_once",
+    "tests/test_t25.py::test_t25_always_hangs",
     "tests/test_t28.py::test_t28_sleeps_long_once",
     "tests/test_t30.py::test_t30_fails_once",
     "tests/test_t50.py::test_t50_unstable"
   ],
   "skipped": [],
-  "sha": "b065b4dad26779dc69640d9ba39cea77d072b398",
-  "since_full": 1
+  "since_full": 0
 }
