@@ -533,5 +533,17 @@
       "tests/test_w14_package.py::test_no_module_imports_its_own_package_absolutely"
     ],
     "at": "2026-12-05T04:31:21Z"
+  },
+  {
+    "run": "47479106366",
+    "ids": [
+      "PRE_no_lead.r1",
+      "rel-api-release.1b"
+    ],
+    "reds": [
+      "tests/test_s6_state_machine.py::test_random_event_sequences_keep_every_invariant",
+      "tests/test_w14_package.py::test_no_module_imports_its_own_package_absolutely"
+    ],
+    "at": "2026-12-05T04:37:45Z"
   }
 ]
