@@ -1,0 +1,35 @@
+diff --git a/tests/test_card_toy_lerp_1.py b/tests/test_card_toy_lerp_1.py
+new file mode 100644
+index 0000000..c16047d
+--- /dev/null
++++ b/tests/test_card_toy_lerp_1.py
+@@ -0,0 +1,12 @@
++from toyproj.core import lerp
++
++
++def test_lerp():
++    assert lerp(0, 10, 0.5) == 5
++    assert lerp(2, 4, 0) == 2
++    assert lerp(2, 4, 1) == 4
++    try:
++        lerp(0, 1, 1.5)
++        assert False
++    except ValueError:
++        pass
+diff --git a/toyproj/core.py b/toyproj/core.py
+index 0e48ff0..c624249 100644
+--- a/toyproj/core.py
++++ b/toyproj/core.py
+@@ -5,6 +5,12 @@ def add(a, b):
+     return a + b
+ 
+ 
++def lerp(a, b, t):
++    if not 0 <= t <= 1:
++        raise ValueError("lerp() t must be between 0 and 1")
++    return a + (b - a) * t
++
++
+ def slugify(text):
+     return "-".join(text.lower().split())
+ 
