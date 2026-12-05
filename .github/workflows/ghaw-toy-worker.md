@@ -32,7 +32,8 @@ safe-outputs:
     max-patch-files: 20
     labels: []
 pre-agent-steps:
-  - name: Apply card edit (deterministic stub worker)
+  - name: Stage 0 - apply card patch without a model
+    id: stage0
     env:
       GH_AW_ACTIONS_DIR: ${{ runner.temp }}/gh-aw/actions
     run: |
@@ -44,16 +45,45 @@ pre-agent-steps:
       const a = normalizeAssignment(JSON.parse(ev.inputs.work_queue_assignment));
       const w = a.claims[0].work;
       fs.mkdirSync("/tmp/gh-aw/agent", { recursive: true });
-      fs.writeFileSync("/tmp/gh-aw/agent/card.json", JSON.stringify({ claim_handle: a.claims[0].handle, card_id: w.card_id, title: w.title }));
-      fs.writeFileSync("/tmp/card.patch", Buffer.from(w.patch_b64, "base64"));
+      const card = { claim_handle: a.claims[0].handle, card_id: w.card_id, title: w.title };
+      fs.writeFileSync("/tmp/gh-aw/agent/card.json", JSON.stringify(card));
       const sh = c => cp.execSync(c, { stdio: "inherit" });
-      const card = JSON.parse(fs.readFileSync("/tmp/gh-aw/agent/card.json"));
-      try {
-        sh(`git checkout -b ghaw/${w.card_id}`);
-        sh("git apply --index --3way /tmp/card.patch");
-        sh(`git -c user.name=ghaw-worker -c user.email=ghaw@users.noreply.github.com commit -q -m "${w.card_id}: ${w.title}"`);
-      } catch (e) { card.failed = true; fs.writeFileSync("/tmp/gh-aw/agent/card.json", JSON.stringify(card)); }
+      let ok = false;
+      if (w.patch_b64) {
+        fs.writeFileSync("/tmp/card.patch", Buffer.from(w.patch_b64, "base64"));
+        try { sh(`git checkout -q -b ghaw/${w.card_id}`); sh("git apply --index --3way /tmp/card.patch");
+          sh(`git -c user.name=ghaw-worker -c user.email=ghaw@users.noreply.github.com commit -q -m "${w.card_id}: ${w.title}"`); ok = true; } catch (e) { sh("git reset -q --hard HEAD"); sh("git checkout -q -"); }
+      }
+      const out = [`need_aider=${ok ? "" : "1"}`, `base_sha=${cp.execSync("git rev-parse HEAD").toString().trim()}`,
+        `card=${JSON.stringify({ card_id: w.card_id, title: w.title, description: w.description || w.title, testStrategy: w.test_strategy || "", target: "toy/one" })}`];
+      fs.appendFileSync(process.env.GITHUB_OUTPUT, out.join("
+") + "
+");
       JS
+  - name: Stage 1 - aider-worker (only when stage 0 did not apply)
+    id: aider
+    if: steps.stage0.outputs.need_aider == '1'
+    uses: ddotdanyaa/echo-u1-ci-mirror/.github/actions/aider-worker@main
+    env:
+      GIGACHAT_API_KEY: ${{ secrets.GIGACHAT_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
+    with:
+      card: ${{ steps.stage0.outputs.card }}
+      target: toy/one
+      base_sha: ${{ steps.stage0.outputs.base_sha }}
+  - name: Stage 1b - commit aider result on the PR branch
+    if: steps.stage0.outputs.need_aider == '1'
+    run: |
+      set -e
+      id=$(python3 -c 'import json;print(json.load(open("/tmp/gh-aw/agent/card.json"))["card_id"])')
+      if [ "${{ steps.aider.outputs.status }}" = ready ] && git checkout -q -b "ghaw/$id" && git apply --index --3way "$GITHUB_WORKSPACE/_out/$id.patch"; then
+        git -c user.name=ghaw-worker -c user.email=ghaw@users.noreply.github.com commit -q -m "$id: aider-worker"
+      else
+        python3 -c 'import json;p="/tmp/gh-aw/agent/card.json";c=json.load(open(p));c["failed"]=True;json.dump(c,open(p,"w"))'
+      fi
 jobs:
   bridge:
     needs: [safe_outputs]
