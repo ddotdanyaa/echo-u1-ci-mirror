@@ -85,5 +85,29 @@
       "tests/test_w14_package.py::test_no_module_imports_its_own_package_absolutely"
     ],
     "at": "2026-12-05T03:18:36Z"
+  },
+  {
+    "run": "47472524574",
+    "ids": [
+      "rel-api-release.1a",
+      "rel-api-release.1b",
+      "E72"
+    ],
+    "reds": [
+      "tests/test_c24_rank2.py::test_chatter_around_a_known_question_is_not_a_reason_to_refuse[\\u041b\\u0438\\u0432\\u043e\\u043d\\u0441\\u043a\\u0430\\u044f \\u0432\\u043e\\u0439\\u043d\\u0430 \\u0447\\u0435\\u043c \\u0437\\u0430\\u043a\\u043e\\u043d\\u0447\\u0438\\u043b\\u0430\\u0441\\u044c-\\u0442\\u043e, \\u043c\\u044b \\u0432\\u044b\\u0438\\u0433\\u0440\\u0430\\u043b\\u0438 \\u0445\\u043e\\u0442\\u044c-b01496]",
+      "tests/test_c24_rank2.py::test_chatter_around_a_known_question_is_not_a_reason_to_refuse[\\u0421\\u043e\\u043b\\u044f\\u043d\\u043e\\u0439 \\u0431\\u0443\\u043d\\u0442 \\u0438\\u0437-\\u0437\\u0430 \\u0447\\u0435\\u0433\\u043e \\u0431\\u044b\\u043b, \\u043d\\u0435\\u0443\\u0436\\u0435\\u043b\\u0438 \\u0438\\u0437-\\u0437\\u0430 \\u0441\\u043e\\u043b\\u0438-b01516]",
+      "tests/test_c24_rank2.py::test_chatter_around_a_known_question_is_not_a_reason_to_refuse[\\u0437\\u0430\\u0447\\u0435\\u043c \\u0418\\u0432\\u0430\\u043d \\u0413\\u0440\\u043e\\u0437\\u043d\\u044b\\u0439 \\u0432\\u0432\\u0451\\u043b \\u043e\\u043f\\u0440\\u0438\\u0447\\u043d\\u0438\\u043d\\u0443, \\u043e\\u043d \\u0447\\u0442\\u043e, \\u0441 \\u0443\\u043c\\u0430 \\u0441\\u043e\\u0448\\u0451\\u043b-b01490]",
+      "tests/test_c24_rank2.py::test_chatter_around_a_known_question_is_not_a_reason_to_refuse[\\u043f\\u043e\\u0447\\u0435\\u043c\\u0443 \\u043f\\u0440\\u043e\\u0438\\u0437\\u043e\\u0448\\u0451\\u043b \\u0446\\u0435\\u0440\\u043a\\u043e\\u0432\\u043d\\u044b\\u0439 \\u0440\\u0430\\u0441\\u043a\\u043e\\u043b, \\u043d\\u0435\\u0443\\u0436\\u0435\\u043b\\u0438 \\u0438\\u0437-\\u0437\\u0430 \\u0434\\u0432\\u0443\\u0445 \\u043f\\u0430\\u043b\\u044c\\u0446\\u0435\\u0432-b01524]",
+      "tests/test_c24_rank2.py::test_chatter_around_a_known_question_is_not_a_reason_to_refuse[\\u0447\\u0442\\u043e \\u0442\\u0430\\u043a\\u043e\\u0435 \\u0441\\u0442\\u0430\\u0433\\u0444\\u043b\\u044f\\u0446\\u0438\\u044f, \\u043e\\u0431\\u044a\\u044f\\u0441\\u043d\\u0438 \\u043a\\u0430\\u043a \\u0434\\u0440\\u0443\\u0433\\u0443-b01389]",
+      "tests/test_c24_rank2.py::test_what_is_alike_is_not_what_differs",
+      "tests/test_c24_rank2.py::test_what_the_bank_does_not_say_stays_a_refusal[\\u0413\\u043e\\u0434\\u0443\\u043d\\u043e\\u0432 \\u043f\\u0440\\u0430\\u0432\\u0434\\u0430 \\u0446\\u0430\\u0440\\u0435\\u0432\\u0438\\u0447\\u0430 \\u0443\\u0431\\u0438\\u043b \\u0438\\u043b\\u0438 \\u044d\\u0442\\u043e \\u043d\\u0430\\u0433\\u043e\\u0432\\u043e\\u0440]",
+      "tests/test_c24_rank2.py::test_what_the_bank_does_not_say_stays_a_refusal[\\u041a\\u0430\\u043a\\u0430\\u044f \\u0441\\u0435\\u0439\\u0447\\u0430\\u0441 \\u043a\\u043b\\u044e\\u0447\\u0435\\u0432\\u0430\\u044f \\u0441\\u0442\\u0430\\u0432\\u043a\\u0430?]",
+      "tests/test_c24_rank2.py::test_what_the_bank_does_not_say_stays_a_refusal[\\u041b\\u0436\\u0435\\u0434\\u043c\\u0438\\u0442\\u0440\\u0438\\u0439 \\u044d\\u0442\\u043e\\u0442 \\u043e\\u0442\\u043a\\u0443\\u0434\\u0430 \\u0432\\u0437\\u044f\\u043b\\u0441\\u044f \\u0438 \\u043f\\u043e\\u0447\\u0435\\u043c\\u0443 \\u0435\\u043c\\u0443 \\u043f\\u043e\\u0432\\u0435\\u0440\\u0438\\u043b\\u0438]",
+      "tests/test_c24_rank2.py::test_what_the_bank_does_not_say_stays_a_refusal[\\u041f\\u043e\\u0447\\u0435\\u043c\\u0443 \\u043f\\u043e\\u0441\\u043b\\u0435 \\u0424\\u0451\\u0434\\u043e\\u0440\\u0430 \\u0418\\u0432\\u0430\\u043d\\u043e\\u0432\\u0438\\u0447\\u0430 \\u043d\\u0430\\u0447\\u0430\\u043b\\u0430\\u0441\\u044c \\u0421\\u043c\\u0443\\u0442\\u0430?]",
+      "tests/test_local_fallback.py::test_a_second_complaint_of_the_same_dead_channel_says_nothing_new",
+      "tests/test_local_fallback.py::test_the_setup_fails_the_call_opens_and_the_bank_answers",
+      "tests/test_w14_package.py::test_no_module_imports_its_own_package_absolutely"
+    ],
+    "at": "2026-12-05T03:23:35Z"
   }
 ]
