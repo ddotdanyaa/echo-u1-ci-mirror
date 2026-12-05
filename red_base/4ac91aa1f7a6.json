@@ -1,13 +1,14 @@
 {
+  "sha": "4ac91aa1f7a64e98d4792fc9b97f8c9c17863012",
   "collected": 32,
   "failed": {
-    "tests/test_t25.py::test_t25_always_hangs": {
-      "exc": "Timeout",
-      "where": ""
-    },
     "tests/test_known.py::test_known_red": {
       "exc": "assert",
       "where": "tests/test_known.py:2"
+    },
+    "tests/test_t25.py::test_t25_always_hangs": {
+      "exc": "Timeout",
+      "where": ""
     }
   },
   "flaky": [
@@ -16,6 +17,5 @@
     "tests/test_t30.py::test_t30_fails_once"
   ],
   "skipped": [],
-  "sha": "4ac91aa1f7a64e98d4792fc9b97f8c9c17863012",
-  "since_full": 2
+  "since_full": 0
 }
