@@ -423,7 +423,7 @@ jobs:
             mkdir -p fg/$QDIR/rejected
             [ -f "fg/$QDIR/ready/$1.patch" ] && mv "fg/$QDIR/ready/$1.patch" fg/$QDIR/rejected/
             if [ -f "fg/$QDIR/ready/$1.json" ]; then
-              jq --arg w "$2" '. + {rejected:$w}' "fg/$QDIR/ready/$1.json" > "fg/$QDIR/rejected/$1.json" && rm "fg/$QDIR/ready/$1.json"
+              jq --arg w "$2" --argjson rd "${REDS_JSON:-[]}" '. + {rejected:$w, reds:$rd}' "fg/$QDIR/ready/$1.json" > "fg/$QDIR/rejected/$1.json" && rm "fg/$QDIR/ready/$1.json"
             fi
             return 0
           }
@@ -518,6 +518,31 @@ jobs:
             ;;
           1)
             mapfile -t reds < <(jq -r '(.new_red // .new_failed // [])[]' vd/verdict.json 2>/dev/null)
+            # нестабильные тесты (решение координатора, приоритет 1): тест, бывший новым красным в двух звеньях с непересекающимися правками, - flaky базы
+            mkdir -p fg/red_hist; hf="fg/red_hist/$QDIR.json"; [ -s "$hf" ] || echo '[]' > "$hf"
+            REDS_JSON=$(printf '%s\n' "${reds[@]}" | jq -R . | jq -sc 'map(select(length > 0))')
+            unstable=$(jq -c --argjson r "$REDS_JSON" --argjson ids "$APPLIED" --arg run "$GITHUB_RUN_ID"               '. as $h | [ $r[] | select(. as $t | any($h[]; (.run != $run) and ((.reds | index($t)) != null) and ((.ids | map(select(. as $i | ($ids | index($i)) != null)) | length) == 0))) ]' "$hf")
+            jq --argjson r "$REDS_JSON" --argjson ids "$APPLIED" --arg run "$GITHUB_RUN_ID" '(. + [{run:$run, ids:$ids, reds:$r, at:(now|todate)}]) | .[-60:]' "$hf" > "$hf.tmp" && mv "$hf.tmp" "$hf"
+            if [ "$unstable" != "[]" ] && [ -n "$unstable" ]; then
+              echo "нестабильные тесты (красные в двух звеньях с непересекающимися правками): $unstable"
+              jq --argjson u "$unstable" '.flaky = (((.flaky // []) + $u) | unique)' "fg/red_base/${BASE:0:12}.json" > "$hf.b" && mv "$hf.b" "fg/red_base/${BASE:0:12}.json"
+              # правки, отклонённые только из-за таких тестов, возвращаются в ready
+              for rj in fg/$QDIR/rejected/*.json; do
+                [ -f "$rj" ] || continue
+                if jq -e --argjson u "$unstable" '((.reds // ((.rejected // "") | sub("^[^:]*: "; "") | split(" "))) | map(select(length > 0))) as $r | ($r | length) > 0 and (($r - $u) | length) == 0' "$rj" >/dev/null 2>&1; then
+                  rid=$(jq -r .id "$rj"); [ -f "fg/$QDIR/rejected/$rid.patch" ] || continue
+                  mv "fg/$QDIR/rejected/$rid.patch" fg/$QDIR/ready/
+                  jq 'del(.rejected, .reds)' "$rj" > "fg/$QDIR/ready/$rid.json" && rm "$rj"
+                  echo "возвращена в ready (отклонена только из-за нестабильного теста): $rid"
+                fi
+              done
+              mapfile -t reds < <(printf '%s\n' "${reds[@]}" | jq -R . | jq -r --argjson u "$unstable" 'select(length > 0 and (. as $t | ($u | index($t)) == null))')
+              REDS_JSON=$(printf '%s\n' "${reds[@]}" | jq -R . | jq -sc 'map(select(length > 0))')
+              if [ "${#reds[@]}" -eq 0 ]; then
+                fg_push "$QDIR: нестабильные тесты в flaky базы, звено повторяется" || exit 1
+                next_link -f ids="$IDS"; exit 0
+              fi
+            fi
             culprits=()
             for id in $(echo "$APPLIED" | jq -r '.[]'); do
               hit=0
