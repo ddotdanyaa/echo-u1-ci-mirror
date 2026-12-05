@@ -36,8 +36,11 @@ def leaves(tasks):
 
 
 def has_test(x):
+    """Проверяемый тест: путь к тесту (*.py, tests/, ::) и что красное до правки."""
     ts = x.get("testStrategy")
-    return isinstance(ts, str) and len(ts.strip()) >= MIN_TEST
+    if not (isinstance(ts, str) and len(ts.strip()) >= MIN_TEST):
+        return False
+    return bool(re.search(r"\.py|::|tests?/", ts)) and bool(re.search(r"красн|red|fail|падает|упад|до правки|before", ts, re.I))
 
 
 def main():
@@ -45,6 +48,10 @@ def main():
     ap.add_argument("--tasks", required=True)
     ap.add_argument("--row", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--source-id", default="")      # ID строки бэклога ECHO (без ROW-)
+    ap.add_argument("--priority", default="")       # P0..P3 строки
+    ap.add_argument("--order", type=int, default=0)  # порядок строки (по приоритету)
+    ap.add_argument("--target", default="")         # ветка, в которую пойдёт правка
     a = ap.parse_args()
     out = Path(a.out)
     (out / "cards").mkdir(parents=True, exist_ok=True)
@@ -54,7 +61,9 @@ def main():
         safe = re.sub(r"[^\w.\-]", "_", f"{a.row}.{cid}")
         card = {
             "card_id": safe,
-            "source_row": a.row,                      # строка бэклога, из которой вышла карточка
+            "source_row": a.source_id or a.row,       # строка бэклога, из которой вышла карточка
+            "row_priority": a.priority,
+            "order": a.order,
             "title": leaf.get("title", ""),
             "description": leaf.get("description", ""),
             "details": leaf.get("details", "") or (parent or {}).get("details", ""),
@@ -63,6 +72,7 @@ def main():
             "dependencies": [str(d) for d in (leaf.get("dependencies") or [])],
             "parent_task": (parent or {}).get("title"),
             "origin": "task-master",
+            **({"target": a.target} if a.target else {}),
             "status": "ready",
         }
         if re.match(r"\s*NOT_CODE\s*:", leaf.get("title", "")):
@@ -76,7 +86,7 @@ def main():
             issued += 1
         else:
             card["status"] = "rejected"
-            card["reason"] = "нет testStrategy (или короче %d символов)" % MIN_TEST
+            card["reason"] = "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче %d символов)" % MIN_TEST
             (out / "rejected" / f"{safe}.json").write_text(json.dumps(card, ensure_ascii=False, indent=1), encoding="utf-8")
             rejected += 1
     summ = {"row": a.row, "issued": issued, "rejected_no_test": rejected, "rejected": rejected}

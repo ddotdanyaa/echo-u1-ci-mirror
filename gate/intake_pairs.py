@@ -1,8 +1,9 @@
 """П10б: пул пар (модель, ключ) для приёма. Бесплатный лимит Google — 20 запросов в сутки на МОДЕЛЬ на КЛЮЧ
 (замер run 47447017907, 05.12), поэтому узкое место — пары, а не очередь строк.
+  dead   --dead dead.txt --pair I   пара ответила 429/503/лимитом — мёртвая до конца прогона
   build  --idx N --out pairs.json   список моделей берётся с раннера (имена не угадываются); пары = модели x ключи,
                                     начало списка сдвинуто на номер куска, в хвосте GigaChat (OpenAI-совместимый адрес).
-  apply  --pairs pairs.json --attempt K --row ROW --num N   пишет .taskmaster/config.json и печатает export-строки.
+  apply  --pairs pairs.json --dead dead.txt --row ROW --num N   пишет .taskmaster/config.json и печатает export-строки.
 Ключи в stdout не печатаются; pairs.json лежит только на раннере.
 """
 import argparse, json, os, re, sys, urllib.request, urllib.error
@@ -45,22 +46,38 @@ def build(idx, out, want):
     pairs = [{"provider": "google", "model": m, "key": k, "keyname": n} for m in cand for n, k in keys]
     r = idx % max(len(pairs), 1)
     pairs = pairs[r:] + pairs[:r]
+    giga = []
     gk = os.environ.get("GIGACHAT_API_KEY", "")
     if gk:
         st, d = call(GIGA + "/models", gk, bearer=True)
         names = [m["id"] for m in d.get("data", [])] if st == 200 else []
         print("giga list", st, names)
-        if names:
-            pairs.append({"provider": "openai", "model": names[0], "key": gk, "keyname": "GIGACHAT_API_KEY", "baseURL": GIGA})
+        names = [x for x in names if not re.search(r"(?i)embed", x)]
+        pick = next((x for x in names if "708" in x), None) or next((x for x in names if re.search(r"(?i)max", x)), None) or (names[0] if names else None)
+        if pick:
+            giga = [{"provider": "openai", "model": pick, "key": gk, "keyname": "GIGACHAT_API_KEY", "baseURL": GIGA}]
+    pairs = giga + pairs  # GigaChat (около 1 500 запросов в час) раньше Gemini с суточным лимитом
     json.dump(pairs, open(out, "w", encoding="utf-8"))
     print("пар:", len(pairs), "(ключей Google:", len(keys), ")")
     return 0 if pairs else 3
 
 
-def apply(pairs_f, attempt, row, num):
+def dead_set(f):
+    try:
+        return {int(x) for x in open(f, encoding="utf-8").read().split()}
+    except OSError:
+        return set()
+
+
+def apply(pairs_f, dead_f, row, num):
+    """Первая живая пара (мёртвые — те, что ответили 429/503/лимитом, — до конца прогона куска)."""
     pairs = json.load(open(pairs_f, encoding="utf-8"))
-    p = pairs[attempt % len(pairs)]
-    q = pairs[(attempt + 1) % len(pairs)]
+    alive = [i for i in range(len(pairs)) if i not in dead_set(dead_f)]
+    if not alive:
+        print("echo 'нет живых пар' >&2; false")
+        return 3
+    attempt = alive[0]
+    p = pairs[attempt]
     def role(x, t):
         d = {"provider": x["provider"], "modelId": x["model"], "maxTokens": 16000, "temperature": t}
         if x.get("baseURL"): d["baseURL"] = x["baseURL"]
@@ -74,13 +91,18 @@ def apply(pairs_f, attempt, row, num):
         print(f"export GOOGLE_API_KEY={p['key']} GEMINI_API_KEY={p['key']}")
     else:
         print(f"export OPENAI_API_KEY={p['key']} OPENAI_BASE_URL={p['baseURL']}")
-    print(f"echo 'пара {attempt % len(pairs)}: {p['provider']} {p['model']} ключ {p['keyname']}' >&2")
+    print(f"export TM_PAIR={attempt}")
+    print(f"echo 'пара {attempt}: {p['provider']} {p['model']} ключ {p['keyname']}; живых {len(alive)} из {len(pairs)}' >&2")
     return 0
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("cmd")
     ap.add_argument("--idx", type=int, default=0); ap.add_argument("--out", default="pairs.json"); ap.add_argument("--want", default="auto")
-    ap.add_argument("--pairs"); ap.add_argument("--attempt", type=int, default=0); ap.add_argument("--row", default="echo"); ap.add_argument("--num", default="3")
+    ap.add_argument("--pairs"); ap.add_argument("--dead", default="dead.txt"); ap.add_argument("--pair", type=int, default=-1); ap.add_argument("--row", default="echo"); ap.add_argument("--num", default="3")
     a = ap.parse_args()
-    sys.exit(build(a.idx, a.out, a.want) if a.cmd == "build" else apply(a.pairs, a.attempt, a.row, a.num))
+    if a.cmd == "build":
+        sys.exit(build(a.idx, a.out, a.want))
+    if a.cmd == "dead":
+        open(a.dead, "a", encoding="utf-8").write(f"{a.pair}\n"); sys.exit(0)
+    sys.exit(apply(a.pairs, a.dead, a.row, a.num))
