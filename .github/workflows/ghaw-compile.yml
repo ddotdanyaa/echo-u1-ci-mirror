@@ -29,7 +29,11 @@ jobs:
           f=.github/aw/actions-lock.json
           if [ -f "$f" ]; then jq '.entries |= with_entries(select(.value.repo | startswith("ddotdanyaa/echo-u1-ci-mirror/") | not))' "$f" > /tmp/al.json && mv /tmp/al.json "$f"; cat "$f"; fi
       - name: compile
-        run: set -o pipefail; gh-aw compile ${{ inputs.names }} --verbose 2>&1 | tail -n 60
+        env: {NAMES: '${{ inputs.names }}'}
+        run: |
+          # 'all' = без имён: только полная сборка создаёт agentics-maintenance.yml (плановые диспетчеры пулов)
+          set -o pipefail; [ "$NAMES" = all ] && NAMES=""
+          gh-aw compile $NAMES --verbose 2>&1 | tail -n 60
       - run: git status --short; mkdir -p out; cp -r .github/workflows/*.lock.yml out/ ; cp .github/workflows/agentics-maintenance.yml out/ 2>/dev/null || true ; ls .github/aw 2>/dev/null && cp -r .github/aw out/aw || true
       - uses: actions/upload-artifact@v4
         with: {name: ghaw-locks, path: out/}
