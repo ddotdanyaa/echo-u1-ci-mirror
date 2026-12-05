@@ -448,7 +448,22 @@ jobs:
               fi
               if [ -n "$rest" ]; then next_link -f ids="$rest"; elif [ "$(ready_count)" -gt 0 ]; then next_link; fi
             elif [ "$total" -eq 1 ]; then
-              reject "$(echo "$APPLIED" | jq -r '.[0]')" "красный (единственная правка): ${reds[*]:0:3}"
+              one=$(echo "$APPLIED" | jq -r '.[0]')
+              # та же красная уже стоила отказа другой правке и ни одна не задевает её тесты: подозрение на базу красных, а не на правки
+              same=""
+              if [ -n "${reds[0]:-}" ] && ls fg/$QDIR/rejected/*.json >/dev/null 2>&1; then
+                same=$(jq -r --arg t "${reds[0]}" --arg me "$one" 'select(.id != $me and ((.rejected // "") | contains($t))) | .id' fg/$QDIR/rejected/*.json 2>/dev/null || true)
+              fi
+              if [ -n "$same" ]; then
+                for id in $same; do
+                  mv "fg/$QDIR/rejected/$id.patch" fg/$QDIR/ready/ 2>/dev/null || true
+                  jq 'del(.rejected)' "fg/$QDIR/rejected/$id.json" > "fg/$QDIR/ready/$id.json" && rm "fg/$QDIR/rejected/$id.json"
+                done
+                fg_push "$QDIR: красная ${reds[0]} у разных правок - возвращены $same, база красных под подозрением" || exit 1
+                echo "красная ${reds[0]} у правки $one и уже у: $same"
+                echo "::error::sig=infra:red_base_suspect"; exit 1
+              fi
+              reject "$one" "красный (единственная правка): ${reds[*]:0:3}"
               fg_push "$QDIR: убрана единственная красная правка" || exit 1
               if [ "$(ready_count)" -gt 0 ]; then next_link; fi
             else
