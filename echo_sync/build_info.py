@@ -6,6 +6,9 @@ import marshal
 import pathlib
 import subprocess
 import sys
+import time
+
+STARTED_AT = time.time()
 
 _PACKAGE = __name__.rpartition('.')[0] or __name__     # ``echo_sync``, or ``echo_controlled`` where the deploy put it
 
@@ -43,6 +46,12 @@ def _code_digest(module):
             if code is not None:
                 digest.update(owner.encode() + b'\0' + marshal.dumps(code))
     return digest.hexdigest()[:12]
+
+
+def release_info(root=None):
+    """rel-api-release.1a: the deployed tree's SHA (``_build_id_at``: the first word of root/BUILD, else 'unknown') and the process start
+    time (STARTED_AT, a float constant set at import). ``root`` defaults to the module's folder, as ``build_id``."""
+    return {'sha': _build_id_at(root), 'started_at': STARTED_AT}
 
 
 def fingerprint(settings=None):
