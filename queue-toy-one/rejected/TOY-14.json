@@ -6,5 +6,6 @@
   "note": "TOY-14: drill",
   "order": 1,
   "suspect": true,
-  "suspect_of": "47452982516"
+  "suspect_of": "47452982516",
+  "rejected": "красный: tests/test_pa.py::test_pa"
 }
