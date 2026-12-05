@@ -6,8 +6,11 @@ import marshal
 import pathlib
 import subprocess
 import sys
+import time
 
 _PACKAGE = __name__.rpartition('.')[0] or __name__     # ``echo_sync``, or ``echo_controlled`` where the deploy put it
+
+STARTED_AT = time.time()     # rel-api-release.1a: the process start time, set once at import and never changed between calls
 
 
 def build_id(root=None):
@@ -32,6 +35,11 @@ def _build_id_at(folder):
     """N186 (w9-gate): ``build_id`` of a folder: the BUILD file wins (its first word), else the git commit, else 'unknown'."""
     found = build_id(folder)
     return found.split()[0] if found else 'unknown'
+
+
+def release_info(root=None):
+    """rel-api-release.1a: the release of the deployed tree - ``sha`` (the first word of root/BUILD through ``_build_id_at``, 'unknown' without the file) and ``started_at`` (seconds since the epoch, the moment this module was imported, constant between calls). Exactly these two keys; no call words."""
+    return {'sha': _build_id_at(root), 'started_at': STARTED_AT}
 
 
 def _code_digest(module):
