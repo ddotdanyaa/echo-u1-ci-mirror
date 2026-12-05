@@ -24,6 +24,10 @@ jobs:
           gh release download "$GHAW_VERSION" -R github/gh-aw -p linux-amd64 -p checksums.txt -D /tmp/gha
           (cd /tmp/gha && grep " linux-amd64$" checksums.txt | sha256sum -c -) && install -m755 /tmp/gha/linux-amd64 /usr/local/bin/gh-aw
           gh-aw version
+      - name: свой aider-worker всегда с текущего main (fac-141; кэш закрепов держал SHA 35a1439e и пересборка его не меняла)
+        run: |
+          f=.github/aw/actions-lock.json
+          if [ -f "$f" ]; then jq '.entries |= with_entries(select(.value.repo | startswith("ddotdanyaa/echo-u1-ci-mirror/") | not))' "$f" > /tmp/al.json && mv /tmp/al.json "$f"; cat "$f"; fi
       - name: compile
         run: set -o pipefail; gh-aw compile ${{ inputs.names }} --verbose 2>&1 | tail -n 60
       - run: git status --short; mkdir -p out; cp -r .github/workflows/*.lock.yml out/ ; ls .github/aw 2>/dev/null && cp -r .github/aw out/aw || true
