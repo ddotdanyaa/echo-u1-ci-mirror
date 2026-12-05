@@ -8,7 +8,7 @@ permissions:
 environment: agents
 engine:
   id: gemini
-  model: gemini-3.5-flash-lite
+  model: gemini-3.1-flash-lite
 checkout:
   ref: toy/one
   fetch-depth: 0
