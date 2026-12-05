@@ -1,0 +1,13 @@
+{
+  "collected": 24,
+  "failed": {
+    "tests/test_known.py::test_known_red": {
+      "exc": "assert",
+      "where": "tests/test_known.py:2"
+    }
+  },
+  "flaky": [],
+  "skipped": [],
+  "sha": "df9515e4dd069ae24cfff44409db8173b60a558a",
+  "since_full": 0
+}
