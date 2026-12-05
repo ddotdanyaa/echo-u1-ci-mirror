@@ -91,6 +91,7 @@ pre-agent-steps:
       export LITELLM_MASTER_KEY="sk-$(openssl rand -hex 16)"; echo "::add-mask::$LITELLM_MASTER_KEY"
       nohup "$T/vl/bin/litellm" --config "$W/litellm.yaml" --host 127.0.0.1 --port 4000 > "$T/litellm.log" 2>&1 &
       for i in $(seq 1 60); do curl -fsS -m 2 http://127.0.0.1:4000/health/liveliness >/dev/null 2>&1 && { echo "litellm готов за $i c"; break; }; sleep 1; done
+      export PYTHONDONTWRITEBYTECODE=1
       export PATH="$T/va/bin:$PATH" OPENAI_API_KEY="$LITELLM_MASTER_KEY" OPENAI_API_BASE=http://127.0.0.1:4000/v1
       # карточка -> тексты задач и файлы теста (готовый card2task.py, как есть)
       printf '%s' "$CARD_JSON" > "$W/card.json"; printf '%s' "$HINT_PATCH" > "$W/hint.patch"
@@ -127,6 +128,7 @@ pre-agent-steps:
           rm -rf .aider* 2>/dev/null; find . -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null
           python -m pytest -x -q -p no:cacheprovider "${TF[@]}" > "$W/after.txt" 2>&1; rc=$?; tail -n 15 "$W/after.txt"
           if [ $rc -eq 0 ] && [ -n "$(git status --porcelain)" ]; then
+            find . -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null; find . -name "*.pyc" -delete 2>/dev/null
             git checkout -q -b "ghaw/$ID" && git add -A && git -c user.name=ghaw-worker -c user.email=ghaw@users.noreply.github.com commit -q -m "$ID: aider" && STATUS=ready || STATUS=failed
           else STATUS=failed; echo "sig=card:tests_red_or_no_diff rc=$rc"; fi
         fi
