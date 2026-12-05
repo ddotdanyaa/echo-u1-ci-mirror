@@ -1,0 +1,30 @@
+{
+ "id": "ROW-W03.1",
+ "order": 17,
+ "source": "git-apply-3way",
+ "affected_tests": [
+  "tests/test_fingerprint_process.py::test_fingerprint_uses_proc_not_deploy_log"
+ ],
+ "code_files": [
+  "fingerprint.py"
+ ],
+ "test_files_added": [
+  "tests/test_card_row_w03_1.py"
+ ],
+ "group": "ghaw",
+ "note": " gh-aw PR #26",
+ "narrow_tests": {
+  "rc": 0,
+  "summary": "1 passed in 3.22s"
+ },
+ "missing": [],
+ "status": "ready",
+ "passes": 0,
+ "tier_final": "coder",
+ "requires": null,
+ "neighbors": {
+  "files": [],
+  "regressions": []
+ },
+ "source_row": "W03"
+}

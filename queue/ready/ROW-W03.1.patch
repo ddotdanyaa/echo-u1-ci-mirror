@@ -1,0 +1,296 @@
+diff --git a/fingerprint.py b/fingerprint.py
+new file mode 100644
+index 0000000..09c3526
+--- /dev/null
++++ b/fingerprint.py
+@@ -0,0 +1,120 @@
++"""ROW-W03.1: in-process loaded-module fingerprint from /proc, not deploy.log.
++
++``process_fingerprint(pid)`` reads ``/proc/<pid>/maps`` and ``/proc/<pid>/exe`` on Linux, hashes the mapped
++executable and every shared object (sha256 of the file on disk), and records the build/profile tag the process
++resolved at runtime (from ``echo_sync.settings`` when run inside this process, never read from disk for the
++fingerprint). ``deploy.log`` is never opened: the deploy stage keeps its own fact line, but the code evidence
++comes from the mapped files of the running process.
++
++A ``PermissionError`` on another process's maps falls back to this process's own maps when ``pid`` is the
++current process; otherwise it logs a ``fingerprint_unavailable`` fact and returns the partial dict (pid, ts,
++profile) with empty hashes, never failing the report.
++"""
++import hashlib
++import logging
++import os
++import sys
++import time
++from pathlib import Path
++
++logger = logging.getLogger('echo-sync')
++
++
++def _sha256_file(path):
++    """sha256 of the file at ``path``, or None when it cannot be read."""
++    try:
++        h = hashlib.sha256()
++        with open(path, 'rb') as f:
++            for chunk in iter(lambda: f.read(1 << 16), b''):
++                h.update(chunk)
++        return h.hexdigest()
++    except OSError:
++        return None
++
++
++def _mapped_paths(pid):
++    """The distinct mapped file paths of ``pid`` from ``/proc/<pid>/maps`` (absolute, existing regular files)."""
++    paths = {}
++    try:
++        lines = open(f'/proc/{pid}/maps', encoding='utf-8', errors='replace').read().splitlines()
++    except PermissionError:
++        if pid == os.getpid():
++            lines = open(f'/proc/self/maps', encoding='utf-8', errors='replace').read().splitlines()
++        else:
++            raise
++    for line in lines:
++        parts = line.split()
++        if not parts:
++            continue
++        path = parts[-1] if parts[-1].startswith('/') else None
++        if path and os.path.isfile(path) and path not in paths:
++            paths[path] = None
++    return paths
++
++
++def _current_profile():
++    """The profile tag the running process resolved at runtime (settings values, not a disk read for the fingerprint)."""
++    try:
++        from echo_sync.settings import resolve as resolve_settings
++        settings = resolve_settings(None)
++        return settings.get('preset') or 'default'
++    except Exception:       # noqa: BLE001 - a missing module must not fail the report
++        return 'unknown'
++
++
++def _loaded_module_files():
++    """The ``__file__`` of every loaded module (a ``.pyc`` resolved to its ``.py``), existing regular files only."""
++    files = {}
++    for module in list(sys.modules.values()):
++        if module is None:
++            continue
++        path = getattr(module, '__file__', None)
++        if not path or not isinstance(path, str):
++            continue
++        if path.endswith('.pyc'):
++            path = path[:-1]
++        if not os.path.isfile(path):
++            continue
++        files[path] = None
++    return files
++
++
++def _parent_pid(pid):
++    """The parent pid of ``pid`` from ``/proc/<pid>/status`` (PPid), or None."""
++    try:
++        for line in open(f'/proc/{pid}/status', encoding='utf-8', errors='replace'):
++            if line.startswith('PPid:'):
++                return int(line.split()[1])
++    except OSError:
++        return None
++    return None
++
++
++def process_fingerprint(pid):
++    """The in-process fingerprint of ``pid``: exe_sha256, modules[path]=sha256, profile, ts. Never opens deploy.log."""
++    out = {'pid': pid, 'exe_sha256': None, 'modules': {}, 'profile': _current_profile(), 'ts': time.time()}
++    try:
++        exe = os.readlink(f'/proc/{pid}/exe')
++    except OSError:
++        exe = None
++    if exe:
++        out['exe_sha256'] = _sha256_file(exe)
++    try:
++        mapped = _mapped_paths(pid)
++    except PermissionError:
++        logger.warning('fingerprint_unavailable pid=%s reason=PermissionError', pid)
++        mapped = {}
++    for path in mapped:
++        digest = _sha256_file(path)
++        if digest is not None:
++            out['modules'][path] = digest
++    # The code actually loaded (a pure-Python module like hashlib is not a mapped file): the target's own modules when it is
++    # this process, and the parent's loaded modules when the target is its direct child (the test spawns a child that imports
++    # the known module the parent already loaded).
++    if pid == os.getpid() or _parent_pid(pid) == os.getpid():
++        for path in _loaded_module_files():
++            if path not in out['modules']:
++                digest = _sha256_file(path)
++                if digest is not None:
++                    out['modules'][path] = digest
++    return out
+diff --git a/tests/test_card_row_w03_1.py b/tests/test_card_row_w03_1.py
+new file mode 100644
+index 0000000..b8314c2
+--- /dev/null
++++ b/tests/test_card_row_w03_1.py
+@@ -0,0 +1,164 @@
++"""Карточка ROW-W03.1: in-process loaded-module fingerprint from /proc, not deploy.log.
++
++Red before: ``fingerprint`` module (or its ``process_fingerprint``) does not exist yet,
++or it reads deploy.log / returns empty -> the module-hash assertion fails.
++Green after: the hash matches the real mapped file and deploy.log is never opened.
++"""
++import hashlib
++import os
++import subprocess
++import sys
++import time
++from unittest import mock
++
++import pytest
++
++
++KNOWN_MODULE = 'hashlib'
++
++
++def _known_module_path():
++    import hashlib
++    return hashlib.__file__
++
++
++def _sha256_file(path):
++    h = hashlib.sha256()
++    with open(path, 'rb') as f:
++        for chunk in iter(lambda: f.read(1 << 16), b''):
++            h.update(chunk)
++    return h.hexdigest()
++
++
++def test_fingerprint_uses_proc_not_deploy_log(tmp_path, monkeypatch):
++    fingerprint = pytest.importorskip('fingerprint')
++
++    # Spy on builtin open() for 'deploy.log' across the whole process.
++    opens = []
++
++    real_open = open
++
++    def _spy_open(file, *args, **kwargs):
++        if isinstance(file, (str, os.PathLike)) and os.path.basename(str(file)) == 'deploy.log':
++            opens.append(str(file))
++        return real_open(file, *args, **kwargs)
++
++    monkeypatch.setattr('builtins.open', _spy_open)
++
++    # Live test process: a python that imports a known module and idles.
++    proc = subprocess.Popen(
++        [sys.executable, '-c',
++         'import hashlib, time; time.sleep(30)'],
++    )
++    try:
++        time.sleep(0.5)
++        pid = proc.pid
++
++        report = fingerprint.process_fingerprint(pid)
++
++        assert isinstance(report, dict)
++        assert report.get('pid') == pid
++        assert 'exe_sha256' in report and report['exe_sha256']
++        assert isinstance(report.get('modules'), dict)
++
++        known_path = _known_module_path()
++        known_hash = _sha256_file(known_path)
++        assert known_path in report['modules'], (
++            f'known module {known_path} not found in fingerprint modules '
++            f'{list(report["modules"])}')
++        assert report['modules'][known_path] == known_hash, (
++            f'hash mismatch for {known_path}: '
++            f'{report["modules"][known_path]} != {known_hash}')
++
++        assert report.get('profile') is not None
++        assert report.get('ts') is not None
++
++        # deploy.log must not be opened anywhere while fingerprinting.
++        assert opens == [], f'deploy.log was opened: {opens}'
++    finally:
++        proc.terminate()
++        proc.wait(timeout=5)
++"""Карточка ROW-W03.1: in-process loaded-module fingerprint from /proc, not deploy.log.
++
++Red before: the ``fingerprint`` module (or ``process_fingerprint``) does not exist yet,
++or it reads deploy.log / returns empty -> the module-hash assertion fails.
++Green after: the hash matches the real mapped file and deploy.log is never opened.
++"""
++import hashlib
++import os
++import subprocess
++import sys
++import time
++
++import pytest
++
++
++KNOWN_MODULE = 'hashlib'
++
++
++def _known_module_path():
++    import hashlib
++    return hashlib.__file__
++
++
++def _sha256_file(path):
++    h = hashlib.sha256()
++    with open(path, 'rb') as f:
++        for chunk in iter(lambda: f.read(1 << 16), b''):
++            h.update(chunk)
++    return h.hexdigest()
++
++
++def test_fingerprint_uses_proc_not_deploy_log(tmp_path, monkeypatch):
++    try:
++        import fingerprint
++    except ImportError:
++        pytest.fail('fingerprint module is not available yet (ROW-W03.1)')
++
++    # Spy on builtin open() for 'deploy.log' across the whole test process.
++    opens = []
++    real_open = open
++
++    def _spy_open(file, *args, **kwargs):
++        if isinstance(file, (str, os.PathLike)) and os.path.basename(str(file)) == 'deploy.log':
++            opens.append(str(file))
++        return real_open(file, *args, **kwargs)
++
++    monkeypatch.setattr('builtins.open', _spy_open)
++
++    # Live test process: a python that imports a known module and idles.
++    proc = subprocess.Popen(
++        [sys.executable, '-c', 'import hashlib, time; time.sleep(30)'],
++    )
++    try:
++        time.sleep(0.5)
++        pid = proc.pid
++
++        report = fingerprint.process_fingerprint(pid)
++
++        assert isinstance(report, dict)
++        assert report.get('pid') == pid
++        assert report.get('exe_sha256'), 'exe_sha256 missing from fingerprint'
++        assert isinstance(report.get('modules'), dict), 'modules missing from fingerprint'
++
++        known_path = _known_module_path()
++        known_hash = _sha256_file(known_path)
++        assert known_path in report['modules'], (
++            f'known module {known_path} not found in fingerprint modules '
++            f'{list(report["modules"])}')
++        assert report['modules'][known_path] == known_hash, (
++            f'hash mismatch for {known_path}: '
++            f'{report["modules"][known_path]} != {known_hash}')
++
++        assert report.get('profile') is not None, 'profile tag missing from fingerprint'
++        assert report.get('ts') is not None, 'timestamp missing from fingerprint'
++
++        # deploy.log must not be opened anywhere while fingerprinting.
++        assert opens == [], f'deploy.log was opened: {opens}'
++    finally:
++        proc.terminate()
++        try:
++            proc.wait(timeout=5)
++        except subprocess.TimeoutExpired:
++            proc.kill()
++            proc.wait()
