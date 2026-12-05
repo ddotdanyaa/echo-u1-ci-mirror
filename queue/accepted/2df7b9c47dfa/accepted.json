@@ -1,0 +1,10 @@
+{
+  "sha": "2df7b9c47dfa671e27174e2a50628f79c74f9d80",
+  "target": "claude/one",
+  "ids": [
+    "rel-api-release.1a.r1"
+  ],
+  "by": "trunk",
+  "pr": "52",
+  "at": "2026-12-05T10:42:19Z"
+}

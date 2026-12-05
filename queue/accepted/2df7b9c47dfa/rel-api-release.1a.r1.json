@@ -1,0 +1,35 @@
+{
+  "id": "rel-api-release.1a.r1",
+  "order": 0,
+  "source": "git-apply-3way",
+  "affected_tests": [
+    "tests/test_c24_rank2.py::test_chatter_around_a_known_question_is_not_a_reason_to_refuse[",
+    "tests/test_c24_rank2.py::test_chatter_around_a_known_question_is_not_a_reason_to_refuse[",
+    "tests/test_c24_rank2.py::test_chatter_around_a_known_question_is_not_a_reason_to_refuse[",
+    "tests/test_c24_rank2.py::test_chatter_around_a_known_question_is_not_a_reason_to_refuse[",
+    "tests/test_release_info.py"
+  ],
+  "code_files": [
+    "cloud_context/bank/instant_bank_7.json"
+  ],
+  "test_files_added": [],
+  "group": "ghaw",
+  "note": " gh-aw PR #52",
+  "narrow_tests": {
+    "rc": 0,
+    "summary": "19 passed in 0.98s"
+  },
+  "missing": [],
+  "status": "ready",
+  "passes": 0,
+  "tier_final": "coder",
+  "requires": null,
+  "neighbors": {
+    "files": [],
+    "regressions": []
+  },
+  "source_row": "rel-api-release.1a",
+  "pr": "52",
+  "merged_by": "trunk",
+  "sha": "2df7b9c47dfa671e27174e2a50628f79c74f9d80"
+}
