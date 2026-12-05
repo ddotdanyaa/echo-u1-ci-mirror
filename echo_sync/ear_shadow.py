@@ -687,10 +687,12 @@ def for_call(settings, controller, *, detector_factory=None, worker=None, report
     voice = None
     if near_voice.enabled(settings):         # w9-ear-voice: the raw setting (``near_voice``: shadow | act), off by default; the journal gets the numbers, the gate acts only in ``act``
         voice = near_voice.NearGate(speaking=lambda: ear.current is not None, clock=clock or getattr(controller, 'clock', None) or time.monotonic, act=near_voice.mode(settings) == 'act', log=logger.info)
+    ear_early_enabled = resolved.get('ear_early_enabled') if 'ear_early_enabled' in resolved else (settings.get('ear_early_enabled') if isinstance(settings, dict) else getattr(settings, 'ear_early_enabled', None))
+    ear_early_ms = resolved.get('ear_early_ms') or 0
     ear = ShadowEar(worker or shared_worker(), controller_decider(controller), detector=detector, report=report,
                     clock=clock or getattr(controller, 'clock', None), hotwords=controller_hotwords(controller, resolved['ear_vocab'] == 'on'),
                     on_onset=controller.ear_onset if acting else None, acting=acting, on_speech=controller.ear_speech if tempo else None,
-                    early_ms=resolved['ear_early_ms'] or None, partial_ms=FLOW_PARTIAL_MS if flow else instant_partial_ms() if resolved['instant'] == 'on' or resolved['ear_command_early'] == 'on' else None,
+                    early_ms=ear_early_ms if ear_early_enabled and ear_early_ms > 0 else None, partial_ms=FLOW_PARTIAL_MS if flow else instant_partial_ms() if resolved['instant'] == 'on' or resolved['ear_command_early'] == 'on' else None,
                     voice=voice, portion=lambda: waiting_portion(controller.state()))
     controller.ear_command_early = resolved['ear_command_early'] == 'on'      # w10 item 11: a stop on the ear's text so far (ControlledMedia._ear_partial)
     if voice is not None and voice.act:
