@@ -191,7 +191,7 @@ FOLDER_SUFFIXES = ('.txt', '.md', '.docx', '.pdf', '.pptx')          # what impo
 _JUNK_NAMES = frozenset({'desktop.ini', 'thumbs.db'})
 # The labels a line of ТЕМА.txt may start with (compared in lower case, ё = е).
 _LABELS = {'subject': ('предмет', 'тема', 'дисциплина', 'subject', 'topic'),
-           'audience': ('аудитория', 'слушатели', 'кто слушает', 'audience'),
+           'audience': ('аудитория', 'слушатели', 'кто слушает', 'роли', 'audience'),
            'style': ('стиль', 'манера', 'style')}
 _LABEL_OF = {label: key for key, labels in _LABELS.items() for label in labels}
 _LABELLED = re.compile(r'^([^:=：]{1,30}?)\s*[:=：]\s*(.*)$')
