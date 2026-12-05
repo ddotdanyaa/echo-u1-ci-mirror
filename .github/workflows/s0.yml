@@ -197,9 +197,10 @@ jobs:
           [ -f "$DURATIONS_PATH" ] && args+=(--durations-path "$DURATIONS_PATH")
           [ "$XDIST_WORKERS" != "0" ] && args+=(-n "$XDIST_WORKERS" --dist worksteal)
           [ -s "$RUNNER_TEMP/deselect.txt" ] && while IFS= read -r l; do [ -n "$l" ] && args+=(--deselect "$l"); done < "$RUNNER_TEMP/deselect.txt"
+          # timeout_func_only: таймер pytest-timeout заводится на каждую попытку (иначе при повторе он уже сработал, и вечный тест "проходит")
           # плавающий Timeout: один повтор готовым pytest-rerunfailures (только Timeout); повторился - честный красный
           timeout -s INT "$((SHARD_JOB_MIN - PYTEST_MARGIN_MIN))m" python -m pytest "$TEST_DIR" --ignore="$ROADS_FILE" \
-            -q -p no:cacheprovider --reruns 1 --only-rerun Timeout -rR --tb=short --continue-on-collection-errors \
+            -q -p no:cacheprovider --reruns 1 --only-rerun Timeout -rR -o timeout_func_only=true --tb=short --continue-on-collection-errors \
             --timeout="$TEST_TIMEOUT_S" "${args[@]}" --junitxml="out/$S/junit.xml" 2>&1 | tee "$RUNNER_TEMP/pytest.log"
           echo ${PIPESTATUS[0]} > "$RUNNER_TEMP/pytest_exit.raw"
           grep -E '^RERUN ' "$RUNNER_TEMP/pytest.log" | awk '{print $2}' | sort -u > "out/$S/reruns.txt" || true
