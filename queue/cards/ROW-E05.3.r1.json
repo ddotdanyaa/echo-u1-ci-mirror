@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-E05.3.r1",
+ "source_row": "ROW-E05.3",
+ "title": "Починить ROW-E05.3 на текущей claude/one",
+ "description": "Правка ROW-E05.3 отклонена поездом (красный: tests/test_e05_scales.py::test_scales_not_mixed_and_diagnostic_separated (Trunk выкинул PR за красные тесты, сп). Исправить правку так, чтобы красные тесты стали зелёными и affected_tests остались зелёными.",
+ "details": "Патч: queue/rejected/ROW-E05.3.patch. Источник: git-apply-3way. Файлы: echo_sync/tts_telemetry.py. Примечание:  gh-aw PR #59",
+ "patch": "queue/rejected/ROW-E05.3.patch",
+ "testStrategy": "Красные до правки, зелёные после: tests/test_e05_scales.py::test_scales_not_mixed_and_diagnostic_separated. Плюс affected_tests исходной правки (остаются зелёными): tests/test_e05_scales.py::test_scales_not_mixed_and_diagnostic_separated",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "repair",
+ "round": 1,
+ "target": "claude/one",
+ "order": 37,
+ "rejected_sig": "c339cd57c4e2",
+ "status": "ready"
+}
