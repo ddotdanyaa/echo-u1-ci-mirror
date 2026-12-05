@@ -31,7 +31,7 @@ permissions: {}
 
 env:
   # Закрепление кода ворот в ветке factory-gates (решение: код по SHA, данные по голове ветки). Ставит координатор после К4.
-  GATES_SHA: '3fbb60f6ef583a85cfe94e2d1933bfbe3efebc3d'   # К4: SHA коммита factory-gates с gate/verdict.py и gate/watchdog.py
+  GATES_SHA: '5f517124c11a5414193a584719086665df764d07'   # К4: SHA коммита factory-gates с gate/verdict.py и gate/watchdog.py
   GATES_BRANCH: factory-gates
   PYTHON_VERSION: '3.12'
   TARGET: ${{ inputs.target }}
@@ -322,6 +322,8 @@ jobs:
             python gates/gate/verdict.py --junit-dir junit --base "fg/red_base/$b12.json" --collected "$n" --shards "$SHARDS" --out verdict.json
             code=$?
           fi
+          # тесты, что упали по Timeout и прошли на повторе: их имена идут в flaky базы (решение координатора 05.12)
+          cat junit/*/reruns.txt 2>/dev/null | sort -u | jq -R . | jq -s . > reruns.json || echo '[]' > reruns.json
           echo "verdict code=$code"; head -c 1500 verdict.json
           echo "code=$code" >> "$GITHUB_OUTPUT"
           echo "$code" > exit_code
@@ -332,6 +334,7 @@ jobs:
           path: |
             verdict.json
             newbase.json
+            reruns.json
           if-no-files-found: ignore
           retention-days: 7
       - name: код вердикта становится статусом задания
@@ -470,6 +473,9 @@ jobs:
               jq --arg s "$SHA" --slurpfile v vd/verdict.json '.sha=$s | .failed |= with_entries(select(.key as $k | ($v[0].failed // null) == null or ($v[0].failed | has($k))))' "fg/red_base/$b12.json" > "fg/red_base/$s12.json"
             fi
             tmpf=$(mktemp)
+            if [ -s vd/reruns.json ]; then
+              jq --slurpfile r vd/reruns.json '.flaky = (((.flaky // []) + ($r[0] // [])) | unique) | .flaky -= (.failed | keys)' "fg/red_base/$s12.json" > "$tmpf" && mv "$tmpf" "fg/red_base/$s12.json"
+            fi
             if [ "${SKIPN:-0}" -gt 0 ]; then
               # пропущенные красные Timeout остаются в базе как были; считаем принятые с прошлого полного прогона
               jq --slurpfile o "fg/red_base/$b12.json" --argjson k "${SKIPN}" --argjson ap "$(echo "$APPLIED" | jq length)" \
