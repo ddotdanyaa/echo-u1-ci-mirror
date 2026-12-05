@@ -1,0 +1,45 @@
+{
+  "id": "ROW-E33.1",
+  "order": 1,
+  "status": "ready",
+  "reason": "",
+  "source": "aider:GigaChat-4-708B-A41B",
+  "source_row": "E33",
+  "mode": "card",
+  "affected_tests": [
+    "tests/verify/legacy/test_v_E33.py"
+  ],
+  "code_files": [],
+  "test_files_added": [
+    "tests/test_card_row_e33_1.py",
+    "tests/verify/legacy/test_v_E33.py"
+  ],
+  "group": "aider",
+  "note": " gh-aw PR #16",
+  "narrow_tests": {
+    "rc": 0,
+    "summary": "1 passed in 22.23s"
+  },
+  "missing": [],
+  "base_signature": "assert",
+  "neighbors": {},
+  "passes": 1,
+  "tier_final": "coder",
+  "requests": 11,
+  "ok_calls": 9,
+  "failed_calls": 2,
+  "models": {
+    "GigaChat-4-708B-A41B": 7,
+    "gemini-3.5-flash-lite": 2
+  },
+  "tokens": [
+    209939,
+    5705
+  ],
+  "aider_secs": 458.9,
+  "first_ok_after_s": 67.3,
+  "first_fail_after_s": 200.3,
+  "diff_bytes": 1965,
+  "apply_check": "clean",
+  "preflight_secs": 2.4
+}
