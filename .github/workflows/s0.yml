@@ -89,7 +89,7 @@ jobs:
           echo "collect exit: $?"
           n=$(grep -c '::' collect.txt)
           echo "collected: $n"
-          if [ "$n" -le 0 ]; then echo "::error::sig=no_tests:collected=0"; exit 1; fi
+          if [ "$n" -le 0 ]; then echo "собрано тестов: $n"; echo "::error::sig=no_tests"; exit 1; fi
           # осколков не больше, чем тестов: пустых осколков не бывает
           eff=$N_SHARDS; [ "$n" -lt "$eff" ] && eff=$n
           roads=0; [ "$HAS_ROADS" = "true" ] && roads=1
