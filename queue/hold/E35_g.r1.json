@@ -1,0 +1,47 @@
+{
+ "id": "E35_g.r1",
+ "order": 4,
+ "status": "red",
+ "reason": "tests_red: тесты PR красные (или пропущены) на текущей базе: 7 errors in 2.54s",
+ "source": "none",
+ "source_row": "",
+ "mode": "patch",
+ "affected_tests": [
+  "tests/verify/question/test_v_E35.py"
+ ],
+ "code_files": [
+  "echo_sync/engine.py"
+ ],
+ "test_files_added": [
+  "tests/verify/question/test_v_E35.py"
+ ],
+ "group": "ghaw",
+ "note": " gh-aw PR #28",
+ "narrow_tests": {
+  "rc": 1,
+  "summary": "7 errors in 2.54s"
+ },
+ "missing": [],
+ "base_signature": "",
+ "neighbors": {},
+ "passes": 0,
+ "tier_final": "coder",
+ "requests": 0,
+ "ok_calls": 0,
+ "failed_calls": 0,
+ "models": {},
+ "tokens": [
+  0,
+  0
+ ],
+ "aider_secs": 0.0,
+ "first_ok_after_s": null,
+ "first_fail_after_s": null,
+ "diff_bytes": 5491,
+ "apply_check": "",
+ "preflight_secs": 0.0,
+ "requires": null,
+ "class": "",
+ "contract": "",
+ "hold_reason": "tests_red: тесты PR красные (или пропущены) на текущей базе: 7 errors in 2.54s"
+}
