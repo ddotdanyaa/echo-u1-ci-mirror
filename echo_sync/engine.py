@@ -10,6 +10,7 @@ import json
 import logging
 import re
 import sqlite3
+import tempfile
 import time
 import threading
 from contextlib import contextmanager
@@ -353,7 +354,9 @@ class PublicationRefused(ValueError):
 
 
 class EchoEngine:
-    def __init__(self, path, generate, *, context='', qa=None, settings=None, clock=None):
+    def __init__(self, path=None, generate=None, *, context='', qa=None, settings=None, clock=None):
+        if path is None:
+            path = Path(tempfile.gettempdir()) / 'echo-sync' / 'state.sqlite3'
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.generate = generate
