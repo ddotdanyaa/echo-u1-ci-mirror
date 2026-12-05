@@ -58,7 +58,10 @@ jobs:
           # цель запуска: из "target=<x> " в заголовке; запуск без цели (s0 вручную) относится к главной
           jq --arg m "$MAIN_T" 'map(. + {target: ((try ((.displayTitle // "") | capture("target=(?<t>\\S+)").t) catch null) // $m)})' runs.json > runs_t.json
           jq -c '.[] | select(.conclusion=="failure") | .databaseId' runs_t.json | head -n 5 | while read -r id; do
-            gh run view "$id" --log-failed 2>/dev/null | tail -n 200 > "log_$id.txt"
+            gh run view "$id" --log-failed 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | tail -n 200 > "log_raw_$id.txt"
+            # настоящие аннотации в журнале идут как "##[error]sig=…", а "::error::sig=…" - это текст скрипта (шум). Сторож ищет первую подпись:
+            # сначала настоящие аннотации (в виде ::error::…), затем хвост без строк со словом ::error::
+            { grep -F '##[error]' "log_raw_$id.txt" | sed 's/^.*##\[error\]/::error::/'; grep -vF '::error::' "log_raw_$id.txt"; } > "log_$id.txt"
           done
 
           train_active() {   # train_active ЦЕЛЬ: звено этой цели уже стоит в очереди или идёт
