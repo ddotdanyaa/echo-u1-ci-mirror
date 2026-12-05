@@ -1,0 +1,51 @@
+"""Карточка (Task Master / П10, JSON) -> тексты задач для Aider + meta.json. Только стандартная библиотека.
+Режим patch: у карточки есть готовые тесты (affected_tests / test_files_added / пути tests/... в тексте). Режим card: тестов нет - исполнитель пишет тест по testStrategy сам."""
+import argparse, json, os, re
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--card", required=True); ap.add_argument("--tree", required=True); ap.add_argument("--hint", default="")
+ap.add_argument("--task-test", required=True); ap.add_argument("--task-code", required=True); ap.add_argument("--meta", required=True)
+ap.add_argument("--test-dir", default="tests"); ap.add_argument("--testpatch", default="")
+a = ap.parse_args()
+c = json.load(open(a.card, encoding="utf8"))
+cid = re.sub(r"[^A-Za-z0-9._-]", "_", str(c.get("card_id") or c.get("id") or "card"))[:80]
+text = "\n".join(str(c.get(k) or "") for k in ("title", "description", "details", "testStrategy"))
+found = list(dict.fromkeys(re.findall(r"[\w./-]+\.py", text)))
+code = c.get("code_files") or [p for p in found if not p.startswith("tests/") and os.path.isfile(os.path.join(a.tree, p))]
+code = [p for p in code if os.path.isfile(os.path.join(a.tree, p))]
+tests = c.get("affected_tests") or re.findall(r"tests/[\w./-]+\.py(?:::[\w\[\]\-.]+)?", text)
+added = c.get("test_files_added") or []
+_h = open(a.hint, encoding="utf8", errors="replace").read() if a.hint and os.path.exists(a.hint) else ""
+if not added and _h:
+    added = [m for m in re.findall(r"^diff --git a/\S+ b/(\S+)[\r]?[\n]new file mode", _h, re.M) if re.search(r"(^|/)(test_[^/]*|[^/]*_test|conftest)\.py$", m) and "tests/" in m]
+_t = open(a.testpatch, encoding="utf8", errors="replace").read() if a.testpatch and os.path.exists(a.testpatch) else ""
+contract = bool(_t.strip())
+if contract:  # тест-контракт из предыдущего прогона: новые файлы тестов в нём - тесты карточки, режим patch
+    ta = re.findall(r"^diff --git a/\S+ b/(\S+)[\r]?[\n]new file mode", _t, re.M)
+    added = list(dict.fromkeys(list(added) + ta))
+tfiles = list(dict.fromkeys([t.split("::")[0] for t in tests] + added))
+# режим patch - только если тесты уже есть в дереве или приедут в патче (added); названный в тексте, но отсутствующий на базе тест - это тест, который ещё предстоит написать
+have = [t for t in tfiles if t in added or os.path.isfile(os.path.join(a.tree, t))]
+if contract: have = tfiles
+if os.environ.get("OVERLAY_PATCH") or os.environ.get("PRE_PATCH"): have = tfiles  # слои ещё не наложены: тесты могут приехать из них
+mode = "patch" if have else "card"
+test_path = f"{a.test_dir}/test_card_{re.sub(r'[^a-z0-9]+', '_', cid.lower()).strip('_')}.py"
+hint = open(a.hint, encoding="utf8", errors="replace").read()[:30000] if a.hint and os.path.exists(a.hint) else ""
+head = [f"Карточка {cid}: {c.get('title', '')}", "", str(c.get("description") or ""), "", str(c.get("details") or ""), "", "Проверка: " + str(c.get("testStrategy") or ""), ""]
+NOTOOLS = "Ответ - только блоки SEARCH/REPLACE для файлов из чата. Не вызывай инструменты, не пиши разметку вызовов: работай с тем, что в чате."
+if mode == "card":
+    t = head + [f"Напиши ОДИН новый файл pytest `{test_path}`: тест по строке «Проверка» выше. Тест проверяет поведение через настоящий код проекта (хост, функции), а не заглушку собственного изготовления; до правки кода он красный (нужного поведения ещё нет), после правки зелёный.",
+                "Код проекта не меняй, других файлов не создавай. Используй фикстуры и помощники, которые видны в чате (conftest.py, тесты рядом); имён, которых нет, не выдумывай - бери существующие.",
+                "Файл новый: блок SEARCH/REPLACE с пустым SEARCH. " + NOTOOLS]
+    open(a.task_test, "w", encoding="utf8").write("\n".join(t))
+    tests_line = f"Тест карточки: {test_path} (уже написан, лежит в чате; его не меняй)."
+else:
+    open(a.task_test, "w", encoding="utf8").write("")
+    tests_line = "Тесты карточки уже лежат в дереве и сейчас красные: им нужны имена и поведение, которых нет в коде. Файлы тестов: " + ", ".join(tfiles)
+msg = head + [tests_line, "Правь только файлы кода. Тесты не меняй и не создавай. Минимальная правка без лишнего. Соседние тесты не должны покраснеть.",
+              "Если тесту нужна фикстура или имя, которых нет в дереве, добавь их: имена - в файл кода, фикстуры - в conftest.py рядом с тестом (новый файл - блоком SEARCH/REPLACE с пустым SEARCH).", NOTOOLS]
+if hint:
+    msg += ["", "Подсказка: прежний патч для этой задачи на более старой базе (может не совпасть с текущим кодом; используй смысл, не копируй вслепую):", hint]
+open(a.task_code, "w", encoding="utf8").write("\n".join(msg))
+json.dump({"id": cid, "mode": mode, "code_files": code, "tests": tests, "test_files": tfiles, "test_files_added": added, "test_path": test_path, "has_hint": bool(hint), "has_contract": contract,
+           "order": c.get("order"), "source_row": c.get("source_row"), "card_target": c.get("target")}, open(a.meta, "w", encoding="utf8"), ensure_ascii=False)
