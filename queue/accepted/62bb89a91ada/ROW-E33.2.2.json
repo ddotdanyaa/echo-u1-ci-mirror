@@ -1,0 +1,34 @@
+{
+  "id": "ROW-E33.2.2",
+  "order": 31,
+  "source": "git-apply-3way",
+  "affected_tests": [
+    "tests/test_slot_lock.py::test_second_heavy_waits_and_queue_visible",
+    "tests/test_watchdog.py::test_stop_only_own_pid_after_10min_idle"
+  ],
+  "code_files": [
+    "slot_lock.py"
+  ],
+  "test_files_added": [
+    "tests/test_card_row_e33_2_2.py"
+  ],
+  "group": "ghaw",
+  "note": " gh-aw PR #60",
+  "narrow_tests": {
+    "rc": 0,
+    "summary": "2 passed in 0.50s"
+  },
+  "missing": [],
+  "status": "ready",
+  "passes": 0,
+  "tier_final": "coder",
+  "requires": null,
+  "neighbors": {
+    "files": [],
+    "regressions": []
+  },
+  "source_row": "E33.2",
+  "pr": "60",
+  "merged_by": "trunk",
+  "sha": "62bb89a91adaa601ba1e856d5bce027a39e71294"
+}

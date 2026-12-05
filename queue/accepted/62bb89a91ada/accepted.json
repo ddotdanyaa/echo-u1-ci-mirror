@@ -1,0 +1,10 @@
+{
+  "sha": "62bb89a91adaa601ba1e856d5bce027a39e71294",
+  "target": "claude/one",
+  "ids": [
+    "ROW-E33.2.2"
+  ],
+  "by": "trunk",
+  "pr": "60",
+  "at": "2026-12-05T12:02:09Z"
+}
