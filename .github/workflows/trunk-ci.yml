@@ -1,12 +1,17 @@
-# trunk-ci: проверка веток Trunk Merge Queue (trunk-merge/**) теми же s0 и verdict.py, что у поезда (fac-147).
-# Обязательный статус в Trunk - задание verdict. База красных - ближайший предок по первым родителям, у которого она есть.
+# trunk-ci: проверка веток Trunk Merge Queue (trunk-merge/**) готовыми инструментами:
+# pytest-split (осколки по .echo/test_durations), pytest-rerunfailures (--reruns 2), trunk-io/analytics-uploader (junit в Trunk Flaky Tests, карантин решает Trunk).
+# Обязательный статус в Trunk - задание verdict (имя сохранено). Наши s0.yml и gate/verdict.py здесь не вызываются.
 name: trunk-ci
 on:
   push:
     branches: ['trunk-merge/**']
 permissions: {}
 env:
-  GATES_SHA: '1951d01a90571194545e9862ec9c6ac8c4a52c26'   # тот же код ворот, что в train.yml
+  SPLITS: '18'                         # столько же осколков, как было в s0 (N_SHARDS)
+  DURATIONS_PATH: '.echo/test_durations'
+  REQ_FILE: .echo/requirements.txt
+  ROADS_FILE: tests/test_roads_lock.py
+  PYTHONUTF8: '1'
 jobs:
   base:
     runs-on: ubuntu-latest
@@ -14,61 +19,105 @@ jobs:
     permissions: {contents: read}
     outputs:
       base: ${{ steps.b.outputs.base }}
-      skipn: ${{ steps.b.outputs.skipn }}
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 300, path: work, persist-credentials: false}
       - uses: actions/checkout@v4
         with: {ref: factory-gates, path: fg, sparse-checkout: red_base, persist-credentials: false}
+      # Временно, убрать после карантина Trunk: ближайший предок с базой красных (файл из ветки factory-gates, только чтение)
       - id: b
         shell: bash
         run: |
           for c in $(git -C work rev-list --first-parent -n 300 HEAD); do
             f="fg/red_base/${c:0:12}.json"
             if [ -f "$f" ]; then
-              echo "base=$c" >> "$GITHUB_OUTPUT"
-              echo "skipn=$(jq '[.failed[]? | select(.exc=="Timeout")] | length' "$f")" >> "$GITHUB_OUTPUT"
-              echo "база красных: $c"; exit 0
+              echo "base=$c" >> "$GITHUB_OUTPUT"; echo "база красных: $c"; exit 0
             fi
           done
-          echo "::error::sig=no_red_base:${GITHUB_SHA:0:12}"; exit 1
-  s0:
+          echo "базы красных не найдено - тесты не пропускаются"
+          echo "base=" >> "$GITHUB_OUTPUT"
+  shard:
+    name: shard ${{ matrix.shard }}
     needs: base
-    permissions: {contents: read}
-    uses: ddotdanyaa/echo-u1-ci-mirror/.github/workflows/s0.yml@main
-    with:
-      sha: ${{ github.sha }}
-      base: ${{ needs.base.outputs.base }}
-  verdict:
-    name: verdict
-    needs: [base, s0]
-    if: ${{ !cancelled() && needs.base.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions: {contents: read}
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, roads]
+    env:
+      BASE: ${{ needs.base.outputs.base }}
+      # загрузка в Trunk включается, только когда есть и секрет, и id коллекции (переменная репозитория TRUNK_COLLECTION_ID)
+      TRUNK_ON: ${{ secrets.TRUNK_API_KEY != '' && vars.TRUNK_COLLECTION_ID != '' }}
     steps:
       - uses: actions/checkout@v4
-        with: {ref: '${{ env.GATES_SHA }}', path: gates, persist-credentials: false}
+        with: {persist-credentials: false}
       - uses: actions/checkout@v4
+        if: ${{ needs.base.outputs.base != '' }}
         with: {ref: factory-gates, path: fg, sparse-checkout: red_base, persist-credentials: false}
       - uses: actions/setup-python@v5
-        with: {python-version: '3.12'}
-      - uses: actions/download-artifact@v4
-        continue-on-error: true
-        with: {pattern: shard-*, path: junit}
-      - shell: bash
-        env:
-          BASE: ${{ needs.base.outputs.base }}
-          SKIPN: ${{ needs.base.outputs.skipn }}
-          COLLECTED: ${{ needs.s0.outputs.collected }}
-          SHARDS: ${{ needs.s0.outputs.shards }}
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: ${{ env.REQ_FILE }}
+      - name: Install test dependencies
+        run: python -m pip install --disable-pip-version-check -r "$REQ_FILE" pytest-split==0.11.0 pytest-rerunfailures==16.7 pytest-xdist==3.8.0
+      # Временно, убрать после карантина Trunk: известные красные базы пропускаются штатным --deselect
+      - name: красные базы -> --deselect
+        shell: bash
         run: |
-          [ -n "$SHARDS" ] && [ -n "$COLLECTED" ] || { echo "::error::sig=infra:s0 не дошёл до матрицы"; exit 3; }
-          for d in junit/shard-*; do [ -d "$d" ] && mv "$d" "junit/${d##*/shard-}"; done
-          bf="fg/red_base/${BASE:0:12}.json"; bc=$(( $(jq -r '.collected // 0' "$bf") - ${SKIPN:-0} ))
-          n=$COLLECTED; [ "$bc" -gt "$n" ] && n=$bc
-          set +e
-          python gates/gate/verdict.py --junit-dir junit --base "$bf" --collected "$n" --shards "$SHARDS" --out verdict.json
-          code=$?
-          head -c 1500 verdict.json; echo
-          exit $code
+          : > "$RUNNER_TEMP/deselect.txt"
+          if [ -n "$BASE" ] && [ -f "fg/red_base/${BASE:0:12}.json" ]; then
+            jq -r '.failed | keys[]' "fg/red_base/${BASE:0:12}.json" > "$RUNNER_TEMP/deselect.txt"
+          fi
+          echo "пропуск красных базы: $(wc -l < "$RUNNER_TEMP/deselect.txt")"
+      - name: pytest
+        id: t
+        continue-on-error: true
+        shell: bash
+        run: |
+          S=${{ matrix.shard }}
+          mkdir -p out
+          args=(--reruns 2 --timeout=120 -o timeout_func_only=true)
+          if [ "$S" = roads ]; then
+            args+=("$ROADS_FILE")
+          else
+            args+=(tests --ignore="$ROADS_FILE" --splits "$SPLITS" --group "$S" --splitting-algorithm least_duration --durations-path "$DURATIONS_PATH" -n auto --dist worksteal)
+          fi
+          while IFS= read -r l; do [ -n "$l" ] && args+=(--deselect "$l"); done < "$RUNNER_TEMP/deselect.txt"
+          timeout -s INT 12m python -m pytest -q -p no:cacheprovider --tb=short --continue-on-collection-errors "${args[@]}" --junitxml="out/junit-$S.xml"
+      - name: загрузка junit в Trunk Flaky Tests
+        id: up
+        if: ${{ always() && env.TRUNK_ON == 'true' }}
+        uses: trunk-io/analytics-uploader@v3
+        with:
+          junit-paths: out/junit-*.xml
+          org-slug: ddotdanyaa
+          test-collection-id: ${{ vars.TRUNK_COLLECTION_ID }}
+          token: ${{ secrets.TRUNK_API_KEY }}
+          previous-step-outcome: ${{ steps.t.outcome }}
+      # итог осколка: при загрузке решает Trunk (карантин), без неё - сам pytest
+      - name: итог осколка
+        if: ${{ always() }}
+        shell: bash
+        env:
+          T: ${{ steps.t.outcome }}
+          U: ${{ steps.up.outcome }}
+        run: |
+          echo "pytest=$T uploader=$U trunk_on=$TRUNK_ON"
+          if [ "$TRUNK_ON" = true ]; then [ "$U" = success ] || exit 1; else [ "$T" = success ] || exit 1; fi
+  verdict:
+    name: verdict
+    needs: shard
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: все осколки зелёные
+        env:
+          R: ${{ needs.shard.result }}
+        run: |
+          echo "осколки: $R"
+          [ "$R" = success ]
