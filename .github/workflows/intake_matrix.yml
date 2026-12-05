@@ -1,0 +1,264 @@
+# П10б-матрица. Приём задач кусками: число кусков считается из числа строк и замеренного времени на строку.
+# Включается после того, как закончится прогон intake 47447017907 (до этого лежит только в pkg/p10_intake).
+# Тот же concurrency-group `intake`, что у intake.yml: два приёма не идут одновременно.
+name: intake-matrix
+
+on:
+  workflow_dispatch:
+    inputs:
+      rows:
+        description: "first | all | список через запятую (ROW-F01,ROW-F02)"
+        default: "first"
+      num_tasks:
+        description: "сколько задач просить у parse-prd на одну строку"
+        default: "3"
+      expand:
+        description: "раскрывать задачи на подзадачи (expand --all)"
+        type: boolean
+        default: true
+      publish:
+        description: "положить выданные карточки в factory-gates:queue/cards/"
+        type: boolean
+        default: true
+      tm_version:
+        description: "версия task-master-ai; закреплена 05.12 после первого удачного запуска (run 47446030038)"
+        default: "0.43.1"
+      ignore_andon:
+        description: "приём только готовит карточки в queue/cards и ничего не выдаёт исполнителям: Андон 'до захвата' его не останавливает, если true"
+        type: boolean
+        default: false
+      provider:
+        description: "google | gigachat (запасной: OpenAI-совместимый адрес AI Studio)"
+        default: "google"
+      model:
+        description: "auto = выбрать из списка моделей на раннере; либо точное имя"
+        default: "auto"
+
+      sec_per_row:
+        description: "замеренные секунды на строку (из журнала прошлого прогона); число кусков = строки*сек/60/target_min"
+        default: "30"
+      target_min:
+        description: "за сколько минут должен кончиться каждый кусок"
+        default: "8"
+      max_shards:
+        description: "потолок кусков = лимит GitHub на 20 одновременных заданий (платформа, не вкус)"
+        default: "20"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: intake
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      shards: ${{ steps.p.outputs.shards }}
+      matrix: ${{ steps.p.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: factory-gates
+      - id: p
+        run: |
+          python -I -X utf8 - <<'PY'
+          import re, os, json, math
+          src = open("intake/backlog_open.md", encoding="utf-8").read()
+          names = re.findall(r"(?m)^## (ROW-\S+)", src)
+          want = os.environ["ROWS"]
+          n = 1 if want == "first" else len(names) if want == "all" else len([x for x in want.split(",") if x.strip() in names])
+          sec, tgt, cap = float(os.environ["SEC"]), float(os.environ["TGT"]), int(os.environ["CAP"])
+          s = max(1, min(cap, n, math.ceil(n * sec / 60 / tgt))) if n else 1
+          print("строк", n, "сек/строку", sec, "цель мин", tgt, "-> кусков", s)
+          o = open(os.environ["GITHUB_OUTPUT"], "a")
+          o.write(f"shards={s}
+matrix={json.dumps({'shard': list(range(s))})}
+")
+          PY
+        env:
+          ROWS: ${{ inputs.rows }}
+          SEC: ${{ inputs.sec_per_row }}
+          TGT: ${{ inputs.target_min }}
+          CAP: ${{ inputs.max_shards }}
+
+  shard:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    environment: agents
+    environment: agents
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY || secrets.GEMINI_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.GOOGLE_API_KEY }}
+      GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+      GIGACHAT_API_KEY: ${{ secrets.GIGACHAT_API_KEY }}
+      TASK_MASTER_TELEMETRY: "false"
+    steps:
+      - name: andon
+        run: |
+          # Андон = файл run/ANDON на main. 200 -> стоп до захвата (код 0), 404 -> идём.
+          code=$(gh api "repos/${{ github.repository }}/contents/run/ANDON?ref=main" --silent -i 2>/dev/null | head -1 | awk '{print $2}')
+          echo "andon http=${code:-none}"
+          if [ "$code" = "200" ] && [ "${{ inputs.ignore_andon }}" != "true" ]; then echo "andon: stop"; echo "STOP=1" >> "$GITHUB_ENV"; fi
+
+      - name: checkout gates
+        if: env.STOP != '1'
+        uses: actions/checkout@v4
+        with:
+          ref: factory-gates
+          path: gates
+
+      - uses: actions/setup-node@v4
+        if: env.STOP != '1'
+        with:
+          node-version: "20"
+
+      - uses: actions/setup-python@v5
+        if: env.STOP != '1'
+        with:
+          python-version: "3.12"
+
+      - name: install task-master
+        if: env.STOP != '1'
+        run: |
+          set -e
+          npm install -g "task-master-ai@${{ inputs.tm_version }}"
+          task-master --version || npx -y task-master-ai --version
+          test -n "$GOOGLE_API_KEY" || { echo "нет ключа Google в окружении agents (exit 3: сбой инфраструктуры)"; exit 3; }
+
+      - name: build pairs (модели и ключи с раннера)
+        if: env.STOP != '1'
+        run: |
+          python -I -X utf8 gates/gate/intake_pairs.py build --idx "$IDX" --want "$WANT" --out "$RUNNER_TEMP/pairs.json"
+        env:
+          WANT: ${{ inputs.model }}
+          IDX: ${{ matrix.shard }}
+
+      - name: split rows
+        if: env.STOP != '1'
+        run: |
+          set -e
+          test -f gates/intake/backlog_open.md || { echo "нет gates/intake/backlog_open.md (exit 3)"; exit 3; }
+          python -I -X utf8 - <<'PY'
+          import re, pathlib, os
+          src = pathlib.Path("gates/intake/backlog_open.md").read_text(encoding="utf-8")
+          parts = re.split(r"(?m)^(?=## ROW-)", src)[1:]
+          out = pathlib.Path("rows"); out.mkdir()
+          want = os.environ["ROWS"]; S = int(os.environ["SHARDS"]); I = int(os.environ["IDX"])
+          names = []
+          for p in parts:
+              name = re.match(r"## (ROW-\S+)", p).group(1)
+              names.append(name)
+              (out / f"{name}.md").write_text(p, encoding="utf-8")
+          if want == "first": sel = names[:1]
+          elif want == "all": sel = names
+          else: sel = [x.strip() for x in want.split(",") if x.strip() in names]
+          sel = sel[I::S]
+          pathlib.Path("selected.txt").write_text("
+".join(sel) + "
+", encoding="utf-8")
+          print("кусок", I, "из", S, "строк", len(sel))
+          PY
+        env:
+          ROWS: ${{ inputs.rows }}
+          SHARDS: ${{ needs.plan.outputs.shards }}
+          IDX: ${{ matrix.shard }}
+
+      - name: parse-prd and expand per row
+        if: env.STOP != '1'
+        run: |
+          set -u
+          mkdir -p w cards_out
+          fail=0
+          while read -r row; do
+            [ -z "$row" ] && continue
+            echo "::group::$row"
+            d="w/$row"; mkdir -p "$d"
+            ( cd "$d" && task-master init --yes --name "$row" --no-git --no-aliases --skip-install >/dev/null 2>&1 || true
+              mkdir -p .taskmaster/docs
+              {
+                echo "# Задача: одна строка бэклога ECHO-SYNCHRON"
+                echo
+                echo "Требования к выходу: каждая задача и подзадача ОБЯЗАНА иметь поле testStrategy —"
+                echo "конкретный исполняемый тест приёмки (файл pytest::имя, что он проверяет, красный до правки и зелёный после)."
+                echo "Основа — поле «готово, когда» строки. Задача без проверяемого теста недопустима."
+                echo "ЕСЛИ строка не про код продукта (исследование, проверка на телефоне, решение владельца, организационное, правка бэклога/статуса):"
+                echo "верни РОВНО ОДНУ задачу, title которой начинается с «NOT_CODE:» и далее причина одной фразой; testStrategy пустая."
+                echo "Ссылки вида ⟦OWNER_WORDS.md:N⟧ — слова владельца, оставь их ссылками как есть."
+                echo
+                cat "../../rows/$row.md"
+              } > .taskmaster/docs/prd.txt
+              ok=0
+              for att in 0 1 2 3 4 5 6 7 8 9; do
+                eval "$(python -I -X utf8 ../../gates/gate/intake_pairs.py apply --pairs "$RUNNER_TEMP/pairs.json" --attempt "$((IDX + att))" --row "$row" --num "$NUM")"
+                rm -f .taskmaster/tasks/tasks.json
+                timeout 300 task-master parse-prd .taskmaster/docs/prd.txt --num-tasks "$NUM" --force && [ -s .taskmaster/tasks/tasks.json ] && { ok=1; break; }
+                echo "пара не ответила (лимит или сбой), следующая"
+              done
+              [ "$ok" = 1 ] || { echo "::warning::$row: ни одна пара не ответила"; exit 1; }
+              if [ "$EXPAND" = "true" ]; then task-master expand --all --force || echo "expand: ошибка, продолжаем без подзадач"; fi
+            ) || { echo "::warning::$row: task-master сбой"; fail=$((fail+1)); }
+            f="$d/.taskmaster/tasks/tasks.json"
+            if [ -f "$f" ]; then
+              python -I -X utf8 gates/gate/make_cards.py --tasks "$f" --row "$row" --out "cards_out/$row" || true
+            else
+              echo "::warning::$row: нет tasks.json"
+            fi
+            echo "::endgroup::"
+          done < selected.txt
+          echo "строк со сбоем task-master: $fail"
+          # итог: числа, без текста
+          python -I -X utf8 - <<'PY'
+          import json, pathlib
+          tot = {"issued": 0, "rejected_no_test": 0, "rows": 0}
+          for s in pathlib.Path("cards_out").glob("*/summary.json"):
+              d = json.loads(s.read_text(encoding="utf-8")); tot["rows"] += 1
+              tot["issued"] += d["issued"]; tot["rejected_no_test"] += d["rejected_no_test"]
+          print("ИТОГ", json.dumps(tot))
+          pathlib.Path("tot.json").write_text(json.dumps(tot))
+          PY
+        env:
+          NUM: ${{ inputs.num_tasks }}
+          EXPAND: ${{ inputs.expand }}
+          IDX: ${{ matrix.shard }}
+
+      - uses: actions/upload-artifact@v4
+        if: always() && env.STOP != '1'
+        with:
+          name: cards-${{ matrix.shard }}
+          path: cards_out
+          if-no-files-found: ignore
+
+  publish:
+    needs: [plan, shard]
+    if: always() && inputs.publish && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: factory-gates
+      - uses: actions/download-artifact@v4
+        with:
+          path: parts
+          pattern: cards-*
+          merge-multiple: false
+      - name: publish cards to factory-gates
+        run: |
+          set -e
+          git config user.name "intake"; git config user.email "intake@users.noreply.github.com"
+          mkdir -p queue/cards queue/cards_rejected
+          for r in parts/*/*/; do
+            [ -d "$r/cards" ] && cp -f "$r"/cards/*.json queue/cards/ 2>/dev/null || true
+            [ -d "$r/rejected" ] && cp -f "$r"/rejected/*.json queue/cards_rejected/ 2>/dev/null || true
+          done
+          git add queue
+          git diff --cached --quiet && { echo "новых карточек нет"; exit 0; }
+          git commit -m "intake-matrix: карточки ($(ls queue/cards | wc -l) выдано всего, отклонено $(ls queue/cards_rejected | wc -l))"
+          for i in 1 2 3; do git push origin HEAD:factory-gates && break || { git pull --rebase origin factory-gates; }; done
