@@ -1,0 +1,18 @@
+{
+ "card_id": "rel_8baf8863_3.r1",
+ "source_row": "rel_8baf8863_3",
+ "title": "Починить rel_8baf8863_3 на текущей claude/one",
+ "description": "Правка rel_8baf8863_3 отклонена поездом (красный: tests/test_local_fallback.py::test_a_slow_cloud_does_not_hold_the_handshake_and_the_late_open_upgrades_the_call). Исправить правку так, чтобы красные тесты стали зелёными и affected_tests остались зелёными.",
+ "details": "Патч: queue/rejected/rel_8baf8863_3.patch. Источник: s3_lane2 card 1ffdace7 (kind rel, base-v8 41b4752e minus fix); fix = git diff 1ffdace7 41b4752e -- echo_sync, 3-way on f23dbb3b; test files from 41b4752e, LF. Файлы: echo_sync/search_identity.py. Подозрение: 47449860937.",
+ "patch": "queue/rejected/rel_8baf8863_3.patch",
+ "testStrategy": "Красные до правки, зелёные после: tests/test_local_fallback.py::test_a_slow_cloud_does_not_hold_the_handshake_and_the_late_open_upgrades_the_call tests/test_q_ends.py::test_two_roads_over_the_same_places_are_not_one_question[\\u041a\\u0430\\u043a tests/test_w14_package.py::test_no_module_imports_its_own_package_absolutely. Плюс affected_tests исходной правки (остаются зелёными): tests/test_search_identity_meaning.py::test_same_meaning_distinguishes_cases tests/test_a3_search.py::test_same_meaning_with_numbers_and_negation_protected tests/test_q_ends.py::test_two_roads_over_the_same_places_are_not_one_question tests/test_q_ends.py::test_the_same_road_said_twice_is_one_question",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "repair",
+ "round": 1,
+ "target": "claude/one",
+ "order": 11,
+ "rejected_sig": "c118934b81be",
+ "status": "ready"
+}
