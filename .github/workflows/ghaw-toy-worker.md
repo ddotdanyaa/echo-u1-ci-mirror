@@ -74,10 +74,12 @@ pre-agent-steps:
       base_sha: ${{ steps.stage0.outputs.base_sha }}
   - name: Stage 1b - commit aider result on the PR branch
     if: steps.stage0.outputs.need_aider == '1'
+    env:
+      AIDER_STATUS: ${{ steps.aider.outputs.status }}
     run: |
       set -e
       id=$(python3 -c 'import json;print(json.load(open("/tmp/gh-aw/agent/card.json"))["card_id"])')
-      if [ "${{ steps.aider.outputs.status }}" = ready ] && git checkout -q -b "ghaw/$id" && git apply --index --3way "$GITHUB_WORKSPACE/_out/$id.patch"; then
+      if [ "$AIDER_STATUS" = ready ] && git checkout -q -b "ghaw/$id" && git apply --index --3way "$GITHUB_WORKSPACE/_out/$id.patch"; then
         git -c user.name=ghaw-worker -c user.email=ghaw@users.noreply.github.com commit -q -m "$id: aider-worker"
       else
         python3 -c 'import json;p="/tmp/gh-aw/agent/card.json";c=json.load(open(p));c["failed"]=True;json.dump(c,open(p,"w"))'
