@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     permissions: {contents: write, pull-requests: write, actions: write}
-    env: {GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}'}
+    env: {GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}', PAT: '${{ secrets.GH_AW_GITHUB_TOKEN }}'}
     steps:
       - uses: actions/checkout@v4
         with: {ref: factory-gates, path: fg}
@@ -31,6 +31,7 @@ jobs:
             printf '%s' "$meta" | jq -c --arg id "$i" --arg n "$n" --arg b "$b" --arg sha "$sha" --arg rd "$Q/ready" '{card:({card_id:$id,title:$id,source_row:(.source_row // ""),note:((.note // "")+" gh-aw PR #"+$n),requires:(.requires // null),affected_tests:(.affected_tests // [])}|tojson), target:$b, base_sha:$sha, verify:"true", pr:$n, publish:"true", ready_dir:$rd, group:"ghaw", order:((.order // (9000+($n|tonumber)))|tostring)}' > /tmp/verify.in.json
             gh workflow run worker.yml --ref main --json < /tmp/verify.in.json
           }
+          to_queue() { if [ -n "$PAT" ]; then GH_TOKEN="$PAT" gh pr edit "$1" --add-label trunk-merge-queue-submit; else gh pr edit "$1" --add-label trunk-ready; fi; }
           # fac-149: PR, который не сольётся, - причина для следующего круга. Конфликт с claude/one (GitHub) или Trunk выкинул PR:
           # за красные тесты - список новых красных из job verdict (поля new_red, changed_signature, new_skipped), за конфликт - «конфликт»
           trunk_out() { # $1=n $2=карточка -> why (пусто - ждём), sent (1 - уже отдан в Trunk), retry (первый отказ Trunk за красные: поставить ещё раз)
@@ -67,7 +68,7 @@ jobs:
           }
           trunk_retry() { # $1=n $2=id $3=тесты и job
             gh pr comment "$1" -b "Trunk выкинул PR за красные тесты: $3. Это может быть нестабильный тест - ставлю в очередь Trunk ещё раз (fac-149). Второй отказ - карточка уйдёт на переделку." >/dev/null
-            gh pr edit "$1" --add-label trunk-ready >/dev/null && echo "$2: Trunk выкинул ($3) - повтор в Trunk"; return 0
+            to_queue "$1" >/dev/null && echo "$2: Trunk выкинул ($3) - повтор в Trunk"; return 0
           }
           repair=""
           gh label create ghaw-verify --color ededed --description "gh-aw PR отправлен на проверку воркером" 2>/dev/null || true
@@ -91,7 +92,7 @@ jobs:
                 if [ -n "$why" ]; then to_rejected "$n" "$id" "$why" ready
                 elif [ -n "$retry" ]; then trunk_retry "$n" "$id" "$retry"
                 elif [ -z "$sent" ]; then
-                  gh pr edit "$n" --add-label trunk-ready --add-label trunk-sent >/dev/null && echo "$id: проверен воркером -> trunk-ready (робота Trunk не принимает)"
+                  to_queue "$n" >/dev/null && gh pr edit "$n" --add-label trunk-sent >/dev/null && echo "$id: проверен воркером -> очередь Trunk"
                 else echo "$id: уже отдан в Trunk"; fi
               elif [ -f fg/$Q/ready/$id.json ]; then kick="$kick $base"; echo "$id: ready лежит (проверен воркером)"
               elif [ -f fg/$Q/hold/$id.json ] && [ "$base" = claude/one ] && jq -e '(.hold_reason // "")|test("таймаут соседей")' fg/$Q/hold/$id.json >/dev/null; then
@@ -100,7 +101,7 @@ jobs:
                 if [ -n "$why" ]; then to_rejected "$n" "$id" "$why" hold
                 elif [ -n "$retry" ]; then trunk_retry "$n" "$id" "$retry"
                 elif [ -z "$sent" ]; then
-                  gh pr edit "$n" --add-label trunk-ready --add-label trunk-sent >/dev/null && echo "$id: таймаут соседей -> полная проверка Trunk"
+                  to_queue "$n" >/dev/null && gh pr edit "$n" --add-label trunk-sent >/dev/null && echo "$id: таймаут соседей -> полная проверка Trunk"
                 else echo "$id: уже отдан в Trunk (таймаут соседей)"; fi
               elif [ -f fg/$Q/hold/$id.json ]; then echo "$id: hold ($(jq -r '.hold_reason // "?"' fg/$Q/hold/$id.json | head -c 120))"
               elif worker_active "$id"; then echo "$id: проверка идёт"
