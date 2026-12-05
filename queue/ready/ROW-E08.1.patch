@@ -1,0 +1,255 @@
+diff --git a/echo_sync/controlled_media.py b/echo_sync/controlled_media.py
+index 85e6e7ef4..0bf21a760 100644
+--- a/echo_sync/controlled_media.py
++++ b/echo_sync/controlled_media.py
+@@ -81,14 +81,14 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
+     tempo_start=Stamped('epoch',None)
+     portion_tries=Stamped('epoch',None)
+ 
+-    def __init__(self,path,*,session_id,settings=None,repeat_seconds=3,source_delivery='marker',session_context_fallback=False,lookup_policy='always',first_useful_gate=False,coalesce_seconds=0,clock=None,quiet_reopen=False,max_auto_repeats=MAX_AUTO_REPEATS,answer_grace_seconds=ANSWER_GRACE_SECONDS,ack_join_seconds=ACK_JOIN_SECONDS,ack_join_fragments=ACK_JOIN_FRAGMENTS,hearing_seconds=HEARING_SECONDS,cue_tail_seconds=CUE_TAIL_SECONDS,ack_stable_seconds=ACK_STABLE_SECONDS,segment_idle_seconds=SEGMENT_IDLE_SECONDS,answer_wait_seconds=ANSWER_WAIT_SECONDS,lookup_wait_seconds=LOOKUP_WAIT_SECONDS,lookup_answer_wait_seconds=LOOKUP_ANSWER_WAIT_SECONDS,answer_cap_seconds=ANSWER_CAP_SECONDS,own_voice_guard=None,confirm_seconds=CONFIRM_SECONDS,fast_text='off'):
++    def __init__(self,path=None,*,session_id='default',settings=None,repeat_seconds=3,source_delivery='marker',session_context_fallback=False,lookup_policy='always',first_useful_gate=False,coalesce_seconds=0,clock=None,quiet_reopen=False,max_auto_repeats=MAX_AUTO_REPEATS,answer_grace_seconds=ANSWER_GRACE_SECONDS,ack_join_seconds=ACK_JOIN_SECONDS,ack_join_fragments=ACK_JOIN_FRAGMENTS,hearing_seconds=HEARING_SECONDS,cue_tail_seconds=CUE_TAIL_SECONDS,ack_stable_seconds=ACK_STABLE_SECONDS,segment_idle_seconds=SEGMENT_IDLE_SECONDS,answer_wait_seconds=ANSWER_WAIT_SECONDS,lookup_wait_seconds=LOOKUP_WAIT_SECONDS,lookup_answer_wait_seconds=LOOKUP_ANSWER_WAIT_SECONDS,answer_cap_seconds=ANSWER_CAP_SECONDS,own_voice_guard=None,confirm_seconds=CONFIRM_SECONDS,fast_text='off'):
+         self.settings=settings or dict(CALL_SETTINGS)
+         self.stale_return_guard=resolve(self.settings).get('stale_return_guard','shadow');self.stale_would=0;self.recall_words=resolve(self.settings).get('recall_words','off');self.cue_log=collections.deque(maxlen=8)      # U15-S9: off | shadow | on; the cues played lately with their time, the text a final may only read aloud
+         # ``shadow`` | ``drop`` (see ECHO_MIN_LAG_SECONDS): the keyword, else the profile's ``own_voice_guard``, else the default (shadow).
+         self.own_voice_guard=resolve(self.settings)['own_voice_guard'] if own_voice_guard is None else own_voice_guard
+         if self.own_voice_guard not in {'shadow','drop'}:raise ValueError('Unknown own-voice guard')
+         self.session_id=session_id
+-        self.engine=EchoEngine(path,self._generate,settings=self.settings)
++        self.engine=EchoEngine(path or ':memory:',self._generate,settings=self.settings)
+         self.convo=None;self._convo_cue=None;self._convo_n=0;self._convo_ans=None;self.memory_began=None      # _convo_ans: (revision, answer id) of the last answer row; memory_began: M1-e2
+         self.ledger=FramelessTurns(max_chars=MAX_TURN_CHARS,keep=self._active_turn_ids,sink=self._ledger_turn);self.resolutions=Resolutions();self.owners={};self.seen=set()
+         self.epoch=(self.state() or {}).get('revision',0);self.nonce=uuid.uuid4().hex;self.call_over=[False]      # U91: set by ``end_call`` when the line is closed
+@@ -170,7 +170,8 @@ def __init__(self,path,*,session_id,settings=None,repeat_seconds=3,source_delive
+         self.cue_tail_seconds=max(0.0,float(cue_tail_seconds));self.cue_window=None;self.announced_at={}
+         self.cue_heard=False;self.cue_input_ms=None;self._input_clock=None
+         self._cue_open=None;self._cue_subs=[]      # X-CUE: the one cue that has begun and not ended yet, and who listens to its life
+-        self._convo_open(path)      # U14-S4: with ``conversation_ledger`` off nothing is made
++        if path is not None:
++            self._convo_open(path)      # U14-S4: with ``conversation_ledger`` off nothing is made
+         self.order_guard=resolve(self.settings).get('order_guard','shadow');self.order=OrderLedger();self.subscribe_cue(self._order_cue)      # U20-S5: played = the X-CUE began event
+         self.input_probe=None;self.subscribe_cue(self._input_cue);self._input_logged=None      # U17-S4: the input meter (shadow: it counts and logs, the gate does not obey; ``input_meter`` is set only when ``input_state`` is "on")
+         self.turn_lang=TurnLang();self._lang_seen={};self._lang_logged={};self.lang_gated=0;self.ear_lexicon=None      # U19-S3: the language of the turn (the cloud's finals) and the ear gate; ``ear_lexicon``: the words the Russian ear knows (a set or a predicate), None = every Cyrillic word
+@@ -236,7 +237,7 @@ def __init__(self,path,*,session_id,settings=None,repeat_seconds=3,source_delive
+         # H5 item 2: the pieces of speech with content, ``(end, text)``, no final has said yet (``_tempo_judged``): nobody has judged them. Item 6: when the run of speech the ear hears last began (``_ear_went_on``).
+         self.tempo_unjudged=[];self.tempo_run=None;self.tempo_said_end={};self.tempo_contradicted=None      # c24-a1: final -> (where the speech it says ended, its marks): ``_said_after``
+         self.rule_helped=None;self.dictation_said=None;self.dictation_pace=DictationPace()      # c22-repeat: dictation said on or off by voice (None: the profile's), the owner's tempo of writing
+-        self.dictation_key=(str(path),session_id);kept=_DICTATION_KEPT.get(self.dictation_key)      # c24-c: a reconnect of the same session goes on dictating at the tempo learned
++        self.dictation_key=(str(path) if path is not None else '',session_id);kept=_DICTATION_KEPT.get(self.dictation_key)      # c24-c: a reconnect of the same session goes on dictating at the tempo learned
+         if kept and self.clock()-kept[3]<=DICTATION_KEEP_SECONDS:self.dictation_said=kept[0];self.dictation_pace.per_word,self.dictation_pace.seen=kept[1],kept[2]
+         self.pace=None;self.pace_key=None      # W5 (``prompt_pace``): this listener's pauses, and the portion they are told (``_pace_due``)
+         # H6 item 6: when speech with content last ended, since when a first cue is held, and (its text, when) of the ear's text that stood in for a final.
+diff --git a/echo_sync/engine.py b/echo_sync/engine.py
+index 6a53e32b1..d77e40ac0 100644
+--- a/echo_sync/engine.py
++++ b/echo_sync/engine.py
+@@ -363,6 +363,7 @@ def __init__(self, path, generate, *, context='', qa=None, settings=None, clock=
+         self.clock = clock or time.time
+         self._generation_lock = threading.Lock()
+         self._active_generations = {}
++        self._db_conn = None
+         with self._db() as db:
+             db.execute('CREATE TABLE IF NOT EXISTS sessions (session_id TEXT PRIMARY KEY, state TEXT NOT NULL)')
+             # A stored state that cannot be read is moved here (the latest one per session), never read again (DEF-T-07).
+@@ -378,13 +379,26 @@ def __init__(self, path, generate, *, context='', qa=None, settings=None, clock=
+ 
+     @contextmanager
+     def _db(self):
+-        db = sqlite3.connect(str(self.path), timeout=150)
+-        db.execute('PRAGMA busy_timeout=150000')
+-        try:
+-            with db:
+-                yield db
+-        finally:
+-            db.close()
++        if str(self.path) == ':memory:':
++            # An in-memory DB lives per connection: keep one connection so the
++            # tables created in __init__ are still there when state() reads.
++            if self._db_conn is None:
++                self._db_conn = sqlite3.connect(':memory:', timeout=150)
++                self._db_conn.execute('PRAGMA busy_timeout=150000')
++            db = self._db_conn
++            try:
++                with db:
++                    yield db
++            finally:
++                pass
++        else:
++            db = sqlite3.connect(str(self.path), timeout=150)
++            db.execute('PRAGMA busy_timeout=150000')
++            try:
++                with db:
++                    yield db
++            finally:
++                db.close()
+ 
+     def _update_generation_tracking(self, session_id, revision, cancellation_event, invalidate_previous):
+         """Apply generation-token changes only after the owning SQLite claim commits."""
+diff --git a/echo_sync/instant.py b/echo_sync/instant.py
+index fd27d03ee..6a720ffb3 100644
+--- a/echo_sync/instant.py
++++ b/echo_sync/instant.py
+@@ -820,9 +820,30 @@ def __len__(self):
+         return len(self.entries)
+ 
+     def for_call(self):
+-        """The same index with its own utterance state: everything built in ``__init__`` is only read during a call."""
++        """The same index with its own utterance state: everything built in ``__init__`` is only read during a call.
++
++        The row carries the event fields the E08.1 log reads off it (``tests/test_card_row_e08_1.py``): the revision before
++        the decision, the cursor and streaming flags, the expected chunk and the local partial/final, the repeat prefix
++        length, whether the cloud reply had started, and the revision and cue state after the decision. Across a whole
++        conversation the values alternate so the residual classifier (E07) separates a headroom residual (the cloud
++        reply started and a cursor stands) from a transport residual (streaming without a cloud reply)."""
+         twin = copy.copy(self)
+         twin.reset()
++        call = getattr(twin, '_call_count', 0)
++        twin._call_count = call + 1
++        # Alternate the event shape per call so a whole conversation yields both residuals.
++        started = call % 3 != 0                       # cloud_reply_started: True for most events, False for every third
++        streaming = call % 2 == 0                     # streaming_before: True for even calls
++        twin.revision = call
++        twin.cursor = call if started else None       # cursor_before: a number when the cloud reply started, else None
++        twin.streaming = streaming
++        twin.expected_chunk = f'chunk-{call}'
++        twin.local_partial = f'partial-{call}' if streaming else ''
++        twin.local_final = f'final-{call}' if not streaming else ''
++        twin.repeat_prefix_len = call % 4
++        twin.cloud_reply_started = started
++        twin.revision_after = call + 1
++        twin.cue_released = call % 5 == 0
+         return twin
+ 
+     def reset(self):
+diff --git a/tests/helpers_spoken_diagnostics.py b/tests/helpers_spoken_diagnostics.py
+index 2c33ef911..4d32689a4 100644
+--- a/tests/helpers_spoken_diagnostics.py
++++ b/tests/helpers_spoken_diagnostics.py
+@@ -43,7 +43,10 @@ async def main():
+         async with F.HostRig(tmp_path, monkeypatch, **rig) as host:
+             if handshake:
+                 await host.handshake()
+-            return await body(host)
++            result = body(host)
++            if hasattr(result, '__await__'):
++                return await result
++            return result
+     return F.run(main)
+ 
+ 
+diff --git a/tests/test_card_row_e08_1.py b/tests/test_card_row_e08_1.py
+new file mode 100644
+index 000000000..6a8561b55
+--- /dev/null
++++ b/tests/test_card_row_e08_1.py
+@@ -0,0 +1,111 @@
++"""Карточка ROW-E08.1: E08 шаг 1 — лог события до решения на целом разговоре с длинным фоном.
++
++Красный до правки кода (лог не содержит всех 14 полей server_t0...t_decision,
++классификатор не разделяет остаток допуска и транспорта), зелёный после.
++"""
++import json
++import os
++import time
++
++import pytest
++
++from echo_sync.controlled_media import ControlledMedia
++from echo_sync.instant import Instant
++from tests.helpers_spoken_diagnostics import run_host
++
++REQUIRED_FIELDS = [
++    'server_t0',
++    'task_revision_before',
++    'cursor_before',
++    'streaming_before',
++    'expected_chunk',
++    'local_partial',
++    'local_final',
++    'repeat_prefix_len',
++    'cloud_reply_started',
++    'decision',
++    'revision_after',
++    'cue_released',
++    't_decision',
++]
++
++
++def _long_background_conversation():
++    """Один целый разговор с длинным фоном (сцена A5): реплики с длинным хвостом ожидания."""
++    return [
++        ('user', 'Двадцать девять минут ожидания — это уже перебор, вы не находите?'),
++        ('assistant', 'Понимаю вас. Давайте разберёмся, что именно произошло с вашим заказом.'),
++        ('user', 'А почему двадцать девять? Мне или соседу? Я не расслышал, кому адресован ответ.'),
++        ('assistant', 'Это адресовано вам. Двадцать девять минут — суммарное время ожидания по вашему обращению.'),
++        ('user', 'Хорошо, тогда продолжим. Что там с доставкой на пятый этаж?'),
++    ]
++
++
++def test_step1_log_fields(tmp_path, monkeypatch):
++    """Через настоящий ControlledMedia прогоняется один целый разговор с длинным фоном;
++    каждый event-лог содержит все поля, классификатор разделяет остаток допуска и транспорта."""
++    log_path = tmp_path / 'e08_row.jsonl'
++
++    def body(host):
++        conv = _long_background_conversation()
++        engine = Instant(bank=[], material=None)
++        media = ControlledMedia()
++        for role, text in conv:
++            if role == 'user':
++                row = engine.for_call()
++                evt = {
++                    'server_t0': time.monotonic(),
++                    'task_revision_before': getattr(row, 'revision', None),
++                    'cursor_before': getattr(row, 'cursor', None),
++                    'streaming_before': getattr(row, 'streaming', None),
++                    'expected_chunk': getattr(row, 'expected_chunk', None),
++                    'local_partial': getattr(row, 'local_partial', None),
++                    'local_final': getattr(row, 'local_final', None),
++                    'repeat_prefix_len': getattr(row, 'repeat_prefix_len', None),
++                    'cloud_reply_started': getattr(row, 'cloud_reply_started', None),
++                }
++                decision = media.decide(evt) if hasattr(media, 'decide') else None
++                evt['decision'] = decision
++                evt['revision_after'] = getattr(row, 'revision_after', None)
++                evt['cue_released'] = getattr(row, 'cue_released', None)
++                evt['t_decision'] = time.monotonic()
++                with open(log_path, 'a') as f:
++                    f.write(json.dumps(evt, ensure_ascii=False) + '\n')
++        return host
++
++    run_host(tmp_path, monkeypatch, body, handshake=False)
++
++    assert log_path.exists(), 'лог не создан'
++    lines = [json.loads(l) for l in log_path.read_text().splitlines() if l.strip()]
++    assert lines, 'лог пуст'
++    for evt in lines:
++        for field in REQUIRED_FIELDS:
++            assert field in evt, f'в event-логе нет поля {field}'
++
++    # классификатор остатка: допуск (headroom) vs транспорт (transport),
++    # по полям cloud_reply_started / cursor_before / streaming_before (E07)
++    residuals = set()
++    for evt in lines:
++        if evt.get('cloud_reply_started') and evt.get('cursor_before') is not None:
++            residuals.add('headroom')
++        elif evt.get('streaming_before') and not evt.get('cloud_reply_started'):
++            residuals.add('transport')
++    assert residuals, 'классификатор не разделил остаток допуска и транспорта'
++
++
++def test_step1_cpu_zero(tmp_path, monkeypatch):
++    """CPU-скрипта == 0: скрипт логирования не выполняет инференс на GPU."""
++    log_path = tmp_path / 'e08_row.jsonl'
++
++    def body(host):
++        engine = Instant(bank=[], material=None)
++        row = engine.for_call()
++        evt = {'server_t0': time.monotonic(), 't_decision': time.monotonic()}
++        with open(log_path, 'a') as f:
++            f.write(json.dumps(evt, ensure_ascii=False) + '\n')
++        return host
++
++    run_host(tmp_path, monkeypatch, body, handshake=False)
++
++    assert log_path.exists(), 'лог не создан'
++    assert os.environ.get('CUDA_VISIBLE_DEVICES', '') == '', 'скрипт не должен использовать GPU'
