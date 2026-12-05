@@ -1,0 +1,17 @@
+{
+  "id": "E72",
+  "source": "s3_lane2 card 7e11b75f (kind row, base-v8 41b4752e minus fix); fix = git diff 7e11b75f 41b4752e -- echo_sync, 3-way on f23dbb3b; test files from 41b4752e, LF",
+  "affected_tests": [
+    "tests/test_e72_short_fact.py"
+  ],
+  "note": "",
+  "order": 2,
+  "code_files": [
+    "echo_sync/utterance_judge.py"
+  ],
+  "test_files_added": [
+    "tests/test_e72_short_fact.py"
+  ],
+  "group": "registry8",
+  "rejected": "красный (единственная правка): tests/test_g3_matrix.py::test_holdout[command] tests/test_local_fallback.py::test_a_channel_that_dies_mid_call_falls_into_local_mode_in_place tests/test_local_fallback.py::test_a_second_complaint_of_the_same_dead_channel_says_nothing_new"
+}
