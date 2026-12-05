@@ -115,7 +115,7 @@ pre-agent-steps:
 jobs:
   bridge:
     needs: [safe_outputs]
-    if: always() && needs.safe_outputs.result == 'success'
+    if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 3
     permissions:
@@ -125,7 +125,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh workflow run ghaw-bridge.yml --ref main
+        run: |
+          gh workflow run ghaw-bridge.yml --ref main || true
+          gh workflow run ghaw-echo-feed.yml --ref main
 concurrency:
   group: "gh-aw-ghaw-toy-worker-${{ github.run_id }}"
   cancel-in-progress: false
