@@ -138,5 +138,16 @@
       "tests/test_t50.py::test_t50_unstable"
     ],
     "at": "2026-12-05T04:16:16Z"
+  },
+  {
+    "run": "47478571080",
+    "ids": [
+      "verify-ok.1",
+      "verify-bad.1"
+    ],
+    "reds": [
+      "tests/test_toy.py::test_clamp"
+    ],
+    "at": "2026-12-05T04:35:14Z"
   }
 ]
