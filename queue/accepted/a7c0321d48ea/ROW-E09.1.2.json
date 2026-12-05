@@ -1,0 +1,33 @@
+{
+  "id": "ROW-E09.1.2",
+  "order": 36,
+  "source": "git-apply-3way",
+  "affected_tests": [
+    "tests/test_card_row_e09_1_2.py"
+  ],
+  "code_files": [],
+  "test_files_added": [
+    "tests/test_card_row_e09_1_2.py"
+  ],
+  "group": "ghaw",
+  "note": " gh-aw PR #56",
+  "narrow_tests": {
+    "rc": 0,
+    "summary": "2 passed in 2.35s"
+  },
+  "missing": [],
+  "status": "ready",
+  "passes": 0,
+  "tier_final": "coder",
+  "requires": null,
+  "neighbors": {
+    "files": [
+      "tests/test_w13_stable_job.py"
+    ],
+    "regressions": []
+  },
+  "source_row": "E09.1",
+  "pr": "56",
+  "merged_by": "trunk",
+  "sha": "a7c0321d48eaa5431c7b94e3bcf0e27772ddb3cb"
+}
