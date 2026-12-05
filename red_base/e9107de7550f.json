@@ -1,0 +1,22 @@
+{
+  "collected": 36,
+  "failed": {
+    "tests/test_known.py::test_known_red": {
+      "exc": "assert",
+      "where": "tests/test_known.py:2"
+    },
+    "tests/test_t25.py::test_t25_always_hangs": {
+      "exc": "Timeout",
+      "where": ""
+    }
+  },
+  "flaky": [
+    "tests/test_t24.py::test_t24_sleeps_long_once",
+    "tests/test_t28.py::test_t28_sleeps_long_once",
+    "tests/test_t30.py::test_t30_fails_once",
+    "tests/test_t50.py::test_t50_unstable"
+  ],
+  "skipped": [],
+  "sha": "e9107de7550f9269163cd0df75b4e5a499f19c26",
+  "since_full": 0
+}
