@@ -1,0 +1,6 @@
+{
+ "id": "TOY-30",
+ "affected_tests": ["tests/test_t30.py"],
+ "note": "TOY-30: drill",
+ "order": 1
+}

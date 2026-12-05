@@ -1,0 +1,15 @@
+diff --git a/tests/test_t30.py b/tests/test_t30.py
+new file mode 100644
+index 0000000..f1bd810
+--- /dev/null
++++ b/tests/test_t30.py
+@@ -0,0 +1,9 @@
++import os
++from pathlib import Path
++
++
++def test_t30_fails_once():
++    flag = Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "t30_flag"
++    if not flag.exists():
++        flag.write_text("x")
++        raise AssertionError("random")
