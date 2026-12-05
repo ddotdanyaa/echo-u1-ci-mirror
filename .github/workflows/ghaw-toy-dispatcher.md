@@ -25,6 +25,7 @@ safe-outputs:
     workflows: [ghaw-toy-worker, ghaw-echo-worker]
     target-ref: ${{ github.event.repository.default_branch }}
     max: 40
+    github-token: ${{ secrets.GITHUB_TOKEN }}
 steps:
   - name: Stage dispatch_next for pools toy and echo
     uses: actions/github-script@v9.0.0
