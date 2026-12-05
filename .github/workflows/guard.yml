@@ -137,6 +137,18 @@ jobs:
             done
           fi
 
+          # флаг пересборки (queue[-slug]/REBUILD в factory-gates): если у цели нет ни одного звена в очереди/работе, запустить __rebuild__ и снять флаг;
+          # если звено идёт - флаг заберёт его decide (следующим звеном), снаружи звенья занятой цели не запускаются
+          for T in $TARGETS; do
+            fp="$(qdir "$T")/REBUILD"
+            fsha=$(gh api "repos/$R/contents/$fp?ref=$GATES_BRANCH" -q .sha 2>/dev/null) || continue
+            [ -z "$fsha" ] && continue
+            act=$(jq -r --arg t "$T" '[.[] | select(.workflowName=="train" and .target==$t and .status!="completed")] | length' runs_t.json)
+            [ "${act:-1}" != "0" ] && continue
+            gh api -X DELETE "repos/$R/contents/$fp" -f message="флаг пересборки снят сторожем: $T" -f sha="$fsha" -f branch="$GATES_BRANCH" >/dev/null 2>&1 || continue
+            dispatch_train "$T" -f ids=__rebuild__ && echo "пересборка $T по флагу"
+          done
+
           # решение координатора 49 (П12): подпись infra:* - поломка станка, не продукта. Андон цели при первом же таком звене, без ожидания двух подряд.
           # Берётся последнее завершённое звено цели; если оно красное с infra:* и старше последнего изменения файла Андона (его снимали) - пропуск.
           for T in $TARGETS; do

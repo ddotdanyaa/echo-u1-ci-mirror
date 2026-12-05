@@ -403,8 +403,16 @@ jobs:
           APPLIED=${APPLIED:-[]}; CONFLICTS=${CONFLICTS:-[]}
           ready_count() { ls fg/$QDIR/ready/*.patch 2>/dev/null | wc -l; }
           next_link() {    # next_link [-f ids=...] [-f retry=...]
+            local out dc fsha
+            # флаг пересборки (queue[-slug]/REBUILD в factory-gates): следующее звено - __rebuild__, флаг снимается; запусков не отменяем
+            if [[ " $* " != *"__rebuild__"* ]]; then
+              fsha=$(gh api "repos/$GITHUB_REPOSITORY/contents/$QDIR/REBUILD?ref=$GATES_BRANCH" -q .sha 2>/dev/null)
+              if [ -n "$fsha" ] && gh api -X DELETE "repos/$GITHUB_REPOSITORY/contents/$QDIR/REBUILD" -f message="флаг пересборки принят: $TARGET" -f sha="$fsha" -f branch="$GATES_BRANCH" >/dev/null 2>&1; then
+                set -- -f ids="__rebuild__"
+                echo "флаг пересборки: следующее звено - __rebuild__"
+              fi
+            fi
             echo "следующее звено: $*"
-            local out dc
             if ! out=$(gh workflow run train.yml --ref "$GITHUB_REF_NAME" -f target="$TARGET" "$@" 2>&1); then
               dc=$(echo "$out" | grep -oE 'HTTP [0-9]+' | head -n1 | tr -dc '0-9')
               echo "$out" | head -c 600
