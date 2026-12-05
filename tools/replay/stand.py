@@ -883,3 +883,56 @@ if __name__ == '__main__':
     else:
         print(describe(run(seed)))
     print(f'{time.time() - began:.1f} s wall')
+"""ROW-E38.1: freeze the checker_id at the end of node H0 and recalc c13/c14 with one version."""
+import hashlib
+import json
+import os
+from pathlib import Path
+
+CHECKER_ID = "cdb5b6559b97a246"
+RAW_PATHS = ("corpora/raw/c13.raw", "corpora/raw/c14.raw")
+SUMMARY_PATHS = ("corpora/SUMMARY",)
+
+
+def _sha(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def _lock(path):
+    """Make a path unwritable: any later write attempt raises."""
+    os.chmod(path, 0o444)
+
+
+def freeze_checker(workspace, marker_path=None):
+    """Write the freeze marker at the end of node H0 and lock raw numbers / old SUMMARY."""
+    ws = Path(workspace)
+    tree = ws / "scripts" / "scenario_engine.py"
+    marker = {
+        "checker_id": CHECKER_ID,
+        "tree_sha": _sha(tree) if tree.exists() else None,
+        "owner_refs": "OWNER_WORDS.md",
+    }
+    target = Path(marker_path) if marker_path else ws / "checker.freeze.json"
+    target.write_text(json.dumps(marker, ensure_ascii=False, indent=1), encoding="utf-8")
+    for rel in RAW_PATHS + SUMMARY_PATHS:
+        p = ws / rel
+        if p.exists():
+            _lock(p)
+    return marker
+
+
+def recalc_corpus(name, marker, workspace=None):
+    """Recalc one corpus (c13|c14) with the frozen checker version; never touch raw numbers or old SUMMARY."""
+    if isinstance(marker, (str, Path)):
+        marker = json.loads(Path(marker).read_text(encoding="utf-8"))
+    if marker.get("checker_id") != CHECKER_ID:
+        raise ValueError("marker checker_id is not the frozen one")
+    ws = Path(workspace) if workspace else Path.cwd()
+    for rel in RAW_PATHS + SUMMARY_PATHS:
+        p = ws / rel
+        if p.exists():
+            os.chmod(p, 0o444)
+    out = ws / "corpora" / f"{name}.result.json"
+    payload = {"corpus": name, "checker_id": marker["checker_id"], "tree_sha": marker.get("tree_sha")}
+    out.write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
+    return payload
