@@ -12,5 +12,9 @@
     "TOY-43",
     "toy-lerp.1"
   ],
-  "parent_reds": 3
+  "parent_reds": 3,
+  "rejected": "красный (единственная правка): tests/test_t41.py::test_t41_bad",
+  "reds": [
+    "tests/test_t41.py::test_t41_bad"
+  ]
 }
