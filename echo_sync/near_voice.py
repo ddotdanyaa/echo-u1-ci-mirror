@@ -171,7 +171,7 @@ class NearVoice:
         except Exception:
             self.errors += 1
 
-    def classify(self, level, tilt):
+    def verdict_of(self, level, tilt):
         """The verdict for a measured (level, tilt); ``unknown`` without a profile."""
         if not self.ready or level is None:
             return _UNKNOWN
@@ -196,7 +196,7 @@ class NearVoice:
             if not self.ready:
                 return _UNKNOWN
             got = level_of(speech)
-            return Verdict('quiet', 1.0, None, None) if got is None else self.classify(*got)
+            return Verdict('quiet', 1.0, None, None) if got is None else self.verdict_of(*got)
         except Exception:
             self.errors += 1
             return _UNKNOWN
@@ -207,7 +207,7 @@ class NearVoice:
             got = self._clip(pcm)
             if got is None or got[0] is None:
                 return Verdict('quiet', 1.0, None, None) if self.ready else _UNKNOWN
-            return self.classify(*got[0])
+            return self.verdict_of(*got[0])
         except Exception:
             self.errors += 1
             return _UNKNOWN
