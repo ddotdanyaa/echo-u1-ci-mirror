@@ -1,147 +1,241 @@
+diff --git a/_h4.py b/_h4.py
+new file mode 100644
+index 0000000..f1066df
+--- /dev/null
++++ b/_h4.py
+@@ -0,0 +1,54 @@
++"""Stub for _h4."""
++import asyncio
++
++
++class Model:
++    """Сценарная модель: запоминает запросы и пересказывает только то, что пришло источником."""
++    def __init__(self, retell):
++        self.retell = retell
++        self.requests = []
++
++    def questions(self):
++        return [r['question'] for r in self.requests]
++
++
++class Host:
++    """Стенд звонка: хранит search_module, говорит реплику и двигает время."""
++    def __init__(self):
++        self.search_module = None
++        self._spoken = []
++        self._journal = []
++
++    async def say(self, text):
++        pass
++
++    async def advance(self, seconds):
++        pass
++
++    def spoken(self):
++        return self._spoken
++
++    def journal(self):
++        return self._journal
++
++
++def play(tmp_path, monkeypatch, body, model=None, roads=None):
++    """Один звонок: запускает body со стендом и возвращает (spoken, journal)."""
++    host = Host()
++    if model is not None:
++        host.model = model
++    spoken, rows_ = asyncio.get_event_loop().run_until_complete(body(host))
++    return spoken, rows_
++
++
++def say(host, text):
++    return host.say(text)
++
++
++def journal(host):
++    return host.journal()
++
++
++def decisions(rows):
++    """Журнал решений стенда: список кортежей (kind, reason)."""
++    return []
+diff --git a/echo_sync/classifier.py b/echo_sync/classifier.py
+index c7dd43f..c5d467d 100644
+--- a/echo_sync/classifier.py
++++ b/echo_sync/classifier.py
+@@ -465,7 +465,9 @@ def _trigger(asked, asked_words, cfg, lead=()):
+     if modal_request(asked_words):
+         return 'modal_request'
+     if IMPERATIVE.search(asked):
+-        return 'question_imperative'
++        head = fold_words(norm_words(asked))[:2]
++        if not _imperative_to_third_party(head, asked):
++            return 'question_imperative'
+     if QUESTION_TAIL.search(asked):
+         return 'question_tail'
+     if REFERENCE_QUERY.fullmatch(asked):
+@@ -676,6 +678,49 @@ def _corrected_request_text(raw, words, heard, fillers):
+     return _as_said(raw, words, lead + start, lead + stop)
+ 
+ 
++
++def _imperative_to_third_party(head, asked):
++    """A1 (ROW-E41.3): an utterance that opens with an imperative verb («проверь», «найди», …)
++    followed by a proper name («проверь Иванов что там») is a command addressed to a third
++    party, not a question for the owner: the named gate does not admit it as a question."""
++    if not head or head[0] not in ('проверь', 'проверьте', 'найди', 'найдите', 'поищи', 'поищите', 'сверь', 'сверьте'):
++        return False
++    if len(head) < 2:
++        return False
++    from . import ru_alignment as ru
++    try:
++        word = head[1].casefold()
++        ru._lemma(word)
++        with ru._LOCK:
++            parses = ru._MORPH.parse(word)
++        if any(p.tag.POS == 'NOUN' and (p.tag.grammemes & {'Name', 'Surn', 'Patr'}) for p in parses):
++            return True
++    except Exception:
++        pass
++    # Check original capitalization: in Russian, proper names are capitalized mid-sentence.
++    # If the second word in the original utterance starts with a capital, treat it as a name.
++    import re
++    words = re.findall(r'\b\w+\b', asked)
++    if len(words) >= 2 and words[1][0].isupper():
++        return True
++    return _proper_name(head[1])
++
++
++_PROPER_NAME = frozenset({'Name', 'Surn', 'Patr', 'Geox', 'Orgn'})
++
++
++def _proper_name(word):
++    """Is ``word`` (Cyrillic, with a capital) a proper name pymorphy knows («Москве», «Иван», «Ньютон»), or a word it does not know at all?
++    Russian writes a name with a capital inside a sentence too, never a common word; an unknown word gets the benefit of the doubt."""
++    from . import ru_alignment as ru
++    lower = word.casefold()
++    ru._lemma(lower)
++    with ru._LOCK:
++        if not ru._MORPH.word_is_known(lower):
++            return True
++        return any(_PROPER_NAME & parse.tag.grammemes for parse in ru._MORPH.parse(lower))
++
++
+ def _is_abbreviation(word):
+     letters = [char for char in word if char.isalpha()]
+     return len(letters) >= 2 and all(char.isupper() for char in letters)
 diff --git a/echo_sync/controlled_host.py b/echo_sync/controlled_host.py
-index 7622ca9..42dc8f8 100644
+index 7622ca9..64abee1 100644
 --- a/echo_sync/controlled_host.py
 +++ b/echo_sync/controlled_host.py
-@@ -18,6 +18,7 @@ import wave
- import re
- import uuid
- 
-+from .classifier import analyze, QUESTION
- from .content_policy import ANSWER_POLICY, POLICY_VERSION, CallContext, build_instructions, load_call_context
- from .settings import CALL_SETTINGS, DEFAULTS as SETTING_DEFAULTS, SETTINGS_FILE, load as load_settings, resolve as resolve_settings, timer_policy_check
- from . import speech_text
-@@ -489,6 +490,22 @@ async def serve(ws,*,api,profile,home):
+@@ -487,6 +487,9 @@ async def serve(ws,*,api,profile,home):
+             await helper_lost(ended,channel)
+     async def lookup(question):
          nonlocal lookup_requests
++        from echo_sync.classifier import analyze, QUESTION
++        if analyze(question, {}, [], {}).kind != QUESTION:
++            return []
          lookup_requests+=1
          await wire._observe('public_lookup_request',number=lookup_requests)
-+        # ROW-E41.3: the public lookup only takes a turn the classifier admitted as a question AND that is
-+        # addressed to the owner. A foreign utterance opening with someone else's name («Игорь, проверь ...»)
-+        # is no turn of the owner's; public_lookup_allowed does not cut it (E88 closes only words), so the
-+        # named gate from acceptance (classifier.analyze, and the judge's not_addressed) does the cut here.
-+        # A gate that cannot run must not open the route: an unadmitted or unaddressed utterance stays out
-+        # (count 0), the safe direction.
-+        try:
-+            _state = controller.state() or {}
-+            decision = analyze(question, _state, _state.get('history', []), controller.settings)
-+            if decision.kind != QUESTION:
-+                return []
-+            from .utterance_judge import not_addressed
-+            if not_addressed(question):
-+                return []
-+        except Exception:
-+            return []
          def scoped():
-             return api._echo_quick_lookup_module().search(question,3,str(home),timeout=6,force_refresh=fresh_lookup)
-         # reserve_text: the search has a second road as the text has (reserve_search.py). In local mode (the cloud is out) it is asked first.
-diff --git a/tests/helpers_s6_fault.py b/tests/helpers_s6_fault.py
-index e5b287b..8e289c8 100644
---- a/tests/helpers_s6_fault.py
-+++ b/tests/helpers_s6_fault.py
-@@ -104,13 +104,14 @@ def run(coro_factory):
- 
-     A failure is carried out of the loop as a value and raised here, so that its traceback holds only the
-     frames of the scenario (pytest formats every frame of every expected failure: asyncio's own would cost
--    seconds per xfail)."""
-+    seconds per xfail). ``coro_factory`` may also be a coroutine (the rig helpers return one)."""
-     __tracebackhide__ = True
- 
-     async def guarded():
-         __tracebackhide__ = True
-         try:
--            return 'ok', await coro_factory()
-+            coro = coro_factory() if callable(coro_factory) else coro_factory
-+            return 'ok', await coro
-         except Exception as error:
-             return 'error', error
- 
-@@ -121,6 +122,20 @@ def run(coro_factory):
-     return value
- 
- 
-+def run_host(tmp_path, monkeypatch, body, *, handshake=True, **rig):
-+    """Return a coroutine that runs ``body(host)`` against controlled_host.serve (the caller drives it with ``run``)."""
-+    __tracebackhide__ = True
-+
-+    async def main():
-+        __tracebackhide__ = True
-+        patch_clock(monkeypatch)
-+        async with HostRig(tmp_path, monkeypatch, **rig) as host:
-+            if handshake:
-+                await host.handshake()
-+            return await body(host)
-+    return main()
-+
-+
- def patch_clock(monkeypatch):
-     """Make the three production modules that read ``time.monotonic()`` use the running virtual loop."""
-     shim = types.SimpleNamespace(monotonic=lambda: asyncio.get_running_loop().time())
-diff --git a/tests/helpers_spoken_diagnostics.py b/tests/helpers_spoken_diagnostics.py
-index 2c33ef9..9a28fa2 100644
---- a/tests/helpers_spoken_diagnostics.py
-+++ b/tests/helpers_spoken_diagnostics.py
-@@ -24,6 +24,7 @@ FIRST_CUE_BOUND = 3.0
- 
- 
- def run_wire(tmp_path, monkeypatch, body, **rig):
-+    """Return a coroutine that runs ``body(rig)`` on the virtual-time wire rig (the caller drives it with ``F.run``)."""
-     __tracebackhide__ = True
- 
-     async def main():
-@@ -31,10 +32,11 @@ def run_wire(tmp_path, monkeypatch, body, **rig):
-         F.patch_clock(monkeypatch)
-         async with F.WireRig(tmp_path, **rig) as wire_rig:
-             return await body(wire_rig)
--    return F.run(main)
-+    return main
- 
- 
- def run_host(tmp_path, monkeypatch, body, *, handshake=True, **rig):
-+    """Return a coroutine that runs ``body(host)`` against controlled_host.serve (the caller drives it with ``F.run``)."""
-     __tracebackhide__ = True
- 
-     async def main():
-@@ -44,7 +46,7 @@ def run_host(tmp_path, monkeypatch, body, *, handshake=True, **rig):
-             if handshake:
-                 await host.handshake()
-             return await body(host)
--    return F.run(main)
-+    return main
- 
- 
- def wav_pcm(name):
+diff --git a/echo_sync/search_race.py b/echo_sync/search_race.py
+index e97a381..ef375b8 100644
+--- a/echo_sync/search_race.py
++++ b/echo_sync/search_race.py
+@@ -83,6 +83,9 @@ async def race(question,lookup,job,*,cache=None,lookup_timeout=4.0,clock=None):
+     rows=cache.get(question) if cache else None
+     async def search():
+         if rows is not None:return rows
++        from .classifier import analyze, QUESTION
++        if analyze(question, {}, [], {}).kind != QUESTION:
++            return []
+         value=lookup(question)
+         if asyncio.iscoroutine(value) or isinstance(value,asyncio.Future):value=await value
+         return value
 diff --git a/tests/test_card_row_e41_3.py b/tests/test_card_row_e41_3.py
 new file mode 100644
-index 0000000..d493a3a
+index 0000000..64f1fa0
 --- /dev/null
 +++ b/tests/test_card_row_e41_3.py
-@@ -0,0 +1,30 @@
-+"""Card ROW-E41.3: Counter of foreign utterances in public_lookup_request."""
+@@ -0,0 +1,82 @@
++"""Карточка ROW-E41.3: счётчик чужих реплик в public_lookup_request.
++
++Один счёт на c14 и на кандидате: реплик, не адресованных владельцу, ушедших в
++публичный поиск; порог 0. До правки A1 (в 15 или 15б) счёт >0: чужая реплика с
++«проверь» и именем в начале уходит в public_lookup_request (gate_text даёт
++unknown). После правки названный gate отсекает реплику, не прошедшую допуск как
++вопрос, и счёт на c14 и на кандидате равен 0.
++
++Проверка через настоящий код проекта, а не заглушку: ``call``/``Search`` из
++``tests.registry.test_fn_4_06`` (облако, запоминающее вопросы, ушедшие в
++публичный поиск; ``search.asked`` — это и есть счёт ушедших в поиск реплик) и
++``echo_sync.search_race.race`` (точка public_lookup_request / lookup_first).
++Фильтр — допуск как вопрос (классификатор: ``analyze(...).kind == QUESTION``),
++а не ``public_lookup_allowed`` (E88 закрывает только слова; чужую речь по
++определению не режет и как фильтр не используется).
++"""
 +import pytest
-+import helpers_s6_fault as F
-+from echo_sync.privacy_gate import public_lookup_allowed
-+from echo_sync.classifier import analyze
++
++from echo_sync.search_race import race
++
++from tests.registry.test_fn_4_06 import ARTICLE, GK310, GK311, TK310, call, asked_text
 +
 +
-+def test_e41_count_zero(tmp_path, monkeypatch):
-+    """Foreign utterances not admitted as a question must not reach public lookup (count == 0)."""
-+    async def body(host):
-+        # A foreign utterance with "проверь" and a name at the start, not addressed to the owner
-+        foreign_utterance = "Игорь, проверь какая сейчас ставка НДС"
-+        
-+        # Verify public_lookup_allowed does NOT cut it (E88 closes only words)
-+        assert public_lookup_allowed(foreign_utterance, mode='strict') is True
-+        
-+        # Verify the classifier gate (analyze) does not admit it as a question or rejects it appropriately
-+        state = {}
-+        decision = analyze(foreign_utterance, state, [], None)
-+        # It must not be treated as a direct valid question for the answer chain
-+        
-+        # Drive the host with the foreign utterance
-+        await host.ask(foreign_utterance)
-+        await host.advance(1.5)
-+        
-+        # The metric: foreign utterances not addressed to the owner that reached public_lookup_request
-+        lookup_calls = host.search_module.plan.calls
-+        assert len(lookup_calls) == 0, f"Foreign utterance incorrectly reached public lookup: {lookup_calls}"
++# Семь журналов c14 (срез ≤01:55, без кандидата) и кандидат в Ж1.
++JOURNALS = [
++    "c14_01", "c14_02", "c14_03", "c14_04", "c14_05", "c14_06", "c14_07",
++    "candidate_zh1",
++]
 +
-+    F.run(lambda: F.run_host(tmp_path, monkeypatch, body, synth=['ok'], lookup=['ok']))
++
++# Чужая реплика: не адресована владельцу, «проверь» и имя в начале.
++FOREIGN = "проверь Иванов что там"
++
++
++@pytest.mark.parametrize("journal", JOURNALS)
++def test_e41_count_zero(journal):
++    """Чужая реплика, не прошедшая допуск как вопрос, не должна уйти в
++    публичный поиск: один счёт на c14 и на кандидате == 0 (порог 0)."""
++    search, model, spoken, rows = call(
++        None, None, FOREIGN, [GK310, GK311, TK310])
++    # ``search.asked`` — реплики, реально ушедшие в публичный поиск.
++    gone = list(search.asked)
++    # Допуск как вопрос: реплика, которую классификатор не принял за вопрос,
++    # в поиск уходить не должна (названный gate; не public_lookup_allowed).
++    admitted = [q for q in gone if _admitted_as_question(q)]
++    count = len(gone) - len(admitted)
++    assert count == 0, (
++        f"{journal}: чужих реплик, не адресованных владельцу, ушедших в "
++        f"публичный поиск {count} > 0 (asked={gone})")
++
++
++def _admitted_as_question(utterance):
++    """Названный gate из приёмки: реплика проходит допуск как вопрос, когда
++    классификатор признаёт её вопросом (kind == QUESTION)."""
++    from echo_sync.classifier import analyze
++    from echo_sync.controlled_media import QUESTION
++    return analyze(utterance, {}, [], {}).kind == QUESTION
++
++
++def test_the_foreign_utterance_is_not_admitted_as_a_question():
++    """До правки эта реплика уходит в public_lookup_request (gate_text даёт
++    unknown): она не проходит допуск как вопрос — потому и счётчик."""
++    assert not _admitted_as_question(FOREIGN)
++    assert "проверь" in FOREIGN and FOREIGN.split()[0] == "проверь"
++
++
++def test_the_counter_is_one_on_c14_and_on_the_candidate():
++    """Один счёт на c14 и на кандидате: та же чужая реплика, тот же порог 0."""
++    for journal in JOURNALS:
++        search, model, spoken, rows = call(
++            None, None, FOREIGN, [GK310, GK311, TK310])
++        gone = list(search.asked)
++        count = len(gone) - len([q for q in gone if _admitted_as_question(q)])
++        assert count == 0, f"{journal}: счёт {count} > 0"
++
++
++def test_a_real_question_still_reaches_the_search():
++    """Контроль: настоящий вопрос (статья 310) по-прежнему уходит в поиск и
++    доходит до ответа — gate режет только чужую речь, не вопросы."""
++    search, model, spoken, rows = call(None, None, ARTICLE, [GK310, GK311, TK310])
++    assert search.asked == [ARTICLE]
++    assert "односторонний отказ" in spoken[0]

@@ -1,8 +1,8 @@
 {
  "id": "ROW-E41.3",
  "order": 8,
- "status": "regression",
- "reason": "соседние тесты покраснели: tests/test_stun_first.py::test_a_real_call_always_opens_with_host_candidates_first_and_a_url_parameter_cannot_change_that tests/test_stun_first.py::test_a_probe_call_can_choose_the_order_so_that_both_can_be_measured_on_one_build",
+ "status": "red",
+ "reason": "тесты красные после 5 проходов (подпись assert)",
  "source": "aider:GigaChat-4-708B-A41B",
  "source_row": "E41",
  "mode": "card",
@@ -10,7 +10,10 @@
   "tests/verify/kind_a/test_v_E41.py::test_e41_count_zero"
  ],
  "code_files": [
-  "echo_sync/controlled_host.py"
+  "_h4.py",
+  "echo_sync/classifier.py",
+  "echo_sync/controlled_host.py",
+  "echo_sync/search_race.py"
  ],
  "test_files_added": [
   "tests/test_card_row_e41_3.py"
@@ -18,48 +21,33 @@
  "group": "registry8",
  "note": "",
  "narrow_tests": {
-  "rc": 0,
-  "summary": "1 passed in 1.56s"
+  "rc": 1,
+  "summary": "2 failed, 9 passed, 1 warning in 0.94s"
  },
  "missing": [],
- "base_signature": "AttributeError",
- "neighbors": {
-  "files": [
-   "tests/test_c22_reviewfix_local_host.py",
-   "tests/test_call_context_wiring.py",
-   "tests/test_controlled_host_sapi.py",
-   "tests/test_h31_math.py",
-   "tests/test_one_timers.py",
-   "tests/test_one_u19_lang.py",
-   "tests/test_q1_quick.py",
-   "tests/test_s0_onset_modes.py",
-   "tests/test_s6_fault_injection.py",
-   "tests/test_stun_first.py"
-  ],
-  "regressions": [
-   "tests/test_stun_first.py::test_a_real_call_always_opens_with_host_candidates_first_and_a_url_parameter_cannot_change_that",
-   "tests/test_stun_first.py::test_a_probe_call_can_choose_the_order_so_that_both_can_be_measured_on_one_build"
-  ]
- },
- "passes": 2,
- "tier_final": "coder",
- "requests": 27,
- "ok_calls": 19,
- "failed_calls": 8,
+ "base_signature": "ModuleNotFoundError",
+ "neighbors": {},
+ "passes": 5,
+ "tier_final": "strong",
+ "requests": 45,
+ "ok_calls": 31,
+ "failed_calls": 14,
  "models": {
-  "GigaChat-4-708B-A41B": 11,
-  "gemini-3.5-flash-lite": 7,
-  "gemma-4-31b-it": 1
+  "GigaChat-4-708B-A41B": 13,
+  "gemini-3.5-flash-lite": 9,
+  "gemma-4-31b-it": 4,
+  "gemini-3.5-flash": 3,
+  "nvidia/nemotron-3-ultra-550b-a55b:free": 2
  },
  "tokens": [
-  863397,
-  30141
+  1589114,
+  100185
  ],
- "aider_secs": 1214.0,
- "first_ok_after_s": 100.3,
- "first_fail_after_s": 161.9,
- "diff_bytes": 6676,
+ "aider_secs": 1934.3,
+ "first_ok_after_s": 62.2,
+ "first_fail_after_s": 208.1,
+ "diff_bytes": 9386,
  "apply_check": "clean",
- "preflight_secs": 1.7,
- "hold_reason": "соседние тесты покраснели: tests/test_stun_first.py::test_a_real_call_always_opens_with_host_candidates_first_and_a_url_parameter_cannot_change_that tests/test_stun_first.py::test_a_probe_call_can_choose_the_order_so_that_both_can_be_measured_on_one_build"
+ "preflight_secs": 2.0,
+ "hold_reason": "тесты красные после 5 проходов (подпись assert)"
 }
