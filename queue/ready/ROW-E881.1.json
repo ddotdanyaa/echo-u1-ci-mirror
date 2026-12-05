@@ -1,0 +1,54 @@
+{
+ "id": "ROW-E881.1",
+ "order": 23,
+ "source": "git-apply-3way",
+ "affected_tests": [
+  "tests/test_conversation_memory.py::test_last_15_verbatim_and_hourly_summary",
+  "tests/test_conversation_memory.py::test_question_available_until_next_question",
+  "tests/test_conversation_memory.py::test_hourly_eviction"
+ ],
+ "code_files": [
+  "echo_sync/conversation_memory.py"
+ ],
+ "test_files_added": [
+  "tests/test_card_row_e881_1.py"
+ ],
+ "group": "ghaw",
+ "note": " gh-aw PR #36",
+ "narrow_tests": {
+  "rc": 0,
+  "summary": "3 passed in 0.85s"
+ },
+ "missing": [],
+ "status": "ready",
+ "passes": 0,
+ "tier_final": "coder",
+ "requires": null,
+ "neighbors": {
+  "files": [
+   "tests/test_b_ruling_lock.py",
+   "tests/test_controlled_host_binding_ranges.py",
+   "tests/test_d0811_a_lock.py",
+   "tests/test_ear_sherpa.py",
+   "tests/test_l3_ear_long.py",
+   "tests/test_night_gate_lock.py",
+   "tests/test_owner_census.py",
+   "tests/test_reference_kb.py",
+   "tests/test_repeat_cases.py",
+   "tests/test_resume_word.py",
+   "tests/test_t_classes.py",
+   "tests/test_u16_s8_speech.py",
+   "tests/test_u19_s5_voice_lang.py",
+   "tests/test_v5_answer_gate.py",
+   "tests/test_v5_gate_same.py",
+   "tests/test_v5_step1a_tap.py",
+   "tests/test_v6_memory.py",
+   "tests/test_w14_package.py",
+   "tests/test_w2_t_check.py",
+   "tests/test_w9_safe_review.py",
+   "tests/registry/test_fn_7_13.py"
+  ],
+  "regressions": []
+ },
+ "source_row": "E881"
+}
