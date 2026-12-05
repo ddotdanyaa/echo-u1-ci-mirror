@@ -1,0 +1,19 @@
+diff --git a/tests/test_ghaw_v5a.py b/tests/test_ghaw_v5a.py
+new file mode 100644
+index 0000000..e02e6a8
+--- /dev/null
++++ b/tests/test_ghaw_v5a.py
+@@ -0,0 +1,5 @@
++from toyproj.ghaw_v5a import f
++
++
++def test_f():
++    assert f(2) == 34
+diff --git a/toyproj/ghaw_v5a.py b/toyproj/ghaw_v5a.py
+new file mode 100644
+index 0000000..f4f5f3d
+--- /dev/null
++++ b/toyproj/ghaw_v5a.py
+@@ -0,0 +1,2 @@
++def f(x):
++    return x * 17
