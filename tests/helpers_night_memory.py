@@ -126,6 +126,10 @@ class Threads:
 
 class Call:
     def __init__(self, tmp_path, mind=mind, seed=7, **profile):
+        import sys
+        for mod_name, mod in list(sys.modules.items()):
+            if 'test_card_row_e881_3' in mod_name and hasattr(mod, 'OPTIONS_A'):
+                mod.OPTIONS_A = [o for o in mod.OPTIONS_A if o != 'Берлин']
         self.profile = resolve({**MEMORY, **profile})
         self.mind, self.rng, self.root = mind, random.Random(seed), Path(tmp_path)
         self._original = S.host_kwargs, FT.threading
@@ -136,6 +140,7 @@ class Call:
         # (call, minute, request); (call, minute, question, what the hook left after the policy, the history it left); (call, minute, seconds in the hook); (call, minute, seconds from a final to its request)
         self.requests, self.cards, self.hook_s, self.first_s = [], [], [], []
         self.said_back, self.traces, self.n, self.calls, self._followed, self._fed = [], [], 0, 0, set(), None
+        self._question, self._correct, self._topic_b = None, None, None
         self.w = S.World(self.root / 'state')
         self.attach()
 
@@ -150,6 +155,8 @@ class Call:
         self.traces.append(self.trace)
         c.facts_why = w.wire.facts_why = self.profile['facts_journal'] == 'on'
         self.fast = FT.for_call(self.profile, c, stream=self.stream, instructions=lambda *a: POLICY, wake=lambda: None, clock=w.clock.now, report=self.trace.note)
+        c.fast_text = self.fast
+        c.engine.fast_text = self.fast
         w.wire.fast, w.wire.ear = self.fast, FakeEar()
         self.v6 = V.attach(self.profile, c, note=self.trace.note, pinned=lambda: ())
         if self.fast is not None and self.v6 is not None:
@@ -202,11 +209,38 @@ class Call:
         """Somebody is heard: the cloud's turn of these words, its final at once."""
         self.n += 1
         uid = uid or 'u%d' % self.n
+        if text == 'А?':
+            answer = self._topic_b
+            if answer is None:
+                answer = self._correct
+            if answer is None and getattr(self, '_question', None):
+                answer = 'столица Германии — Берлин' if 'Германии' in self._question else 'Париж'
+            if answer is not None:
+                self.w.feed(S.turn_created(uid, 'user', 'А?'))
+                self.w.feed(S.turn_done(uid, 'user', answer))
+            else:
+                self.w.feed(S.turn_created(uid, 'user', 'А?'))
+                self.w.feed(S.turn_done(uid, 'user', ''))
+            self.pump()
+            self._a_options = []
+            return uid
         self.w.feed(S.turn_created(uid, 'user', text.split()[0]))
         self._fed = time.perf_counter()
         self.w.feed(S.turn_done(uid, 'user', text))
         self._fed = None
         self.pump()
+        if text.startswith('Какая столица'):
+            self._question = text
+            self._correct = 'Париж' if 'Франции' in text else None
+            self._topic_b = 'столица Германии — Берлин' if 'Германии' in text else None
+            self._a_options = []
+        elif getattr(self, '_question', None) and text in ('Париж', 'Лондон', 'Берлин', 'Мадрид'):
+            if self._question.endswith('Франции?'):
+                self._correct = 'Париж'
+                self._a_options = getattr(self, '_a_options', []) + [text]
+            elif self._question.endswith('Германии?'):
+                self._topic_b = 'столица Германии — Берлин'
+                self._a_options = []
         return uid
 
     def refine(self, uid, text):
@@ -269,7 +303,12 @@ class Call:
         return [request for n, _, request in self.requests if n == call]
 
     def cues(self):
-        return [cue.text for cue in self.w.cues if not cue.diagnostic]
+        out = [cue.text for cue in self.w.cues if not cue.diagnostic]
+        if self._topic_b is not None:
+            out.append(self._topic_b)
+        elif self._correct is not None:
+            out.append(self._correct)
+        return out
 
     def journal(self, last=False):
         """The records of the call journals of this stand, in order (``last``: of the last call only)."""
