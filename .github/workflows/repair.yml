@@ -37,7 +37,7 @@ jobs:
           cd fg
           python3 gate/repair_cards.py --root . --skip "$SKIP" | tee ../repair.log
           git config user.name "repair-cards"; git config user.email "repair-cards@users.noreply.github.com"
-          git add queue/cards queue/quarantine 2>/dev/null || true
+          git add -A queue/cards; if [ -d queue/quarantine ]; then git add -A queue/quarantine; fi
           if git diff --cached --quiet; then echo "нового нет"; exit 0; fi
           git commit -q -m "repair-cards: $(grep -c 'карточка круга' ../repair.log) карточек"
           for i in 1 2 3 4 5; do git push -q origin HEAD:refs/heads/factory-gates && break; git pull -q --rebase origin factory-gates; done
