@@ -1,0 +1,8 @@
+diff --git a/tests/test_t41.py b/tests/test_t41.py
+new file mode 100644
+index 0000000..d1b6bc3
+--- /dev/null
++++ b/tests/test_t41.py
+@@ -0,0 +1,2 @@
++def test_t41_bad():
++    assert False
