@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-fac-light-route.1",
+ "source_row": "ROW-fac-light-route",
+ "title": "Refactor model routing overhead calculation in factory_channels.py",
+ "description": "Update model routing logic in factory_channels.py to accept engine request count for light engine overhead calculations, preventing premature filtering of small models like Gemma.",
+ "details": "Modify route_order in factory_channels.py to calculate token overhead based on the number of engine requests. For light engines (1 request), use explicit overhead (e.g., 600 tokens) instead of multi-step Kilo model metrics (-7300 +5300 tokens).",
+ "testStrategy": "tests/test_factory_channels.py::test_route_order_light_engine_overhead - verifies that route_order calculates token budget using engine request count. Fails (red) when Gemma is excluded due to Kilo multi-step assumptions, passes (green) when Gemma is included for 1-request light engines.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

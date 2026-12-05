@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F38.2",
+ "source_row": "ROW-F38",
+ "title": "Implement Key-to-Module stickiness and quota reservation persistence",
+ "description": "Bind API keys to task families and workflow execution steps while RPM capacity allows, and persist active quota reservations across system restarts.",
+ "details": "Implement key affinity cache in the session/task context manager to bind requests from the same task family or step sequence to the same API key until RPM limits are reached. Store active quota reservations in persistent store and restore state during router startup.",
+ "testStrategy": "pytest tests/test_key_stickiness.py::test_key_affinity_and_quota_persistence - verifies key stickiness count and quota recovery across simulated restart.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

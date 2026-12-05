@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-fac-d8-tails.2",
+ "source_row": "ROW-fac-d8-tails",
+ "title": "Implement summary filtering and ls['accepted'] rotation",
+ "description": "Add model and status whitelists to the summary() function and implement rotation for ls['accepted'] capping at 2000 entries.",
+ "details": "Modify summary() to accept whitelist filters for models and statuses to restrict reported outputs. Implement an automatic rotation mechanism for ls['accepted'] to maintain a maximum size of 2000 elements.",
+ "testStrategy": "pytest tests/test_d8_summary.py::test_summary_whitelists_and_ls_accepted_rotation runs and passes, validating correct filtering in summary and strict array length capping for accepted items.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

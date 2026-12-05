@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-fac-light-telemetry.3",
+ "source_row": "ROW-fac-light-telemetry",
+ "title": "Verify token reservation and reconciliation integrity with updated telemetry metrics",
+ "description": "Confirm that reservation accounting and token reconciliation processes remain fully functional and accurate after telemetry token calculation adjustment.",
+ "details": "Run end-to-end telemetry reconciliation checks. Verify that token reservation mechanisms accurately match updated telemetry actual_tokens without causing balance discrepancies or unexpected budget adjustments.",
+ "testStrategy": "tests/test_reconciliation.py::test_reconciliation_with_corrected_telemetry - verifies that reservation deductions and reconciliations align perfectly with corrected actual_tokens telemetry. Fails (red) if double counting affects budget settlement and passes (green) when settled correctly.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

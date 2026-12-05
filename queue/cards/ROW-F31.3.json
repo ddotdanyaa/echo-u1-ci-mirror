@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-F31.3",
+ "source_row": "ROW-F31",
+ "title": "Benchmark 20 ECHO backlog rows for READY conversion rate and token reduction",
+ "description": "Run a regression benchmark against the designated 20 ECHO backlog rows to prove READY output rate is maintained or improved while reducing token cost.",
+ "details": "Construct a test harness feeding the 20 benchmark ECHO backlog rows into the F09 pipeline. Collect metrics comparing baseline vs new slicer: count of tasks achieving READY status and total input/output tokens consumed during slicing. Assert that READY rate >= baseline and average token cost < baseline.",
+ "testStrategy": "pytest tests/benchmarks/test_echo_slicer_metrics.py::test_20_rows_benchmark_ready_rate_and_token_cost - Executes benchmark over the 20 sample rows, asserting READY task percentage is greater than or equal to previous baseline while total token count is strictly lower. Red if token cost is not reduced or READY rate drops, green when both conditions pass.",
+ "priority": "high",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

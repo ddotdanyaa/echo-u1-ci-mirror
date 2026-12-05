@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-fac-reject.1",
+ "source_row": "ROW-fac-reject",
+ "title": "Implement automated git revert on answer rejection in factory_loop.py",
+ "description": "Ensure that the reject command automatically performs a git revert of the rejected commit in the product branch, as the cycle is the sole writer. Handle revert conflicts gracefully with revert --abort and request Opus intervention.",
+ "details": "Update the rejection logic within factory_loop.py to execute git revert for the rejected commit SHA. Add error handling for merge conflicts during the revert process: execute git revert --abort and raise a prompt or halt for Opus resolution.",
+ "testStrategy": "pytest tests/test_factory_loop.py::test_reject_git_revert - verifies that running answer --reject on a promoted task correctly executes git revert on the product branch, and handles conflicts by aborting and signaling Opus; fails if revert is missing, passes after implementation.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

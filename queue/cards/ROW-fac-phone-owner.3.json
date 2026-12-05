@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-fac-phone-owner.3",
+ "source_row": "ROW-fac-phone-owner",
+ "title": "Verify dynamic update of imp.PHONE rules in factory_loop",
+ "description": "Ensure dynamic updates made by E9 to imp.PHONE are immediately and correctly reflected in factory_loop processing.",
+ "details": "Write unit and integration test coverage simulating E9 mutating imp.PHONE rules at runtime and verifying that factory_loop processes phone input according to the updated rule.",
+ "testStrategy": "tests/test_factory_loop.py::test_e9_imp_phone_rule_propagation - Modifies imp.PHONE dynamically via mock E9 signal and asserts factory_loop formats phone numbers according to the new imp.PHONE rule. Fails (red) if cached or hardcoded behavior is retained, passes (green) when dynamic rule propagation functions correctly.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

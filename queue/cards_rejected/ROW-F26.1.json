@@ -1,0 +1,14 @@
+{
+ "card_id": "ROW-F26.1",
+ "source_row": "ROW-F26",
+ "title": "NOT_CODE: Research of ECHO mechanics, full code review audit, and backlog task decomposition",
+ "description": "Process ROW-F26 from BACKLOG_ECHO.md:588. This item entails a factory-wide code audit across all echo_sync files, converting identified findings and new mechanics into backlog tasks, benchmarking latency before and after, and running tools.owner_census on claude/one to record SHA and reduce owners to 9. Owner words: ⟦слова владельца, строка в OWNER_WORDS.md не найдена⟧ / ⟦слова владельца, строка в OWNER_WORDS.md не найдена⟧.",
+ "details": "Perform audit and organizational backlog activities: 1. Run tools.owner_census on claude/one and record baseline owner count with current git SHA. 2. Conduct a full code review across echo_sync files with the factory and document all findings as structured backlog tasks. 3. Formulate the list of candidate mechanics with references into backlog items. 4. Profile and record latency benchmarks before and after changes. 5. Consolidate ownership down to 9 designated owners. Dependencies: follows F14 while research runs concurrently with F25.",
+ "testStrategy": "",
+ "priority": "medium",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "rejected",
+ "reason": "не код: Research of ECHO mechanics, full code review audit, and backlog task decomposition"
+}

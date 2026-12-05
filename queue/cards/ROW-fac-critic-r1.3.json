@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-fac-critic-r1.3",
+ "source_row": "ROW-fac-critic-r1",
+ "title": "Register critical gate and ratchet control files as owner data paths (fac_owner_data)",
+ "description": "Ensure tools/data/push_guard_allow.txt, tools/data/known_red.txt, and tools/owner_census_caps.json are designated as protected owner paths.",
+ "details": "Update push_guard, red_ratchet, and census configuration modules to include 'tools/data/push_guard_allow.txt', 'tools/data/known_red.txt', and 'tools/owner_census_caps.json' under owner path authority. Ensure changes to these files require owner validation rather than being modified or bypassed by unprivileged automated steps.",
+ "testStrategy": "pytest tests/test_owner_paths.py::test_gate_data_files_classified_as_owner_paths - verifies that tools/data/push_guard_allow.txt, tools/data/known_red.txt, and tools/owner_census_caps.json are identified as owner-protected resources (fails before change, passes after).",
+ "priority": "low",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

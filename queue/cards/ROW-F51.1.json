@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-F51.1",
+ "source_row": "ROW-F51",
+ "title": "Decouple factory codebase from hardcoded ECHO references",
+ "description": "Refactor core factory code to eliminate hardcoded ECHO dependencies, replacing them with modular interfaces and configuration abstractions.",
+ "details": "Audit the entire factory codebase for hardcoded 'ECHO' references and module couplings. Extract target-specific logic into reusable interface adapters and parameterize product configurations. Ensure core factory pipelines operate strictly on configuration objects rather than static ECHO names or paths.",
+ "testStrategy": "pytest tests/test_factory_decoupling.py::test_no_hardcoded_echo_references - scans the factory codebase via AST/grep to verify zero hardcoded 'ECHO' references exist in non-config modules. Fails prior to refactoring and succeeds after.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

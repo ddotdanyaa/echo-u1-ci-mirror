@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F42.2",
+ "source_row": "ROW-F42",
+ "title": "Implement Auto-Rebase Engine and Index.lock Retry Mechanism",
+ "description": "Add auto-rebase capability before merge using git merge-file and add exponential backoff retry logic for transient git index.lock errors.",
+ "details": "Wrap git merge and rebase execution inside a retry wrapper that catches git index.lock contention and retries until success or max timeout. Implement pre-merge auto-rebase logic utilizing git merge-file strategy to smoothly integrate HEAD shifts without discarding non-overlapping worker modifications.",
+ "testStrategy": "pytest tests/test_merge_queue_rebase.py::test_index_lock_retry_and_auto_rebase - Simulates git index.lock during promote operation to verify retry mechanism succeeds and auto-rebase preserves worker edits when HEAD advances.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

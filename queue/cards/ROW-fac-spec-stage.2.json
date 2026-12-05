@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-fac-spec-stage.2",
+ "source_row": "ROW-fac-spec-stage",
+ "title": "Create Opus-driven specification stage generator (fac-spec-stage)",
+ "description": "Build a specification generator that transforms valid backlog rows into structured code patch specifications containing precise target functions, code quotes, and failing test definitions.",
+ "details": "Implement `triage/spec_stage.py` with `generate_patch_spec(backlog_row)`. It utilizes Opus / strong model verification to parse backlog rows and output a structured specification containing target module/function, exact code quote to change, and the exact failing test requirement. Includes references like ⟦OWNER_WORDS.md:27255⟧.",
+ "testStrategy": "pytest tests/test_spec_stage.py::test_generate_patch_spec_produces_valid_target_and_failing_test - validates that a backlog row produces a non-empty target function, source code quote, and failing test specification (red before spec stage module implementation, green after).",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

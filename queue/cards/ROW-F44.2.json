@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F44.2",
+ "source_row": "ROW-F44",
+ "title": "Develop External Watchdog, Log Rotation, and Process Lifecycle Handler",
+ "description": "Build external watchdog script, process timeout management to prevent RAM leaks from hung node/python processes, log rotation cap, and fix stop-hook infinite loops.",
+ "details": "Implement watchdog process monitoring the execution loop heartbeats to restart frozen cycles automatically. Configure log rotation handler using RotatingFileHandler to enforce maximum disk usage limits. Add explicit process termination timeouts with tree-kill behavior for orphan child processes. Update stop-hook logic to gracefully terminate without looping infinitely on empty states.",
+ "testStrategy": "tests/test_watchdog_and_lifecycle.py::test_watchdog_timeout_and_log_rotation - Fails when a process hangs or logs exceed disk quota; passes when watchdog revives cycle, hung child processes are killed, and log size stays within bounds.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-F53.1",
+ "source_row": "ROW-F53",
+ "title": "Implement Secret Scanner for Mirror Content and Log Auditing",
+ "description": "Develop a scanner module to ensure public mirror contents, output logs, and repositories contain no API keys, .env files, or personal sensitive data (PII).",
+ "details": "Implement regex and string analysis modules designed to detect authorization tokens, private keys, .env credentials, and sensitive PII across public mirror file trees and build output logs. Ensure scanner triggers on synthetic test samples.",
+ "testStrategy": "pytest tests/test_secret_scanner.py::test_secret_scanner_detects_credentials_and_env - verifies scanner flags synthetic keys, tokens, and .env files correctly (red before scanner implementation, green after).",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

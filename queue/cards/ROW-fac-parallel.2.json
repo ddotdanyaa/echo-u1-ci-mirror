@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-fac-parallel.2",
+ "source_row": "ROW-fac-parallel",
+ "title": "Implement file leasing mechanism (touch_files) for D files",
+ "description": "Add safe file leasing using touch_files to manage file lock ownership and prevent parallel worker collisions on D files.",
+ "details": "Implement a touch_files file-leasing module that updates timestamps/lock markers on target D files before a worker operates on them. Ensure proper acquiring, refreshing, and releasing of leases during processing.",
+ "testStrategy": "pytest tests/test_file_lease.py::test_touch_files_lease_acquisition_and_release - verifies lease acquiring, lock verification, and clean release for D files. Fails (red) without touch_files logic, passes (green) after implementation.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

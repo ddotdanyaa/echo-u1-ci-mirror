@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F54.2",
+ "source_row": "ROW-F54",
+ "title": "Implement Dialogue and Error Map Parser for Codex Context Handover",
+ "description": "Build a context collector and parser that extracts dialogue history, locates error occurrences, and constructs an structured error map for Codex processing.",
+ "details": "Develop `scripts/codex_dialogue_parser.py` that processes context logs, extracts interaction dialogue, identifies failure locations via pattern analysis, and formats an error map package for Codex consume.",
+ "testStrategy": "tests/test_codex_parser.py::test_parse_dialogue_and_build_error_map validates that raw dialogue inputs produce a correctly mapped output containing detected error lines. Fails on missed tracebacks, passes when dialogue map is complete.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

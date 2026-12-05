@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-F46.1",
+ "source_row": "ROW-F46",
+ "title": "Implement Checked URL and Query Registry for Deduplication",
+ "description": "Create a persistent registry to record and filter previously checked URLs and queries, ensuring duplicate requests are rejected or served from cache with a duplicate rate of less than 5%.",
+ "details": "Implement a deduplication service/store (e.g., SQLite or Redis backed with URL/query normalization and hashing). When a research worker attempts to fetch a URL or run a query, check against the registry. If already processed within the validity TTL, bypass the redundant network call and return cached results or skip execution.",
+ "testStrategy": "pytest tests/test_research_registry.py::test_prevent_duplicate_urls_and_queries - verifies that registering a URL/query rejects repeated fetch attempts and maintains repeated query rate under 5%; red before implementation, green after.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

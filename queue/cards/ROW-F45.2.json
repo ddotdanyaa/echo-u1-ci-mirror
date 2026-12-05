@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F45.2",
+ "source_row": "ROW-F45",
+ "title": "Разделение метрик продукта и завода, и полная сверка состояния",
+ "description": "Разделить метрики продукта и обслуживания завода, а также реализовать механизм сверки BACKLOG_ECHO, state.json, stats.json и loop_state.json с требованием нулевых расхождений.",
+ "details": "Развести метрики продукта и завода в отчётах и структурах данных. Написать скрипт сверки данных между BACKLOG_ECHO, state.json, stats.json и loop_state.json, гарантирующий 0 расхождений при валидации.",
+ "testStrategy": "pytest tests/test_reconciliation.py::test_zero_discrepancy_and_metric_separation - проверяет разделение метрик и отсутствие расхождений при сверке всех файлов состояния. Красный до реализации, зелёный после.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

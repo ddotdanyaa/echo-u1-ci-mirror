@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-из_вердикта_контроллера_тик_64_R07_R08_строка_тик_51_про_09_.1",
+ "source_row": "ROW-из_вердикта_контроллера_тик_64_R07_R08_строка_тик_51_про_09_",
+ "title": "Setup Autonomous Execution Controller for factory/ready-4534085",
+ "description": "Implement autonomous runner loop and setup script for factory/ready-4534085 according to mandate 14:07 while strictly avoiding job 9131.",
+ "details": "Develop execution controller in factory/ready-4534085 module. Implement auto-triggering logic for factory pipelines. Enforce isolation filter to skip job 9131 as required by owner mandate ⟦OWNER_WORDS.md:27197⟧ ⟦OWNER_WORDS.md:27200⟧.",
+ "testStrategy": "tests/test_factory_ready_4534085.py::test_autonomous_runner_execution_and_isolation - verifies that factory/ready-4534085 runs continuously and skips job 9131; red before implementation, green after.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

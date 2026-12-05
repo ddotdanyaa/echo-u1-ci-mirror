@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-F30.3",
+ "source_row": "ROW-F30",
+ "title": "Implement benchmark test and evaluation harness for second-pass fix rate",
+ "description": "Set up automated integration verification and benchmark evaluation across a 20-task dataset to measure second-pass resolution rates with exact failure feedback.",
+ "details": "Create an automated integration suite verifying the end-to-end loop: failed execution -> output trimming -> prompt injection -> successful second pass. Build a benchmark script running 20 representative tasks comparing baseline fix rates against runs with the trimmed stacktrace prompt injection.",
+ "testStrategy": "pytest tests/e2e/test_closed_loop_feedback.py::test_retry_flow_with_traceback_enables_successful_fix - runs an end-to-end simulated failing candidate through runner and retry loop, verifying successful second-pass candidate generation; fails before integration, passes after.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

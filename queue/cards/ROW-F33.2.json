@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F33.2",
+ "source_row": "ROW-F33",
+ "title": "Implement automated dependency validator for license, Python version, and Windows compatibility",
+ "description": "Develop a module to automatically analyze third-party packages for license compliance, supported Python version ranges, and Windows OS compatibility.",
+ "details": "1. Create src/echo_synchron/dependency_checker.py to parse package metadata from PyPI or local package declarations.\\n2. Implement license verification against an allowed licenses list (e.g., MIT, Apache 2.0, BSD, ISC).\\n3. Validate target Python version compatibility requirements.\\n4. Verify OS compatibility for Windows (checking package classifiers and wheel platform tags).\\n5. Return detailed diagnostic errors when validation fails.",
+ "testStrategy": "tests/test_dependency_checker.py::test_validate_third_party_package verifies that compliant packages pass validation while packages with invalid licenses, restricted Python versions, or non-Windows binaries are rejected. Fails on unhandled edge cases and passes when all checks function correctly.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

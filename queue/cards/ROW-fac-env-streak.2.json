@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-fac-env-streak.2",
+ "source_row": "ROW-fac-env-streak",
+ "title": "Integrate env_streak tracking across the main cycle",
+ "description": "Update the orchestrator loop to store env_streak across iterations and pass it into each triage_portion call.",
+ "details": "Locate the main orchestration loop (cycle). Initialize or load the current env_streak value before iterations, pass env_streak to triage_portion, and reassign the returned streak value to persist across subsequent triage portions in the loop.",
+ "testStrategy": "pytest tests/test_cycle.py::test_cycle_passes_and_persists_env_streak - verifies that subsequent cycle iterations maintain updated env_streak returned by triage_portion; fails before cycle integration, passes after.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

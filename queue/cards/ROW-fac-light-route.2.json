@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-fac-light-route.2",
+ "source_row": "ROW-fac-light-route",
+ "title": "Pass engine request count from agent_factory_runner.py to routing logic",
+ "description": "Update agent_factory_runner.py to forward the number of engine requests to model routing and channel selection routines.",
+ "details": "In agent_factory_runner.py, extract or compute the engine request count for light engine executions and pass it to route_order and model selection functions in factory_channels.py.",
+ "testStrategy": "tests/test_agent_factory_runner.py::test_runner_passes_engine_request_count - verifies that agent_factory_runner correctly passes engine_request_count to route_order during execution.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

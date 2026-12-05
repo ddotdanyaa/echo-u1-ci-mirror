@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-из_вердикта_контроллера_тик_48_R19.2",
+ "source_row": "ROW-из_вердикта_контроллера_тик_48_R19",
+ "title": "Update ruflo_glue.mjs to return 0 instead of UNMEASURED on empty queue metrics",
+ "description": "Modify queue calculation logic at ruflo_glue.mjs line 280 to output 0 when --running, --queued, and --done are empty.",
+ "details": "Edit ruflo_glue.mjs around line 280. Update fallback handling when running, queued, or done values are empty or undefined so that the queue count defaults to integer 0 rather than string UNMEASURED.",
+ "testStrategy": "tests/test_ruflo_glue.py::test_empty_queue_metrics_return_zero checks that executing ruflo_glue.mjs with empty parameters produces 0; passes green after applying fix.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

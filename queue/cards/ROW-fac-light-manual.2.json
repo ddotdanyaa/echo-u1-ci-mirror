@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-fac-light-manual.2",
+ "source_row": "ROW-fac-light-manual",
+ "title": "Validate review_model Against MODEL_ID in Manual Runner Launch",
+ "description": "Ensure review_model configuration is cross-checked and matched against MODEL_ID when runner is launched manually without --channels.",
+ "details": "In the manual launch execution path where --channels is omitted, add validation logic comparing review_model with environment/config MODEL_ID. Align review_model with MODEL_ID if missing or mismatching, ensuring consistent model selection without altering channel-based loop execution.",
+ "testStrategy": "pytest tests/test_runner_config.py::test_review_model_synced_with_model_id - verifies review_model matches MODEL_ID when running without --channels. Red prior to check implementation, green after.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

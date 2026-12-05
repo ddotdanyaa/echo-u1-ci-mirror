@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F48.2",
+ "source_row": "ROW-F48",
+ "title": "Support dynamic import detection and neighbor test resolution",
+ "description": "Extend code mapping and test discovery mechanisms to detect dynamic module loading (`importlib.import_module`, string-based plugin registries, and configuration references) to map neighbor tests accurately.",
+ "details": "1. Add AST visitor rules for `importlib.import_module(...)`, `__import__(...)`, and string literals matching plugin registration patterns.\n2. Parse configuration files (JSON/YAML) to extract module path references.\n3. Link dynamic dependencies to target test files in the code map analyzer.\n4. Pseudo-code:\n```python\nclass DynamicImportVisitor(ast.NodeVisitor):\n    def visit_Call(self, node):\n        if isinstance(node.func, ast.Attribute) and node.func.attr == 'import_module':\n            if node.args and isinstance(node.args[0], ast.Constant):\n                self.dynamic_imports.append(node.args[0].value)\n        self.generic_visit(node)\n```",
+ "testStrategy": "tests/test_dynamic_imports.py::test_neighbor_tests_with_dynamic_imports - Verifies that neighbor tests are resolved accurately when target modules are loaded via importlib or declared in plugin registries/configs. Fails (red) when dynamic imports are missed, passes (green) after dynamic resolution is added.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

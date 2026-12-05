@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-fac-guard-early.1",
+ "source_row": "ROW-fac-guard-early",
+ "title": "Implement early night_guard initialization before conftest execution",
+ "description": "Ensure night_guard arms early in the pytest execution lifecycle prior to standard conftest setup to prevent unmonitored early bypasses.",
+ "details": "Hook into early pytest initialization (e.g. via pytest_cmdline_parse or early plugin registration) to set up night_guard before conftest modules are imported. Intercept command line arguments to detect flags such as -p no:night_guard.",
+ "testStrategy": "tests/test_night_guard_early.py::test_night_guard_armed_before_conftest - verifies that night_guard state is active prior to conftest import; fails if night_guard is initialized late.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

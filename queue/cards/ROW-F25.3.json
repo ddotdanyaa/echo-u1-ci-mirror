@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-F25.3",
+ "source_row": "ROW-F25",
+ "title": "Execute full test suite validation on unified SHA claude/one",
+ "description": "Run the complete ECHO test suite across the combined claude/one branch to verify zero test failures and ensure full BACKLOG_ECHO.md closure.",
+ "details": "Trigger comprehensive automated test execution on the unified claude/one commit. Validate that all BACKLOG_ECHO entries are accounted for with no remaining FAILED or BLOCKED states and that all guardian tests pass deterministically.",
+ "testStrategy": "pytest tests/echo/test_full_suite_claude_one.py::test_zero_failures_on_claude_one - runs the complete regression suite against the consolidated claude/one HEAD, asserting exit code 0 and 0 failed tests; RED before convergence, GREEN after.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

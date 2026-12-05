@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-F37.1",
+ "source_row": "ROW-F37",
+ "title": "Implement Test Reordering Hook for Failed-First and Fast-Before-Heavy Execution",
+ "description": "Configure pytest ordering logic to prioritize previously failed tests (and optional neighbor tests), followed by fast tests before heavy tests using recorded test execution duration metadata.",
+ "details": "Implement a pytest plugin using pytest_collection_modifyitems hook. The hook reads previous run outcomes from pytest cache (.pytest_cache) and execution durations. Test items are sorted according to: 1) Failed tests from last run, 2) Neighbor tests (if configured), 3) Fast tests (ascending historical duration), 4) Heavy/slow tests.",
+ "testStrategy": "tests/test_test_ordering.py::test_ordering_failed_first_and_fast_before_heavy - Asserts that pytest executes failed tests first and sorts remaining tests by ascending execution duration. Test fails before hook implementation and passes after.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

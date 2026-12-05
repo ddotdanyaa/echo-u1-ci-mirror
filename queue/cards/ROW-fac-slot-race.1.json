@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-fac-slot-race.1",
+ "source_row": "ROW-fac-slot-race",
+ "title": "Fix stale slot deletion race condition in factory_gate._take_slot",
+ "description": "Implement safe stale slot removal using unique renaming before rmdir in factory_gate._take_slot.",
+ "details": "Modify factory_gate._take_slot to resolve race conditions when removing expired/stale slots. When an expired slot directory is detected, rename it to a unique temporary directory name (e.g., using UUID or timestamp suffix) on the same filesystem prior to calling rmdir/cleanup, ensuring atomic directory isolation during removal.",
+ "testStrategy": "pytest tests/test_factory_gate.py::test_take_slot_stale_race_condition - Simulates concurrent slot acquisition and checks that stale slots are atomically renamed to unique paths before deletion. Red before fix (concurrent rmdir collision), green after fix.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

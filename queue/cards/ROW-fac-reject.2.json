@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-fac-reject.2",
+ "source_row": "ROW-fac-reject",
+ "title": "Enforce note check in rejection branch for public tasks",
+ "description": "Ensure that the rejection branch invokes _check_note to validate the rejection note and prevent file-written answers from bypassing public verification checks.",
+ "details": "Modify the rejection handler in factory_loop.py to explicitly call _check_note when processing public tasks to validate the note content against CLI and security constraints.",
+ "testStrategy": "pytest tests/test_factory_loop.py::test_reject_note_check - verifies that _check_note is correctly called during the rejection flow for public tasks and rejects unverified notes; fails prior to integration, passes after.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

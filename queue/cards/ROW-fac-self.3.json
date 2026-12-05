@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-fac-self.3",
+ "source_row": "ROW-fac-self",
+ "title": "Enforce CODEOWNERS security guard and manual coordinator merge flow",
+ "description": "Implement is_forbidden rules for factory code requiring explicit touch_files declaration and manual coordinator approval.",
+ "details": "Integrate CODEOWNERS isolation rules into is_forbidden (referencing commit 371ec767 behavior). Ensure triage routines, Opus query prompts, and loop progress checks operate anonymously without exposing factory code file names. Block automated loop merges for factory codebase changes, requiring manual approval via coordinator script.",
+ "testStrategy": "pytest tests/test_security_guard.py::test_is_forbidden_factory_code tests/test_triage.py::test_anonymous_opus_queries - Red before CODEOWNERS restriction and anonymous query enforcement, green after.",
+ "priority": "medium",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

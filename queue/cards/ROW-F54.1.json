@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-F54.1",
+ "source_row": "ROW-F54",
+ "title": "Implement Automatic FACTORY_CONTEXT.md Generator and Priority Synchronizer",
+ "description": "Develop a module that automatically updates FACTORY_CONTEXT.md with active system priorities, task states, and cross-tool sync metadata for Claude and Codex.",
+ "details": "Create `scripts/sync_factory_context.py` to aggregate backlog items, parse priorities, and auto-generate `FACTORY_CONTEXT.md` ensuring structured context persistence across LLM workflows without priority loss.",
+ "testStrategy": "tests/test_factory_context.py::test_auto_update_factory_context validates that executing sync updates `FACTORY_CONTEXT.md` with active priorities and accurate status structure. Fails when context file is missing or out of sync, passes when updated automatically.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

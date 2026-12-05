@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-fac-neighbors.2",
+ "source_row": "ROW-fac-neighbors",
+ "title": "Implement per-file timeout handling for neighbor tests",
+ "description": "Set a 30-second timeout per individual neighbor test file execution so that slow files are timed out independently without causing other neighbor tests to be skipped.",
+ "details": "Wrap the per-file subprocess call with a 30-second timeout. Catch subprocess.TimeoutExpired for each file individually. If a file times out, record its result as failed/timed out, log the event, and continue executing the remaining neighbor test files.",
+ "testStrategy": "tests/test_factory_neighbours.py::test_slow_neighbor_file_isolation — verifies that a slow neighbor test timing out after 30 seconds only marks that specific file as timed out while remaining files continue execution and report their status; red when one timeout skips all 6 files, green when isolated.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

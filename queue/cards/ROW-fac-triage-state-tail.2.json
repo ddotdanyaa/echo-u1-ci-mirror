@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-fac-triage-state-tail.2",
+ "source_row": "ROW-fac-triage-state-tail",
+ "title": "Implement row-wide duplicate and rejection cell check",
+ "description": "Update triage logic in tools/agent_factory_import.py to inspect all cells in a row for 'дубль' or 'отказ' markers and exclude such rows from task creation.",
+ "details": "Add a check across all column cells of a given backlog row in tools/agent_factory_import.py. If any cell contains the keywords 'дубль' or 'отказ' (case-insensitive), flag the row as excluded and skip creating a task for it.",
+ "testStrategy": "pytest tools/tests/test_agent_factory_import.py::test_row_duplicate_or_rejection_excluded - check that rows with 'дубль' or 'отказ' in any column cell return no task creation. Fails before fix, passes after fix.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

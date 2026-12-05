@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-fac-light-telemetry.1",
+ "source_row": "ROW-fac-light-telemetry",
+ "title": "Fix double counting of reasoning tokens in telemetry calculation",
+ "description": "Correct actual_tokens telemetry calculation formula where reasoning_tokens were being added on top of completion_tokens even though completion_tokens already includes reasoning_tokens.",
+ "details": "Inspect telemetry metric aggregation modules handling LLM token accounting. Modify the actual_tokens total formula from prompt_tokens + completion_tokens + reasoning_tokens to prompt_tokens + completion_tokens (or ensure reasoning_tokens are not summed twice). Preserve existing token reservation and reconciliation behavior.",
+ "testStrategy": "tests/test_telemetry.py::test_actual_tokens_calculation - verifies that prompt_tokens=5515, completion_tokens=8192, reasoning_tokens=8192 results in actual_tokens=13707 instead of 21899. Fails (red) before code fix when value is 21899 and succeeds (green) after fix.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

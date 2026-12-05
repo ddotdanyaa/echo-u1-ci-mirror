@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F41.2",
+ "source_row": "ROW-F41",
+ "title": "Build anti-evasion AST guards against stubs, function duplication, test weakening, and file bloat",
+ "description": "Add static inspection gates to prevent dummy dependency stubs (e.g., SimpleNamespace, dummy lambdas), duplicated function implementations, test weakening, and uncontrolled file bloat.",
+ "details": "Develop an AST and diff inspection module that analyzes submitted code and tests prior to execution. Prevent test weakening by asserting that removed test cases or relaxed assertions trigger gate rejection. Detect inline stubbing patterns (such as replacing core services with SimpleNamespace or trivial lambda mocks). Detect repeated function definitions and reject additions that duplicate existing signatures instead of editing them. Check line/byte counts against file bloat thresholds.",
+ "testStrategy": "tests/test_code_integrity_gate.py::test_rejects_stubs_duplicates_and_test_weakening verifies AST gate raises integrity violation when SimpleNamespace/lambda stubs, duplicate function definitions, or test assertion deletions are submitted; red before rule engine integration, green after.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

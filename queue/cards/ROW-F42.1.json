@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-F42.1",
+ "source_row": "ROW-F42",
+ "title": "Implement File-Level Locking and Concurrency Management in Merge Queue",
+ "description": "Ensure tasks modifying common files do not run concurrently and optimize cm_kind.py lock to support 10 parallel worker threads without blocking.",
+ "details": "Implement file-based mutexes and resource contention handling within the merge queue dispatcher. Map affected file paths per task attempt to block overlapping execution. Optimize cm_kind.py file locks by introducing fine-grained kind/file level scoping rather than global process locking, allowing at least 10 concurrent threads to run when modifying disjoint sets of files.",
+ "testStrategy": "pytest tests/test_merge_queue_locks.py::test_cm_kind_concurrent_locks - Simulates 10 parallel threads acquiring cm_kind locks for distinct files to ensure zero blocking, and verifies tasks with overlapping file sets are serialized.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

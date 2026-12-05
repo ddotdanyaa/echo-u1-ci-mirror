@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-F32.1",
+ "source_row": "ROW-F32",
+ "title": "Benchmark Dataset Setup and Open-Source Critic Selection",
+ "description": "Select an open-source critic repository version and set up a benchmark suite containing 20 task samples with embedded errors.",
+ "details": "Research and select a ready open-source critic repository, recording its source URL and exact commit/version. Create a benchmark test fixture with 20 distinct task cases containing pre-inserted errors to establish baseline detection rates against the existing custom critic.",
+ "testStrategy": "pytest tests/test_critic_benchmark.py::test_benchmark_dataset_integrity verifies that 20 tasks with seeded errors are properly registered and evaluated. Fails (red) before dataset creation and runner setup, passes (green) once 20 benchmark cases are loaded and callable.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

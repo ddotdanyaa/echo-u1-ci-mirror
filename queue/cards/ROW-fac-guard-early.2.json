@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-fac-guard-early.2",
+ "source_row": "ROW-fac-guard-early",
+ "title": "Implement custom slot registration with .owner validation for bypasses",
+ "description": "Add support for identifying and validating custom bypass slots with .owner attribute when night_guard is disabled via -p no:night_guard.",
+ "details": "Create a slot registry model that requires an explicit .owner context when a bypass is requested (-p no:night_guard). Validate that the owner attribute exists and is non-empty before allowing execution.",
+ "testStrategy": "tests/test_night_guard_audit.py::test_bypass_requires_owner_slot - checks that bypassing night_guard without a valid .owner context raises an audit violation.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

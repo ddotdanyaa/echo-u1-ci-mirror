@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-F39.1",
+ "source_row": "ROW-F39",
+ "title": "Implement model limits table and Cyrillic token window calculation",
+ "description": "Establish a model limits registry for token windows (e.g., 16K TPM for Gemma, 250K for Flash Lite) and calculate context chunk sizes with Cyrillic token multipliers.",
+ "details": "Create a centralized model limits configuration defining TPM, total context window, and max_output_tokens (e.g., 16K TPM for Gemma, 250K for Flash Lite). Implement a token estimation function that applies a multiplier for Cyrillic characters to ensure accurate prompt and chunk sizing within model context limits. Update provider/channel selection logic to filter available channels based on required max_output_tokens.",
+ "testStrategy": "pytest tests/test_model_limits.py::test_cyrillic_token_window_calculation - validates that prompt and chunk token counts correctly factor in Cyrillic multipliers and correctly select channels matching required max_output_tokens.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

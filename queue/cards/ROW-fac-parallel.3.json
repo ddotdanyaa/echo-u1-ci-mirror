@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-fac-parallel.3",
+ "source_row": "ROW-fac-parallel",
+ "title": "Restrict state mutation and progress updates strictly to the coordinator thread",
+ "description": "Ensure state changes and progress tracking for parallel execution occur exclusively within the main coordinator thread.",
+ "details": "Refactor thread communication so Kilo worker threads pass execution events and progress metrics back to the coordinator thread via thread-safe queues. Ensure state transitions and progress record updates are modified only on the coordinator thread.",
+ "testStrategy": "pytest tests/test_coordinator_thread.py::test_state_and_progress_coordinator_thread_only - asserts thread IDs during state mutation and progress emission to guarantee actions occur solely on the coordinator thread. Fails (red) when worker threads mutate state directly, passes (green) after routing updates through coordinator thread queue.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-F44.1",
+ "source_row": "ROW-F44",
+ "title": "Implement Night Run Safety Isolation and UTF-8 Subprocess Controls",
+ "description": "Implement safety checks before running night tasks to ensure live server port 9131 and production venv remain untouched, while enforcing UTF-8 encoding across all subprocesses.",
+ "details": "Create pre-run verification function that validates isolated execution contexts. Ensure checks strictly prevent operations targeting port 9131 and production venv directory paths. Wrap child process invocations (subprocess.Popen / subprocess.run) with explicit encoding='utf-8' and errors='replace'.",
+ "testStrategy": "tests/test_safety_guard.py::test_prerun_isolation_and_utf8 - Fails if night task execution touches port 9131 or prod venv, or if child process output encoding is non-UTF-8; passes after safety guard enforcement.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

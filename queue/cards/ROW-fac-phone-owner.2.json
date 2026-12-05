@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-fac-phone-owner.2",
+ "source_row": "ROW-fac-phone-owner",
+ "title": "Remove local PHONE mask definition from factory_loop.py",
+ "description": "Delete the duplicate local PHONE mask variable, constant, and obsolete helper functions from factory_loop.py to establish imp.PHONE as the single source of truth.",
+ "details": "Search factory_loop.py for local PHONE constant declarations, local regex masks, and duplicate helper functions. Remove these definitions completely to prevent accidental usage or maintenance overhead.",
+ "testStrategy": "tests/test_factory_loop.py::test_no_local_phone_mask_attribute - Inspects factory_loop module attributes to ensure no local PHONE mask or duplicate parsing constants exist. Fails (red) prior to cleanup, passes (green) after local variables are removed.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

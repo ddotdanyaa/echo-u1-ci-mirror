@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F23.2",
+ "source_row": "ROW-F23",
+ "title": "Enforce Lock Logging with Reason and Expiration and Async Owner Message Handling",
+ "description": "Ensure all bans/locks in the log include explicit reasons and expiration timestamps, flag illegal prohibitions as errors, and prevent new incoming owner messages from halting active loop execution.",
+ "details": "Update lock and prohibition mechanisms to enforce standard logging schemas containing `reason` and `expiration` fields (300s base with backoff). Validate prohibition rules against owner rules, flagging unauthorized bans as errors. Process incoming owner messages asynchronously in the background so that loop runs are not interrupted by incoming owner activity.",
+ "testStrategy": "pytest tests/test_lock_logging_and_owner_msg.py::test_ban_logging_and_owner_message_non_blocking - verifies every log lock entry has reason/expiry, invalid bans trigger errors, and owner message ingestion during runs does not pause loop execution. Red before fix, green after.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F22.2",
+ "source_row": "ROW-F22",
+ "title": "Implement proposal scoring evaluator and automatic task conversion pipeline",
+ "description": "Build scoring logic to rank generated proposals and automatically convert top-ranking proposals into backlog tasks.",
+ "details": "Create `echo_synchron/proposal_evaluator.py`. Implement functions `score_proposals(proposals: list[dict]) -> list[dict]` and `promote_ideas_to_tasks(scored_proposals: list[dict], backlog_path: str) -> list[dict]`. Top ideas meeting the factory threshold are converted and appended to the task backlog automatically.",
+ "testStrategy": "tests/test_generator.py::test_promote_ideas_to_tasks verifies that proposals meeting threshold score are appended into the task backlog correctly. Fails before implementation due to missing module functions and passes once task promotion logic is fully integrated.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

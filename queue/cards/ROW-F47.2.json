@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F47.2",
+ "source_row": "ROW-F47",
+ "title": "Enable old card recreation on importer fix and clear context_targets on touch_files update",
+ "description": "Ensure old cards are recreated upon importer fixes and clear context_targets whenever touch_files are modified.",
+ "details": "Modify importer workflow to trigger card re-creation when importer logic changes or is re-run. Add explicit state invalidation to clear context_targets cache whenever touch_files set is updated.",
+ "testStrategy": "tests/test_context_hygiene.py::test_recreate_cards_and_clear_context_targets (verifies old cards re-create following importer updates and context_targets is emptied when touch_files change; red before fix, green after)",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

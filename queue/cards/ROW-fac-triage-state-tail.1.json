@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-fac-triage-state-tail.1",
+ "source_row": "ROW-fac-triage-state-tail",
+ "title": "Extend classify_state to parse status tails after 'действует:' prefix",
+ "description": "Modify classify_state in tools/agent_factory_import.py to inspect the status tail following 'действует:', ensuring secondary statuses such as 'ждёт' are accurately recognized.",
+ "details": "In tools/agent_factory_import.py, update classify_state to parse text after the colon when 'действует:' is present in the cell head. Extract the secondary status (e.g. 'ждёт') and classify the state accordingly rather than defaulting to active ('действует').",
+ "testStrategy": "pytest tools/tests/test_agent_factory_import.py::test_classify_state_tail - check that cell text containing 'действует: ждёт' evaluates to the 'ждёт' (waiting) state instead of 'действует'. Fails before fix, passes after fix.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

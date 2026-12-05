@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-fac-red-by-assert.1",
+ "source_row": "ROW-fac-red-by-assert",
+ "title": "Update pytest failure parsing logic in tools/factory_gate.py",
+ "description": "Modify tools/factory_gate.py to classify 'Failed:' pytest output as a valid red test only if it is caused by an explicit assert, pytest.fail(, or pytest.raises( call.",
+ "details": "In tools/factory_gate.py, update the test execution log parser. Differentiate between unhandled runner/environment errors (such as missing pytest-asyncio plugin or signature call mismatches) and true red test failures. Ensure 'Failed:' output is counted as a legitimate red test strictly when the failure traceback confirms an assertion, pytest.fail(, or pytest.raises( was reached.",
+ "testStrategy": "pytest tests/test_factory_red_by_assert.py::test_gate_distinguishes_assert_from_runner_error - verify gate returns red false for async runner missing error and red true for pytest.fail/assert.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

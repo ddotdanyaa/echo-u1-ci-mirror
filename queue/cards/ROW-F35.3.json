@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-F35.3",
+ "source_row": "ROW-F35",
+ "title": "Enforce log naming by tid/run_id, decouple GateResult from state.json, and secure descriptor closures on errors",
+ "description": "Standardize log file names to include tid and run_id, remove GateResult path storage from state.json, and wrap worker descriptors in robust try-finally contexts to prevent leaks upon task failures.",
+ "details": "Update logger configuration to derive file paths using task ID (tid) and run_id. Refactor state serialization so GateResult path is stored separately or omitted from state.json. Audit process runners and file handlers to ensure all file descriptors and stream handles are unconditionally closed inside finally blocks when exceptions occur.",
+ "testStrategy": "tests/test_pool_resources.py::test_log_naming_gate_result_state_and_fd_cleanup - injects worker exceptions and verifies that log files match {tid}_{run_id}.log pattern, state.json contains no GateResult path, and no open file descriptors remain dangling after process failures. Fails on unclosed descriptors and legacy state.json schema, passes after fix.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

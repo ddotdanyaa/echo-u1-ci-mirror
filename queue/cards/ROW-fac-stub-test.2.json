@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-fac-stub-test.2",
+ "source_row": "ROW-fac-stub-test",
+ "title": "Integrate stub detector into factory gate check pipeline",
+ "description": "Hook the stub test detector into the main factory gate pipeline execution so builds with stub tests are rejected before reaching reviewer stage.",
+ "details": "Modify `factory_gate/runner.py` to execute `stub_detector` against all changed or newly added test files during pre-review verification. If any stub test is detected, fail the gate check with an informative error message listing the stub test file and function name.",
+ "testStrategy": "tests/test_factory_gate.py::test_gate_runner_blocks_stub_test_commits checks that running factory gate against a commit with stub test files halts pipeline execution and returns exit code 1. Red before integration, green after.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

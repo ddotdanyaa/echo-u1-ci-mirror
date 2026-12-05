@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-fac-stub-test.3",
+ "source_row": "ROW-fac-stub-test",
+ "title": "Add end-to-end regression tests for stub detection and valid test execution",
+ "description": "Create test suites validating edge cases (e.g., pytest.raises, parameterized tests, mocks) to ensure legitimate tests pass gate verification while all stub variations are blocked.",
+ "details": "Expand `tests/test_factory_gate.py` with mock test file fixtures covering legitimate test patterns (using `pytest.raises`, assertions on return values, fixtures) and invalid stub patterns (`assert False`, empty pass body, uncalled function mocks). Ensure zero false positives for genuine unit tests.",
+ "testStrategy": "tests/test_factory_gate.py::test_stub_detection_edge_cases validates that valid unit tests pass gate checks and variations of stub tests are consistently rejected. Red before rule refinement, green after.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

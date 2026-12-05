@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-F33.3",
+ "source_row": "ROW-F33",
+ "title": "Integrate third-party dependency check into code intake workflow and git hooks",
+ "description": "Embed the dependency validation tool into project git hooks and code acceptance pipelines to automatically test incoming external code packages.",
+ "details": "1. Update pre-commit hook configuration or script in .githooks/ to run dependency_checker whenever pyproject.toml, requirements.txt, or third-party modules are added or modified.\\n2. Ensure the hook blocks commit/intake if dependency validation fails.\\n3. Provide sample fixture packages (test examples) to confirm automated rejection and acceptance behavior in integration pipelines.",
+ "testStrategy": "tests/test_intake_hook.py::test_intake_hook_triggers_on_new_dependency executes the intake hook against a sample non-compliant dependency manifest and verifies process exit code is non-zero, then verifies exit code 0 for a valid test example.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

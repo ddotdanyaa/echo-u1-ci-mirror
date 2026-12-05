@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F25.2",
+ "source_row": "ROW-F25",
+ "title": "Resolve 12 blocked ECHO backlog rows with explicit status and guardian tests",
+ "description": "Triage, implement, or resolve the 12 blocked backlog rows by either implementing missing ControlledMedia guardian tests or documenting valid resolution statuses (duplicate, rejection with rationale, or phone-hardware dependency).",
+ "details": "Audit the 12 BLOCKED tasks from BACKLOG_ECHO.md. For actionable technical tasks lacking guardian tests, formulate missing technical requirements and create test harnesses with ControlledMedia. For hardware-bound or duplicate items, update their status to duplicate, rejection with reason, or phone requirement per acceptance criteria.",
+ "testStrategy": "pytest tests/echo/test_f25_backlog_resolution.py::test_blocked_tasks_resolution_and_guardian_tests - verifies all 12 previously blocked rows are either covered by passing ControlledMedia tests or classified with acceptable termination states; RED before resolution, GREEN after.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

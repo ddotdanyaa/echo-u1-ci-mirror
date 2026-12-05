@@ -1,0 +1,14 @@
+{
+ "card_id": "ROW-F19.1",
+ "source_row": "ROW-F19",
+ "title": "NOT_CODE: ROW-F19 is a research and backlog planning task rather than product code implementation",
+ "description": "The requested row F19 is focused on conducting a large research on free model pipelines, managing token consumption caps, checking system readiness, and populating the backlog with findings rather than implementing software product code.",
+ "details": "No code implementation required. Research best free model pipelines, evaluate token consumption limits up to 50M tokens on day one and 100M daily, ensure zero request loss, and create backlog tasks from findings.",
+ "testStrategy": "",
+ "priority": "medium",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "rejected",
+ "reason": "не код: ROW-F19 is a research and backlog planning task rather than product code implementation"
+}

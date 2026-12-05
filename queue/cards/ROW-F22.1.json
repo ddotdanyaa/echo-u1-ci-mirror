@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-F22.1",
+ "source_row": "ROW-F22",
+ "title": "Implement Generator Role core engine for log and state analysis",
+ "description": "Create the generator module that ingests project goal, factory STATE, and error log to output structured improvement proposals.",
+ "details": "Develop `echo_synchron/generator.py` containing the `GeneratorRole` class. Implement method `generate_proposals(goal: str, state: dict, error_log: str) -> list[dict]` that parses input context and synthesizes structured feature and fix proposals, identifying areas such as candidate selection, critic chains, key registries, and class registries.",
+ "testStrategy": "tests/test_generator.py::test_generate_proposals_returns_structured_ideas checks that GeneratorRole correctly accepts input artifacts and returns structured proposal objects containing title, details, and context references. Fails before generator module creation (ImportError/NotImplementedError) and passes after implementation.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

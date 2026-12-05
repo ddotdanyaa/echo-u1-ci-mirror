@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-F41.3",
+ "source_row": "ROW-F41",
+ "title": "Implement isolated subprocess syntax, import validation, and infinite loop timeout protection",
+ "description": "Execute syntax compilation and module import checks in a dedicated, isolated subprocess with strict timeouts to catch syntax errors, broken imports, and infinite loops.",
+ "details": "Construct a runner that executes python -m py_compile and an isolated import check in a separate sandboxed subprocess. Enforce strict timeout limits to terminate and flag any code causing infinite loops during import or evaluation. Integrate isolated check results into the main approval gate, blocking any changeset that fails isolated compilation or times out.",
+ "testStrategy": "tests/test_isolated_verification_gate.py::test_isolated_syntax_and_import_timeout verifies that invalid imports, syntax errors, and infinite loops in candidate code are caught and fail validation without affecting the host process; red before isolated runner integration, green after.",
+ "priority": "high",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

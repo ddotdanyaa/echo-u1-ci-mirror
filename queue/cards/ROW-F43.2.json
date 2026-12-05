@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F43.2",
+ "source_row": "ROW-F43",
+ "title": "Implement multithreaded stress integration test with simulated fault injection",
+ "description": "Develop an integration test suite simulating 10 concurrent threads subject to 503 Service Unavailable, index.lock file locks, and 429 Too Many Requests errors.",
+ "details": "Create `tests/test_factory_resilience.py` using pytest and threading/async concurrency. Mock factory execution pipeline to inject random 503, 429, and git index.lock contention across 10 parallel threads. Enhance factory execution logic with exponential backoff, locking retries, and rate limit handling to ensure complete fault tolerance.",
+ "testStrategy": "tests/test_factory_resilience.py::test_concurrent_factory_stress_with_fault_injection simulates 10 concurrent execution threads encountering injected 503, index.lock, and 429 errors. Red prior to adding retry and lock handling logic (threads crash with lock/HTTP exceptions); green once resilient pipeline handles all fault injections without job failure.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

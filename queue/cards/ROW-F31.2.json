@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F31.2",
+ "source_row": "ROW-F31",
+ "title": "Remove legacy custom slicer logic and enforce single-slicer architecture via grep test",
+ "description": "Purge all proprietary file selection and slicing routines from the factory codebase and add a static grep test ensuring no duplicate or competing slicer exists.",
+ "details": "Delete deprecated custom slicing functions, obsolete file pickers, and legacy slicing scripts from the factory directory. Ensure all references point exclusively to the unified module integrated in Task 1. Introduce an automated test scanning code repository patterns to disallow secondary slicer implementations.",
+ "testStrategy": "pytest tests/f09/test_no_competing_slicer.py::test_no_duplicate_or_legacy_slicer_in_codebase - Performs grep/AST verification over the factory repository verifying that legacy slicer symbols and rival task slicer implementations do not exist. Red prior to legacy code cleanup, green once deleted.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

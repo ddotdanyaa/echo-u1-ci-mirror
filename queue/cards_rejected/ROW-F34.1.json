@@ -1,0 +1,14 @@
+{
+ "card_id": "ROW-F34.1",
+ "source_row": "ROW-F34",
+ "title": "NOT_CODE: backlog management workflow rule update",
+ "description": "The requested item ROW-F34 is an organizational and process rule update for backlog slicing rather than a direct code implementation of the product.",
+ "details": "This task is strictly organizational. No code changes are required as per the PRD specification for non-code backlog items.",
+ "testStrategy": "",
+ "priority": "medium",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "rejected",
+ "reason": "не код: backlog management workflow rule update"
+}

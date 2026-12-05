@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-fac-phone-owner.1",
+ "source_row": "ROW-fac-phone-owner",
+ "title": "Refactor factory_loop.py to source phone rules from imp.PHONE",
+ "description": "Update factory_loop.py to retrieve and apply phone validation and formatting rules from imp.PHONE (managed by E9) instead of using local phone rule logic.",
+ "details": "Locate the phone parsing logic in factory_loop.py. Modify the implementation so that all phone number operations read the phone rule directly from imp.PHONE (populated by E9). Ensure fallbacks or duplicate logic points delegate cleanly to imp.PHONE.",
+ "testStrategy": "tests/test_factory_loop.py::test_factory_loop_uses_imp_phone - Validates that factory_loop reads phone formatting rules directly from imp.PHONE. Fails (red) when factory_loop relies on hardcoded internal mask, passes (green) after delegating to imp.PHONE.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

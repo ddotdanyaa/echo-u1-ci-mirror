@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-F23.3",
+ "source_row": "ROW-F23",
+ "title": "Implement Morning Backlog Reconciliation and Stale Task Auto-Recovery",
+ "description": "Build automated reconciliation logic between backlog items and execution queues, generating reconcile.json and auto-returning eligible FAILED/stale tasks after timeout.",
+ "details": "Create backlog reconciler that parses `BACKLOG_ECHO.md` and current queue state to build `reconcile.json` (listing state, reason, and expiration for each backlog line). Ensure zero forgotten tasks in morning sync. Re-evaluate FAILED tasks after 1 hour timeout (up to 3 retries max), while ignoring private/only_opus/unplanned tasks.",
+ "testStrategy": "pytest tests/test_backlog_reconcile.py::test_morning_backlog_reconcile_generates_json - validates that backlog audit matches 100% of tasks with active queue states, handles expired FAILED retries, and outputs accurate `reconcile.json`. Red before implementation, green after.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

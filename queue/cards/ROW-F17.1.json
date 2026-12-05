@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-F17.1",
+ "source_row": "ROW-F17",
+ "title": "Implement core A/B experiment registry and evaluation logic in factory_ab.py",
+ "description": "Create and refine the A/B testing mechanism in tools/factory_ab.py including task hashing, telemetry tracking, minimum sample/gain decision logic, and time-penalty pruning.",
+ "details": "Implement deterministic task arm assignment based on stable task hash. Implement outcome evaluation logic: decision requires n >= 10 samples and >= 15 points difference. Add pruning rule: an arm taking >= 1.5x more time with no higher win count loses automatically. Format evaluation results for growth log output.",
+ "testStrategy": "pytest tests/test_factory_ab.py::test_ab_decision_and_time_pruning - Verifies stable hashing arm selection, n>=10 & 15-point threshold evaluation, and 1.5x execution time penalty pruning on mocked outcome datasets.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

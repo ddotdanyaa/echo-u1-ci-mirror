@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-F49.3",
+ "source_row": "ROW-F49",
+ "title": "Fix indentation, import deduplication, file creation, and trailing newline normalization",
+ "description": "Implement post-processing routines for mixed tabs/spaces, context-aware base indentation in try/with blocks, duplicate import prevention, and trailing newline enforcement.",
+ "details": "Create a post-application formatting step that normalizes mixed tabs and spaces, detects base indentation levels for code inserted into try/with blocks, deduplicates newly added import statements without breaking alias order, ensures a single trailing newline at EOF, and creates a new target file when an invalid SEARCH block is provided for a non-existent file path.",
+ "testStrategy": "pytest tests/test_formatting.py::test_formatting_imports_and_indentation - Validates base indentation inside try/with structures, tab normalization, import deduplication, and single trailing newline enforcement. Test is RED before post-processing implementation and GREEN after.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

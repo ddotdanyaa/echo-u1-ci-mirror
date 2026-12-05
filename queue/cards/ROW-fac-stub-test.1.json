@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-fac-stub-test.1",
+ "source_row": "ROW-fac-stub-test",
+ "title": "Implement static AST-based stub test detector in factory_gate",
+ "description": "Develop a static analysis component within factory_gate to identify trivial test stubs, such as tests containing explicit 'assert False' or lacking execution of target code.",
+ "details": "Create `factory_gate/stub_detector.py` using Python's `ast` module. The detector parses test files and inspects test functions (functions prefixed with `test_`). It flags tests that contain trivial fail statements like `assert False`, empty function bodies, or statements that do not invoke any non-test code/functions.",
+ "testStrategy": "tests/test_factory_gate.py::test_stub_detector_flags_trivial_assert_false checks that AST analysis correctly identifies `assert False` and empty test bodies as stubs. Red before implementing stub_detector.py, green after.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

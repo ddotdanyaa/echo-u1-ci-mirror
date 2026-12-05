@@ -1,0 +1,14 @@
+{
+ "card_id": "ROW-F29.1",
+ "source_row": "ROW-F29",
+ "title": "NOT_CODE: Ответ владельцу на вопросы по бэклогу ECHO-SYNCHRON",
+ "description": "Организационная задача по формированию ответов на вопросы владельца согласно ROW-F29.",
+ "details": "Подготовить файл 05_WORK/F29_ОТВЕТ_20261120.md с ответами по каждому из 8 вопросов владельца.",
+ "testStrategy": "",
+ "priority": "medium",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "rejected",
+ "reason": "не код: Ответ владельцу на вопросы по бэклогу ECHO-SYNCHRON"
+}

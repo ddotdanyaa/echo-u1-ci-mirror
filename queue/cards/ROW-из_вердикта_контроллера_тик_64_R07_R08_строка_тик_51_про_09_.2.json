@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-из_вердикта_контроллера_тик_64_R07_R08_строка_тик_51_про_09_.2",
+ "source_row": "ROW-из_вердикта_контроллера_тик_64_R07_R08_строка_тик_51_про_09_",
+ "title": "Implement Self-Healing and State Recovery for factory/ready-4534085",
+ "description": "Add error handling, retry mechanism, and state persistence to ensure factory/ready-4534085 runs fully autonomously without manual intervention.",
+ "details": "Integrate recovery strategies into the factory controller. Implement state file checkpointing and automatic retry upon transient errors without affecting process 9131.",
+ "testStrategy": "tests/test_factory_ready_4534085.py::test_autonomous_recovery_on_failure - verifies self-healing execution flow upon failure without touching 9131; red before implementation, green after.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F46.3",
+ "source_row": "ROW-F46",
+ "title": "Implement HTML Sanitization and Boilerplate Stripping Pipeline",
+ "description": "Clean retrieved web pages by removing scripts, styling, navigation, and garbage markup before feeding content into the model.",
+ "details": "Develop an HTML cleaner component (using libraries such as BeautifulSoup/trafilatura/readability) that extracts main text, removes <script>, <style>, <noscript>, <nav>, <footer>, ads, and excess whitespace, ensuring clean and token-efficient plain text is passed to the LLM.",
+ "testStrategy": "pytest tests/test_html_cleaner.py::test_strip_scripts_styles_and_boilerplate - passes raw HTML with scripts, styles, and nav elements to cleaner and asserts only clean semantic text remains; red before fix, green after.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

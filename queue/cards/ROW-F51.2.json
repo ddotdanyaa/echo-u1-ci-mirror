@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F51.2",
+ "source_row": "ROW-F51",
+ "title": "Implement single-config setup for registering secondary products",
+ "description": "Provide a clean modular product loading system enabling a new product to be attached using at most one configuration file.",
+ "details": "Design a schema-driven ProductConfig loader that dynamically registers factory stages, targets, and pipelines from a single definition file (e.g., product_schema.yaml or product_config.py). Ensure no code edits outside this single config file are required when onboarding a new product.",
+ "testStrategy": "pytest tests/test_multi_product.py::test_register_second_product_via_single_config - attempts to load and initialize a complete factory run for a mock trial product using only one configuration file. Fails before single-config registry implementation and succeeds after.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-F50.1",
+ "source_row": "ROW-F50",
+ "title": "Define Model Roles and Spending Ceiling in Configuration Rules",
+ "description": "Establish clear rules and routing configurations where Opus is designated exclusively for arbitration, acceptance, and architecture; Sonnet handles complex factory code modifications; and Sonnet or Flash Lite manages lightweight card parsing and preparation. Additionally, set a strict hard spending ceiling for self-assembly (самосборка) as an explicit configuration value.",
+ "details": "Create or update a central configuration file (e.g., routing_rules.yaml or config.json) to explicitly map tasks to model roles (Opus, Sonnet, Flash Lite) and define a numeric spending limit variable for self-assembly processes. Integrate these rules into the model selection logic layer so that every request checks the designated model capability and current cost boundaries before execution.",
+ "testStrategy": "pytest tests/test_routing_rules.py::test_model_roles_and_budget_ceiling - verifies that Opus is restricted to architecture/acceptance, Sonnet handles complex factory tasks, lightweight models parse cards, and a hard numeric ceiling is enforced. The test must fail before configuration implementation and pass afterward.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-fac-critic-r1.1",
+ "source_row": "ROW-fac-critic-r1",
+ "title": "Fix pytest failure classification and frame validation in factory gate (fac_gate_failed)",
+ "description": "Refine factory_gate.py to ensure pytest infrastructure/fixture errors and uncaught non-assertion errors are not misclassified as intentional test assertion failures.",
+ "details": "In factory_gate.py, parse pytest tracebacks to inspect failure frames. Verify that a test failure contains a valid test frame matching pattern `file.py:N: in` rather than naively checking for 'Failed:'. Treat infrastructure errors (e.g. async test run without pytest-asyncio, direct fixture calls) as gate/run crashes. Ensure that when the innermost frame points to project code outside tests/ without an active pytest.raises context, it is categorized as an unhandled failure.",
+ "testStrategy": "pytest tests/test_factory_gate.py::test_gate_distinguishes_infra_failure_from_test_assertion - asserts that direct fixture invocation and missing async plugin outputs are categorized as execution errors rather than test failures (fails before change, passes after).",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

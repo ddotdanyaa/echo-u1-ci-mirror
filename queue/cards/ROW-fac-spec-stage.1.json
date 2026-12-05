@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-fac-spec-stage.1",
+ "source_row": "ROW-fac-spec-stage",
+ "title": "Implement backlog relevance and HEAD state validator for triage pipeline",
+ "description": "Develop a pre-check relevance validator in the triage pipeline to verify if a backlog item is already implemented on HEAD, present in active feature branches, or duplicated before generating test tasks.",
+ "details": "Create `triage/relevance.py` with `validate_backlog_relevance(backlog_row, git_repo)`. The validator inspects HEAD commits, test suites, branch states (e.g., `claude/w4-law`), and existing guard conditions (such as `SpareHelper._keep` and `fac_triage_state`). If a feature is already implemented or marked as duplicate/process rule, it bypasses code generation.",
+ "testStrategy": "pytest tests/test_triage_relevance.py::test_validate_backlog_relevance_detects_implemented_code - checks that backlog rows referring to already merged features or active branch commits return relevance status FALSE (red before validator check integration, green after).",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

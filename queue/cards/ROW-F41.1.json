@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-F41.1",
+ "source_row": "ROW-F41",
+ "title": "Implement fail-closed critic verification and structured JSON response parsing",
+ "description": "Ensure that critic failures (such as 503/ChannelUnavailable or runtime exceptions) fail closed so that 'approved' never becomes True, and enforce JSON response handling via response_format.",
+ "details": "Implement fail-closed semantics in the critic review pipeline. When the primary or secondary critic throws a 503, ChannelUnavailable, or any unexpected failure, the review result must strictly default to approved=False with an explicit error reason. Enforce structured JSON extraction using LLM response_format/schema validation to prevent parsing bypasses. Disallow completion if output or result payload is empty or zero-sized.",
+ "testStrategy": "tests/test_critic_gate.py::test_critic_failure_fail_closed verifies that simulating 503, ChannelUnavailable, or critic crash keeps approved=False and rejects zero-result completion; red before implementing fail-closed handling, green after.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

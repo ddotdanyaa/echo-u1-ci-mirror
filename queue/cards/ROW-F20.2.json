@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F20.2",
+ "source_row": "ROW-F20",
+ "title": "Establish reproducible 20-task evaluation benchmark harness",
+ "description": "Construct an automated test harness consisting of 20 standardized tasks representing production failure patterns to measure pre- and post-integration performance of cheap model pipelines.",
+ "details": "Create a deterministic test dataset of 20 evaluation tasks within the test suite. Implement runner logic to record baseline metrics (accuracy, recovery rate, token usage) across cheap model configurations.",
+ "testStrategy": "tests/benchmarks/test_cheap_models_benchmark.py::test_benchmark_20_tasks_baseline_metrics verifies that the runner executes exactly 20 tasks under standardized conditions and outputs structured baseline metrics. Fails before benchmark harness implementation, passes after.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

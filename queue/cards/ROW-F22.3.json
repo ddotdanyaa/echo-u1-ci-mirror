@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-F22.3",
+ "source_row": "ROW-F22",
+ "title": "Integrate end-to-end benchmark suite for generator idea matching against owner baseline",
+ "description": "Validate generator output against owner reference ideas on nightly execution logs, ensuring >= 50% idea match rate and automatic task promotion.",
+ "details": "Create end-to-end integration benchmark `tests/test_generator_integration.py`. Run `GeneratorRole` on test night logs (`tests/fixtures/nightly_log.txt`) and compare output proposals against reference owner ideas (candidates, critic chain, all keys, class registry). Assert overlap ratio >= 50% and verify auto-creation of backlog tasks.",
+ "testStrategy": "tests/test_generator_integration.py::test_generator_owner_ideas_overlap_benchmark checks that the generator without manual prompts covers at least 50% of reference owner ideas from nightly logs and converts top ideas to tasks. Fails if overlap < 50% or auto-promotion fails; passes when generator output matches owner benchmark threshold.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

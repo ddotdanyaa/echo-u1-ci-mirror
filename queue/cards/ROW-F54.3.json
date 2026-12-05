@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F54.3",
+ "source_row": "ROW-F54",
+ "title": "Implement Context Garbage Cleaner Preserving Owner References",
+ "description": "Create a context sanitizer to prune redundant noise and bloated dialogue logs while strictly maintaining OWNER_WORDS.md references intact.",
+ "details": "Develop `scripts/clean_context.py` to prune oversized context documents by stripping duplicate logs and redundant prompt context while protecting regex matches for `OWNER_WORDS.md:N` citations.",
+ "testStrategy": "tests/test_clean_context.py::test_sanitize_context_preserves_owner_words verifies that stripping garbage from oversized context reduces total size while keeping 100% of OWNER_WORDS.md references untouched. Fails if citations are removed, passes when cleaned.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

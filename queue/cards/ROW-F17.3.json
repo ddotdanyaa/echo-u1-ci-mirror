@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-F17.3",
+ "source_row": "ROW-F17",
+ "title": "Configure candidate count A/B experiment and growth log tracking",
+ "description": "Set up candidate count experiment (from F15) in factory_ab registry and validate automated growth log recording.",
+ "details": "Register the candidate_count experiment comparing baseline candidate count against F15 candidate count settings. Ensure telemetry records duration, error rates, and task completion metrics to growth.jsonl.",
+ "testStrategy": "pytest tests/test_factory_ab.py::test_candidate_count_experiment_logging - Verifies correct registration of candidate count experiment arms and accurate structured logging into growth.jsonl.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

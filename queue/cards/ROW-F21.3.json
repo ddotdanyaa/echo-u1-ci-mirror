@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-F21.3",
+ "source_row": "ROW-F21",
+ "title": "Integrate self-verification pre-reviewer step and add 20-task benchmark harness",
+ "description": "Hook the self-verification stage directly into the task processing pipeline ahead of reviewer dispatch, and provide a 20-task benchmarking suite measuring pre-reviewer error detection rate.",
+ "details": "Update the execution pipeline in `echo_synchron/pipeline/orchestrator.py` to invoke `run_verification_loop` immediately prior to the reviewer stage. Create `echo_synchron/verification/benchmark.py` and a benchmark dataset containing 20 curated evaluation tasks (with known deliberate errors across code, research, and text) to measure the proportion of errors resolved prior to reviewer submission.",
+ "testStrategy": "tests/test_pipeline_integration.py::test_pipeline_runs_self_verification_before_reviewer and tests/test_verification_benchmark.py::test_benchmark_20_tasks_error_detection_metric - Ensures pipeline stage order guarantees verification before review and benchmark executes across all 20 sample tasks computing an error catch rate. Red before pipeline integration, green after.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

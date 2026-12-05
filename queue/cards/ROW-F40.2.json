@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F40.2",
+ "source_row": "ROW-F40",
+ "title": "Optimize tournament steps 2 and 3 performance",
+ "description": "Ensure steps 2 and 3 of the tournament run in no longer than 60 seconds on the median task.",
+ "details": "Profile steps 2 and 3 of the tournament execution. Optimize bottlenecks, queries, or model calls to meet the median 60-second limit.",
+ "testStrategy": "pytest tests/test_tournament.py::test_tournament_steps_performance - measures median duration of steps 2 and 3, asserts execution time <= 60 seconds, red before optimization and green after.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

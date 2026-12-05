@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-F40.1",
+ "source_row": "ROW-F40",
+ "title": "Analyze and disable or replace slow small_follow_up for Gemma",
+ "description": "Measure tournament step execution times from logs, identify why small_follow_up takes 175 seconds for Gemma, and disable or replace this path.",
+ "details": "Inspect the tournament code where small_follow_up is invoked for Gemma models. Implement a toggle or replacement to bypass the 175-second delay, ensuring the path complies with the performance requirement.",
+ "testStrategy": "pytest tests/test_tournament.py::test_small_follow_up_disabled - verifies that small_follow_up for Gemma is disabled or optimized, red before code modification and green after.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

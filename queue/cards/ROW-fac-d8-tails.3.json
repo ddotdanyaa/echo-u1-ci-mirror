@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-fac-d8-tails.3",
+ "source_row": "ROW-fac-d8-tails",
+ "title": "Correct raw rkey logging and expand d8d test coverage",
+ "description": "Ensure 'run' events and no_proof labels correctly map raw rkey through _reason_class, and update d8d tests beyond route events.",
+ "details": "Refactor event logging for 'run' and no_proof to pass raw rkey through _reason_class instead of writing free text reviewer text directly. Expand test suite d8d to cover these events alongside 'route' events.",
+ "testStrategy": "pytest tests/test_d8_d.py::test_run_event_reason_class_mapping runs and passes, verifying that raw rkey inputs properly pass through the reason classification logic.",
+ "priority": "medium",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-fac-env-streak.3",
+ "source_row": "ROW-fac-env-streak",
+ "title": "Classify hold with backlog_id ENV-PYTEST as environment question",
+ "description": "Handle hold objects where backlog_id equals ENV-PYTEST as environment-related questions rather than standard backlog tasks for delivery E9.",
+ "details": "In the hold classification/handling routine within triage or cycle processing, add an explicit check: if hold.backlog_id == 'ENV-PYTEST', route and record the hold as an environment diagnostic question rather than creating/updating standard backlog item queues.",
+ "testStrategy": "pytest tests/test_hold_handling.py::test_hold_env_pytest_treated_as_env_question - asserts that hold items with backlog_id == 'ENV-PYTEST' are categorized as environment questions and not standard backlog rows; fails prior to check, passes after.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-F48.1",
+ "source_row": "ROW-F48",
+ "title": "Implement base_sha caching for AST and code map with config invalidation",
+ "description": "Cache AST parsing and code map generation outputs based on commit base_sha to prevent redundant recalculation, incorporating JSON, YAML, and config file hashes into cache invalidation logic.",
+ "details": "1. Create cache manager keyed by `base_sha` and content hashes of JSON/YAML/config files.\n2. Store parsed AST structures and code map artifacts in persistent local storage (e.g. `.cache/code_map/`).\n3. Before running AST extraction or code mapping, verify if `base_sha` matches and config file state `base_red` is unchanged; if so, load cached map.\n4. Pseudo-code:\n```python\ndef get_code_map(repo_path, base_sha):\n    config_hash = hash_files(repo_path, ['.json', '.yaml', '.yml', '.ini'])\n    cache_key = f'{base_sha}_{config_hash}'\n    if cache.exists(cache_key):\n        return cache.get(cache_key)\n    code_map = build_code_map(repo_path)\n    cache.set(cache_key, code_map)\n    return code_map\n```",
+ "testStrategy": "tests/test_code_map_cache.py::test_cache_by_base_sha_and_configs - Verifies AST and code map cache hit when base_sha is unchanged and cache invalidation when a JSON/YAML configuration file changes. Fails (red) before caching mechanism is added, passes (green) after implementation.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

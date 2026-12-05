@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-fac-cloud-private-suite.3",
+ "source_row": "ROW-fac-cloud-private-suite",
+ "title": "Integrate private cloud runner CLI and self-hosted execution dispatcher",
+ "description": "Provide a CLI runner interface to trigger closed cloud suite runs without relying on paid GitHub Actions minutes.",
+ "details": "Add CLI options `--run-closed` and `--output-json` to `scripts/factory_private_suite.py` and configure script entrypoints compatible with self-hosted / private cloud runners.",
+ "testStrategy": "tests/test_factory_private_suite.py::test_cli_private_suite_run - tests CLI invocation with --run-closed flag returning zero exit code and expected execution summary.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-fac-light-edits.2",
+ "source_row": "ROW-fac-light-edits",
+ "title": "Implement fuzzy indentation block matching rule (fac_light_indent)",
+ "description": "Adopt aider rule allowing edit blocks with uniform indentation offset to match if exactly one location matches in the target file.",
+ "details": "Enhance patch application engine in `agent_factory_runner.py`. If an exact string match for an edit block fails, attempt matching lines normalized for uniform leading whitespace/indentation shift. If a single unique match location is found, apply the edit block relative to that target location.",
+ "testStrategy": "`tests/test_agent_factory_runner.py::test_fac_light_indent` - Tests applying an edit block with shifted indentation against code with single match target. Fails on HEAD (red), passes after adding fuzzy indentation matching (green).",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

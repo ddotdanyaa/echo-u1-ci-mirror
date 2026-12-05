@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-fac-engine-mix-test.3",
+ "source_row": "ROW-fac-engine-mix-test",
+ "title": "Audit and validate Kilo engine review path execution",
+ "description": "Verify and test the Kilo engine review path alongside Light engine to ensure both review paths are actively tested and operational.",
+ "details": "Audit Kilo engine review pipeline code. Fix dead code paths or missing handler bindings in Kilo reviewer workflow, ensuring equal test coverage for Kilo and Light reviewer flows.",
+ "testStrategy": "pytest tests/test_kilo_review_path.py::test_kilo_review_path_execution verifying Kilo review path executes end-to-end without errors. Fails when Kilo review path is broken or dead code, passes after fixing Kilo review execution.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

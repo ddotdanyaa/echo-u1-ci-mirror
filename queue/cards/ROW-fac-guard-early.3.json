@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-fac-guard-early.3",
+ "source_row": "ROW-fac-guard-early",
+ "title": "Implement night_guard bypass audit journal recorder",
+ "description": "Create an audit logger (журнал обходов) that records all bypass events, options used, timestamps, and owner slot metadata.",
+ "details": "Develop an audit logger component that writes structured audit log entries whenever night_guard bypass occurs or -p no:night_guard is detected. Ensure log entries include timestamp, CLI flags, and the designated .owner slot.",
+ "testStrategy": "tests/test_night_guard_journal.py::test_bypass_written_to_audit_journal - runs pytest with -p no:night_guard and verifies that a structured entry is logged in the audit journal file.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

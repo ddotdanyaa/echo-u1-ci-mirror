@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F21.2",
+ "source_row": "ROW-F21",
+ "title": "Implement iterative self-verification convergence loop",
+ "description": "Build an execution loop that answers verification questions against the task draft and repeats self-correction until the evaluation and answers converge without further changes.",
+ "details": "Create `echo_synchron/verification/verifier_loop.py` containing `run_verification_loop(task: Task, max_iterations: int = 4) -> VerificationResult`. The loop submits generated verification questions to the model, assesses responses for required revisions, applies corrections, and computes a diff/stability metric between consecutive answers. The loop halts when answers reach convergence (diff equals zero or falls below threshold) or when max iterations are reached.",
+ "testStrategy": "tests/test_verifier_loop.py::test_verification_loop_repeats_until_convergence - Mocks changing responses on iteration 1 and identical responses on iteration 2, asserting the loop executes exactly 2 cycles before converging. Red before implementation, green after.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

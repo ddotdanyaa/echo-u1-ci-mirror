@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-fac-cloud-private-suite.2",
+ "source_row": "ROW-fac-cloud-private-suite",
+ "title": "Implement private matrix execution wrapper and secure data masking",
+ "description": "Create execution wrapper to execute the full 44-file suite safely in closed cloud environments without leaking coordinator data.",
+ "details": "Implement `FactoryPrivateRunner` in `scripts/factory_private_suite.py` to handle isolated test execution, environment context injection, and sanitization of backlog IDs and coordinator laptop paths before reporting execution metrics.",
+ "testStrategy": "tests/test_factory_private_suite.py::test_private_suite_execution_isolation - checks execution of closed suite without outputting raw backlog data or sensitive local paths.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-fac-neighbors.3",
+ "source_row": "ROW-fac-neighbors",
+ "title": "Enforce strict failure reporting for broken or unmeasured neighbor tests",
+ "description": "Ensure gate check logic treats broken neighbor tests (e.g., key name modifications) or unmeasured/failed test files as strict failures rather than skipped or passed gate checks.",
+ "details": "Update the gate validation summary in tests/test_factory_neighbours.py. If any individual neighbor test file fails or times out, set the overall neighbor test result to failed. Prevent any implicit skipping or masking of broken neighbor tests.",
+ "testStrategy": "tests/test_factory_neighbours.py::test_broken_neighbor_key_fails_gate — checks that broken neighbor tests (e.g., fac-self key name edit) result in an explicit gate failure rather than a pass/skip; red when broken neighbor tests pass the gate, green after strict status evaluation is enforced.",
+ "priority": "medium",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

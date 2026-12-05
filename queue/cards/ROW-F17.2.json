@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F17.2",
+ "source_row": "ROW-F17",
+ "title": "Integrate A/B experiment lifecycle into factory_loop execution cycle",
+ "description": "Connect factory_ab registry to factory_loop lifecycle hooks for arm resolution at launch, RUN event emission, and candidate auto-adoption.",
+ "details": "Hook factory_ab into factory_loop start sequence. On task RUN event, resolve task arm for active experiments (e.g., coder_model, candidate count). Apply winner parameters automatically upon experiment completion and write final resolution entry to growth.jsonl without requiring Opus model intervention.",
+ "testStrategy": "pytest tests/test_factory_loop.py::test_ab_loop_integration - Verifies task arm assignment during cycle start, growth record creation in growth.jsonl, and automated configuration update upon winner determination.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-F38.1",
+ "source_row": "ROW-F38",
+ "title": "Fix per-channel cooling and route ordering logic in Channel Router",
+ "description": "Ensure 429 rate-limit errors cool down specific channels instead of entire providers, update route ordering to respect reliability ratings and tier_floor, and exclude 100% 404 models.",
+ "details": "Modify cool() and apply_failure() in the channel routing module to check channel_id rather than provider_code when handling 429 responses. Update route_order selection logic to calculate dynamic reliability ratings and enforce tier_floor boundaries. Add tracking for 404 response rates to isolate and disable models with a 100% 404 failure rate until configuration changes.",
+ "testStrategy": "pytest tests/test_channel_router.py::test_minute_429_cools_single_channel - fails before fix by cooling entire provider, passes after by keeping sibling channels active.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

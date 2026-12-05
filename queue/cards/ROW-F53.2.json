@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F53.2",
+ "source_row": "ROW-F53",
+ "title": "Implement Mirror Integrity and HEAD Synchronization Verification",
+ "description": "Create automated verification tools to check that the echo-u1-ci-mirror repository strictly matches private HEAD and contains critical files like pool_k1_golden.json.",
+ "details": "Develop comparison logic between private HEAD state and mirror repo tree. Validate presence and matching checksums of critical artifacts such as pool_k1_golden.json across both repositories.",
+ "testStrategy": "pytest tests/test_mirror_sync.py::test_mirror_matches_head_and_golden_files - checks mirror consistency with private HEAD and validates pool_k1_golden.json presence (red before integrity checker implementation, green after).",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

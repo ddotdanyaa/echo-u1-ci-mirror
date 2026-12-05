@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-F20.1",
+ "source_row": "ROW-F20",
+ "title": "Audit and connect priority ruflo mechanism to factory_loop",
+ "description": "Analyze all 9 ruflo mechanisms against existing factory_loop logic, document explicit status or rejection rationale per project guidelines, and integrate the primary mechanism targeting the highest-frequency failure class.",
+ "details": "Inspect factory_loop against the 9 ruflo mechanisms. Determine the most prominent failure class in cheap model executions and integrate the matching ruflo mechanism (e.g., self-correction or verification step). Record a manifest covering all 9 mechanisms with either connection details or reasoned refusal.",
+ "testStrategy": "tests/factory_loop/test_ruflo_integration.py::test_ruflo_priority_mechanism_enabled_and_audit_manifest_complete verifies that the target ruflo mechanism is connected to factory_loop and intercepting the target failure class, and that all 9 mechanisms are explicitly accounted for in the registry. Fails before integrating the hook and manifest, passes after.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

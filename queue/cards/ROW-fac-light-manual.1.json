@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-fac-light-manual.1",
+ "source_row": "ROW-fac-light-manual",
+ "title": "Unify API Key Environment Variable Resolution Across Light Engine and Kilo",
+ "description": "Standardize environment variable usage so light engine, once(), and Kilo all read GOOGLE_GENERATIVE_AI_API_KEY consistently during manual runner execution without --channels.",
+ "details": "Update the light engine API key extraction logic to prioritize GOOGLE_GENERATIVE_AI_API_KEY (matching once() and Kilo) while maintaining backward-compatible fallback to GEMINI_API_KEY if needed. Ensure manual runner invocation without --channels resolves the same unified API key name across all execution modules.",
+ "testStrategy": "pytest tests/test_runner_config.py::test_api_key_unification_light_engine - checks that light engine resolves GOOGLE_GENERATIVE_AI_API_KEY when runner is invoked manually without --channels. Red before unification fix, green after.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

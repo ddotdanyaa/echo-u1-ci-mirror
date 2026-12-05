@@ -1,0 +1,14 @@
+{
+ "card_id": "ROW-F28.1",
+ "source_row": "ROW-F28",
+ "title": "NOT_CODE: Добавление строки с новым режимом в бэклог BACKLOG_ECHO.md",
+ "description": "Записать на будущее режим в BACKLOG_ECHO.md с низким приоритетом согласно требованиям ROW-F28.",
+ "details": "Добавить новую строку в файл BACKLOG_ECHO.md с низким приоритетом и описанием будущего режима ⟦слова владельца, строка в OWNER_WORDS.md не найдена⟧, меняющего число кандидатов, критиков и выбор моделей.",
+ "testStrategy": "",
+ "priority": "low",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "rejected",
+ "reason": "не код: Добавление строки с новым режимом в бэклог BACKLOG_ECHO.md"
+}

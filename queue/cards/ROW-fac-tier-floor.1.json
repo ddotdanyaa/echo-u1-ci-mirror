@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-fac-tier-floor.1",
+ "source_row": "ROW-fac-tier-floor",
+ "title": "Implement tier_floor reading and channel routing integration in agent factory",
+ "description": "Ensure the runner reads tier_floor from the task row (error memory D8) during channel selection, enabling the routing mechanism to respond to tier_floor values.",
+ "details": "Update agent_factory_runner.py and factory_channels.py to extract and pass the tier_floor parameter into the channel selection logic. Ensure fallback mechanisms handle missing or malformed tier_floor values safely.",
+ "testStrategy": "pytest tests/test_factory_channels.py::test_tier_floor_routing - verifies that the runner correctly reads tier_floor from the task row and alters the selected channel accordingly, failing before the patch and passing after.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

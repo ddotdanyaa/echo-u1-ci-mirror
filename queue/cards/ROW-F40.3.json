@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F40.3",
+ "source_row": "ROW-F40",
+ "title": "Implement dynamic candidate temperature variation and success rate measurement",
+ "description": "Ensure candidate tournament temperature changes across different attempts and measure success rate before and after changes.",
+ "details": "Modify the temperature selection logic for tournament candidates to ensure variability across attempts. Add logging and measurement scripts to record the success rate baseline and post-change metrics.",
+ "testStrategy": "pytest tests/test_tournament.py::test_candidate_temperature_variance - verifies temperature varies across multiple attempts and success rate metrics are logged, red before implementation and green after.",
+ "priority": "high",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

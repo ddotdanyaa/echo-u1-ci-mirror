@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-F27.3",
+ "source_row": "ROW-F27",
+ "title": "End-to-End Acceptance Test for Model Head Switching and Autonomous Pipeline",
+ "description": "Validate the end-to-end integration of the autonomous factory engine running on a small sample project with dynamically configured model heads.",
+ "details": "Construct an end-to-end integration test runner that configures different AI heads (e.g. alternate models/keys) via single configuration strings, runs a sample goal sentence, and validates that the autonomous factory generates, checks, and submits deliverables.",
+ "testStrategy": "tests/test_e2e_factory.py::test_e2e_autonomous_factory_with_head_switch - verifies end-to-end execution of a sample mini-project goal sentence using an alternative AI head configuration, asserting successful autonomous delivery and green test results.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-F44.3",
+ "source_row": "ROW-F44",
+ "title": "Implement Single-Command Emergency Stop and Automated Tag Rollback",
+ "description": "Create an emergency stop trigger and single-action rollback script restoring the system to the last verified green git tag.",
+ "details": "Develop emergency stop command/script that immediately terminates all night runner subprocesses, cleans lockfiles, and performs automated git reset/checkout to the most recent green release tag.",
+ "testStrategy": "tests/test_emergency_rollback.py::test_emergency_stop_and_rollback - Fails if emergency stop leaves lingering child processes or fails to restore working directory to the green tag; passes when full halt and rollback execute cleanly in one step.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

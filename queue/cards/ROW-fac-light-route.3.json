@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-fac-light-route.3",
+ "source_row": "ROW-fac-light-route",
+ "title": "Validate Gemma model tier routing under light engine conditions",
+ "description": "Add integration tests to ensure Gemma and small tier models are correctly selected during light route execution.",
+ "details": "Implement end-to-end test cases in test_factory_channels.py covering routing behavior when engine_request_count is 1 vs multi-step runs, ensuring Gemma model selection criteria match light engine constraints.",
+ "testStrategy": "tests/test_factory_channels.py::test_gemma_selected_for_light_engine - checks that Gemma model is selected for small tier light route tasks. Red before route_order parameter update, green after.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

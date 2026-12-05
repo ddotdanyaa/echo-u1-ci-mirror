@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-fac-self.1",
+ "source_row": "ROW-fac-self",
+ "title": "Fix node ID path sanitization and context_targets pre-check in runner",
+ "description": "Fix trial run bugs where safe_path strips colons from pytest node IDs and pre-check scans full files instead of context_targets.",
+ "details": "Update the safe_path utility function to properly handle or sanitize colon (':') characters used in pytest node IDs without truncating the path. Update the pre-check engine to restrict document checking to specified context_targets rather than counting whole file content.",
+ "testStrategy": "pytest tests/test_runner_utils.py::test_safe_path_node_id tests/test_precheck.py::test_context_targets_filtering - Red before updating colon sanitization and context target scoping, green after.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F32.2",
+ "source_row": "ROW-F32",
+ "title": "Replace Custom Critic with Open-Source Critic Gate Engine",
+ "description": "Integrate the open-source critic engine into the pipeline and ensure detection performance meets or exceeds the baseline.",
+ "details": "Refactor the critic module to replace the self-written logic with the open-source critic solution. Ensure configuration points to the locked repository version. Run detection against the 20 benchmark tasks to confirm error detection yield is at least equal to the legacy implementation.",
+ "testStrategy": "pytest tests/test_critic_engine.py::test_new_critic_detection_yield verifies that the new critic catches at least as many errors on the 20 benchmark tasks as the original custom critic. Fails (red) before replacing the engine, passes (green) after integration.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

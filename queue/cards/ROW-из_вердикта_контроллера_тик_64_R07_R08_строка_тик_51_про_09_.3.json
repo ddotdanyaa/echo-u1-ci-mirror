@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-из_вердикта_контроллера_тик_64_R07_R08_строка_тик_51_про_09_.3",
+ "source_row": "ROW-из_вердикта_контроллера_тик_64_R07_R08_строка_тик_51_про_09_",
+ "title": "Integrate Verification Logging and Autonomy Telemetry for factory/ready-4534085",
+ "description": "Add telemetry and status verification to report autonomous operation of factory/ready-4534085 and confirm compliance with mandate 14:07.",
+ "details": "Implement monitoring hooks and log exporters verifying autonomous state transitions and ensuring job 9131 remains untouched per owner directives ⟦OWNER_WORDS.md:27197⟧ ⟦OWNER_WORDS.md:27200⟧.",
+ "testStrategy": "tests/test_factory_ready_4534085.py::test_autonomy_telemetry_and_mandate_compliance - verifies telemetry output and non-interference with 9131; red before implementation, green after.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

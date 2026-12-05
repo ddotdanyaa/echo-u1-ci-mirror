@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-fac-b14-tails.1",
+ "source_row": "ROW-fac-b14-tails",
+ "title": "Fix Candidate Retention on Reviewer Failure and Unify Slot Constants",
+ "description": "Implement keep and park mechanisms for reviewer_failed state after ESCALATE_AFTER to prevent paid candidate loss, unify slot prefix constants across gate and runner, and handle non-slot environment BLOCKED policy.",
+ "details": "1. In candidate state machine / reviewer handling, add 'keep' and 'park' state transitions when reviewer_failed occurs post ESCALATE_AFTER to ensure paid candidates are preserved rather than dropped.\\n2. Define a single shared slot prefix constant in a shared constants module (e.g., `echo_synchron/constants.py`) and update both gate and runner modules to import and use it.\\n3. Resolve the issue where non-slot environment escalates to BLOCKED after 3 retries by implementing proper environment check branch.",
+ "testStrategy": "pytest tests/test_reviewer_escalation.py::test_reviewer_failed_after_escalate_preserves_candidate (Fails prior to fix as candidate is dropped; succeeds after keep and park logic is applied). pytest tests/test_slot_constants.py::test_gate_and_runner_share_slot_prefix (Verifies single source of truth for slot prefix).",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

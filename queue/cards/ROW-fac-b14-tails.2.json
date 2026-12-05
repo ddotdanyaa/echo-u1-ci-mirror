@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-fac-b14-tails.2",
+ "source_row": "ROW-fac-b14-tails",
+ "title": "Refactor Channel Quotas, Model Cool Storage, and Under-Reservation Multiplier",
+ "description": "Remove model_cool from channel_quotas, reactivate dead channel idle counters, and correct minor level minute under-reservation factor.",
+ "details": "1. Remove `model_cool` attributes and state logic from `channel_quotas` configuration/data structure and relocate it into dedicated model cooling state handlers.\\n2. Repair dead channel idle counter by re-linking metric ticks and state updates in channel worker loops.\\n3. Fix minute reservation logic for low level tasks to correctly calculate reservation quota, accounting for the 2.18x under-reservation delta.",
+ "testStrategy": "pytest tests/test_channel_quotas.py::test_model_cool_isolated_from_channel_quotas (Red before model_cool relocation; Green after). pytest tests/test_metrics.py::test_channel_idle_counter_increments (Checks idle counter ticks on idle state). pytest tests/test_reservation.py::test_minor_level_minute_reservation_scaling (Validates reservation formula fix).",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

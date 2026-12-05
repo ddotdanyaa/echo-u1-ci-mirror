@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-fac-light-telemetry.2",
+ "source_row": "ROW-fac-light-telemetry",
+ "title": "Update telemetry payload logging and metric reporting for LLM usage",
+ "description": "Ensure telemetry event emitters log accurate total token counts alongside breakdown fields without duplicating reasoning token counts.",
+ "details": "Refactor telemetry event reporting functions to emit detailed token breakdowns (prompt_tokens, completion_tokens, reasoning_tokens) while using the corrected actual_tokens calculation for aggregate telemetry metrics.",
+ "testStrategy": "tests/test_telemetry.py::test_telemetry_event_payload_tokens - verifies telemetry log payloads contain separate prompt_tokens, completion_tokens, reasoning_tokens, and correct actual_tokens summary. Fails (red) prior to payload refactoring and passes (green) after.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

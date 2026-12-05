@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-F20.3",
+ "source_row": "ROW-F20",
+ "title": "Integrate top-performing scheme family and demonstrate uplift on 20-task benchmark",
+ "description": "Select and connect the strongest proven workflow scheme or model family (backed by citation) into factory_loop and confirm measurable uplift on the 20 benchmark tasks against baseline.",
+ "details": "Implement the selected workflow scheme family (e.g., structured critique-and-refine or multi-step verification) referenced by established research. Wire the family into factory_loop pipeline configuration and execute comparative before/after runs on the 20 benchmark tasks to prove uplift.",
+ "testStrategy": "tests/factory_loop/test_scheme_benchmark_uplift.py::test_scheme_uplift_on_20_benchmark_tasks verifies that the connected scheme family executes the 20 benchmark tasks and demonstrates a statistically significant improvement in task pass rate over the baseline. Fails before wiring the selected scheme family, passes after.",
+ "priority": "high",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

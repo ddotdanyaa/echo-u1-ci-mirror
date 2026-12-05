@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-F53.3",
+ "source_row": "ROW-F53",
+ "title": "Integrate Automated Mirror Verification into CI Execution Pipeline",
+ "description": "Wire secret scanning and mirror sync integrity checks into automated CI pipeline runs.",
+ "details": "Integrate the secret scanner and mirror integrity checks into the continuous integration workflow, ensuring auto-verification runs on every CI pipeline execution.",
+ "testStrategy": "pytest tests/test_ci_pipeline.py::test_ci_auto_runs_mirror_verification_and_scanner - confirms CI pipeline executes sync verification and secret checks automatically per run (red before pipeline integration, green after).",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

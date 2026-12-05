@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-fac-light-manual.3",
+ "source_row": "ROW-fac-light-manual",
+ "title": "Integration Acceptance Testing for Manual Runner Execution without Channels",
+ "description": "Verify end-to-end execution of the manual runner launch flow when --channels flag is omitted.",
+ "details": "Construct integration test cases simulating manual CLI runner execution without --channels argument. Confirm proper initialization of light engine, unified API key retrieval, and review_model validation while ensuring standard channel loops remain unaffected.",
+ "testStrategy": "pytest tests/test_runner_manual.py::test_manual_runner_execution_no_channels - validates full manual runner startup without --channels using GOOGLE_GENERATIVE_AI_API_KEY and matched MODEL_ID. Red before tasks 1 & 2 fixes, green after.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

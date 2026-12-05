@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-F37.3",
+ "source_row": "ROW-F37",
+ "title": "Integrate Automated Test Integrity Verification on Export",
+ "description": "Add automated test integrity validation during test suite and matrix export operations.",
+ "details": "Integrate integrity validation routines directly into the export process. The check parses exported test manifests, checks syntax, verifies reference existence, and flags invalid or missing test definitions prior to dispatching cloud matrix shards.",
+ "testStrategy": "tests/test_export_integrity.py::test_export_auto_integrity_check - Verifies that running export automatically executes integrity checks and raises errors on corrupted or incomplete test sets. Fails prior to export hook integration and passes after.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

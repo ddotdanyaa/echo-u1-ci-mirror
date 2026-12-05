@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-F47.1",
+ "source_row": "ROW-F47",
+ "title": "Implement same_failure comparison logic and automatic quarantine release",
+ "description": "Fix same_failure matching so diagnostic line order does not affect no_effect detection, and implement automatic quarantine release after fixing an error class.",
+ "details": "Update the failure evaluation routine to normalize and sort diagnostic lines before comparing failure signatures, ensuring order independence for no_effect identification. Implement a recovery handler that monitors error class resolution status and automatically clears quarantine flags on affected queue cards.",
+ "testStrategy": "tests/test_hygiene_quarantine.py::test_same_failure_order_independence_and_auto_unquarantine (verifies same_failure returns True regardless of diag line order and quarantine is cleared after error class fix; red before fix, green after)",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

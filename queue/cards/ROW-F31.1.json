@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-F31.1",
+ "source_row": "ROW-F31",
+ "title": "Integrate open-source RepoMap/tree-sitter module into F09 file selection pipeline",
+ "description": "Replace custom file picking and context slicing logic in F09 with a proven open-source module (such as tree-sitter/RepoMap), recording its exact source and pinned version.",
+ "details": "Install and configure an open-source task slicer/repo map dependency (e.g., tree-sitter / aider RepoMap module). Record the module name and version explicitly in configuration and dependency files (e.g., pyproject.toml / requirements.txt). Route F09 context building and file selection entirely through this external module.",
+ "testStrategy": "pytest tests/f09/test_repomap_integration.py::test_f09_uses_external_repomap_slicer - Verifies that F09 file selection invokes the external parser, outputs expected file contexts, and logs the pinned module version. Red before the module integration, green after routing F09 through the module.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

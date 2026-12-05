@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-F27.1",
+ "source_row": "ROW-F27",
+ "title": "Implement Configurable AI Head Model and Key Management",
+ "description": "Abstract LLM provider initialization so that the active AI head model (e.g. Opus to another model) and API keys can be switched via a single configuration parameter.",
+ "details": "Create a unified LLM factory interface that reads AI head selection and API key mappings from environment variables or a unified configuration file. Ensure no hardcoded model names exist in execution logic. Implement model adapter factory logic: factory.get_head_model(config_key).",
+ "testStrategy": "tests/test_ai_head_config.py::test_switch_ai_head_via_single_config_setting - verifies that changing the configuration setting dynamically switches the active LLM head adapter and API key set from default Opus to an alternative model without changing application source code.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

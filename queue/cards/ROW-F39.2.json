@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F39.2",
+ "source_row": "ROW-F39",
+ "title": "Implement file-level cooling on EmptyAnswer, Retry-After header parsing, and truncation detection",
+ "description": "Add file-specific cooling when encountering EmptyAnswer on large files, parse Retry-After headers, calculate dynamic timeouts based on model speed, and detect silent OpenRouter context truncation.",
+ "details": "Update the error handling and resilience manager to place only the specific file into cooling status rather than disabling the entire model when EmptyAnswer occurs on large files. Parse HTTP Retry-After headers to enforce exact backoff durations. Implement dynamic timeout calculations based on expected model generation speed and payload size. Add explicit checks for OpenRouter response headers and finish_reason to detect silent context truncation.",
+ "testStrategy": "pytest tests/test_resilience_cooling.py::test_file_cooling_and_retry_after - verifies that EmptyAnswer triggers cooling for the specific file only, Retry-After headers set backoff accurately, and truncated responses are flagged.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

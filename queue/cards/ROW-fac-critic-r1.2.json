@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-fac-critic-r1.2",
+ "source_row": "ROW-fac-critic-r1",
+ "title": "Refine context window scoring and definition fitting (fac_context_scoring, fac_context_fit)",
+ "description": "Update factory context scoring to eliminate generic title stop-words and improve context window sizing to keep class methods and definitions up to 6000 chars intact.",
+ "details": "In the factory context scoring module, ignore common header noise words ('task', 'not') and prioritize substantive target identifiers such as 'neighbours' or 'summary'. In the context fitting logic, ensure definitions falling between available remaining space and 6000 characters are preserved instead of dropped entirely, and preserve methods contained within classes targeted by the header without slicing them mid-definition.",
+ "testStrategy": "pytest tests/test_factory_context.py::test_context_scoring_keywords_and_fit - verifies target terms 'neighbours' and 'summary' outrank stop-words, and class methods under 6000 characters are retained in full (fails before change, passes after).",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

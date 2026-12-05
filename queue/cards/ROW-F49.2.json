@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F49.2",
+ "source_row": "ROW-F49",
+ "title": "Preserve comments and update locator for nested methods and decorators",
+ "description": "Refactor _replace_function and code locator logic to accurately locate nested functions, methods, and decorated blocks while preserving leading comments.",
+ "details": "Update _replace_function to calculate line ranges including preceding comments and decorators instead of stripping comments above 'def'. Enhance structural code search to locate nested methods within classes or parent functions without losing context or dropping attached comments.",
+ "testStrategy": "pytest tests/test_code_replacement.py::test_replace_function_preserves_comments_and_nested_defs - Verifies that editing a target function retains preceding comments and accurately targets decorated or nested methods. Test is RED before update and GREEN after.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

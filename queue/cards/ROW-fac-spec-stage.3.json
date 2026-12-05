@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-fac-spec-stage.3",
+ "source_row": "ROW-fac-spec-stage",
+ "title": "Integrate specification stage into factory execution cycle loop",
+ "description": "Update the core factory execution cycle loop to strictly enforce the sequence: Relevance Check -> Opus Specification Stage -> Failing Test Creation -> Code Implementation.",
+ "details": "Modify `triage/cycle.py` to route all incoming ECHO backlog rows through `validate_backlog_relevance` and `generate_patch_spec` before invoking downstream coding models (Flash Lite). Ensures ambiguous or invalid tasks never reach the coding factory.",
+ "testStrategy": "pytest tests/test_triage_cycle.py::test_cycle_enforces_spec_stage_pipeline - checks that the cycle pipeline halts invalid tasks and passes only verified patch specs with failing tests to the code implementation phase (red before pipeline integration, green after).",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

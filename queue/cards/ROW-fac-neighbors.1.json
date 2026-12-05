@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-fac-neighbors.1",
+ "source_row": "ROW-fac-neighbors",
+ "title": "Refactor factory neighbor test execution to run each neighbor file individually",
+ "description": "Modify tests/test_factory_neighbours.py to iterate and execute each neighboring test file in its own isolated pytest subprocess instead of bundling all 6 files into a single pytest command.",
+ "details": "In tests/test_factory_neighbours.py, split the neighbor file execution logic. Find all neighbor test files (e.g., 6 files including fac-self), loop through each file individually, and execute `pytest <single_file>` in a subprocess. Collect results per file.",
+ "testStrategy": "tests/test_factory_neighbours.py::test_run_neighbors_individually — verifies that each neighbor file is invoked in its own isolated subprocess call rather than batched together; fails (red) when batch execution is used, passes (green) after refactoring to single-file iteration.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

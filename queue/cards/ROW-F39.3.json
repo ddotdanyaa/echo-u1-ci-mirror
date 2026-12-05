@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F39.3",
+ "source_row": "ROW-F39",
+ "title": "Implement usage tracking for non-standard fields and extended key verification",
+ "description": "Collect token usage from non-standard API response payloads and extend key validation checks to verify tool_calls and SEARCH/REPLACE format compliance.",
+ "details": "Enhance usage metric extraction to parse provider-specific non-standard fields (e.g., custom usage objects or non-standard token count keys). Extend the API key verification workflow to perform functional validation requests testing tool_calls support as well as proper SEARCH/REPLACE format output parsing.",
+ "testStrategy": "pytest tests/test_usage_key_verification.py::test_usage_parsing_and_key_check - verifies token usage collection across non-standard fields and validates API key capability checks for tool_calls and SEARCH/REPLACE output formatting.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

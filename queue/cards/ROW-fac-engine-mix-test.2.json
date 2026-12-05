@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-fac-engine-mix-test.2",
+ "source_row": "ROW-fac-engine-mix-test",
+ "title": "Implement Light engine fault handling, strikes, ReviewFault, and request booking tests",
+ "description": "Add comprehensive test coverage for Light engine reviewer failures, strike counters, ReviewFault propagation, and single request booking.",
+ "details": "Implement test cases in tests/test_light_engine_faults.py simulating reviewer failures using the Light engine. Validate that reviewer failure records a strike, raises a ReviewFault exception correctly, and holds a single request booking without leaking reservations.",
+ "testStrategy": "pytest tests/test_light_engine_faults.py::test_light_engine_reviewer_strike_fault_and_booking checking strike accumulation, ReviewFault exception propagation, and single request booking under Light engine failures. Fails before handling logic implementation, passes after.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

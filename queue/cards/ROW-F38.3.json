@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-F38.3",
+ "source_row": "ROW-F38",
+ "title": "Add Nemotron reviewer integration and daily ID replacement mechanism",
+ "description": "Enable Nemotron as a reviewer model in the router configuration and implement automated daily replacement of broken model/key IDs.",
+ "details": "Add Nemotron API integration adapters and update routing configs to mark Nemotron as an eligible reviewer model. Implement scheduled daily health checks that flag non-working key/model IDs and replace them with healthy fallback IDs from the pool.",
+ "testStrategy": "pytest tests/test_nemotron_reviewer.py::test_nemotron_reviewer_routing_and_id_rotation - checks Nemotron reviewer invocation and fallback rotation.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

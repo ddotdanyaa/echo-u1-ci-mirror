@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-из_вердикта_контроллера_тик_48_R19.1",
+ "source_row": "ROW-из_вердикта_контроллера_тик_48_R19",
+ "title": "Create regression test for ruflo_glue.mjs queue metrics",
+ "description": "Implement test coverage in tests/test_ruflo_glue.py to verify queue metric reporting when --running, --queued, and --done flags are empty.",
+ "details": "Create test case in tests/test_ruflo_glue.py executing ruflo_glue.mjs with empty queue arguments. Assert output reports 0 instead of UNMEASURED.",
+ "testStrategy": "tests/test_ruflo_glue.py::test_empty_queue_metrics_return_zero checks ruflo_glue.mjs output when running/queued/done parameters are empty; expects count 0 instead of UNMEASURED; red before code fix, green after fix.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

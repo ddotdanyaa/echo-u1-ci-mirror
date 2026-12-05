@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-fac-cloud-private-suite.1",
+ "source_row": "ROW-fac-cloud-private-suite",
+ "title": "Implement factory file discovery and private suite loader",
+ "description": "Develop a discovery module to locate and load all 44 factory files, including runner, queue, triage, and decomposition modules for closed execution.",
+ "details": "Create `scripts/factory_private_suite.py` with file discovery functions that scan the full factory directory tree. Ensure it detects all 44 factory files (including runner, queue, triage, and decomposition files) and builds a unified execution manifest.",
+ "testStrategy": "tests/test_factory_private_suite.py::test_discover_all_factory_files - verifies discovery returns 44 files including restricted triage and queue files.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-F21.1",
+ "source_row": "ROW-F21",
+ "title": "Implement task-type specific self-verification question generator",
+ "description": "Create a question generation component that analyzes task context and produces targeted verification questions tailored to specific task categories (code, research, text).",
+ "details": "Create `echo_synchron/verification/question_generator.py` with `generate_verification_questions(task_type: str, task_context: dict) -> list[str]`. Define question templates and prompt strategies ensuring that code tasks check logic, syntax, and edge cases; research tasks check source validity, factual consistency, and citations; and text tasks check tone, structure, and clarity. Ensure output questions dynamically adapt to task payload.",
+ "testStrategy": "tests/test_verification_questions.py::test_generate_distinct_questions_per_task_type - Verifies that passing 'code', 'research', and 'text' task types yields distinct, domain-specific question sets with zero unexpected overlap. Red before module creation, green after implementation.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

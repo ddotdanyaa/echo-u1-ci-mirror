@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-F30.1",
+ "source_row": "ROW-F30",
+ "title": "Capture and trim pytest failure output and stacktrace in runner",
+ "description": "Inspect and update the test runner to extract full failure output and trim stacktraces down to relevant project frames instead of passing only block/test names.",
+ "details": "Analyze current runner execution logic. Implement a failure formatter that captures stdout/stderr and pytest report details (AssertionError, traceback). Add trimming logic to strip runner internals, test runner boilerplate, or standard library frames outside the tested codebase while preserving the assertion failure and the specific project line raising the exception.",
+ "testStrategy": "pytest tests/runner/test_failure_formatter.py::test_captures_and_trims_pytest_failure_output - verifies runner extracts precise error message and trimmed traceback when a test fails; fails prior to runner parsing enhancement, passes after.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

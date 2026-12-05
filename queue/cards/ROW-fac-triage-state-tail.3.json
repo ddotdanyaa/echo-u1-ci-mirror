@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-fac-triage-state-tail.3",
+ "source_row": "ROW-fac-triage-state-tail",
+ "title": "Add regression integration tests for rows E59.1 and W07",
+ "description": "Verify end-to-end triage processing for backlog rows corresponding to E59.1 (duplicate marker) and W07 (process rule with state tail).",
+ "details": "Add integration test cases in tools/tests/test_agent_factory_import.py simulating backlog row E59.1 (containing duplicate marker in owner comment) and W07 (process rule with tail state) to ensure E59.1 is ignored and W07 is handled correctly according to new triage rules.",
+ "testStrategy": "pytest tools/tests/test_agent_factory_import.py::test_triage_e59_1_and_w07_cases - verifies full import pipeline correctly ignores row E59.1 and correctly triages W07. Fails before fix, passes after fix.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

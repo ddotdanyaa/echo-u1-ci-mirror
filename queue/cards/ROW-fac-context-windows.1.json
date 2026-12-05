@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-fac-context-windows.1",
+ "source_row": "ROW-fac-context-windows",
+ "title": "Implement context windows and slicing logic in factory_context",
+ "description": "Refactor tools/factory_context.py to replace strict truncation with smart context windows around keywords, ensuring whole lines are never cut and inner named scopes like closures and nested functions are discovered and included as candidates.",
+ "details": "Update tools/factory_context.py to parse and extract the innermost named parts of large classes or functions. Implement sliding or keyword-based windows rather than slicing at rigid character limits (e.g., max 40 lines around key identifiers), ensuring critical methods like _apply_one or nested neighbours are fully surfaced to the coder prompt.",
+ "testStrategy": "pytest tests/test_factory_context_windows.py -k test_nested_functions_and_windows, which verifies that inner functions and keyword-based context windows are correctly extracted instead of truncating large classes at 6000 chars, failing before the patch and passing after.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

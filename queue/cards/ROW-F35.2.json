@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F35.2",
+ "source_row": "ROW-F35",
+ "title": "Refactor pool slot allocation to single-slot per task, support 60+ workers, and eliminate tasklist calls",
+ "description": "Adjust concurrency model so each task occupies exactly 1 slot instead of up to 8, scale worker limits to 60+, and remove external tasklist process polling for git verification.",
+ "details": "Locate slot allocation logic and cap task consumption to 1 slot per job. Adjust worker pool semaphore and pool configuration to cleanly scale to 60+ concurrent workers without deadlock or slot starvation. Remove shell/subprocess calls to 'tasklist' used for checking git processes and replace with direct process handles or psutil checks.",
+ "testStrategy": "tests/test_pool_concurrency.py::test_single_slot_allocation_and_sixty_plus_workers - asserts each queued task acquires exactly 1 slot, simulates 60+ concurrent worker threads/processes successfully, and inspects executed subprocess commands to ensure 'tasklist' is never invoked. Fails when tasks grab up to 8 slots or call tasklist, passes after refactoring.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

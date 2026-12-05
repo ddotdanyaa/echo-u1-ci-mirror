@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-fac-unit-red-reason.1",
+ "source_row": "ROW-fac-unit-red-reason",
+ "title": "Capture failure diagnostic string (diag) in agent_factory_runner.py",
+ "description": "Extract failure details and diagnostic output (diag) when unit tests fail against the base database runner in agent_factory_runner.py.",
+ "details": "Modify execution and exception handling in agent_factory_runner.py to capture test failure stack trace and diagnostic message (diag) when running database unit tests. Ensure the diag output is stored and formatted for reviewer consumption.",
+ "testStrategy": "tests/test_agent_factory_runner.py::test_capture_unit_test_failure_diag - verifies that when a database test fails, the diagnostic string (diag) is correctly captured instead of being suppressed. Red before implementation, green after.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F32.3",
+ "source_row": "ROW-F32",
+ "title": "Multi-Repository Validation and Gate Execution",
+ "description": "Validate that the new critic gate runs correctly and passes tests on a second target repository.",
+ "details": "Configure critic gate execution for multi-repo compatibility. Run gate checks against a secondary test repository to ensure portability, proper setup of gate boundaries, and error-free execution across different codebase structures.",
+ "testStrategy": "pytest tests/test_critic_multi_repo.py::test_critic_gate_second_repository verifies that the critic gate completes analysis and outputs correct analysis logs on a second repository. Fails (red) before multi-repo adapter configuration, passes (green) after.",
+ "priority": "medium",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F46.2",
+ "source_row": "ROW-F46",
+ "title": "Enforce Single-Executor Assignment and In-Flight Task Deduplication",
+ "description": "Ensure that in any research run, one question is routed to exactly one executor and identical tasks are not launched concurrently.",
+ "details": "Introduce an in-flight task lock or dispatch coordinator. Normalize incoming research questions and use a locking mechanism (e.g., distributed lock or state-machine mutex) to ensure that if a question is already being processed, concurrent duplicate requests either join the pending result listener or are skipped, guaranteeing 1 question = 1 executor.",
+ "testStrategy": "pytest tests/test_research_dispatcher.py::test_single_executor_and_concurrency_lock - dispatches identical questions concurrently and asserts only one worker executes while concurrent duplicates are blocked/reused; red before fix, green after.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

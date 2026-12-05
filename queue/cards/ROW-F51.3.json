@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F51.3",
+ "source_row": "ROW-F51",
+ "title": "Implement automated 20-task refactoring triggers and large task progress tracking",
+ "description": "Add task workspace automation to auto-track progress on large tasks and trigger a refactoring task after every 20 accepted tasks.",
+ "details": "Create an event hook in the task manager that tracks accepted tasks. Maintain an internal task counter that automatically spawns a dedicated refactoring task upon every 20th accepted task. Extend workspace task tracking to measure and auto-update progress metrics for large multi-subtask items.",
+ "testStrategy": "pytest tests/test_task_automation.py::test_refactoring_trigger_every_20_tasks - simulates completion of 20 tasks and verifies that a refactoring task is automatically enqueued and progress tracking is updated. Fails before event trigger integration and succeeds after.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

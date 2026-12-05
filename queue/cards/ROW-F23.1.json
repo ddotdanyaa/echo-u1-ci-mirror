@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-F23.1",
+ "source_row": "ROW-F23",
+ "title": "Implement 5-Minute Timeout for Loop HOLD State and Alternative Task Switching",
+ "description": "Ensure the loop does not remain in HOLD for longer than 5 minutes when tasks exist by auto-unblocking tasks or selecting alternative READY tasks and rerouting dead paths.",
+ "details": "Modify the task coordination loop (e.g. in `scripts/factory_next.py` and execution runner) to track hold/lock durations. When a task block or dependency wait exceeds 300 seconds (5 minutes), issue an UNBLOCK event with reason and expiry, bypass stale locks or drop block dependencies, and switch execution to available READY tasks. Implement fallback route selection after 5 minutes of dead routing.",
+ "testStrategy": "pytest tests/test_coordinator_hold.py::test_hold_timeout_unblocks_or_switches - checks that if tasks remain blocked for >300s, the coordinator releases the lock or picks another READY task instead of holding indefinitely. Red (fails) before fix, green (passes) after.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

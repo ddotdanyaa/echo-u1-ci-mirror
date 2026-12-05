@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-F25.1",
+ "source_row": "ROW-F25",
+ "title": "Port and fix 22 failed ECHO tasks to unified architecture using ControlledMedia",
+ "description": "Port implementations and guardian test cases from legacy branches (H6, H7, integ-c15) into the unified architecture for the 22 failed backlog rows, replacing mock fixtures with real ControlledMedia instances.",
+ "details": "Integrate code visibility adjustments from F10 and pipeline splitter F09. For each of the 22 open failing items, cherry-pick/port legacy branch commits onto the unified architecture branch. Ensure each item wires into the unified audio/video processing pipeline using real ControlledMedia rather than detached mocks. Format commit messages as `<ID>: <summary>` for traceability.",
+ "testStrategy": "pytest tests/echo/test_f25_migrated_pipeline.py::test_legacy_branches_controlled_media_migration - verifies that legacy media pipeline routines from H6, H7, and integ-c15 execute successfully with ControlledMedia; test is RED before porting and GREEN after.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

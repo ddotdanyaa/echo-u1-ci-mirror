@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F48.3",
+ "source_row": "ROW-F48",
+ "title": "Implement structural outline for large JSON files and Markdown tables",
+ "description": "Extend the code map outline builder to extract structural representations of large JSON structures and Markdown tables.",
+ "details": "1. Add JSON outline extractor that summarizes top-level and nested key hierarchies, array shapes, and data types without loading full payload into context.\n2. Add Markdown table outline extractor that identifies table headers, column names, and row counts.\n3. Integrate both extractors into the main outline generation pipeline.\n4. Pseudo-code:\n```python\ndef generate_json_outline(json_data, max_depth=2):\n    if isinstance(json_data, dict):\n        return {k: generate_json_outline(v, max_depth-1) for k, v in json_data.items() if max_depth > 0}\n    elif isinstance(json_data, list):\n        return [f'Array[{len(json_data)}]']\n    return type(json_data).__name__\n```",
+ "testStrategy": "tests/test_outline_parser.py::test_json_and_markdown_table_outline - Verifies that code map outline correctly renders key structures of large JSON files and headers/column definitions of Markdown tables. Fails (red) before parser extension, passes (green) after completion.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

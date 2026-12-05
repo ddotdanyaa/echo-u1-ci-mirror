@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F37.2",
+ "source_row": "ROW-F37",
+ "title": "Implement Historical Duration-Based Cloud Matrix Shard Balancer",
+ "description": "Develop matrix shard partitioning based on historical test duration data (--durations) ensuring the maximum shard execution tail is within 1.5x of the average shard duration.",
+ "details": "Create a shard distribution algorithm (such as Longest Processing Time greedy partition) that processes historical execution durations for test cases. Replace alphabetical sharding with duration-based balancing across configured cloud matrix shards, enforcing the metric limit where max shard duration <= 1.5 * average shard duration.",
+ "testStrategy": "tests/test_shard_balancing.py::test_shard_balancing_max_tail_ratio - Validates that matrix partitioner produces shards where max_shard_duration / average_shard_duration <= 1.5 using test duration fixtures. Fails under default alphabetical split and passes under duration-based partitioner.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

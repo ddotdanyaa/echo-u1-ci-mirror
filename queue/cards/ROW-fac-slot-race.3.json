@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-fac-slot-race.3",
+ "source_row": "ROW-fac-slot-race",
+ "title": "Fix stale slot deletion race condition in coord/night_guard.py",
+ "description": "Apply unique renaming pattern prior to directory removal in coord/night_guard.py.",
+ "details": "Update the stale slot removal procedure in coord/night_guard.py to mirror the unique renaming fix in factory_gate._take_slot and coord/verify_run.py. Rename expired slot folders to unique identifiers before performing rmdir.",
+ "testStrategy": "pytest tests/test_night_guard.py::test_night_guard_stale_slot_cleanup_race - Verifies that stale slot cleanup in coord/night_guard.py uses unique directory renaming prior to rmdir. Red before fix, green after fix.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

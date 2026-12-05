@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-fac-parallel.1",
+ "source_row": "ROW-fac-parallel",
+ "title": "Implement free memory check threshold (>= 2.6 GB) for spawning second Kilo instance",
+ "description": "Restrict the execution of a second Kilo process to environments with at least 2.6 GB of available system memory.",
+ "details": "Add a memory checking routine using system metrics (e.g. psutil.virtual_memory().available) prior to spawning or initializing the second Kilo process. If available memory is less than 2.6 GB (2,791,728,742 bytes or 2.6 * 1024^3), prevent launching the second instance and remain in single-worker mode.",
+ "testStrategy": "pytest tests/test_kilo_parallel.py::test_second_kilo_memory_threshold - verifies that the second Kilo process is only spawned when free memory >= 2.6 GB and blocked when under 2.6 GB. Fails (red) prior to adding the check, passes (green) after.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

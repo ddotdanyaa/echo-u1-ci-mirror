@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-fac-light-edits.3",
+ "source_row": "ROW-fac-light-edits",
+ "title": "Store failed model responses in staging answers folder (fac_light_answers)",
+ "description": "Save up to 200 recent failed model raw outputs in local `<staging>/answers/` directory without polluting candidate outputs.",
+ "details": "Modify `agent_factory_runner.py` to write raw failed model responses into `<staging>/answers/` folder. Implement rotation/pruning logic to maintain only the latest 200 answers. Ensure these stored answers remain local to staging and are excluded from final code build candidates.",
+ "testStrategy": "`tests/test_agent_factory_runner.py::test_fac_light_answers` - Checks that failed coder answers are saved into `<staging>/answers/`, older files are pruned past 200 items, and candidate output excludes staging answers. Fails on HEAD (red), passes after implementation (green).",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

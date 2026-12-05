@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-F43.3",
+ "source_row": "ROW-F43",
+ "title": "Remediate top 10 factory weaknesses identified during stress audit",
+ "description": "Fix at least 10 recorded factory weaknesses, ensuring thread safety, robust file locking, and multi-fold execution speedup.",
+ "details": "Implement individual fixes across factory pipeline components: introduce robust file lock acquisition with timeouts, handle API rate-limit backoff dynamically, optimize job queue dispatching, and resolve concurrency bottlenecks. Verify all 10 remediated issues pass individual regression tests.",
+ "testStrategy": "tests/test_factory_weaknesses_remediation.py::test_top_ten_weaknesses_resolved verifies that at least 10 specific weakness regression scenarios pass successfully under stress conditions. Red before individual bug fixes are applied; green after all 10 factory fixes are committed and verified.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-fac-unit-red-reason.2",
+ "source_row": "ROW-fac-unit-red-reason",
+ "title": "Pass failure diagnostic (diag) to unit_test reviewer",
+ "description": "Update reviewer payload generation in agent_factory_runner.py to forward the captured diagnostic string (diag) to the unit_test reviewer.",
+ "details": "Update the response/payload generation function in agent_factory_runner.py that communicates with the unit_test reviewer. Include the captured diag string and failure check details in the review context.",
+ "testStrategy": "tests/test_agent_factory_runner.py::test_pass_diag_to_unit_test_reviewer - verifies that the unit_test reviewer receives the diagnostic payload upon test failure. Red before payload update, green after.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

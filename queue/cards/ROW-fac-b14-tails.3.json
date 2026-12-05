@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-fac-b14-tails.3",
+ "source_row": "ROW-fac-b14-tails",
+ "title": "Implement Daily Throttle for Idle Timeouts",
+ "description": "Add daily request rate-limiting and throttle control for idle timeouts to prevent exhausting daily API request quotas during idle cycles.",
+ "details": "1. Introduce a daily throttle mechanism ('daily brake') in the timeout handler loop.\\n2. Track idle timeout counts and daily query burn per channel/model.\\n3. Automatically halt or back off idle requests when the daily safety limit threshold is reached.",
+ "testStrategy": "pytest tests/test_timeouts.py::test_idle_timeout_daily_brake_throttles_requests (Fails when idle timeouts burn unconstrained daily requests; passes when daily throttle caps requests and enters backoff).",
+ "priority": "medium",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-F49.1",
+ "source_row": "ROW-F49",
+ "title": "Enhance SEARCH/REPLACE block parser and multi-location diff processing",
+ "description": "Fix SEARCH/REPLACE block parsing logic to handle mid-line separators, ignore model reasoning lines, support multi-block diffs in long files, and handle missing SEARCH targets appropriately.",
+ "details": "Update the SEARCH/REPLACE parsing logic so block markers (<<<<<<< SEARCH, =======, >>>>>>> REPLACE) are matched strictly as line-level delimiters, preventing mid-line '=======' occurrences inside string literals or comments from breaking block splitting. Filter out reasoning prose outside block markers. Support applying multiple SEARCH/REPLACE blocks across different sections of a single long file during a single pass.",
+ "testStrategy": "pytest tests/test_search_replace_parser.py::test_parser_handles_inline_separators_and_reasoning - Verifies that the parser does not truncate blocks on mid-line '=======' and ignores external model reasoning text. Test is RED before the parsing update and GREEN after.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

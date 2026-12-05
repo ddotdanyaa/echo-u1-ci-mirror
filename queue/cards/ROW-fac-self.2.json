@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-fac-self.2",
+ "source_row": "ROW-fac-self",
+ "title": "Implement factory self-building configuration and self_once.py runner script",
+ "description": "Create the secondary loop runner and configuration targeting the agent-factory repository with dedicated state directory and fac-* backlog items.",
+ "details": "Implement C:\\agent-factory\\coord\\self_once.py accepting <code_file> <plan_file> parameters for single runner passes on the factory repo checkout. Configure state-dir isolation for the factory loop, read tasks prefixed with fac-*, and implement mutual exclusion locking to ensure Kilo K=1 runs sequentially between ECHO and factory loops.",
+ "testStrategy": "pytest tests/test_self_once.py::test_single_runner_pass tests/test_scheduler.py::test_kilo_mutual_exclusion - Red before self_once script and K=1 queue locking exist, green after execution.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

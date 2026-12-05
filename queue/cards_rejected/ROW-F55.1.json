@@ -1,0 +1,14 @@
+{
+ "card_id": "ROW-F55.1",
+ "source_row": "ROW-F55",
+ "title": "NOT_CODE: Row F55 is a prompt engineering and personalization configuration task without software code requirements",
+ "description": "Row F55 specifies a communication style update for the assistant requiring direct answers, simple language, and pointing out incorrect problem framing without writing actual product code.",
+ "details": "Update the personalization settings and project configuration rules as specified by the owner to enforce direct responses, simple language, objective answers, and correction of inaccurate premises without repetitive prompting.",
+ "testStrategy": "",
+ "priority": "medium",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "rejected",
+ "reason": "не код: Row F55 is a prompt engineering and personalization configuration task without software code requirements"
+}

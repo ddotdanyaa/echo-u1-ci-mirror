@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-fac-light-edits.1",
+ "source_row": "ROW-fac-light-edits",
+ "title": "Implement detailed edit block failure note (fac_light_note_block)",
+ "description": "Include target file name, failed edit block details, and first line in feedback notes when code editing fails.",
+ "details": "Update feedback generation logic in `agent_factory_runner.py` when an edit block application fails. Ensure the note explicitly names the failed edit block, the target file path, and the first line of the block to provide actionable retry context. Reference: ⟦OWNER_WORDS.md:27255⟧.",
+ "testStrategy": "`tests/test_agent_factory_runner.py::test_fac_light_note_block` - Verifies that retry prompt note includes target filename, block content, and first line on patch failure. Fails on HEAD (red), passes after updating feedback formatter (green).",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

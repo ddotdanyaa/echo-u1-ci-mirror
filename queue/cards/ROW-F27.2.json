@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F27.2",
+ "source_row": "ROW-F27",
+ "title": "Develop Autonomous One-Sentence Goal Execution Engine",
+ "description": "Build an autonomous loop that accepts a single sentence goal, decomposes requirements, executes work items, and verifies completion without manual intervention.",
+ "details": "Implement an orchestrator pipeline taking a single goal string. The engine prompts the configured AI head to generate task steps, executes each step, calls internal verification/testing routines, and finishes upon goal completion.",
+ "testStrategy": "tests/test_autonomous_engine.py::test_autonomous_execution_from_single_goal_sentence - runs a mock small project goal through the autonomous factory engine and verifies that tasks are decomposed, executed, and verified automatically to completion without human intervention.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

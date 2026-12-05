@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-fac-slot-race.2",
+ "source_row": "ROW-fac-slot-race",
+ "title": "Fix stale slot deletion race condition in coord/verify_run.py",
+ "description": "Apply unique renaming pattern prior to directory removal in coord/verify_run.py.",
+ "details": "Refactor slot cleanup logic in coord/verify_run.py to match the implementation in factory_gate._take_slot. Stale or expired slot directories must be atomically renamed to a unique temporary path before executing rmdir/cleanup routines.",
+ "testStrategy": "pytest tests/test_verify_run.py::test_verify_run_stale_slot_cleanup_race - Verifies that expired slot directory removal in coord/verify_run.py renames the slot to a unique path before deletion. Red before fix, green after fix.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-fac-env-streak.1",
+ "source_row": "ROW-fac-env-streak",
+ "title": "Update triage_portion signature and state handling for env_streak",
+ "description": "Modify triage_portion to accept the env_streak counter parameter and return its updated value after evaluation.",
+ "details": "In the triage module, update triage_portion(..., env_streak: int = 0) -> Tuple[..., int] (or equivalent result structure). Implement logic to increment or reset env_streak depending on consecutive environment results and ensure the updated value is returned to the caller.",
+ "testStrategy": "pytest tests/test_triage.py::test_triage_portion_receives_and_updates_env_streak - validates env_streak is correctly incremented or reset and returned; fails (red) before signature/logic update, passes (green) after.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

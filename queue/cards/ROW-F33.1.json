@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-F33.1",
+ "source_row": "ROW-F33",
+ "title": "Audit and remove unconfirmed coordinator self-prohibitions from project rules and hooks",
+ "description": "Audit project documentation, rules, and git hooks to compile a list of active self-prohibitions. Cross-reference each with owner words in OWNER_WORDS.md and remove all unconfirmed open-source module usage bans.",
+ "details": "1. Inspect rule files, lint settings, and scripts in hooks for bans on importing open-source packages.\\n2. Create a log file docs/self_prohibitions.md listing each prohibition, its reason, deadline, and reference to OWNER_WORDS.md if any.\\n3. Remove prohibitions that lack explicit owner backing from rules and configuration hooks, enabling open-source solution usage.",
+ "testStrategy": "tests/test_rules_audit.py::test_no_unconfirmed_prohibitions_in_rules checks that project rule configs and hook scripts do not contain unverified open-source bans. Fails when legacy prohibitions exist without owner reference and passes when cleaned.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-из_вердикта_контроллера_тик_48_R19.3",
+ "source_row": "ROW-из_вердикта_контроллера_тик_48_R19",
+ "title": "Verify queue counting with edge cases and parameter combinations",
+ "description": "Ensure ruflo_glue.mjs correctly handles combinations of empty, zero, and positive queue counts without regression.",
+ "details": "Add parameterized test cases in tests/test_ruflo_glue.py testing combinations of missing flags, partial empty values, zero values, and valid integer counts.",
+ "testStrategy": "tests/test_ruflo_glue.py::test_queue_metrics_parameter_combinations validates output across missing, empty, zero, and positive queue counts to ensure consistent metric output.",
+ "priority": "medium",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

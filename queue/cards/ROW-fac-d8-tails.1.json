@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-fac-d8-tails.1",
+ "source_row": "ROW-fac-d8-tails",
+ "title": "Fix channel rate limits, temporary error escalation, and brake gate ceiling",
+ "description": "Address critical D8 critic backlog items regarding channel_until per channel, permanent error escalation after N repetitions, and brake gate ceiling for corrupted until values.",
+ "details": "Update storage of channel_until to be per-channel instead of a single global number to prevent a single 429 status from halting all channels. Implement logic where a temporary error repeating N times without proof becomes permanent, replacing the current 30-minute eternal postponement. Fix _brake_gate to handle corrupted until values by enforcing a maximum time ceiling.",
+ "testStrategy": "pytest tests/test_d8_brakes.py::test_channel_until_isolation_and_brake_ceiling runs and passes, asserting independent channel throttling and safe handling of corrupted until values.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-F42.3",
+ "source_row": "ROW-F42",
+ "title": "Implement Single-Commit Revert, Diff Binding, Cycle Detection, and Task Auto-Close",
+ "description": "Isolate failed commit reverts strictly to guilty commits, bind diff files to execution attempts, detect cyclic revert loops, and auto-close tasks if tests pass on current HEAD.",
+ "details": "Update bisect and revert routines so that failed merges revert solely the faulty commit rather than rolling back surrounding commits. Attach attempt IDs to diff artifact filenames. Implement cyclic edit/revert detection to flag looping tasks. Add a pre-check step that automatically resolves and closes tasks if test execution on the latest HEAD is already green.",
+ "testStrategy": "pytest tests/test_merge_queue_isolation.py::test_revert_isolation_and_autoclose - Verifies single-commit rollback precision, attempt-tagged diff files, detection of cyclic reverts, and auto-closing tasks when HEAD tests pass.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

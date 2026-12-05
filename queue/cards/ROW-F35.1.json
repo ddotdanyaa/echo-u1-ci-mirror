@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-F35.1",
+ "source_row": "ROW-F35",
+ "title": "Replace worktree copytree with hardlinks or overlay and shorten temporary directory TTL",
+ "description": "Optimize pool workspace cloning by replacing recursive directory tree copies with hardlinks or overlayfs, measuring pre/post timings and configuring temporary folders to expire within minutes on failure.",
+ "details": "Benchmark baseline copytree duration on the repository. Implement an optimized worktree creation strategy using os.link / hardlinks (falling back to copy if cross-device) or overlay mounts. Configure cleanup lifecycle for temporary workspaces so that failed run directories are purged within minutes instead of hours.",
+ "testStrategy": "tests/test_worktree_pool.py::test_fast_hardlink_cloning_and_cleanup_ttl - verifies that worktree initialization creates hardlinks without full payload copies, execution time drops significantly, and failed workspace directories have a short cleanup retention window in minutes. Fails on full copytree, passes after hardlink/overlay implementation.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

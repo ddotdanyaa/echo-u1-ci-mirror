@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-fac-engine-mix-test.1",
+ "source_row": "ROW-fac-engine-mix-test",
+ "title": "Refactor rig test fixtures to use dynamic engine_for allocation",
+ "description": "Replace hardcoded autouse engine fixtures (_kilo_engine, light_rig) in rig tests with dynamic engine_for resolution based on file counts.",
+ "details": "Remove autouse _kilo_engine and light_rig fixtures from rig test modules. Refactor fixture setup to call engine_for dynamically: for 1-file tasks, allocate Light engine for both coder and reviewer; for 3-file tasks, allocate Kilo engine for coder and Light engine for reviewer.",
+ "testStrategy": "pytest tests/test_rig_engine_allocation.py::test_engine_for_allocation_1file_and_3files verifying engine assignment logic for 1-file (Light/Light) and 3-file (Kilo/Light) cases. Fails on hardcoded autouse fixtures, passes after engine_for refactoring.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

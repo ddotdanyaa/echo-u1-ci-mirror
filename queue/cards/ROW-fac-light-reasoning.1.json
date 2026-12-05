@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-fac-light-reasoning.1",
+ "source_row": "ROW-fac-light-reasoning",
+ "title": "Implement reasoning parameter restriction in factory light reasoning",
+ "description": "Add the reasoning parameter limitation to prevent Nemotron 3 Ultra from exhausting the token ceiling on reasoning and ensure code repair outputs are generated successfully.",
+ "details": "Update the OpenRouter API call implementation within the factory module to explicitly include the reasoning restriction parameter as identified in BACKLOG_ECHO.md:720. Ensure the parameter is applied dynamically or configured safely to maintain the output token limits.",
+ "testStrategy": "pytest tests/test_factory_light_reasoning.py::test_light_reasoning_token_limit - Verifies that tokens_reasoning stays within the restricted bound (e.g., around 339-348 tokens) and prevents full token exhaustion (8192 tokens). The test must fail before applying the parameter fix and pass successfully after.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

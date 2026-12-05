@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-F47.3",
+ "source_row": "ROW-F47",
+ "title": "Implement memory cleanup for Loop state dictionaries during extended execution",
+ "description": "Add periodic pruning and size management for internal Loop dictionaries to prevent leaks during long runs.",
+ "details": "Implement memory management routines inside the main Loop engine that clean up stale history, cache entries, and temporary dictionaries periodically or when iteration thresholds are met during long-running tasks.",
+ "testStrategy": "tests/test_loop_memory.py::test_loop_dictionaries_cleaned_on_long_execution (simulates long-running loop execution and asserts that dictionary sizes are pruned and do not grow infinitely; red before fix, green after)",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

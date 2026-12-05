@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-fac-mirror-tails.1",
+ "source_row": "ROW-fac-mirror-tails",
+ "title": "Implement privacy critic tails fixes in tools/factory_mirror.py",
+ "description": "Address privacy critic remaining items: sanitize channel labels using pattern [A-Za-z0-9._:/-]{1,60}, handle required_libraries configuration safely catching TypeError/SyntaxError, pin GitHub Actions to SHA instead of tags, replace regex with AST for dependency_closure, run committed_summary without API keys in environment, ensure UTC timestamps in FACTORY_STATUS.md, and handle _x_mail edge cases.",
+ "details": "Modify tools/factory_mirror.py to enforce channel label validation using regex `[A-Za-z0-9._:/-]{1,60}` extracting only id and model. Add robust type checking for required_libraries ensuring it parses strings/lists and catches TypeError/SyntaxError gracefully. Update CI workflow definitions to use commit SHAs. Refactor dependency_closure to utilize Python's `ast` module instead of regular expressions. Sanitize environment variables to strip *_KEY and *_TOKEN when executing committed_summary. Format all timestamps explicitly in UTC. Implement precise mail parsing rules for _x_mail handling '%40' and '\"x\"@' correctly.",
+ "testStrategy": "pytest tests/test_factory_mirror.py::test_privacy_critic_tails - verifies that channel labels, library parsing, SHA pinning, AST dependency closure, clean environment committed_summary, UTC timestamps, and mail edge cases behave correctly, failing before fixes and passing after.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

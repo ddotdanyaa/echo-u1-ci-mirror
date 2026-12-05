@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-F43.1",
+ "source_row": "ROW-F43",
+ "title": "Audit factory failure logs and categorize weaknesses into backlog tasks",
+ "description": "Analyze failure logs and known issues to compile a structured list of factory weaknesses, assigning each weakness a class from the F12 registry.",
+ "details": "Create an automated logger and failure categorizer `factory_audit.py` that processes error logs (including lock contention, rate limits, and transient server errors). Map each identified vulnerability to specific F12 registry error classes and auto-generate structured backlog entries for at least 10 distinct failure points.",
+ "testStrategy": "tests/test_factory_audit.py::test_weakness_categorization_and_backlog_creation checks that failure log items are accurately mapped to F12 registry classes and transformed into valid backlog tasks. Fails (red) before audit classifier module is implemented; passes (green) after module classifies and produces compliant task definitions.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}
