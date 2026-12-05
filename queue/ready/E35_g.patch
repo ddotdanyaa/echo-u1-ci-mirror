@@ -1,8 +1,16 @@
 diff --git a/echo_sync/engine.py b/echo_sync/engine.py
-index 6a53e32b..0cdf2444 100644
+index 6a53e32..9b89b0d 100644
 --- a/echo_sync/engine.py
 +++ b/echo_sync/engine.py
-@@ -840,7 +840,7 @@ class EchoEngine:
+@@ -26,6 +26,7 @@ from .textutil import STOPWORDS, WORDS, norm_words, normalize, stems, syllables
+ from .user_intents import return_topic
+ 
+ SILENT = 'NO_REPLY'  # The explicitly opted-in host profile hides this successful marker.
++UNASKED = 'UNASKED'  # A question turn that has not been asked yet.
+ READY_REPLY = 'Я готов. Задайте вопрос.'
+ INLINE_GAP = ' … '
+ # The replays that are a REQUEST to hear the portion («не расслышал», «что?», «как?», a phrase of the clarification list): they end a
+@@ -840,7 +841,7 @@ class EchoEngine:
              revision = state['revision'] + 1
              state.update(revision=revision, answer='', chunks=[], chunk_index=0, completed=True, pending_turn=None)
              for key in ('sources', 'retrieval_status', 'retrieved_at', 'streaming', 'stream_waiting_next', 'stream_turn_id',
@@ -13,7 +21,7 @@ index 6a53e32b..0cdf2444 100644
                  state['abandoned'] = state['entry']      # c8b: «повтори» may bring it back (going_on)
 diff --git a/tests/verify/question/test_v_E35.py b/tests/verify/question/test_v_E35.py
 new file mode 100644
-index 00000000..bd4c3440
+index 0000000..bd4c344
 --- /dev/null
 +++ b/tests/verify/question/test_v_E35.py
 @@ -0,0 +1,82 @@

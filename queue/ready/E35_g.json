@@ -1,12 +1,11 @@
 {
  "id": "E35_g",
- "source": "s3_lane2 card 0fca9374 (kind row, base-v8 41b4752e minus fix); fix = git diff 0fca9374 41b4752e -- echo_sync, 3-way on f23dbb3b; test files from 41b4752e, LF",
+ "order": 4,
+ "source": "aider:GigaChat-4-708B-A41B",
  "affected_tests": [
   "tests/verify/question/test_v_E35.py::test_a_stopped_plan_stays_stopped_over_a_refused_remark",
   "tests/verify/question/test_v_E35.py::test_after_a_refusal_an_explicit_continue_brings_the_old_plan_back_and_only_then"
  ],
- "note": "",
- "order": 4,
  "code_files": [
   "echo_sync/engine.py"
  ],
@@ -14,5 +13,13 @@
   "tests/verify/question/test_v_E35.py"
  ],
  "group": "registry8",
- "hold_reason": "tests need names absent in f23dbb3b (engine.UNASKED / new conftest) (decision 28, day1_dag.md); day-2 card"
+ "note": "aider; applies after PRE_no_lead (order 0)",
+ "narrow_tests": {
+  "rc": 0,
+  "summary": "7 passed in 4.94s"
+ },
+ "apply_check": "clean",
+ "requires": [
+  "PRE_no_lead"
+ ]
 }

@@ -1,0 +1,72 @@
+diff --git a/echo_sync/controlled_host.py b/echo_sync/controlled_host.py
+index 7622ca9..358da30 100644
+--- a/echo_sync/controlled_host.py
++++ b/echo_sync/controlled_host.py
+@@ -19,7 +19,7 @@ import re
+ import uuid
+ 
+ from .content_policy import ANSWER_POLICY, POLICY_VERSION, CallContext, build_instructions, load_call_context
+-from .settings import CALL_SETTINGS, DEFAULTS as SETTING_DEFAULTS, SETTINGS_FILE, load as load_settings, resolve as resolve_settings, timer_policy_check
++from .settings import CONTROLLER_KEYS, controller_settings, CALL_SETTINGS, DEFAULTS as SETTING_DEFAULTS, SETTINGS_FILE, load as load_settings, resolve as resolve_settings, timer_policy_check
+ from . import speech_text
+ from .speech_text import speak
+ from .call_trace import CallTrace
+@@ -126,21 +126,6 @@ def probe_flags(settings,query,trace):
+     asked={**({'prepare_wide':'on','live_first':'on'} if query.get('echo_live_first')=='1' else {}),**({'answer_witness':'shadow'} if query.get('echo_answer_witness')=='1' else {})} if trace else None      # ``answer_witness``: its line in the trace, the same way
+     return {**settings,**asked} if asked else settings
+ 
+-# ROOT-1 (09.11, code review): the ONE way a call's controller gets its settings, and it gets them BEFORE it is built. Before: the
+-# controller was built with the defaults and 18 listed flags were copied in afterwards; ten flags the controller reads only in
+-# ``__init__`` (order_guard, stale_return_guard, recall_words,
+-# refuse_anchor, own_voice_guard) and twelve more (conversation_ledger, ear_en, topic_recap, ...) could never be switched on by the
+-# profile, and the replay stand that copied them in late reported them "no change". Now: CALL_SETTINGS, the listed flags, and every
+-# key the profile CHANGED from its default (an unchanged key is the default either way, so no call changes unless the owner asked).
+-# CALL_SETTINGS' own keys (preset, ack_match, on_mismatch) stay the call's, as before.
+-CONTROLLER_KEYS=('gate_text','end_intonation','ack_garble','repeat_rule','dictation','dictation_cycle','cycle_max_repeats','repeat_scope','record_mode','input_state','stumble_place','bank_why','resume_word','number_ranges')
+-
+-def controller_settings(profile_settings):
+-    out=dict(CALL_SETTINGS)
+-    out.update({key:profile_settings[key] for key in CONTROLLER_KEYS if key in profile_settings})
+-    out.update({key:value for key,value in profile_settings.items() if key in SETTING_DEFAULTS and key not in CALL_SETTINGS and value!=SETTING_DEFAULTS[key]})
+-    return out
+-
+ async def read_profile_settings(home):
+     """The validated settings of the profile, read once when a call opens, off the event loop. A file that cannot be read - or a read
+     that has not returned within PROFILE_SETTINGS_TIMEOUT_S (a locked file, a dead drive) - means the defaults: the owner's settings
+diff --git a/echo_sync/settings.py b/echo_sync/settings.py
+index 4d97754..e68475a 100644
+--- a/echo_sync/settings.py
++++ b/echo_sync/settings.py
+@@ -253,6 +253,16 @@ PRESETS['slow_assistive'] = dict(PRESETS['slow'])
+ # not read for portions or ACKs): that default was {'preset': 'slow_assistive', 'max_words': 4, 'min_words': 2, ...}, the 1-4-word
+ # portions of the owner's call of 3 Nov. The wave-F integration points ControlledMedia's default at this dict.
+ CALL_SETTINGS = {'preset': 'meaning', 'ack_match': 'ru_aligned', 'on_mismatch': 'silent'}
++
++# ROOT-1: the ONE way a call's controller gets its settings, before it is built (moved here from controlled_host: one builder, the same rule).
++CONTROLLER_KEYS=('gate_text','end_intonation','ack_garble','repeat_rule','dictation','dictation_cycle','cycle_max_repeats','repeat_scope','record_mode','input_state','stumble_place','bank_why','resume_word','number_ranges')
++
++def controller_settings(profile_settings):
++    out=dict(CALL_SETTINGS)
++    out.update({key:profile_settings[key] for key in CONTROLLER_KEYS if key in profile_settings})
++    out.update({key:value for key,value in profile_settings.items() if key in DEFAULTS and key not in CALL_SETTINGS and value!=DEFAULTS[key]})
++    return out
++
+ READ_SHARE = 0.6               # U15-S9 (addressed_gate): the share of the significant words of a final that the cues played lately (or the listener's own words) hold, from which it is read aloud, not asked; unmeasured, calibrated in shadow
+ READ_MIN_WORDS = 6             # U15-S9: the fewest significant words the share is judged on
+ LONG_READ_WORDS = 25           # U15-S9: a final this long with no ask feature anywhere is talk, not a question
+diff --git a/tests/conftest.py b/tests/conftest.py
+index 906b45d..5dacf6f 100644
+--- a/tests/conftest.py
++++ b/tests/conftest.py
+@@ -29,3 +29,11 @@ def _stand_patches_come_back():
+         S.host_kwargs = _FIRST['host_kwargs']
+     if FT is not None:
+         FT.threading = threading
++
++
++@pytest.fixture
++def no_lead(monkeypatch):
++    """The lead of the question is not the matter of the scenes that name this fixture: it is taken out of THEIR scenes only (the lead has its own scenes)."""
++    from echo_sync import cm_answer
++    monkeypatch.setattr(cm_answer, 'lead_for_call', lambda *args, **kwargs: None)
++    yield
