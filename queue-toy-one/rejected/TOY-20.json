@@ -1,0 +1,9 @@
+{
+  "id": "TOY-20",
+  "affected_tests": [
+    "tests/test_known.py"
+  ],
+  "note": "TOY-20: drill",
+  "order": 1,
+  "rejected": "ворота диффа: tests_add_only"
+}
