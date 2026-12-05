@@ -28,7 +28,8 @@ tfiles = list(dict.fromkeys([t.split("::")[0] for t in tests] + added))
 have = [t for t in tfiles if t in added or os.path.isfile(os.path.join(a.tree, t))]
 if contract: have = tfiles
 if os.environ.get("OVERLAY_PATCH") or os.environ.get("PRE_PATCH"): have = tfiles  # слои ещё не наложены: тесты могут приехать из них
-mode = "patch" if have else "card"
+# частичный набор тестов (одни есть, других нет) - режим card: аудит 06.12, патч с недостижимой целью жёг до 100k токенов Aider
+mode = "patch" if tfiles and len(have) == len(tfiles) else "card"
 test_path = f"{a.test_dir}/test_card_{re.sub(r'[^a-z0-9]+', '_', cid.lower()).strip('_')}.py"
 hint = open(a.hint, encoding="utf8", errors="replace").read()[:30000] if a.hint and os.path.exists(a.hint) else ""
 head = [f"Карточка {cid}: {c.get('title', '')}", "", str(c.get("description") or ""), "", str(c.get("details") or ""), "", "Проверка: " + str(c.get("testStrategy") or ""), ""]
