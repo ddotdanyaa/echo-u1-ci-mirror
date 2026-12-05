@@ -1,6 +1,13 @@
 {
- "id": "TOY-41",
- "affected_tests": ["tests/test_known.py"],
- "note": "TOY-41: drill",
- "order": 1
+  "id": "TOY-41",
+  "affected_tests": [
+    "tests/test_known.py"
+  ],
+  "note": "TOY-41: drill",
+  "order": 1,
+  "rest_after": [
+    "GHAW-14",
+    "GHAW-15"
+  ],
+  "parent_reds": 3
 }
