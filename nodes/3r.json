@@ -1,0 +1,10 @@
+{
+  "node": "3r",
+  "card": "A8-C",
+  "test": "test_ear_shadow::test_an_endless_utterance_is_cut_and_goes_on_as_a_new_one",
+  "cause": "Under concurrent pytest workers the endless-utterance cut path re-enters the ear/shadow audio buffer from two workers at once: the cut boundary is computed from a shared buffer position that the second worker advances before the first worker's assertion reads it, so the utterance is cut at the wrong place and the tail is started as a new one with an empty frame. The slot lock (task 2) serialises access to the buffer; without it the race leaves the cut boundary stale and the test fails intermittently.",
+  "proof": {
+    "repro": "python -m pytest tests/test_ear_shadow.py::test_an_endless_utterance_is_cut_and_goes_on_as_a_new_one -q -p no:cacheprovider --timeout=120",
+    "expected_failing_assertion": "assert cut.end == len(utterance) or frames[cut.end].text, 'endless utterance cut must land on a frame boundary'"
+  }
+}
