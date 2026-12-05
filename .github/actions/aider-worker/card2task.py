@@ -19,7 +19,10 @@ _h = open(a.hint, encoding="utf8", errors="replace").read() if a.hint and os.pat
 if not added and _h:
     added = [m for m in re.findall(r"^diff --git a/\S+ b/(\S+)[\r]?[\n]new file mode", _h, re.M) if re.search(r"(^|/)(test_[^/]*|[^/]*_test|conftest)\.py$", m) and "tests/" in m]
 tfiles = list(dict.fromkeys([t.split("::")[0] for t in tests] + added))
-mode = "patch" if tfiles else "card"
+# режим patch - только если тесты уже есть в дереве или приедут в патче (added); названный в тексте, но отсутствующий на базе тест - это тест, который ещё предстоит написать
+have = [t for t in tfiles if t in added or os.path.isfile(os.path.join(a.tree, t))]
+if os.environ.get("OVERLAY_PATCH") or os.environ.get("PRE_PATCH"): have = tfiles  # слои ещё не наложены: тесты могут приехать из них
+mode = "patch" if have else "card"
 test_path = f"{a.test_dir}/test_card_{re.sub(r'[^a-z0-9]+', '_', cid.lower()).strip('_')}.py"
 hint = open(a.hint, encoding="utf8", errors="replace").read()[:30000] if a.hint and os.path.exists(a.hint) else ""
 head = [f"Карточка {cid}: {c.get('title', '')}", "", str(c.get("description") or ""), "", str(c.get("details") or ""), "", "Проверка: " + str(c.get("testStrategy") or ""), ""]
