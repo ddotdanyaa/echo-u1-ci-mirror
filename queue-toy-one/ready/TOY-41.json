@@ -8,6 +8,7 @@
   "rest_after": [
     "GHAW-14",
     "GHAW-15",
+    "TOY-43",
     "toy-lerp.1"
   ],
   "parent_reds": 3

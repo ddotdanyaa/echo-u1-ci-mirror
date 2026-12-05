@@ -1,1 +1,26 @@
-[{"run":"seed","ids":["SEED-A"],"reds":["tests/test_t50.py::test_t50_unstable"],"at":"2026-12-05T00:00:00Z"}]
+[
+  {
+    "run": "seed",
+    "ids": [
+      "SEED-A"
+    ],
+    "reds": [
+      "tests/test_t50.py::test_t50_unstable"
+    ],
+    "at": "2026-12-05T00:00:00Z"
+  },
+  {
+    "run": "47471671808",
+    "ids": [
+      "TOY-41",
+      "TOY-42",
+      "TOY-43"
+    ],
+    "reds": [
+      "tests/test_t41.py::test_t41_bad",
+      "tests/test_t42.py::test_t42_bad",
+      "tests/test_t43.py::test_t43_bad"
+    ],
+    "at": "2026-12-05T03:12:52Z"
+  }
+]
