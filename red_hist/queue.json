@@ -250,5 +250,16 @@
       "tests/test_w14_package.py::test_no_module_imports_its_own_package_absolutely"
     ],
     "at": "2026-12-05T03:45:35Z"
+  },
+  {
+    "run": "47475011922",
+    "ids": [
+      "rel-api-release.1b"
+    ],
+    "reds": [
+      "tests/test_local_fallback.py::test_a_slow_cloud_does_not_hold_the_handshake_and_the_late_open_upgrades_the_call",
+      "tests/test_w14_package.py::test_no_module_imports_its_own_package_absolutely"
+    ],
+    "at": "2026-12-05T03:52:21Z"
   }
 ]
