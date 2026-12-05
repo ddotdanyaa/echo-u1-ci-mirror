@@ -8,6 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       dry_run: {description: 'только показать, что будет подано', type: boolean, default: false}
+      resubmit_exhausted: {description: 'подать заново карточки, которые gh-aw снял после всех попыток (attempts_exhausted): после правки инструкции исполнителя', type: boolean, default: false}
   workflow_run:
     workflows: [intake, intake-matrix]
     types: [completed]
@@ -34,7 +35,25 @@ jobs:
           set -uo pipefail
           # уже поданные карточки - из журнала самой очереди gh-aw (ветка work-queue, work-queue.jsonl хранит payload)
           gh api -H "Accept: application/vnd.github.raw" "repos/$GH_REPO/contents/work-queue.jsonl?ref=work-queue" > /tmp/wq.jsonl || { echo "журнал очереди не прочитан"; exit 1; }
-          grep -o '"card_id":"[^"]*"' /tmp/wq.jsonl | cut -d'"' -f4 | sort -u > /tmp/have.txt
+          # состояние карточки по журналу gh-aw: Work (graph_id echo:<id>) -> Completion = сделана, WorkCancellation = снята.
+          # Не подаются сделанные и живые (ждут или идут). Снятые после всех попыток подаются заново только с resubmit_exhausted.
+          RX='${{ inputs.resubmit_exhausted }}' python3 - /tmp/wq.jsonl > /tmp/have.txt <<'PY'
+          import json, os, sys
+          wc, done, canc = {}, set(), set()
+          for l in open(sys.argv[1], encoding="utf-8"):
+              if not l.strip(): continue
+              for o in json.loads(l).get("operations", []):
+                  k = o.get("kind")
+                  if k == "Work": wc[o["work_id"]] = o.get("graph_id", "").split(":", 1)[-1]
+                  elif k == "Completion": done.add(o.get("work_id"))
+                  elif k == "WorkCancellation": canc.add(o.get("work_id"))
+          cards = {}
+          for w, c in wc.items(): cards.setdefault(c, []).append("done" if w in done else "canc" if w in canc else "live")
+          rx = os.environ.get("RX") == "true"
+          for c, st in sorted(cards.items()):
+              if rx and all(x == "canc" for x in st): continue
+              print(c)
+          PY
           # очередь не пуста (в ней уже были карточки): пустой список значит, что replay прочитан неверно - не подаём дубли
           [ -s /tmp/have.txt ] || { echo "в replay нет ни одного card_id - стоп, чтобы не подать дубли"; exit 1; }
           echo "в очереди уже карточек: $(wc -l < /tmp/have.txt)"
