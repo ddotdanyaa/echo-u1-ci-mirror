@@ -1,6 +1,0 @@
-{
- "id": "TOY-21",
- "affected_tests": ["tests/test_pi.py"],
- "note": "TOY-21: drill",
- "order": 1
-}
