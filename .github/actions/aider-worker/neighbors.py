@@ -1,7 +1,8 @@
 """Соседние тесты: тесты, которые доходят до изменённых файлов кода по цепочке импортов (напрямую или через другие модули и помощники тестов), до неподвижной точки.
 Использование: neighbors.py <tree> <test_file>... -- <changed_code_file>... -> по строке на файл теста (кроме тестов карточки), по возрастанию расстояния по импортам. Числового потолка нет.
 Граф: ast-разбор импортов всех .py дерева (абсолютные, относительные, `from pkg import name`, голые имена помощников из tests/) + готовая библиотека grimp (движок import-linter),
-если она установлена: её рёбра добавляются к графу. Нет grimp - остаётся ast-граф."""
+если она установлена: её рёбра добавляются к графу. Нет grimp - остаётся ast-граф.
+Дополнительно всегда: тесты, читающие исходники пакета (обход дерева + упоминание каталога изменённого пакета), расстояние 0.5."""
 import ast, os, subprocess, sys
 from collections import defaultdict, deque
 
@@ -82,6 +83,20 @@ def is_test(f):
     b = os.path.basename(f)
     return f.startswith("tests/") and (b.startswith("test_") or b.endswith("_test.py")) and f not in mine
 
+# второй класс: тесты, которые читают ИСХОДНИКИ пакета, а не импортируют его (обход дерева + упоминание каталога пакета или файла); правило, не список имён
+import re
+WALK = re.compile(r"\b(rglob|glob|os\.walk|iterdir|listdir|scandir|read_text|read_bytes|ast\.parse|inspect\.getsource)\b|\bopen\(")
+pkgdirs = {c.split("/")[0] for c in changed if "/" in c and not c.startswith("tests/")}
+stems = {os.path.basename(c)[:-3] for c in changed if not c.startswith("tests/")}
+readers = set()
+for f in files:
+    if not is_test(f) or f in dist: continue
+    try: txt = open(f, encoding="utf8", errors="replace").read()
+    except OSError: continue
+    sep = r"[\"'/\\]"
+    if WALK.search(txt) and (any(re.search(sep + re.escape(d) + sep, txt) for d in pkgdirs) or any(re.search(sep + re.escape(m) + r"\.py", txt) for m in stems)):
+        readers.add(f)
+for f in readers: dist[f] = 0.5
 near = {os.path.dirname(t) for t in mine}
 sel = sorted((f for f in dist if is_test(f)), key=lambda f: (dist[f], os.path.dirname(f) not in near, f))
 print(f"соседи: изменённых {len(dist) and len([c for c in changed if c in fileset])}, достижимых файлов {len(dist)}, тестов {len(sel)}, макс. расстояние {max([dist[f] for f in sel], default=0)}", file=sys.stderr)
