@@ -11,10 +11,28 @@ on:
         description: 'SHA кандидата'
         required: true
         type: string
+      base:
+        description: 'SHA вершины-родителя: из её базы красных берутся тесты Timeout, которые не гоняются (пусто - гонять всё)'
+        required: false
+        default: ''
+        type: string
+      full:
+        description: 'true - полный прогон, красные Timeout базы тоже гоняются'
+        required: false
+        default: 'false'
+        type: string
   workflow_call:
     inputs:
       sha:
         required: true
+        type: string
+      base:
+        required: false
+        default: ''
+        type: string
+      full:
+        required: false
+        default: 'false'
         type: string
     outputs:
       collected:
@@ -63,6 +81,24 @@ jobs:
         with:
           ref: ${{ inputs.sha }}
           persist-credentials: false
+      - uses: actions/checkout@v4   # база красных вершины: список красных Timeout, их в звене не гоняем (рычаг fac-140)
+        if: ${{ inputs.base != '' && inputs.full != 'true' }}
+        with:
+          ref: factory-gates
+          path: fg
+          sparse-checkout: red_base
+          persist-credentials: false
+      - name: список пропуска (красные Timeout из базы)
+        shell: bash
+        env:
+          BASE: ${{ inputs.base }}
+          FULL: ${{ inputs.full }}
+        run: |
+          : > "$RUNNER_TEMP/deselect.txt"
+          if [ -n "$BASE" ] && [ "$FULL" != "true" ] && [ -f "fg/red_base/${BASE:0:12}.json" ]; then
+            jq -r '.failed | to_entries[] | select(.value.exc=="Timeout") | .key' "fg/red_base/${BASE:0:12}.json" > "$RUNNER_TEMP/deselect.txt" || : > "$RUNNER_TEMP/deselect.txt"
+          fi
+          echo "пропуск красных Timeout из базы: $(wc -l < "$RUNNER_TEMP/deselect.txt")"
       - name: файлы кандидата (requirements, roads_lock) до setup-python
         id: files
         run: |
@@ -85,7 +121,8 @@ jobs:
           HAS_ROADS: ${{ steps.files.outputs.has_roads }}
         run: |
           set +e
-          python -m pytest "$TEST_DIR" --collect-only -q -p no:cacheprovider --continue-on-collection-errors > collect.txt
+          DESEL=(); [ -s "$RUNNER_TEMP/deselect.txt" ] && while IFS= read -r l; do [ -n "$l" ] && DESEL+=(--deselect "$l"); done < "$RUNNER_TEMP/deselect.txt"
+          python -m pytest "$TEST_DIR" --collect-only -q -p no:cacheprovider --continue-on-collection-errors "${DESEL[@]}" > collect.txt
           echo "collect exit: $?"
           n=$(grep -c '::' collect.txt)
           echo "collected: $n"
@@ -119,6 +156,24 @@ jobs:
         with:
           ref: ${{ inputs.sha }}
           persist-credentials: false
+      - uses: actions/checkout@v4   # база красных вершины: список красных Timeout, их в звене не гоняем (рычаг fac-140)
+        if: ${{ inputs.base != '' && inputs.full != 'true' }}
+        with:
+          ref: factory-gates
+          path: fg
+          sparse-checkout: red_base
+          persist-credentials: false
+      - name: список пропуска (красные Timeout из базы)
+        shell: bash
+        env:
+          BASE: ${{ inputs.base }}
+          FULL: ${{ inputs.full }}
+        run: |
+          : > "$RUNNER_TEMP/deselect.txt"
+          if [ -n "$BASE" ] && [ "$FULL" != "true" ] && [ -f "fg/red_base/${BASE:0:12}.json" ]; then
+            jq -r '.failed | to_entries[] | select(.value.exc=="Timeout") | .key' "fg/red_base/${BASE:0:12}.json" > "$RUNNER_TEMP/deselect.txt" || : > "$RUNNER_TEMP/deselect.txt"
+          fi
+          echo "пропуск красных Timeout из базы: $(wc -l < "$RUNNER_TEMP/deselect.txt")"
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ env.PYTHON_VERSION }}
@@ -141,6 +196,7 @@ jobs:
           args=(--splits "${{ needs.plan.outputs.eff }}" --group "$S" --splitting-algorithm least_duration)
           [ -f "$DURATIONS_PATH" ] && args+=(--durations-path "$DURATIONS_PATH")
           [ "$XDIST_WORKERS" != "0" ] && args+=(-n "$XDIST_WORKERS" --dist worksteal)
+          [ -s "$RUNNER_TEMP/deselect.txt" ] && while IFS= read -r l; do [ -n "$l" ] && args+=(--deselect "$l"); done < "$RUNNER_TEMP/deselect.txt"
           timeout -s INT "$((SHARD_JOB_MIN - PYTEST_MARGIN_MIN))m" python -m pytest "$TEST_DIR" --ignore="$ROADS_FILE" \
             -q -p no:cacheprovider -p no:rerunfailures --tb=short --continue-on-collection-errors \
             --timeout="$TEST_TIMEOUT_S" "${args[@]}" --junitxml="out/$S/junit.xml"

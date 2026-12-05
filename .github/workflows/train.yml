@@ -57,6 +57,8 @@ jobs:
       cand_branch: ${{ steps.build.outputs.cand_branch }}
       applied: ${{ steps.build.outputs.applied }}
       conflicts: ${{ steps.build.outputs.conflicts }}
+      full: ${{ steps.build.outputs.full }}
+      skipn: ${{ steps.build.outputs.skipn }}
     steps:
       - name: цель -> очередь (QDIR) и Андон (ANDON_PATH)
         shell: bash
@@ -67,10 +69,15 @@ jobs:
       - name: Андон цели (файл run/ANDON или run/ANDON-<slug> на main)
         id: andon
         shell: bash
+        env:
+          IDS: ${{ inputs.ids }}
         run: |
           set +e
           out=$(gh api "repos/$GITHUB_REPOSITORY/contents/$ANDON_PATH?ref=main" 2>&1); rc=$?
-          if [ $rc -eq 0 ]; then
+          if [ $rc -eq 0 ] && [ "$IDS" = "__rebuild__" ]; then
+            echo "andon: стоит, но звено пересборки базы красных (самопочинка, решение 49) идёт сквозь него"
+            echo "andon=false" >> "$GITHUB_OUTPUT"
+          elif [ $rc -eq 0 ]; then
             echo "andon: стоп, звено не берёт очередь"; echo "$out" | head -c 600
             echo "andon=true" >> "$GITHUB_OUTPUT"
           elif echo "$out" | grep -q 'HTTP 404'; then
@@ -124,6 +131,25 @@ jobs:
           git config user.name "echo-train"; git config user.email "echo-train@users.noreply.github.com"
           base=$(git rev-parse HEAD); b12=${base:0:12}
           git switch -q --detach "$base"
+          # рычаг fac-140: красные Timeout базы в звене не гоняются (в базе красный тест новым красным стать не может);
+          # полный прогон с ними - когда принятых с прошлого полного стало не меньше, чем таких тестов (число берётся из самой базы)
+          bf="../fg/red_base/$b12.json"; full=false; skipn=0
+          if [ -f "$bf" ]; then
+            tmo=$(jq '[.failed[]? | select(.exc=="Timeout")] | length' "$bf" 2>/dev/null || echo 0)
+            since=$(jq -r '.since_full // 0' "$bf" 2>/dev/null || echo 0)
+            if [ "$IDS" = "__rebuild__" ]; then full=true
+            elif [ "${tmo:-0}" -gt 0 ] && [ "${since:-0}" -ge "${tmo:-0}" ]; then full=true; echo "полный прогон: принято с прошлого полного $since >= тестов Timeout в базе $tmo"
+            else skipn=${tmo:-0}; fi
+          else
+            [ "$IDS" = "__rebuild__" ] && full=true
+          fi
+          echo "full=$full" >> "$GITHUB_OUTPUT"; echo "skipn=$skipn" >> "$GITHUB_OUTPUT"
+          echo "Timeout-красных пропускается: $skipn; полный прогон: $full"
+          if [ "$IDS" = "__rebuild__" ]; then
+            echo "applied=[]" >> "$GITHUB_OUTPUT"; echo "conflicts=[]" >> "$GITHUB_OUTPUT"; echo "base=$base" >> "$GITHUB_OUTPUT"
+            echo "go=true" >> "$GITHUB_OUTPUT"; echo "sha=$base" >> "$GITHUB_OUTPUT"; echo "cand_branch=" >> "$GITHUB_OUTPUT"
+            echo "пересборка базы красных для $base: s0 на вершине без правок"; exit 0
+          fi
           if [ ! -f "../fg/red_base/$b12.json" ]; then
             echo "::error::sig=no_red_base:$b12 - нет базы красных для вершины $TARGET"; exit 1
           fi
@@ -219,6 +245,8 @@ jobs:
     uses: ./.github/workflows/s0.yml
     with:
       sha: ${{ needs.prepare.outputs.sha }}
+      base: ${{ needs.prepare.outputs.base }}
+      full: ${{ needs.prepare.outputs.full }}
 
   verdict:
     name: verdict
@@ -260,14 +288,35 @@ jobs:
           BASE: ${{ needs.prepare.outputs.base }}
           COLLECTED: ${{ needs.s0.outputs.collected }}
           SHARDS: ${{ needs.s0.outputs.shards }}
+          IDS: ${{ inputs.ids }}
+          SKIPN: ${{ needs.prepare.outputs.skipn }}
         run: |
           set +e
-          if [ -z "$SHARDS" ] || [ -z "$COLLECTED" ]; then
+          if [ "$IDS" = "__rebuild__" ]; then
+            # пересборка базы красных вершины: те же осколки, база из junit тем же сборщиком (junit2base), без вердикта
+            for d in junit/shard-*; do [ -d "$d" ] && mv "$d" "junit/${d##*/shard-}"; done
+            python -I -X utf8 - "$BASE" "$COLLECTED" "$SHARDS" <<'PY'
+          import glob, json, os, sys
+          sys.path.insert(0, 'gates/gate')
+          import junitlib, junit2base
+          sha, coll, k = sys.argv[1], int(sys.argv[2] or 0), int(sys.argv[3] or 0)
+          dirs = [d for d in glob.glob('junit/*') if os.path.isdir(d)]
+          ok = len(dirs) >= k and all(os.path.exists(d + '/junit.xml') for d in dirs)
+          if not ok:
+              json.dump({'code': 3, 'why': 'осколков %d из %d (пересборка)' % (len(dirs), k)}, open('verdict.json', 'w')); sys.exit(0)
+          cand = junitlib.load_files(sorted(glob.glob('junit/*/junit.xml')))
+          json.dump({'code': 0, 'rebuild': True, 'reason': 'пересборка базы'}, open('verdict.json', 'w'))
+          json.dump(junit2base.build(sha, [cand], coll), open('newbase.json', 'w'), ensure_ascii=False, indent=1)
+          PY
+            code=$(jq -r '.code // 3' verdict.json); echo "rebuild code=$code"
+            echo "code=$code" >> "$GITHUB_OUTPUT"; echo "$code" > exit_code
+          elif [ -z "$SHARDS" ] || [ -z "$COLLECTED" ]; then
             echo "{\"code\":3,\"why\":\"s0 не дошёл до матрицы\"}" > verdict.json; code=3
           else
             for d in junit/shard-*; do [ -d "$d" ] && mv "$d" "junit/${d##*/shard-}"; done
             b12=${BASE:0:12}
             bc=$(jq -r '.collected // 0' "fg/red_base/$b12.json")
+            bc=$((bc - ${SKIPN:-0}))       # пропущенные красные Timeout не собираются и не должны считаться потерянными
             n=$COLLECTED; [ "$bc" -gt "$n" ] && n=$bc     # N = max(кандидат, база): ни потерь внутри осколков, ни удалённых тестов
             mkdir -p junit
             python gates/gate/verdict.py --junit-dir junit --base "fg/red_base/$b12.json" --collected "$n" --shards "$SHARDS" --out verdict.json
@@ -280,7 +329,9 @@ jobs:
         if: always()
         with:
           name: verdict
-          path: verdict.json
+          path: |
+            verdict.json
+            newbase.json
           if-no-files-found: ignore
           retention-days: 7
       - name: код вердикта становится статусом задания
@@ -340,6 +391,8 @@ jobs:
           CONFLICTS: ${{ needs.prepare.outputs.conflicts }}
           IDS: ${{ inputs.ids }}
           RETRY: ${{ inputs.retry }}
+          SKIPN: ${{ needs.prepare.outputs.skipn }}
+          FULL: ${{ needs.prepare.outputs.full }}
         run: |
           set -u
           git config --global user.name "echo-train"; git config --global user.email "echo-train@users.noreply.github.com"
@@ -372,6 +425,28 @@ jobs:
             done
             echo "::error::sig=queue_push:retries"; return 1
           }
+          if [ "$IDS" = "__rebuild__" ]; then
+            # самопочинка ступени 1 (решение 49): база красных вершины построена заново; сходится с базой родителя - принять и снять Андон
+            b12=${BASE:0:12}
+            if [ "${CODE:-3}" != "0" ] || [ ! -f vd/newbase.json ]; then echo "::error::sig=infra:rebuild_failed"; exit 1; fi
+            par=$(git -C work rev-parse "$BASE^" 2>/dev/null || true)
+            pf="fg/red_base/${par:0:12}.json"
+            if [ -z "$par" ] || [ ! -f "$pf" ]; then echo "нет базы родителя для сверки"; echo "::error::sig=infra:rebuild_no_parent"; exit 1; fi
+            new=$(jq -c '.failed | keys' vd/newbase.json); prev=$(jq -c '.failed | keys' "$pf")
+            echo "красные новой базы: $new"; echo "красные базы родителя: $prev"
+            if [ "$new" != "$prev" ]; then
+              diffs=$(jq -rn --argjson a "$new" --argjson b "$prev" '(($a - $b) | map("+" + .)) + (($b - $a) | map("-" + .)) | join(" ")' | tr -dc 'A-Za-z0-9_ .:=/+-' | cut -c1-100)
+              echo "::error::sig=infra:rebuild_diverged:$diffs"; exit 1
+            fi
+            jq --arg s "$BASE" '.sha=$s | .since_full=0' vd/newbase.json > "fg/red_base/$b12.json"
+            fg_push "red_base: пересобрана для $b12 (сходится с родителем)" || exit 1
+            asha=$(gh api "repos/$GITHUB_REPOSITORY/contents/$ANDON_PATH?ref=main" -q .sha 2>/dev/null || true)
+            if [ -n "$asha" ]; then
+              gh api -X DELETE "repos/$GITHUB_REPOSITORY/contents/$ANDON_PATH" -f message="andon снят самопочинкой: база красных пересобрана ($b12)" -f sha="$asha" -f branch=main >/dev/null && echo "Андон снят" || echo "::error::sig=andon_lift_failed"
+            fi
+            if [ "$(ready_count)" -gt 0 ]; then next_link; fi
+            exit 0
+          fi
           n=$(echo "$CONFLICTS" | jq 'length')
           for i in $(seq 0 $((n - 1))); do
             reject "$(echo "$CONFLICTS" | jq -r ".[$i].id")" "$(echo "$CONFLICTS" | jq -r ".[$i].why")"
@@ -390,6 +465,15 @@ jobs:
               jq --arg s "$SHA" '.red_base_next + {sha:$s}' vd/verdict.json > "fg/red_base/$s12.json"
             else
               jq --arg s "$SHA" --slurpfile v vd/verdict.json '.sha=$s | .failed |= with_entries(select(.key as $k | ($v[0].failed // null) == null or ($v[0].failed | has($k))))' "fg/red_base/$b12.json" > "fg/red_base/$s12.json"
+            fi
+            tmpf=$(mktemp)
+            if [ "${SKIPN:-0}" -gt 0 ]; then
+              # пропущенные красные Timeout остаются в базе как были; считаем принятые с прошлого полного прогона
+              jq --slurpfile o "fg/red_base/$b12.json" --argjson k "${SKIPN}" --argjson ap "$(echo "$APPLIED" | jq length)" \
+                '.failed = (($o[0].failed | with_entries(select(.value.exc=="Timeout"))) + .failed) | .collected += $k | .since_full = (($o[0].since_full // 0) + $ap)' \
+                "fg/red_base/$s12.json" > "$tmpf" && mv "$tmpf" "fg/red_base/$s12.json"
+            else
+              jq '.since_full = 0' "fg/red_base/$s12.json" > "$tmpf" && mv "$tmpf" "fg/red_base/$s12.json"
             fi
             fg_push "red_base: $s12" || exit 1
             git -C work fetch -q origin "$BRANCH"
@@ -461,7 +545,8 @@ jobs:
                 done
                 fg_push "$QDIR: красная ${reds[0]} у разных правок - возвращены $same, база красных под подозрением" || exit 1
                 echo "красная ${reds[0]} у правки $one и уже у: $same"
-                echo "::error::sig=infra:red_base_suspect"; exit 1
+                echo "::error::sig=infra:red_base_suspect"
+                next_link -f ids="__rebuild__"; exit 1
               fi
               reject "$one" "красный (единственная правка): ${reds[*]:0:3}"
               fg_push "$QDIR: убрана единственная красная правка" || exit 1
