@@ -31,7 +31,7 @@ permissions: {}
 
 env:
   # Закрепление кода ворот в ветке factory-gates (решение: код по SHA, данные по голове ветки). Ставит координатор после К4.
-  GATES_SHA: '5f517124c11a5414193a584719086665df764d07'   # К4: SHA коммита factory-gates с gate/verdict.py и gate/watchdog.py
+  GATES_SHA: 'aa62e3ab9c539144c0c552df899b69492defd1ab'   # К4: SHA коммита factory-gates с gate/verdict.py и gate/watchdog.py
   GATES_BRANCH: factory-gates
   PYTHON_VERSION: '3.12'
   TARGET: ${{ inputs.target }}
