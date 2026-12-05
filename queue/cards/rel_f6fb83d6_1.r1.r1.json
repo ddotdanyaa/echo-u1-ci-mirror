@@ -1,0 +1,18 @@
+{
+ "card_id": "rel_f6fb83d6_1.r1.r1",
+ "source_row": "rel_f6fb83d6_1.r1",
+ "title": "Починить rel_f6fb83d6_1.r1 на текущей claude/one",
+ "description": "Правка rel_f6fb83d6_1.r1 отклонена поездом (красный: tests/break/answer_route/test_b_answer_roads.py::test_b10_a_road_that_returns_a_mark_and_no_words_is_no_answer[). Исправить правку так, чтобы красные тесты стали зелёными и affected_tests остались зелёными.",
+ "details": "Патч: queue/rejected/rel_f6fb83d6_1.r1.patch. Источник: . Файлы: . Примечание:  gh-aw PR #15",
+ "patch": "queue/rejected/rel_f6fb83d6_1.r1.patch",
+ "testStrategy": "Красные до правки, зелёные после: tests/break/answer_route/test_b_answer_roads.py::test_b10_a_road_that_returns_a_mark_and_no_words_is_no_answer[brackets] tests/break/answer_route/test_b_answer_roads.py::test_b10_a_road_that_returns_a_mark_and_no_words_is_no_answer[dash] tests/break/answer_route/test_b_answer_roads.py::test_b10_a_road_that_returns_a_mark_and_no_words_is_no_answer[dot]. Плюс affected_tests исходной правки (остаются зелёными): tests/break/answer_route/test_b_answer_order.py tests/break/answer_route/test_b_answer_roads.py tests/break/answer_route/test_night_q05_correction_roads.py tests/break/answer_route/test_night_r04_late_cloud.py tests/test_r_e22_3_cloud_for_late_job.py",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "repair",
+ "round": 1,
+ "target": "claude/one",
+ "order": 8,
+ "rejected_sig": "cf54a533c774",
+ "status": "ready"
+}

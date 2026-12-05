@@ -1,0 +1,18 @@
+{
+ "card_id": "E20_g.r1.r1",
+ "source_row": "E20_g.r1",
+ "title": "Починить E20_g.r1 на текущей claude/one",
+ "description": "Правка E20_g.r1 отклонена поездом (красный (единственная правка): tests/test_helper_stall.py::test_a_repeat_that_falls_due_while_the_channel_phrase_plays_d). Исправить правку так, чтобы красные тесты стали зелёными и affected_tests остались зелёными.",
+ "details": "Патч: queue/rejected/E20_g.r1.patch. Источник: . Файлы: . Примечание:  gh-aw PR #11",
+ "patch": "queue/rejected/E20_g.r1.patch",
+ "testStrategy": "Красные до правки, зелёные после: tests/test_helper_stall.py::test_a_repeat_that_falls_due_while_the_channel_phrase_plays_does_not_cut_it[eof]. Плюс affected_tests исходной правки (остаются зелёными): tests/test_factory_e20_role_label.py",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "repair",
+ "round": 1,
+ "target": "claude/one",
+ "order": 1,
+ "rejected_sig": "fd9b77798634",
+ "status": "ready"
+}

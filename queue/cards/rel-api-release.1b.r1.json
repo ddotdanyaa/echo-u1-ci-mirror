@@ -1,0 +1,18 @@
+{
+ "card_id": "rel-api-release.1b.r1",
+ "source_row": "rel-api-release.1b",
+ "title": "Починить rel-api-release.1b на текущей claude/one",
+ "description": "Правка rel-api-release.1b отклонена поездом (красный (единственная правка): tests/test_w14_package.py::test_no_module_imports_its_own_package_absolutely). Исправить правку так, чтобы красные тесты стали зелёными и affected_tests остались зелёными.",
+ "details": "Патч: queue/rejected/rel-api-release.1b.patch. Источник: aider:GigaChat-4-708B-A41B. Файлы: echo_sync/build_info.py. Примечание:  gh-aw PR #7",
+ "patch": "queue/rejected/rel-api-release.1b.patch",
+ "testStrategy": "Красные до правки, зелёные после: tests/test_w14_package.py::test_no_module_imports_its_own_package_absolutely. Плюс affected_tests исходной правки (остаются зелёными): tests/test_strict_version.py",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "repair",
+ "round": 1,
+ "target": "claude/one",
+ "order": 0,
+ "rejected_sig": "a8d2a1203bbd",
+ "status": "ready"
+}

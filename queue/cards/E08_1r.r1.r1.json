@@ -1,0 +1,18 @@
+{
+ "card_id": "E08_1r.r1.r1",
+ "source_row": "E08_1r.r1",
+ "title": "Починить E08_1r.r1 на текущей claude/one",
+ "description": "Правка E08_1r.r1 отклонена поездом (красный: tests/registry/test_fn_3_04.py::test_shadow_counts_the_return_and_does_not_change_it tests/registry/test_fn_3_0). Исправить правку так, чтобы красные тесты стали зелёными и affected_tests остались зелёными.",
+ "details": "Патч: queue/rejected/E08_1r.r1.patch. Источник: . Файлы: . Примечание:  gh-aw PR #14",
+ "patch": "queue/rejected/E08_1r.r1.patch",
+ "testStrategy": "Красные до правки, зелёные после: tests/registry/test_fn_3_04.py::test_shadow_counts_the_return_and_does_not_change_it tests/registry/test_fn_3_04.py::test_target_old_answer_does_not_sound_on_a_new_question tests/registry/test_fn_3_11b.py::test_b_with_the_key_on_the_speech_is_led_by_portions. Плюс affected_tests исходной правки (остаются зелёными): tests/verify/kind_a/test_v_E08_1.py",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "repair",
+ "round": 1,
+ "target": "claude/one",
+ "order": 7,
+ "rejected_sig": "9080e9b86735",
+ "status": "ready"
+}

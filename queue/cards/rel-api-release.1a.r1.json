@@ -1,0 +1,18 @@
+{
+ "card_id": "rel-api-release.1a.r1",
+ "source_row": "rel-api-release.1a",
+ "title": "Починить rel-api-release.1a на текущей claude/one",
+ "description": "Правка rel-api-release.1a отклонена поездом (красный (единственная правка): tests/test_c24_rank2.py::test_chatter_around_a_known_question_is_not_a_reason_to_refuse[\\). Исправить правку так, чтобы красные тесты стали зелёными и affected_tests остались зелёными.",
+ "details": "Патч: queue/rejected/rel-api-release.1a.patch. Источник: aider:GigaChat-4-708B-A41B. Файлы: echo_sync/build_info.py.",
+ "patch": "queue/rejected/rel-api-release.1a.patch",
+ "testStrategy": "Красные до правки, зелёные после: tests/test_c24_rank2.py::test_chatter_around_a_known_question_is_not_a_reason_to_refuse[\\u041b\\u0438\\u0432\\u043e\\u043d\\u0441\\u043a\\u0430\\u044f tests/test_c24_rank2.py::test_chatter_around_a_known_question_is_not_a_reason_to_refuse[\\u0421\\u043e\\u043b\\u044f\\u043d\\u043e\\u0439 tests/test_c24_rank2.py::test_chatter_around_a_known_question_is_not_a_reason_to_refuse[\\u0437\\u0430\\u0447\\u0435\\u043c. Плюс affected_tests исходной правки (остаются зелёными): tests/test_release_info.py",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "repair",
+ "round": 1,
+ "target": "claude/one",
+ "order": 0,
+ "rejected_sig": "cefc96e514a5",
+ "status": "ready"
+}
