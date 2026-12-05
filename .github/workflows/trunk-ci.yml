@@ -20,6 +20,9 @@ env:
   DURATIONS_PATH: '.echo/test_durations'
   REQ_FILE: .echo/requirements.txt
   ROADS_FILE: tests/test_roads_lock.py
+  # test_g3_matrix считает всю матрицу (matrix.run) один раз на процесс: под -n auto каждый поток xdist считал её заново и упирался в 120 с
+  # (замер 06.12 00:40 МСК: 7 из 8 красных пачек Trunk - таймаут test_dev/test_holdout). Отдельная машина, один процесс, предел 1200 с.
+  G3_FILE: tests/test_g3_matrix.py
   PYTHONUTF8: '1'
 jobs:
   # Сбор тестов (pytest --collect-only) на одной машине до 19 осколков. Ветка очереди, у которой ошибок сбора больше, чем
@@ -61,7 +64,7 @@ jobs:
       fail-fast: ${{ github.event_name == 'push' }}
       max-parallel: 20
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, roads]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, roads, g3]
     env:
       # загрузка в Trunk включается, только когда есть и секрет, и id коллекции (переменная репозитория TRUNK_COLLECTION_ID)
       TRUNK_ON: ${{ secrets.TRUNK_API_KEY != '' && vars.TRUNK_COLLECTION_ID != '' }}
@@ -87,8 +90,10 @@ jobs:
           args=(--reruns 2 --rerun-except 'from pytest-timeout' --timeout=120 -o timeout_func_only=true)
           if [ "$S" = roads ]; then
             args+=("$ROADS_FILE")
+          elif [ "$S" = g3 ]; then
+            args+=(--timeout=1200 "$G3_FILE")   # последний --timeout побеждает; без -n: матрица считается один раз
           else
-            args+=(tests --ignore="$ROADS_FILE" --splits "$SPLITS" --group "$S" --splitting-algorithm least_duration --durations-path "$DURATIONS_PATH" -n auto --dist worksteal)
+            args+=(tests --ignore="$ROADS_FILE" --ignore="$G3_FILE" --splits "$SPLITS" --group "$S" --splitting-algorithm least_duration --durations-path "$DURATIONS_PATH" -n auto --dist worksteal)
           fi
           python -m pytest -q -p no:cacheprovider --tb=short --continue-on-collection-errors "${args[@]}" --junitxml="out/junit-$S.xml"
       - name: загрузка junit в Trunk Flaky Tests
