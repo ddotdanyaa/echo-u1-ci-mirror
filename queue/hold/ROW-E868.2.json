@@ -1,8 +1,8 @@
 {
  "id": "ROW-E868.2",
  "order": 18,
- "status": "red",
- "reason": "no_code_files",
+ "status": "already_done",
+ "reason": "тест карточки зелёный на базе: поведение уже есть",
  "source": "none",
  "source_row": "E868",
  "mode": "patch",
@@ -14,11 +14,11 @@
  "group": "registry8",
  "note": "",
  "narrow_tests": {
-  "rc": 1,
-  "summary": ""
+  "rc": 0,
+  "summary": "261 passed in 23.10s"
  },
  "missing": [],
- "base_signature": "",
+ "base_signature": "ok",
  "neighbors": {},
  "passes": 0,
  "tier_final": "coder",
@@ -30,11 +30,11 @@
   0,
   0
  ],
- "aider_secs": -75.3,
+ "aider_secs": 24.1,
  "first_ok_after_s": null,
  "first_fail_after_s": null,
  "diff_bytes": 0,
- "apply_check": "",
- "preflight_secs": 9.9,
- "hold_reason": "no_code_files"
+ "apply_check": "none",
+ "preflight_secs": 10.1,
+ "hold_reason": "тест карточки зелёный на базе: поведение уже есть"
 }
