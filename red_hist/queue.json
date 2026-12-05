@@ -751,5 +751,15 @@
       "tests/test_local_fallback.py::test_a_slow_cloud_does_not_hold_the_handshake_and_the_late_open_upgrades_the_call"
     ],
     "at": "2026-12-05T05:23:11Z"
+  },
+  {
+    "run": "47483562591",
+    "ids": [
+      "E20_g.r1"
+    ],
+    "reds": [
+      "tests/test_helper_stall.py::test_a_repeat_that_falls_due_while_the_channel_phrase_plays_does_not_cut_it[eof]"
+    ],
+    "at": "2026-12-05T05:31:34Z"
   }
 ]
