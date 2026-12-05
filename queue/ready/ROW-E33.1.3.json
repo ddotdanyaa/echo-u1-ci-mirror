@@ -1,0 +1,30 @@
+{
+ "id": "ROW-E33.1.3",
+ "order": 25,
+ "source": "git-apply-3way",
+ "affected_tests": [
+  "tests/test_full_set.py::test_cloud_zero_failed",
+  "tests/test_full_set.py::test_ear_piece_act_overlap_measured"
+ ],
+ "code_files": [],
+ "test_files_added": [
+  "tests/test_card_row_e33_1_3.py",
+  "tests/test_full_set.py"
+ ],
+ "group": "ghaw",
+ "note": " gh-aw PR #40",
+ "narrow_tests": {
+  "rc": 0,
+  "summary": "4 passed in 2.83s"
+ },
+ "missing": [],
+ "status": "ready",
+ "passes": 0,
+ "tier_final": "coder",
+ "requires": null,
+ "neighbors": {
+  "files": [],
+  "regressions": []
+ },
+ "source_row": "E33.1"
+}
