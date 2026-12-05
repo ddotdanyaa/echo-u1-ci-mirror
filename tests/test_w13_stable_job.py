@@ -12,11 +12,8 @@ from echo_sync.settings import CALL_SETTINGS
 from test_h3_tempo import TICK, call       # noqa: F401 - call is the fixture
 
 
-def strip(text):
-    return strip_fillers(text, CALL_SETTINGS)
-
-
 def test_an_idiom_with_a_number_word_is_no_number():
+    strip = strip_fillers
     assert refusal('что такое амортизация', 'Что такое амортизация, ну, в двух словах?', strip=strip) is None
     assert refusal('что такое амортизация', 'Что такое амортизация одним словом?', strip=strip) is None
     assert refusal('сколько будет два плюс два', 'Сколько будет три плюс два?', strip=strip) == 'numbers', 'numbers stay exact'
