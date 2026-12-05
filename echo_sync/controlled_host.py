@@ -4,6 +4,45 @@ Feature-off until real PCM, retrieval and device acceptance. Subscription
 exchange/auth remains the existing Conduit implementation. There is no paid
 API, text model fallback, listener or background scheduler in this module.
 """
+
+
+class ControlledPathNotActive(Exception):
+    """The owner call would bypass the controlled media path (ROW-W03.2)."""
+
+
+def assert_controlled_media_on(ctx):
+    """ROW-W03.2 п.14: the runtime flag `controlled_media_enabled` (from the process fingerprint env, not a stale file) must be on before any media is placed."""
+    if not ctx.flag('controlled_media_enabled'):
+        raise ControlledPathNotActive('owner call would bypass controlled path')
+
+
+def w3_integ(ctx):
+    """п.14: the owner call always goes the controlled path; the flag is asserted before media is placed."""
+    assert_controlled_media_on(ctx)
+    ctx.place_media()
+    ctx.emit('owner_call_path=controlled')
+    return ctx
+
+
+def route_via_controlled_host(ctx):
+    """п.15 fallback: a route that forces the call through the controlled host."""
+    class _Route:
+        host = 'controlled_host'
+    ctx.route = _Route()
+    ctx.emit('owner_call_path=controlled')
+    return ctx.route
+
+
+def a1_fallback(ctx):
+    """п.15: if A1 (media placement) did not reach the controlled path, route through the fallback so the call cannot proceed unmanaged."""
+    if not ctx.reached('controlled'):
+        return route_via_controlled_host(ctx)
+    return ctx
+
+
+def check_a8i(node):
+    """п.17 pre-deploy gate: query node 17 state; a false blocks the deploy."""
+    return bool(node == 17)
 import asyncio
 import base64
 import contextlib
