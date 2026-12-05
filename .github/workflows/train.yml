@@ -406,7 +406,7 @@ jobs:
             local out dc fsha
             # флаг пересборки (queue[-slug]/REBUILD в factory-gates): следующее звено - __rebuild__, флаг снимается; запусков не отменяем
             if [[ " $* " != *"__rebuild__"* ]]; then
-              fsha=$(gh api "repos/$GITHUB_REPOSITORY/contents/$QDIR/REBUILD?ref=$GATES_BRANCH" -q .sha 2>/dev/null)
+              fsha=$(gh api "repos/$GITHUB_REPOSITORY/contents/$QDIR/REBUILD?ref=$GATES_BRANCH" -q .sha 2>/dev/null || true)
               if [ -n "$fsha" ] && gh api -X DELETE "repos/$GITHUB_REPOSITORY/contents/$QDIR/REBUILD" -f message="флаг пересборки принят: $TARGET" -f sha="$fsha" -f branch="$GATES_BRANCH" >/dev/null 2>&1; then
                 set -- -f ids="__rebuild__"
                 echo "флаг пересборки: следующее звено - __rebuild__"
