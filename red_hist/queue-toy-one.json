@@ -128,5 +128,15 @@
       "tests/test_t43.py::test_t43_bad"
     ],
     "at": "2026-12-05T04:03:42Z"
+  },
+  {
+    "run": "47477084604",
+    "ids": [
+      "TOY-50"
+    ],
+    "reds": [
+      "tests/test_t50.py::test_t50_unstable"
+    ],
+    "at": "2026-12-05T04:16:16Z"
   }
 ]

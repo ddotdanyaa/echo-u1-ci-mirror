@@ -13,7 +13,8 @@
   "flaky": [
     "tests/test_t24.py::test_t24_sleeps_long_once",
     "tests/test_t28.py::test_t28_sleeps_long_once",
-    "tests/test_t30.py::test_t30_fails_once"
+    "tests/test_t30.py::test_t30_fails_once",
+    "tests/test_t50.py::test_t50_unstable"
   ],
   "skipped": [],
   "sha": "2ddde3c62861f75cf9559340caaf70ea36595492",
