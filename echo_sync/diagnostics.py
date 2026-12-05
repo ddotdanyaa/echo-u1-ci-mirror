@@ -83,7 +83,7 @@ def phrase_key(code, *, has_model_answer=False):
     return kind
 
 
-_TOKEN = re.compile(r'[a-z0-9_]{1,40}')
+_TOKEN = re.compile(r'[a-z0-9_ ]{1,40}')
 
 
 # ROW-E33.1.2: the classification of the five H5 full-set failures (cause + evidence, or an explicit 'not a defect, because').
