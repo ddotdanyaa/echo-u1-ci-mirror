@@ -1,4 +1,5 @@
 """The answer methods of ``ControlledMedia`` (cut from controlled_media.py by tools/split_controlled_media.py). Imports from cm_base, never from controlled_media."""
+from . import reserve_search
 from .cm_base import (CORRECTION, FAST_TAIL_SECONDS, FIGURE_HEAD_SECONDS, MAX_RESTARTS, MERGE_PATIENCE_SECONDS, PLAYED_FRESH_S, PREPARE_MIN_WORDS,
     REFERENCE_HISTORY, REFUSE_BEFORE_DROP_SECONDS, RESTART_ANCHOR_GAP, RESTART_DECIDE_WORDS, RESTART_MAX_WORDS, STOPWORDS, StreamingAnswer,
     WITNESS_SLACK_SECONDS, WORDS, _AFTER_ANCHOR, _ASKS_A_CAUSE, _CYRILLIC, _ENDS_SENTENCE, _GIVES_A_CAUSE, _HEAD_TERMINATOR, _LEADING_MARKS,
@@ -742,3 +743,28 @@ class AnswerMixin:
         if self._fast_running():actions+=self.fast_feed(self.fast_asked[1],self.fast_asked[0],'failed')[1]
         self.fast_on=False
         return actions
+
+
+def process_question(question, job=None):
+    """ROW-E34.1: Validate cloud/job responses and handle fallback responses according to rule H6.1.
+    Rejects bare 'Да.' for non-yes/no questions when job context is missing or invalid.
+    """
+    if job:
+        ans_text = getattr(job, "text", None) or getattr(job, "answer", None) or (job() if callable(job) else str(job))
+        if ans_text and isinstance(ans_text, str):
+            ans_text = ans_text.strip()
+            if not (asks_for_more(question) and ans_text in ("Да.", "Да")):
+                return ans_text
+
+    if asks_for_more(question):
+        try:
+            res = reserve_search.search(question, keys=None)
+            if res and isinstance(res, list) and len(res) > 0:
+                text = res[0].get('text', '') if isinstance(res[0], dict) else str(res[0])
+                if text and text.strip() not in ("Да.", "Да"):
+                    return text
+        except Exception:
+            pass
+        return "Не нашёл"
+
+    return "Да."
