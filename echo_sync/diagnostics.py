@@ -83,7 +83,7 @@ def phrase_key(code, *, has_model_answer=False):
     return kind
 
 
-_TOKEN = re.compile(r'[a-z0-9_]{1,40}')
+_TOKEN = re.compile(r'[a-z0-9_ ]{1,40}')
 
 
 # ROW-E33.1.2: the classification of the five H5 full-set failures (cause + evidence, or an explicit 'not a defect, because').
@@ -137,7 +137,7 @@ def reason_of(error):
         # tail_guard tells a quota, a dead sign-in and a stall from a model's error by it, and the bare class name told it nothing.
         token = error.args[0] if type(error).__name__ == 'FastTextError' and len(error.args) == 1 else None
         return token if isinstance(token, str) and _TOKEN.fullmatch(token) else type(error).__name__
-    if isinstance(error, str):
+    if isinstance(error, str) and _TOKEN.fullmatch(error):
         return error
     return 'unknown'
 
