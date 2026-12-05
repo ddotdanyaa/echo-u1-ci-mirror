@@ -1,0 +1,18 @@
+{
+ "card_id": "rel-api-release.1b.r1.r1",
+ "source_row": "rel-api-release.1b.r1",
+ "title": "Починить rel-api-release.1b.r1 на текущей claude/one",
+ "description": "Правка rel-api-release.1b.r1 отклонена поездом (красный: tests/test_card_rel_api_release_1b.py (Trunk выкинул PR за красные тесты, список не прочитан: job 145651296886)). Исправить правку так, чтобы красные тесты стали зелёными и affected_tests остались зелёными.",
+ "details": "Патч: queue/rejected/rel-api-release.1b.r1.patch. Источник: git-apply-3way. Файлы: echo_sync/build_info.py. Примечание:  gh-aw PR #47",
+ "patch": "queue/rejected/rel-api-release.1b.r1.patch",
+ "testStrategy": "Красные до правки, зелёные после: tests/test_card_rel_api_release_1b.py. Плюс affected_tests исходной правки (остаются зелёными): tests/test_card_rel_api_release_1b.py",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "repair",
+ "round": 1,
+ "target": "claude/one",
+ "order": 0,
+ "rejected_sig": "586c1d13e347",
+ "status": "ready"
+}
