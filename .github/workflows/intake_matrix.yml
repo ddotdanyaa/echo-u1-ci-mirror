@@ -74,9 +74,7 @@ jobs:
           s = max(1, min(cap, n, math.ceil(n * sec / 60 / tgt))) if n else 1
           print("строк", n, "сек/строку", sec, "цель мин", tgt, "-> кусков", s)
           o = open(os.environ["GITHUB_OUTPUT"], "a")
-          o.write(f"shards={s}
-matrix={json.dumps({'shard': list(range(s))})}
-")
+          o.write("shards=%d" % s + chr(10) + "matrix=" + json.dumps({"shard": list(range(s))}) + chr(10))
           PY
         env:
           ROWS: ${{ inputs.rows }}
@@ -160,9 +158,7 @@ matrix={json.dumps({'shard': list(range(s))})}
           elif want == "all": sel = names
           else: sel = [x.strip() for x in want.split(",") if x.strip() in names]
           sel = sel[I::S]
-          pathlib.Path("selected.txt").write_text("
-".join(sel) + "
-", encoding="utf-8")
+          pathlib.Path("selected.txt").write_text(chr(10).join(sel) + chr(10), encoding="utf-8")
           print("кусок", I, "из", S, "строк", len(sel))
           PY
         env:
