@@ -1,11 +1,11 @@
-# GHAW: сборка gh-aw v1.2.2 внутри задания (на ноутбук ничего не ставится): .md -> .lock.yml, артефакт. Только dispatch на main.
+# GHAW: сборка gh-aw v1.4.8 внутри задания (на ноутбук ничего не ставится): .md -> .lock.yml, артефакт. Только dispatch на main.
 name: ghaw-compile
 on:
   workflow_dispatch:
     inputs:
       names:
         description: 'имена workflow без .md через пробел'
-        default: 'ghaw-toy-worker ghaw-echo-worker ghaw-toy-dispatcher'
+        default: 'ghaw-toy-worker'
         type: string
 permissions:
   contents: read
@@ -16,7 +16,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      GHAW_VERSION: v1.2.2
+      GHAW_VERSION: v1.4.8
     steps:
       - uses: actions/checkout@v4
       - name: gh-aw ${{ env.GHAW_VERSION }} (проверка sha256 по checksums.txt релиза)
@@ -30,6 +30,6 @@ jobs:
           if [ -f "$f" ]; then jq '.entries |= with_entries(select(.value.repo | startswith("ddotdanyaa/echo-u1-ci-mirror/") | not))' "$f" > /tmp/al.json && mv /tmp/al.json "$f"; cat "$f"; fi
       - name: compile
         run: set -o pipefail; gh-aw compile ${{ inputs.names }} --verbose 2>&1 | tail -n 60
-      - run: git status --short; mkdir -p out; cp -r .github/workflows/*.lock.yml out/ ; ls .github/aw 2>/dev/null && cp -r .github/aw out/aw || true
+      - run: git status --short; mkdir -p out; cp -r .github/workflows/*.lock.yml out/ ; cp .github/workflows/agentics-maintenance.yml out/ 2>/dev/null || true ; ls .github/aw 2>/dev/null && cp -r .github/aw out/aw || true
       - uses: actions/upload-artifact@v4
         with: {name: ghaw-locks, path: out/}
