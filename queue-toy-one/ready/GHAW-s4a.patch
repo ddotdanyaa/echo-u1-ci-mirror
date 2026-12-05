@@ -1,0 +1,20 @@
+diff --git a/tests/test_card_ghaw_s4a.py b/tests/test_card_ghaw_s4a.py
+new file mode 100644
+index 0000000..68fc77a
+--- /dev/null
++++ b/tests/test_card_ghaw_s4a.py
+@@ -0,0 +1,6 @@
++from toyproj.cube import cube
++
++
++def test_cube():
++    assert cube(2) == 8
++    assert cube(-3) == -27
+diff --git a/toyproj/cube.py b/toyproj/cube.py
+new file mode 100644
+index 0000000..2624fde
+--- /dev/null
++++ b/toyproj/cube.py
+@@ -0,0 +1,2 @@
++def cube(x):
++    return x ** 3
