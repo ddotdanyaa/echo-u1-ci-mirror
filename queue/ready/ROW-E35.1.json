@@ -29,7 +29,8 @@
   },
   "source_row": "E35",
   "rest_after": [
-    "ROW-E88.2"
+    "ROW-E88.2",
+    "ROW-W03.2"
   ],
   "parent_reds": 62
 }
