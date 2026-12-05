@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-F02.3",
+ "source_row": "ROW-F02",
+ "title": "Implement owner acceptance report generator with CLI sign-off checkboxes",
+ "description": "Build automated report generator that compiles all owner items and statuses into a sign-off checklist containing '[ ] принимаю' for each item, returning exit code 0 only when all items are accounted for.",
+ "details": "Add command-line flag or sub-command to tools/factory_owner_list.py (e.g., --generate-acceptance-report). The output should format each owner statement with status, commit, test, and an explicit checklist marker '[ ] принимаю' for the owner to review without needing LLM computation. Ensure CLI exits with code 1 if any row lacks state, and exit code 0 when 0 unhandled rows remain. Pseudo-code:\n```python\ndef generate_owner_report(reconciled_items, output_path):\n    with open(output_path, 'w', encoding='utf-8') as f:\n        for item in reconciled_items:\n            f.write(f'- [ ] принимаю | {item.id}: {item.summary} | Статус: {item.status}\\n')\n```",
+ "testStrategy": "pytest tests/test_owner_reconciliation.py::test_owner_acceptance_report_generation - asserts that report file is correctly created without LLM tokens, every row contains '[ ] принимаю', and CLI returns exit code 0 when zero rows lack state (red before generator script, green after).",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-F12.1",
+ "source_row": "ROW-F12",
+ "title": "Migrate error class registry to factory tools and add secret-leak and token-waste classes",
+ "description": "Relocate the failure class registry from the ECHO repository state into the factory folder (tools/factory_classes.py) so it operates independently of ECHO repo paths and is validated against a secondary repository. Register error classes including secret-leak, token-waste, gate-cut, search-miss, review-reject, and ensure every gate, reviewer, or cloud rejection is tagged and recorded with its error class in telemetry.",
+ "details": "1. Ensure tools/factory_classes.py encapsulates the registry storage path under the factory directory rather than repo-specific state. 2. Remove hardcoded ECHO file paths so tools work neutrally on any secondary repository. 3. Define and register missing error classes: 'secret-leak', 'token-waste', and ensure gate/cloud/reviewer failure parsers emit these error classes into the RUN event telemetry. 4. Implement path independence verification that passes in clean multi-repo environments.",
+ "testStrategy": "tests/test_factory_classes.py::test_error_registry_standalone_and_repo_agnostic checks that factory_classes.py records gate, reviewer, and cloud failures with appropriate classes including secret-leak and token-waste without referencing ECHO paths, failing (red) when run against ECHO-dependent code and passing (green) after path de-coupling.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

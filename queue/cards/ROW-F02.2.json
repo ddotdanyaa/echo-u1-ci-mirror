@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F02.2",
+ "source_row": "ROW-F02",
+ "title": "Implement deterministic OWNER_WORDS.md reconciliation parser",
+ "description": "Implement parser and matcher for OWNER_WORDS.md to cross-reference every owner requirement with backlog items, commits, tests, or rejection justifications without using LLM tokens.",
+ "details": "Create tools/owner_words_verifier.py or extend tools/factory_owner_list.py to read OWNER_WORDS.md directly. Extract owner statement IDs and content, matching each against BACKLOG_ECHO.md entries and repository artifacts. Ensure zero external LLM dependencies, running strictly on regex and AST/text parsing. Pseudo-code:\n```python\ndef reconcile_owner_words(owner_words_path, backlog_items):\n    owner_statements = parse_owner_words(owner_words_path)\n    unhandled = []\n    for stmt in owner_statements:\n        match = find_backlog_match(stmt.id, backlog_items)\n        if not match or not match.is_valid():\n            unhandled.append(stmt)\n    return unhandled\n```",
+ "testStrategy": "pytest tests/test_owner_reconciliation.py::test_owner_words_reconciliation_zero_unhandled - verifies that test runner flags owner statements in OWNER_WORDS.md missing from backlog or incomplete (red before reconciliation script), and passes cleanly with 0 unhandled entries when mapped (green).",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

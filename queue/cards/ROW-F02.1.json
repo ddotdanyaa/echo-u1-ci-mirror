@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-F02.1",
+ "source_row": "ROW-F02",
+ "title": "Implement backlog owner rows status validation logic in factory_owner_list",
+ "description": "Enhance tools/factory_owner_list.py to inspect backlog entries referencing owner words and verify that every entry possesses an allowed state: completed with valid commit and test, rejected with explicit reason, or actively in progress.",
+ "details": "Update tools/factory_owner_list.py to parse BACKLOG_ECHO.md deterministically without LLM calls. Define allowed status patterns: 'done' (must reference commit hash and test identifier), 'rejected' (must contain rejection reason), and 'in progress'. Any backlog row with owner references lacking one of these valid states must be detected and reported. Pseudo-code:\n```python\nfor item in parse_backlog('BACKLOG_ECHO.md'):\n    if item.has_owner_reference:\n        state = evaluate_state(item)\n        if state not in (STATE_DONE, STATE_REJECTED, STATE_IN_PROGRESS):\n            invalid_rows.append(item)\n```",
+ "testStrategy": "pytest tests/test_owner_reconciliation.py::test_backlog_owner_rows_status_validation - verifies that mock backlog rows without commit/test or valid rejection reason are caught as errors (red before logic added), and passes with 0 unhandled rows once valid states are provided (green).",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

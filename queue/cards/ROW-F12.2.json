@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F12.2",
+ "source_row": "ROW-F12",
+ "title": "Implement automated self-repair task trigger on recurrence threshold",
+ "description": "Trigger an automated factory self-repair task whenever an error class repeats 2 times, without requiring coordinator intervention, and supply previous failure cases of that class to the executor.",
+ "details": "1. In tools/factory_classes.py, track recurrence counts for recorded failure classes across runs. 2. When an error class hits a recurrence count of 2, automatically generate and push a self-repair task to the factory self-assembly queue without Opus/coordinator manual intervention. 3. Query telemetry/history to collect up to 6 recent failure cases (capped at 300 characters each from open tasks) and inject them into the solver context as past examples and guidance for the assigned model. 4. Prevent stale locks by expiring unfulfilled self-repairs after 24h or 3 failed attempts.",
+ "testStrategy": "tests/test_factory_classes.py::test_recurrence_triggers_self_repair_with_history verifies that logging a second failure of the same error class automatically queues a self-repair task populated with past failure context, failing (red) when recurrence requires manual intervention or misses past cases, and succeeding (green) once automated queuing is implemented.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

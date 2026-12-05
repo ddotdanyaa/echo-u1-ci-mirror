@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-F12.3",
+ "source_row": "ROW-F12",
+ "title": "Implement class closed state lifecycle and variation test requirement",
+ "description": "Manage the 'closed' lifecycle state for error classes, requiring both the base fix test and a test variation in code before marking a class as closed, and automatically reopen if the class recurs or the variation turns red.",
+ "details": "1. Add a status property ('open', 'closed', 'waiting') to error classes in tools/factory_classes.py. 2. Allow transition to 'closed' only when accept.py verifies that both the original regression test and a green variation test covering the defect are committed. 3. Monitor variation test status and error occurrences: if a variation test turns red or a new rejection matching the closed class is logged, transition the class status back to 'open' and re-queue repair. 4. Support deferrals for product defects (24h) and incorrect answers (6h).",
+ "testStrategy": "tests/test_factory_classes.py::test_class_closure_and_variation_reopen checks that an error class cannot transition to 'closed' without a committed passing variation test, and immediately reopens if the variation test fails or the class recurs, failing (red) when state transitions occur prematurely or fail to reopen, and passing (green) with full lifecycle checks.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}
