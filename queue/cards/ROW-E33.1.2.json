@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-E33.1.2",
+ "source_row": "E33.1",
+ "row_priority": "P0",
+ "order": 25,
+ "title": "Classify each of the five H5 full-set failures with cause and evidence or 'not a defect, because'",
+ "description": "For every one of the five full-set H5 failures (test_cue_in_flight, test_ear_act x2, test_tts_trace_integration x2 worker_protocol_closed_or_oversized) produce a written cause plus evidence, or an explicit 'not a defect, because' ruling. Runs 14:20–15:00 are ABORTED/UNKNOWN (H6 killed all python/pytest on the machine) and must not be counted as failures. shadow_mode_only_listens (0 of 30 reproductions) is recorded as 'cause not confirmed' and closed only by node 14. Node 3 'submitted' record does not close anything. Timeouts are not raised, waits not weakened.",
+ "details": "1) Pull integ9-runs/full-c15.txt as the documentary evidence; classify each of the 5 red test files (no skip/xfail present). 2) test_cue_in_flight: cause already fixed by test edit (shadow counts own echo as ACK, E12, Р-51) — record evidence, no product change. 3) test_ear_act (2): tail of repeat clears next portion and recognition precondition in shadow — record cause per failure, link to the bounded _drained from task 1. 4) test_tts_trace_integration (2 SAPI worker_protocol_closed_or_oversized): capture SAPI worker protocol trace, record closed/oversized cause. 5) Runs 14:20–15:00: mark ABORTED/UNKNOWN in the classification table (H6 stopped all python pytest). 6) shadow_mode_only_listens: 0/30 reproductions → write 'cause not confirmed', assign closure to node 14 only. 7) Explicitly state node 3 'сдан' record does not close the row. 8) No timeout increases, no wait weakening anywhere in the classification or fixes.",
+ "testStrategy": "tests/test_classification.py::test_five_failures_classified — red before: a fixture with the five failure names has no cause/evidence entry and the test asserts each has one of {cause+evidence, 'not a defect, because'}; green after all five are classified. tests/test_classification.py::test_aborted_window_excluded — red: 14:20–15:00 run counted as failure; green: those runs tagged ABORTED/UNKNOWN and excluded from the failure count. tests/test_classification.py::test_shadow_not_confirmed_closed_only_by_node14 — red: shadow_mode_only_listens closed by node 3 record; green: closure requires node 14 marker.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

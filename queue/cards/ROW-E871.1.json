@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-E871.1",
+ "source_row": "E871",
+ "row_priority": "P1",
+ "order": 66,
+ "title": "Fix stand.py controller assembly to pass settings=controller_settings(...)",
+ "description": "Apply the one-line fix in roots/w4b/cand2/tools/replay/stand.py so the controller is assembled with settings=controller_settings(...), preventing ear_job from being dead in call replays and the draft from opening only on cloud final. This is the core code change for ROW-E871 (BACKLOG_ECHO.md:1209).",
+ "details": "Locate roots/w4b/cand2/tools/replay/stand.py. Find the controller assembly call site that currently omits the settings argument. Change the single line to pass settings=controller_settings(...) as a keyword argument, preserving all other positional/keyword arguments. Do not refactor surrounding code; the PRD states the fix is a one-line edit. Verify the import of controller_settings is present in the module; if not, add the import in the same minimal edit. Run the full c25_b_latency and c22_speed test suites (13 tests) to confirm the fix does not break previously passing tests.",
+ "testStrategy": "pytest::tests/c22_speed/test_a_statement_of_the_cloud_opens_nothing — before the fix this test is green (the cloud statement replica opens the hint in 2.21s, the buggy behaviour); after the one-line fix this test must turn red because the corrected controller no longer opens the hint on the statement replica, matching the intended rule. Also run the full 13-test set (c25_b_latency, c22_speed) and record which flip from green to red.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

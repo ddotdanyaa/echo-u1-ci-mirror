@@ -3,15 +3,15 @@
  "source_row": "E19.1",
  "row_priority": "P1",
  "order": 82,
- "title": "NOT_CODE: строка E19.1 — реплей разрыва на финальной сборке, не код продукта",
- "description": "Строка бэклога E19.1 описывает приёмочный реплей (разрыв посреди плана/job с живым spare, проверка двойного NEXT, оживления старого плана, потери стопа, настроек и часов вопроса) и организационные действия (A1-Р, A8-И, ремонт A1, помощник длинного звонка из r08-r09-long). Это не код продукта: исполнение — прогон существующего tests/test_w5_h_e19_1.py через настоящий serve на облачном прогоне (w5/H d4994de9), не написание нового кода.",
- "details": "Не генерировать задачи разработки. Оставить ссылки владельца ⟨OWNER_WORDS.md:N⟧ как есть. Состояние блокера снимается только облачным прогоном существующего теста; следующее действие — A1-Р реплей (узел 9р), A8-И разрыв (Ж1), ремонт A1 в 15. Никаких изменений в controlled_media.py, _plan_stands, spare H7, ear_unasked:752, call_began:771, RECONNECT_WINDOW_S=120 не вносить.",
- "testStrategy": "",
+ "title": "Implement replay harness for mid-plan disconnect on final build (tests/test_w5_h_e19_1.py)",
+ "description": "Build the acceptance replay harness that drives a real serve through Host: mid-plan disconnect, mid-job disconnect, and a live spare H7. The harness must assert: no double NEXT, old plan does not revive, stop is not lost, settings stay the same, question clock is not reset, and exactly one induced disconnect on the server. Wire RECONNECT_WINDOW_S=120 and the rebuild path at controlled_media.py:1128-1139 into the scenario so the replay exercises the real reconnect-on-same-files path.",
+ "details": "Create tests/test_w5_h_e19_1.py. Use the existing Host/serve bootstrap (echo_sync/) so the test is a 'real serve through Host' as stated in the evidence. Scenario steps: (1) start a plan on a candidate with a live spare H7; (2) induce a single server-side disconnect mid-plan (and a second variant mid-job); (3) let the controller rebuild on the same files via controlled_media.py:1128-1139 with RECONNECT_WINDOW_S=120; (4) assert the six acceptance properties. Pseudo-code:\n\ndef test_w5_h_e19_1_mid_plan_disconnect():\n    host = Host.serve()\n    plan = host.start_plan(candidate, spare='H7')\n    server.induce_disconnect(once=True)  # exactly one\n    host.reconnect(rebuild_on_same_files=True, window_s=120)\n    assert host.next_count == 1            # no double NEXT\n    assert not plan.revived                # old plan does not оживает\n    assert host.stop_preserved\n    assert host.settings == pre_settings  # настройки те же\n    assert host.question_clock_unchanged  # часы вопроса не обнуляются\n    assert server.disconnect_count == 1\n\nMark red before the fix: run pytest tests/test_w5_h_e19_1.py::test_w5_h_e19_1_mid_plan_disconnect and confirm it fails on the unpatched code (the mid-plan path was never checked).",
+ "testStrategy": "pytest tests/test_w5_h_e19_1.py::test_w5_h_e19_1_mid_plan_disconnect — red on unpatched echo_sync (mid-plan disconnect never exercised, double NEXT / lost stop possible); green once the controller rebuild path preserves plan, stop, settings, and question clock across a single server-side disconnect.",
  "priority": "high",
  "dependencies": [],
  "parent_task": null,
  "origin": "task-master",
  "target": "claude/one",
  "status": "rejected",
- "reason": "не код: строка E19.1 — реплей разрыва на финальной сборке, не код продукта"
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
 }

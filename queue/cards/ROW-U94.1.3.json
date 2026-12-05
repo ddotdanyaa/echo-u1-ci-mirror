@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-U94.1.3",
+ "source_row": "U94.1",
+ "row_priority": "",
+ "order": 133,
+ "title": "Make U106 cloud replay converge: engine verdict vs judge, no cloud finals",
+ "description": "In the U106 cloud replay, every divergence between the engine's prior verdict and the judge (e.g. 'judge QUIET, engine QUESTION') must be resolved so the replay is green, and no cloud finals are used (acceptance is impossible without U106 cloud finals). Ensure the M1 track v7-b-kind-answer f231cb3 passes independent verification and the КАРТА_РЕШЕНИЙ.md §4 (M1) tests are green.",
+ "details": "1. Run the U106 cloud replay with the new verdict owner (task 1) and tail-question decision (task 2).\\n2. For each logged divergence 'judge QUIET, engine QUESTION' (and any other mismatch), decide the correct kind upstream so the engine verdict equals the judge verdict; do not re-decide inside engine.reply.\\n3. Ensure the replay uses no cloud finals — the recorded-call threshold from task 2 must be tuned so the replay converges without them.\\n4. Verify the КАРТА_РЕШЕНИЙ.md §4 (M1) test suite is green and the coordinator slice (track B v7-b-kind-answer f231cb3) is ready for independent check.\\nPseudo-code:\\n  def replay_u106(calls):\\n      divergences = []\\n      for call in calls:\\n          verdict = decide_kind(call)  # upstream owner, no analyze in reply\\n          judge = read_judge_verdict(call)\\n          if verdict.kind != judge.kind:\\n              divergences.append((call.id, verdict.kind, judge.kind))\\n      assert divergences == []  # tune threshold until empty, no cloud finals\\n  # tune: cfg.echo_sync.long_tail_question_threshold from recorded calls",
+ "testStrategy": "tests/test_u106_replay.py::test_no_engine_judge_divergence — runs the U106 cloud replay and asserts zero verdict divergences (e.g. no 'judge QUIET, engine QUESTION'); red before правка (divergences present), green after. tests/test_u106_replay.py::test_no_cloud_finals_in_replay — asserts the replay completes without cloud finals; red before, green after. tests/test_map_decisions_m1.py::test_section_4_m1_green — runs the КАРТА_РЕШЕНИЙ.md §4 (M1) tests and asserts all green.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

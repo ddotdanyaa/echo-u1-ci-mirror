@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-U94.1.2",
+ "source_row": "U94.1",
+ "row_priority": "",
+ "order": 133,
+ "title": "Implement decision 13.11: long-talk tail question routes to task with fresh answer, else quiet",
+ "description": "Add the 13.11 decision: a long replica whose tail the ear reads as a question goes to the task (задание) and produces a fresh answer to that question (not silence, not someone else's answer); if no question is in the tail, the reply is silence. The threshold is defined by a count and must be tunable on recorded calls. This must not increase false question openings on long speech versus the baseline.",
+ "details": "1. Add a tail-question detector for long_talk replicas: scan the tail window of the transcript, classify question vs non-question.\\n2. Threshold = count of question markers in the tail; expose it as a configurable parameter (e.g. config key echo_sync.long_tail_question_threshold) so it can be tuned on recorded calls without code change.\\n3. When tail is a question: route to задание and emit a fresh answer to that exact question (do not reuse an old answer, do not emit silence).\\n4. When tail is not a question: emit silence.\\n5. Wire this into the upstream verdict owner (from task 1) so engine.reply only receives the resulting Resolutions.\\nPseudo-code:\\n  def decide_long_tail(ctx):\\n      tail = ctx.transcript[-TAIL_LEN:]\\n      q_count = count_question_markers(tail)\\n      if q_count >= cfg.echo_sync.long_tail_question_threshold:\\n          return Resolutions(kind=QUESTION_TASK, answer=fresh_answer(tail))\\n      return Resolutions(kind=QUIET)\\n  def _reply_site(ctx):\\n      verdict = decide_long_tail(ctx) if ctx.long_talk else decide_other(ctx)\\n      return engine.reply(verdict, ctx)",
+ "testStrategy": "tests/test_long_tail_question.py::test_long_talk_question_tail_gives_fresh_answer — a long replica with long_talk whose tail is a question must yield a non-empty fresh answer to that question (not silence, not an old hint like 'Двадцать пять.'); red before правка (0 old-answer hints / silence), green after. tests/test_long_tail_question.py::test_long_talk_no_question_tail_is_quiet — long replica with no question in tail yields silence; red before, green after. tests/test_long_tail_question.py::test_false_question_openings_not_above_baseline — false question openings on long speech do not exceed the recorded baseline count.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-E875.2",
+ "source_row": "E875",
+ "row_priority": "P0",
+ "order": 21,
+ "title": "Implement full-silence-while-writing full-portion repeat",
+ "description": "Implement the rule 'полная тишина при письме — порция повторяется целиком': while the user is writing (silence during composition), the whole current portion is repeated in full, not just the remainder. This is distinct from the spoken-remainder path in task 1 and must not override it.",
+ "details": "Extend echo_sync/portion_remainder.py (or add echo_sync/silence_repeat.py) with a writing-silence detector: when the input stream shows composition activity with no audio from the user for the configured silence window, replay the entire current portion text via ControlledMedia. Ensure this path is mutually exclusive with the remainder path of task 1 (a flag/state check so the two timers cannot fire together). Pseudo-code:\n\ndef on_writing_silence(portion, silence_window):\n    if state == SPEAKING_REMAINDER:\n        return  # remainder path wins\n    play_full(portion.text)  # via ControlledMedia\n    schedule_repeat(silence_window)\n\nHook into the existing dictation/composition event source already present in echo_sync; do not add a new input mechanism. The 'last word is single' acceptance case means the repeat must also work when the portion's last word is a single one-word token.",
+ "testStrategy": "tests/test_echo_sync_silence_repeat.py::test_full_silence_repeats_whole_portion — red before fix: silence while writing replays only the remainder or nothing; green after: the entire portion text is replayed via ControlledMedia. Also tests/test_echo_sync_silence_repeat.py::test_single_last_word_portion_repeats — red before: a one-word-last portion is skipped on silence; green after: it repeats in full.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

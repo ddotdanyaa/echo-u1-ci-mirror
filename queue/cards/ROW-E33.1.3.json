@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E33.1.3",
+ "source_row": "E33.1",
+ "row_priority": "P0",
+ "order": 25,
+ "title": "Verify full-set green on integ-c15 and confirm EAR_PIECE_SECONDS timing question (F5) with measurement",
+ "description": "Run the full set on the merged fix-five (integ-c15, merged 17:35) to reach the '0 failed' cloud-run criterion. Confirm the F5 question: EAR_PIECE_SECONDS=2.0 s was set before the 3.1–3.7 s phone measurement; in `act` mode the repeat remainder may cut the next cue — measure it. Record the diff-read evidence, the cloud run result, and node 14op/14 confirmation (A8-И). Wrapper, sixth failure and hang go to E33.2; the rest to E33.3.",
+ "details": "1) Confirm fix-five is merged into integ-c15 (17:35) and the diff has now been read (task 1 output). 2) Trigger the cloud full-set run on integ-c15; criterion is '0 failed' (5 red test files on site, no skip/xfail). 3) Measurement for F5: on the phone, record EAR_PIECE_SECONDS actual 3.1–3.7 s; in `act` mode measure whether the repeat remainder overlaps/cuts the next cue (instrument timestamps around the cue boundary). 4) If the overlap is real, file it as evidence under this row's cause list (do not change EAR_PIECE_SECONDS here — that is a product change and this row's fixes are test-only per state). 5) Collect node 14op and node 14 confirmations (A8-И). 6) Explicitly route: wrapper / sixth failure / hang → E33.2; remaining items → E33.3. 7) Keep ⟦OWNER_WORDS.md:N⟧ links as-is in any report text.",
+ "testStrategy": "tests/test_full_set.py::test_cloud_zero_failed — red before: cloud run on integ-c15 reports >=1 failed (the five red files); green after tasks 1–2: 0 failed, no skip/xfail added. tests/test_full_set.py::test_ear_piece_act_overlap_measured — red before: no measurement exists for act-mode repeat-remainder vs next cue; green after: a recorded measurement (3.1–3.7 s phone baseline plus act-mode overlap delta) is present and asserted in the test fixture.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E97.3",
+ "source_row": "E97",
+ "row_priority": "P1",
+ "order": 91,
+ "title": "Add acceptance tests for E75/E21/E39/E48 isolation and registry evidence",
+ "description": "Write the pytest acceptance covering the 'готово, когда' section 3.3: 'коротко' no longer conflicts with E75 (2-3 phrases, owner request after 10:27); subject/material no longer pollute E21.1, scenes n1, pairs E39/E48; rollback to c14 profile rolls back the passport hash. Also assert the key registry now has an entry (sync11.11 внесено) and r5/H.md, r6/H.md evidence files exist. This task is the code/test side of the row: it правит tests and the functions under test, not organisational notes.",
+ "details": "1) tests/test_w5_h_e97.py (real serve, 4 calls) — add three cases: (a) E75: with style removed, BRAIN instructions for a call produce 2-3 phrases, not 'коротко' wording; red before fix: instructions contain 'коротко' / >3 phrases. (b) E21.1/n1/E39/E48: build_instructions output contains no ОП.09 subject text and no material body (9078 chars) — red before fix: subject/material text leaked into instructions. (c) rollback: switching echo_settings.json to c14 profile changes passport_hash to the c14 value and removes 13б ОП.09 embedding — red before fix: hash unchanged after rollback. 2) Assert registry file has the sync17.11 entry for w5/H b367f104. 3) Assert r5/H.md and r6/H.md exist and reference the single-hash passport. 4) Keep owner-word links ⟦OWNER_WORDS.md:N⟧ as-is in any test docstrings.",
+ "testStrategy": "tests/test_w5_h_e97.py::test_e75_phrase_count (red: BRAIN emits 'коротко'/4+ phrases; green: 2-3 phrases), tests/test_w5_h_e97.py::test_no_subject_material_leak (red: ОП.09/9078-char text in instructions; green: absent), tests/test_w5_h_e97.py::test_rollback_resets_hash (red: passport hash identical after c14 rollback; green: hash changes and 13б clean). Each is red before the task-1/task-2 правки and green after.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

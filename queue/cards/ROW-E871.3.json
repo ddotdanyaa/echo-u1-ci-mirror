@@ -3,13 +3,14 @@
  "source_row": "E871",
  "row_priority": "P1",
  "order": 66,
- "title": "Подготовить исполняемые pytest-приёмки для chaos[1-mid_portion] и h4::job_late[3.5] и зафиксировать правило владельца",
- "description": "Обеспечить конкретные исполняемые тесты приёмки для двух оставшихся краснеющих тестов и оформить решение владельца о верном правиле, сохраняя ссылку на слова владельца как есть.",
- "details": "Файлы: tests/chaos.py::test_mid_portion (параметр [1-mid_portion]) и tests/h4.py::test_job_late (параметр [3.5]). До правки оба красные (ear_job мёртв в повторе звонков, контроллер собран без settings=controller_settings(...)). После правки — зелёные при верном правиле. Решение, какое правило верно, принимает владелец по ⟦roots/out/w4b.json⟧; ссылку оставить как есть, не раскрывать. Прогон: pytest tests/chaos.py::test_mid_portion tests/h4.py::test_job_late с фиксацией красного до и зелёного после правки.",
- "testStrategy": "tests/chaos.py::test_mid_portion[1-mid_portion] и tests/h4.py::test_job_late[3.5] — до правки stand.py красные (ear_job мёртв в повторе звонков), после правки одной строкой и решения владельца по ⟦roots/out/w4b.json⟧ зелёные при верном правиле.",
+ "title": "Add acceptance test pinning the fixed stand.py behaviour",
+ "description": "Add a dedicated, executable acceptance test that pins the intended behaviour of tools/replay/stand.py assembling the controller with settings=controller_settings(...), so the one-line fix cannot regress silently. This satisfies the PRD requirement that every task has a concrete acceptance test with a file::node path.",
+ "details": "Create a new test file under tests/ (e.g. tests/echo_sync/test_stand_controller_settings.py) or extend an existing c22_speed/c25_b_latency module. The test should import stand from roots/w4b/cand2/tools/replay/stand.py, invoke the controller assembly path exercised by the replay stand, and assert that the resulting controller receives a non-None settings object produced by controller_settings(...). Also assert that ear_job is alive after a simulated call replay and that the draft is not opened only on cloud final. Use the existing test fixtures and conftest from the c22_speed/c25_b_latency suites. Mark the test with the row id (E871) in its id/description for traceability to BACKLOG_ECHO.md:1209.",
+ "testStrategy": "pytest::tests/echo_sync/test_stand_controller_settings.py::test_stand_assembles_controller_with_settings — before Task 1 this test is red (controller assembled without settings, ear_job dead, draft opens only on cloud final); after Task 1 and Task 2 this test is green and remains green on CI. Additionally run the full 13-test c25_b_latency + c22_speed suite to confirm no regression.",
  "priority": "medium",
  "dependencies": [
-  "1"
+  "1",
+  "2"
  ],
  "parent_task": null,
  "origin": "task-master",

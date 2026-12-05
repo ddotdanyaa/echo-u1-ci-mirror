@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E875.3",
+ "source_row": "E875",
+ "row_priority": "P0",
+ "order": 21,
+ "title": "Wire acceptance scenes through real ControlledMedia",
+ "description": "Connect the four acceptance scenes (slide with a stumble; question with part of answer unheard; dictation under recording; last word is single) to the real ControlledMedia implementation so the row's acceptance is exercisable end-to-end, not on a mock.",
+ "details": "Add tests/echo_sync/acceptance_scenes.py containing four scene fixtures, each driving the real ControlledMedia (the concrete class already referenced in the codebase, not a stub): (1) slide_with_stumble — user starts a portion, stumbles, silence triggers remainder then next portion; (2) partial_answer_unheard — a question where part of the answer is not heard, remainder logic must still fire; (3) dictation_under_recording — composition + silence triggers full-portion repeat while recording is active; (4) last_word_single — portion whose final word is a single token opens the next portion. Each fixture asserts on actual media events emitted by ControlledMedia (play/stop timestamps), not on internal mocks. Pseudo-code:\n\n@pytest.fixture\ndef real_media():\n    return ControlledMedia()  # concrete class, not Mock\n\ndef test_scene_slide_with_stumble(real_media):\n    feed_stumble(portion_a)\n    assert real_media.events == [remainder_at_1s, next_at_2s]\n\nKeep the owner-words references ⟦OWNER_WORDS.md:N⟧ as literal links in the test docstrings where the row cites them; do not resolve or paraphrase them.",
+ "testStrategy": "tests/echo_sync/acceptance_scenes.py::test_scene_slide_with_stumble, ::test_scene_partial_answer_unheard, ::test_scene_dictation_under_recording, ::test_scene_last_word_single — red before fix: each scene fails because remainder/full-repeat/last-word logic is absent or mocked; green after: all four pass against the real ControlledMedia with correct 1s/2s timing and full-portion repeat on writing silence.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

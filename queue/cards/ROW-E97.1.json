@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-E97.1",
+ "source_row": "E97",
+ "row_priority": "P1",
+ "order": 91,
+ "title": "Remove subject and style keys from echo_settings.json profile and restore c14.1 baseline",
+ "description": "Edit echo_settings.json (and the backup in ПЯТНИЦА_06-11/_backup_before_load) so the release profile no longer carries subject 'ОП.09…' or style 'простыми словами, коротко'; restore the single c14.1 profile shared with the candidate. Coordinator owns context.md, qa.json, ТЕМА.txt from the backup. Since the prior style value is unknown (not in backup), record it as unknown rather than inventing a value. Ensure load_call_context reads the cleaned profile on every call open.",
+ "details": "1) Open ПЯТНИЦА_06-11/_backup_before_load/echo_settings.json and the live echo_settings.json; confirm keys subject and style exist with the documented 22:43:45 values. 2) Delete subject key entirely (per acceptance: 'subject снять'). 3) For style: remove from echo_settings.json on E39 and E21 scopes; do not fabricate a previous value — add a comment/registry entry 'prior value unknown' (registry had no entry). 4) Set the remaining profile block to the c14.1 baseline identical for the main and candidate configs. 5) Verify load_call_context (controlled_host.py) parses the file per call open, not at import; add a unit check that a mid-session file edit is picked up on the next call. Pseudo: cfg = json.load(open('echo_settings.json')); assert 'subject' not in cfg and 'style' not in cfg; assert cfg['profile'] == c14_1_baseline. 6) Keep ⟦OWNER_WORDS.md:N⟧ links verbatim in any docs touched.",
+ "testStrategy": "tests/test_w5_h_e97.py::test_profile_keys_removed — before the fix the test reads echo_settings.json and finds subject='ОП.09…' and style='простыми словами, коротко' (red: keys present); after the fix both keys are absent and profile equals c14.1 baseline (green). Run against the real serve, 4 calls.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

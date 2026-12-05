@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-E33.1.1",
+ "source_row": "E33.1",
+ "row_priority": "P0",
+ "order": 25,
+ "title": "Read fix-five diff and bound _drained wait in test_ear_act.py with a patch (node 3p)",
+ "description": "Read the diff of commit a8f3e61 (fix-five, 3 commits, 4 test files, no product code change). Replace the unbounded `while not behind.reached.wait(1)` wait in `_drained` in tests/test_ear_act.py with a bounded timeout patch (restoring the previous 5 s limit) delivered as a patch in the report, applied by A1 per section 9.4. No timeouts raised, no waits weakened beyond the original 5 s.",
+ "details": "1) git show a8f3e61 --stat and full diff; record findings in the report (A8-С). 2) In tests/test_ear_act.py locate `_drained` and the line `while not behind.reached.wait(1)`. 3) Wrap the loop with a deadline: deadline = time.monotonic() + 5; while not behind.reached.wait(1) and time.monotonic() < deadline: pass; if loop exits on deadline, raise/TimeoutError or return False — do not increase any other timeout. 4) Deliver as a patch file in the report (section 9.4), applied by A1; do not push directly to controller/test code outside the patch process. Pseudo-code: def _drained(behind, limit=5.0):\n    deadline = time.monotonic() + limit\n    while not behind.reached.wait(1):\n        if time.monotonic() >= deadline:\n            raise TimeoutError('_drained: 5s limit reached')\n    return True. 5) Keep the same failure mode as Q1R (hang) now surfacing as a red test instead of an indefinite hang.",
+ "testStrategy": "tests/test_ear_act.py::test_drained_bounded — before the patch the test hangs indefinitely (red: killed by pytest-timeout >5s); after the patch it fails fast with TimeoutError within ~5s (green: bounded). Also run tests/test_ear_act.py::test_ear_act (2 cases) — red before the bound under load, green after; verify no wait() exceeds 5 s via a timing assertion in the test.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}
