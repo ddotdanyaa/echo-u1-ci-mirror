@@ -1,0 +1,51 @@
+{
+  "id": "rel-api-release.1b",
+  "order": 0,
+  "status": "ready",
+  "reason": "",
+  "source": "aider:GigaChat-4-708B-A41B",
+  "source_row": "rel-api-release",
+  "mode": "card",
+  "affected_tests": [
+    "tests/test_strict_version.py"
+  ],
+  "code_files": [
+    "echo_sync/build_info.py"
+  ],
+  "test_files_added": [
+    "tests/test_card_rel_api_release_1b.py"
+  ],
+  "group": "aider",
+  "note": " gh-aw PR #7",
+  "narrow_tests": {
+    "rc": 0,
+    "summary": "5 passed in 0.81s"
+  },
+  "missing": [],
+  "base_signature": "ImportError",
+  "neighbors": {
+    "files": [
+      "tests/test_w13_fingerprint.py"
+    ],
+    "regressions": []
+  },
+  "passes": 1,
+  "tier_final": "coder",
+  "requests": 9,
+  "ok_calls": 7,
+  "failed_calls": 2,
+  "models": {
+    "GigaChat-4-708B-A41B": 5,
+    "gemini-3.5-flash-lite": 2
+  },
+  "tokens": [
+    47084,
+    4714
+  ],
+  "aider_secs": 177.6,
+  "first_ok_after_s": 73.6,
+  "first_fail_after_s": 83.5,
+  "diff_bytes": 3535,
+  "apply_check": "clean",
+  "preflight_secs": 3.5
+}
