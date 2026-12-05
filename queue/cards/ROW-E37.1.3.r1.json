@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-E37.1.3.r1",
+ "source_row": "ROW-E37.1.3",
+ "title": "Починить ROW-E37.1.3 на текущей claude/one",
+ "description": "Правка ROW-E37.1.3 отклонена поездом (красный: tests/verify/legacy/test_v_E37_1.py::test_e37_1_stop_heard_answer_sounds (Trunk выкинул PR за красные тесты, сп). Исправить правку так, чтобы красные тесты стали зелёными и affected_tests остались зелёными.",
+ "details": "Патч: queue/rejected/ROW-E37.1.3.patch. Источник: git-apply-3way. Файлы: echo_sync/controlled_media.py, echo_sync/tail_guard.py. Примечание:  gh-aw PR #62",
+ "patch": "queue/rejected/ROW-E37.1.3.patch",
+ "testStrategy": "Красные до правки, зелёные после: tests/verify/legacy/test_v_E37_1.py::test_e37_1_stop_heard_answer_sounds. Плюс affected_tests исходной правки (остаются зелёными): tests/verify/legacy/test_v_E37_1.py::test_e37_1_stop_heard_answer_sounds",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "repair",
+ "round": 1,
+ "target": "claude/one",
+ "order": 32,
+ "rejected_sig": "4d94ce080fb0",
+ "status": "ready"
+}

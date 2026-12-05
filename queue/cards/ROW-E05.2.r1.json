@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-E05.2.r1",
+ "source_row": "ROW-E05.2",
+ "title": "Починить ROW-E05.2 на текущей claude/one",
+ "description": "Правка ROW-E05.2 отклонена поездом (красный: tests/test_e05_chain.py::test_each_ask_has_all_links (Trunk выкинул PR за красные тесты, список не прочитан: jo). Исправить правку так, чтобы красные тесты стали зелёными и affected_tests остались зелёными.",
+ "details": "Патч: queue/rejected/ROW-E05.2.patch. Источник: git-apply-3way. Файлы: echo_sync/instant.py. Примечание:  gh-aw PR #58",
+ "patch": "queue/rejected/ROW-E05.2.patch",
+ "testStrategy": "Красные до правки, зелёные после: tests/test_e05_chain.py::test_each_ask_has_all_links. Плюс affected_tests исходной правки (остаются зелёными): tests/test_e05_chain.py::test_each_ask_has_all_links",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "repair",
+ "round": 1,
+ "target": "claude/one",
+ "order": 37,
+ "rejected_sig": "c72baa88c7f1",
+ "status": "ready"
+}
