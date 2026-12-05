@@ -50,7 +50,9 @@ jobs:
         run: |
           S=${{ matrix.shard }}
           mkdir -p out
-          args=(--reruns 2 --timeout=120 -o timeout_func_only=true)
+          # --rerun-except (pytest-rerunfailures): упавший по pytest-timeout тест не повторяется - он и так стоит 120 с,
+          # два повтора давали 360 с на машине (test_g3_matrix в самых долгих частях). Остальные падения повторяются как раньше.
+          args=(--reruns 2 --rerun-except 'from pytest-timeout' --timeout=120 -o timeout_func_only=true)
           if [ "$S" = roads ]; then
             args+=("$ROADS_FILE")
           else
