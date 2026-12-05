@@ -34,6 +34,15 @@ on:
         description: "auto = выбрать из списка моделей на раннере; либо точное имя"
         default: "auto"
 
+      src:
+        description: "выгрузка строк в ветке factory-gates"
+        default: "intake/backlog_echo_open.md"
+      skip:
+        description: "ID строк через запятую, которые не нарезать (уже есть ручная карточка)"
+        default: "rel-api-release"
+      target:
+        description: "ветка, в которую пойдут правки по карточкам"
+        default: "claude/one"
       sec_per_row:
         description: "замеренные секунды на строку (из журнала прошлого прогона); число кусков = строки*сек/60/target_min"
         default: "30"
@@ -66,8 +75,8 @@ jobs:
         run: |
           python -I -X utf8 - <<'PY'
           import re, os, json, math
-          src = open("intake/backlog_open.md", encoding="utf-8").read()
-          names = re.findall(r"(?m)^## (ROW-\S+)", src)
+          src = open(os.environ["SRC"], encoding="utf-8").read()
+          names = [x for x in re.findall(r"(?m)^## (ROW-\S+)", src) if x[4:] not in os.environ["SKIP"].split(",")]
           want = os.environ["ROWS"]
           n = 1 if want == "first" else len(names) if want == "all" else len([x for x in want.split(",") if x.strip() in names])
           sec, tgt, cap = float(os.environ["SEC"]), float(os.environ["TGT"]), int(os.environ["CAP"])
@@ -78,6 +87,8 @@ jobs:
           PY
         env:
           ROWS: ${{ inputs.rows }}
+          SRC: ${{ inputs.src }}
+          SKIP: ${{ inputs.skip }}
           SEC: ${{ inputs.sec_per_row }}
           TGT: ${{ inputs.target_min }}
           CAP: ${{ inputs.max_shards }}
@@ -142,12 +153,13 @@ jobs:
         if: env.STOP != '1'
         run: |
           set -e
-          test -f gates/intake/backlog_open.md || { echo "нет gates/intake/backlog_open.md (exit 3)"; exit 3; }
+          test -f "gates/$SRC" || { echo "нет gates/$SRC (exit 3)"; exit 3; }
           python -I -X utf8 - <<'PY'
           import re, pathlib, os
-          src = pathlib.Path("gates/intake/backlog_open.md").read_text(encoding="utf-8")
+          src = pathlib.Path("gates/" + os.environ["SRC"]).read_text(encoding="utf-8")
           parts = re.split(r"(?m)^(?=## ROW-)", src)[1:]
           out = pathlib.Path("rows"); out.mkdir()
+          skip = os.environ["SKIP"].split(",")
           want = os.environ["ROWS"]; S = int(os.environ["SHARDS"]); I = int(os.environ["IDX"])
           names = []
           for p in parts:
@@ -157,12 +169,14 @@ jobs:
           if want == "first": sel = names[:1]
           elif want == "all": sel = names
           else: sel = [x.strip() for x in want.split(",") if x.strip() in names]
-          sel = sel[I::S]
+          sel = [x for x in sel if x[4:] not in skip][I::S]
           pathlib.Path("selected.txt").write_text(chr(10).join(sel) + chr(10), encoding="utf-8")
           print("кусок", I, "из", S, "строк", len(sel))
           PY
         env:
           ROWS: ${{ inputs.rows }}
+          SRC: ${{ inputs.src }}
+          SKIP: ${{ inputs.skip }}
           SHARDS: ${{ needs.plan.outputs.shards }}
           IDX: ${{ matrix.shard }}
 
@@ -190,19 +204,30 @@ jobs:
                 echo
                 cat "../../rows/$row.md"
               } > .taskmaster/docs/prd.txt
-              ok=0
-              for att in 0 1 2 3 4 5 6 7 8 9; do
-                eval "$(python -I -X utf8 ../../gates/gate/intake_pairs.py apply --pairs "$RUNNER_TEMP/pairs.json" --attempt "$((IDX + att))" --row "$row" --num "$NUM")"
+              ok=0; : > "$RUNNER_TEMP/dead.txt"
+              for att in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16; do
+                eval "$(python -I -X utf8 ../../gates/gate/intake_pairs.py apply --pairs "$RUNNER_TEMP/pairs.json" --dead "$RUNNER_TEMP/dead.txt" --row "$row" --num "$NUM")" || break
                 rm -f .taskmaster/tasks/tasks.json
-                timeout 300 task-master parse-prd .taskmaster/docs/prd.txt --num-tasks "$NUM" --force && [ -s .taskmaster/tasks/tasks.json ] && { ok=1; break; }
-                echo "пара не ответила (лимит или сбой), следующая"
+                timeout 300 task-master parse-prd .taskmaster/docs/prd.txt --num-tasks "$NUM" --force 2>&1 | tee "$RUNNER_TEMP/tm.log"
+                if [ -s .taskmaster/tasks/tasks.json ]; then ok=1; break; fi
+                if grep -qiE "429|503|quota|RESOURCE_EXHAUSTED|high demand|rate.?limit|overloaded|Too Many" "$RUNNER_TEMP/tm.log"; then
+                  python -I -X utf8 ../../gates/gate/intake_pairs.py dead --dead "$RUNNER_TEMP/dead.txt" --pair "$TM_PAIR"
+                  echo "пара $TM_PAIR мёртвая до конца прогона (лимит или перегрузка)"
+                else
+                  echo "пара $TM_PAIR: ответ без задач (не лимит), вторая попытка с другой парой"
+                  python -I -X utf8 ../../gates/gate/intake_pairs.py dead --dead "$RUNNER_TEMP/dead.txt" --pair "$TM_PAIR"
+                fi
               done
               [ "$ok" = 1 ] || { echo "::warning::$row: ни одна пара не ответила"; exit 1; }
               if [ "$EXPAND" = "true" ]; then task-master expand --all --force || echo "expand: ошибка, продолжаем без подзадач"; fi
             ) || { echo "::warning::$row: task-master сбой"; fail=$((fail+1)); }
             f="$d/.taskmaster/tasks/tasks.json"
             if [ -f "$f" ]; then
-              python -I -X utf8 gates/gate/make_cards.py --tasks "$f" --row "$row" --out "cards_out/$row" || true
+              meta="rows/$row.md"
+              sid=$(grep -m1 -oP 'ID: \K.*?(?=\. Приоритет:)' "$meta" || true)
+              pr=$(grep -m1 -oP 'Приоритет: \KP[0-3]' "$meta" || true)
+              od=$(grep -m1 -oP 'Порядок: \K[0-9]+' "$meta" || echo 0)
+              python -I -X utf8 gates/gate/make_cards.py --tasks "$f" --row "$row" --out "cards_out/$row" --source-id "${sid:-$row}" --priority "$pr" --order "${od:-0}" --target "$TARGET" || true
             else
               echo "::warning::$row: нет tasks.json"
             fi
@@ -222,6 +247,7 @@ jobs:
         env:
           NUM: ${{ inputs.num_tasks }}
           EXPAND: ${{ inputs.expand }}
+          TARGET: ${{ inputs.target }}
           IDX: ${{ matrix.shard }}
 
       - uses: actions/upload-artifact@v4
