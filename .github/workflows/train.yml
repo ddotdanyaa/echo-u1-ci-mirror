@@ -73,6 +73,8 @@ jobs:
           IDS: ${{ inputs.ids }}
         run: |
           set +e
+          # fac-147: ствол claude/one сливает Trunk Merge Queue (trunk-ci.yml в claude/one); своё звено для него очередь не берёт
+          if [ "$TARGET" = "claude/one" ] && [ "$IDS" != "__rebuild__" ]; then echo "claude/one: сливает Trunk Merge Queue"; echo "andon=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           out=$(gh api "repos/$GITHUB_REPOSITORY/contents/$ANDON_PATH?ref=main" 2>&1); rc=$?
           if [ $rc -eq 0 ] && [ "$IDS" = "__rebuild__" ]; then
             echo "andon: стоит, но звено пересборки базы красных (самопочинка, решение 49) идёт сквозь него"
