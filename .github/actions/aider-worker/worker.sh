@@ -124,7 +124,6 @@ if [ "$MODE" = card ]; then
 else
   mapfile -t TFILES < <(python3 -I -c 'import json,sys,os;print(chr(10).join(f for f in json.load(open(sys.argv[1]))["test_files"] if os.path.isfile(f)))' "$OUT/meta.json")
   [ ${#TFILES[@]} -eq 0 ] && { fail card:no_tests; STATUS=red; REASON=no_tests; finish 1; }
-  [ ${#CODE[@]} -eq 0 ] && { fail card:no_code_files; STATUS=red; REASON=no_code_files; finish 1; }
 fi
 mkdir -p "$T/tsnap"; for f in "${TFILES[@]}"; do mkdir -p "$T/tsnap/$(dirname "$f")"; cp "$f" "$T/tsnap/$f"; done
 
@@ -139,7 +138,7 @@ fi
 if [ "$brc" = 5 ]; then STATUS=red; REASON=no_tests_collected; fail card:no_test_written; a1=$(date +%s.%N); : > "$OUT/$ID.tests.txt"; cp "$T/usage.jsonl" "$OUT/$ID.usage.jsonl" 2>/dev/null; finish 1; fi
 
 # ---- код: проходы Aider, пока красных меньше; два прохода без снижения - ступень сильнее ----
-[ "$MODE" = card ] && [ ${#CODE[@]} -eq 0 ] && mapfile -t CODE < <(python3 -I "$WK/context.py" --tree "$TG" --tests "$TEST_PATH" --card "$OUT/card.json" --want-edit | python3 -I -c 'import json,sys;print(chr(10).join(json.load(sys.stdin)["edit"]))')
+[ ${#CODE[@]} -eq 0 ] && mapfile -t CODE < <(python3 -I "$WK/context.py" --tree "$TG" --tests "${TFILES[@]}" --card "$OUT/card.json" --want-edit | python3 -I -c 'import json,sys;print(chr(10).join(json.load(sys.stdin)["edit"]))')
 [ "${CODE[0]:-}" = "" ] && CODE=()
 echo "файлы для правки: ${CODE[*]:-(карта репозитория)}"
 TESTARGS="${TFILES[*]}"; best=999999; stall=0; green=0; dl=$(( $(date +%s) + ${DEADLINE_S:-1500} )); last="$OUT/base.tests.txt"
@@ -173,21 +172,46 @@ grep -q '"ok"' "$OUT/$ID.usage.jsonl" 2>/dev/null || { STATUS=infra; REASON=no_m
 [ "$APPLY" = clean ] || { STATUS=red; REASON=patch_not_applicable; fail card:patch_not_applicable; finish 1; }
 [ "$green" = 1 ] || { STATUS=red; REASON="тесты красные после $PASSES проходов (подпись $(jget "$OUT/cls.json" signature))"; fail card:tests_red; finish 1; }
 
-# ---- соседние узкие тесты: не должны покраснеть ----
-mapfile -t CHG < <(git diff --name-only "$BASE_SHA" -- . "${PS[@]}")
-mapfile -t NB < <(python3 -I "$WK/neighbors.py" "$TG" "${TFILES[@]}" -- "${CHG[@]}")
-[ "${NB[0]:-}" = "" ] && NB=()
-if [ ${#NB[@]} -gt 0 ]; then
+# ---- соседние узкие тесты: не должны покраснеть; покраснели - ещё проход с ними в --auto-test (в пределах max_passes), в hold только если не помогло ----
+nbcheck() {
+  REG=(); NB=(); NB_JSON='{"files":[],"regressions":[]}'
+  mapfile -t CHG < <(git diff --name-only "$BASE_SHA" -- . "${PS[@]}")
+  mapfile -t NB < <(python3 -I "$WK/neighbors.py" "$TG" "${TFILES[@]}" -- "${CHG[@]}")
+  [ "${NB[0]:-}" = "" ] && NB=()
+  [ ${#NB[@]} -eq 0 ] && return 0
   rt "$OUT/neighbors.tests.txt" "${NB[@]}"; nrc=$?; echo "соседние тесты (${#NB[@]} файлов): rc=$nrc"; tail -2 "$OUT/neighbors.tests.txt"
-  REG=()
   if [ "$nrc" != 0 ]; then
     mapfile -t FAILS < <(grep -E '^(FAILED|ERROR) ' "$OUT/neighbors.tests.txt" | sed -E 's/^(FAILED|ERROR) //; s/ - .*//')
     if [ ${#FAILS[@]} -gt 0 ]; then
-      ( cd "$T/vw" && timeout 600 "$T/vt/bin/python" -m pytest -q -p no:cacheprovider "${FAILS[@]}" > "$OUT/neighbors.base.txt" 2>&1 ); 
-      for f in "${FAILS[@]}"; do grep -qE "^(FAILED|ERROR) ${f//\[/\\[}( - |$)" "$OUT/neighbors.base.txt" 2>/dev/null || REG+=("$f"); done
+      ( cd "$T/vw" && timeout 600 "$T/vt/bin/python" -m pytest -q -p no:cacheprovider "${FAILS[@]}" > "$OUT/neighbors.base.txt" 2>&1 )
+      for f in "${FAILS[@]}"; do grep -qE "^(FAILED|ERROR) ${f//\[/\[}( - |$)" "$OUT/neighbors.base.txt" 2>/dev/null || REG+=("$f"); done
     else REG+=("(не разобрано: rc=$nrc)"); fi
   fi
   NB_JSON=$(python3 -I -c 'import json,sys;a=sys.argv[1:];i=a.index("--");print(json.dumps({"files":a[:i],"regressions":a[i+1:]},ensure_ascii=False))' "${NB[@]}" -- "${REG[@]}")
-  if [ ${#REG[@]} -gt 0 ]; then STATUS=regression; REASON="соседние тесты покраснели: ${REG[*]:0:5}"; fail card:regression; finish 1; fi
+}
+nbcheck
+NBR=0
+while [ ${#REG[@]} -gt 0 ] && [ "${REG[0]:0:1}" != "(" ] && [ "$NBR" -lt 2 ] && [ "$PASSES" -lt "${MAXPASSES:-6}" ] && [ "$(date +%s)" -lt "$dl" ]; do
+  NBR=$((NBR+1)); PASSES=$((PASSES+1)); stamp "проход $PASSES (соседи) ступень=$TIER: ${REG[*]:0:4}"
+  { cat "$OUT/task_code.txt"; echo; echo "Тест карточки уже зелёный, но соседние тесты, зелёные на базе, покраснели: ${REG[*]}"; echo "Исправь код так, чтобы были зелёными и тест карточки, и эти тесты; тесты не меняй. Вывод соседей (хвост):"; tail -90 "$OUT/neighbors.tests.txt" | cut -c1-400; } > "$OUT/task_pass.txt"
+  RD=(); RO=(); for f in "${TFILES[@]}"; do RO+=(--read "$f"); done
+  for f in $(printf '%s\n' "${REG[@]}" | sed 's/::.*//' | sort -u); do [ -f "$f" ] && RO+=(--read "$f"); done
+  mapfile -t CE < <(printf '%s\n' "${CODE[@]}" "${CHG[@]}" | grep -v '^$' | grep -v '^tests/' | sort -u)
+  MA=(); [ "$TIER" = strong ] && MA=(--model openai/strong)
+  aider_run "$OUT/task_pass.txt" "$TESTARGS ${REG[*]}" "${MA[@]}" "${RO[@]}" "${CE[@]}"; arc=$?
+  rm -rf .aider.tags.cache* 2>/dev/null
+  for f in "${TFILES[@]}"; do cmp -s "$f" "$T/tsnap/$f" || { echo "::warning::тест $f изменён моделью - возвращён"; cp "$T/tsnap/$f" "$f"; }; done
+  rt "$OUT/pass$PASSES.tests.txt" "${TFILES[@]}"; prc=$?; last="$OUT/pass$PASSES.tests.txt"; echo "проход $PASSES (соседи): aider rc=$arc тесты карточки rc=$prc"
+  if [ "$prc" != 0 ]; then green=0; break; fi
+  nbcheck
+done
+if [ "$NBR" -gt 0 ]; then
+  scrub < "$OUT/aider.out.txt" >> "$OUT/$ID.aider.log" 2>/dev/null; rm -f "$OUT/aider.out.txt"
+  cp "$T/usage.jsonl" "$OUT/$ID.usage.jsonl" 2>/dev/null; cp "$last" "$OUT/$ID.tests.txt"; PRC=$prc
+  mkdiff; apply_check
+  [ -s "$OUT/$ID.patch" ] || { STATUS=red; REASON=no_diff; fail card:no_diff; finish 1; }
+  [ "$APPLY" = clean ] || { STATUS=red; REASON=patch_not_applicable; fail card:patch_not_applicable; finish 1; }
+  [ "$green" = 1 ] || { STATUS=red; REASON="после прохода по соседям тест карточки покраснел"; fail card:tests_red; finish 1; }
 fi
+if [ ${#REG[@]} -gt 0 ]; then STATUS=regression; REASON="соседние тесты покраснели (после $NBR доп. проходов): ${REG[*]:0:5}"; fail card:regression; finish 1; fi
 STATUS=ready; finish 0
