@@ -47,6 +47,7 @@ permissions:
 
 env:
   N_SHARDS: '18'           # К4: ceil(5286 c / (180 c x 1,68)) = 18, не больше 20 (замер калибровки 05.12)
+  TARGET_SHARD_S: '302'    # целевое время осколка: 180 c x 1,68 (замер калибровки 05.12)
   MAX_PARALLEL: '20'       # К4: max-parallel (места Actions минус калибровка и ворота)
   XDIST_WORKERS: 'auto'    # К4: pytest -n внутри осколка, с --dist worksteal (замер: 432 -> 257 с); 0 = без xdist
   SHARD_JOB_MIN: '15'      # К4: max(15, 3 x ожидаемое время осколка 175 c = 9 мин) = 15
@@ -128,7 +129,17 @@ jobs:
           echo "collected: $n"
           if [ "$n" -le 0 ]; then echo "собрано тестов: $n"; echo "::error::sig=no_tests"; exit 1; fi
           # осколков не больше, чем тестов: пустых осколков не бывает
-          eff=$N_SHARDS; [ "$n" -lt "$eff" ] && eff=$n
+          # число осколков из замера (П6): ceil(суммарное время набора / целевое время осколка); нет замера - по числу тестов (26777 тестов = 18 осколков); не больше N_SHARDS
+          eff=""
+          if [ -f "$DURATIONS_PATH" ]; then
+            eff=$(python -c "import json,math,sys;d=json.load(open(sys.argv[1]));print(math.ceil(sum(d.values())/float(sys.argv[2])))" "$DURATIONS_PATH" "$TARGET_SHARD_S" 2>/dev/null)
+            case "$eff" in ''|*[!0-9]*) eff="" ;; esac
+          fi
+          [ -z "$eff" ] && eff=$(( (n * 18 + 26776) / 26777 ))
+          [ "$eff" -lt 1 ] && eff=1
+          [ "$eff" -gt "$N_SHARDS" ] && eff=$N_SHARDS
+          [ "$n" -lt "$eff" ] && eff=$n
+          echo "осколков: $eff (тестов $n)"
           roads=0; [ "$HAS_ROADS" = "true" ] && roads=1
           echo "collected=$n" >> "$GITHUB_OUTPUT"
           echo "eff=$eff" >> "$GITHUB_OUTPUT"
