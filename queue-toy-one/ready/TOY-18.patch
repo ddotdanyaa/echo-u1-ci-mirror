@@ -1,0 +1,19 @@
+diff --git a/tests/test_pg.py b/tests/test_pg.py
+new file mode 100644
+index 0000000..134a710
+--- /dev/null
++++ b/tests/test_pg.py
+@@ -0,0 +1,5 @@
++from toyproj.pg import f
++
++
++def test_pg():
++    assert f() == 1
+diff --git a/toyproj/pg.py b/toyproj/pg.py
+new file mode 100644
+index 0000000..b859599
+--- /dev/null
++++ b/toyproj/pg.py
+@@ -0,0 +1,2 @@
++def f():
++    return 1
