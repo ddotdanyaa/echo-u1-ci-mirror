@@ -208,11 +208,21 @@ def r_keep(files, ec):
                 raise Refuse('keep_path', 'path outside the mirror (echo_cloud.keep): %s' % p)
 
 
+CONFTEST_BAD = re.compile(r'autouse|pytest_[A-Za-z_]+|pytestmark|sys[.]modules|import_module')
+
+
 def r_conftest(files):
     for f in files:
-        if f.path.split('/')[-1] in PYTEST_FILES or (f.old or '').split('/')[-1] in PYTEST_FILES or \
-                any('[tool.pytest' in l for l in f.added + f.removed):
-            raise Refuse('conftest_untouched', 'pytest settings/conftest are not touched: %s' % f.path)
+        names = {f.path.split('/')[-1], (f.old or '').split('/')[-1]}
+        if any('[tool.pytest' in l for l in f.added + f.removed) or (names & (PYTEST_FILES - {'conftest.py'})):
+            raise Refuse('conftest_untouched', 'pytest settings are not touched: %s' % f.path)
+        if 'conftest.py' in names:
+            # conftest.py: допустимы только добавленные строки; без autouse и без хуков pytest_* (решение координатора 05.12)
+            if f.deleted or f.renamed or f.removed:
+                raise Refuse('conftest_untouched', 'conftest.py: existing lines are not changed or removed: %s' % f.path)
+            for l in f.added:
+                if CONFTEST_BAD.search(l):
+                    raise Refuse('conftest_untouched', 'conftest.py: added line has autouse/pytest_* hook: %r' % l.strip()[:80])
 
 
 def r_tests_add_only(files):
