@@ -96,7 +96,7 @@ pre-agent-steps:
       fin = lambda outcome: "work-queue work_queue_claim_finish " + shlex.quote(json.dumps({"claim_handle": c["claim_handle"], "outcome": outcome}))
       lines = ["#!/bin/bash", "set -u"]
       if c.get("failed"):
-          lines.append(fin("cancelled"))
+          lines.append(fin("failed"))
       else:
           files = subprocess.run(["git", "diff", "--name-only", "HEAD~1", "HEAD"], capture_output=True, text=True).stdout.split()
           meta = {}
@@ -127,7 +127,6 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           gh workflow run ghaw-bridge.yml --ref main || true
-          gh workflow run ghaw-echo-feed.yml --ref main
 concurrency:
   group: "gh-aw-ghaw-toy-worker-${{ github.run_id }}"
   cancel-in-progress: false
