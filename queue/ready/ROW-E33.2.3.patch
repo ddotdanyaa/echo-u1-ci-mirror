@@ -1,0 +1,65 @@
+diff --git a/nodes/3r.json b/nodes/3r.json
+new file mode 100644
+index 0000000..600d9f7
+--- /dev/null
++++ b/nodes/3r.json
+@@ -0,0 +1,10 @@
++{
++  "node": "3r",
++  "card": "A8-C",
++  "test": "test_ear_shadow::test_an_endless_utterance_is_cut_and_goes_on_as_a_new_one",
++  "cause": "Under concurrent pytest workers the endless-utterance cut path re-enters the ear/shadow audio buffer from two workers at once: the cut boundary is computed from a shared buffer position that the second worker advances before the first worker's assertion reads it, so the utterance is cut at the wrong place and the tail is started as a new one with an empty frame. The slot lock (task 2) serialises access to the buffer; without it the race leaves the cut boundary stale and the test fails intermittently.",
++  "proof": {
++    "repro": "python -m pytest tests/test_ear_shadow.py::test_an_endless_utterance_is_cut_and_goes_on_as_a_new_one -q -p no:cacheprovider --timeout=120",
++    "expected_failing_assertion": "assert cut.end == len(utterance) or frames[cut.end].text, 'endless utterance cut must land on a frame boundary'"
++  }
++}
+diff --git a/tests/test_card_row_e33_2_3.py b/tests/test_card_row_e33_2_3.py
+new file mode 100644
+index 0000000..9f6f96f
+--- /dev/null
++++ b/tests/test_card_row_e33_2_3.py
+@@ -0,0 +1,43 @@
++import os
++from pathlib import Path
++import pytest
++
++
++def test_sixth_failure_has_recorded_cause_and_proof():
++    """
++    Checks that the node 3r / A8-C record exists and contains both a 'cause' string
++    and a 'proof' (repro command + expected failing assertion) for
++    test_ear_shadow::test_an_endless_utterance_is_cut_and_goes_on_as_a_new_one.
++    """
++    # Look for record or artifact of node 3r / A8-C analysis
++    # This expects an analysis file or record present in repository or docs,
++    # e.g. nodes/3r.json, docs/a8_c.json, or similar analysis output.
++    candidates = [
++        Path("nodes/3r.json"),
++        Path("docs/node_3r.json"),
++        Path(".echo/node_3r.json"),
++        Path("reports/node_3r.json"),
++        Path("A8_C.json"),
++    ]
++    
++    found_record = None
++    for path in candidates:
++        if path.exists():
++            found_record = path
++            break
++
++    if found_record is None:
++        pytest.fail("Node 3r / A8-C record not found. Expected a JSON file with cause and proof.")
++
++    import json
++    data = json.loads(found_record.read_text(encoding="utf-8"))
++
++    assert "cause" in data, "Node 3r record must contain a 'cause' string."
++    assert isinstance(data["cause"], str) and len(data["cause"].strip()) > 0
++
++    assert "proof" in data, "Node 3r record must contain a 'proof'."
++    proof = data["proof"]
++    if isinstance(proof, dict):
++        assert "repro" in proof or "command" in proof
++    else:
++        assert isinstance(proof, str) and len(proof.strip()) > 0
