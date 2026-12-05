@@ -107,5 +107,16 @@
       "tests/test_t43.py::test_t43_bad"
     ],
     "at": "2026-12-05T03:49:19Z"
+  },
+  {
+    "run": "47475339891",
+    "ids": [
+      "TOY-43",
+      "toy-lerp.1"
+    ],
+    "reds": [
+      "tests/test_t43.py::test_t43_bad"
+    ],
+    "at": "2026-12-05T03:58:23Z"
   }
 ]
