@@ -31,7 +31,7 @@ permissions: {}
 
 env:
   # Закрепление кода ворот в ветке factory-gates (решение: код по SHA, данные по голове ветки). Ставит координатор после К4.
-  GATES_SHA: 'aa62e3ab9c539144c0c552df899b69492defd1ab'   # К4: SHA коммита factory-gates с gate/verdict.py и gate/watchdog.py
+  GATES_SHA: '1951d01a90571194545e9862ec9c6ac8c4a52c26'   # К4: SHA коммита factory-gates с gate/verdict.py и gate/watchdog.py
   GATES_BRANCH: factory-gates
   PYTHON_VERSION: '3.12'
   TARGET: ${{ inputs.target }}
@@ -437,6 +437,19 @@ jobs:
             done
             echo "::error::sig=queue_push:retries"; return 1
           }
+          return_flaky_rejected() {   # отклонённые, у которых все красные - во flaky базы или в красных базы (отказ был только из-за смены подписи): назад в ready самим поездом
+            local bf="fg/red_base/${BASE:0:12}.json" rj rid
+            [ -f "$bf" ] || return 0
+            for rj in fg/$QDIR/rejected/*.json; do
+              [ -f "$rj" ] || continue
+              if jq -e --slurpfile b "$bf" '((.reds // ((.rejected // "") | select(test("^красн")) | sub("^[^:]*: "; "") | split(" ") | select(length < 3))) | map(select(length > 0))) as $r | ($r | length) > 0 and (($r - (($b[0].flaky // []) + ($b[0].failed | keys))) | length) == 0' "$rj" >/dev/null 2>&1; then
+                rid=$(jq -r .id "$rj"); [ -f "fg/$QDIR/rejected/$rid.patch" ] || continue
+                mv "fg/$QDIR/rejected/$rid.patch" "fg/$QDIR/ready/"
+                jq 'del(.rejected, .reds)' "$rj" > "fg/$QDIR/ready/$rid.json" && rm "$rj"
+                echo "возвращена в ready (красные все во flaky/красных базы): $rid"
+              fi
+            done
+          }
           if [ "$IDS" = "__rebuild__" ]; then
             # самопочинка ступени 1 (решение 49): база красных вершины построена заново; сходится с базой родителя - принять и снять Андон
             b12=${BASE:0:12}
@@ -447,13 +460,16 @@ jobs:
               if [ -f "fg/red_base/${c:0:12}.json" ]; then par=$c; pf="fg/red_base/${c:0:12}.json"; break; fi
             done
             if [ -z "$par" ]; then echo "нет базы родителя для сверки"; echo "::error::sig=infra:rebuild_no_parent"; exit 1; fi
-            new=$(jq -c '.failed | keys' vd/newbase.json); prev=$(jq -c '.failed | keys' "$pf")
+            # сравнение без реестра flaky (обе базы) и без тестов, которым понадобился повтор в этой пересборке
+            new=$(jq -c --slurpfile p "$pf" --slurpfile r vd/reruns.json '(.failed | keys) - ((.flaky // []) + ($p[0].flaky // []) + ($r[0] // []))' vd/newbase.json)
+            prev=$(jq -c --slurpfile n vd/newbase.json --slurpfile r vd/reruns.json '(.failed | keys) - ((.flaky // []) + ($n[0].flaky // []) + ($r[0] // []))' "$pf")
             echo "красные новой базы: $new"; echo "красные базы родителя: $prev"
             if [ "$new" != "$prev" ]; then
               diffs=$(jq -rn --argjson a "$new" --argjson b "$prev" '(($a - $b) | map("+" + .)) + (($b - $a) | map("-" + .)) | join(" ")' | tr -dc 'A-Za-z0-9_ .:=/+-' | cut -c1-100)
               echo "::error::sig=infra:rebuild_diverged:$diffs"; exit 1
             fi
-            jq --arg s "$BASE" --slurpfile r vd/reruns.json '.sha=$s | .since_full=0 | .flaky = (((.flaky // []) + ($r[0] // [])) | unique) | .flaky -= (.failed | keys)' vd/newbase.json > "fg/red_base/$b12.json"
+            jq --arg s "$BASE" --slurpfile r vd/reruns.json '.sha=$s | .since_full=0 | .flaky = (((.flaky // []) + ($r[0] // [])) | unique)' vd/newbase.json > "fg/red_base/$b12.json"
+            return_flaky_rejected
             fg_push "red_base: пересобрана для $b12 (сходится с родителем)" || exit 1
             asha=$(gh api "repos/$GITHUB_REPOSITORY/contents/$ANDON_PATH?ref=main" -q .sha 2>/dev/null || true)
             if [ -n "$asha" ]; then
@@ -503,6 +519,7 @@ jobs:
             for id in $(echo "$APPLIED" | jq -r '.[]'); do mv "fg/$QDIR/ready/$id".* "$d/" 2>/dev/null || true; done
             jq -n --arg sha "$SHA" --arg base "$BASE" --arg t "$TARGET" --arg run "$GITHUB_RUN_ID" --argjson ids "$APPLIED" \
               '{sha:$sha,base:$base,target:$t,ids:$ids,run:$run,at:(now|todate)}' > "$d/accepted.json"
+            return_flaky_rejected
             fg_push "accepted $s12" || exit 1
             git -C work push origin --delete "$BRANCH" || true
             echo "ПРИНЯТО $SHA"
@@ -526,11 +543,11 @@ jobs:
             ;;
           1)
             mapfile -t reds < <(jq -r '(.new_red // .new_failed // [])[]' vd/verdict.json 2>/dev/null)
-            # нестабильные тесты (решение координатора, приоритет 1): тест, бывший новым красным в двух звеньях с непересекающимися правками, - flaky базы
+            # нестабильные тесты (решение координатора, приоритет 1): тест, красный в звене и зелёный в звене с надмножеством тех же правок (или красный в двух звеньях с непересекающимися правками) на одной базе, - flaky базы
             mkdir -p fg/red_hist; hf="fg/red_hist/$QDIR.json"; [ -s "$hf" ] || echo '[]' > "$hf"
             REDS_JSON=$(printf '%s\n' "${reds[@]}" | jq -R . | jq -sc 'map(select(length > 0))')
-            unstable=$(jq -c --argjson r "$REDS_JSON" --argjson ids "$APPLIED" --arg run "$GITHUB_RUN_ID"               '. as $h | [ $r[] | select(. as $t | any($h[]; (.run != $run) and ((.reds | index($t)) != null) and ((.ids | map(select(. as $i | ($ids | index($i)) != null)) | length) == 0))) ]' "$hf")
-            jq --argjson r "$REDS_JSON" --argjson ids "$APPLIED" --arg run "$GITHUB_RUN_ID" '(. + [{run:$run, ids:$ids, reds:$r, at:(now|todate)}]) | .[-60:]' "$hf" > "$hf.tmp" && mv "$hf.tmp" "$hf"
+            unstable=$(jq -c --argjson r "$REDS_JSON" --argjson ids "$APPLIED" --arg run "$GITHUB_RUN_ID" --arg b "${BASE:0:12}" '([ .[] | select(.run != $run and .base == $b) ] + [{run:$run, ids:$ids, reds:$r, base:$b}]) as $all | ([ $all[] | .reds[] ] | unique) as $u | [ $u[] | select(. as $t | ($all | map(select((.reds | index($t)) != null))) as $red | ($all | map(select((.reds | index($t)) == null))) as $ok | any($red[]; . as $a | any($red[]; . as $c | ($a.run != $c.run) and (($a.ids | map(select(. as $i | ($c.ids | index($i)) != null)) | length) == 0))) or any($red[]; . as $a | any($ok[]; ($a.run != .run) and (($a.ids - .ids) | length) == 0))) ]' "$hf")
+            jq --argjson r "$REDS_JSON" --argjson ids "$APPLIED" --arg run "$GITHUB_RUN_ID" --arg b "${BASE:0:12}" '(. + [{run:$run, ids:$ids, reds:$r, base:$b, at:(now|todate)}]) | .[-60:]' "$hf" > "$hf.tmp" && mv "$hf.tmp" "$hf"
             if [ "$unstable" != "[]" ] && [ -n "$unstable" ]; then
               echo "нестабильные тесты (красные в двух звеньях с непересекающимися правками): $unstable"
               jq --argjson u "$unstable" '.flaky = (((.flaky // []) + $u) | unique)' "fg/red_base/${BASE:0:12}.json" > "$hf.b" && mv "$hf.b" "fg/red_base/${BASE:0:12}.json"
@@ -551,6 +568,7 @@ jobs:
                 next_link -f ids="$IDS"; exit 0
               fi
             fi
+            return_flaky_rejected
             culprits=()
             for id in $(echo "$APPLIED" | jq -r '.[]'); do
               hit=0

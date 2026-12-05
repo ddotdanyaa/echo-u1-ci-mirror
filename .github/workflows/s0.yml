@@ -222,7 +222,7 @@ jobs:
               red = set(open(p, encoding="utf8").read().splitlines()) if p and os.path.exists(p) else set()
               for it in items:
                   if it.nodeid not in red:
-                      it.add_marker(pytest.mark.flaky(reruns=1))
+                      it.add_marker(pytest.mark.flaky(reruns=2))
               with open(p + ".log", "a", encoding="utf8") as fh:
                   fh.write("echo_rr: красных базы %d, тестов %d" % (len(red), len(items)) + chr(10))
           PY

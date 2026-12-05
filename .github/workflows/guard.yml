@@ -17,7 +17,7 @@ concurrency:
 permissions: {}
 
 env:
-  GATES_SHA: 'aa62e3ab9c539144c0c552df899b69492defd1ab'   # К4: тот же SHA ворот, что в train.yml
+  GATES_SHA: '1951d01a90571194545e9862ec9c6ac8c4a52c26'   # К4: тот же SHA ворот, что в train.yml
   GATES_BRANCH: factory-gates
   TARGETS: 'claude/one toy/one'          # цели с очередью; первая - главная
   WATCH_WORKFLOWS: 'train.yml s0.yml'   # день 2 добавит verdict-trunk.yml
