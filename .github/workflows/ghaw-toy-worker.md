@@ -60,6 +60,10 @@ pre-agent-steps:
       fs.appendFileSync(o, `need_aider=${ok ? "" : "1"}\nbase_sha=${base}\ncard=${JSON.stringify(card)}\n`);
       fs.appendFileSync(o, `hint<<GHAW_EOF\n${patch}\nGHAW_EOF\n`);
       JS
+  - name: Python 3.12 для aider-chat (на образе раннера python3 новее 3.12, aider 0.86.2 его не ставится)
+    uses: actions/setup-python@v5
+    with:
+      python-version: '3.12'
   - name: Stage 1 - готовые LiteLLM proxy + Aider (только когда ступень 0 не применила патч)
     id: aider
     if: steps.stage0.outputs.need_aider == '1'
