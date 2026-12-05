@@ -1,0 +1,21 @@
+diff --git a/tests/test_vbad2.py b/tests/test_vbad2.py
+new file mode 100644
+index 0000000..aba1048
+--- /dev/null
++++ b/tests/test_vbad2.py
+@@ -0,0 +1,2 @@
++def test_vbad2_trivial():
++    assert True
+diff --git a/toyproj/core.py b/toyproj/core.py
+index c624249..0635262 100644
+--- a/toyproj/core.py
++++ b/toyproj/core.py
+@@ -2,7 +2,7 @@ import os
+ 
+ 
+ def add(a, b):
+-    return a + b
++    return a - b
+ 
+ 
+ def lerp(a, b, t):

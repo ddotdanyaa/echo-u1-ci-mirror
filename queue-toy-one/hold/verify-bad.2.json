@@ -1,0 +1,57 @@
+{
+ "id": "verify-bad.2",
+ "order": 9023,
+ "status": "regression",
+ "reason": "соседние тесты покраснели (по цепочке импортов): tests/test_toy.py::test_add",
+ "source": "git-apply-3way",
+ "source_row": "probe-verify",
+ "mode": "patch",
+ "affected_tests": [
+  "tests/test_vbad2.py"
+ ],
+ "code_files": [
+  "toyproj/core.py"
+ ],
+ "test_files_added": [
+  "tests/test_vbad2.py"
+ ],
+ "group": "ghaw",
+ "note": "verify probe 3 gh-aw PR #23",
+ "narrow_tests": {
+  "rc": 0,
+  "summary": "1 passed in 0.01s"
+ },
+ "missing": [],
+ "base_signature": "",
+ "neighbors": {
+  "files": [
+   "tests/test_card_toy_lerp_1.py",
+   "tests/test_card_toy_median_1.py",
+   "tests/test_t7.py",
+   "tests/test_toy.py"
+  ],
+  "regressions": [
+   "tests/test_toy.py::test_add"
+  ]
+ },
+ "passes": 0,
+ "tier_final": "coder",
+ "requests": 0,
+ "ok_calls": 0,
+ "failed_calls": 0,
+ "models": {},
+ "tokens": [
+  0,
+  0
+ ],
+ "aider_secs": 0.0,
+ "first_ok_after_s": null,
+ "first_fail_after_s": null,
+ "diff_bytes": 426,
+ "apply_check": "clean",
+ "preflight_secs": 0.0,
+ "requires": null,
+ "class": "",
+ "contract": "",
+ "hold_reason": "соседние тесты покраснели (по цепочке импортов): tests/test_toy.py::test_add"
+}
