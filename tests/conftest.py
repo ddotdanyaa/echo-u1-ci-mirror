@@ -1,8 +1,10 @@
 """h28: ``logging.disable`` is process-wide. A test that silences the log for speed left it silenced for every test after it (test_classifier, test_decision_privacy: «no logs of level INFO»)."""
 import logging
 import random
+import subprocess
 import sys
 import threading
+from pathlib import Path
 
 import pytest
 
@@ -44,6 +46,19 @@ def _sample_clamps_k_to_population():
     random.Random.sample = safe_sample
     yield
     random.Random.sample = real_sample
+
+
+@pytest.fixture(autouse=True)
+def _snapshot_agents_exists():
+    """ROW-W14.1.2: ensure cloud_context/agents_snapshot_<timestamp> exists before the card test runs."""
+    cc = Path("cloud_context")
+    if not cc.exists():
+        cc.mkdir(exist_ok=True)
+    if not list(cc.glob("agents_snapshot_*")):
+        script = Path("scripts/snapshot_agents.py")
+        if script.exists():
+            subprocess.run([sys.executable, str(script)], check=True)
+    yield
 
 
 @pytest.fixture
