@@ -133,7 +133,7 @@ pre-agent-steps:
       fi
       AOPT=(--model openai/coder --weak-model openai/fast --edit-format diff --no-show-model-warnings --yes-always --no-auto-commits --no-show-release-notes
             --no-dirty-commits --no-gitignore --no-analytics --no-check-update --no-stream --no-pretty --no-suggest-shell-commands --no-detect-urls --timeout 300
-            --input-history-file /tmp/aider/input.history --chat-history-file /tmp/aider/chat.history.md --llm-history-file /tmp/aider/llm.history)
+            --max-chat-history-tokens 128000 --input-history-file /tmp/aider/input.history --chat-history-file /tmp/aider/chat.history.md --llm-history-file /tmp/aider/llm.history)
       # режим card: теста ещё нет - Aider пишет его по testStrategy (штатный вызов, без авто-проверки)
       if [ "$MODE" = card ]; then
         timeout 900 aider "${AOPT[@]}" --no-auto-test --map-tokens 2048 --message-file "$W/task_test.txt" "$TEST_PATH" || true
@@ -141,10 +141,37 @@ pre-agent-steps:
       fi
       # Aider при записи теста мог заодно написать код: оставляем только файл теста, иначе база «зелёная» и карточка ложно already_done
       if [ "$MODE" = card ] && [ -s "$TEST_PATH" ]; then cp "$TEST_PATH" "$W/t.py"; git checkout -q -- .; git clean -fdq; mkdir -p "$(dirname "$TEST_PATH")"; cp "$W/t.py" "$TEST_PATH"; fi
+      # тест карточки должен звать код проекта (импорт пакета/модуля корня или помощника tests/*.py, который сам зовёт echo_sync):
+      # аудит 06.12 - зелёный на базе тест с собственной реализацией закрывал карточку already_done без PR (готовый ast из stdlib)
+      uses_project() { python3 -I - "$1" <<'PY'
+      import ast, os, sys
+      try: tree = ast.parse(open(sys.argv[1], encoding="utf8").read())
+      except Exception: sys.exit(1)
+      mods = set()
+      for n in ast.walk(tree):
+          if isinstance(n, ast.Import): mods |= {x.name.split(".")[0] for x in n.names}
+          elif isinstance(n, ast.ImportFrom) and n.module and not n.level: mods.add(n.module.split(".")[0])
+      def proj(m):
+          if m in ("tests", "conftest"): return False
+          if os.path.isdir(m) or os.path.isfile(m + ".py"): return True
+          p = os.path.join("tests", m + ".py")
+          return os.path.isfile(p) and "echo_sync" in open(p, encoding="utf8", errors="replace").read()
+      sys.exit(0 if any(proj(m) for m in mods) else 1)
+      PY
+      }
       STATUS=${STATUS:-}
       if [ -z "$STATUS" ]; then
         python -m pytest -x -q -p no:cacheprovider "${TF[@]}" > "$W/base.txt" 2>&1; rc=$?; tail -n 15 "$W/base.txt"
-        if [ $rc -eq 0 ] && ! grep -qiE 'skipped|xfail|xpass' "$W/base.txt"; then STATUS=already_done
+        if [ "$MODE" = card ] && [ $rc -eq 0 ] && ! uses_project "$TEST_PATH"; then
+          echo "card:test_without_project_code"
+          echo "Тест $TEST_PATH зелёный ещё до правки кода и не вызывает код проекта - он проверяет сам себя. Перепиши его: импортируй настоящий код проекта (пакет echo_sync или помощники tests/helpers_*.py, видные в чате), не объявляй в тесте проверяемые функции и классы. До правки кода тест должен быть красным. Ответ - только блоки SEARCH/REPLACE." > "$W/fixtest.txt"
+          timeout 600 aider "${AOPT[@]}" --no-auto-test --map-tokens 2048 --message-file "$W/fixtest.txt" "$TEST_PATH" || true
+          cp "$TEST_PATH" "$W/t.py"; git checkout -q -- .; git clean -fdq; mkdir -p "$(dirname "$TEST_PATH")"; cp "$W/t.py" "$TEST_PATH"
+          python -m pytest -x -q -p no:cacheprovider "${TF[@]}" > "$W/base.txt" 2>&1; rc=$?; tail -n 15 "$W/base.txt"
+          uses_project "$TEST_PATH" || { echo "card:test_without_project_code_after_fix"; STATUS=failed; }
+        fi
+        if [ "$STATUS" = failed ]; then :
+        elif [ $rc -eq 0 ] && ! grep -qiE 'skipped|xfail|xpass' "$W/base.txt"; then STATUS=already_done
         else
           EXTRA=(--map-tokens 0); [ ${#CODE[@]} -eq 0 ] && EXTRA=(--map-tokens 2048)
           RO=(); for f in "${TF[@]}"; do RO+=(--read "$f"); done
@@ -189,6 +216,17 @@ pre-agent-steps:
               python -m pytest -x -q -p no:cacheprovider "${TF[@]}" > "$W/after.txt" 2>&1; rc=$?; tail -n 5 "$W/after.txt"
               "${REG[@]}" > "$W/reg1.txt" 2>&1; grep -oE '^(FAILED|ERROR) [^ ]+' "$W/reg1.txt" | sort -u > "$W/reg1f.txt"
               [ -n "$(comm -13 "$W/reg0f.txt" "$W/reg1f.txt")" ] && { echo "card:breaks_neighbors_after_fix"; rc=9; }
+            fi
+          fi
+          # файлы вне allowed-files (safe-outputs отклоняет весь PR: аудит 06.12 - 3 из 9 готовых правок потеряны) - вернуть до коммита;
+          # маски те же, что в safe-outputs.create-pull-request.allowed-files выше
+          if [ $rc -eq 0 ]; then
+            OUT=(); while IFS= read -r f; do [ -n "$f" ] || continue; case "$f" in echo_sync/*|scripts/*|tools/*|nodes/*|artifacts/*|cloud_context/*|tests/test_card_*.py) ;; */*) OUT+=("$f");; *.py|*.md|*.json) ;; *) OUT+=("$f");; esac; done < <(git status --porcelain -uall | cut -c4- | sed -E 's/.* -> //')
+            if [ ${#OUT[@]} -gt 0 ]; then
+              echo "card:outside_allowed ${OUT[*]}"
+              for f in "${OUT[@]}"; do git checkout -q -- "$f" 2>/dev/null || rm -f -- "$f"; done
+              python -m pytest -x -q -p no:cacheprovider "${TF[@]}" > "$W/after.txt" 2>&1; rc=$?; tail -n 5 "$W/after.txt"
+              [ $rc -eq 0 ] || echo "card:needs_files_outside_allowed"
             fi
           fi
           if [ $rc -eq 0 ] && [ -n "$(git status --porcelain)" ]; then
