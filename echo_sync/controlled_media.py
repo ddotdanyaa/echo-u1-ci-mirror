@@ -46,6 +46,7 @@ from .cm_base import (ABANDON_FINALS, ABANDON_SECONDS, ABANDON_SHARE, ACK, ACK_J
     self_corrected, shares, stable_prefix, stale_slots, stem, strip_fillers, strip_process_prefix, stumble_place, stumble_tail_of, sys,
     talks_about_itself, threading, time, two_witnesses, unfinished, unhedged, unmarked, urlsplit, uuid, waiting_portion, whole_portions, why_journal,
     wide_refusal, without_repeats, witness_rule, word_problem, written_to)
+from .tail_guard import TailGuard
 from .cm_kind import KindMixin
 from .cm_question import QuestionMixin
 from .cm_answer import AnswerMixin
@@ -129,6 +130,7 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
         # when it began, when its final came): the pieces of a question cut into short finals (``_joined_question``). Bounded.
         self.quiet_pieces=[]
         self.expiry_armed_for=None   # W1F-B (C4): the open turn whose stalled words let the hearing expiry arm the timer (``_expire_hearing``)
+        self.tail_guard = TailGuard()      # E37.1: the node's guard — a heard stop (changed_since_onset) keeps any job from sounding
         self.answer_head=None   # (question id, id of the first assistant segment of its answer): see _interrupted_head
         self.lookup_topic=(self.state() or {}).get('question','')
         self.lookup_query=''   # what the lookup of the current question asks (the question, with the topic of a follow-up): DEF-T-11
@@ -300,6 +302,13 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
     # S0 fix round 1: the flag was set by the transport's own ear alone (``local_onset``), the cloud having said nothing of it (yet).
     _heard_locally=False
     tempo_live=False       # H3: the local ear runs and keeps the tempo (``ear_speech``)
+
+    async def hearing(self, text, act=None, reason=None):
+        """E37.1: the ear heard ``text`` (a stop «Стоп.» with ``act='no'``, ``reason='changed_since_onset'``).
+        The node's ``TailGuard`` records it so no accepted answer sounds afterwards (``allow_job`` says no)."""
+        guard = getattr(self, 'tail_guard', None)
+        if guard is not None and hasattr(guard, 'note_hearing'):
+            guard.note_hearing(act=act, reason=reason)
 
     def speech_started(self):
         if not self.tempo_live:self.repeat_at=None

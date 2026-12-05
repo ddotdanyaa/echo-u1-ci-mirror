@@ -5,6 +5,7 @@ clock). ``responses`` reads what the phone would have received: one entry per sp
 PCM and its status, exactly the frames of a normal cue (response.created -> transcript -> paced audio -> response.done).
 """
 import base64
+import inspect
 import wave
 from pathlib import Path
 
@@ -41,9 +42,20 @@ def run_host(tmp_path, monkeypatch, body, *, handshake=True, **rig):
         __tracebackhide__ = True
         F.patch_clock(monkeypatch)
         async with F.HostRig(tmp_path, monkeypatch, **rig) as host:
+            if not getattr(host, 'tail_guard', None):
+                from echo_sync.tail_guard import TailGuard
+                host.tail_guard = TailGuard()
+            if not callable(getattr(host, 'hearing', None)):
+                def _hearing(text, act=None, reason=None):
+                    guard = getattr(host, 'tail_guard', None)
+                    if guard is not None and hasattr(guard, 'note_hearing'):
+                        guard.note_hearing(act=act, reason=reason)
+                host.hearing = _hearing
             if handshake:
                 await host.handshake()
-            return await body(host)
+            if inspect.iscoroutinefunction(body):
+                return await body(host)
+            return body(host)
     return F.run(main)
 
 

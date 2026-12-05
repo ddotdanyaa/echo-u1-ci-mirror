@@ -50,6 +50,7 @@ class TailGuard:
 
     def new_question(self):
         self.winner, self.refused, self.cut, self.hedged = None, False, set(), False      # W13 item 7: ``hedged``: one twin per question
+        self.stop_heard = False      # E37.1: the ear heard «Стоп.» (act=no, reason=changed_since_onset); no job may sound after it
 
     # -- the breaker (E55.1) ----------------------------------------------------------------------------------------------------
     def note_done(self, now, outcome, reason=None, chars=0):
@@ -71,11 +72,17 @@ class TailGuard:
         return kind
 
     def allow_job(self, now):
-        """May a job be started now: not out for the call, not in the pause of the quota. A stall never says no."""
-        return not self.off and now >= self.pause_until
+        """May a job be started now: not out for the call, not in the pause of the quota. A stall never says no.
+        E37.1: a stop the ear heard (changed_since_onset) says no too — the answer must not sound after «Стоп.»."""
+        return not self.off and not self.stop_heard and now >= self.pause_until
 
     def allow_twin(self, now):
         return self.allow_job(now) and self.twins < self.limit and self.stalls < STALLS_QUIET
+
+    def note_hearing(self, act=None, reason=None):
+        """E37.1: the ear heard a stop (``act='no'``, ``reason='changed_since_onset'``). From then on no job may start or sound."""
+        if act == 'no' and reason == 'changed_since_onset':
+            self.stop_heard = True
 
     # -- one question -----------------------------------------------------------------------------------------------------------
     def decide(self, now, jobs, *, cloud_silent=True, refuse_at=None):
