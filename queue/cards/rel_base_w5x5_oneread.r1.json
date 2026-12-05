@@ -1,0 +1,18 @@
+{
+ "card_id": "rel_base_w5x5_oneread.r1",
+ "source_row": "rel_base_w5x5_oneread",
+ "title": "Починить rel_base_w5x5_oneread на текущей claude/one",
+ "description": "Правка rel_base_w5x5_oneread отклонена поездом (красный: tests/test_g3_matrix.py::test_holdout[bare] tests/test_k_one_reading.py::test_the_readers_of_a_text_are_counted). Исправить правку так, чтобы красные тесты стали зелёными и affected_tests остались зелёными.",
+ "details": "Патч: queue/rejected/rel_base_w5x5_oneread.patch. Источник: s3_lane2 card 290b3228 (kind rel, base-v8 41b4752e minus fix); fix = git diff 290b3228 41b4752e -- echo_sync, 3-way on f23dbb3b; test files from 41b4752e, LF. Файлы: echo_sync/near_voice.py. Подозрение: 47449860937.",
+ "patch": "queue/rejected/rel_base_w5x5_oneread.patch",
+ "testStrategy": "Красные до правки, зелёные после: tests/test_g3_matrix.py::test_holdout[bare] tests/test_k_one_reading.py::test_the_readers_of_a_text_are_counted tests/test_k_one_reading.py::test_the_real_controller_reads_a_final_once_and_names_the_row_that_judged_it. Плюс affected_tests исходной правки (остаются зелёными): tests/test_k_one_reading.py::test_the_side_doors_of_the_kind_are_gone",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "repair",
+ "round": 1,
+ "target": "claude/one",
+ "order": 3,
+ "rejected_sig": "ad4ca1af0a40",
+ "status": "ready"
+}

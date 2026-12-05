@@ -1,0 +1,18 @@
+{
+ "card_id": "E20_g.r1",
+ "source_row": "E20_g",
+ "title": "Починить E20_g на текущей claude/one",
+ "description": "Правка E20_g отклонена поездом (красный (единственная правка): tests/registry/test_fn_7_09.py::test_a_swallowed_lookup_failure_is_visible_in_the_journal). Исправить правку так, чтобы красные тесты стали зелёными и affected_tests остались зелёными.",
+ "details": "Патч: queue/rejected/E20_g.patch. Источник: s3_lane2 card f5e0fd70 (kind row, base-v8 41b4752e minus fix); fix = git diff f5e0fd70 41b4752e -- echo_sync, 3-way on f23dbb3b; test files from 41b4752e, LF. Файлы: echo_sync/materials.py. Примечание: patch = tests/test_factory_e20_role_label.py (new, from 41b4752e) + 'роли' in _LABELS['audience']. test_roles_parsing NOT included (stays red, not acceptance). Card node tests/verify/kind_a/test_v_E20.py::...[colleague_about_his_business] NOT included: file and kind_a_kit absent on f23dbb3b, scene test does not touch materials.py",
+ "patch": "queue/rejected/E20_g.patch",
+ "testStrategy": "Красные до правки, зелёные после: tests/registry/test_fn_7_09.py::test_a_swallowed_lookup_failure_is_visible_in_the_journal tests/test_g3_matrix.py::test_holdout[clear] tests/test_g3_matrix.py::test_holdout[stuck]. Плюс affected_tests исходной правки (остаются зелёными): tests/test_factory_e20_role_label.py::test_roles_label",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "repair",
+ "round": 1,
+ "target": "claude/one",
+ "order": 1,
+ "rejected_sig": "481d5f715962",
+ "status": "ready"
+}

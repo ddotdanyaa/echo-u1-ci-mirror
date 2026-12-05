@@ -1,0 +1,18 @@
+{
+ "card_id": "E72.r1",
+ "source_row": "E72",
+ "title": "Починить E72 на текущей claude/one",
+ "description": "Правка E72 отклонена поездом (красный (единственная правка): tests/test_g3_matrix.py::test_holdout[command] tests/test_local_fallback.py::test_a_chann). Исправить правку так, чтобы красные тесты стали зелёными и affected_tests остались зелёными.",
+ "details": "Патч: queue/rejected/E72.patch. Источник: s3_lane2 card 7e11b75f (kind row, base-v8 41b4752e minus fix); fix = git diff 7e11b75f 41b4752e -- echo_sync, 3-way on f23dbb3b; test files from 41b4752e, LF. Файлы: echo_sync/utterance_judge.py.",
+ "patch": "queue/rejected/E72.patch",
+ "testStrategy": "Красные до правки, зелёные после: tests/test_g3_matrix.py::test_holdout[command] tests/test_local_fallback.py::test_a_channel_that_dies_mid_call_falls_into_local_mode_in_place tests/test_local_fallback.py::test_a_second_complaint_of_the_same_dead_channel_says_nothing_new. Плюс affected_tests исходной правки (остаются зелёными): tests/test_e72_short_fact.py",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "repair",
+ "round": 1,
+ "target": "claude/one",
+ "order": 2,
+ "rejected_sig": "5e0bbc9f7ca6",
+ "status": "ready"
+}
