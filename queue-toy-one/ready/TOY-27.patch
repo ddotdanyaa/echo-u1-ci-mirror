@@ -1,0 +1,12 @@
+diff --git a/tests/sub/conftest.py b/tests/sub/conftest.py
+new file mode 100644
+index 0000000..d0ad601
+--- /dev/null
++++ b/tests/sub/conftest.py
+@@ -0,0 +1,6 @@
++import pytest
++
++
++@pytest.fixture(autouse=True)
++def t27_bad():
++    yield

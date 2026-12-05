@@ -1,0 +1,16 @@
+diff --git a/tests/test_t24.py b/tests/test_t24.py
+new file mode 100644
+index 0000000..e7ea1d5
+--- /dev/null
++++ b/tests/test_t24.py
+@@ -0,0 +1,10 @@
++import os, time
++from pathlib import Path
++
++
++def test_t24_sleeps_long_once():
++    flag = Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "t24_flag"
++    if not flag.exists():
++        flag.write_text("x")
++        time.sleep(130)
++    assert True

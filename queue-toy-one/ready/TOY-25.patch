@@ -1,0 +1,11 @@
+diff --git a/tests/test_t25.py b/tests/test_t25.py
+new file mode 100644
+index 0000000..d50408c
+--- /dev/null
++++ b/tests/test_t25.py
+@@ -0,0 +1,5 @@
++import time
++
++
++def test_t25_always_hangs():
++    time.sleep(130)
