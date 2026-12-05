@@ -1,0 +1,8 @@
+{
+  "id": "E20_g.r1",
+  "order": 1,
+  "affected_tests": [
+    "tests/test_factory_e20_role_label.py"
+  ],
+  "note": " gh-aw PR #11"
+}
