@@ -566,12 +566,23 @@ jobs:
                 echo "::error::sig=infra:red_base_suspect"
                 next_link -f ids="__rebuild__"; exit 1
               fi
+              # остаток своей половины (деление пакета): отклонённый одиночка объяснил не все красные звена-родителя - идёт остаток, а не вся очередь
+              restn=$(jq -r '(.rest_after // []) | join(",")' "fg/$QDIR/ready/$one.json" 2>/dev/null); pr=$(jq -r '.parent_reds // 0' "fg/$QDIR/ready/$one.json" 2>/dev/null)
               reject "$one" "красный (единственная правка): ${reds[*]:0:3}"
               fg_push "$QDIR: убрана единственная красная правка" || exit 1
-              if [ "$(ready_count)" -gt 0 ]; then next_link; fi
+              rest=""
+              for id in ${restn//,/ }; do [ -f "fg/$QDIR/ready/$id.patch" ] && rest="${rest:+$rest,}$id"; done
+              if [ -n "$rest" ] && [ "${#reds[@]}" -lt "${pr:-0}" ]; then
+                echo "красных у одиночки ${#reds[@]} из ${pr} в родителе: дальше остаток половины $rest"
+                next_link -f ids="$rest"
+              elif [ "$(ready_count)" -gt 0 ]; then next_link; fi
             else
               half=$(( (total + 1) / 2 ))
               first=$(echo "$APPLIED" | jq -r --argjson h "$half" '.[:$h] | join(",")')
+              restids=$(echo "$APPLIED" | jq -r --argjson h "$half" '.[$h:] | join(",")')
+              for id in ${first//,/ }; do      # первая половина помнит вторую и число красных родителя
+                jq --arg r "$restids" --argjson n "${#reds[@]}" '. + {rest_after: (((.rest_after // []) + ($r | split(",") | map(select(length > 0)))) | unique), parent_reds: ([(.parent_reds // 0), $n] | max)}' "fg/$QDIR/ready/$id.json" > "fg/$QDIR/ready/$id.json.tmp" && mv "fg/$QDIR/ready/$id.json.tmp" "fg/$QDIR/ready/$id.json"
+              done
               fg_push "$QDIR: конфликты" || exit 1
               next_link -f ids="$first"      # вторая половина остаётся в ready-очереди, её возьмёт следующее звено
             fi
