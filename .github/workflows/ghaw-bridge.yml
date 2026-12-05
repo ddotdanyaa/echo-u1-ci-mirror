@@ -143,4 +143,3 @@ jobs:
             if train_active "$b"; then echo "звено $b уже есть - не запускаю"; else gh workflow run train.yml --ref main -f target=$b; fi
           done
           [ -z "$repair" ] || gh workflow run repair.yml --ref main || true  # fac-149: пуш токеном Actions не будит on: push
-          gh workflow run ghaw-echo-feed.yml --ref main || true
