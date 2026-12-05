@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-E36.3.r1",
+ "source_row": "ROW-E36.3",
+ "title": "Починить ROW-E36.3 на текущей claude/one",
+ "description": "Правка ROW-E36.3 отклонена поездом (красный: tests/verify/question/test_v_E36.py::test_replay_saved_json_e36 (Trunk выкинул PR за красные тесты, список не п). Исправить правку так, чтобы красные тесты стали зелёными и affected_tests остались зелёными.",
+ "details": "Патч: queue/rejected/ROW-E36.3.patch. Источник: git-apply-3way. Файлы: echo_sync/instant.py, echo_sync/textutil.py. Примечание:  gh-aw PR #54",
+ "patch": "queue/rejected/ROW-E36.3.patch",
+ "testStrategy": "Красные до правки, зелёные после: tests/verify/question/test_v_E36.py::test_replay_saved_json_e36. Плюс affected_tests исходной правки (остаются зелёными): tests/verify/question/test_v_E36.py::test_replay_saved_json_e36",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "repair",
+ "round": 1,
+ "target": "claude/one",
+ "order": 4,
+ "rejected_sig": "59adedfa0215",
+ "status": "ready"
+}
