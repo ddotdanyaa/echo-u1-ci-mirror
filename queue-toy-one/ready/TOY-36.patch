@@ -1,8 +1,0 @@
-diff --git a/tests/test_t36.py b/tests/test_t36.py
-new file mode 100644
-index 0000000..2b31ca9
---- /dev/null
-+++ b/tests/test_t36.py
-@@ -0,0 +1,2 @@
-+def test_t36_fails():
-+    assert False
