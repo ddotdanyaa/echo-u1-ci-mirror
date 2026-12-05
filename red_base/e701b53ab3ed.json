@@ -1,0 +1,16 @@
+{
+  "collected": 27,
+  "failed": {
+    "tests/test_known.py::test_known_red": {
+      "exc": "assert",
+      "where": "tests/test_known.py:2"
+    }
+  },
+  "flaky": [
+    "tests/test_t24.py::test_t24_sleeps_long_once",
+    "tests/test_t25.py::test_t25_always_hangs"
+  ],
+  "skipped": [],
+  "sha": "e701b53ab3edcac4db5dac7255c85cf7d0ebe1e0",
+  "since_full": 0
+}
