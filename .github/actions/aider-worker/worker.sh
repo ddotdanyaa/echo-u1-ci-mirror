@@ -44,7 +44,10 @@ for L in OVERLAY PRE; do
 done
 # окружение тестов (pytest в своём venv, зависимости цели)
 python3 -m venv "$T/vt" && "$T/vt/bin/pip" install --quiet --disable-pip-version-check "pytest==9.1.1" && { [ ! -f "$TG/.echo/requirements.txt" ] || "$T/vt/bin/pip" install --quiet --disable-pip-version-check -r "$TG/.echo/requirements.txt"; }
-rt() { local o=$1; shift; timeout 600 "$T/vt/bin/python" -m pytest -q -p no:cacheprovider "$@" > "$o" 2>&1; }
+rt() { local o=$1; shift; timeout 600 "$T/vt/bin/python" -m pytest -q -p no:cacheprovider "$@" > "$o" 2>&1; local r=$?
+  # пропуск или xfail теста карточки - не зелёный (модель могла заглушить тест через conftest)
+  if [ "$r" = 0 ] && [ "${STRICT:-}" = 1 ] && tail -3 "$o" | grep -Eq '[0-9]+ (skipped|xfailed|xpassed)'; then echo "::warning::тесты карточки пропущены или xfail - не зелёный"; echo "SKIPPED_NOT_GREEN" >> "$o"; r=1; fi
+  return $r; }
 newfiles_clean() { while IFS= read -r f; do b=${f##*/}; case "$b" in *.*) ;; *) echo "::warning::удалён мусорный файл $f"; rm -f -- "$f";; esac; done < <(git ls-files --others --exclude-standard); }
 mkdiff() { newfiles_clean; git add -N -- . "${PS[@]}" 2>/dev/null; git diff "$BASE_SHA" -- . "${PS[@]}" > "$OUT/$ID.patch"; }
 apply_check() {
@@ -65,7 +68,7 @@ if [ -s "$OUT/hint.patch" ] && [ "${STAGE0_OFF:-}" != 1 ] && [ "$MODE" = patch ]
   if git apply --3way "$OUT/hint.patch" 2> "$OUT/stage0.err"; then
     mapfile -t T0 < <(python3 -I -c 'import json,sys,os;print(chr(10).join(f for f in json.load(open(sys.argv[1]))["test_files"] if os.path.isfile(f)))' "$OUT/meta.json")
     if [ ${#T0[@]} -gt 0 ]; then
-      rt "$OUT/stage0.tests.txt" "${T0[@]}"; r0=$?; echo "ступень 0 (git apply --3way): тесты rc=$r0"; tail -3 "$OUT/stage0.tests.txt"
+      STRICT=1 rt "$OUT/stage0.tests.txt" "${T0[@]}"; r0=$?; echo "ступень 0 (git apply --3way): тесты rc=$r0"; tail -3 "$OUT/stage0.tests.txt"
       [ "$r0" = 0 ] && STAGE0=yes
     fi
   else echo "ступень 0: git apply --3way не лёг: $(head -c 300 "$OUT/stage0.err")"; fi
@@ -183,7 +186,7 @@ while [ "$PASSES" -lt "${MAXPASSES:-6}" ] && [ "$(date +%s)" -lt "$dl" ]; do
   aider_run "$OUT/task_pass.txt" "$TESTARGS" "${MA[@]}" "${EXTRA[@]}" "${RD[@]}" "${RO[@]}" "${CODE[@]}"; arc=$?
   rm -rf .aider.tags.cache* 2>/dev/null
   for f in "${TFILES[@]}"; do cmp -s "$f" "$T/tsnap/$f" || { echo "::warning::тест $f изменён моделью - возвращён"; cp "$T/tsnap/$f" "$f"; }; done
-  rt "$OUT/pass$PASSES.tests.txt" "${TFILES[@]}"; prc=$?; last="$OUT/pass$PASSES.tests.txt"
+  STRICT=1 rt "$OUT/pass$PASSES.tests.txt" "${TFILES[@]}"; prc=$?; last="$OUT/pass$PASSES.tests.txt"
   python3 -I "$WK/classify.py" "$last" > "$OUT/cls.json"; red=$(jget "$OUT/cls.json" red)
   echo "проход $PASSES: aider rc=$arc тесты rc=$prc красных=$red подпись=$(jget "$OUT/cls.json" signature)"
   if [ "$prc" = 0 ]; then green=1; break; fi
@@ -241,7 +244,7 @@ while [ ${#REG[@]} -gt 0 ] && [ "${REG[0]:0:1}" != "(" ] && [ "$NBR" -lt 2 ] && 
   aider_run "$OUT/task_pass.txt" "$TESTARGS ${REG[*]}" "${MA[@]}" "${RO[@]}" "${CE[@]}"; arc=$?
   rm -rf .aider.tags.cache* 2>/dev/null
   for f in "${TFILES[@]}"; do cmp -s "$f" "$T/tsnap/$f" || { echo "::warning::тест $f изменён моделью - возвращён"; cp "$T/tsnap/$f" "$f"; }; done
-  rt "$OUT/pass$PASSES.tests.txt" "${TFILES[@]}"; prc=$?; last="$OUT/pass$PASSES.tests.txt"; echo "проход $PASSES (соседи): aider rc=$arc тесты карточки rc=$prc"
+  STRICT=1 rt "$OUT/pass$PASSES.tests.txt" "${TFILES[@]}"; prc=$?; last="$OUT/pass$PASSES.tests.txt"; echo "проход $PASSES (соседи): aider rc=$arc тесты карточки rc=$prc"
   if [ "$prc" != 0 ]; then green=0; break; fi
   nbcheck
 done
