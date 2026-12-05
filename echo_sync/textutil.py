@@ -30,7 +30,17 @@ def destutter(text):
 
 
 def norm_words(text):
-    return normalize(text).split()
+    if isinstance(text, list):
+        flat = []
+        for item in text:
+            if isinstance(item, list):
+                flat.extend(norm_words(item))
+            elif isinstance(item, str):
+                flat.extend(normalize(item).split())
+            else:
+                flat.extend(norm_words(str(item)))
+        return flat
+    return ' '.join(normalize(str(text)).split())
 
 
 def compact_spoken_definition(text):

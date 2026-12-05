@@ -225,6 +225,8 @@ def could_become(heard, form):
 # --- the bank ---------------------------------------------------------------------------------------------------------------------------
 
 def _clean(value, limit):
+    if isinstance(value, list):
+        value = ' '.join(str(x) for x in value)
     text = ' '.join(str(value or '').split())
     return text if 0 < len(text) <= limit else ''
 
