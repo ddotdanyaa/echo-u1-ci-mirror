@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Воркер станка (составное действие aider-worker): карточка -> ступень 0 (git apply --3way, без модели) -> [тест по testStrategy, красный на базе] ->
 # Aider через LiteLLM (лестница, повтор пока красных меньше, две остановки подряд - ступень сильнее) -> соседние тесты -> статус.
-# Среда: GITHUB_WORKSPACE (target/ - дерево цели на SHA базы), RUNNER_TEMP, GITHUB_ACTION_PATH, CARD_JSON, TARGET, BASE_SHA, HINT_PATCH, OVERLAY_PATCH, PRE_PATCH, ORDER, GROUP, DRILL, STAGE0_OFF, TEST_DIR, GATES_REF, GH_TOKEN (чтение поля patch).
+# Среда: GITHUB_WORKSPACE (target/ - дерево цели на SHA базы), RUNNER_TEMP, GITHUB_ACTION_PATH, CARD_JSON, TARGET, BASE_SHA, HINT_PATCH, OVERLAY_PATCH, PRE_PATCH, ORDER, GROUP, DRILL, STAGE0_OFF, TEST_DIR, GATES_REF, GH_TOKEN (чтение поля patch и красного на базе), VERIFY=1 + PR (режим проверки: без модели, дифф PR gh-aw как hint, ступень 0 + соседи -> ready или hold).
 set -uo pipefail
 W="$GITHUB_WORKSPACE"; T="$RUNNER_TEMP"; WK="$GITHUB_ACTION_PATH"; TG="$W/target"; OUT="$W/_out"; mkdir -p "$OUT"
 scrub() { sed -E 's/(sk-|AIza|Bearer |Basic |sk-or-v1-)[A-Za-z0-9_=+\/.-]{6,}/\1***/g'; }
@@ -18,6 +18,12 @@ if [ ! -s "$OUT/hint.patch" ] && [ -n "$PREF" ]; then
   if gh api -H "Accept: application/vnd.github.raw" "repos/$GITHUB_REPOSITORY/contents/$PREF?ref=${GATES_REF:-factory-gates}" > "$OUT/hint.patch" 2> "$OUT/patchfetch.err" && [ -s "$OUT/hint.patch" ]; then echo "патч карточки-починки: $PREF ($(wc -c < "$OUT/hint.patch") байт)"
   else echo "::warning::патч $PREF не получен: $(head -c 200 "$OUT/patchfetch.err")"; : > "$OUT/hint.patch"; fi
 fi
+# режим проверки (VERIFY=1): патч берётся из PR gh-aw, модель не вызывается; зелёное - в ready, красное - в hold, как у остальных путей
+if [ "${VERIFY:-}" = 1 ]; then
+  [ -n "${PR:-}" ] || { fail card:bad_card; echo "verify без номера PR"; exit 1; }
+  if gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" -H "Accept: application/vnd.github.diff" > "$OUT/hint.patch" 2> "$OUT/prfetch.err" && [ -s "$OUT/hint.patch" ]; then echo "дифф PR #$PR: $(wc -c < "$OUT/hint.patch") байт"
+  else echo "::error::sig=infra:pr_fetch"; echo "sig=infra:pr_fetch" > "$OUT/FAILED"; head -c 200 "$OUT/prfetch.err"; exit 1; fi
+fi
 # контракт карточки: поле test_patch = путь к патчу с тестом внутри gates_ref (его записал первый прогон, queue/contracts/<ID>.test.patch)
 TPREF=$(python3 -I -c 'import json,sys;v=json.load(open(sys.argv[1])).get("test_patch");print(v if isinstance(v,str) and chr(10) not in v and not v.startswith("diff") else "")' "$OUT/card.json")
 : > "$OUT/test.patch"
@@ -30,8 +36,10 @@ ID=$(jget "$OUT/meta.json" id); MODE=$(jget "$OUT/meta.json" mode); TEST_PATH=$(
 echo "card=$ID mode=$MODE target=$TARGET base=$BASE_SHA drill=${DRILL:-none}"
 cd "$TG" || exit 1
 ORIG_BASE="$BASE_SHA"
+# нестабильные тесты базы (red_base/<sha12>.json в gates_ref, поле flaky): соседи из этого списка не считаются
+echo '{}' > "$OUT/red_base.json"; gh api -H "Accept: application/vnd.github.raw" "repos/$GITHUB_REPOSITORY/contents/red_base/${ORIG_BASE:0:12}.json?ref=${GATES_REF:-factory-gates}" > "$OUT/red_base.tmp" 2>/dev/null && [ -s "$OUT/red_base.tmp" ] && cp "$OUT/red_base.tmp" "$OUT/red_base.json"
 git config user.email worker@example.invalid; git config user.name worker
-CONTRACT=""; CLASS=""; CW=0; curfs=""; STATUS=red; REASON=""; APPLY=""; PSECS=0; PASSES=0; TIER=coder; S0=0; PRC=1; MISSING_JSON="[]"; BASE_SIG=""; NB_JSON="{}"; a0=$(date +%s.%N); a1=$a0
+CONTRACT=""; CLASS=""; CW=0; curfs=""; S0REASON=""; STATUS=red; REASON=""; APPLY=""; PSECS=0; PASSES=0; TIER=coder; S0=0; PRC=1; MISSING_JSON="[]"; BASE_SIG=""; NB_JSON="{}"; a0=$(date +%s.%N); a1=$a0
 : > "$OUT/preflight.jsonl"; : > "$OUT/$ID.usage.jsonl"
 
 # слои под правку: overlay (например KIT_tests) и предпосылка (PRE_*); применяются и фиксируются локально, дифф считается от них
@@ -43,7 +51,7 @@ for L in OVERLAY PRE; do
   fi
 done
 # окружение тестов (pytest в своём venv, зависимости цели)
-python3 -m venv "$T/vt" && "$T/vt/bin/pip" install --quiet --disable-pip-version-check "pytest==9.1.1" && { [ ! -f "$TG/.echo/requirements.txt" ] || "$T/vt/bin/pip" install --quiet --disable-pip-version-check -r "$TG/.echo/requirements.txt"; }
+python3 -m venv "$T/vt" && "$T/vt/bin/pip" install --quiet --disable-pip-version-check "pytest==9.1.1" "pytest-xdist==3.8.0" "grimp==3.14" && { [ ! -f "$TG/.echo/requirements.txt" ] || "$T/vt/bin/pip" install --quiet --disable-pip-version-check -r "$TG/.echo/requirements.txt"; }
 rt() { local o=$1; shift; timeout 600 "$T/vt/bin/python" -m pytest -q -p no:cacheprovider "$@" > "$o" 2>&1; local r=$?
   # пропуск или xfail теста карточки - не зелёный (модель могла заглушить тест через conftest)
   if [ "$r" = 0 ] && [ "${STRICT:-}" = 1 ] && tail -3 "$o" | grep -Eq '[0-9]+ (skipped|xfailed|xpassed)'; then echo "::warning::тесты карточки пропущены или xfail - не зелёный"; echo "SKIPPED_NOT_GREEN" >> "$o"; r=1; fi
@@ -62,22 +70,60 @@ finish() { # итог: сводка, секреты, подпись, код вы
   exit "$rc"
 }
 
+# ---- соседние тесты (одно место для всех путей: Aider, ступень 0, проверка PR gh-aw): тесты, доходящие до изменённого кода по цепочке импортов (neighbors.py, без потолка) ----
+nbrun() { # nbrun <файл вывода> <тест>... ; параллельно (xdist), порядок по расстоянию сохраняется в очереди
+  local o=$1; shift; timeout 1500 "$T/vt/bin/python" -m pytest -q -p no:cacheprovider -n 4 --dist loadfile "$@" > "$o" 2>&1; }
+nbcheck() {
+  REG=(); NB=(); NB_JSON='{"files":[],"regressions":[]}'
+  mapfile -t CHG < <(git diff --name-only "$BASE_SHA" -- . "${PS[@]}")
+  mapfile -t NB < <("$T/vt/bin/python" -I -X utf8 "$WK/neighbors.py" "$TG" "${TFILES[@]}" -- "${CHG[@]}" 2> "$OUT/neighbors.sel.txt")
+  tail -3 "$OUT/neighbors.sel.txt"
+  [ "${NB[0]:-}" = "" ] && NB=()
+  [ ${#NB[@]} -eq 0 ] && return 0
+  nbrun "$OUT/neighbors.tests.txt" "${NB[@]}"; nrc=$?; echo "соседние тесты (${#NB[@]} файлов): rc=$nrc"; tail -2 "$OUT/neighbors.tests.txt"
+  if [ "$nrc" != 0 ]; then
+    mapfile -t FAILS < <(grep -E '^(FAILED|ERROR) ' "$OUT/neighbors.tests.txt" | sed -E 's/^(FAILED|ERROR) //; s/ - .*//' | sort -u)
+    # нестабильные на базе (red_base/<sha12>.json, поле flaky) не считаются
+    FL=$(python3 -I -c 'import json,sys;print(chr(10).join(json.load(open(sys.argv[1])).get("flaky",[])))' "$OUT/red_base.json" 2>/dev/null || true)
+    if [ -n "$FL" ]; then mapfile -t FAILS < <(printf '%s\n' "${FAILS[@]}" | grep -vxFf <(printf '%s\n' "$FL") || true); fi
+    if [ ${#FAILS[@]} -gt 0 ] && [ "${FAILS[0]}" != "" ]; then
+      # красное при параллельном прогоне перепроверяем по одному на изменённом дереве, затем сверяем с базой
+      timeout 900 "$T/vt/bin/python" -m pytest -q -p no:cacheprovider "${FAILS[@]}" > "$OUT/neighbors.serial.txt" 2>&1
+      mapfile -t FAILS < <(grep -E '^(FAILED|ERROR) ' "$OUT/neighbors.serial.txt" | sed -E 's/^(FAILED|ERROR) //; s/ - .*//' | sort -u)
+      [ ${#FAILS[@]} -gt 0 ] && git worktree add -q --detach "$T/vw" "$ORIG_BASE" 2>/dev/null
+      if [ ${#FAILS[@]} -gt 0 ]; then
+        ( cd "$T/vw" && timeout 900 "$T/vt/bin/python" -m pytest -q -p no:cacheprovider "${FAILS[@]}" > "$OUT/neighbors.base.txt" 2>&1 )
+        for f in "${FAILS[@]}"; do grep -qE "^(FAILED|ERROR) ${f//\[/\[}( - |$)" "$OUT/neighbors.base.txt" 2>/dev/null || REG+=("$f"); done
+      fi
+    elif [ "$nrc" = 124 ]; then REG+=("(таймаут соседей: ${#NB[@]} файлов)")
+    elif [ ${#FAILS[@]} -eq 0 ]; then REG+=("(не разобрано: rc=$nrc)"); fi
+  fi
+  NB_JSON=$(python3 -I -c 'import json,sys;a=sys.argv[1:];i=a.index("--");print(json.dumps({"files":a[:i],"regressions":a[i+1:]},ensure_ascii=False))' "${NB[@]}" -- "${REG[@]}")
+}
+
 # ---- ступень 0: исходный патч без модели ----
 STAGE0=no
-if [ -s "$OUT/hint.patch" ] && [ "${STAGE0_OFF:-}" != 1 ] && [ "$MODE" = patch ]; then
+if [ -s "$OUT/hint.patch" ] && [ "${STAGE0_OFF:-}" != 1 ] && { [ "$MODE" = patch ] || [ "${VERIFY:-}" = 1 ]; }; then
   if git apply --3way "$OUT/hint.patch" 2> "$OUT/stage0.err"; then
     mapfile -t T0 < <(python3 -I -c 'import json,sys,os;print(chr(10).join(f for f in json.load(open(sys.argv[1]))["test_files"] if os.path.isfile(f)))' "$OUT/meta.json")
+    if [ ${#T0[@]} -eq 0 ]; then S0REASON="no_tests: в PR нет тестов, которые можно запустить"; fi
     if [ ${#T0[@]} -gt 0 ]; then
       STRICT=1 rt "$OUT/stage0.tests.txt" "${T0[@]}"; r0=$?; echo "ступень 0 (git apply --3way): тесты rc=$r0"; tail -3 "$OUT/stage0.tests.txt"
-      [ "$r0" = 0 ] && STAGE0=yes
+      [ "$r0" = 0 ] && STAGE0=yes || S0REASON="tests_red: тесты PR красные (или пропущены) на текущей базе: $(tail -1 "$OUT/stage0.tests.txt")"
     fi
-  else echo "ступень 0: git apply --3way не лёг: $(head -c 300 "$OUT/stage0.err")"; fi
+  else echo "ступень 0: git apply --3way не лёг: $(head -c 300 "$OUT/stage0.err")"; S0REASON="patch_not_applicable: $(head -c 200 "$OUT/stage0.err" | tr -d "\n")"; fi
   if [ "$STAGE0" = no ]; then git reset -q --hard HEAD; git clean -fdq; fi
 fi
 if [ "$STAGE0" = yes ]; then
   S0=1; STATUS=ready; PRC=0; cp "$OUT/stage0.tests.txt" "$OUT/$ID.tests.txt"; mkdiff; apply_check
   [ "$APPLY" = clean ] || { STATUS=red; REASON=patch_not_applicable; fail card:patch_not_applicable; finish 1; }
+  TFILES=("${T0[@]}"); nbcheck; NBR=0
+  if [ ${#REG[@]} -gt 0 ]; then STATUS=regression; REASON="соседние тесты покраснели (по цепочке импортов): ${REG[*]:0:5}"; fail card:regression; finish 1; fi
   finish 0
+fi
+if [ "${VERIFY:-}" = 1 ]; then
+  STATUS=red; REASON="${S0REASON:-stage0_failed}"; cp "$OUT/stage0.tests.txt" "$OUT/$ID.tests.txt" 2>/dev/null || : > "$OUT/$ID.tests.txt"; : > "$OUT/$ID.patch"; cp "$OUT/hint.patch" "$OUT/$ID.patch"
+  fail card:verify_${REASON%%:*}; finish 1
 fi
 if [ -s "$OUT/test.patch" ]; then
   if git apply "$OUT/test.patch"; then echo "тест-контракт применён: новые проходы тест не пишут"; else STATUS=red; REASON="test_patch не лёг на базу"; fail card:contract_not_applicable; finish 1; fi
@@ -215,23 +261,6 @@ fi
 [ "$APPLY" = clean ] || { STATUS=red; REASON=patch_not_applicable; fail card:patch_not_applicable; finish 1; }
 [ "$green" = 1 ] || { STATUS=red; REASON="тесты красные после $PASSES проходов (подпись $(jget "$OUT/cls.json" signature))"; fail card:tests_red; finish 1; }
 
-# ---- соседние узкие тесты: не должны покраснеть; покраснели - ещё проход с ними в --auto-test (в пределах max_passes), в hold только если не помогло ----
-nbcheck() {
-  REG=(); NB=(); NB_JSON='{"files":[],"regressions":[]}'
-  mapfile -t CHG < <(git diff --name-only "$BASE_SHA" -- . "${PS[@]}")
-  mapfile -t NB < <(python3 -I "$WK/neighbors.py" "$TG" "${TFILES[@]}" -- "${CHG[@]}")
-  [ "${NB[0]:-}" = "" ] && NB=()
-  [ ${#NB[@]} -eq 0 ] && return 0
-  rt "$OUT/neighbors.tests.txt" "${NB[@]}"; nrc=$?; echo "соседние тесты (${#NB[@]} файлов): rc=$nrc"; tail -2 "$OUT/neighbors.tests.txt"
-  if [ "$nrc" != 0 ]; then
-    mapfile -t FAILS < <(grep -E '^(FAILED|ERROR) ' "$OUT/neighbors.tests.txt" | sed -E 's/^(FAILED|ERROR) //; s/ - .*//')
-    if [ ${#FAILS[@]} -gt 0 ]; then
-      ( cd "$T/vw" && timeout 600 "$T/vt/bin/python" -m pytest -q -p no:cacheprovider "${FAILS[@]}" > "$OUT/neighbors.base.txt" 2>&1 )
-      for f in "${FAILS[@]}"; do grep -qE "^(FAILED|ERROR) ${f//\[/\[}( - |$)" "$OUT/neighbors.base.txt" 2>/dev/null || REG+=("$f"); done
-    else REG+=("(не разобрано: rc=$nrc)"); fi
-  fi
-  NB_JSON=$(python3 -I -c 'import json,sys;a=sys.argv[1:];i=a.index("--");print(json.dumps({"files":a[:i],"regressions":a[i+1:]},ensure_ascii=False))' "${NB[@]}" -- "${REG[@]}")
-}
 nbcheck
 NBR=0
 while [ ${#REG[@]} -gt 0 ] && [ "${REG[0]:0:1}" != "(" ] && [ "$NBR" -lt 2 ] && [ "$PASSES" -lt "${MAXPASSES:-6}" ] && [ "$(date +%s)" -lt "$dl" ]; do

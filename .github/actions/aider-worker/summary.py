@@ -3,6 +3,8 @@ import collections, json, os, re, sys
 out, cid = sys.argv[1:3]
 E = os.environ
 meta = json.load(open(f"{out}/meta.json", encoding="utf8"))
+try: card = json.load(open(f"{out}/card.json", encoding="utf8"))
+except (OSError, ValueError): card = {}
 def rd(p, d):
     try: return open(p, encoding="utf8", errors="replace").read()
     except OSError: return d
@@ -22,7 +24,7 @@ res = {"id": cid, "order": order, "status": E["STATUS"], "reason": E.get("REASON
        "source": "git-apply-3way" if E.get("S0") == "1" else (f"aider:{model}" if model else "none"),
        "source_row": meta.get("source_row"), "mode": meta["mode"],
        "affected_tests": meta["tests"] or meta["test_files"] or ([meta["test_path"]] if meta["mode"] == "card" else []),
-       "code_files": code, "test_files_added": sorted(tf & set(files)), "group": E.get("GROUP", "aider"), "note": "",
+       "code_files": code, "test_files_added": sorted(tf & set(files)), "group": E.get("GROUP", "aider"), "note": card.get("note") or "",
        "narrow_tests": {"rc": int(E.get("PRC", 1)), "summary": tl[-1] if tl else ""},
        "missing": json.loads(E.get("MISSING_JSON") or "[]"), "base_signature": E.get("BASE_SIG", ""), "neighbors": json.loads(E.get("NB_JSON") or "{}"),
        "passes": int(E.get("PASSES") or 0), "tier_final": E.get("TIER", "coder"),
@@ -30,7 +32,7 @@ res = {"id": cid, "order": order, "status": E["STATUS"], "reason": E.get("REASON
        "tokens": [sum((r.get("tokens") or [0, 0])[0] or 0 for r in ok), sum((r.get("tokens") or [0, 0])[1] or 0 for r in ok)],
        "aider_secs": round(a1 - a0, 1), "first_ok_after_s": round(ok[0]["t_end"] - a0, 1) if ok and a0 else None,
        "first_fail_after_s": round(bad[0]["t_end"] - a0, 1) if bad and a0 else None,
-       "diff_bytes": len(patch), "apply_check": E.get("APPLY", ""), "preflight_secs": float(E.get("PSECS") or 0), "class": E.get("CLASS", ""), "contract": E.get("CONTRACT", "")}
+       "diff_bytes": len(patch), "apply_check": E.get("APPLY", ""), "preflight_secs": float(E.get("PSECS") or 0), "requires": card.get("requires"), "class": E.get("CLASS", ""), "contract": E.get("CONTRACT", "")}
 json.dump(res, open(f"{out}/{cid}.json", "w", encoding="utf8"), ensure_ascii=False, indent=1)
 print(json.dumps({k: res[k] for k in ("id", "status", "reason", "source", "mode", "requests", "ok_calls", "failed_calls", "models", "tokens", "passes", "tier_final", "missing", "narrow_tests", "neighbors", "code_files", "test_files_added", "apply_check")}, ensure_ascii=False))
 for r in bad: print("FAIL", r.get("model"), "code=", r.get("code"), "secs=", r["secs"], "|", (r.get("error") or "")[:300].replace(chr(10), " "))

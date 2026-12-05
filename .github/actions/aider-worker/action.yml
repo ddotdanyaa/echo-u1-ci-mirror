@@ -8,6 +8,8 @@
 #   pre_patch (предпосылка PRE_*, после слоя), order, group, drill (wrongname|hang|allbad - учение), stage0_off=1, test_dir (tests), max_passes (6), deadline_s (1500),
 #   publish (true - класть результат в ветку gates_ref), ready_dir (queue/ready | queue-toy-one/ready), gates_ref (factory-gates), token (по умолчанию github.token, нужен contents: write).
 #   Карточка-починка: поле card.patch = путь ВНУТРИ gates_ref (напр. queue/rejected/<ID>.patch); действие само читает его через API (нужен token) и берёт как hint_patch (ступень 0 + подсказка Aider).
+#   verify=true + pr=<номер PR gh-aw>: режим проверки. Модель не вызывается; дифф PR берётся через API как hint_patch, ступень 0 (STRICT: пропуск/xfail не зелёный), затем соседние тесты по ЦЕПОЧКЕ импортов (neighbors.py, grimp+ast, без потолка;
+#   красное на базе и нестабильное из red_base/<sha12>.json не в счёт). Зелёное -> ready, красное/регрессия -> hold с hold_reason: то же решение, что у пути Aider (publish.py). Нужен permissions: pull-requests: read.
 # ВЫХОДЫ: status (ready|already_done|red|regression|infra), ok (true только при ready), card_id, model, requests, passes, tier (coder|strong), missing (имена через запятую), artifact (worker-<ID>).
 # СРЕДА И СЕКРЕТЫ от вызывающего задания: runs-on ubuntu; environment: agents (иначе секретов нет); env GIGACHAT_API_KEY GEMINI_API_KEY GEMINI_API_KEY_2 OPENROUTER_API_KEY COHERE_API_KEY
 #   (из секретов окружения; в действии маскируются); permissions: contents: write (только при publish=true); перед вызовом в рабочем каталоге должно лежать это действие (sparse checkout .github/actions/aider-worker).
@@ -36,6 +38,8 @@ inputs:
   deadline_s: {description: "после скольких секунд не начинать новый проход", required: false, default: "1500"}
   publish: {description: "true - при зелёной карточке положить патч и json в ready_dir ветки gates_ref", required: false, default: "false"}
   ready_dir: {description: "queue/ready (claude/one) или queue-toy-one/ready (toy/one)", required: false, default: "queue/ready"}
+  verify: {description: "true - режим проверки PR gh-aw: без модели, дифф PR применяется на базу, тесты карточки (STRICT) + соседи по цепочке импортов; решение ready/hold принимает publish", required: false, default: ""}
+  pr: {description: "номер PR gh-aw (для verify)", required: false, default: ""}
   gates_ref: {required: false, default: "factory-gates"}
   token: {description: "токен для публикации (нужен contents: write)", required: false, default: "${{ github.token }}"}
 outputs:
@@ -59,6 +63,7 @@ runs:
       with:
         ref: ${{ inputs.base_sha }}
         path: target
+        fetch-depth: ${{ inputs.verify == 'true' && 0 || 1 }}
         persist-credentials: false
     - uses: actions/setup-python@v5
       with: {python-version: '3.12'}
@@ -81,6 +86,8 @@ runs:
         DEADLINE_S: ${{ inputs.deadline_s }}
         GATES_REF: ${{ inputs.gates_ref }}
         GH_TOKEN: ${{ inputs.token }}
+        VERIFY: ${{ inputs.verify == 'true' && '1' || '' }}
+        PR: ${{ inputs.pr }}
       run: bash "$GITHUB_ACTION_PATH/worker.sh"
     - name: publish (решение «в ready» - здесь)
       if: ${{ always() && steps.run.outputs.status != '' && steps.run.outputs.status != 'infra' && inputs.publish == 'true' }}

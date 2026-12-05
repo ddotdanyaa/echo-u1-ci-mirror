@@ -2,6 +2,7 @@
 # Запуск: gh workflow run worker.yml --ref main --json (плоский словарь входов). Окружение agents пускает только main и теги gh-aw/work-queue/*.
 # Выход: артефакт worker-<ID> (<ID>.patch, <ID>.json, usage, логи); сбой станка - ::error::sig=infra:<класс>, сбой карточки - sig=card:<класс>.
 name: worker
+run-name: worker ${{ inputs.target }} ${{ fromJSON(inputs.card).card_id }}
 on:
   workflow_dispatch:
     inputs:
@@ -18,8 +19,11 @@ on:
       test_dir: {required: false, type: string, default: "tests"}
       publish: {description: "true - зелёную карточку положить в ready_dir", required: false, type: string, default: "false"}
       ready_dir: {required: false, type: string, default: "queue/ready"}
+      verify: {description: "true - проверка PR gh-aw (без модели)", required: false, type: string, default: ""}
+      pr: {description: "номер PR gh-aw (для verify)", required: false, type: string, default: ""}
 permissions:
   contents: write
+  pull-requests: read
 jobs:
   worker:
     runs-on: ubuntu-latest
@@ -52,3 +56,5 @@ jobs:
           test_dir: ${{ inputs.test_dir }}
           publish: ${{ inputs.publish }}
           ready_dir: ${{ inputs.ready_dir }}
+          verify: ${{ inputs.verify }}
+          pr: ${{ inputs.pr }}
