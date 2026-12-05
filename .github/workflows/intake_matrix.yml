@@ -34,6 +34,10 @@ on:
         description: "auto = выбрать из списка моделей на раннере; либо точное имя"
         default: "auto"
 
+      recheck:
+        description: "повторная нарезка строк, которые модель отнесла к «не код», хотя в приёмке есть путь к тесту/файлу"
+        type: boolean
+        default: false
       src:
         description: "выгрузка строк в ветке factory-gates"
         default: "intake/backlog_echo_open.md"
@@ -50,11 +54,24 @@ on:
         description: "за сколько минут должен кончиться каждый кусок"
         default: "8"
       max_shards:
-        description: "потолок кусков = лимит GitHub на 20 одновременных заданий (платформа, не вкус)"
+        description: "верхняя граница кусков (не ограничитель: реально берётся минимум из свободных мест, нужного по строкам и лимита GigaChat)"
         default: "20"
+      slots_total:
+        description: "одновременных заданий у аккаунта (платформа GitHub)"
+        default: "20"
+      giga_rpm:
+        description: "запросов в минуту GigaChat на аккаунт (замер 03.12)"
+        default: "25"
+      req_per_row:
+        description: "запросов к модели на строку (замер run 47458980958: 235 ответов на 171 строку)"
+        default: "1.4"
+      wait_min:
+        description: "сколько минут ждать свободного места, если поезд занял все"
+        default: "5"
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: intake
@@ -63,7 +80,7 @@ concurrency:
 jobs:
   plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     outputs:
       shards: ${{ steps.p.outputs.shards }}
       matrix: ${{ steps.p.outputs.matrix }}
@@ -74,27 +91,60 @@ jobs:
       - id: p
         run: |
           python -I -X utf8 - <<'PY'
-          import re, os, json, math
+          import re, os, json, math, subprocess, time
+          def gh(*a):
+              r = subprocess.run(["gh", "api", *a], capture_output=True, text=True)
+              return json.loads(r.stdout) if r.returncode == 0 and r.stdout.strip() else {}
+          repo, me = os.environ["REPO"], str(os.environ["RUN_ID"])
+          def busy():
+              """Идущие и стоящие задания ВСЕХ запусков, кроме этого (поезд идёт первым)."""
+              n, seen = 0, set()
+              for st in ("in_progress", "queued"):
+                  for r in gh(f"repos/{repo}/actions/runs?status={st}&per_page=100").get("workflow_runs", []):
+                      if str(r["id"]) == me or r["id"] in seen: continue
+                      seen.add(r["id"])
+                      js = gh(f"repos/{repo}/actions/runs/{r['id']}/jobs?per_page=100&filter=latest").get("jobs", [])
+                      n += sum(1 for j in js if j["status"] in ("queued", "in_progress"))
+              return n
+          total = int(os.environ["TOTAL"])
           src = open(os.environ["SRC"], encoding="utf-8").read()
           names = [x for x in re.findall(r"(?m)^## (ROW-\S+)", src) if x[4:] not in os.environ["SKIP"].split(",")]
           want = os.environ["ROWS"]
           n = 1 if want == "first" else len(names) if want == "all" else len([x for x in want.split(",") if x.strip() in names])
-          sec, tgt, cap = float(os.environ["SEC"]), float(os.environ["TGT"]), int(os.environ["CAP"])
-          s = max(1, min(cap, n, math.ceil(n * sec / 60 / tgt))) if n else 1
-          print("строк", n, "сек/строку", sec, "цель мин", tgt, "-> кусков", s)
+          sec = float(os.environ["SEC"]); tgt = float(os.environ["TGT"]); cap = int(os.environ["CAP"])
+          # GigaChat: лимит на аккаунт в минуту (замер 03.12 ≈ 25); один кусок даёт 60/sec запросов в минуту * запросов на строку (замер 05.12: 235/171)
+          per_shard = 60.0 / sec * float(os.environ["REQ"])
+          giga_cap = max(1, int(float(os.environ["RPM"]) / per_shard))
+          need = max(1, min(n, math.ceil(n * sec / 60 / tgt))) if n else 1
+          deadline = time.time() + 60 * float(os.environ["WAIT"])
+          while True:
+              b = busy(); free = total - b - 1  # минус само задание plan
+              print("занято чужими заданиями", b, "свободно мест", free)
+              if free >= 1 or time.time() > deadline: break
+              time.sleep(30)
+          s = max(0, min(free, need, giga_cap, cap))
+          print("строк", n, "| по строкам нужно", need, "| по лимиту GigaChat", giga_cap, "| свободно", free, "-> кусков", s)
           o = open(os.environ["GITHUB_OUTPUT"], "a")
-          o.write("shards=%d" % s + chr(10) + "matrix=" + json.dumps({"shard": list(range(s))}) + chr(10))
+          o.write("shards=%d" % s + chr(10) + "matrix=" + json.dumps({"shard": list(range(max(s, 1)))}) + chr(10))
           PY
         env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
           ROWS: ${{ inputs.rows }}
           SRC: ${{ inputs.src }}
           SKIP: ${{ inputs.skip }}
           SEC: ${{ inputs.sec_per_row }}
           TGT: ${{ inputs.target_min }}
           CAP: ${{ inputs.max_shards }}
+          TOTAL: ${{ inputs.slots_total }}
+          RPM: ${{ inputs.giga_rpm }}
+          REQ: ${{ inputs.req_per_row }}
+          WAIT: ${{ inputs.wait_min }}
 
   shard:
     needs: plan
+    if: needs.plan.outputs.shards != '0'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
@@ -198,8 +248,14 @@ jobs:
                 echo "Требования к выходу: каждая задача и подзадача ОБЯЗАНА иметь поле testStrategy —"
                 echo "конкретный исполняемый тест приёмки (файл pytest::имя, что он проверяет, красный до правки и зелёный после)."
                 echo "Основа — поле «готово, когда» строки. Задача без проверяемого теста недопустима."
-                echo "ЕСЛИ строка не про код продукта (исследование, проверка на телефоне, решение владельца, организационное, правка бэклога/статуса):"
-                echo "верни РОВНО ОДНУ задачу, title которой начинается с «NOT_CODE:» и далее причина одной фразой; testStrategy пустая."
+                if [ "$RECHECK" = "true" ]; then
+                  echo "ВАЖНО: в приёмке этой строки есть путь к тесту или файлу кода (tests/…, *.py, echo_sync/, ControlledMedia). Это строка про код."
+                  echo "Не отвечай NOT_CODE. Сделай задачи, правящие код или тест: testStrategy = путь к тесту через :: и что красное до правки."
+                  echo "Если часть строки — организационная, всё равно выдели из неё кодовую часть (тест, файл, функция) отдельной задачей."
+                else
+                  echo "ЕСЛИ строка не про код продукта (исследование, проверка на телефоне, решение владельца, организационное, правка бэклога/статуса):"
+                  echo "верни РОВНО ОДНУ задачу, title которой начинается с «NOT_CODE:» и далее причина одной фразой; testStrategy пустая."
+                fi
                 echo "Ссылки вида ⟦OWNER_WORDS.md:N⟧ — слова владельца, оставь их ссылками как есть."
                 echo
                 cat "../../rows/$row.md"
@@ -248,6 +304,7 @@ jobs:
           NUM: ${{ inputs.num_tasks }}
           EXPAND: ${{ inputs.expand }}
           TARGET: ${{ inputs.target }}
+          RECHECK: ${{ inputs.recheck }}
           IDX: ${{ matrix.shard }}
 
       - uses: actions/upload-artifact@v4
@@ -259,7 +316,7 @@ jobs:
 
   publish:
     needs: [plan, shard]
-    if: always() && inputs.publish && needs.plan.result == 'success'
+    if: always() && inputs.publish && needs.plan.result == 'success' && needs.plan.outputs.shards != '0'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
