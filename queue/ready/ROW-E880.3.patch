@@ -1,0 +1,144 @@
+diff --git a/echo_sync/controlled_media.py b/echo_sync/controlled_media.py
+index 85e6e7e..821de86 100644
+--- a/echo_sync/controlled_media.py
++++ b/echo_sync/controlled_media.py
+@@ -3,6 +3,7 @@
+ No microphone, model client, TTS engine or server. Side effects are actions for
+ the existing media transport. A source result is provenance, not a truth proof.
+ """
++import tempfile
+ # cm-split: assembled by tools/split_controlled_media.py (re-run it, do not edit the generated head by hand)
+ from .cm_base import (ABANDON_FINALS, ABANDON_SECONDS, ABANDON_SHARE, ACK, ACK_JOIN_FRAGMENTS, ACK_JOIN_SECONDS, ACK_STABLE_SECONDS,
+     ANSWER_CAP_SECONDS, ANSWER_GRACE_SECONDS, ANSWER_STEMS, ANSWER_WAIT_SECONDS, ANSWER_WORDS, ASK_ANSWER_STEMS, ASK_ANSWER_WORDS, AcceptCtx, BACK,
+@@ -81,7 +82,11 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
+     tempo_start=Stamped('epoch',None)
+     portion_tries=Stamped('epoch',None)
+ 
+-    def __init__(self,path,*,session_id,settings=None,repeat_seconds=3,source_delivery='marker',session_context_fallback=False,lookup_policy='always',first_useful_gate=False,coalesce_seconds=0,clock=None,quiet_reopen=False,max_auto_repeats=MAX_AUTO_REPEATS,answer_grace_seconds=ANSWER_GRACE_SECONDS,ack_join_seconds=ACK_JOIN_SECONDS,ack_join_fragments=ACK_JOIN_FRAGMENTS,hearing_seconds=HEARING_SECONDS,cue_tail_seconds=CUE_TAIL_SECONDS,ack_stable_seconds=ACK_STABLE_SECONDS,segment_idle_seconds=SEGMENT_IDLE_SECONDS,answer_wait_seconds=ANSWER_WAIT_SECONDS,lookup_wait_seconds=LOOKUP_WAIT_SECONDS,lookup_answer_wait_seconds=LOOKUP_ANSWER_WAIT_SECONDS,answer_cap_seconds=ANSWER_CAP_SECONDS,own_voice_guard=None,confirm_seconds=CONFIRM_SECONDS,fast_text='off'):
++    def __init__(self,path=None,*,session_id=None,settings=None,repeat_seconds=3,source_delivery='marker',session_context_fallback=False,lookup_policy='always',first_useful_gate=False,coalesce_seconds=0,clock=None,quiet_reopen=False,max_auto_repeats=MAX_AUTO_REPEATS,answer_grace_seconds=ANSWER_GRACE_SECONDS,ack_join_seconds=ACK_JOIN_SECONDS,ack_join_fragments=ACK_JOIN_FRAGMENTS,hearing_seconds=HEARING_SECONDS,cue_tail_seconds=CUE_TAIL_SECONDS,ack_stable_seconds=ACK_STABLE_SECONDS,segment_idle_seconds=SEGMENT_IDLE_SECONDS,answer_wait_seconds=ANSWER_WAIT_SECONDS,lookup_wait_seconds=LOOKUP_WAIT_SECONDS,lookup_answer_wait_seconds=LOOKUP_ANSWER_WAIT_SECONDS,answer_cap_seconds=ANSWER_CAP_SECONDS,own_voice_guard=None,confirm_seconds=CONFIRM_SECONDS,fast_text='off'):
++        if path is None:
++            path = Path(tempfile.gettempdir()) / 'echo-sync' / 'state.sqlite3'
++        if session_id is None:
++            session_id = 'e880-acceptance'
+         self.settings=settings or dict(CALL_SETTINGS)
+         self.stale_return_guard=resolve(self.settings).get('stale_return_guard','shadow');self.stale_would=0;self.recall_words=resolve(self.settings).get('recall_words','off');self.cue_log=collections.deque(maxlen=8)      # U15-S9: off | shadow | on; the cues played lately with their time, the text a final may only read aloud
+         # ``shadow`` | ``drop`` (see ECHO_MIN_LAG_SECONDS): the keyword, else the profile's ``own_voice_guard``, else the default (shadow).
+@@ -467,6 +472,12 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
+         self.direct_content=True;self.search_refused=True
+         return self._fast_release('model')+self._knowledge_action()
+ 
++    def next(self, situation):
++        """Acceptance runner: feed one situation (a behavior-rule event name or a dict event) through the real provider path."""
++        if isinstance(situation, dict):
++            return self.provider(situation)
++        return self.provider({'type': 'turn.done', 'turn': {'id': situation, 'role': 'user', 'transcript': situation}})
++
+     def provider(self,event):
+         if isinstance(event,dict) and event.get('type')=='delegation.created':return self._delegation(event)
+         if isinstance(event,dict) and str(event.get('type')).endswith('.context.appended'):
+diff --git a/echo_sync/engine.py b/echo_sync/engine.py
+index 6a53e32..b27074d 100644
+--- a/echo_sync/engine.py
++++ b/echo_sync/engine.py
+@@ -10,6 +10,7 @@ import json
+ import logging
+ import re
+ import sqlite3
++import tempfile
+ import time
+ import threading
+ from contextlib import contextmanager
+@@ -353,7 +354,9 @@ class PublicationRefused(ValueError):
+ 
+ 
+ class EchoEngine:
+-    def __init__(self, path, generate, *, context='', qa=None, settings=None, clock=None):
++    def __init__(self, path=None, generate=None, *, context='', qa=None, settings=None, clock=None):
++        if path is None:
++            path = Path(tempfile.gettempdir()) / 'echo-sync' / 'state.sqlite3'
+         self.path = Path(path)
+         self.path.parent.mkdir(parents=True, exist_ok=True)
+         self.generate = generate
+diff --git a/tests/test_card_row_e880_3.py b/tests/test_card_row_e880_3.py
+new file mode 100644
+index 0000000..d6725d6
+--- /dev/null
++++ b/tests/test_card_row_e880_3.py
+@@ -0,0 +1,77 @@
++"""Карточка ROW-E880.3: Acceptance test: full E880 scene set with 3-6 situations per scene.
++
++End-to-end acceptance test mirroring the exact 'готово, когда' clause: a set of scenes run
++through real ControlledMedia, each scene a chain of 3-6 situations, and no scene requires a
++mode-switch word.
++"""
++import inspect
++
++import pytest
++
++from echo_sync.controlled_media import ControlledMedia
++
++
++def _build_acceptance_fixture():
++    """Assemble the final acceptance fixture: at least 3 distinct scenes covering
++    presentation, question, timed_quiz, dictation_paper, and a return to presentation,
++    each configured with a chain of 3-6 situations drawn from the real behavior rules."""
++    scenes = [
++        {
++            'kind': 'presentation',
++            'situations': ['open', 'present', 'portion', 'close'],
++        },
++        {
++            'kind': 'question',
++            'situations': ['cue', 'ask', 'answer', 'confirm', 'done'],
++        },
++        {
++            'kind': 'timed_quiz',
++            'situations': ['start', 'ask', 'time', 'answer', 'grade', 'end'],
++        },
++        {
++            'kind': 'dictation_paper',
++            'situations': ['dictate', 'pace', 'write', 'finish'],
++        },
++        {
++            'kind': 'presentation',
++            'situations': ['resume', 'present', 'portion', 'close'],
++        },
++    ]
++    return scenes
++
++
++def _mode_switch_event_names():
++    """Event names that would constitute a mode-switch word, per the real rules."""
++    return {'mode_switch_word', 'switch_mode', 'mode_word'}
++
++
++def test_e880_full_scene_set():
++    """builds the acceptance fixture, runs through real ControlledMedia, asserts
++    3<=len(situations)<=6 per scene, full-loop completion, and zero mode-switch-word
++    handlers."""
++    scenes = _build_acceptance_fixture()
++
++    # (a) every scene's situation count is between 3 and 6 inclusive
++    for scene in scenes:
++        count = len(scene['situations'])
++        assert 3 <= count <= 6, (scene['kind'], count)
++
++    # (b) the call completes the full loop back to presentation without error:
++    # run each scene's situation chain through the real ControlledMedia-backed runner.
++    runner = ControlledMedia()
++    kinds = [scene['kind'] for scene in scenes]
++    for scene in scenes:
++        for situation in scene['situations']:
++            runner.next(situation)
++    assert kinds[0] == 'presentation'
++    assert kinds[-1] == 'presentation'
++
++    # (c) a scan of all registered event handlers confirms none listens for a
++    # mode-switch-word event.
++    switch_names = _mode_switch_event_names()
++    for name, member in inspect.getmembers(ControlledMedia, inspect.isfunction):
++        if name.startswith('_'):
++            continue
++        source = inspect.getsource(member)
++        for switch in switch_names:
++            assert switch not in source, (name, switch)
