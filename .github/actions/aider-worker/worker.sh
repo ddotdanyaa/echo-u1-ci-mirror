@@ -18,13 +18,20 @@ if [ ! -s "$OUT/hint.patch" ] && [ -n "$PREF" ]; then
   if gh api -H "Accept: application/vnd.github.raw" "repos/$GITHUB_REPOSITORY/contents/$PREF?ref=${GATES_REF:-factory-gates}" > "$OUT/hint.patch" 2> "$OUT/patchfetch.err" && [ -s "$OUT/hint.patch" ]; then echo "патч карточки-починки: $PREF ($(wc -c < "$OUT/hint.patch") байт)"
   else echo "::warning::патч $PREF не получен: $(head -c 200 "$OUT/patchfetch.err")"; : > "$OUT/hint.patch"; fi
 fi
-python3 -I "$WK/card2task.py" --card "$OUT/card.json" --tree "$TG" --hint "$OUT/hint.patch" --task-test "$OUT/task_test.txt" --task-code "$OUT/task_code.txt" --meta "$OUT/meta.json" --test-dir "${TEST_DIR:-tests}" || { fail card:bad_card; exit 1; }
+# контракт карточки: поле test_patch = путь к патчу с тестом внутри gates_ref (его записал первый прогон, queue/contracts/<ID>.test.patch)
+TPREF=$(python3 -I -c 'import json,sys;v=json.load(open(sys.argv[1])).get("test_patch");print(v if isinstance(v,str) and chr(10) not in v and not v.startswith("diff") else "")' "$OUT/card.json")
+: > "$OUT/test.patch"
+if [ -n "$TPREF" ]; then
+  if gh api -H "Accept: application/vnd.github.raw" "repos/$GITHUB_REPOSITORY/contents/$TPREF?ref=${GATES_REF:-factory-gates}" > "$OUT/test.patch" 2> "$OUT/tpfetch.err" && [ -s "$OUT/test.patch" ]; then echo "контракт карточки (тест): $TPREF ($(wc -c < "$OUT/test.patch") байт)"
+  else echo "::warning::test_patch $TPREF не получен: $(head -c 200 "$OUT/tpfetch.err")"; : > "$OUT/test.patch"; fi
+fi
+python3 -I "$WK/card2task.py" --testpatch "$OUT/test.patch" --card "$OUT/card.json" --tree "$TG" --hint "$OUT/hint.patch" --task-test "$OUT/task_test.txt" --task-code "$OUT/task_code.txt" --meta "$OUT/meta.json" --test-dir "${TEST_DIR:-tests}" || { fail card:bad_card; exit 1; }
 ID=$(jget "$OUT/meta.json" id); MODE=$(jget "$OUT/meta.json" mode); TEST_PATH=$(jget "$OUT/meta.json" test_path)
 echo "card=$ID mode=$MODE target=$TARGET base=$BASE_SHA drill=${DRILL:-none}"
 cd "$TG" || exit 1
 ORIG_BASE="$BASE_SHA"
 git config user.email worker@example.invalid; git config user.name worker
-STATUS=red; REASON=""; APPLY=""; PSECS=0; PASSES=0; TIER=coder; S0=0; PRC=1; MISSING_JSON="[]"; BASE_SIG=""; NB_JSON="{}"; a0=$(date +%s.%N); a1=$a0
+CONTRACT=""; CLASS=""; CW=0; curfs=""; STATUS=red; REASON=""; APPLY=""; PSECS=0; PASSES=0; TIER=coder; S0=0; PRC=1; MISSING_JSON="[]"; BASE_SIG=""; NB_JSON="{}"; a0=$(date +%s.%N); a1=$a0
 : > "$OUT/preflight.jsonl"; : > "$OUT/$ID.usage.jsonl"
 
 # слои под правку: overlay (например KIT_tests) и предпосылка (PRE_*); применяются и фиксируются локально, дифф считается от них
@@ -47,7 +54,7 @@ apply_check() {
 }
 finish() { # итог: сводка, секреты, подпись, код выхода
   local rc=$1
-  STATUS="$STATUS" REASON="$REASON" APPLY="$APPLY" PSECS="$PSECS" ORDER="${ORDER:-}" GROUP="${GROUP:-aider}" S0="$S0" PASSES="$PASSES" TIER="$TIER" PRC="$PRC" A0="$a0" A1="$a1" NB_JSON="$NB_JSON" MISSING_JSON="$MISSING_JSON" BASE_SIG="$BASE_SIG" python3 -I "$WK/summary.py" "$OUT" "$ID" | tee "$OUT/$ID.summary.txt"
+  STATUS="$STATUS" REASON="$REASON" APPLY="$APPLY" PSECS="$PSECS" ORDER="${ORDER:-}" GROUP="${GROUP:-aider}" S0="$S0" PASSES="$PASSES" TIER="$TIER" PRC="$PRC" A0="$a0" A1="$a1" NB_JSON="$NB_JSON" MISSING_JSON="$MISSING_JSON" BASE_SIG="$BASE_SIG" CLASS="$CLASS" CONTRACT="$CONTRACT" python3 -I "$WK/summary.py" "$OUT" "$ID" | tee "$OUT/$ID.summary.txt"
   if grep -rEl '(AIza[A-Za-z0-9_-]{10,}|sk-[A-Za-z0-9]{16,}|Bearer [A-Za-z0-9._-]{16,})' "$OUT"; then echo "::error::sig=infra:secret_in_artifacts"; rm -rf "${OUT:?}"/*; exit 1; fi
   exit "$rc"
 }
@@ -69,6 +76,10 @@ if [ "$STAGE0" = yes ]; then
   [ "$APPLY" = clean ] || { STATUS=red; REASON=patch_not_applicable; fail card:patch_not_applicable; finish 1; }
   finish 0
 fi
+if [ -s "$OUT/test.patch" ]; then
+  if git apply "$OUT/test.patch"; then echo "тест-контракт применён: новые проходы тест не пишут"; else STATUS=red; REASON="test_patch не лёг на базу"; fail card:contract_not_applicable; finish 1; fi
+fi
+CONTRACT=""; [ -s "$OUT/test.patch" ] && CONTRACT=given; CLASS=""; CW=0
 # тесты из подсказки (только файлы test_files_added): без них нечем проверять
 if [ -s "$OUT/hint.patch" ] && [ "$MODE" = patch ]; then
   inc=(); for f in $(python3 -I -c 'import json,sys;print(" ".join(json.load(open(sys.argv[1]))["test_files_added"]))' "$OUT/meta.json"); do inc+=("--include=$f"); done
@@ -131,6 +142,24 @@ mkdir -p "$T/tsnap"; for f in "${TFILES[@]}"; do mkdir -p "$T/tsnap/$(dirname "$
 rt "$OUT/base.tests.txt" "${TFILES[@]}"; brc=$?
 python3 -I "$WK/classify.py" "$OUT/base.tests.txt" > "$OUT/cls.json"
 BASE_SIG=$(jget "$OUT/cls.json" signature); echo "тест на базе: rc=$brc подпись=$BASE_SIG красных=$(jget "$OUT/cls.json" red) недостающее=$(jget "$OUT/cls.json" missing)"
+# карточка без тестов: тест, красный на базе по верной причине (утверждение или имя, которое карточка велит создать), - контракт карточки; неверная причина (синтаксис, фикстура, чужой модуль) - один переписанный тест
+right_reason() { python3 -I -c 'import json,sys;c=json.load(open(sys.argv[1]));s=c["signature"];m=c.get("missing",[]);ok=s in ("assert","AttributeError","NameError") or (s in ("ImportError","ModuleNotFoundError") and any(x.startswith(("echo_sync.","attr:","name:","toyproj.")) for x in m));print("1" if ok else "0")' "$OUT/cls.json"; }
+if [ "$MODE" = card ] && [ -z "$CONTRACT" ] && [ "$brc" != 0 ] && [ "$(right_reason)" = 0 ]; then
+  echo "тест красный по неверной причине ($BASE_SIG): переписываю один раз"
+  { cat "$OUT/task_test.txt"; echo; echo "Прошлый тест не годится: он падает не на проверке поведения, а с ошибкой '$BASE_SIG' (кода проекта это не касается). Вывод:"; tail -40 "$OUT/base.tests.txt" | cut -c1-300; echo "Перепиши файл $TEST_PATH целиком: тест должен падать только на утверждении или на имени, которое надо создать в коде."; } > "$OUT/task_test2.txt"
+  cp "$TEST_PATH" "$OUT/test_try1.py" 2>/dev/null; rm -f -- "$TEST_PATH"
+  RD=(); while IFS= read -r f; do [ -n "$f" ] && RD+=(--read "$f"); done < <(python3 -I "$WK/context.py" --tree "$TG" --tests "$TEST_PATH" | python3 -I -c 'import json,sys;print(chr(10).join(json.load(sys.stdin)["read"]))')
+  aider_run "$OUT/task_test2.txt" "$TEST_PATH" --no-auto-test --map-tokens 2048 "${RD[@]}" "$TEST_PATH"
+  if [ -s "$TEST_PATH" ] && python3 -I -c 'import ast,sys;ast.parse(open(sys.argv[1],encoding="utf8").read())' "$TEST_PATH" 2>/dev/null; then
+    cp "$TEST_PATH" "$T/tsnap/$TEST_PATH"; rt "$OUT/base.tests.txt" "${TFILES[@]}"; brc=$?; python3 -I "$WK/classify.py" "$OUT/base.tests.txt" > "$OUT/cls.json"; BASE_SIG=$(jget "$OUT/cls.json" signature)
+    echo "тест на базе (2-я попытка): rc=$brc подпись=$BASE_SIG красных=$(jget "$OUT/cls.json" red)"
+  else cp "$OUT/test_try1.py" "$TEST_PATH" 2>/dev/null; fi
+fi
+if [ "$MODE" = card ] && [ -z "$CONTRACT" ] && [ "$brc" != 0 ] && [ "$brc" != 5 ]; then
+  if [ "$(right_reason)" = 1 ]; then
+    CONTRACT=right; git add -N -- "$TEST_PATH" 2>/dev/null; git diff -- "$TEST_PATH" > "$OUT/$ID.test.patch"; echo "тест-контракт сохранён ($(wc -c < "$OUT/$ID.test.patch") байт)"
+  else CONTRACT=weak; fi
+fi
 if [ "$brc" = 0 ]; then
   STATUS=already_done; REASON="тест карточки зелёный на базе: поведение уже есть"; PRC=0; a1=$(date +%s.%N); cp "$OUT/base.tests.txt" "$OUT/$ID.tests.txt"; cp "$T/usage.jsonl" "$OUT/$ID.usage.jsonl" 2>/dev/null; : > "$OUT/$ID.patch"; APPLY=none
   MISSING_JSON="[]"; finish 0
@@ -141,6 +170,8 @@ if [ "$brc" = 5 ]; then STATUS=red; REASON=no_tests_collected; fail card:no_test
 [ ${#CODE[@]} -eq 0 ] && mapfile -t CODE < <(python3 -I "$WK/context.py" --tree "$TG" --tests "${TFILES[@]}" --card "$OUT/card.json" --want-edit | python3 -I -c 'import json,sys;print(chr(10).join(json.load(sys.stdin)["edit"]))')
 [ "${CODE[0]:-}" = "" ] && CODE=()
 echo "файлы для правки: ${CODE[*]:-(карта репозитория)}"
+failset() { grep -E '^(FAILED|ERROR) ' "$1" | sed -E 's/^(FAILED|ERROR) //; s/ - .*//' | sort | tr '\n' ' '; }
+prevfs=$(failset "$OUT/base.tests.txt"); prevred=$(jget "$OUT/cls.json" red); nochg=0
 TESTARGS="${TFILES[*]}"; best=999999; stall=0; green=0; dl=$(( $(date +%s) + ${DEADLINE_S:-1500} )); last="$OUT/base.tests.txt"
 while [ "$PASSES" -lt "${MAXPASSES:-6}" ] && [ "$(date +%s)" -lt "$dl" ]; do
   PASSES=$((PASSES+1)); stamp "проход $PASSES ступень=$TIER"
@@ -156,6 +187,10 @@ while [ "$PASSES" -lt "${MAXPASSES:-6}" ] && [ "$(date +%s)" -lt "$dl" ]; do
   python3 -I "$WK/classify.py" "$last" > "$OUT/cls.json"; red=$(jget "$OUT/cls.json" red)
   echo "проход $PASSES: aider rc=$arc тесты rc=$prc красных=$red подпись=$(jget "$OUT/cls.json" signature)"
   if [ "$prc" = 0 ]; then green=1; break; fi
+  curfs=$(failset "$last")
+  if [ "$curfs" = "$prevfs" ] && [ "${red:-1}" = "$prevred" ]; then nochg=$((nochg+1)); else nochg=0; fi
+  prevfs=$curfs; prevred=$red
+  if [ "$nochg" -ge 2 ]; then CW=1; echo "два прохода без сдвига (те же красные тесты, то же число): стоп, контракт карточки слабый"; break; fi
   if [ "${red:-1}" -lt "$best" ]; then best=$red; stall=0; else stall=$((stall+1)); fi
   if [ "$stall" -ge 2 ]; then
     if [ "$TIER" = coder ]; then TIER=strong; stall=0; echo "два прохода без снижения: ступень сильнее (strong)"; else echo "два прохода без снижения на сильной ступени: стоп"; break; fi
@@ -168,6 +203,11 @@ cp "$last" "$OUT/$ID.tests.txt"; PRC=$prc
 MISSING_JSON=$(python3 -I -c 'import json,sys;print(json.dumps(json.load(open(sys.argv[1]))["missing"],ensure_ascii=False))' "$OUT/cls.json")
 mkdiff; apply_check
 grep -q '"ok"' "$OUT/$ID.usage.jsonl" 2>/dev/null || { STATUS=infra; REASON=no_motors; fail infra:no_motors; finish 1; }
+if [ "$CW" = 1 ]; then
+  NREQ=$(wc -l < "$OUT/$ID.usage.jsonl" | tr -d ' '); STATUS=red; CLASS=contract_weak
+  REASON="contract_weak: $PASSES прохода подряд без сдвига (красные: $(echo "$curfs" | cut -c1-200)); потрачено вызовов модели: $NREQ; тест-контракт: ${CONTRACT:-нет}"
+  fail card:contract_weak; finish 1
+fi
 [ -s "$OUT/$ID.patch" ] || { STATUS=red; REASON=no_diff; fail card:no_diff; finish 1; }
 [ "$APPLY" = clean ] || { STATUS=red; REASON=patch_not_applicable; fail card:patch_not_applicable; finish 1; }
 [ "$green" = 1 ] || { STATUS=red; REASON="тесты красные после $PASSES проходов (подпись $(jget "$OUT/cls.json" signature))"; fail card:tests_red; finish 1; }

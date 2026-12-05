@@ -30,7 +30,7 @@ res = {"id": cid, "order": order, "status": E["STATUS"], "reason": E.get("REASON
        "tokens": [sum((r.get("tokens") or [0, 0])[0] or 0 for r in ok), sum((r.get("tokens") or [0, 0])[1] or 0 for r in ok)],
        "aider_secs": round(a1 - a0, 1), "first_ok_after_s": round(ok[0]["t_end"] - a0, 1) if ok and a0 else None,
        "first_fail_after_s": round(bad[0]["t_end"] - a0, 1) if bad and a0 else None,
-       "diff_bytes": len(patch), "apply_check": E.get("APPLY", ""), "preflight_secs": float(E.get("PSECS") or 0)}
+       "diff_bytes": len(patch), "apply_check": E.get("APPLY", ""), "preflight_secs": float(E.get("PSECS") or 0), "class": E.get("CLASS", ""), "contract": E.get("CONTRACT", "")}
 json.dump(res, open(f"{out}/{cid}.json", "w", encoding="utf8"), ensure_ascii=False, indent=1)
 print(json.dumps({k: res[k] for k in ("id", "status", "reason", "source", "mode", "requests", "ok_calls", "failed_calls", "models", "tokens", "passes", "tier_final", "missing", "narrow_tests", "neighbors", "code_files", "test_files_added", "apply_check")}, ensure_ascii=False))
 for r in bad: print("FAIL", r.get("model"), "code=", r.get("code"), "secs=", r["secs"], "|", (r.get("error") or "")[:300].replace(chr(10), " "))

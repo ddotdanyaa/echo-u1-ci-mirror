@@ -8,7 +8,7 @@ def gh(*a, inp=None):
     if r.returncode: raise RuntimeError(r.stderr[:300].replace(os.environ.get("GH_TOKEN", "x"), "***"))
     return json.loads(r.stdout) if r.stdout.strip() else {}
 res = json.load(open(f"{out}/{cid}.json", encoding="utf8"))
-keep = ("id", "order", "source", "affected_tests", "code_files", "test_files_added", "group", "note", "narrow_tests", "missing", "status", "passes", "tier_final", "requires", "neighbors", "source_row")
+keep = ("id", "order", "source", "affected_tests", "code_files", "test_files_added", "group", "note", "narrow_tests", "missing", "status", "passes", "tier_final", "requires", "neighbors", "source_row", "test_patch")
 NL = chr(10)
 def lf(path):
     return open(path, encoding="utf8", newline="").read().replace(chr(13) + NL, NL)
@@ -23,13 +23,29 @@ else:  # red | regression | already_done: не в ready, причина - в <р
     if os.path.isfile(pp) and os.path.getsize(pp) > 0 and res.get("status") != "already_done":
         files[f"{hold}/{cid}.patch"] = lf(pp)
     ready = hold
+# тест-контракт карточки (красный на базе по верной причине): <родитель ready_dir>/contracts/<ID>.test.patch и поле test_patch в карточке queue/cards/<ID>.json
+cdir = ready.rsplit("/", 1)[0] if "/hold" not in ready else ready.rsplit("/", 1)[0]
+tp = f"{out}/{cid}.test.patch"
+contract_path = None
+if res.get("contract") == "right" and os.path.isfile(tp) and os.path.getsize(tp) > 0:
+    contract_path = f"{cdir}/contracts/{cid}.test.patch"
+    files[contract_path] = lf(tp)
+    for k in list(files):
+        if k.endswith(f"/{cid}.json") and "/contracts/" not in k:
+            d = json.loads(files[k]); d["test_patch"] = contract_path; files[k] = json.dumps(d, ensure_ascii=False, indent=1) + NL
 for att in range(5):
     try:
         head = gh(f"repos/{R}/git/ref/heads/{ref}")["object"]["sha"]
         base = gh(f"repos/{R}/git/commits/{head}")["tree"]["sha"]
         tree = []
+        if contract_path:   # поле test_patch в самой карточке (если она в queue/cards)
+            try:
+                cur = gh(f"repos/{R}/contents/{cdir}/cards/{cid}.json?ref={ref}")
+                cj = json.loads(base64.b64decode(cur["content"]).decode("utf8")); cj["test_patch"] = contract_path
+                files[f"{cdir}/cards/{cid}.json"] = json.dumps(cj, ensure_ascii=False, indent=1) + NL
+            except RuntimeError: pass
         for p, c in files.items():
-            b = gh(f"repos/{R}/git/blobs", "-f", "encoding=base64", "-f", "content=" + base64.b64encode(c.encode("utf8")).decode())
+            b = gh(f"repos/{R}/git/blobs", "--input", "-", inp=json.dumps({"encoding": "base64", "content": base64.b64encode(c.encode("utf8")).decode()}))
             tree.append({"path": p, "mode": "100644", "type": "blob", "sha": b["sha"]})
         t = gh(f"repos/{R}/git/trees", "--input", "-", inp=json.dumps({"base_tree": base, "tree": tree}))
         c = gh(f"repos/{R}/git/commits", "--input", "-", inp=json.dumps({"message": f"{ready}: {cid} (aider-worker: {res.get('source')}, narrow tests green)", "tree": t["sha"], "parents": [head]}))
