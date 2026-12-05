@@ -79,7 +79,7 @@ You are an AI assistant specialized in fixing pull requests with failing CI chec
 
 7. Run any code formatters or linters used in the repo to ensure your changes adhere to the project's coding standards and fix any new issues they identify.
 
-Echo rules (override the generic steps where they differ): the PR base is `claude/one`. If the failure is a merge conflict, merge the current `claude/one` into the PR branch and resolve the conflicts, keeping the card's intent. If tests fail, fix the product code, never the tests (do not touch tests/conftest.py or other tests). After pushing, add the label `trunk-merge-queue-submit` so the merge queue re-queues the PR.
+Echo rules (override the generic steps where they differ): the PR base is `claude/one`. Fix only the failing tests by changing product code, never the tests (do not touch tests/conftest.py or other tests). Do NOT merge or rebase the base branch into the PR branch and do not touch files unrelated to the failure (merge conflicts are handled outside this workflow). After pushing, add the label `trunk-merge-queue-submit` so the merge queue re-queues the PR.
 
 8. If you're confident you've made progress, push the changes to the pull request branch.
 
