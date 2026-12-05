@@ -1,0 +1,40 @@
+{
+ "id": "ROW-E868.2",
+ "order": 18,
+ "status": "red",
+ "reason": "no_code_files",
+ "source": "none",
+ "source_row": "E868",
+ "mode": "patch",
+ "affected_tests": [
+  "tests/test_h2_brain.py::test_a_declined_question_is_not_the_topic_of_the_next_follow_up"
+ ],
+ "code_files": [],
+ "test_files_added": [],
+ "group": "registry8",
+ "note": "",
+ "narrow_tests": {
+  "rc": 1,
+  "summary": ""
+ },
+ "missing": [],
+ "base_signature": "",
+ "neighbors": {},
+ "passes": 0,
+ "tier_final": "coder",
+ "requests": 0,
+ "ok_calls": 0,
+ "failed_calls": 0,
+ "models": {},
+ "tokens": [
+  0,
+  0
+ ],
+ "aider_secs": -75.3,
+ "first_ok_after_s": null,
+ "first_fail_after_s": null,
+ "diff_bytes": 0,
+ "apply_check": "",
+ "preflight_secs": 9.9,
+ "hold_reason": "no_code_files"
+}
