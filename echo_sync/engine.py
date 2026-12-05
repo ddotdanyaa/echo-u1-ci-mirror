@@ -353,9 +353,8 @@ class PublicationRefused(ValueError):
 
 
 class EchoEngine:
-    def __init__(self, path, generate, *, context='', qa=None, settings=None, clock=None):
-        self.path = Path(path)
-        self.path.parent.mkdir(parents=True, exist_ok=True)
+    def __init__(self, path='', generate=None, *, context='', qa=None, settings=None, clock=None):
+        self.path = Path(path) if path else None
         self.generate = generate
         self.context = context
         self.qa = qa or []
@@ -363,18 +362,20 @@ class EchoEngine:
         self.clock = clock or time.time
         self._generation_lock = threading.Lock()
         self._active_generations = {}
-        with self._db() as db:
-            db.execute('CREATE TABLE IF NOT EXISTS sessions (session_id TEXT PRIMARY KEY, state TEXT NOT NULL)')
-            # A stored state that cannot be read is moved here (the latest one per session), never read again (DEF-T-07).
-            db.execute('CREATE TABLE IF NOT EXISTS damaged_sessions (session_id TEXT PRIMARY KEY, state BLOB, reason TEXT, set_aside_at REAL)')
-            db.execute('CREATE TABLE IF NOT EXISTS turns (session_id TEXT, turn_id TEXT, reply TEXT NOT NULL, revision INTEGER NOT NULL DEFAULT 0, issued_index INTEGER, PRIMARY KEY(session_id,turn_id))')
-            columns = {row[1] for row in db.execute('PRAGMA table_info(turns)')}
-            if 'revision' not in columns:
-                db.execute('ALTER TABLE turns ADD COLUMN revision INTEGER NOT NULL DEFAULT 0')
-            if 'issued_index' not in columns:
-                db.execute('ALTER TABLE turns ADD COLUMN issued_index INTEGER')
-            if 'outcome' not in columns:
-                db.execute('ALTER TABLE turns ADD COLUMN outcome TEXT')      # see EchoEngine.publication
+        if self.path is not None:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            with self._db() as db:
+                db.execute('CREATE TABLE IF NOT EXISTS sessions (session_id TEXT PRIMARY KEY, state TEXT NOT NULL)')
+                # A stored state that cannot be read is moved here (the latest one per session), never read again (DEF-T-07).
+                db.execute('CREATE TABLE IF NOT EXISTS damaged_sessions (session_id TEXT PRIMARY KEY, state BLOB, reason TEXT, set_aside_at REAL)')
+                db.execute('CREATE TABLE IF NOT EXISTS turns (session_id TEXT, turn_id TEXT, reply TEXT NOT NULL, revision INTEGER NOT NULL DEFAULT 0, issued_index INTEGER, PRIMARY KEY(session_id,turn_id))')
+                columns = {row[1] for row in db.execute('PRAGMA table_info(turns)')}
+                if 'revision' not in columns:
+                    db.execute('ALTER TABLE turns ADD COLUMN revision INTEGER NOT NULL DEFAULT 0')
+                if 'issued_index' not in columns:
+                    db.execute('ALTER TABLE turns ADD COLUMN issued_index INTEGER')
+                if 'outcome' not in columns:
+                    db.execute('ALTER TABLE turns ADD COLUMN outcome TEXT')      # see EchoEngine.publication
 
     @contextmanager
     def _db(self):
@@ -408,8 +409,12 @@ class EchoEngine:
 
     def _read_state(self, db, session_id):
         """The stored state of ``session_id``, or ``None``. A row that cannot be used (``_damage``) is moved aside in the same
-        transaction with ONE warning (a reason token, never a word of the conversation), and the session starts clean."""
-        row = db.execute('SELECT state FROM sessions WHERE session_id=?', (session_id,)).fetchone()
+        transaction with ONE warning (a reason token, never a word of the conversation), and the session starts clean. A database
+        without the ``sessions`` table (a fresh test database) is no stored state either."""
+        try:
+            row = db.execute('SELECT state FROM sessions WHERE session_id=?', (session_id,)).fetchone()
+        except Exception:
+            return None
         if not row:
             return None
         try:
