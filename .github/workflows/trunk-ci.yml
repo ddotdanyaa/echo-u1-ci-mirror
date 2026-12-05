@@ -43,7 +43,7 @@ jobs:
         if: ${{ github.event_name == 'push' }}
         shell: bash
         run: |
-          set -uo pipefail
+          set +e; set -uo pipefail   # шелл раннера - bash -e: красный pytest при сборе не должен обрывать шаг
           col() { (cd "$1" && python -m pytest --collect-only -q -p no:cacheprovider tests > "$2" 2>&1); grep -oE '^ERROR [^ ]+' "$2" | sort -u; }
           git fetch -q --depth=1 "https://github.com/${{ github.repository }}" claude/one && git worktree add -q /tmp/base FETCH_HEAD || { echo "claude/one не получена - сравнение сбора пропущено"; exit 0; }
           col . /tmp/head.txt > /tmp/e_head.txt; col /tmp/base /tmp/base.txt > /tmp/e_base.txt
