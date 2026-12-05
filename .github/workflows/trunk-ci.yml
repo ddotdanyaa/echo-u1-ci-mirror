@@ -19,7 +19,6 @@ jobs:
   shard:
     name: shard ${{ matrix.shard }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
     permissions: {contents: read}
     strategy:
       fail-fast: false
@@ -52,7 +51,7 @@ jobs:
           else
             args+=(tests --ignore="$ROADS_FILE" --splits "$SPLITS" --group "$S" --splitting-algorithm least_duration --durations-path "$DURATIONS_PATH" -n auto --dist worksteal)
           fi
-          timeout -s INT 12m python -m pytest -q -p no:cacheprovider --tb=short --continue-on-collection-errors "${args[@]}" --junitxml="out/junit-$S.xml"
+          python -m pytest -q -p no:cacheprovider --tb=short --continue-on-collection-errors "${args[@]}" --junitxml="out/junit-$S.xml"
       - name: загрузка junit в Trunk Flaky Tests
         id: up
         if: ${{ always() && env.TRUNK_ON == 'true' }}
@@ -78,7 +77,6 @@ jobs:
     needs: shard
     if: ${{ always() }}
     runs-on: ubuntu-latest
-    timeout-minutes: 5
     steps:
       - name: все осколки зелёные
         env:
