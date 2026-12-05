@@ -20,8 +20,27 @@ if [ -n "${OVERLAY_PATCH:-}" ]; then
   printf '%s' "$OVERLAY_PATCH" > "$OUT/overlay.patch"
   if git apply "$OUT/overlay.patch"; then git add -A && git commit -qm overlay && BASE_SHA=$(git rev-parse HEAD); echo "слой применён, дифф от $BASE_SHA"; else fail card:overlay_failed; exit 1; fi
 fi
+# предпосылка (карточка PRE_*): правка, без которой патчи карточек не ложатся на цель; применяется и фиксируется после слоя, дифф считается от неё
+if [ -n "${PRE_PATCH:-}" ]; then
+  printf '%s' "$PRE_PATCH" > "$OUT/pre.patch"
+  if git apply "$OUT/pre.patch"; then git add -A && git commit -qm pre && BASE_SHA=$(git rev-parse HEAD); echo "предпосылка применена, дифф от $BASE_SHA"; else fail card:pre_failed; exit 1; fi
+fi
+# ступень 0 - без модели: исходный патч как есть, 3-way (его же файлы тестов - в нём). Узкие тесты зелёные = готово без единого вызова модели.
+STAGE0=no
+if [ -s "$OUT/hint.patch" ] && [ "${STAGE0_OFF:-}" != 1 ]; then
+  if git apply --3way "$OUT/hint.patch" 2> "$OUT/stage0.err"; then
+    mapfile -t T0 < <(python3 -I -c 'import json,sys,os;print("
+".join(f for f in json.load(open(sys.argv[1]))["test_files"] if os.path.isfile(f)))' "$OUT/meta.json")
+    if [ ${#T0[@]} -gt 0 ]; then
+      python3 -m venv "$T/vt" && "$T/vt/bin/pip" install --quiet --disable-pip-version-check "pytest==9.1.1" && { [ ! -f "$TG/.echo/requirements.txt" ] || "$T/vt/bin/pip" install --quiet --disable-pip-version-check -r "$TG/.echo/requirements.txt"; }
+      "$T/vt/bin/python" -m pytest -q "${T0[@]}" > "$OUT/stage0.tests.txt" 2>&1; r0=$?; echo "ступень 0 (git apply --3way): тесты rc=$r0"; tail -3 "$OUT/stage0.tests.txt"
+      [ "$r0" = 0 ] && STAGE0=yes
+    fi
+  else echo "ступень 0: git apply --3way не лёг: $(head -c 300 "$OUT/stage0.err")"; fi
+  if [ "$STAGE0" = no ]; then git reset -q --hard HEAD; git clean -fdq; fi
+fi
 # тесты из подсказки (только файлы test_files_added): без них нечем проверять
-if [ -s "$OUT/hint.patch" ]; then
+if [ -s "$OUT/hint.patch" ] && [ "$STAGE0" != yes ]; then
   inc=(); for f in $(python3 -I -c 'import json,sys;print(" ".join(json.load(open(sys.argv[1]))["test_files_added"]))' "$OUT/meta.json"); do inc+=("--include=$f"); done
   [ ${#inc[@]} -gt 0 ] && { git apply "${inc[@]}" "$OUT/hint.patch" && echo "тесты подсказки применены" || echo "::warning::тесты подсказки не применились"; }
 fi
@@ -31,6 +50,15 @@ mapfile -t TFILES < <(python3 -I -c 'import json,sys,os;print("\n".join(f for f 
 [ ${#TFILES[@]} -eq 0 ] && { fail card:no_tests; exit 1; }
 READ=(); for f in "${TFILES[@]}"; do READ+=(--read "$f"); done
 
+if [ "$STAGE0" = yes ]; then
+  : > "$OUT/preflight.jsonl"; : > "$OUT/$ID.usage.jsonl"; PSECS=0; rc=0; a0=$(date +%s.%N); a1=$a0
+  while IFS= read -r f; do b=${f##*/}; case "$b" in *.*) ;; *) rm -f -- "$f";; esac; done < <(git ls-files --others --exclude-standard)
+  git add -N -- . "${PS[@]}" 2>/dev/null; git diff "$BASE_SHA" -- . "${PS[@]}" > "$OUT/$ID.patch"
+  cp "$OUT/stage0.tests.txt" "$OUT/$ID.tests.txt"; prc=0
+  git worktree add -q --detach "$T/vw" "$ORIG_BASE" && ( cd "$T/vw" && { [ ! -s "$OUT/overlay.patch" ] || { git apply "$OUT/overlay.patch" && git add -A && git commit -qm o; }; } && { [ ! -s "$OUT/pre.patch" ] || git apply "$OUT/pre.patch"; } && git apply --check "$OUT/$ID.patch" ) && APPLY=clean || APPLY=FAILED
+  echo "apply-check на базе (слой + предпосылка + дифф): $APPLY"
+  SOURCE="git-apply-3way" S0=1
+else
 # учение (проверка запасных): ломаем ровно один вход
 case "${DRILL:-}" in
   wrongname) unset GIGACHAT_API_KEY ;;
@@ -65,11 +93,12 @@ cp "$T/usage.jsonl" "$OUT/$ID.usage.jsonl" 2>/dev/null || : > "$OUT/$ID.usage.js
 while IFS= read -r f; do b=${f##*/}; case "$b" in *.*) ;; *) echo "::warning::удалён мусорный файл $f"; rm -f -- "$f";; esac; done < <(git ls-files --others --exclude-standard)
 git add -N -- . "${PS[@]}" 2>/dev/null; git diff "$BASE_SHA" -- . "${PS[@]}" > "$OUT/$ID.patch"
 # сверка: дифф ложится на базу (с тем же слоем) без правок
-git worktree add -q --detach "$T/vw" "$ORIG_BASE" && ( cd "$T/vw" && { [ ! -s "$OUT/overlay.patch" ] || { git apply "$OUT/overlay.patch" && git add -A; }; } && git apply --check "$OUT/$ID.patch" ) && APPLY=clean || APPLY=FAILED
-echo "apply-check на базе (слой + дифф): $APPLY"
+git worktree add -q --detach "$T/vw" "$ORIG_BASE" && ( cd "$T/vw" && { [ ! -s "$OUT/overlay.patch" ] || { git apply "$OUT/overlay.patch" && git add -A && git commit -qm o; }; } && { [ ! -s "$OUT/pre.patch" ] || git apply "$OUT/pre.patch"; } && git apply --check "$OUT/$ID.patch" ) && APPLY=clean || APPLY=FAILED
+echo "apply-check на базе (слой + предпосылка + дифф): $APPLY"
 stamp "узкие тесты"; "$T/va/bin/python" -m pytest -q "${TFILES[@]}" > "$OUT/$ID.tests.txt" 2>&1; prc=$?; tail -5 "$OUT/$ID.tests.txt"
 
-APPLY="$APPLY" PSECS="$PSECS" ORDER="${ORDER:-0}" GROUP="${GROUP:-aider}" RC=$rc PRC=$prc A0=$a0 A1=$a1 python3 -I - "$OUT" "$ID" <<'PY' | tee "$OUT/$ID.summary.txt"
+fi
+S0="${S0:-0}" APPLY="$APPLY" PSECS="$PSECS" ORDER="${ORDER:-0}" GROUP="${GROUP:-aider}" RC=$rc PRC=$prc A0=$a0 A1=$a1 python3 -I - "$OUT" "$ID" <<'PY' | tee "$OUT/$ID.summary.txt"
 import json, os, re, sys, collections
 out, cid = sys.argv[1], sys.argv[2]
 meta = json.load(open(f"{out}/meta.json", encoding="utf8"))
@@ -83,7 +112,7 @@ files = re.findall(r"^diff --git a/(\S+) b/", patch, flags=re.M)
 newf = re.findall(r"^diff --git a/(\S+) b/\S+" + chr(10) + "new file mode", patch, flags=re.M)
 tf = set(meta["test_files_added"]) | {f for f in newf if f.startswith("tests/")}; code = [f for f in files if f not in tf and not f.startswith("tests/")]
 tl = open(f"{out}/{cid}.tests.txt", encoding="utf8", errors="replace").read().strip().splitlines()
-res = {"id": cid, "order": int(os.environ["ORDER"]), "source": f"aider:{model}", "affected_tests": meta["tests"] or meta["test_files"],
+res = {"id": cid, "order": int(os.environ["ORDER"]), "source": ("git-apply-3way" if os.environ.get("S0") == "1" else f"aider:{model}"), "affected_tests": meta["tests"] or meta["test_files"],
        "code_files": code, "test_files_added": sorted(tf & set(files)), "group": os.environ["GROUP"], "note": "",
        "narrow_tests": {"rc": int(os.environ["PRC"]), "summary": tl[-1] if tl else ""},
        "requests": len(rows), "ok_calls": len(ok), "failed_calls": len(bad), "models": dict(models),
@@ -93,10 +122,10 @@ res = {"id": cid, "order": int(os.environ["ORDER"]), "source": f"aider:{model}",
 json.dump(res, open(f"{out}/{cid}.json", "w", encoding="utf8"), ensure_ascii=False, indent=1)
 print(json.dumps({k: res[k] for k in ("id", "source", "requests", "ok_calls", "failed_calls", "models", "tokens", "aider_secs", "first_ok_after_s", "first_fail_after_s", "narrow_tests", "code_files")}, ensure_ascii=False))
 for r in bad: print("FAIL", r.get("model"), "code=", r.get("code"), "secs=", r["secs"], "|", (r.get("error") or "")[:300].replace("\n", " "))
-open(os.environ.get("GITHUB_OUTPUT", "/dev/null"), "a").write(f"card_id={cid}\nok={'true' if ok and res['narrow_tests']['rc'] == 0 and patch.strip() else 'false'}\nmodel={model}\nrequests={len(rows)}\n")
+open(os.environ.get("GITHUB_OUTPUT", "/dev/null"), "a").write(f"card_id={cid}\nok={'true' if (ok or os.environ.get('S0') == '1') and res['narrow_tests']['rc'] == 0 and patch.strip() else 'false'}\nmodel={model}\nrequests={len(rows)}\n")
 PY
 if grep -rEl '(AIza[A-Za-z0-9_-]{10,}|sk-[A-Za-z0-9]{16,}|Bearer [A-Za-z0-9._-]{16,})' "$OUT"; then echo "::error::sig=infra:secret_in_artifacts"; rm -rf "${OUT:?}"/*; exit 1; fi
-if ! grep -q '"ok"' "$OUT/$ID.usage.jsonl" 2>/dev/null; then fail infra:no_motors; exit 1; fi
+if [ "${S0:-0}" != 1 ] && ! grep -q '"ok"' "$OUT/$ID.usage.jsonl" 2>/dev/null; then fail infra:no_motors; exit 1; fi
 [ -s "$OUT/$ID.patch" ] || { fail card:no_diff; exit 1; }
 [ "$APPLY" = clean ] || { fail card:patch_not_applicable; exit 1; }
 [ "$prc" = 0 ] || { fail card:tests_red; exit 1; }

@@ -11,6 +11,8 @@ on:
       base_sha: {description: "SHA базы на цели", required: true, type: string}
       hint_patch: {description: "подсказка: прежний патч (необязательно)", required: false, type: string, default: ""}
       overlay_patch: {description: "слой под правку: патч, который применяется до работы (например KIT_tests); дифф результата считается от него", required: false, type: string, default: ""}
+      pre_patch: {description: "предпосылка (PRE_*): патч, без которого патчи карточек не ложатся; применяется после слоя, дифф считается от неё", required: false, type: string, default: ""}
+      stage0_off: {description: "1 - не пробовать git apply --3way без модели", required: false, type: string, default: ""}
       order: {required: false, type: number, default: 0}
       group: {required: false, type: string, default: "aider"}
       drill: {description: "учение: wrongname | hang | allbad", required: false, type: string, default: ""}
@@ -26,6 +28,8 @@ on:
       base_sha: {description: "SHA базы", required: true, type: string}
       hint_patch: {description: "подсказка: прежний патч", required: false, type: string, default: ""}
       overlay_patch: {description: "слой под правку: патч, который применяется до работы (например KIT_tests); дифф результата считается от него", required: false, type: string, default: ""}
+      pre_patch: {description: "предпосылка (PRE_*): патч, без которого патчи карточек не ложатся; применяется после слоя, дифф считается от неё", required: false, type: string, default: ""}
+      stage0_off: {description: "1 - не пробовать git apply --3way без модели", required: false, type: string, default: ""}
       order: {required: false, type: number, default: 0}
       group: {required: false, type: string, default: "aider"}
       drill: {required: false, type: string, default: ""}
@@ -74,6 +78,8 @@ jobs:
           BASE_SHA: ${{ inputs.base_sha }}
           HINT_PATCH: ${{ inputs.hint_patch }}
           OVERLAY_PATCH: ${{ inputs.overlay_patch }}
+          PRE_PATCH: ${{ inputs.pre_patch }}
+          STAGE0_OFF: ${{ inputs.stage0_off }}
           ORDER: ${{ inputs.order }}
           GROUP: ${{ inputs.group }}
           DRILL: ${{ inputs.drill }}
