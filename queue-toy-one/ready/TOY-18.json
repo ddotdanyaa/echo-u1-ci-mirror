@@ -1,8 +1,0 @@
-{
- "id": "TOY-18",
- "affected_tests": [
-  "tests/test_pg.py"
- ],
- "note": "TOY-18: drill",
- "order": 1
-}
