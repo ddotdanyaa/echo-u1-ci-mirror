@@ -21,7 +21,7 @@ jobs:
       - run: |
           kick=""
           # базы, где решение «в ready» идёт через проверку воркера (verify); остальные - прежний путь моста
-          VERIFY_BASES="toy/one"
+          VERIFY_BASES="toy/one claude/one"
           verify_base() { case " $VERIFY_BASES " in *" $1 "*) return 0;; esac; return 1; }
           worker_active() { gh run list --workflow worker.yml --limit 50 --json status,displayTitle | jq -e --arg id " $1" 'any(.[]; (.status|IN("in_progress","queued","pending","waiting","requested")) and ((.displayTitle // "") | endswith($id)))' >/dev/null; }
           dispatch_verify() { # $1=n $2=base $3=id $4=body
