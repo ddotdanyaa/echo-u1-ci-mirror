@@ -55,7 +55,7 @@ def build(idx, out, want):
         names = [x for x in names if not re.search(r"(?i)embed", x)]
         pick = next((x for x in names if "708" in x), None) or next((x for x in names if re.search(r"(?i)max", x)), None) or (names[0] if names else None)
         if pick:
-            giga = [{"provider": "openai", "model": pick, "key": gk, "keyname": "GIGACHAT_API_KEY", "baseURL": GIGA}]
+            giga = [{"provider": "openai-compatible", "model": pick, "key": gk, "keyname": "GIGACHAT_API_KEY", "baseURL": GIGA}]
     pairs = giga + pairs  # GigaChat (около 1 500 запросов в час) раньше Gemini с суточным лимитом
     json.dump(pairs, open(out, "w", encoding="utf-8"))
     print("пар:", len(pairs), "(ключей Google:", len(keys), ")")
@@ -90,7 +90,7 @@ def apply(pairs_f, dead_f, row, num):
     if p["provider"] == "google":
         print(f"export GOOGLE_API_KEY={p['key']} GEMINI_API_KEY={p['key']}")
     else:
-        print(f"export OPENAI_API_KEY={p['key']} OPENAI_BASE_URL={p['baseURL']}")
+        print(f"export OPENAI_COMPATIBLE_API_KEY={p['key']} OPENAI_API_KEY={p['key']}")
     print(f"export TM_PAIR={attempt}")
     print(f"echo 'пара {attempt}: {p['provider']} {p['model']} ключ {p['keyname']}; живых {len(alive)} из {len(pairs)}' >&2")
     return 0
