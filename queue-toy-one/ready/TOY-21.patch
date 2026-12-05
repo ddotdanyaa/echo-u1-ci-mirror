@@ -1,0 +1,19 @@
+diff --git a/tests/test_pi.py b/tests/test_pi.py
+new file mode 100644
+index 0000000..d77b3c0
+--- /dev/null
++++ b/tests/test_pi.py
+@@ -0,0 +1,5 @@
++from toyproj.pi import f
++
++
++def test_pi():
++    assert f() == 1
+diff --git a/toyproj/pi.py b/toyproj/pi.py
+new file mode 100644
+index 0000000..b859599
+--- /dev/null
++++ b/toyproj/pi.py
+@@ -0,0 +1,2 @@
++def f():
++    return 1
