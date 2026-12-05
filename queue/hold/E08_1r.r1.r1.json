@@ -1,0 +1,47 @@
+{
+ "id": "E08_1r.r1.r1",
+ "order": 7,
+ "status": "red",
+ "reason": "tests_red: тесты PR красные (или пропущены) на текущей базе: 5 failed, 5 passed in 3.12s",
+ "source": "none",
+ "source_row": "",
+ "mode": "patch",
+ "affected_tests": [
+  "tests/verify/kind_a/test_v_E08_1.py"
+ ],
+ "code_files": [
+  "echo_sync/gate_text.py"
+ ],
+ "test_files_added": [
+  "tests/verify/kind_a/test_v_E08_1.py"
+ ],
+ "group": "ghaw",
+ "note": " gh-aw PR #49",
+ "narrow_tests": {
+  "rc": 1,
+  "summary": "5 failed, 5 passed in 3.12s"
+ },
+ "missing": [],
+ "base_signature": "",
+ "neighbors": {},
+ "passes": 0,
+ "tier_final": "coder",
+ "requests": 0,
+ "ok_calls": 0,
+ "failed_calls": 0,
+ "models": {},
+ "tokens": [
+  0,
+  0
+ ],
+ "aider_secs": 0.0,
+ "first_ok_after_s": null,
+ "first_fail_after_s": null,
+ "diff_bytes": 4596,
+ "apply_check": "",
+ "preflight_secs": 0.0,
+ "requires": null,
+ "class": "",
+ "contract": "",
+ "hold_reason": "tests_red: тесты PR красные (или пропущены) на текущей базе: 5 failed, 5 passed in 3.12s"
+}
