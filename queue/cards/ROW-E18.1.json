@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-E18.1",
+ "source_row": "E18",
+ "row_priority": "P1",
+ "order": 44,
+ "title": "Implement Utterance & Context Handler for Clarifications and Objections (E18)",
+ "description": "Enhance dialogue context processing for why/example prompts, yes/no questions lacking explicit question marks, and handle T07 erroneous objections.",
+ "details": "Update dialogue context parsing in ECHO-SYNCHRON to recognize user intent when asking 'why' ('почему?'), asking for examples ('пример'), or providing yes/no responses without standard question mark formatting. Correct erroneous objection handling under MST T07 so that raw user utterances are correctly preserved and recognized in context.",
+ "testStrategy": "pytest tests/verify/question/test_v_E18.py::test_utterance_context_parsing - verifies that why/example and implicit yes/no prompts extract the exact user intent. Red before context handler update, green after.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

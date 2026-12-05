@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-E881.1",
+ "source_row": "E881",
+ "row_priority": "P0",
+ "order": 23,
+ "title": "Implement in-memory conversation map: last 15 utterances verbatim + last-hour semantic summary",
+ "description": "Build the core conversation-memory component per ROW-E881: keep the last 15 реплик (utterances) verbatim in memory, and maintain a rolling one-hour window of summarized (по смыслу) content for older turns. The question and quiz options must remain available until the next question is asked.",
+ "details": "Create a ConversationMemory class/module with: (1) a deque/list capped at 15 entries storing full utterance text + speaker + timestamp; (2) a time-bounded store (e.g., list of {ts, summary}) for turns older than the 15-verbatim window but within the last hour, where each entry is a short semantic summary produced by the existing summarizer/LLM call (reuse current summarization interface, do not introduce a new library); (3) a 'current_question' slot holding the active question text and quiz options, cleared only when a new question is set. Eviction policy: when a 16th utterance arrives, the oldest verbatim entry is moved to the hourly summary store (summarized if not already); entries older than 1 hour from now are dropped. Pseudo-code: class ConversationMemory: verbatim=deque(maxlen=15); hourly=[]; current_question=None; def add_utterance(u): verbatim.append(u); if overflow: hourly.append(summarize(u)); prune_older_than(now-1h); def set_question(q,opts): current_question=(q,opts); def next_question_clears(): current_question=None. Expose a context builder that returns verbatim + hourly summaries + current_question for the answer-generation path. No persistence to disk is required (in-memory only).",
+ "testStrategy": "tests/test_conversation_memory.py::test_last_15_verbatim_and_hourly_summary — seed 20 реплик (with timestamps spanning <1h), assert context builder returns exactly 15 verbatim entries and 5 summarized entries; before fix returns wrong counts (red), after fix returns 15+5 (green). tests/test_conversation_memory.py::test_question_available_until_next_question — set question A with options, add 20 non-question utterances, assert current_question still returns A; then set question B, assert A is gone and B is returned. tests/test_conversation_memory.py::test_hourly_eviction — add an entry older than 1h, assert it is excluded from context.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

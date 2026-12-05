@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-U27.2",
+ "source_row": "U27",
+ "row_priority": "",
+ "order": 125,
+ "title": "Fix premature turn-close on zero-filled phone packet bursts",
+ "description": "If Task 1 confirms the bug, implement the fix so that zero-filled (dropped) phone packets are not counted as silence for turn-close decisions.",
+ "details": "1. Guard the silence/VAD accumulator: treat zero-fill frames as 'no evidence' rather than 'silence evidence' — do not increment silence_duration on zero-fill frames. 2. Add an explicit zero-frame detector (e.g. all-zero PCM payload or a packet-loss flag from the phone transport) and route those frames around the silence counter. 3. Keep real-silence detection unchanged for genuine non-zero low-energy frames. 4. Pseudo-code: if is_zero_fill(frame): mark_no_evidence(); continue; else: silence_duration += frame_duration if is_silent(frame). 5. Wire the detector into the existing phone ingress path; no new public API required. 6. Update docs/findings/U27_phone_zero_fill.md with the fix location (file:line).",
+ "testStrategy": "pytest tests/test_u27_phone_zero_fill.py::test_zero_fill_not_treated_as_silence — must be green after the fix (turn stays open across the zero-fill burst and closes only on genuine trailing silence). Also run the existing silence/VAD suite to ensure real-silence turn-close is not regressed.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

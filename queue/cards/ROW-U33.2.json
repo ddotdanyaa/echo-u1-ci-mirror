@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-U33.2",
+ "source_row": "U33",
+ "row_priority": "",
+ "order": 131,
+ "title": "Implement isolation of replay results per comparable run",
+ "description": "Ensure replay results are written to and read from an isolated output directory keyed by the run identity, so that different versions/profiles/flags/input hashes never share or overwrite each other's results.",
+ "details": "Derive the output directory from the run identity (e.g., hash of version+profile+flags+input_hash+verifier_hash) under a base replay root, and pass it to the existing replay writer. Before writing, acquire the existing locking mechanism already present in the codebase (do not introduce a new lock; reuse it as the state note requires). On completion, set completed=True in the persisted record via the atomic write from task 1. On any failure/interrupt, leave completed=False so the run is treated as incomplete. Reading results must resolve the directory through the same identity function, never a shared/global path.",
+ "testStrategy": "tests/test_replay_isolation.py::test_different_input_hash_gets_separate_output_dir — run two replays with identical inputs except input_hash and assert their output_dir values differ and files do not collide; red when a single shared dir is used, green after isolation. tests/test_replay_isolation.py::test_completed_flag_written_only_on_success — simulate a failing replay and assert the persisted record has completed=False while a successful one has completed=True.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-E88.3",
+ "source_row": "E88",
+ "row_priority": "P0",
+ "order": 28,
+ "title": "Сверка критика, облачный прогон [sync17.11] и контроль 0 личных слов в public_lookup_request на Ж1",
+ "description": "Финальная приёмка E88: повторная сверка CRITIC_A и CRITIC_A2 (дважды возвращали обходы и ложные отказы, правки внесены в 469db5ed, повторной сверки нет), облачный прогон w6/A 469db5ed (внесено [sync17.11], ждёт облачного прогона), и контроль «0 личных слов в public_lookup_request на Ж1». Узел Х0: закрыть дыру на живом c14 до Х0. A1 локально, тесты A3, чтение и выкладка A8-И вне звонка.",
+ "details": "После merge hotfix-e88 в integ-c15 (git merge-tree, Р-45: вливание master в integ-c15) запустить облачный прогон w6/A 469db5ed: один шлюз privacy_gate.speaks_as_i, тесты tests/test_a_e88_calls.py, test_w10_safe, test_decision_privacy. Повторная сверка CRITIC_A и CRITIC_A2: прогнать обходы («я читал про ИП», «Can you tell me») — не должны давать ложный отказ; проверить, что хозяева answer не сокращены. Контроль на живом пути Ж1: public_lookup_request не содержит ни одного личного слова (счётчик E41 — идёт ли такой запрос в поиск на живом пути). Узел Х0: убедиться, что на живом c14 дыра закрыта до Х0 (временная мера из задачи 1 действует до Х0). Выкладка A8-И в МИ1 вне звонка; запись координатору (организационная часть — задача 1).",
+ "testStrategy": "tests/test_a_e88_calls.py::test_no_personal_words_in_public_lookup_request_on_live — прогон на Ж1: assert счётчик личных слов в public_lookup_request == 0 (красный до правки: дыра на живом c14 открыта до Х0; зелёный после: 0). tests/test_a_e88_calls.py::test_critic_roundtrip — CRITIC_A и CRITIC_A2: обходы не проходят, ложные отказы «я читал про ИП» и «Can you tell me» не срабатывают (assert lookup_calls непуст для неличных). test_w10_safe, test_decision_privacy зелёные в облачном прогоне w6/A 469db5ed (тег w6-int3-248d9c78). Контроль приёмки: «какая самая большая река в нашей стране» и «что мне почитать о термодинамике» теряют только поиск, не ответ; «какой курс доллара» идёт в поиск.",
+ "priority": "high",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

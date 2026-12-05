@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E45.3",
+ "source_row": "E45",
+ "row_priority": "P1",
+ "order": 55,
+ "title": "NOT_CODE: организационная выкладка — состояние 'не выложено', ждёт облачного прогона и закрытия ID стража",
+ "description": "Row E45 is marked 'не выложено' and the test-guard ID is not closed; this is a release/organizational action (publish the branch, wait for the cloud run, close the guard ID), not a product-code change. Per the PRD rule for non-code rows, this is returned as a single NOT_CODE task with an empty testStrategy.",
+ "details": "No code change. Actions: (1) publish the integ-c15 branch containing the R2/R10 fix (2eea847 + Task 1) so it is no longer 'не выложено'; (2) wait for the cloud run triggered in Task 2 to complete; (3) close the sync17.11 test-guard ID only after the cloud run is green; (4) update the evidence pointers in r5/V1b.md and BACKLOG_ECHO.md:1170 status from 'блокер' to 'реализовано/выложено'. Owner words references ⟦OWNER_WORDS.md:N⟧ are kept as-is.",
+ "testStrategy": "",
+ "priority": "medium",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "не код: организационная выкладка — состояние 'не выложено', ждёт облачного прогона и закрытия ID стража"
+}

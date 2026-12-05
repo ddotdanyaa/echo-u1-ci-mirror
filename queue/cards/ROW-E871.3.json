@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-E871.3",
+ "source_row": "E871",
+ "row_priority": "P1",
+ "order": 66,
+ "title": "Подготовить исполняемые pytest-приёмки для chaos[1-mid_portion] и h4::job_late[3.5] и зафиксировать правило владельца",
+ "description": "Обеспечить конкретные исполняемые тесты приёмки для двух оставшихся краснеющих тестов и оформить решение владельца о верном правиле, сохраняя ссылку на слова владельца как есть.",
+ "details": "Файлы: tests/chaos.py::test_mid_portion (параметр [1-mid_portion]) и tests/h4.py::test_job_late (параметр [3.5]). До правки оба красные (ear_job мёртв в повторе звонков, контроллер собран без settings=controller_settings(...)). После правки — зелёные при верном правиле. Решение, какое правило верно, принимает владелец по ⟦roots/out/w4b.json⟧; ссылку оставить как есть, не раскрывать. Прогон: pytest tests/chaos.py::test_mid_portion tests/h4.py::test_job_late с фиксацией красного до и зелёного после правки.",
+ "testStrategy": "tests/chaos.py::test_mid_portion[1-mid_portion] и tests/h4.py::test_job_late[3.5] — до правки stand.py красные (ear_job мёртв в повторе звонков), после правки одной строкой и решения владельца по ⟦roots/out/w4b.json⟧ зелёные при верном правиле.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

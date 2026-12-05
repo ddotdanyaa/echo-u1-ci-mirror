@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-U33.3",
+ "source_row": "U33",
+ "row_priority": "",
+ "order": 131,
+ "title": "Accept only completed comparable runs and re-run only incomplete or contaminated sets",
+ "description": "Add the acceptance gate: a run is accepted only when its persisted record shows completed=True and all seven identity fields match the requested comparison; otherwise (missing, incomplete, or contaminated — any field mismatch) trigger a re-run of that set.",
+ "details": "Implement accept_run(requested: ComparableRunRecord) -> bool: load the persisted record for the requested identity; return True only if record.completed is True and every field (version, profile, flags, input_hash, verifier_hash, output_dir) equals the requested values. Any mismatch (contamination) or completed=False (incomplete) returns False and the caller invokes the existing replay path to re-run only that set — do not re-run clean/completed sets. Reuse the clean-run and locking mechanism from the existing codebase for the re-run path. Keep the function small and side-effect free except for triggering the re-run through the existing entry point.",
+ "testStrategy": "tests/test_acceptance_gate.py::test_completed_matching_run_is_accepted — persist a completed record matching the request and assert accept_run returns True and no re-run is triggered; red when gate always returns False, green after. tests/test_acceptance_gate.py::test_incomplete_or_contaminated_run_triggers_rerun — persist (a) a record with completed=False and (b) a record with one mismatched field (e.g., flags) and assert accept_run returns False and the re-run entry point is invoked exactly once for each; red when incomplete/contaminated runs are silently accepted.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

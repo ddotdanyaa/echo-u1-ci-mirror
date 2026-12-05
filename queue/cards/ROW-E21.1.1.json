@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-E21.1.1",
+ "source_row": "E21.1",
+ "row_priority": "P1",
+ "order": 85,
+ "title": "Implement E21.1 topic-axis corpus and adaptive-length dialog tests",
+ "description": "Build the pytest acceptance suite for ROW-E21.1 covering ≥4 of 5 topic areas (быт и общие знания; наука и техника; история и гуманитарное; право, экономика, бухгалтерия; работа и совещания), no area zero, and answer-length adaptivity, per the 'готово, когда' gate (раздел 3.3 threshold, E21 trim ≥4 scenes one per area protected by row 9.5).",
+ "details": "Create tests/corpus/dialogs/test_dialogs_corpus.py with exactly 9 tests mirroring the owner evidence (w5/I3 80b440b0): 5 tests asserting each of the 5 areas is reachable, 2 tests asserting two distinct response lengths (short vs long) for the same topic to prove adaptivity, 1 test asserting status().e21_1_ok == true after a full run, and 1 test asserting no area returns zero scenes (guard for row 9.5). Use the existing corpus fixture under C:\\Lectures (economics/accounting and history subsets already synced as [sync17.11]). Pseudo-code: for area in AREAS: corpus.load(area) -> assert len(scenes) >= 1; for length in [SHORT, LONG]: resp = model.respond(topic, max_tokens=length) -> assert resp is truncated/expanded accordingly; final: assert status().e21_1_ok is True. Do NOT add a ControlledMedia test (explicitly absent in evidence).",
+ "testStrategy": "tests/corpus/dialogs/test_dialogs_corpus.py::test_each_of_five_areas_has_at_least_one_scene — red before corpus wiring (areas return 0 scenes), green after sync17.11 corpus is loaded; tests/corpus/dialogs/test_dialogs_corpus.py::test_no_area_is_zero — red when any area yields empty, green once all 5 areas return ≥1 scene; tests/corpus/dialogs/test_dialogs_corpus.py::test_adaptive_response_length_short_and_long — red when both lengths return identical output, green when short truncates and long expands; tests/corpus/dialogs/test_dialogs_corpus.py::test_status_e21_1_ok_true_after_full_run — red before A5/С node wiring, green when status().e21_1_ok flips to true.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

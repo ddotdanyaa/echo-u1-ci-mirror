@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-U206.1",
+ "source_row": "U206",
+ "row_priority": "",
+ "order": 148,
+ "title": "Implement affected_tests.py neighbor selection from code graph",
+ "description": "Build the core logic of tools/affected_tests.py: given a list of changed files or functions, query the code graph (U1/05_WORK/graphify-out/) and emit the set of neighbor tests (callers, things influenced), with a count compared against the full suite. This is the direct implementation of ROW-U206 and refines U198's 'pointwise, no full run' by defining how neighbors are chosen.",
+ "details": "1. Load the code graph from U1/05_WORK/graphify-out/ (determine format — nodes/edges file; if ambiguous, read existing 7816c4ed version of tools/affected_tests.py and tests/test_affected_tests.py as the baseline). 2. CLI: tools/affected_tests.py <files...> accepts changed file or function names as positional args. 3. For each changed node, traverse the graph one hop: collect tests that call the changed node (callers) and tests/nodes the changed node influences (callees/reverse deps). 4. De-duplicate, print the neighbor test list to stdout, then print a summary line 'neighbor_count full_count ratio'. 5. Keep the existing behavior of counting neighbors vs the full set; do not add extra flags or config. Pseudo-code: graph = load_graph(GRAPH_DIR); changed = parse_args(sys.argv[1:]); neighbors = set(); for n in changed: neighbors |= callers_of(n); neighbors |= influenced_by(n); print_tests(sorted(neighbors)); print(f'{len(neighbors)} {full_test_count()} {len(neighbors)/full_test_count():.1f}x'). Use only stdlib (no new deps).",
+ "testStrategy": "tests/test_affected_tests.py::test_affected_emits_neighbor_list_and_count — run on a fixture graph with a known changed node; asserts stdout contains the expected neighbor test names and the count line. Red before the neighbor-traversal logic exists (script errors or prints nothing), green after. Also tests/test_affected_tests.py::test_affected_ratio_shorter_than_full — on the real one-family change from the PRD, asserts neighbor list is >=10x shorter than the full set and that the known red neighbor test appears in the list.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-U29.3",
+ "source_row": "U29",
+ "row_priority": "",
+ "order": 127,
+ "title": "Integrate Unified Inspection Runner and Automated Acceptance Suite",
+ "description": "Combine bank coverage script and accounting audit checks into a unified pipeline runner with automated report output.",
+ "details": "Integrate bank coverage calculation and accounting discrepancy detection into a unified CLI tool. Output final verification summary report and validate acceptance criteria derived from photo data.",
+ "testStrategy": "pytest tests/test_photo_u29_acceptance.py::test_full_acceptance_runner checks end-to-end execution of bank coverage computation and accounting audit validation.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

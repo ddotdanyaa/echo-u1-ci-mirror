@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-W10.1",
+ "source_row": "W10",
+ "row_priority": "P2",
+ "order": 101,
+ "title": "NOT_CODE: организационная пометка остальных пакетов (Haiku) — не код продукта",
+ "description": "Строка W10 требует пометить остальные пакеты (Haiku) cutoff и manifest; это работа с артефактами/документацией, а не изменение кода продукта. Согласно правилам, для не-кодовой строки возвращается ровно одна задача с префиксом NOT_CODE: и пустой testStrategy.",
+ "details": "Не писать код. Выполнить организационное действие: пометить пакеты (включая CLOUD_PACK_20261105 и ECHO_RESEARCH_FOR_CLAUDE_20261104.md, которые не проверялись) cutoff и manifest согласно приёмке «у каждого пакета cutoff и manifest». Оставить ссылки владельца ⟦OWNER_WORDS.md:N⟧ как есть. Обновить состояние строки BACKLOG_ECHO.md:1233 после пометки.",
+ "testStrategy": "",
+ "priority": "medium",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "не код: организационная пометка остальных пакетов (Haiku) — не код продукта"
+}

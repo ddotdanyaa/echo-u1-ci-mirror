@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-U29.2",
+ "source_row": "U29",
+ "row_priority": "",
+ "order": 127,
+ "title": "Implement Accounting Posting & Account 43 Discrepancy Verification",
+ "description": "Create an accounting audit module to trace transactions from postings to balance sheet and calculate Account 43 discrepancies on IMG_3649/IMG_3652.",
+ "details": "Develop accounting verification logic that ingests postings (IMG_3654-IMG_3660), builds General Ledger (GL), Turnover Balance Sheet (OSV), and Financial Results (OFR), and calculates numerical discrepancies specifically on Account 43 between IMG_3649 and IMG_3652.",
+ "testStrategy": "pytest tests/test_accounting_audit.py::test_account_43_discrepancy validates accounting transaction flow and asserts correct identification of Account 43 discrepancies between IMG_3649 and IMG_3652.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

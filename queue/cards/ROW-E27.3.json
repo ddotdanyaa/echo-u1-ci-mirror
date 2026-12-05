@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E27.3",
+ "source_row": "E27",
+ "row_priority": "P1",
+ "order": 51,
+ "title": "Close the sync17.11 sentinel and record evidence in r5/V3.md",
+ "description": "The evidence note says [sync17.11] was внесено (test guard, ID not closed) and is waiting for a cloud run. After tasks 1 and 2 produce green tests, close the sentinel ID and record the final evidence (A02 §5 doc, r5/V3.md) so the E27 row can move from 'обязательство · частично' to done.",
+ "details": "1. Confirm the cloud run for tests/verify/answer/test_v_E27.py has completed on the current SHA and all three assertions (privacy, cancellation, cache) are green. 2. Close the sentinel ID referenced in the evidence line (the 'ID не закрыт' note) by marking it closed in the backlog tracker with the cloud run URL and SHA. 3. Update r5/V3.md to record: the SHA tested, the cloud run ID, the three test names that turned green, and the A02 §5 verification result from task 2. 4. Update the E27 row state from 'обязательство · частично' to 'готово' only if every 'готово, когда' condition is met (presence/usage verified at current SHA). 5. If any condition is still not met, leave the state as 'частично' and list the open test IDs in r5/V3.md. Pseudo-code: if cloud_run.green(test_v_E27) and a02_section5.all_verified(): backlog.close('E27'); r5_v3_md.record(sha, run_id, tests); else: r5_v3_md.record_open(test_ids).",
+ "testStrategy": "tests/verify/answer/test_v_E27.py (full file run on the cloud) — the single acceptance gate: red before the cloud run completes, green after all three assertions pass on the current SHA; the closed sentinel ID and the updated r5/V3.md entry are the manual evidence checked by the reviewer.",
+ "priority": "low",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

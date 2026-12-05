@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E10.3",
+ "source_row": "E10",
+ "row_priority": "P1",
+ "order": 39,
+ "title": "Wire fresh scenes E21 (node 18) into replay and confirm cloud run of sentinel test",
+ "description": "Connect the fresh scenes (E21, узел 18) into the A1-Р replay (node 9р) and drive the already- внесённый test-страж to a cloud run so ID E10 can close; the lowercase-after-cut open state is resolved by tasks 1-2.",
+ "details": "Register scene E21 at node 18 in the replay graph and route the A1-Р replay through it after the tail/position (task 1) and staleness gate (task 2) changes. Trigger the cloud run of tests/verify/question/test_v_E10.py (w5/V2 1dd420bc) and confirm the sentinel passes; the Q w6 forecast red variant 'строчное после cut' (K/A) must flip to green with no code change to Q w6 itself. Update the row status from блокер once the cloud run is green.",
+ "testStrategy": "tests/verify/question/test_v_E10.py::test_e21_scene_replay_and_cloud_sentinel_green — red before wiring (E21 scene not in replay, sentinel not run in cloud / red variant still red), green after (E21 replayed at node 18, cloud run of test_v_E10.py green, lowercase-after-cut variant green). Run pytest tests/verify/question/test_v_E10.py and verify cloud run report.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

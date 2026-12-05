@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-E880.2",
+ "source_row": "E880",
+ "row_priority": "P0",
+ "order": 22,
+ "title": "Verify every behavior rule across all scene transitions",
+ "description": "For each behavior rule defined in the situation chain, assert it is correctly enforced at every scene transition point (not just within a single scene), covering entry, intra-scene handoff, and exit boundaries.",
+ "details": "1. Enumerate the behavior rules from the PRD acceptance: (a) presentation renders and advances on media_end, (b) question accepts exactly one answer and advances, (c) timed_quiz enforces a countdown and auto-advances on timer_expired, (d) dictation_paper plays audio and captures text, (e) returning to presentation re-renders from the correct slide index. 2. For each rule, write a parametrized test that injects the rule's trigger event at three transition points: immediately on scene entry, mid-chain (between situation N and N+1), and on scene exit (last situation). 3. Use the real ControlledMedia from task 1; do not mock the transition engine. 4. Pseudo-code for one rule check:\n   @pytest.mark.parametrize('at_point', ['entry','mid','exit'])\n   def test_rule_across_transitions(rule, at_point):\n       runner = SceneRunner(real_media, chain_with(rule))\n       runner.run_until(at_point)\n       assert rule.enforced(runner.state)\n   5. Add a regression guard: any rule that fails at any transition point fails the suite.",
+ "testStrategy": "tests/test_rules_across_transitions.py::test_rule_enforced_at_every_transition — parametrized over rules x {entry,mid,exit}; asserts rule.enforced(state) is True at each point using real ControlledMedia. Red when rules are only checked intra-scene (exit-point cases fail); green once the engine correctly carries rule state across transitions.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

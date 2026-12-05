@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-U232.2",
+ "source_row": "U232",
+ "row_priority": "",
+ "order": 161,
+ "title": "Wire live conversation path through real ControlledMedia with search and memory",
+ "description": "Make the owner-facing scenario 'different questions + search + memory' pass end-to-end through the genuine ControlledMedia component (not a fake/mock), covering ENV/SYNTH/FAKES gaps noted in sync17.11.",
+ "details": "1) Identify the current seam where the conversation flow uses a fake/synth media instead of ControlledMedia (per U228 state: ENV/SYNTH/FAKES open).\n2) Replace the fake with the real ControlledMedia instance in the composition root; keep the same public API so existing call sites are unchanged.\n3) Enable the two required capabilities behind the seam: (a) search — pass the query through ControlledMedia to the search backend and return ranked results; (b) memory — persist and recall prior turns via the existing memory store.\n4) Verify the 'search + memory' scenario runs with no fakes on the class R04-R06 path.\nPseudo-code:\nmedia = ControlledMedia(env=ENV.real, synth=SYNTH.real)\nresult = media.handle(question)\nassert result.search_hits > 0\nassert result.recalled_turns >= 1\n# no FAKES.* in the call graph for this scenario",
+ "testStrategy": "pytest::tests/test_controlled_media_live.py::test_search_and_memory_through_real_media — fails (red) when the scenario still routes through any FAKES/SYNTH stub or returns zero search hits / zero recalled turns; passes (green) when the full 'different questions, search, memory' path executes via the real ControlledMedia with at least one search hit and one memory recall.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

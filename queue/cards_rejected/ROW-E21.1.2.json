@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E21.1.2",
+ "source_row": "E21.1",
+ "row_priority": "P1",
+ "order": 85,
+ "title": "Wire A5 С (Сц) node and A8-С Пр node for E21.1 acceptance path",
+ "description": "Implement the next-action nodes: A5 узел Сц (scene node) and A8-С узел Пр (prompt/Пр node) so the 18-run (прогон 18) produces the evidence required by the acceptance tests in Task 1.",
+ "details": "Add the Сц node (A5) that selects one scene per topic area from the synced corpus and the Пр node (A8-С) that drives answer-length adaptivity (short vs long) per R01 'адаптивный… разные темы/роли'. Wire them into the existing E21 pipeline so прогон 18 emits status().e21_1_ok. Pseudo-code: class SceneNode: def run(area): return corpus.pick(area, min_scenes=1); class PromptNode: def run(scene, length): return model.generate(scene.prompt, max_tokens=length_map[length]); pipeline.register('A5-Сц', SceneNode); pipeline.register('A8-С-Пр', PromptNode); run_id='18'. Keep the раздел 3.3 threshold check inside the Пр node so the gate is enforced at runtime, not only in tests.",
+ "testStrategy": "tests/corpus/dialogs/test_dialogs_corpus.py::test_pipeline_run_18_emits_e21_1_ok — red when прогон 18 runs without A5/A8-С nodes (status().e21_1_ok stays false), green after nodes are registered and the run completes; tests/corpus/dialogs/test_dialogs_corpus.py::test_scene_node_returns_one_scene_per_area — red when Сц node returns 0 for any area, green when ≥4 of 5 areas each yield ≥1 scene (row 9.5 protection).",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

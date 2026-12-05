@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-E871.2",
+ "source_row": "E871",
+ "row_priority": "P1",
+ "order": 66,
+ "title": "Подготовить исполняемый pytest-приёмку для c22_speed::test_a_statement_of_the_cloud_opens_nothing",
+ "description": "Обеспечить конкретный исполняемый тест приёмки (файл pytest::имя, что проверяет, красный до правки и зелёный после) для реплики-утверждения, открывающей подсказку в 2.21 с, как требует поле «готово, когда» строки E871.",
+ "details": "Файл: tests/c22_speed.py::test_a_statement_of_the_cloud_opens_nothing. До правки stand.py тест красный (подсказка открывается на утверждении облака). После правки одной строкой (settings=controller_settings(...)) тест зелёный: стенд собирает контроллер с настройками, ear_job жив в повторе звонков, заготовка не открывается только на финале облака. Проверять через pytest -k test_a_statement_of_the_cloud_opens_nothing с фиксацией красного/зелёного состояния.",
+ "testStrategy": "tests/c22_speed.py::test_a_statement_of_the_cloud_opens_nothing — до правки stand.py красный (подсказка открывается на реплике-утверждении в 2.21 с), после правки одной строкой зелёный (контроллер собран с settings=controller_settings(...), заготовка открывается только на финале облака).",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

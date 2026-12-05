@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-U29.1",
+ "source_row": "U29",
+ "row_priority": "",
+ "order": 127,
+ "title": "Develop Bank Coverage Calculation Script for Photo Transcripts",
+ "description": "Parse TRANSCRIPT.md photo data in U1/МАТЕРИАЛЫ/ФОТО_U29/ and automatically calculate tax question coverage against existing bank profiles.",
+ "details": "Implement a script to parse transcript data from TRANSCRIPT.md (44 tax questions), match questions against existing bank profile records (b01633-b01653), identify missing tax topics (such as ESHN/USN rates, witness counts, court fee deadlines, and search restrictions), and write structured coverage data to BANK_CHECK.txt.",
+ "testStrategy": "pytest tests/test_bank_coverage.py::test_calculate_bank_coverage checks that the script correctly processes transcript questions, verifies 11 direct bank matches, and logs exact coverage metrics.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

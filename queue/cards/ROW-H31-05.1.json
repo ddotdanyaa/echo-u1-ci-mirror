@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-H31-05.1",
+ "source_row": "H31-05",
+ "row_priority": "P1",
+ "order": 95,
+ "title": "Implement controller replaces-flag handling to clear temporary refusal on real text arrival",
+ "description": "Implement the controller logic described in ROW-H31-05: when the `replaces` flag is read and genuine (real) text arrives, the temporary refusal state must be cleared so that the refusal is not concatenated/glued with the subsequent real answer. The acceptance criterion is: 'отказ не склеивается с ответом' (the refusal is not glued to the answer).",
+ "details": "1. Locate the controller code path that handles the `replaces` flag and the temporary-refusal state (referenced fix: `cm_answer fast_text_replaces_refusal`). 2. In the handler, when `replaces` is read and the incoming payload is identified as real text (not a placeholder/synthetic continuation), reset/clear the temporary refusal state before producing the answer. 3. Ensure the answer path emits only the real text answer and never appends the earlier refusal string to it (no concatenation of refusal + answer in the same response). 4. Keep the existing commit convention: the fix commit message must start with 'H31-05:'. 5. Do not change unrelated routing or job-text handling; the scope is strictly the refusal-clearing on real text arrival via `replaces`. Pseudo-code: `if message.replaces and is_real_text(message.text): state.clear_temporary_refusal(); return answer(message.text) # refusal must not be appended`.",
+ "testStrategy": "tests/verify/route/test_v_H31_05.py::test_refusal_not_glued_to_answer — arrange a temporary refusal followed by a real text message carrying the `replaces` flag; assert the controller response equals the real text answer alone and does not contain the refusal string concatenated before/after it. Red before the fix (response contains glued refusal+answer), green after the fix (response is the answer only).",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

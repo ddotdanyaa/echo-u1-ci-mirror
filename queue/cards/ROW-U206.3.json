@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-U206.3",
+ "source_row": "U206",
+ "row_priority": "",
+ "order": 148,
+ "title": "Verify on the real family change: red neighbor caught, >=10x shorter list",
+ "description": "Validate the end-to-end acceptance of ROW-U206 on the one real family edit already used as evidence: run tools/affected_tests.py on that change, confirm the neighbor list is at least 10x shorter than the full set and that the red neighbor test from that edit is caught, then mark the row's sync17.11 state as confirmed after the cloud run.",
+ "details": "1. Replay the real family change (the one referenced in the Состояние field) against the current graph. 2. Run `python tools/affected_tests.py <changed files/functions from that edit>` and capture the printed list and counts. 3. Assert len(neighbors) * 10 <= full_count. 4. Run the printed neighbor tests and assert the known red neighbor test fails (is caught) before the fix and passes after. 5. Confirm the cloud run of the already-committed 7816c4ed (tools/affected_tests.py, tests/test_affected_tests.py) passes; update r5/I6.md and the row's sync17.11 state to 'confirmed'. No new product code — this is the acceptance evidence task. Pseudo-code: out = run('tools/affected_tests.py', real_change_args); assert out.neighbor_count * 10 <= out.full_count; assert 'known_red_neighbor' in out.tests; results = run_pytest(out.tests); assert 'known_red_neighbor' in results.failures_before_fix.",
+ "testStrategy": "tests/test_affected_tests.py::test_real_change_neighbors_tenx_shorter_and_red_caught — executes the script against the real family edit's changed inputs and asserts (a) ratio >=10x, (b) the red neighbor test name is in the emitted list, (c) running that test reproduces the red before the fix. Red before Task 1's logic is correct (wrong list / no red caught), green after the cloud run passes. This is the executable form of the row's 'готово, когда'.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

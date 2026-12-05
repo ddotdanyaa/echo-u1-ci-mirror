@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E21.1.3",
+ "source_row": "E21.1",
+ "row_priority": "P1",
+ "order": 85,
+ "title": "Cloud run evidence and owner-words traceability for E21.1",
+ "description": "Execute the облачной прогон (cloud run) for w5/I3 80b440b0, publish r5/I3.md evidence, and keep owner-word references ⟦OWNER_WORDS.md:N⟧ as live links so the P1 blocker can be closed.",
+ "details": "Trigger the cloud run for corpus w5/I3 at commit 80b440b0 (5 of 5 areas, two response lengths) and capture status().e21_1_ok=true in the run artifact. Write r5/I3.md recording: n1 and контроли reviewed, C:\\Lectures economics/accounting + history corpus synced under [sync17.11], 9-test suite results, and the прогон 18 outcome. Preserve owner-word links verbatim (⟦OWNER_WORDS.md:N⟧) in r5/I3.md and in any code comments referencing L29504 / R01 / критик 21:45. Do not fabricate a ControlledMedia test — the evidence explicitly states it does not exist yet.",
+ "testStrategy": "tests/corpus/dialogs/test_dialogs_corpus.py::test_cloud_run_artifact_has_e21_1_ok_true — red when the cloud artifact is missing or e21_1_ok is absent/false, green after the облачной прогон publishes the artifact; tests/corpus/dialogs/test_dialogs_corpus.py::test_r5_i3_md_preserves_owner_links — red when any ⟦OWNER_WORDS.md:N⟧ link is rewritten or dropped, green when all owner-word references remain as-is.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

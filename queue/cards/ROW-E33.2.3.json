@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E33.2.3",
+ "source_row": "E33.2",
+ "row_priority": "P0",
+ "order": 31,
+ "title": "Analyze sixth load failure (test_ear_shadow::test_an_endless_utterance_is_cut_and_goes_on_as_a_new_one) with cause and proof, matching the five prior failures",
+ "description": "The sixth failure under load — test_ear_shadow::test_an_endless_utterance_is_cut_and_goes_on_as_a_new_one (h6-report:137, h7-report) — must be dissected the same way as the five closed F5 failures: establish the root cause and a proof. Five closed F5 is not the complete list, so this sixth one needs the same treatment. Next action: A8-C (node 3r).",
+ "details": "1. Reproduce under load: run the test_ear_shadow test in a loop with concurrent pytest workers (simulate the 17:14 six-pytest slot) using the slot lock from task 2 to control the environment.\n2. Capture h6/h7-style report artifacts: full pytest output, faulthandler traceback (from task 2's faulthandler_timeout), and per-run exit codes from the fixed wrapper (task 1).\n3. Diff the sixth failure's signature against the five closed F5 failures: same assertion? same hang point? same resource (ear/shadow audio buffer, utterance cut boundary)? Identify whether it is a new root cause or a duplicate of a known one.\n4. Write the cause + proof into the node 3r record (A8-C): a minimal repro (e.g. a deterministic fixture that triggers the endless-utterance cut path under concurrency) and the assertion/evidence that fails.\n5. If it is a product bug, file a follow-up backlog row; if it is an environment/harness issue (e.g. slot collision), record it as resolved by task 2 and prove it no longer occurs with the lock.\nPseudo-code:\nfor i in range(N):\n    run pytest test_ear_shadow::test_an_endless_utterance... under load\n    capture exit_code, faulthandler dump\n    diff signature vs five_closed_f5_signatures.json",
+ "testStrategy": "pytest tests/test_sixth_failure_analysis.py::test_sixth_failure_has_recorded_cause_and_proof — assert the node 3r / A8-C record exists and contains both a 'cause' string and a 'proof' (repro command + expected failing assertion) for test_ear_shadow::test_an_endless_utterance_is_cut_and_goes_on_as_a_new_one, and that the repro command, when executed, reproduces the failure (red before fix: no recorded cause/proof, repro absent; green after: record present and repro fails as documented).",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

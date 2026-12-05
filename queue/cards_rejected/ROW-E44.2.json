@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E44.2",
+ "source_row": "E44",
+ "row_priority": "P1",
+ "order": 54,
+ "title": "Add year-question scene with zero matches in n1 and short confirmation for 'ты уверена' after correct answer",
+ "description": "Implement the scene with a question about the year (acceptance: 'сцена с вопросом о годе (в n1 0 совпадений)') and ensure 'ты уверена' after a correct answer yields a short confirmation, not '—' (1 of 8). Also handle the wrong year '1988' and correction '888' from call A3 20:34 (H6.4, H6.7).",
+ "details": "1. Create the year-question scene (scene A5 referenced for E21) where the user is asked about a year. 2. In n1 (the first node/turn of the scene), configure the matcher so there are 0 coincidences/matches for the expected answer — i.e., the correct year is not among the n1 match set. 3. Wire 'ты уверена' after a correct answer to a short confirmation path (e.g., 'Да, уверена.') instead of the '—' placeholder; confirm it counts as 1 of 8 in the confirmation set. 4. Add the wrong-year branch: user says '1988' -> dispute path; correction '888' -> accepted correction path, per A3 20:34 / H6.4 / H6.7. 5. Reuse the routing table from task 1 for the dispute/doubt phrases inside the scene. Pseudo-code: scene=Scene('year_question'); scene.node('n1').matcher.set_matches([]); scene.on_correct_answer().followup('ты уверена').reply(short_confirmation); scene.on_user('1988').route(DISPUTE); scene.on_user('888').route(CORRECTION).",
+ "testStrategy": "tests/verify/question/test_v_E44.py::test_year_scene_n1_zero_matches — runs the year scene, asserts matcher.match_count('n1') == 0; red when n1 has any match, green when zero. tests/verify/question/test_v_E44.py::test_ty_uverena_short_confirmation — after a correct answer, input 'ты уверена' and assert reply is a short non-'—' confirmation; red when reply is '—', green after the short-confirmation path. tests/verify/question/test_v_E44.py::test_wrong_year_1988_and_correction_888 — asserts '1988' routes to dispute and '888' routes to correction through real ControlledMedia.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

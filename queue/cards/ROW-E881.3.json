@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E881.3",
+ "source_row": "E881",
+ "row_priority": "P0",
+ "order": 23,
+ "title": "Add acceptance test suite mirroring the 'готово, когда' criteria and CI gate",
+ "description": "Provide the concrete, executable pytest acceptance tests that directly encode the row's 'готово, когда' field, and wire them as a CI gate so the row cannot be marked done while red.",
+ "details": "Add tests/acceptance/test_e881.py with two tests named exactly for the acceptance criteria: (1) test_after_20_turns_and_quiz_a_question_gets_correct_answer — end-to-end: feed 20 реплик through the real handler, run the quiz flow, send 'А?', assert the returned answer matches the recorded correct answer; (2) test_after_topic_change_answer_does_not_mix_old_question — set question A, change topic to B, send 'А?', assert the answer contains B's content and zero tokens from A's question/options (use a substring/embedding-free exact check on the option strings). Add these two test node IDs to the CI 'must be green' list (e.g., the existing pytest gate in CI config / Makefile target 'acceptance'). No new dependencies; use the project's existing test runner and CI config format. Document the red-before/green-after expectation in the test file's docstrings.",
+ "testStrategy": "Run pytest tests/acceptance/test_e881.py::test_after_20_turns_and_quiz_a_question_gets_correct_answer and tests/acceptance/test_e881.py::test_after_topic_change_answer_does_not_mix_old_question — both must be red on the unmodified codebase (fail with wrong/no answer) and green after tasks 1-2 land; CI gate fails the build if either node is red.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

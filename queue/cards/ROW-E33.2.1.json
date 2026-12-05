@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-E33.2.1",
+ "source_row": "E33.2",
+ "row_priority": "P0",
+ "order": 31,
+ "title": "Fix lowpri_pytest.ps1 wrapper exit code: non-zero on red run",
+ "description": "Ensure the PowerShell wrapper lowpri_pytest.ps1 returns a non-zero exit code when the underlying pytest run fails (red run). Currently it can return 0 on a failing run because Start-Process -PassThru may leave $p.ExitCode empty; the existing line 15 'exit $p.ExitCode' is unreliable. Nodes 14 and 15a route through this wrapper, so a red suite can look green. Acceptance: a deliberately red test yields a non-zero wrapper exit code.",
+ "details": "1. Locate lowpri_pytest.ps1 in the scripts directory (owner words: f5-report.md:101; next action A4 in node C0, first, record in scripts).\n2. Replace the fragile 'exit $p.ExitCode' path with an explicit, robust exit-code resolution: after Start-Process -PassThru -Wait, read $p.ExitCode; if it is $null or empty, fall back to $LASTEXITCODE; if still empty, treat as failure (exit 2) because a run without a result must not be reported as success (matches red_ratchet: run without result = code 2, per w5/I7 47b981e5).\n3. Add an explicit $ErrorActionPreference='Stop' guard and a try/catch that maps any unhandled exception to exit 3.\n4. Write a small fixture: a deliberately failing pytest (e.g. tests/red_fixture::test_always_fails) and a passing one; run the wrapper against each in CI and assert the wrapper process exit code is non-zero for the red fixture and 0 for the green one.\n5. Record the change in scripts/CHANGELOG or the node C0 entry as required by next action A4.\nPseudo-code:\n$p = Start-Process -FilePath pytest -ArgumentList $args -PassThru -Wait -NoNewWindow\n$code = $p.ExitCode\nif ($null -eq $code -or $code -eq '') { $code = $LASTEXITCODE }\nif ($null -eq $code -or $code -eq '') { $code = 2 }\nexit $code",
+ "testStrategy": "pytest tests/test_lowpri_wrapper.py::test_wrapper_exits_nonzero_on_red_run — run lowpri_pytest.ps1 against tests/red_fixture::test_always_fails; assert wrapper exit code != 0 (red before fix: wrapper returns 0 on the red fixture; green after fix: returns non-zero). Also tests/test_lowpri_wrapper.py::test_wrapper_exits_zero_on_green_run against a passing fixture.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

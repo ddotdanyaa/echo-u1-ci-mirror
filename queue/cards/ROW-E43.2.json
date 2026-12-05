@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-E43.2",
+ "source_row": "E43",
+ "row_priority": "P1",
+ "order": 53,
+ "title": "Behavioral replay acceptance on fake clock: job refusal on final, spare H7, two refusals + new replica during second job",
+ "description": "Implement the behavioral replay suite that proves the acceptance criteria (готово, когда) on a fake clock, not a constants sum: no-final case, job refusal on final and retry job, spare H7 path, and two refusals followed by a new replica arriving during the second job; listener decision <= 8 s from end of speech OR second job keeps the remainder OR 13.9 s is recorded as coordinator decision.",
+ "details": "1. Build a fake-clock harness around the real controller (no mocks of the hold path itself); replay scripts from w3-replays. 2. Case A (no final): feed speech end, advance clock, assert listener decision event timestamp - speech_end <= 8.0 s. 3. Case B (refusal on final + retry): first job refuses on final, second job starts with the clamped budget from Task 1; assert second job deadline = min(FIRST_TEXT_S, max(1.5, 8.0 - elapsed)). 4. Case C (spare H7): trigger the H7 spare path and assert its own wait does not push total past 8.0 s from speech end. 5. Case D (two refusals + new replica during second job): two refusals, then a new replica utterance arrives mid-second-job; assert the new replica resets the speech_end baseline and the 8 s budget restarts from the new end-of-speech. 6. Threshold check per acceptance: assert at least one of {listener_decision_delta <= 8.0, second_job_remaining_budget > 0, recorded_coordinator_decision == 13.9}. 7. Keep test_w3_replays strict xfail for the 13.9 s case; do NOT apply proposals/T/E43_drop_stale_xfail.patch unless cloud run shows XPASS.",
+ "testStrategy": "tests/test_w3_replays.py::test_e43_no_final_decision_within_8s — replay on fake clock, assert decision delta <= 8.0 s; red at 13.9 s before Task 1 patch, green after. tests/test_w3_replays.py::test_e43_two_refusals_new_replica_resets_budget — two refusals then replica during second job, assert budget restarts from new speech end; red without the reset path, green with it. tests/test_w3_replays.py::test_e43_threshold_disjunction — assert the acceptance disjunction (<=8 s OR remainder OR 13.9 recorded) holds for every replay fixture; red if any fixture violates all three branches.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

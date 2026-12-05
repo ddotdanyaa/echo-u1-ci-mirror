@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-E19.1.2",
+ "source_row": "E19.1",
+ "row_priority": "P1",
+ "order": 82,
+ "title": "Подготовить окружение облачного прогона реплея E19.1 (w5/H, настоящий serve через Host)",
+ "description": "Обеспечить исполняемость приёмочного реплея строки E19.1: поднять сцену финальной сборки с настоящим serve через Host (tests/test_w5_h_e19_1.py), загрузить базу d593f6f8 / коммит d4994de9, зафиксировать настройки до разрыва (RECONNECT_WINDOW_S=120, файлы controlled_media.py:1128-1139), подготовить состояние «живой spare H7» и разрыв посреди плана и посреди job.",
+ "details": "Шаги: 1) клонировать коммит e8c1dcf (строки прочитаны 17:10) и проверить наличие tests/test_w5_h_e19_1.py; 2) развернуть w5/H на d4994de9 (база d593f6f8) с настоящим serve через Host — не мок; 3) собрать контроллер на тех же файлах (controlled_media.py:1128-1139, RECONNECT_WINDOW_S=120); 4) поднять в процессе ear_unasked (:752), call_began (:771), правило _plan_stands и spare H7; 5) ввести разрыв посреди плана на кандидате (не проверялся ранее) и отдельно посреди job; 6) зафиксировать снимок настроек и часов вопроса до разрыва для сравнения после переподключения. Псевдокод: run_scene(commit='d4994de9', base='d593f6f8', serve=HostReal(), spare='H7.alive', cut_at='plan_mid'|'job_mid'); snapshot_settings(); snapshot_question_clock().",
+ "testStrategy": "tests/test_w5_h_e19_1.py::test_scene_boots_with_real_serve — до правки красный (сцена финальной сборки с настоящим serve через Host не поднимается на d4994de9), после правки зелёный: процесс держит spare H7, ear_unasked:752, call_began:771, _plan_stands, RECONNECT_WINDOW_S=120; снимок настроек снимается без ошибок.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

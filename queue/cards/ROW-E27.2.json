@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-E27.2",
+ "source_row": "E27",
+ "row_priority": "P1",
+ "order": 51,
+ "title": "Bring table A02 §5 to verification (Haiku) and close the A-family open items",
+ "description": "The next action for E27 is to take table A02 §5 to verification (Haiku). The cache (answer_reuse not read by fast_text) and native-search items are explicitly NOT covered by the E27 test and are open at the A family. This task drives the A02 §5 table to a verified state and closes the open cache/native-search items that the sentinel test left open.",
+ "details": "1. Open table A02 §5 (doc) and enumerate every row that is still 'open' or 'partially' covered (V3 row, cache row, native-search row). 2. For each row, write a small acceptance check under the A-family test directory (e.g. tests/verify/answer/test_a02_section5.py) that asserts the row's 'done when' condition. 3. Run the Haiku verification pass: execute the A-family checks on the current SHA and record pass/fail per row. 4. For the cache row: assert answer_reuse is read by fast_text on a real historical query (this is the open item the E27 test did not cover). 5. For the native-search row: assert native-search is in the call path for a live call (also not covered by E27). 6. Update the A02 §5 table statuses to 'verified' only where the check is green; leave non-green rows explicitly 'open' with the failing test ID. Pseudo-code: for row in A02_SECTION5_ROWS: test = f'test_a02_section5_{row.id}'; result = run_on_sha(test, current_sha); table.set_status(row.id, 'verified' if result.green else 'open').",
+ "testStrategy": "tests/verify/answer/test_a02_section5.py::test_a02_section5_cache_read_by_fast_text — red before the cache wiring from task 1 is confirmed in the A-family context, green after answer_reuse is demonstrably read by fast_text on a historical query. tests/verify/answer/test_a02_section5.py::test_a02_section5_native_search_in_call_path — red before native-search is placed in the call path, green after a live call routes through native-search. Each row of table A02 §5 gets one named test; the table is the acceptance artifact.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

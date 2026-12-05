@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-E19.2",
+ "source_row": "E19",
+ "row_priority": "P1",
+ "order": 45,
+ "title": "STOP сохраняется и reconnect не двигает дважды",
+ "description": "Реализовать сохранение состояния STOP и гарантировать, что reconnect не перемещает позицию дважды. Основа — приёмка строки E19: «STOP сохраняется; reconnect не двигает дважды».",
+ "details": "Добавить персистентное поле состояния STOP в модель сессии (например, SQLite/JSON по существующей схеме бэклога). В обработчике reconnect проверять флаг STOP и счётчик перемещений: перемещение позиции выполняется только если счётчик == 0, после чего счётчик инкрементируется атомарно (транзакция/блокировка). Псевдокод: if session.stop: return; if session.reconnect_moves == 0: session.pos = target; session.reconnect_moves += 1. Использовать существующий `progress_notes.py` как точку интеграции, добавив замер (ранее отсутствовал).",
+ "testStrategy": "tests/test_w5_m_e19.py::test_stop_persisted — красный до правки: после STOP и перезапуска сессии флаг не сохраняется; зелёный после: флаг присутствует в БД. tests/test_w5_m_e19.py::test_reconnect_moves_once — красный: повторный reconnect сдвигает позицию дважды; зелёный: второй reconnect не меняет позицию.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

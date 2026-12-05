@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-E05.3",
+ "source_row": "E05",
+ "row_priority": "P1",
+ "order": 37,
+ "title": "Не смешивать шкалы времени и не выдавать диагностическую метрику за продуктовую",
+ "description": "Гарантировать, что раскладка задержки не смешивает шкалы (секунды владельца «15 секунд», «30–40 с на телефоне» vs миллисекунды/тики журнала) и что `latency_layers.py` не используется как продуктовая метрика (U167).",
+ "details": "Псевдокод: function check_scales(row): for each time column: assert unit declared and consistent; assert no column mixes s and ms; assert latency_layers.py output is labelled 'diagnostic_only', not surfaced as product metric. Вывод диагностики помечать diagnostic_only и не складывать с продуктовыми секундами первого токена (медиана 0,9 с). Ссылки на слова владельца ⟦OWNER_WORDS.md:L22834⟧, ⟦OWNER_WORDS.md:L23135⟧ оставить как есть в комментариях/журнале.",
+ "testStrategy": "tests/test_e05_scales.py::test_scales_not_mixed_and_diagnostic_separated — подать строку со смешанными шкалами (одна колонка в с, другая в мс без единицы) и диагностический вывод latency_layers.py; тест красный до правки (смешение допускается, диагностика выдаётся за продукт), зелёный после (смешение отклонено, диагностика помечена diagnostic_only и не суммируется с продуктовой метрикой).",
+ "priority": "medium",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

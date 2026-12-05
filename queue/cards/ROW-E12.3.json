@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-E12.3",
+ "source_row": "E12",
+ "row_priority": "P1",
+ "order": 41,
+ "title": "Подсказка в микрофоне не засчитывается ни как ACK, ни как вопрос на профиле выпуска (own_voice_guard=drop)",
+ "description": "Гарантировать, что на профиле выпуска подсказка, попавшая в микрофон, не засчитывается ни как ACK, ни как вопрос: на реплее с записанной утечкой таких засчётов 0 (L7375, L10109; E33.1 test_cue_in_flight). Учесть, что w3-replays держит это только при own_voice_guard=drop, а по умолчанию shadow (settings.py:91, SETTINGS.md:102) засчитывается; шаг 0 D-5 открывает микрофон во время подсказки.",
+ "details": "В обработчике микрофона (шаг 0 D-5) при открытии во время активной подсказки применять политику из settings.py:91: для профиля выпуска (w3-replays) принудительно own_voice_guard=drop — отбрасывать аудиокадры первых 1,5 с после подсказки (окно 37–57 % MAP11, начало повтора может теряться — не отбрасывать дольше 1,5 с). При drop: кадры не маршрутизируются ни в ACK-классификатор, ни в вопросный классификатор (счётчики не инкрементируются). При shadow (живой профиль, ключа нет) поведение не менять. Псевдокод: if cue_active and frame.age < 1.5s and profile=='release' and guard=='drop': drop_frame(); return. Не добавлять ключ в живой профиль.",
+ "testStrategy": "tests/verify/kind_b/test_v_E12.py::test_cue_in_flight_replay_zero_counts — на реплее с записанной утечкой (L7375, L10109) при own_voice_guard=drop на профиле w3-replays: до правки засчётов >0 (красный), после правки assert ack_count==0 and question_count==0 (зелёный). Отдельный тест: при shadow по умолчанию засчёт остаётся (поведение не сломано).",
+ "priority": "medium",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

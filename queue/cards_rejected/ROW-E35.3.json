@@ -3,18 +3,15 @@
  "source_row": "E35",
  "row_priority": "P0",
  "order": 3,
- "title": "Validate end-to-end replay n1_03 s9-s18 and PRT-4 under ControlledMedia integration",
- "description": "Execute full replay test on n1_03 segments s9–s18 under ControlledMedia to ensure zero dropped new questions and no stale chunks (>30s) bleeding into fresh dialogue.",
- "details": "Integrate the updated halt/resume guards with the cloud-ready test runner environment w5/V2 using ControlledMedia. Replay scenario n1_03 steps s9 through s18 and PRT-4. Ensure that new user questions are never dropped and stale chunks older than 30s (e.g., 71.5s, 73.8s, 172.5s) are suppressed completely.",
- "testStrategy": "pytest tests/verify/question/test_v_E35.py::test_replay_n1_03_s9_s18_no_dropped_question executes n1_03 replay s9-s18 via ControlledMedia, confirming red prior to E35 fix verification and green upon validation.",
- "priority": "medium",
- "dependencies": [
-  "1",
-  "2"
- ],
+ "title": "NOT_CODE: причина — приёмка через реплей n1_03 и облачный прогон, ждёт не код, а прогон и сверку коммита E35",
+ "description": "Приёмка строки: реплей n1_03 s9–s18; правило возврата только если новее ответа не было, <30 с, слушатель был на нём; ПРТ-4: новый вопрос не теряется. Состояние: блокер, реализовано на ветке H6 п.2 781c924 в integ-c15, не выложено, сервером не проверено; внесено (тест-страж, ID не закрыт), ждёт облачного прогона w5/V2 1dd420bc; тест tests/verify/question/test_v_E35.py через настоящий ControlledMedia; тест-страж в базе d593f6f8, исправляющего коммита «E35:» нет или не сверен, красный = карточка; отчёт r5/V2.md. Это прогон/проверка/организационное действие, не код продукта.",
+ "details": "Не порождать задачи реализации. Одна задача с префиксом «NOT_CODE:» и пустой testStrategy. Строка не описывает новую реализацию: код уже на ветке (781c924), требуется облачный прогон, сверка коммита «E35:», закрытие ID тест-стража и отчёт r5/V2.md — действия проверки и владельца.",
+ "testStrategy": "",
+ "priority": "low",
+ "dependencies": [],
  "parent_task": null,
  "origin": "task-master",
  "target": "claude/one",
  "status": "rejected",
- "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+ "reason": "не код: причина — приёмка через реплей n1_03 и облачный прогон, ждёт не код, а прогон и сверку коммита E35"
 }

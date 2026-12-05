@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-U19.2",
+ "source_row": "U19",
+ "row_priority": "",
+ "order": 119,
+ "title": "Фоновая загрузка LangEngine и интеграция модели sherpa-en-int8 (ветка u13, коммиты 523e79d…83e8dc5)",
+ "description": "Код продукта уже существует в ветке u13 (в master, не выложено, ждёт полного прогона): язык реплики по облачному тексту, голос Zira/David, answer_lang/tts_lang off по умолчанию. Необходимо обеспечить фоновую загрузку LangEngine (бюджет 2 с превышен: 6,5 с — только фоновая загрузка допустима) и подключение выбранной модели sherpa-en-int8 из %LOCALAPPDATA%/hermes-echo/models/sherpa-en-int8.",
+ "details": "Реализовать/подтвердить в ветке u13: (1) LangEngine загружается строго в фоне, не блокируя старт (6,5 с > бюджет 2 с); (2) путь к модели берётся из %LOCALAPPDATA%/hermes-echo/models/sherpa-en-int8 (kroko-2025-08-06, sherpa-onnx, int8); (3) en-20M НЕ используется (теряет начало фразы: «S ASSETS»); (4) флаги ear_en, answer_lang, tts_lang по умолчанию off/shadow; (5) SAPI-аудио: «deferred tax assets», «What are deferred tax assets in IFRS?», «Why?» распознаются точно. Псевдокласс: LangEngine.load_async(model_path=os.environ['LOCALAPPDATA']+'/hermes-echo/models/sherpa-en-int8', blocking=False).",
+ "testStrategy": "tests/test_langengine_bg_load.py::test_langengine_loads_in_background — до правки загрузка блокирует старт >2 с (красный); после правки LangEngine стартует в фоне, основной поток не ждёт, модель sherpa-en-int8 загружена из указанного пути (зелёный). tests/test_sapi_en.py::test_sapi_deferred_tax_assets — до правки фраза «deferred tax assets» распознаётся неточно (красный); после правки три SAPI-фразы распознаются точно (зелёный).",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

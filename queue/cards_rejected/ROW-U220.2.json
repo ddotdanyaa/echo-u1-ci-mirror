@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-U220.2",
+ "source_row": "U220",
+ "row_priority": "",
+ "order": 154,
+ "title": "NOT_CODE: облачный прогон приёмки w6/I8 (skipped=0) и подтверждение загрузки данных U1/05_WORK/materials_stage_friends_v2/ в ECHO",
+ "description": "Организационная/проверочная работа на хосте и в облаке: убедиться, что сборка и каталог материала для друзей (tools/build_material_friends.py, tests/registry/test_i8_friends_material.py) проходят облачный прогон с skipped=0, и что данные 164 546 знаков из U1/05_WORK/materials_stage_friends_v2/ загружены в ECHO (сейчас НЕ загружены). Не является кодом продукта — проверка на хосте/в облаке и правка статуса.",
+ "details": "1) Запросить облачный прогон w6/I8 по коммиту «I8 (U220 U114 U46 E83)» (13f60053, не слит в w6-int3); 2) в отчёте прогона проверить skipped=0 для tests/registry/test_i8_friends_material.py (молча пропускается без папки — в облаке это видно как skipped); 3) подтвердить владельцу, что каталог собран и данные material_stage_friends_v2 загружены в ECHO; 4) обновить состояние строки 1876 (ждёт облачного прогона → внесено/доказано). Кода не писать.",
+ "testStrategy": "",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "не код: облачный прогон приёмки w6/I8 (skipped=0) и подтверждение загрузки данных U1/05_WORK/materials_stage_friends_v2/ в ECHO"
+}

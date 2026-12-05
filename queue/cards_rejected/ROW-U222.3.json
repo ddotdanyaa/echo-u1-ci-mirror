@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-U222.3",
+ "source_row": "U222",
+ "row_priority": "",
+ "order": 155,
+ "title": "NOT_CODE: внесение sync17.11 ждёт облачного прогона L4 — не код продукта",
+ "description": "Состояние «[sync17.11] внесено, ждёт облачного прогона: L4 (r6/L4.md, причина r6/RC2.md): openOrders больше не режет до 12, подкоманды reconcile/escalate, безопасные приказы с меткой T (журнал и ledger) act исполняет сам; опасное только в *_deferred.md; controller-product не в git; доверие папке controller-product (hasTrustDialogAccepted) — запрет безопасности, владелец; живой тик не гонялся» — это ожидание облачного прогона и решение владельца, не задача реализации кода продукта.",
+ "details": "Не реализовывать код. Дождаться облачного прогона L4, проверить, что openOrders не режет до 12, подкоманды reconcile/escalate доступны, безопасные приказы с меткой T исполняются act сам (журнал и ledger), опасное только в *_deferred.md, controller-product не в git, hasTrustDialogAccepted — запрет безопасности владельца, живой тик не гонялся. Ссылки владельца оставить как есть. testStrategy пустая.",
+ "testStrategy": "",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "не код: внесение sync17.11 ждёт облачного прогона L4 — не код продукта"
+}

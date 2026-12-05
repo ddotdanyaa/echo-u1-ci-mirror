@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-E33.2.2",
+ "source_row": "E33.2",
+ "row_priority": "P0",
+ "order": 31,
+ "title": "Implement slot lock: second heavy pytest waits, queue is visible; faulthandler_timeout and stop only own PID after 10 min idle",
+ "description": "Enforce the slot rule (currently held only by words): at 17:14 six different pytest runs collide. Add a slot lock so a second heavy run waits instead of starting, and the waiting queue is visible. Also add faulthandler_timeout and a stop mechanism that terminates only the wrapper's own PID after 10 minutes with no progress (no movement), addressing the hang: Q1R, one run 7 min at 1.1 s CPU, another stuck at 84% without a result.",
+ "details": "1. Create scripts/slot_lock.py (or a PowerShell module used by lowpri_pytest.ps1) implementing a named mutex / file lock per slot (e.g. slot 'heavy').\n2. On start, acquire the lock non-blocking; if held, append the requesting PID + start time to a visible queue file (e.g. .slot_queue.jsonl) and block (or poll) until the lock is released; print queue position to stdout so it is observable.\n3. On lock release, the next waiter acquires and removes its queue entry.\n4. Integrate faulthandler: pass --faulthandler-timeout=<seconds> to pytest (or set faulthandler_timeout in pytest.ini) so a hung test dumps tracebacks.\n5. Add a watchdog in the wrapper: record a heartbeat (mtime of a .slot_heartbeat file) each time pytest produces output; if 10 minutes pass with no movement (no heartbeat update), kill only the wrapper's own pytest child PID (not other processes) using taskkill /PID $ownPid.\n6. Keep the lock file under a well-known path (e.g. .echo_slot) and document the rule in the same scripts record as task 1.\nPseudo-code:\nlock = filelock.FileLock('slot_heavy.lock', timeout=0)\nif not lock.acquire(blocking=False):\n    queue_append(pid, now); wait(lock); queue_remove(pid)\nwatchdog: if now - heartbeat_mtime > 600s: kill(child_pid)",
+ "testStrategy": "pytest tests/test_slot_lock.py::test_second_heavy_waits_and_queue_visible — start a first heavy pytest holding the slot, then start a second; assert the second does not begin pytest execution until the first releases, and assert .slot_queue.jsonl contains the second's PID/entry while waiting (red before fix: both run concurrently, queue empty; green after: second waits, queue shows it). pytest tests/test_watchdog.py::test_stop_only_own_pid_after_10min_idle — launch wrapper with a pytest that hangs with no output; fake clock/heartbeat so 10 min idle elapses; assert only the wrapper's own child PID is killed and exit code is non-zero, other processes untouched.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

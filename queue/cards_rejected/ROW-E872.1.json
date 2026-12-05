@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-E872.1",
+ "source_row": "E872",
+ "row_priority": "P0",
+ "order": 20,
+ "title": "NOT_CODE: строка про исследование/диагностику поведения search_identity.same_meaning, не про код продукта",
+ "description": "Строка E872 описывает дефект различия ролей слов в same_meaning, но формулировка и источник (слова владельца roots/out/w4b.json, состояние 'новая') не содержат требований к изменению кода продукта; это диагностическая/исследовательская запись бэклога.",
+ "details": "Вернуть ровно одну задачу с префиксом NOT_CODE: согласно инструкции; testStrategy оставить пустой, так как строка не про код продукта.",
+ "testStrategy": "",
+ "priority": "medium",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "не код: строка про исследование/диагностику поведения search_identity.same_meaning, не про код продукта"
+}

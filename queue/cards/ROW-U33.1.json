@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-U33.1",
+ "source_row": "U33",
+ "row_priority": "",
+ "order": 131,
+ "title": "Define and persist comparable-run identity and completion fact schema",
+ "description": "Implement the data model and persistence fields required to identify a comparable replay run: version, profile, flags, input hash, verifier hash, output directory, and completion fact. This is the foundation for isolating replay results and deciding whether a run is complete and comparable.",
+ "details": "Add a structured record (e.g., a dataclass or pydantic model named ComparableRunRecord) with fields: version (str), profile (str), flags (list[str] or frozenset[str]), input_hash (str), verifier_hash (str), output_dir (str), completed (bool). Persist it alongside the replay output (e.g., JSON file <output_dir>/.run_record.json) written atomically: write to a temp file then os.replace. On read, deserialize and treat missing/corrupt file as completed=False. Do not add any comparison logic yet; only the schema, serialization, and a factory function make_record(version, profile, flags, input_hash, verifier_hash, output_dir, completed) -> ComparableRunRecord. Keep the existing clean-run and locking mechanism untouched per the state note 'reuse clean run and existing locking mechanism'.",
+ "testStrategy": "tests/test_run_record.py::test_record_roundtrip_persists_all_seven_fields — create a record with distinct values for all seven fields, persist to a temp dir, reload, and assert every field matches and completed is True; red before the schema exists (import/attribute error), green after. tests/test_run_record.py::test_missing_record_file_is_not_completed — point loader at a non-existent path and assert it returns completed=False rather than raising.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

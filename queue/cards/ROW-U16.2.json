@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-U16.2",
+ "source_row": "U16",
+ "row_priority": "",
+ "order": 118,
+ "title": "Узкий перехват ImportError в запасном пути по словам-числам (int1: 7d762862)",
+ "description": "По замечанию CRITIC_K (r6/CRITIC_K.md): ловить ImportError узко в запасном пути по словам-числам (в int1: 7d762862), чтобы не маскировать прочие ошибки при отсутствии razdel в облаке. Код в ветке u13 (523e79d…83e8dc5), в master; тесты: tests/test_classifier.py::test_u16_own_number_range_portion_is_numeric.",
+ "details": "В модуле запасного пути (слова-числа) заменить широкий except (except Exception / bare except) на except ImportError (или except ImportError as e) вокруг импорта razdel; не перехватывать NameError/TypeError/ValueError. Псевдокод: try: import razdel except ImportError: razdel = None; if razdel is None: fallback_word_numbers(...). Проверить, что при отсутствии razdel срабатывает запасной путь, а при прочих исключениях ошибка пробрасывается. Флаги number_ranges/по умолчанию off/shadow не менять.",
+ "testStrategy": "tests/test_classifier.py::test_u16_own_number_range_portion_is_numeric — красный до правки: при подмене razdel на модуль, бросающий ValueError, широкий except глотает ошибку и тест падает/молчит; зелёный после: узкий except ImportError пробрасывает ValueError, тест зелёный. Дополнительно локальный pytest: tests/test_u16_ranges_said.py (P w6) для диапазонов/римских (XIII–XV) — без изменений поведения.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

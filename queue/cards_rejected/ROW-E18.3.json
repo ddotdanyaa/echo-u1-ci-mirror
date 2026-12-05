@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E18.3",
+ "source_row": "E18",
+ "row_priority": "P1",
+ "order": 44,
+ "title": "Verification and End-to-End Test Suite for ROW-E18",
+ "description": "Finalize and run cloud validation suite tests/verify/question/test_v_E18.py covering why/example/objection scenarios and scene recovery.",
+ "details": "Execute and validate end-to-end cloud test run of tests/verify/question/test_v_E18.py. Verify that spoken utterances (why, example, objection, implicit yes/no) reflect what was actually said and partial progress is retained across dialogue scenes.",
+ "testStrategy": "pytest tests/verify/question/test_v_E18.py - runs complete verification suite for ROW-E18. Red prior to context and scene state changes, green after full integration.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

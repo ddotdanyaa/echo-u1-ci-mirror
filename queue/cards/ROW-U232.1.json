@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-U232.1",
+ "source_row": "U232",
+ "row_priority": "",
+ "order": 161,
+ "title": "Restore and reconcile all pre-existing tests on a single SHA without weakening requirements",
+ "description": "Ensure every previously existing test is present in the current suite (count before/after matches), all pass on one unified SHA, and any remaining red test is explicitly documented with a reason and an ID. No requirement relaxation is allowed.",
+ "details": "1) Freeze the current HEAD SHA and record the baseline test count from the last known-good manifest (git tag/artifact).\n2) Run the full suite on the frozen SHA; capture pass/fail per test.\n3) For each missing test (count delta), restore the original test file from git history / BACKLOG_ECHO.md references; do NOT stub or soften assertions.\n4) For each red test: write a one-line cause + a stable ID (e.g., REDC-<n>, REDD-<n>) into REDC/REDD ledger; do not 'fix' by deleting assertions.\n5) Iterate until: count_before == count_after AND (zero red OR every red has cause+ID).\nPseudo-code:\nfor test in baseline_tests:\n  if not present_in_current_tree(test.id): restore_from_git(test.id)\nrun_suite()\nfor result in failures:\n  ledger.append(id=result.id, cause=classify(result.trace))\nassert count_before == count_after\nassert all(r.green or r.ledger_entry for r in results)",
+ "testStrategy": "pytest::tests/test_suite_reconciliation.py::test_counts_match_before_after — fails (red) when the number of tests in the current tree differs from the recorded baseline count; passes (green) once every missing test is restored and counts are equal.\npytest::tests/test_suite_reconciliation.py::test_no_unexplained_red — fails when any red test lacks a cause+ID in the REDC/REDD ledger; passes when zero red remain or every red has a ledger entry.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

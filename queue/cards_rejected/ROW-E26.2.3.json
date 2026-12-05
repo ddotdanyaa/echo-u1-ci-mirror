@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-E26.2.3",
+ "source_row": "E26.2",
+ "row_priority": "P0",
+ "order": 27,
+ "title": "NOT_CODE: правка бэклога/статуса строки E26.2 и E24 — не код продукта",
+ "description": "Приёмка строки E26.2 требует: «строка в E24: Interrupt, затем завершить звонок; до нажатия device gate unknown»; «после Interrupt план сам не возвращается» остаётся xfail strict, названо (test_fn_5_07, test_w3_replays). Это правка бэклога/статуса, не код продукта.",
+ "details": "Не является задачей разработки кода. Внести в строку E24 запись «Interrupt, затем завершить звонок»; пометить device gate как unknown до нажатия; оставить strict xfail для «после Interrupt план сам не возвращается» с явным именем (test_fn_5_07, test_w3_replays). Ссылки на слова владельца оставлены как есть: ⟦OWNER_WORDS.md:N⟧.",
+ "testStrategy": "",
+ "priority": "low",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "не код: правка бэклога/статуса строки E26.2 и E24 — не код продукта"
+}

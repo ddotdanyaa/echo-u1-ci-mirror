@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-U11.1",
+ "source_row": "U11",
+ "row_priority": "",
+ "order": 115,
+ "title": "NOT_CODE: организационная строка бэклога — выписывание механик из уже открытого кода доноров, код и тест продукта не требуются",
+ "description": "Строка BACKLOG_ECHO.md:1651 (ROW-U11) фиксирует, что код доноров уже открыт агентами (gh api), источники файл:строка записаны в MECHANICS_HARVEST.json, а по состоянию на sync17.11 внесено как документ; код и тест не нужны (сделано ранее в MECHANICS_HARVEST.json, research/raw), остались только Glass и Moshi/Ultravox и правка r5/I10.md. Это не задача разработки кода продукта, а работа с бэклогом/документацией: выписать механики со ссылкой на код. Поэтому по правилам возвращается ровно одна задача с префиксом NOT_CODE: и пустой testStrategy.",
+ "details": "Не писать код и не создавать pytest. Проверить, что для каждой механики из формулировки (телесуфлёры, edlib, transitions/pipecat-flows, livekit agents/перебивание, model2vec/rubert-tiny2/fastembed/rank_bm25, yargy, пары NeMo ITN, а также оставшиеся Glass и Moshi/Ultravox) в MECHANICS_HARVEST.json есть запись с источником файл:строка; дополнить недостающие ссылки по Glass и Moshi/Ultravox; внести правку в r5/I10.md; оставить слова владельца ссылками вида ⟦OWNER_WORDS.md:N⟧ как есть. Обновить статус строки 1651 на «готово» только когда механики выписаны со ссылкой на код.",
+ "testStrategy": "",
+ "priority": "medium",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "не код: организационная строка бэклога — выписывание механик из уже открытого кода доноров, код и тест продукта не требуются"
+}

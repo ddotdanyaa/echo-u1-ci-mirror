@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E33.3.2",
+ "source_row": "E33.3",
+ "row_priority": "P1",
+ "order": 88,
+ "title": "NOT_CODE: строка E33.3 — проверка на телефоне/облаке «3 из 3 на тихой» не сделана, не код продукта",
+ "description": "Доказательства строки указывают: «проходит один» сейчас не чистая база, облачный прогон 980c85a0 зелёный только в 1 прогоне, «3 из 3 на тихой» не сделано. Это проверка на телефоне/облаке и правка статуса бэклога, а не код продукта; по правилам — одна NOT_CODE-задача с пустой testStrategy.",
+ "details": "Не писать код. Зафиксировать одной задачей с префиксом «NOT_CODE:»: причина — проверка устойчивости 4 flaky-тестов (test_ear_shadow::…endless_utterance…, test_r_vad_modes::…event_loop_keeps_running…, test_s0_onset_modes::…released_on_time…, test_s6_ack_properties::…same_turn…) на облачном прогоне и телефоне, «3 из 3 на тихой» не выполнено, статус блокера/«действует» и правка бэклога — организационное действие владельца. Ссылки ⟦OWNER_WORDS.md:N⟧ оставить как есть. testStrategy пустая.",
+ "testStrategy": "",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "не код: строка E33.3 — проверка на телефоне/облаке «3 из 3 на тихой» не сделана, не код продукта"
+}

@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-E10.1",
+ "source_row": "E10",
+ "row_priority": "P1",
+ "order": 39,
+ "title": "Implement tail and position preservation for new ECHO-SYNCHRON variants",
+ "description": "Core logic for ROW-E10: new variants must preserve the tail (хвост) and position (позиция) after a cut/обрыв, ensuring a lowercase letter after the cut is handled correctly without losing state.",
+ "details": "Implement the variant handler in the ECHO-SYNCHRON replay path (node 9р, A1-Р replay). On cut/обрыв, persist tail buffer and position index before truncation; on resume, restore both so the lowercase-after-cut case (K/A red variant from r6/Q.md) is no longer lost. Keep the existing guard test tests/verify/question/test_v_E10.py w5/V2 1dd420bc as the sentinel. Do not change Q w6 code paths (forecast-only red). Pseudo-code: on_cut() -> save tail=buffer[cursor:], pos=cursor; state.commit(); on_resume() -> buffer.restore(tail); cursor=pos; emit_lowercase_check(). Adhere strictly to the existing test file location and ID convention.",
+ "testStrategy": "tests/verify/question/test_v_E10.py::test_new_variant_preserves_tail_and_position — red before fix (new variant loses tail/position after cut, lowercase after cut dropped), green after (tail and position restored on resume, lowercase-after-cut variant retained). Run pytest tests/verify/question/test_v_E10.py.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

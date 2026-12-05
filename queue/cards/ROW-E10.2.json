@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-E10.2",
+ "source_row": "E10",
+ "row_priority": "P1",
+ "order": 39,
+ "title": "Suppress stale old results from being voiced (G3 round 2, stale 22→3)",
+ "description": "Ensure old/stale results are not озвучиваются (voiced) — the acceptance condition 'старые результаты не озвучиваются'. Blocks the partially-stale G3 round 2 path and the polluted holdout.",
+ "details": "Add a staleness gate in the voice/output path: before voicing a result, check its generation round/sequence against the current live round (stale 22→3 means round 22 superseded by 3). If result.round != current_round, skip voice and log suppression. Wire into the holdout path so the 'загрязнён' holdout is excluded from voicing. Pseudo-code: voice(result) -> if result.round != state.current_round: log_suppressed(result.id); return; speak(result). Do not alter the forecast-only Q w6 red variant code.",
+ "testStrategy": "tests/verify/question/test_v_E10.py::test_stale_result_not_voiced — red before fix (stale round-22 result is voiced), green after (stale result suppressed, only current-round result voiced). Run pytest tests/verify/question/test_v_E10.py.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

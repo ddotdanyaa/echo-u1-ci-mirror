@@ -3,10 +3,10 @@
  "source_row": "E33",
  "row_priority": "P0",
  "order": 1,
- "title": "Validate full test suite on unified release fingerprint",
- "description": "Execute the complete test suite against a single build fingerprint (Node 14op/15a) to verify zero failures across the entire codebase.",
- "details": "Run the full test suite under release fingerprint conditions. Ensure the test run yields 0 failed tests (re-evaluating the 12922 passed, 632 skipped, 214 xfailed baseline from run c15). If any product code modification is required during validation, generate a new fingerprint and re-run the full suite per node 15a guidelines.",
- "testStrategy": "Execute pytest across the complete repository test suite matching the environment from r6/ENV.md and r5/V5.md; confirm result status reports 0 failed, verifying lock test tests/verify/legacy/test_v_E33.py::test_full_suite_fingerprint.",
+ "title": "Подготовить отпечаток выпуска и зафиксировать полный набор на одном SHA",
+ "description": "Обеспечить состояние «готово, когда»: полный набор с passed/failed/skipped/xfail выполнен на одном отпечатке выпуска; красные прогоны (w6/fakes 015da78c, redB 610d0873, redC ab99f2de, redD f04710f5, SYNTH a0a24bb5) вылечены и не слиты в w6-int3 до зелёного.",
+ "details": "1. Зафиксировать базовый SHA: взять `a5b75a6` (12922 passed, 5 failed, 632 skipped, 214 xfailed, 2:20:39) как отпечаток 1. 2. Прогнать полный набор: pytest tests/verify/legacy/test_v_E33.py и полный набор групп H5 (целевые группы 1512 passed на `d7d7fb6` как ориентир). 3. Псевдокод цикла: while full_run.failed_count > 0: определить красный тест -> git checkout -b fix/<id> -> правка кода продукта -> новый отпечаток (узел 15а) -> второй полный набор; если правка только теста/фикстуры -> прогнать только затронутые группы (узел 14оп). 4. Не сливать красные ветки в w6-int3 до 0 failed. 5. Записать результат в `integ9-runs/full-c15.txt`-формат: passed/failed/skipped/xfail, время, нагрузка. 6. Сверить с H5R: 1512 passed целевых групп на `d7d7fb6`.",
+ "testStrategy": "pytest tests/verify/legacy/test_v_E33.py::test_full_suite_single_sha — до правки красный (5 failed на a5b75a6), после правки зелёный (0 failed на новом отпечатке); проверяет, что полный набор на одном SHA даёт 0 failed и счётчики passed/failed/skipped/xfail записаны. pytest tests/verify/legacy/test_v_E33.py::test_red_branches_not_merged_until_green — красный, пока redB/redC/redD/SYNCNTH не вылечены, зелёный после лечения и запрета слияния в w6-int3.",
  "priority": "high",
  "dependencies": [
   "1"

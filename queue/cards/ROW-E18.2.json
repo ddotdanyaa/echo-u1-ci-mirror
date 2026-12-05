@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-E18.2",
+ "source_row": "E18",
+ "row_priority": "P1",
+ "order": 44,
+ "title": "Persist Partial Dialogue Progress and Enforce Rule Revises H2 (Decision P-10)",
+ "description": "Implement rule revises H2 and decision P-10 (section 8) to maintain plan integrity and retain partial progress during interruptions or clarifications.",
+ "details": "Integrate decision P-10 logic into the scene state manager. Ensure state transition rules handle revises H2 correctly, preserving user context and partial task/scene completion state when user enters sub-dialogues (clarifications or objections) and seamlessly returns back to the main plan without progress loss.",
+ "testStrategy": "pytest tests/verify/question/test_v_E18.py::test_partial_progress_retention - checks that scene state and partial progress are preserved across sub-dialogues according to P-10. Red before state manager update, green after.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

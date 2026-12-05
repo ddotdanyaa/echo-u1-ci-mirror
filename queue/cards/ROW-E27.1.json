@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-E27.1",
+ "source_row": "E27",
+ "row_priority": "P1",
+ "order": 51,
+ "title": "Verify presence/usage of historical cache/provenance/privacy/cancellation at current SHA",
+ "description": "Implement and run the acceptance test guard for row E27 (BACKLOG_ECHO.md:1165): verify at the current SHA that historical cache, provenance, privacy, and cancellation features are present and actually used in the call path. Privacy is P1; the rest are P2. The test file is tests/verify/answer/test_v_E27.py (w5/V3, commit 4bf0432f). It must check that cancellation (job cancel) works and that personal data does not go into search. The test is currently a sentinel (ID not closed) and is waiting for a cloud run; make it red before the fix and green after.",
+ "details": "1. Locate the current SHA and confirm the baseline state: `call_trace` writes replicas (D-4), cache is not connected to `fast_text`, native-search is not in the call path (per state note). 2. Open tests/verify/answer/test_v_E27.py and ensure it contains concrete assertions: (a) cancellation path — a job can be cancelled and no further replicas are written by `call_trace` after cancel; (b) privacy path — personal/private fields never enter the search index or search query path (assert on the search payload, not just on a flag). 3. Run the test locally first; it must FAIL (red) on the unmodified code because cache (answer_reuse) is not read by `fast_text` and native-search is outside the call path. 4. Wire the cache (answer_reuse) into `fast_text` so historical answers are reused, and bring native-search into the call path where the owner words (CSV; LDG) require it. 5. Re-run the test until green on the current SHA. 6. Submit the cloud run to close the sentinel ID. Pseudo-code: def test_v_E27_privacy_no_personal_in_search(): payload = build_search_payload(user_replica); assert 'personal' not in payload; def test_v_E27_cancellation_stops_call_trace(): job = start_job(); job.cancel(); assert call_trace.writes_stopped(job.id); def test_v_E27_cache_read_by_fast_text(): answer = answer_reuse.lookup(query); assert fast_text.used(answer).",
+ "testStrategy": "tests/verify/answer/test_v_E27.py::test_v_E27_privacy_no_personal_in_search — red before wiring (personal data leaks into search payload), green after the privacy filter is applied in the search path. tests/verify/answer/test_v_E27.py::test_v_E27_cancellation_stops_call_trace — red before fix (call_trace keeps writing replicas after cancel), green after the cancellation hook stops writes. tests/verify/answer/test_v_E27.py::test_v_E27_cache_read_by_fast_text — red before fix (answer_reuse is never read by fast_text), green after cache is connected.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

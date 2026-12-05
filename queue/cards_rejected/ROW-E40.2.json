@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E40.2",
+ "source_row": "E40",
+ "row_priority": "P1",
+ "order": 35,
+ "title": "NOT_CODE: пункт (в) сцены material требует корпуса I3 и run_corpus не пишет material в профиль — данные/корпус, не код продукта",
+ "description": "Сцена с material в корпусе (пункт в) зависит от корпуса I3 и записи material в профиль run_corpus; это подготовка данных и прогон корпуса, а не реализация функционального кода продукта.",
+ "details": "Оформить как NOT_CODE: причина — работа с корпусом/профилем (данные), не код продукта. Не создавать исполняемый pytest для данных.",
+ "testStrategy": "",
+ "priority": "low",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "не код: пункт (в) сцены material требует корпуса I3 и run_corpus не пишет material в профиль — данные/корпус, не код продукта"
+}

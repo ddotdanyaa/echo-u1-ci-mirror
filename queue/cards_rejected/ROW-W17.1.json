@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-W17.1",
+ "source_row": "W17",
+ "row_priority": "P1",
+ "order": 81,
+ "title": "Replace R-16 wording in BRAIN fast_text.py:49 and commit text change separately",
+ "description": "Edit the target line in fast_text.py (currently at e8c1dcf doc, w3-integ 19a6b9f ref) so the phrase 'человек на экзамене, на собеседовании или перед презентацией' is replaced by a generic role wording per Р-16; E48 must measure the new text. The wording edit must be a standalone commit.",
+ "details": "1. Locate fast_text.py:49 on working tree; confirm hash context matches e8c1dcf doc line and 19a6b9f w3-integ ref at :62. 2. Draft generic replacement that removes exam/interview/presentation lexicon (list in section 3.3); keep semantic role per признак 3.1 (A8-С). 3. Run grep across BRAIN texts for 3.3 word list to ensure 0 matches outside owner quotes. 4. Commit the text change as an isolated commit (no other edits). 5. Verify E48 metric reads the new text (w5/R 433071be evidence path). Pseudo: lines = read('fast_text.py'); assert 'экзамен' not in lines[48] or inside_owner_quote; lines[48] = generic_role_text; write(); git_commit('--only fast_text.py msg=R-16 generic wording'); run pytest tests/test_r_w17_brain_roles.py (23 texts to model) — red before edit, green after.",
+ "testStrategy": "pytest tests/test_r_w17_brain_roles.py::test_r16_words_absent_in_23_brain_texts — asserts 0 matches of 3.3 word list outside owner quotes in the 23 BRAIN texts sent to the model; red on current e8c1dcf wording, green after generic replacement. Plus pytest tests/test_r_w17_brain_roles.py::test_e48_measures_new_text — asserts E48 output reflects the new generic string.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

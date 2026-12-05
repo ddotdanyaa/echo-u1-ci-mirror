@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-E33.3",
+ "source_row": "E33",
+ "row_priority": "P0",
+ "order": 1,
+ "title": "Слить H5 в master, сделать бэкап, записать SHA и профиль, перепрогнать n1",
+ "description": "Финальная приёмка E33: master содержит H5; бэкап сделан; загруженный SHA и профиль записаны; n1 перепрогнан (E39) вне звонка; устройство не проверялось — отметить как непроверенное.",
+ "details": "1. git checkout master && git merge --no-ff h5-live-fixes -m 'H5: merge h5-live-fixes (E33, P0)' — в master должны попасть 10 пунктов брифа + правки skeptic и мутаций, вместе с H6, T1, Q1, H7 из integ-c15 19a6b9f только если они в ветке; иначе только H5. 2. Проверить, что на сервере появилось (сейчас нет): выкладка вне звонка, без звонка. 3. Бэкап: git tag backup/e33-<timestamp> && git push origin <tag>; сохранить образ отпечатка. 4. Записать загруженный SHA (git rev-parse HEAD) и профиль (коммит-метаданные, fingerprint) в журнал выпуска. 5. Перепрогнать n1 (E39): таймер не режет вопрос, подсказка не поверх речи, команды, самопоправка, открытый хвост, откат облака с верным числом — облачный прогон. 6. Пометить «устройство не проверялось» в журнале. Псевдокод: if master.contains(H5) and backup.done and sha_recorded and n1_regreened: mark E33 done.",
+ "testStrategy": "pytest tests/verify/legacy/test_v_E33.py::test_master_contains_h5 — красный до слияния (master 702f35b без H5), зелёный после (git log master --grep='H5: merge' непустой, группы H5 1512 passed). pytest tests/verify/legacy/test_v_E33.py::test_backup_sha_profile_recorded — красный до записи, зелёный после проверки тега backup/e33-* и файла журнала с SHA и профилем. pytest tests/verify/legacy/test_v_E33.py::test_n1_regreend — красный до перепрогона n1 (E39), зелёный после облачного прогона с 0 failed по шести причинам провалов.",
+ "priority": "medium",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

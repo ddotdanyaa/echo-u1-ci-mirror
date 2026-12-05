@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E45.2",
+ "source_row": "E45",
+ "row_priority": "P1",
+ "order": 55,
+ "title": "Expose the E45 replay in the release (node 9p) and run the cloud guard",
+ "description": "Per 'Следующее действие: A1-Р: реплей в выпуске (узел 9р)', wire the R2/R10 event-order replay into the release path (node 9p) so the protection is exercised in the shipped build, then trigger the cloud test-guard run that is currently pending (sync17.11, ID not closed).",
+ "details": "1. Register the E45 replay fixture (the same one used by test_v_E45.py) in the release event-order suite at node 9p so it executes in the shipped build, not only in unit verification. 2. Confirm the feature flag from Task 1 is ON in the release profile for integ-c15. 3. Kick off the pending cloud run for the sync17.11 test-guard; capture the run ID and link it to ROW-E45 evidence. 4. Verify the old e45 cloud tests (previously red on base and in the environment) now pass on the new base; if any remain red, record the environment delta in the evidence doc (r5/V1b.md). 5. Do not close the guard ID until the cloud run is green.",
+ "testStrategy": "tests/verify/kind_b/test_v_E45.py::test_e45_replay_runs_in_release_node_9p — run the release build with node 9p enabled and assert the E45 replay fixture is collected and passes (green after wiring, red when the fixture is unregistered). Cloud check: the sync17.11 guard run reports green for the e45 suite; old e45 cloud tests are green on the new base.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-E881.2",
+ "source_row": "E881",
+ "row_priority": "P0",
+ "order": 23,
+ "title": "Wire conversation memory into answer generation so 'А?' after 20 turns + quiz returns the correct answer",
+ "description": "Integrate the ConversationMemory from task 1 into the existing answer-generation flow so that after 20 реплик and a quiz, the question 'А?' resolves to the correct (current) answer, and after a topic change the answer does not mix in the old question.",
+ "details": "In the message/answer handler (the existing entry point that processes user input), before generating a reply: (1) load context via ConversationMemory.context_builder(); (2) if the user input is 'А?' (or the configured clarification trigger), inject current_question (verbatim question + options) and the last-15 verbatim turns into the prompt context, and explicitly exclude hourly summaries that predate the current_question's set timestamp (to avoid mixing the old topic); (3) after generating the answer, append the user turn and assistant turn to memory. Topic-change guard: when a new question is set (ConversationMemory.set_question), record its timestamp; hourly summaries with ts < that timestamp are filtered out of the context for 'А?' answers. Keep the change localized to the existing handler — no new framework or library. Pseudo-code: def handle_input(text): ctx=memory.context_for_clarification() if text=='А?' else memory.context_builder(); reply=generate(ctx,text); memory.add_utterance(user,text); memory.add_utterance(assistant,reply); return reply.",
+ "testStrategy": "tests/test_answer_echo.py::test_a_question_after_20_turns_and_quiz — simulate 20 реплик + quiz with known correct answer, send 'А?', assert reply equals the correct answer; before fix reply is wrong/empty (red), after fix correct (green). tests/test_answer_echo.py::test_topic_change_does_not_mix_old_question — set question A, change topic and set question B, send 'А?', assert reply references only B and contains no string from A's options; before fix old question leaks (red), after fix clean (green).",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

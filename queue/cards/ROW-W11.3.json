@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-W11.3",
+ "source_row": "W11",
+ "row_priority": "P1",
+ "order": 64,
+ "title": "Add discarded_pcm_s / jobs_cancelled columns and rare-error upper bound (0 за T ч → 2,996/T); series-time metric with no skip/trim wins",
+ "description": "Extend the comparison table in summarize_scenarios.py with columns discarded_pcm_s and jobs_cancelled, enforce the latency classes ≤0.5/1/1.5/2/3/5/8 s across classes база/арифметика/материал/поиск/модель/повтор/запинка, and implement the rare-error upper bound (0 errors in T hours → bound 2,996/T). Add the 'серия вопросов на время' metric: count of full correct answers in fixed time, time-to-first-usable-hint, pauses after repeats, wrong advances; wins by skipping or trimming are not counted (accepted in assistant_05 L25649/L25659 as 'опрос на время'; scenes — общие роли, Р-16).",
+ "details": "1. Table columns: append 'discarded_pcm_s' and 'jobs_cancelled' after the existing latency columns; values read from run.json per-class aggregates. 2. Class rows in fixed order: база, арифметика, материал, поиск, модель, повтор, запинка; each row must show p50/p95 per class ≤ 0.5/1/1.5/2/3/5/8 s respectively (hard gate, not average). 3. Rare-error bound: if error_count==0 over T hours, print 'rare_err_upper=2.996/T' (T from run.json hours field); if errors>0, print actual rate. 4. Series-time metric (new section after table): 'full_correct_in_fixed_time' (int), 'time_to_first_usable_hint_s' (float), 'pause_after_repeat_s' (list), 'wrong_advances' (int). 5. Validation rule: if a full-correct answer was achieved via skip (пропуск) or trim (обрезание), decrement full_correct_in_fixed_time and mark 'win_mode=skip|trim' — not counted. 6. Scenes filter: only 'общие роли' scene tag, Р-16 profile. Pseudo-code:\nfor row in classes:\n    assert p95(row) <= LIMIT[row]\nmetric = compute_series_metric(events, fixed_time_s)\nif metric.win_mode in ('skip','trim'):\n    metric.full_correct -= 1\n7. No new dependencies; all data sourced from existing run.json/call_report fields H6 already wrote.",
+ "testStrategy": "tests/test_summarize_table.py::test_columns_discarded_pcm_s_and_jobs_cancelled_present — fixture run with known values; assert CSV/table output contains both column names and correct cells. tests/test_summarize_table.py::test_rare_error_bound_zero_errors — T=2h, 0 errors; assert 'rare_err_upper=1.498' (2.996/2). tests/test_series_metric.py::test_skip_win_not_counted — one full-correct achieved via skip; assert full_correct_in_fixed_time decremented and win_mode=skip. Red before: columns missing, bound printed as 0, skip counted as win — all tests fail. Green after: all pass.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

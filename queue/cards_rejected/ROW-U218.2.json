@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-U218.2",
+ "source_row": "U218",
+ "row_priority": "",
+ "order": 153,
+ "title": "NOT_CODE: инструмент flag_compare.py и тест test_i4_build_compare.py уже внесены (sync17.11), остаётся облачный прогон — не новая кодовая задача",
+ "description": "Состояние строки фиксирует: [sync17.11] внесено (инструмент) — tools/replay/flag_compare.py --table/--overlay и tests/test_i4_build_compare.py (стенд через настоящий ControlledMedia: сборка против себя = ничего не исправлено) уже существуют; таблицы «старая/новая» нет, потому что САМ ПРОГОН НЕ БЫЛ. Это подтверждает не-кодовый характер оставшейся работы: нужен облачный прогон по proposals/I4/CLOUD_PLAN.md, а не новая реализация.",
+ "details": "Не порождать отдельную кодовую задачу на уже внесённый инструмент. Оставить одну NOT_CODE задачу (id 1) как единственную; данную задачу держать только как поясняющую запись о том, что кодовая часть (flag_compare.py, test_i4_build_compare.py) уже внесена и приёмка требует облачного прогона, а не новой разработки. testStrategy пустая по правилу для не-кодовых строк.",
+ "testStrategy": "",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "не код: инструмент flag_compare.py и тест test_i4_build_compare.py уже внесены (sync17.11), остаётся облачный прогон — не новая кодовая задача"
+}

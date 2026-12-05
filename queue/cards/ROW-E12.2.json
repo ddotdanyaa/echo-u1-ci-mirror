@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-E12.2",
+ "source_row": "E12",
+ "row_priority": "P1",
+ "order": 41,
+ "title": "Раздельный учёт ложных и пропущенных ACK и защита различий в E12-пути",
+ "description": "Реализовать раздельный учёт ложных (false) и пропущенных (missed) ACK и запрет принятия защищённых различий в ACK-логике согласно «готово, когда»: ложные и пропущенные ACK раздельно; защищённые различия не принимаются. Опора на существующее принятое поведение в w6/K e321a060 (tests/verify/kind_b/test_v_E12.py) и DEF-ACK-20 (timer_policy.py:165).",
+ "details": "В модуле ACK-классификации добавить два раздельных счётчика (false_ack, missed_ack) вместо общего; в точке принятия final (timer_policy.py:165, «no drop») перед записью own_voice_suspect добавить проверку «защищённое различие» — при совпадении с защищённым набором различий не принимать и не писать own_voice_suspect, возвращать отказ с причиной. Псевдокод: if final in protected_differences: reject(reason='protected_difference'); elif suspicious(final): record_own_voice_suspect(); accept(). Не менять поведение принятого повтора (иначе правильный повтор снова отбрасывается вечно). Конфиг: только чтение ключа из settings.py:91, без изменения значения по умолчанию (shadow).",
+ "testStrategy": "tests/verify/kind_b/test_v_E12.py::test_false_and_missed_ack_separate — до правки счётчики общие (красный: ложный и пропущенный инкрементируют один счётчик), после — два раздельных и защищённое различие не принято (assert false_ack==1, missed_ack==1, protected не засчитан). Красный до правки, зелёный после.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

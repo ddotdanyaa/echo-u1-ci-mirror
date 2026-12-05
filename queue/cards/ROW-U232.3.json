@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-U232.3",
+ "source_row": "U232",
+ "row_priority": "",
+ "order": 161,
+ "title": "Close sync17.11 partial state: run full pass, verify KEYS 28->22 (C8), and mark acceptance",
+ "description": "Execute the complete run that is currently missing (no run recorded for sync17.11), confirm the key-count transition KEYS 28 -> 22 under constraint C8, and finalize the acceptance row 'готово, когда' for ROW-U232.",
+ "details": "1) Trigger the full-suite run on the unified SHA from Task 1 + live-media path from Task 2.\n2) Capture the run artifact (timestamped, linked to SHA).\n3) Read the key registry before and after; assert the count transitions exactly 28 -> 22 and that the delta satisfies constraint C8 (no keys silently dropped; each removed key has an explicit C8 justification).\n4) Update the row state: 'прогон есть' for sync17.11; record the before/after key counts.\n5) Confirm the acceptance condition (готово, когда 17.11 00:37:57) is now satisfied: full run exists, counts reconciled, live path green.\nPseudo-code:\nrun = execute_full_suite(sha)\nkeys_before = registry.count()  # expect 28\napply_c8_key_reduction()\nkeys_after = registry.count()   # expect 22\nassert keys_before == 28 and keys_after == 22\nassert run.has_no_unexplained_red()\nmark_row_accepted('ROW-U232')",
+ "testStrategy": "pytest::tests/test_sync1711_acceptance.py::test_full_run_exists_and_keys_28_to_22 — fails (red) when no run artifact is recorded for sync17.11 or the key count is not exactly 28 before / 22 after; passes (green) when the run artifact exists on the unified SHA, the transition is 28->22 with every removed key carrying a C8 justification, and the row acceptance flag is set.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

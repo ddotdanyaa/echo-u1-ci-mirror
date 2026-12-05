@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-U209.2",
+ "source_row": "U209",
+ "row_priority": "",
+ "order": 151,
+ "title": "NOT_CODE: состояние строки — ожидание облачного прогона L4 (r6/L4.md: reconcile и escalate в scheduler/ruflo_glue.mjs, строка ЭСКАЛАЦИЯ в orders.md), будильник не реализован",
+ "description": "Дублирующая фиксация причины: проверяемого теста приёмки к коду нет, т.к. строка находится в состоянии «внесено, ждёт облачного прогона», а ключевые части (будильник основной сессии) запрещены/не реализованы (RC2: send_message undelivered, дубли --resume; CLAUDE.md запрещает критиков-будильников). Это организационная/статусная строка, не код продукта.",
+ "details": "Не порождать задачи на реализацию reconcile/escalate/будильника: PRD явно помечает их как НЕ реализованные и не входящие в данную строку как исполняемое требование. Ссылки вида ⟦OWNER_WORDS.md:N⟧ оставить ссылками. testStrategy пустая по правилу для не-кода.",
+ "testStrategy": "",
+ "priority": "low",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "не код: состояние строки — ожидание облачного прогона L4 (r6/L4.md: reconcile и escalate в scheduler/ruflo_glue.mjs, строка ЭСКАЛАЦИЯ в orders.md), будильник не реализован"
+}

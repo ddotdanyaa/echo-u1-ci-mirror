@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-E59.1.3",
+ "source_row": "E59.1",
+ "row_priority": "P2",
+ "order": 103,
+ "title": "NOT_CODE: правка статуса/бэклога — дубль [sync17.11], код и тесты уже на базе",
+ "description": "Доказательства строки прямо указывают: код и тесты уже на базе (test_t2_ws.py, test_p12_modes_host.py), дубль [sync17.11]. Действие — правка бэклога/статуса (отметить как дубль, ждать T2), а не новая разработка.",
+ "details": "Обновить BACKLOG_ECHO.md:1287 статусом «дубль [sync17.11], ждёт итога T2»; не создавать исполнимых задач разработки. Ссылки владельца оставить как есть. Ровно одна задача с префиксом «NOT_CODE:» и пустой testStrategy.",
+ "testStrategy": "",
+ "priority": "low",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "не код: правка статуса/бэклога — дубль [sync17.11], код и тесты уже на базе"
+}

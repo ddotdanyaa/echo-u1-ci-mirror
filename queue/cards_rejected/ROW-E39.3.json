@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-E39.3",
+ "source_row": "E39",
+ "row_priority": "P0",
+ "order": 7,
+ "title": "NOT_CODE: (пояснение схемы ответа — не отдельная задача)",
+ "description": "Пояснение: при не-кодовой строке E39 (исследование/проверка на телефоне, решение владельца, организационное) допустим ровно один элемент в tasks; поля id/title/description/status/dependencies/priority/details/testStrategy заполняются по схеме, testStrategy пустая.",
+ "details": "Итоговый JSON: один ключ «tasks», значение — массив из одного объекта. Без «metadata» и без прочих ключей. Статус «pending», dependencies [], priority «high» у единственной задачи.",
+ "testStrategy": "",
+ "priority": "low",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "не код: (пояснение схемы ответа — не отдельная задача)"
+}

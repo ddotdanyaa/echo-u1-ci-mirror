@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-E08.1",
+ "source_row": "E08",
+ "row_priority": "P0",
+ "order": 11,
+ "title": "E08 шаг 1: лог события до решения на 15–30 целых разговорах с длинным фоном (A4, узел Н0)",
+ "description": "Реализовать скрипт (CPU 0), который на 15–30 целых разговорах с длинным фоном пишет лог события до решения: server_t0, task_revision_before, cursor_before, streaming_before, expected_chunk, local_partial/final, repeat_prefix_len, cloud_reply_started, decision, revision_after, cue_released, t_decision. Скрипт должен отличать остаток допуска от остатка транспорта (E07). Это шаг 1 лестницы (L26686, L26945), готового модуля нет — «способ» есть порядок работ. Подзадачи E08.1 (политика UNKNOWN для акустически неразличимого «А почему двадцать девять?» тебе или соседу) и E08.2 относятся сюда как последующие шаги.",
+ "details": "1) Собрать набор из 15–30 целых разговоров с длинным фоном (сцены A5); 2) написать скрипт логирования (CPU 0, без инференса на GPU), который на каждом событии вмешательства фиксирует до принятия решения: server_t0, task_revision_before, cursor_before, streaming_before, expected_chunk, local_partial/final, repeat_prefix_len, cloud_reply_started, а после решения — decision, revision_after, cue_released, t_decision; 3) добавить классификатор остатка: остаток допуска (реплика постороннему всё же получила звук — n1_02 s18) vs остаток транспорта (E07), по полям cloud_reply_started/cursor_before/streaming_before; 4) вывод — машиночитаемый лог (JSONL) на разговор, пригодный для шага 2. Псевдокод: for conv in convs: for evt in intervention_events(conv): log_before(evt); decision = record_decision(evt); log_after(evt, decision); classify_residual(log) -> 'headroom'|'transport'.",
+ "testStrategy": "tests/verify/kind_a/test_v_E08.py::test_step1_log_fields — через настоящий ControlledMedia прогоняется один целый разговор с длинным фоном; до правки лог не содержит всех 14 полей (server_t0...t_decision) — красный; после правки каждый event-лог содержит все поля, классификатор разделяет остаток допуска и транспорта на размеченном разговоре, CPU-скрипта == 0 (assert в тесте).",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-U94.4.3",
+ "source_row": "U94.4",
+ "row_priority": "",
+ "order": 134,
+ "title": "Wire M4 acceptance: parallel-with-M3 gate and retry/rollback end-to-end check",
+ "description": "Tie the M4 row acceptance together: confirm the slot/rollback/verdict work runs in parallel with M3 (no hard ordering dependency on M3 completion), and run an end-to-end check that open/close moments and question_id match base on retry, ACTS holds 7 rollbacks, one supersede, one 'same question' verdict, and manual resets outside the slot are 0.",
+ "details": "1) Add an acceptance test module tests/test_m4_acceptance.py that composes QuestionSlot, ACTS ledger, gateway journal, and fast_text verdict in one scenario mirroring row U94.4. 2) Mark the M4 work as parallel-with-M3: do not add a code dependency on M3 modules; gate M4 CI on its own test suite (no M3 imports). 3) Scenario: open slot -> supersede once -> 7 rollbacks in ACTS -> trigger retry -> assert moments/question_id match base -> emit one 'same question' verdict at 327.89s for CALL_0811 -> assert gateway stale journal only at prior-stale positions -> assert manual resets outside slot == 0. 4) Keep the acceptance test as the single source of 'готово, когда' for this row.",
+ "testStrategy": "tests/test_m4_acceptance.py::test_m4_row_u944_acceptance — run the full scenario, assert: retry moments/question_id == base; len(ACTS)==7; supersede_count==1; verdict 'same question' fired exactly once at 327.89s for CALL_0811; stale journal entries only where prior stale action executed; manual resets outside slot == 0; red before tasks 1-2 are complete, green after. tests/test_m4_acceptance.py::test_m4_parallel_with_m3_no_hard_dep — assert the M4 module imports no M3 module and M4 CI suite passes independently of M3 status.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

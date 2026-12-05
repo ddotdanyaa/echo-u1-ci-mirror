@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-E880.1",
+ "source_row": "E880",
+ "row_priority": "P0",
+ "order": 22,
+ "title": "Implement ControlledMedia-backed scene transition engine",
+ "description": "Build the core engine that runs a single call through a sequence of scenes (presentation, question, timed quiz, dictation paper, back to presentation) using real ControlledMedia, with each scene composed of a chain of 3-6 situations, and no mode-switch word required at any transition.",
+ "details": "1. Define a Scene data model: {id, type: presentation|question|timed_quiz|dictation_paper, situations: Situation[]}. Each Situation is an atomic behavior rule (e.g. 'show slide', 'accept answer', 'start 30s timer', 'play dictation audio'). 2. Implement SceneGraph that holds an ordered list of scenes and a transition table driven purely by ControlledMedia state events (media_started, media_ended, user_input, timer_expired) — never by a keyword/mode-switch word. 3. Wire ControlledMedia as the single runtime: each scene registers its media handlers on entry and tears them down on exit; transitions fire when the current scene's situation chain completes (situation index reaches end) or on a ControlledMedia event mapped in the transition table. 4. Pseudo-code:\n   class SceneRunner:\n     def __init__(self, media: ControlledMedia, scenes: list[Scene]):\n         self.media = media\n         self.scenes = scenes\n         self.scene_idx = 0\n         self.situation_idx = 0\n         media.on_event(self._on_event)\n     def _on_event(self, ev):\n         cur = self.scenes[self.scene_idx]\n         if cur.situations[self.situation_idx].handle(ev) == 'advance':\n             self.situation_idx += 1\n             if self.situation_idx >= len(cur.situations):\n                 self.scene_idx += 1\n                 self.situation_idx = 0\n                 if self.scene_idx >= len(self.scenes): self.media.stop()\n     def run(self): self.media.start()\n   5. Ensure the full happy-path chain (presentation -> question -> timed_quiz -> dictation_paper -> presentation) executes end-to-end with zero keyword parsing. 6. Follow existing project conventions for ControlledMedia API (import path, event names) as already used in the codebase.",
+ "testStrategy": "tests/test_scene_engine.py::test_full_chain_no_switch_word — constructs a 5-scene chain (presentation, question, timed_quiz, dictation_paper, presentation) each with 3-6 fake situations, runs through real ControlledMedia with a scripted event feed, asserts final scene_idx reached end and that no situation handler ever received a 'mode_switch_word' event. Red before engine exists (import/runner missing); green after implementation.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

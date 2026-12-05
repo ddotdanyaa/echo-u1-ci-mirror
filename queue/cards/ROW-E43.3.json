@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E43.3",
+ "source_row": "E43",
+ "row_priority": "P1",
+ "order": 53,
+ "title": "Wire-test for CRITIC_T conditional acceptance and cloud-run gating of the xfail patch",
+ "description": "Satisfy the conditional CRITIC_T acceptance (boundary counted separately from decision_due) with one wire-test, and gate the xfail-drop patch on the cloud run result; write w6-integ up to the cut, branch a2-15, node 15.",
+ "details": "1. Add one wire-level test that crosses the ControlledMedia.hold boundary and the CRITIC_T boundary in the same real-controller run, asserting the two are computed independently (boundary != decision_due) — this is the single wire-test required for conditional CRITIC_T acceptance. 2. Wire the cloud-run gate: after w6/T-e43 d43cd6d0 (w6-int1 2e352455, tag w6-int3-248d9c78) cloud result lands, if test_w3_replays strict xfail '13.9 s' shows XPASS, apply proposals/T/E43_drop_stale_xfail.patch; if it stays xfail, leave the patch unapplied and record 13.9 s as the coordinator decision in the replay ledger. 3. Write the w6-integ note up to the cut (A2, branch a2-15, node 15) including: hold limit patch id, replay pass/fail, xfail disposition, and CRITIC_T conditional status. 4. Do not merge to integ-c15 until the cloud run is recorded; keep the branch unpublished per current state.",
+ "testStrategy": "tests/test_t_e43_critic_t_wire.py::test_critic_t_boundary_separate_from_decision_due — one wire run on real controller, assert hold boundary timestamp != decision_due timestamp and both are within their own limits; red if they alias, green when independent. tests/test_w3_replays.py::test_xfail_patch_gate — assert the patch is applied iff cloud result is XPASS and not applied on strict xfail; red if patch applied on xfail or skipped on XPASS.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

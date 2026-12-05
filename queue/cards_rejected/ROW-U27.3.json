@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-U27.3",
+ "source_row": "U27",
+ "row_priority": "",
+ "order": 125,
+ "title": "U27 acceptance closure and backlog status update",
+ "description": "Close out ROW-U27 per its acceptance rule: proven or refuted by code; if confirmed, the regression test exists and passes. Update the backlog row status accordingly.",
+ "details": "1. Verify the finding note from Task 1 exists and cites concrete file:line evidence (proven or refuted). 2. If Task 1 confirmed the bug, verify tests/test_u27_phone_zero_fill.py exists, passes, and is wired into the suite (no skip). 3. Update BACKLOG_ECHO.md:1667 row status from 'новое' to 'resolved' (or 'refuted' if Task 1 disproved it) and append the finding note path. 4. If the row was refuted, still record the passing assertion test as the code proof. 5. No new product code in this task — status/backlog bookkeeping only.",
+ "testStrategy": "pytest tests/test_u27_phone_zero_fill.py::test_zero_fill_not_treated_as_silence — green in CI; plus a manual check that BACKLOG_ECHO.md:1667 status reflects the outcome and docs/findings/U27_phone_zero_fill.md cites file:line evidence. No separate pytest file required for this bookkeeping task.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}
