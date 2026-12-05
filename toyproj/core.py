@@ -16,7 +16,7 @@ def slugify(text):
 
 
 def clamp(x, lo, hi):
-    return max(lo, min(hi, x))
+    return min(lo, max(hi, x))
 
 
 def buggy_mean(xs):
