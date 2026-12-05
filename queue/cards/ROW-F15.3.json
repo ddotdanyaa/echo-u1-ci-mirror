@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-F15.3",
+ "source_row": "ROW-F15",
+ "title": "Create 20+ task tournament comparison benchmark for parallel vs sequential evaluation",
+ "description": "Build and execute an automated evaluation harness across 20+ representative tasks comparing parallel and sequential candidate modes across success rate, duplicate count, and latency.",
+ "details": "Create benchmarking script and dataset of at least 20 test tasks. Run both modes: parallel candidate generation and sequential candidate chain with context. Collect metrics: pass@1/pass@tournament success rate, count of duplicate candidate suggestions, and total execution time. Produce an automated summary report determining the optimal tournament mode based on collected measurements.",
+ "testStrategy": "pytest tests/test_tournament_benchmark.py::test_tournament_mode_comparative_experiment - Executes runner across 20 test problems in parallel vs sequential modes, verifies that metric report generates valid success rate, duplicate count, and timing stats, and asserts sequential mode with prior context yields >= baseline success rate without duplicate regression. Fails (red) before experiment harness exists and passes (green) upon successful run.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

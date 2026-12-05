@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-F13.3",
+ "source_row": "ROW-F13",
+ "title": "Implement autonomous verification and PROMOTED status transition for factory patches",
+ "description": "Establish the end-to-end promotion pipeline for factory-generated patches, executing multi-model validation checks and transitioning qualified patches to PROMOTED and acceptance.",
+ "details": "Integrate coordinator gate checks, diff trimming, and multi-model consensus tests (handling tests where >=2 models fail before verification). Once verification passes all tests and gate criteria without manual Opus intervention, mark the patch status as PROMOTED.",
+ "testStrategy": "tests/test_factory_promoted_flow.py::test_autonomous_patch_promoted_acceptance ensures that a clean factory-originated patch passes multi-model verification gates and transitions to PROMOTED with acceptance confirmation. Red before gate transition handler is implemented, green once the state changes to PROMOTED upon verification pass.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

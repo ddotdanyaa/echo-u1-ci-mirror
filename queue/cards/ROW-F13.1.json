@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-F13.1",
+ "source_row": "ROW-F13",
+ "title": "Route factory registry tasks into autonomous self-build pipeline",
+ "description": "Connect factory-generated backlog tasks from the registry (F12) into the self-build runner loop so that tasks authored by the factory itself rather than Opus are processed autonomously.",
+ "details": "Implement dispatch logic in the factory runner to poll or pull tasks created by the factory registry (F12). Distinguish factory-created task origins from external/Opus entries, execute pytest runs using --basetemp, evaluate multi-model passes/failures, and route patches directly into the repair runner pipeline.",
+ "testStrategy": "tests/test_factory_self_build.py::test_route_registry_tasks_to_pipeline verifies that tasks flagged as factory-created in the registry are dispatched into the autonomous runner rather than waiting for Opus intervention. Red before wiring the registry consumer queue, green once dispatch routes factory tasks.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

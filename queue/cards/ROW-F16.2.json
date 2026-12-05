@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F16.2",
+ "source_row": "ROW-F16",
+ "title": "Implement Chain-Length Metric Benchmark Across 20+ Tasks",
+ "description": "Create an automated benchmarking suite to evaluate critic chain performance across 20 or more tasks, tracking incremental findings and error detections per critic index.",
+ "details": "Implement a benchmark harness in the evaluation module that runs multi-critic chains across at least 20 evaluation tasks. Track and record: 1) number of new defects caught by critic N, 2) number of errors or false alarms of prior critics flagged/rectified by critic N, and 3) token and latency overhead per step. Output aggregated metrics table to determine marginal gain per chain length.",
+ "testStrategy": "pytest tests/test_critic_benchmark.py::test_critic_chain_benchmark_aggregates_incremental_findings_on_sample_tasks - Verifies benchmark execution across dataset (>= 20 tasks), verifying calculation of incremental findings and prior critique error corrections per position. Fails (red) prior to benchmark script creation; passes (green) when metrics calculation and reporting are validated.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

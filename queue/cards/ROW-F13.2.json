@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F13.2",
+ "source_row": "ROW-F13",
+ "title": "Implement growth journal recording with before-and-after metrics",
+ "description": "Record every factory patch in a dedicated growth journal, logging exact code changes and pre/post metrics for task success rate and tokens consumed per task.",
+ "details": "Create the growth journal logging component (e.g., tools/growth_journal.py). Upon completion of an improvement patch, compute and append an entry containing the diff/changes made, baseline vs post-patch benchmark results (success rate of tasks), and token consumption efficiency (tokens per task).",
+ "testStrategy": "tests/test_growth_journal.py::test_growth_journal_records_diff_and_metrics validates that after a patch run, an entry is written containing change descriptions, token counts before and after, and success rate measurements. Red before logging implementation, green after entries serialize properly.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-F15.1",
+ "source_row": "ROW-F15",
+ "title": "Extend tournament runner to support 5-10 sequential candidates with history context and deduplication",
+ "description": "Upgrade the tournament runner to allow parameterization for 5 to 10 candidate models per task, feeding outputs, test failures, and diffs of previous candidates into the prompt context of subsequent candidates while filtering duplicate outputs.",
+ "details": "Update runner configuration to support candidate_count in range [5, 10]. In sequential execution loop, maintain an accumulator of previous model answers, test failures, and diffs (building on commits 1ae6412b and ffc50297). Ensure that subsequent candidate generation prompts include previous attempt history and explicit instructions to avoid prior failure modes. Implement duplicate detection hashing to reject repeated code suggestions across candidates.",
+ "testStrategy": "pytest tests/test_tournament_runner.py::test_tournament_sequential_history_and_candidate_count - Verifies that runner supports N=5..10 candidates, passes prior candidate attempt outputs and failure diffs to the next candidate context, and flags duplicate outputs. Fails (red) before runner parameterization and passes (green) after implementation.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

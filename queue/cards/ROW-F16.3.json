@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-F16.3",
+ "source_row": "ROW-F16",
+ "title": "Calibrate and Set Optimal Critic Chain Length in Production Runner",
+ "description": "Configure the production runner with the empirical optimal chain length determined by benchmark results and replace single-reviewer execution.",
+ "details": "Based on benchmark saturation findings from Task 2, set default critic chain length configuration in runner settings. Replace any remaining single reviewer logic in the main pipeline with the configured multi-critic chain, ensuring compliance with rule ⟦слова владельца, строка в OWNER_WORDS.md не найдена⟧ and decoupling from candidate counts (F15 independence).",
+ "testStrategy": "pytest tests/test_runner_critic_integration.py::test_runner_executes_empirically_calibrated_critic_chain - Runs end-to-end runner on test task, validating execution of the calibrated chain length and verification that combined critique reports are included in the final task artifact. Fails (red) when runner uses single/uncalibrated critic; passes (green) once calibrated chain is integrated.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

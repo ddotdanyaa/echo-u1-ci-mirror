@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F15.2",
+ "source_row": "ROW-F15",
+ "title": "Implement pipelined concurrent execution to bound tournament latency to 1.5x baseline",
+ "description": "Implement task pipelining and async concurrency management so that running multi-candidate sequential tournaments does not exceed 1.5x wall-clock time compared to non-tournament runs by overlapping other tasks concurrently.",
+ "details": "Create an async task pipeline scheduler. While a single task runs its sequential candidate chain, allow runner to concurrently progress independent tasks up to concurrency limit. Add early-exit on first passing candidate to minimize candidate count and latency. Ensure average wall-clock latency per task remains within 1.5x of the single-attempt baseline.",
+ "testStrategy": "pytest tests/test_tournament_scheduler.py::test_tournament_latency_budget_with_overlapping - Runs a batch of mock tasks through the runner and asserts wall-clock execution time does not exceed 1.5x baseline time per task when utilizing overlapping task chains. Fails (red) when sequential tournaments block the pipeline and passes (green) after async overlapping scheduler is active.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

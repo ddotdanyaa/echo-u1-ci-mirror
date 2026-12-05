@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-F16.1",
+ "source_row": "ROW-F16",
+ "title": "Extend Critic Chain Context and Defect Resolution Verification in Runner",
+ "description": "Refactor the critic runner to pass the original source artifact, all N-1 prior critiques, and the prior iteration remarks for the same task into critic N, verifying whether previously flagged defects have been resolved.",
+ "details": "Update the critic pipeline in the runner module to iterate through critics sequentially. For each critic N, construct the prompt context containing: 1) original source code/response, 2) structured remarks from critics 1..(N-1), and 3) the last remarks of the same task to verify defect resolution (addressing W03 repetition issue). Ensure each critic preserves prior remarks and appends new ones.",
+ "testStrategy": "pytest tests/test_critic_chain_context.py::test_critic_receives_all_prior_critiques_and_checks_defect_resolution - Verifies critic N context payload receives original response, all N-1 prior critique items, and defect check directive. Fails (red) before refactoring as critics receive isolated/partial context; passes (green) when all prior remarks and defect verification inputs are correctly passed.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}
