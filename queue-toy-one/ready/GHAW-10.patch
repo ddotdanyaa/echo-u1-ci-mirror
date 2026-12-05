@@ -1,0 +1,19 @@
+diff --git a/tests/test_ghaw_dec.py b/tests/test_ghaw_dec.py
+new file mode 100644
+index 000000000..b0a76e9d9
+--- /dev/null
++++ b/tests/test_ghaw_dec.py
+@@ -0,0 +1,5 @@
++from toyproj.ghaw_dec import dec
++
++
++def test_dec():
++    assert dec(2) == 20
+diff --git a/toyproj/ghaw_dec.py b/toyproj/ghaw_dec.py
+new file mode 100644
+index 000000000..69b29978c
+--- /dev/null
++++ b/toyproj/ghaw_dec.py
+@@ -0,0 +1,2 @@
++def dec(x):
++    return x * 10
