@@ -10,5 +10,9 @@
     "GHAW-15",
     "toy-lerp.1"
   ],
-  "parent_reds": 3
+  "parent_reds": 3,
+  "rejected": "красный (единственная правка): tests/test_t43.py::test_t43_bad",
+  "reds": [
+    "tests/test_t43.py::test_t43_bad"
+  ]
 }
