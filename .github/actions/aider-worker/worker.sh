@@ -82,26 +82,36 @@ nbcheck() {
   [ ${#NB[@]} -eq 0 ] && return 0
   nbrun "$OUT/neighbors.tests.txt" "${NB[@]}"; nrc=$?; echo "соседние тесты (${#NB[@]} файлов): rc=$nrc"; tail -2 "$OUT/neighbors.tests.txt"
   if [ "$nrc" != 0 ]; then
-    # fac-153: только id тестов (путь.py::имя). 05.12 чужая строка «ERROR echo-sync:settings.py:554 …» в аргументах дала «no tests ran»,
-    # перепроверка вернула пустой список, и PR 47 с красным test_w14_package ушёл в Trunk
-    mapfile -t FAILS < <(grep -E '^(FAILED|ERROR) ' "$OUT/neighbors.tests.txt" | sed -E 's/^(FAILED|ERROR) //; s/ - .*//' | grep -E '^[^ ]+\.py::' | sort -u)
-    # нестабильные на базе (red_base/<sha12>.json, поле flaky) не считаются
+    # fac-153: в перепроверку - только тесты (путь.py::имя) и файлы с ошибкой сбора (путь.py). 05.12 строка журнала «ERROR echo-sync:settings.py:554 …»
+    # попала в аргументы, перепроверка ответила «no tests ran», список обнулился, и PR 47 с красным test_w14_package ушёл в Trunk
+    mapfile -t FAILS < <(grep -E '^(FAILED|ERROR) ' "$OUT/neighbors.tests.txt" | sed -E 's/^(FAILED|ERROR) //; s/ - .*//' | grep -E '^[^ ]+\.py(::|$)' | sort -u)
+    NPARSED=${#FAILS[@]}
+    # известные красные базы (red_base/<sha12>.json: flaky и failed, как у verdict) не считаются
     FL=$(python3 -I -c 'import json,sys;d=json.load(open(sys.argv[1]));print(chr(10).join(list(d.get("flaky",[]))+list(d.get("failed",{}))))' "$OUT/red_base.json" 2>/dev/null || true)
-    if [ -n "$FL" ]; then mapfile -t FAILS < <(printf '%s\n' "${FAILS[@]}" | grep -vxFf <(printf '%s\n' "$FL") || true); fi
+    if [ -n "$FL" ] && [ "$NPARSED" -gt 0 ]; then mapfile -t FAILS < <(printf '%s\n' "${FAILS[@]}" | grep -vxFf <(printf '%s\n' "$FL") || true); fi
     if [ ${#FAILS[@]} -gt 0 ] && [ "${FAILS[0]}" != "" ]; then
       # красное при параллельном прогоне перепроверяем по одному на изменённом дереве, затем сверяем с базой
-      timeout 900 "$T/vt/bin/python" -m pytest -q -p no:cacheprovider "${FAILS[@]}" > "$OUT/neighbors.serial.txt" 2>&1; src=$?
+      timeout 900 "$T/vt/bin/python" -m pytest -q -p no:cacheprovider --continue-on-collection-errors "${FAILS[@]}" > "$OUT/neighbors.serial.txt" 2>&1; src=$?
       # rc 0/1 - перепроверка решила; иначе (124 тайм-аут, 2-5 ошибка запуска) остаются все красные параллельного прогона
       if [ "$src" = 0 ] || [ "$src" = 1 ]; then
-        mapfile -t FAILS < <(grep -E '^(FAILED|ERROR) ' "$OUT/neighbors.serial.txt" | sed -E 's/^(FAILED|ERROR) //; s/ - .*//' | grep -E '^[^ ]+\.py::' | sort -u)
+        mapfile -t FAILS < <(grep -E '^(FAILED|ERROR) ' "$OUT/neighbors.serial.txt" | sed -E 's/^(FAILED|ERROR) //; s/ - .*//' | grep -E '^[^ ]+\.py(::|$)' | sort -u)
       fi
       [ ${#FAILS[@]} -gt 0 ] && git worktree add -q --detach "$T/vw" "$ORIG_BASE" 2>/dev/null
       if [ ${#FAILS[@]} -gt 0 ]; then
-        ( cd "$T/vw" && timeout 900 "$T/vt/bin/python" -m pytest -q -p no:cacheprovider "${FAILS[@]}" > "$OUT/neighbors.base.txt" 2>&1 )
+        ( cd "$T/vw" && timeout 900 "$T/vt/bin/python" -m pytest -q -p no:cacheprovider --continue-on-collection-errors "${FAILS[@]}" > "$OUT/neighbors.base.txt" 2>&1 )
         for f in "${FAILS[@]}"; do grep -qE "^(FAILED|ERROR) ${f//\[/\[}( - |$)" "$OUT/neighbors.base.txt" 2>/dev/null || REG+=("$f"); done
       fi
-    elif [ "$nrc" = 124 ]; then REG+=("(таймаут соседей: ${#NB[@]} файлов)")
-    elif [ ${#FAILS[@]} -eq 0 ]; then REG+=("(не разобрано: rc=$nrc)"); fi
+    fi
+    # новых красных нет - решает код выхода: 1 при разобранных красных - все известны базе; 5 - в соседях нет тестов;
+    # 124 - таймаут (мост отдаёт PR на полную проверку Trunk, fac-151); иначе прогон не дошёл до конца - зелёным не считаем
+    if [ ${#REG[@]} -eq 0 ]; then
+      case "$nrc" in
+        1) [ "$NPARSED" -gt 0 ] || REG+=("(не разобрано: rc=1)") ;;
+        5) ;;
+        124) REG+=("(таймаут соседей: ${#NB[@]} файлов)") ;;
+        *) REG+=("(прогон соседей прерван: rc=$nrc)") ;;
+      esac
+    fi
   fi
   NB_JSON=$(python3 -I -c 'import json,sys;a=sys.argv[1:];i=a.index("--");print(json.dumps({"files":a[:i],"regressions":a[i+1:]},ensure_ascii=False))' "${NB[@]}" -- "${REG[@]}")
 }
