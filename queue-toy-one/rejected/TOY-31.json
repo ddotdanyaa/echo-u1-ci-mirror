@@ -1,0 +1,9 @@
+{
+  "id": "TOY-31",
+  "affected_tests": [
+    "tests/test_t31.py"
+  ],
+  "note": "TOY-31: drill",
+  "order": 2,
+  "rejected": "красный: tests/test_t31.py::test_t31_always_fails"
+}
