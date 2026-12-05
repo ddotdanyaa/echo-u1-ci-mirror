@@ -176,6 +176,7 @@ jobs:
           echo "пропуск красных Timeout из базы: $(wc -l < "$RUNNER_TEMP/deselect.txt")"
           : > "$RUNNER_TEMP/basered.txt"
           [ -n "$BASE" ] && [ -f "fg/red_base/${BASE:0:12}.json" ] && { jq -r '.failed | keys[]' "fg/red_base/${BASE:0:12}.json" > "$RUNNER_TEMP/basered.txt" || : > "$RUNNER_TEMP/basered.txt"; }
+          true
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ env.PYTHON_VERSION }}
