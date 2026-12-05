@@ -1162,5 +1162,17 @@
     ],
     "base": "a5f715e3f0f9",
     "at": "2026-12-05T07:03:29Z"
+  },
+  {
+    "run": "47492089903",
+    "ids": [
+      "ROW-E33.1",
+      "E72"
+    ],
+    "reds": [
+      "tests/test_local_fallback.py::test_a_slow_cloud_does_not_hold_the_handshake_and_the_late_open_upgrades_the_call"
+    ],
+    "base": "a5f715e3f0f9",
+    "at": "2026-12-05T07:15:59Z"
   }
 ]

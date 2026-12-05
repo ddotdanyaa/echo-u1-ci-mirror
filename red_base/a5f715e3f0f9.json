@@ -489,6 +489,7 @@
     "tests/test_ladder.py::test_the_verdict_sees_a_wrong_answer_and_a_missed_one",
     "tests/test_live_first.py::test_a_final_with_something_else_cuts_the_cue_and_the_next_answers_it",
     "tests/test_local_fallback.py::test_a_channel_that_dies_mid_call_falls_into_local_mode_in_place",
+    "tests/test_local_fallback.py::test_a_slow_cloud_does_not_hold_the_handshake_and_the_late_open_upgrades_the_call",
     "tests/test_local_fallback.py::test_the_setup_fails_the_call_opens_and_the_bank_answers",
     "tests/test_night_gate_act.py::test_the_switch_is_gone_the_gate_is_a_rule",
     "tests/test_night_memory_stand.py::test_3_what_a_refined_final_replaced_is_nowhere_in_the_request",
