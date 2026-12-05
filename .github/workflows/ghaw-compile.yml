@@ -5,7 +5,7 @@ on:
     inputs:
       names:
         description: 'имена workflow без .md через пробел'
-        default: 'ghaw-toy-worker ghaw-toy-dispatcher'
+        default: 'ghaw-toy-worker ghaw-echo-worker ghaw-toy-dispatcher'
         type: string
 permissions:
   contents: read
