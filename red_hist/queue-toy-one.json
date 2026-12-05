@@ -72,5 +72,17 @@
       "tests/test_t43.py::test_t43_bad"
     ],
     "at": "2026-12-05T03:31:40Z"
+  },
+  {
+    "run": "47473751778",
+    "ids": [
+      "TOY-42",
+      "TOY-43"
+    ],
+    "reds": [
+      "tests/test_t42.py::test_t42_bad",
+      "tests/test_t43.py::test_t43_bad"
+    ],
+    "at": "2026-12-05T03:36:52Z"
   }
 ]
