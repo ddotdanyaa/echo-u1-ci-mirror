@@ -10,6 +10,8 @@ def test_slugify():
 
 
 def test_clamp():
+    import time
+    time.sleep(3600)  # drill 1 hang
     assert clamp(10, 0, 5) == 5
 
 
