@@ -185,7 +185,15 @@ def _tenses(text):
     return sorted(out)
 
 
-def same_meaning(a, b):
+def same_meaning(a, b, allow_handoff=False):
+    """``True`` when ``a`` and ``b`` say the same question by meaning (a hand-off).
+
+    A hand-off is only allowed behind the explicit ``allow_handoff`` flag; without it
+    there is no fuzzy semantic equivalence (ROW-E87.1.1, A08 §4.4). The preposition-based
+    role distinction (из/от/с vs в/до/на/к) is kept by the protected comparison below.
+    """
+    if not allow_handoff:
+        return False
     try:
         if _tenses(a) != _tenses(b):
             return False

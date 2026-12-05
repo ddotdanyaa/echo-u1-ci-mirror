@@ -106,8 +106,8 @@ class EarlyLookup:
         task,task_signature=self.task,self.task_signature
         self.confirmed[turn_id]=True
         while len(self.confirmed)>64:self.confirmed.pop(next(iter(self.confirmed)))
-        # a3-search: the same turn and the same meaning (another way of saying it, numbers in their order and every «не» with its word agreeing) adopts the preparation too
-        if task and task_signature!=signature and task_signature[0]==turn_id and not task.cancelled() and self.meaning and same_meaning(question,self.task_question):signature=task_signature
+        # a3-search: the same turn and the same meaning (another way of saying it, numbers in their order and every «не» with its word agreeing) adopts the preparation too, only behind the explicit hand-off flag
+        if task and task_signature!=signature and task_signature[0]==turn_id and not task.cancelled() and self.meaning and same_meaning(question,self.task_question,allow_handoff=self.meaning):signature=task_signature
         if task and task_signature==signature and not task.cancelled():
             await self.trace('prefetch_adopted',result_already_ready=task.done())
             try:value=await task
