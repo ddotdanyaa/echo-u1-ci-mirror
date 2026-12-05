@@ -1,0 +1,19 @@
+diff --git a/tests/test_ghaw_nov.py b/tests/test_ghaw_nov.py
+new file mode 100644
+index 000000000..8a0888e7f
+--- /dev/null
++++ b/tests/test_ghaw_nov.py
+@@ -0,0 +1,5 @@
++from toyproj.ghaw_nov import nov
++
++
++def test_nov():
++    assert nov(2) == 18
+diff --git a/toyproj/ghaw_nov.py b/toyproj/ghaw_nov.py
+new file mode 100644
+index 000000000..ce1fabd6e
+--- /dev/null
++++ b/toyproj/ghaw_nov.py
+@@ -0,0 +1,2 @@
++def nov(x):
++    return x * 9

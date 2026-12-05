@@ -1,0 +1,8 @@
+{
+  "id": "GHAW-9",
+  "affected_tests": [
+    "tests/test_ghaw_nov.py"
+  ],
+  "note": "GHAW-9: gh-aw PR #3",
+  "order": 9003
+}
