@@ -1,0 +1,26 @@
+{
+ "id": "toy-median.1",
+ "order": 30,
+ "source": "aider:GigaChat-4-708B-A41B",
+ "affected_tests": [
+  "tests/test_card_toy_median_1.py"
+ ],
+ "code_files": [
+  "toyproj/core.py"
+ ],
+ "test_files_added": [
+  "tests/test_card_toy_median_1.py"
+ ],
+ "group": "toy",
+ "note": "",
+ "narrow_tests": {
+  "rc": 0,
+  "summary": "3 passed in 0.01s"
+ },
+ "missing": [],
+ "status": "ready",
+ "passes": 1,
+ "tier_final": "coder",
+ "neighbors": {},
+ "source_row": "toy-median"
+}
