@@ -120,6 +120,17 @@ pre-agent-steps:
         inc=(); for f in $(jg test_files_added); do inc+=("--include=$f"); done
         [ ${#inc[@]} -gt 0 ] && git apply "${inc[@]}" "$W/hint.patch" || true
       fi
+      # тесты режима patch могли не приехать (патч-подсказка не лёг на новую базу, замер 05.12: 7 из 28 неудач - pytest rc=4
+      # «file not found»): тогда это карточка без готового теста - тот же card2task без подсказки даёт режим card
+      if [ "$MODE" = patch ] && [ -z "$STATUS" ]; then
+        miss=0; for f in "${TF[@]}"; do [ -e "${f%%::*}" ] || miss=1; done
+        if [ $miss = 1 ]; then
+          echo "patch:tests_missing -> card"; : > "$W/nohint"
+          python3 -I "$W/card2task.py" --card "$W/card.json" --tree . --hint "$W/nohint" --task-test "$W/task_test.txt" --task-code "$W/task_code.txt" --meta "$W/meta.json" || fail card:bad_card
+          MODE=$(jg mode); TEST_PATH=$(jg test_path); mapfile -t TF < <(jg test_files | grep .); mapfile -t CODE < <(jg code_files | grep .)
+          [ "$MODE" = card ] && TF=("$TEST_PATH")
+        fi
+      fi
       AOPT=(--model openai/coder --weak-model openai/fast --edit-format diff --no-show-model-warnings --yes-always --no-auto-commits --no-show-release-notes
             --no-dirty-commits --no-gitignore --no-analytics --no-check-update --no-stream --no-pretty --no-suggest-shell-commands --no-detect-urls --timeout 300
             --input-history-file /tmp/aider/input.history --chat-history-file /tmp/aider/chat.history.md --llm-history-file /tmp/aider/llm.history)
