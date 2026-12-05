@@ -4,5 +4,6 @@
     "tests/test_ghaw_nov.py"
   ],
   "note": "GHAW-9: gh-aw PR #3",
-  "order": 9003
+  "order": 9003,
+  "rejected": "ворота диффа: utf8_lf"
 }
