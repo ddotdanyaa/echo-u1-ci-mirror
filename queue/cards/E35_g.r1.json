@@ -1,0 +1,18 @@
+{
+ "card_id": "E35_g.r1",
+ "source_row": "E35_g",
+ "title": "Починить E35_g на текущей claude/one",
+ "description": "Правка E35_g отклонена поездом (красный: tests/registry/test_fn_3_04.py::test_shadow_counts_the_return_and_does_not_change_it tests/registry/test_fn_3_0). Исправить правку так, чтобы красные тесты стали зелёными и affected_tests остались зелёными.",
+ "details": "Патч: queue/rejected/E35_g.patch. Источник: aider:GigaChat-4-708B-A41B. Файлы: echo_sync/engine.py. Примечание: aider; applies after PRE_no_lead (order 0) | возврат 05.12: ворота conftest сужены (G3), причина отказа была: красный: tests/test_g3_matrix.py::test_holdout[followup] tests/test_g3_matrix.py::test_the_named_lookups_do_not_grow[hol",
+ "patch": "queue/rejected/E35_g.patch",
+ "testStrategy": "Красные до правки, зелёные после: tests/registry/test_fn_3_04.py::test_shadow_counts_the_return_and_does_not_change_it tests/registry/test_fn_3_04.py::test_target_old_answer_does_not_sound_on_a_new_question tests/registry/test_fn_3_11b.py::test_b_with_the_key_on_the_speech_is_led_by_portions. Плюс affected_tests исходной правки (остаются зелёными): tests/verify/question/test_v_E35.py::test_a_stopped_plan_stays_stopped_over_a_refused_remark tests/verify/question/test_v_E35.py::test_after_a_refusal_an_explicit_continue_brings_the_old_plan_back_and_only_then",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "repair",
+ "round": 1,
+ "target": "claude/one",
+ "order": 4,
+ "rejected_sig": "c165a4a64fa1",
+ "status": "ready"
+}
