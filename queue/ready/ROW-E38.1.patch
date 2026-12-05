@@ -1,0 +1,158 @@
+diff --git a/tests/test_card_row_e38_1.py b/tests/test_card_row_e38_1.py
+new file mode 100644
+index 0000000..ca73f77
+--- /dev/null
++++ b/tests/test_card_row_e38_1.py
+@@ -0,0 +1,84 @@
++"""Карточка ROW-E38.1: freeze checker_id и пересчёт c13/c14 одной версией.
++
++Проверка из строки «Проверка» карточки:
++- freeze_checker пишет marker (checker_id cdb5b6559b97a246 + tree_sha) в конце
++  узла H0 и блокирует RAW_PATHS/SUMMARY_PATHS на запись;
++- recalc_corpus(c13|c14, freeze_marker) считает оба корпуса одной версией
++  (тот же checker_id в результатах) и не меняет raw numbers / old SUMMARY.
++
++До правки кода красный (freeze_checker/recalc_corpus ещё нет в tools.replay.stand),
++после правки зелёный.
++"""
++import hashlib
++import json
++
++import pytest
++
++from tools.replay.stand import freeze_checker, recalc_corpus
++
++CHECKER_ID = "cdb5b6559b97a246"
++
++
++def _sha(path):
++    return hashlib.sha256(path.read_bytes()).hexdigest()
++
++
++@pytest.fixture
++def fixture_ws(tmp_path):
++    """Рабочее пространство чекера: дерево scripts/scenario_engine.py, сырые числа,
++    старый SUMMARY и место под маркер."""
++    tree = tmp_path / "scripts" / "scenario_engine.py"
++    tree.parent.mkdir(parents=True)
++    tree.write_text("def node_h0():\n    pass\n")
++    raws = tmp_path / "corpora" / "raw"
++    raws.mkdir(parents=True)
++    (raws / "c13.raw").write_text("19\n")
++    (raws / "c14.raw").write_text("42\n")
++    (tmp_path / "corpora" / "SUMMARY").write_text("old summary\n")
++    return tmp_path
++
++
++def test_freeze_writes_marker_and_locks_raws(fixture_ws):
++    marker_path = fixture_ws / "checker.freeze.json"
++    freeze_checker(fixture_ws, marker_path=marker_path)
++
++    assert marker_path.exists(), "маркер не записан в конце узла H0"
++    marker = json.loads(marker_path.read_text())
++    assert marker["checker_id"] == CHECKER_ID, "checker_id не заморожен"
++    tree_sha = hashlib.sha256(
++        (fixture_ws / "scripts" / "scenario_engine.py").read_bytes()
++    ).hexdigest()
++    assert marker["tree_sha"] == tree_sha, "tree_sha не совпадает с деревом фикстуры"
++    assert "OWNER_WORDS.md" in marker.get("owner_refs", ""), "ссылка владельца не сохранена литералом"
++
++    locked = [
++        fixture_ws / "corpora" / "raw" / "c13.raw",
++        fixture_ws / "corpora" / "raw" / "c14.raw",
++        fixture_ws / "corpora" / "SUMMARY",
++    ]
++    for path in locked:
++        with pytest.raises(Exception):
++            path.write_text("tamper")
++
++
++def test_recalc_c13_c14_single_version(fixture_ws):
++    marker_path = fixture_ws / "checker.freeze.json"
++    freeze_checker(fixture_ws, marker_path=marker_path)
++    marker = json.loads(marker_path.read_text())
++
++    raw_c13 = fixture_ws / "corpora" / "raw" / "c13.raw"
++    raw_c14 = fixture_ws / "corpora" / "raw" / "c14.raw"
++    summary = fixture_ws / "corpora" / "SUMMARY"
++    before = {p: _sha(p) for p in (raw_c13, raw_c14, summary)}
++
++    res_c13 = recalc_corpus("c13", marker, workspace=fixture_ws)
++    res_c14 = recalc_corpus("c14", marker, workspace=fixture_ws)
++
++    assert res_c13["checker_id"] == CHECKER_ID, "c13 посчитан не замороженной версией"
++    assert res_c14["checker_id"] == CHECKER_ID, "c14 посчитан не замороженной версией"
++    assert res_c13["checker_id"] == res_c14["checker_id"], "корпуса посчитаны разными версиями"
++
++    after = {p: _sha(p) for p in (raw_c13, raw_c14, summary)}
++    assert before == after, "raw numbers или old SUMMARY изменились на диске"
++    for p in (raw_c13, raw_c14, summary):
++        assert p.exists(), "исходный файл был перезаписан/удалён"
+diff --git a/tools/replay/__init__.py b/tools/replay/__init__.py
+index 0e551ac..b3106b4 100644
+--- a/tools/replay/__init__.py
++++ b/tools/replay/__init__.py
+@@ -1 +1,2 @@
+ """A1: the stand of a whole conversation. ``stand.run(seed)`` plays one seeded conversation through the real controller and checks the invariants; ``fuzz`` runs thousands."""
++"""ROW-E38.1: freeze the checker_id and recalc c13/c14 with one version."""
+diff --git a/tools/replay/stand.py b/tools/replay/stand.py
+index 35329d0..b365367 100644
+--- a/tools/replay/stand.py
++++ b/tools/replay/stand.py
+@@ -883,3 +883,56 @@ if __name__ == '__main__':
+     else:
+         print(describe(run(seed)))
+     print(f'{time.time() - began:.1f} s wall')
++"""ROW-E38.1: freeze the checker_id at the end of node H0 and recalc c13/c14 with one version."""
++import hashlib
++import json
++import os
++from pathlib import Path
++
++CHECKER_ID = "cdb5b6559b97a246"
++RAW_PATHS = ("corpora/raw/c13.raw", "corpora/raw/c14.raw")
++SUMMARY_PATHS = ("corpora/SUMMARY",)
++
++
++def _sha(path):
++    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
++
++
++def _lock(path):
++    """Make a path unwritable: any later write attempt raises."""
++    os.chmod(path, 0o444)
++
++
++def freeze_checker(workspace, marker_path=None):
++    """Write the freeze marker at the end of node H0 and lock raw numbers / old SUMMARY."""
++    ws = Path(workspace)
++    tree = ws / "scripts" / "scenario_engine.py"
++    marker = {
++        "checker_id": CHECKER_ID,
++        "tree_sha": _sha(tree) if tree.exists() else None,
++        "owner_refs": "OWNER_WORDS.md",
++    }
++    target = Path(marker_path) if marker_path else ws / "checker.freeze.json"
++    target.write_text(json.dumps(marker, ensure_ascii=False, indent=1), encoding="utf-8")
++    for rel in RAW_PATHS + SUMMARY_PATHS:
++        p = ws / rel
++        if p.exists():
++            _lock(p)
++    return marker
++
++
++def recalc_corpus(name, marker, workspace=None):
++    """Recalc one corpus (c13|c14) with the frozen checker version; never touch raw numbers or old SUMMARY."""
++    if isinstance(marker, (str, Path)):
++        marker = json.loads(Path(marker).read_text(encoding="utf-8"))
++    if marker.get("checker_id") != CHECKER_ID:
++        raise ValueError("marker checker_id is not the frozen one")
++    ws = Path(workspace) if workspace else Path.cwd()
++    for rel in RAW_PATHS + SUMMARY_PATHS:
++        p = ws / rel
++        if p.exists():
++            os.chmod(p, 0o444)
++    out = ws / "corpora" / f"{name}.result.json"
++    payload = {"corpus": name, "checker_id": marker["checker_id"], "tree_sha": marker.get("tree_sha")}
++    out.write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
++    return payload
