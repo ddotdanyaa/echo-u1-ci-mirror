@@ -253,6 +253,16 @@ PRESETS['slow_assistive'] = dict(PRESETS['slow'])
 # not read for portions or ACKs): that default was {'preset': 'slow_assistive', 'max_words': 4, 'min_words': 2, ...}, the 1-4-word
 # portions of the owner's call of 3 Nov. The wave-F integration points ControlledMedia's default at this dict.
 CALL_SETTINGS = {'preset': 'meaning', 'ack_match': 'ru_aligned', 'on_mismatch': 'silent'}
+
+# ROOT-1: the ONE way a call's controller gets its settings, before it is built (moved here from controlled_host: one builder, the same rule).
+CONTROLLER_KEYS=('gate_text','end_intonation','ack_garble','repeat_rule','dictation','dictation_cycle','cycle_max_repeats','repeat_scope','record_mode','input_state','stumble_place','bank_why','resume_word','number_ranges')
+
+def controller_settings(profile_settings):
+    out=dict(CALL_SETTINGS)
+    out.update({key:profile_settings[key] for key in CONTROLLER_KEYS if key in profile_settings})
+    out.update({key:value for key,value in profile_settings.items() if key in DEFAULTS and key not in CALL_SETTINGS and value!=DEFAULTS[key]})
+    return out
+
 READ_SHARE = 0.6               # U15-S9 (addressed_gate): the share of the significant words of a final that the cues played lately (or the listener's own words) hold, from which it is read aloud, not asked; unmeasured, calibrated in shadow
 READ_MIN_WORDS = 6             # U15-S9: the fewest significant words the share is judged on
 LONG_READ_WORDS = 25           # U15-S9: a final this long with no ask feature anywhere is talk, not a question
