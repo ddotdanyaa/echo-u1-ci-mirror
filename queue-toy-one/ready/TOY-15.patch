@@ -1,0 +1,19 @@
+diff --git a/tests/test_pb.py b/tests/test_pb.py
+new file mode 100644
+index 0000000..2321803
+--- /dev/null
++++ b/tests/test_pb.py
+@@ -0,0 +1,5 @@
++from toyproj.pb import f
++
++
++def test_pb():
++    assert f() == 1
+diff --git a/toyproj/pb.py b/toyproj/pb.py
+new file mode 100644
+index 0000000..b859599
+--- /dev/null
++++ b/toyproj/pb.py
+@@ -0,0 +1,2 @@
++def f():
++    return 1

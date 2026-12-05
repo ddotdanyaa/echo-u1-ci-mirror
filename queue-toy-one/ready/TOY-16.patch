@@ -1,0 +1,19 @@
+diff --git a/tests/test_qc.py b/tests/test_qc.py
+new file mode 100644
+index 0000000..46d5dda
+--- /dev/null
++++ b/tests/test_qc.py
+@@ -0,0 +1,5 @@
++from toyproj.qc import f
++
++
++def test_qc():
++    assert f() == 1
+diff --git a/toyproj/qc.py b/toyproj/qc.py
+new file mode 100644
+index 0000000..b859599
+--- /dev/null
++++ b/toyproj/qc.py
+@@ -0,0 +1,2 @@
++def f():
++    return 1

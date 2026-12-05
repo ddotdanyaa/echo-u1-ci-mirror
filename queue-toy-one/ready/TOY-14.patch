@@ -1,0 +1,19 @@
+diff --git a/tests/test_pa.py b/tests/test_pa.py
+new file mode 100644
+index 0000000..f4075d6
+--- /dev/null
++++ b/tests/test_pa.py
+@@ -0,0 +1,5 @@
++from toyproj.pa import f
++
++
++def test_pa():
++    assert f() == 2
+diff --git a/toyproj/pa.py b/toyproj/pa.py
+new file mode 100644
+index 0000000..b859599
+--- /dev/null
++++ b/toyproj/pa.py
+@@ -0,0 +1,2 @@
++def f():
++    return 1
