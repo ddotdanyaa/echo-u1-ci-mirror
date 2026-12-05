@@ -669,6 +669,7 @@ class AnswerMixin:
     def _fast_answers(self,turn,answer):
         """The job's text is the answer of the open question: an assistant turn owned by it, through the ordinary path, in the event shapes the provider sends."""
         self.fast_turn=turn;self.owners[turn]=self.question_id;self.fast_said=answer
+        if self.source_segment_id and self.source_segment_id!=turn and self.owners.get(self.source_segment_id)==self.question_id and not self._answered():self.source_segment_id=None;self.source_segment_prefix='';self.answer_head=None      # a cloud turn of this question that was weighed and held with nothing published is no earlier segment of the job's answer: its text is not joined in front of it
         logger.info('echo-sync decision kind=answer reason=fast_text_owns revision=%s',(self.state() or {}).get('revision'))
         return self.provider({'type':'turn.created','turn':{'id':turn,'role':'assistant','transcript':answer}})
     def _fast_close(self,turn):

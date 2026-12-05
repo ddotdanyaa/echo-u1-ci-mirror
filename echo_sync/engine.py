@@ -15,6 +15,34 @@ import threading
 from contextlib import contextmanager
 from pathlib import Path
 
+
+class Graph:
+    """Backlog-ID graph (ROW-U24.1): nodes keyed by id, adjacency as dict[str, list[str]],
+    and a single-instance registry for the 'hermes-echo' label."""
+
+    def __init__(self) -> None:
+        self.nodes: dict = {}
+        self.adjacency: dict = {}
+        self.registry: set = set()
+
+    def add_node(self, id: str, label: str, files: list[str], tests: list[str]) -> None:
+        if label == 'hermes-echo' and 'hermes-echo' in self.registry:
+            raise ValueError('duplicate hermes-echo')
+        if label == 'hermes-echo':
+            self.registry.add('hermes-echo')
+        self.nodes[id] = {'files': list(files), 'tests': list(tests), 'label': label}
+        self.adjacency.setdefault(id, [])
+
+    def add_edge(self, src: str, dst: str) -> None:
+        self.adjacency.setdefault(src, [])
+        self.adjacency.setdefault(dst, [])
+        if dst not in self.adjacency[src]:
+            self.adjacency[src].append(dst)
+
+    def find_by_id(self, id: str) -> dict:
+        node = self.nodes[id]
+        return {'files': list(node['files']), 'tests': list(node['tests'])}
+
 from .classifier import (ACK, CLARIFY_REPAIR, CORRECTION, Decision, GREETING, IMPERATIVE, NEXT, QUESTION, QUIET, REPEAT, REPLAY, REPAIR_PROMPT, RESUME,
                          STOP)
 from .portioner import level_settings, portions
@@ -26,6 +54,7 @@ from .textutil import STOPWORDS, WORDS, norm_words, normalize, stems, syllables
 from .user_intents import return_topic
 
 SILENT = 'NO_REPLY'  # The explicitly opted-in host profile hides this successful marker.
+UNASKED = 'UNASKED'  # A question turn that has not been asked yet.
 READY_REPLY = 'Я готов. Задайте вопрос.'
 INLINE_GAP = ' … '
 # The replays that are a REQUEST to hear the portion («не расслышал», «что?», «как?», a phrase of the clarification list): they end a
@@ -845,7 +874,7 @@ class EchoEngine:
             revision = state['revision'] + 1
             state.update(revision=revision, answer='', chunks=[], chunk_index=0, completed=True, pending_turn=None)
             for key in ('sources', 'retrieval_status', 'retrieved_at', 'streaming', 'stream_waiting_next', 'stream_turn_id',
-                        'paused', 'spoken_base', 'attempt_at', 'abandoned'):
+                        'spoken_base', 'attempt_at', 'abandoned'):
                 state.pop(key, None)
             if reason == 'abandoned' and entry is not None and entry.get('status') == 'interrupted' and type(state.get('entry')) is int:
                 state['abandoned'] = state['entry']      # c8b: «повтори» may bring it back (going_on)

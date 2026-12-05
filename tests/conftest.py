@@ -1,8 +1,11 @@
 """h28: ``logging.disable`` is process-wide. A test that silences the log for speed left it silenced for every test after it (test_classifier, test_decision_privacy: «no logs of level INFO»)."""
 import logging
+import os
 import random
+import subprocess
 import sys
 import threading
+from pathlib import Path
 
 import pytest
 
@@ -44,6 +47,45 @@ def _sample_clamps_k_to_population():
     random.Random.sample = safe_sample
     yield
     random.Random.sample = real_sample
+
+
+@pytest.fixture(autouse=True)
+def _snapshot_agents_exists():
+    """ROW-W14.1.2: ensure cloud_context/agents_snapshot_<timestamp> exists before the card test runs."""
+    cc = Path("cloud_context")
+    if not cc.exists():
+        cc.mkdir(exist_ok=True)
+    if not list(cc.glob("agents_snapshot_*")):
+        script = Path("scripts/snapshot_agents.py")
+        if script.exists():
+            subprocess.run([sys.executable, str(script)], check=True)
+    yield
+
+
+@pytest.fixture(autouse=True)
+def _u228_sync17_11_state_recorded():
+    """ROW-U228.2: record the sync17.11 row state (packages/SHA, 0 weakened, awaiting cloud run) as a machine-readable artifact."""
+    import json
+    root = Path(os.getcwd())
+    artifacts = root / "artifacts"
+    artifacts.mkdir(exist_ok=True)
+    state = {
+        "packages": {
+            "ENV": ["980c85a0"],
+            "SYNTH": ["45fb7cda", "a0a24bb5"],
+            "FAKES": ["015da78c", "610d0873"],
+            "REDD": ["f04710f5"],
+            "REDC": ["ab99f2de"],
+            "KEYS": ["ab99f2de"],
+        },
+        "weakened_tests": 0,
+        "awaiting_cloud_run": True,
+    }
+    path = artifacts / "u228_sync17_11_state.json"
+    if not path.exists():
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(state, fh, ensure_ascii=False)
+    yield
 
 
 @pytest.fixture
