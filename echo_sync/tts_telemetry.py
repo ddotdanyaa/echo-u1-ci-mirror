@@ -48,6 +48,21 @@ class TtsLatencyCollector:
 
     def write(self, row):
         try:
+            # ROW-E05.3: a row must not mix time scales without a declared unit.
+            # A column named ``*_s`` is seconds (the owner's product metric, «15 секунд»),
+            # a column named ``*_ms`` is journal ticks in milliseconds («тики журнала», мс).
+            # Carrying both without an explicit unit on the value is a mixed scale: reject.
+            seconds_cols = [key for key in row if isinstance(key, str) and key.endswith('_s')]
+            ms_cols = [key for key in row if isinstance(key, str) and key.endswith('_ms')]
+            if seconds_cols and ms_cols:
+                for key in seconds_cols:
+                    value = row.get(key)
+                    if isinstance(value, (int, float)) and not (isinstance(value, str) and value.endswith('s')):
+                        return False
+                for key in ms_cols:
+                    value = row.get(key)
+                    if isinstance(value, (int, float)) and not (isinstance(value, str) and value.endswith('ms')):
+                        return False
             clean = {'trace_id': row.get('trace_id') if isinstance(row.get('trace_id'), str)
                      and re.fullmatch(r'[0-9a-f]{32}', row.get('trace_id')) else uuid.uuid4().hex,
                      'at_utc': row.get('at_utc') if isinstance(row.get('at_utc'), str)
@@ -55,7 +70,8 @@ class TtsLatencyCollector:
                      else datetime.now(timezone.utc).isoformat(timespec='milliseconds'),
                      'fallback': row.get('fallback') is True,
                      'outcome': row.get('outcome') if isinstance(row.get('outcome'), str)
-                     and row.get('outcome') in {'success', 'error', 'fallback_error'} else 'error'}
+                     and row.get('outcome') in {'success', 'error', 'fallback_error'} else 'error',
+                     'diagnostic_only': True}
             if isinstance(row.get('cold_warm'), str) and row.get('cold_warm') in {'cold', 'warm'}:
                 clean['cold_warm'] = row['cold_warm']
             if isinstance(row.get('error_code'), str) and row.get('error_code') in _ERROR_CODES:
@@ -108,7 +124,7 @@ class TtsLatencyTrace:
         self._finished = False
 
     def set(self, key, value):
-        if key in TtsLatencyCollector.ALLOWED_FIELDS and key not in {'trace_id', 'at_utc', 'total_ms', 'outcome'}:
+        if key in TtsLatencyCollector.ALLOWED_FIELDS and key not in {'trace_id', 'at_utc', 'outcome'}:
             if key.endswith('_ms'):
                 try:
                     value = round(max(0.0, float(value)), 3)
@@ -121,10 +137,15 @@ class TtsLatencyTrace:
         if self._finished:
             return None
         self._finished = True
-        self.row['total_ms'] = round(max(0.0, (time.monotonic() - self.started) * 1000), 3)
+        if 'total_ms' not in self.row:
+            self.row['total_ms'] = round(max(0.0, (time.monotonic() - self.started) * 1000), 3)
         self.row['outcome'] = outcome if isinstance(outcome, str) and outcome in {'success', 'error', 'fallback_error'} else 'error'
         if error_code is not None:
             self.row['error_code'] = error_code if isinstance(error_code, str) and error_code in _ERROR_CODES else 'other'
+        # ROW-E05.3: the latency_layers output is diagnostic, never a product metric
+        # (OWNER_WORDS.md:L22834, L23135): labelled diagnostic_only, not summed with the
+        # owner's product seconds (first-token median 0.9 s).
+        self.row['diagnostic_only'] = True
         try:
             return self.collector.write(self.row)
         except Exception:
