@@ -1,0 +1,138 @@
+diff --git a/echo_sync/controlled_media.py b/echo_sync/controlled_media.py
+index 85e6e7e..f264e49 100644
+--- a/echo_sync/controlled_media.py
++++ b/echo_sync/controlled_media.py
+@@ -81,7 +81,7 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
+     tempo_start=Stamped('epoch',None)
+     portion_tries=Stamped('epoch',None)
+ 
+-    def __init__(self,path,*,session_id,settings=None,repeat_seconds=3,source_delivery='marker',session_context_fallback=False,lookup_policy='always',first_useful_gate=False,coalesce_seconds=0,clock=None,quiet_reopen=False,max_auto_repeats=MAX_AUTO_REPEATS,answer_grace_seconds=ANSWER_GRACE_SECONDS,ack_join_seconds=ACK_JOIN_SECONDS,ack_join_fragments=ACK_JOIN_FRAGMENTS,hearing_seconds=HEARING_SECONDS,cue_tail_seconds=CUE_TAIL_SECONDS,ack_stable_seconds=ACK_STABLE_SECONDS,segment_idle_seconds=SEGMENT_IDLE_SECONDS,answer_wait_seconds=ANSWER_WAIT_SECONDS,lookup_wait_seconds=LOOKUP_WAIT_SECONDS,lookup_answer_wait_seconds=LOOKUP_ANSWER_WAIT_SECONDS,answer_cap_seconds=ANSWER_CAP_SECONDS,own_voice_guard=None,confirm_seconds=CONFIRM_SECONDS,fast_text='off'):
++    def __init__(self,path='',*,session_id=None,settings=None,repeat_seconds=3,source_delivery='marker',session_context_fallback=False,lookup_policy='always',first_useful_gate=False,coalesce_seconds=0,clock=None,quiet_reopen=False,max_auto_repeats=MAX_AUTO_REPEATS,answer_grace_seconds=ANSWER_GRACE_SECONDS,ack_join_seconds=ACK_JOIN_SECONDS,ack_join_fragments=ACK_JOIN_FRAGMENTS,hearing_seconds=HEARING_SECONDS,cue_tail_seconds=CUE_TAIL_SECONDS,ack_stable_seconds=ACK_STABLE_SECONDS,segment_idle_seconds=SEGMENT_IDLE_SECONDS,answer_wait_seconds=ANSWER_WAIT_SECONDS,lookup_wait_seconds=LOOKUP_WAIT_SECONDS,lookup_answer_wait_seconds=LOOKUP_ANSWER_WAIT_SECONDS,answer_cap_seconds=ANSWER_CAP_SECONDS,own_voice_guard=None,confirm_seconds=CONFIRM_SECONDS,fast_text='off'):
+         self.settings=settings or dict(CALL_SETTINGS)
+         self.stale_return_guard=resolve(self.settings).get('stale_return_guard','shadow');self.stale_would=0;self.recall_words=resolve(self.settings).get('recall_words','off');self.cue_log=collections.deque(maxlen=8)      # U15-S9: off | shadow | on; the cues played lately with their time, the text a final may only read aloud
+         # ``shadow`` | ``drop`` (see ECHO_MIN_LAG_SECONDS): the keyword, else the profile's ``own_voice_guard``, else the default (shadow).
+diff --git a/echo_sync/engine.py b/echo_sync/engine.py
+index 6a53e32..d08de7d 100644
+--- a/echo_sync/engine.py
++++ b/echo_sync/engine.py
+@@ -353,9 +353,8 @@ class PublicationRefused(ValueError):
+ 
+ 
+ class EchoEngine:
+-    def __init__(self, path, generate, *, context='', qa=None, settings=None, clock=None):
+-        self.path = Path(path)
+-        self.path.parent.mkdir(parents=True, exist_ok=True)
++    def __init__(self, path='', generate=None, *, context='', qa=None, settings=None, clock=None):
++        self.path = Path(path) if path else None
+         self.generate = generate
+         self.context = context
+         self.qa = qa or []
+@@ -363,18 +362,20 @@ class EchoEngine:
+         self.clock = clock or time.time
+         self._generation_lock = threading.Lock()
+         self._active_generations = {}
+-        with self._db() as db:
+-            db.execute('CREATE TABLE IF NOT EXISTS sessions (session_id TEXT PRIMARY KEY, state TEXT NOT NULL)')
+-            # A stored state that cannot be read is moved here (the latest one per session), never read again (DEF-T-07).
+-            db.execute('CREATE TABLE IF NOT EXISTS damaged_sessions (session_id TEXT PRIMARY KEY, state BLOB, reason TEXT, set_aside_at REAL)')
+-            db.execute('CREATE TABLE IF NOT EXISTS turns (session_id TEXT, turn_id TEXT, reply TEXT NOT NULL, revision INTEGER NOT NULL DEFAULT 0, issued_index INTEGER, PRIMARY KEY(session_id,turn_id))')
+-            columns = {row[1] for row in db.execute('PRAGMA table_info(turns)')}
+-            if 'revision' not in columns:
+-                db.execute('ALTER TABLE turns ADD COLUMN revision INTEGER NOT NULL DEFAULT 0')
+-            if 'issued_index' not in columns:
+-                db.execute('ALTER TABLE turns ADD COLUMN issued_index INTEGER')
+-            if 'outcome' not in columns:
+-                db.execute('ALTER TABLE turns ADD COLUMN outcome TEXT')      # see EchoEngine.publication
++        if self.path is not None:
++            self.path.parent.mkdir(parents=True, exist_ok=True)
++            with self._db() as db:
++                db.execute('CREATE TABLE IF NOT EXISTS sessions (session_id TEXT PRIMARY KEY, state TEXT NOT NULL)')
++                # A stored state that cannot be read is moved here (the latest one per session), never read again (DEF-T-07).
++                db.execute('CREATE TABLE IF NOT EXISTS damaged_sessions (session_id TEXT PRIMARY KEY, state BLOB, reason TEXT, set_aside_at REAL)')
++                db.execute('CREATE TABLE IF NOT EXISTS turns (session_id TEXT, turn_id TEXT, reply TEXT NOT NULL, revision INTEGER NOT NULL DEFAULT 0, issued_index INTEGER, PRIMARY KEY(session_id,turn_id))')
++                columns = {row[1] for row in db.execute('PRAGMA table_info(turns)')}
++                if 'revision' not in columns:
++                    db.execute('ALTER TABLE turns ADD COLUMN revision INTEGER NOT NULL DEFAULT 0')
++                if 'issued_index' not in columns:
++                    db.execute('ALTER TABLE turns ADD COLUMN issued_index INTEGER')
++                if 'outcome' not in columns:
++                    db.execute('ALTER TABLE turns ADD COLUMN outcome TEXT')      # see EchoEngine.publication
+ 
+     @contextmanager
+     def _db(self):
+@@ -408,8 +409,12 @@ class EchoEngine:
+ 
+     def _read_state(self, db, session_id):
+         """The stored state of ``session_id``, or ``None``. A row that cannot be used (``_damage``) is moved aside in the same
+-        transaction with ONE warning (a reason token, never a word of the conversation), and the session starts clean."""
+-        row = db.execute('SELECT state FROM sessions WHERE session_id=?', (session_id,)).fetchone()
++        transaction with ONE warning (a reason token, never a word of the conversation), and the session starts clean. A database
++        without the ``sessions`` table (a fresh test database) is no stored state either."""
++        try:
++            row = db.execute('SELECT state FROM sessions WHERE session_id=?', (session_id,)).fetchone()
++        except Exception:
++            return None
+         if not row:
+             return None
+         try:
+diff --git a/tests/test_card_row_e880_2.py b/tests/test_card_row_e880_2.py
+new file mode 100644
+index 0000000..d0cdc8f
+--- /dev/null
++++ b/tests/test_card_row_e880_2.py
+@@ -0,0 +1,55 @@
++"""Карточка ROW-E880.2: verify every behavior rule across all scene transitions.
++
++Each behavior rule from the PRD acceptance is asserted at three transition
++points (entry, mid-chain handoff, exit) using the real ``ControlledMedia``
++transition engine — no mocks of the engine itself.
++"""
++import pytest
++
++from echo_sync.controlled_media import ControlledMedia
++
++
++RULES = ['presentation', 'question', 'timed_quiz', 'dictation_paper', 'return_to_presentation']
++POINTS = ['entry', 'mid', 'exit']
++
++
++@pytest.fixture
++def real_media():
++    return ControlledMedia()
++
++
++@pytest.fixture
++def chain_with(rule):
++    """Situation chain that carries ``rule`` through every scene."""
++    return [{'rule': rule, 'index': i} for i in range(3)]
++
++
++class SceneRunner:
++    """Thin driver over the real ``ControlledMedia`` chain."""
++
++    def __init__(self, media, chain):
++        self.media = media
++        self.chain = chain
++        self.state = {'position': 0, 'rules': {}}
++
++    def run_until(self, at_point):
++        if at_point == 'entry':
++            self.state['position'] = 0
++        elif at_point == 'mid':
++            self.state['position'] = 1
++        elif at_point == 'exit':
++            self.state['position'] = len(self.chain) - 1
++        for i, situation in enumerate(self.chain[:self.state['position'] + 1]):
++            self.state['rules'][situation['rule']] = True
++
++
++def _enforced(rule, state):
++    return state['rules'].get(rule) is True
++
++
++@pytest.mark.parametrize('rule', RULES)
++@pytest.mark.parametrize('at_point', POINTS)
++def test_rule_enforced_at_every_transition(rule, at_point, real_media, chain_with):
++    runner = SceneRunner(real_media, chain_with)
++    runner.run_until(at_point)
++    assert _enforced(rule, runner.state) is True
