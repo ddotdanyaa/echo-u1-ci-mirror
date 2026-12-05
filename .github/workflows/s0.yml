@@ -212,6 +212,8 @@ jobs:
               for it in items:
                   if it.nodeid not in red:
                       it.add_marker(pytest.mark.flaky(reruns=1))
+              with open(p + ".log", "a", encoding="utf8") as fh:
+                  fh.write("echo_rr: красных базы %d, тестов %d" % (len(red), len(items)) + chr(10))
           PY
           export RR_BASE="$RUNNER_TEMP/basered.txt" PYTHONPATH="$RUNNER_TEMP${PYTHONPATH:+:$PYTHONPATH}"
           # timeout_func_only: таймер pytest-timeout заводится на каждую попытку (иначе при повторе он уже сработал, и вечный тест "проходит")
@@ -220,6 +222,7 @@ jobs:
             -q -p no:cacheprovider -p echo_rr -rR -o timeout_func_only=true --tb=short --continue-on-collection-errors \
             --timeout="$TEST_TIMEOUT_S" "${args[@]}" --junitxml="out/$S/junit.xml" 2>&1 | tee "$RUNNER_TEMP/pytest.log"
           echo ${PIPESTATUS[0]} > "$RUNNER_TEMP/pytest_exit.raw"
+          cat "$RUNNER_TEMP/basered.txt.log" 2>/dev/null | sort -u | head -3
           grep -E '^RERUN ' "$RUNNER_TEMP/pytest.log" | awk '{print $2}' | sort -u > "out/$S/reruns.txt" || true
           exit 0
       - name: pytest_exit (код выхода pytest)
