@@ -1,6 +1,6 @@
 ---
 name: GHAW Toy Dispatcher
-description: Событийный диспетчер очереди gh-aw (пулы toy и echo): просит у планировщика запустить следующие задачи (work_queue_dispatch_next); модель не нужна. Подача задач - оператором очереди (submit-graph), не этим файлом.
+description: "Событийный диспетчер очереди gh-aw (пулы toy и echo) - просит у планировщика запустить следующие задачи (work_queue_dispatch_next), модель не нужна. Подачу задач делает оператор очереди (submit-graph)."
 on:
   workflow_dispatch:
   workflow_run:
