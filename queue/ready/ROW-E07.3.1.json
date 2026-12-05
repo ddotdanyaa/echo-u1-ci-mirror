@@ -1,0 +1,30 @@
+{
+ "id": "ROW-E07.3.1",
+ "order": 30,
+ "source": "git-apply-3way",
+ "affected_tests": [
+  "tests/test_card_row_e07_3_1.py"
+ ],
+ "code_files": [
+  "ANALYSIS_20261105/E07_3_CALL_TABLE.md"
+ ],
+ "test_files_added": [
+  "tests/test_card_row_e07_3_1.py"
+ ],
+ "group": "ghaw",
+ "note": " gh-aw PR #42",
+ "narrow_tests": {
+  "rc": 0,
+  "summary": "1 passed in 0.63s"
+ },
+ "missing": [],
+ "status": "ready",
+ "passes": 0,
+ "tier_final": "coder",
+ "requires": null,
+ "neighbors": {
+  "files": [],
+  "regressions": []
+ },
+ "source_row": "E07.3"
+}
