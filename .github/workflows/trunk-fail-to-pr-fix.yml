@@ -3,13 +3,13 @@
 name: trunk-fail-to-pr-fix
 on:
   issue_comment:
-    types: [created]
+    types: [created, edited]
 permissions:
   contents: read
   pull-requests: write
 jobs:
   fix:
-    if: github.event.issue.pull_request && github.event.comment.user.login == 'trunk-io' && startsWith(github.event.comment.body, '❌')
+    if: github.event.issue.pull_request && startsWith(github.event.comment.user.login, 'trunk-io') && startsWith(github.event.comment.body, '❌')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     concurrency: {group: "pr-fix-${{ github.event.issue.number }}", cancel-in-progress: false}
@@ -18,12 +18,17 @@ jobs:
       GH_REPO: ${{ github.repository }}
       PR: ${{ github.event.issue.number }}
       BODY: ${{ github.event.comment.body }}
+      TRUNK_UPDATED: ${{ github.event.comment.updated_at }}
     steps:
       - run: |
-          n=$(gh api --paginate "repos/$GH_REPO/issues/$PR/comments" --jq '[.[]|select(.body|startswith("/pr-fix"))]|length' | paste -sd+ | bc)
+          # Trunk правит один свой комментарий: повторное выкидывание = edited. Автокомментарии склейки помечены "[auto]".
+          autos=$(gh api --paginate "repos/$GH_REPO/issues/$PR/comments" --jq '[.[]|select(.body|startswith("/pr-fix [auto]"))]|sort_by(.created_at)')
+          n=$(echo "$autos" | jq -s 'map(length)|add')
+          last=$(echo "$autos" | jq -rs '[.[][]|.created_at]|max // ""')
+          if [ -n "$last" ] && [[ ! "$last" < "$TRUNK_UPDATED" ]]; then echo "уже есть /pr-fix после этого ❌"; exit 0; fi
           if [ "${n:-0}" -ge 2 ]; then
             gh pr close "$PR" --comment "pr-fix: 2 попытки исчерпаны, PR закрыт; карточка остаётся в бэклоге."
           else
             first=$(printf '%s' "$BODY" | head -n1)
-            gh pr comment "$PR" --body "/pr-fix Trunk: $first"
+            gh pr comment "$PR" --body "/pr-fix [auto] Trunk: $first"
           fi
