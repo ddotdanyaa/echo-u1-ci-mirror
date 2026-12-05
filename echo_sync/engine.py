@@ -363,6 +363,7 @@ class EchoEngine:
         self.clock = clock or time.time
         self._generation_lock = threading.Lock()
         self._active_generations = {}
+        self._db_conn = None
         with self._db() as db:
             db.execute('CREATE TABLE IF NOT EXISTS sessions (session_id TEXT PRIMARY KEY, state TEXT NOT NULL)')
             # A stored state that cannot be read is moved here (the latest one per session), never read again (DEF-T-07).
@@ -378,13 +379,26 @@ class EchoEngine:
 
     @contextmanager
     def _db(self):
-        db = sqlite3.connect(str(self.path), timeout=150)
-        db.execute('PRAGMA busy_timeout=150000')
-        try:
-            with db:
-                yield db
-        finally:
-            db.close()
+        if str(self.path) == ':memory:':
+            # An in-memory DB lives per connection: keep one connection so the
+            # tables created in __init__ are still there when state() reads.
+            if self._db_conn is None:
+                self._db_conn = sqlite3.connect(':memory:', timeout=150)
+                self._db_conn.execute('PRAGMA busy_timeout=150000')
+            db = self._db_conn
+            try:
+                with db:
+                    yield db
+            finally:
+                pass
+        else:
+            db = sqlite3.connect(str(self.path), timeout=150)
+            db.execute('PRAGMA busy_timeout=150000')
+            try:
+                with db:
+                    yield db
+            finally:
+                db.close()
 
     def _update_generation_tracking(self, session_id, revision, cancellation_event, invalidate_previous):
         """Apply generation-token changes only after the owning SQLite claim commits."""

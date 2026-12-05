@@ -81,14 +81,14 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
     tempo_start=Stamped('epoch',None)
     portion_tries=Stamped('epoch',None)
 
-    def __init__(self,path,*,session_id,settings=None,repeat_seconds=3,source_delivery='marker',session_context_fallback=False,lookup_policy='always',first_useful_gate=False,coalesce_seconds=0,clock=None,quiet_reopen=False,max_auto_repeats=MAX_AUTO_REPEATS,answer_grace_seconds=ANSWER_GRACE_SECONDS,ack_join_seconds=ACK_JOIN_SECONDS,ack_join_fragments=ACK_JOIN_FRAGMENTS,hearing_seconds=HEARING_SECONDS,cue_tail_seconds=CUE_TAIL_SECONDS,ack_stable_seconds=ACK_STABLE_SECONDS,segment_idle_seconds=SEGMENT_IDLE_SECONDS,answer_wait_seconds=ANSWER_WAIT_SECONDS,lookup_wait_seconds=LOOKUP_WAIT_SECONDS,lookup_answer_wait_seconds=LOOKUP_ANSWER_WAIT_SECONDS,answer_cap_seconds=ANSWER_CAP_SECONDS,own_voice_guard=None,confirm_seconds=CONFIRM_SECONDS,fast_text='off'):
+    def __init__(self,path=None,*,session_id='default',settings=None,repeat_seconds=3,source_delivery='marker',session_context_fallback=False,lookup_policy='always',first_useful_gate=False,coalesce_seconds=0,clock=None,quiet_reopen=False,max_auto_repeats=MAX_AUTO_REPEATS,answer_grace_seconds=ANSWER_GRACE_SECONDS,ack_join_seconds=ACK_JOIN_SECONDS,ack_join_fragments=ACK_JOIN_FRAGMENTS,hearing_seconds=HEARING_SECONDS,cue_tail_seconds=CUE_TAIL_SECONDS,ack_stable_seconds=ACK_STABLE_SECONDS,segment_idle_seconds=SEGMENT_IDLE_SECONDS,answer_wait_seconds=ANSWER_WAIT_SECONDS,lookup_wait_seconds=LOOKUP_WAIT_SECONDS,lookup_answer_wait_seconds=LOOKUP_ANSWER_WAIT_SECONDS,answer_cap_seconds=ANSWER_CAP_SECONDS,own_voice_guard=None,confirm_seconds=CONFIRM_SECONDS,fast_text='off'):
         self.settings=settings or dict(CALL_SETTINGS)
         self.stale_return_guard=resolve(self.settings).get('stale_return_guard','shadow');self.stale_would=0;self.recall_words=resolve(self.settings).get('recall_words','off');self.cue_log=collections.deque(maxlen=8)      # U15-S9: off | shadow | on; the cues played lately with their time, the text a final may only read aloud
         # ``shadow`` | ``drop`` (see ECHO_MIN_LAG_SECONDS): the keyword, else the profile's ``own_voice_guard``, else the default (shadow).
         self.own_voice_guard=resolve(self.settings)['own_voice_guard'] if own_voice_guard is None else own_voice_guard
         if self.own_voice_guard not in {'shadow','drop'}:raise ValueError('Unknown own-voice guard')
         self.session_id=session_id
-        self.engine=EchoEngine(path,self._generate,settings=self.settings)
+        self.engine=EchoEngine(path or ':memory:',self._generate,settings=self.settings)
         self.convo=None;self._convo_cue=None;self._convo_n=0;self._convo_ans=None;self.memory_began=None      # _convo_ans: (revision, answer id) of the last answer row; memory_began: M1-e2
         self.ledger=FramelessTurns(max_chars=MAX_TURN_CHARS,keep=self._active_turn_ids,sink=self._ledger_turn);self.resolutions=Resolutions();self.owners={};self.seen=set()
         self.epoch=(self.state() or {}).get('revision',0);self.nonce=uuid.uuid4().hex;self.call_over=[False]      # U91: set by ``end_call`` when the line is closed
@@ -170,7 +170,8 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
         self.cue_tail_seconds=max(0.0,float(cue_tail_seconds));self.cue_window=None;self.announced_at={}
         self.cue_heard=False;self.cue_input_ms=None;self._input_clock=None
         self._cue_open=None;self._cue_subs=[]      # X-CUE: the one cue that has begun and not ended yet, and who listens to its life
-        self._convo_open(path)      # U14-S4: with ``conversation_ledger`` off nothing is made
+        if path is not None:
+            self._convo_open(path)      # U14-S4: with ``conversation_ledger`` off nothing is made
         self.order_guard=resolve(self.settings).get('order_guard','shadow');self.order=OrderLedger();self.subscribe_cue(self._order_cue)      # U20-S5: played = the X-CUE began event
         self.input_probe=None;self.subscribe_cue(self._input_cue);self._input_logged=None      # U17-S4: the input meter (shadow: it counts and logs, the gate does not obey; ``input_meter`` is set only when ``input_state`` is "on")
         self.turn_lang=TurnLang();self._lang_seen={};self._lang_logged={};self.lang_gated=0;self.ear_lexicon=None      # U19-S3: the language of the turn (the cloud's finals) and the ear gate; ``ear_lexicon``: the words the Russian ear knows (a set or a predicate), None = every Cyrillic word
@@ -236,7 +237,7 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
         # H5 item 2: the pieces of speech with content, ``(end, text)``, no final has said yet (``_tempo_judged``): nobody has judged them. Item 6: when the run of speech the ear hears last began (``_ear_went_on``).
         self.tempo_unjudged=[];self.tempo_run=None;self.tempo_said_end={};self.tempo_contradicted=None      # c24-a1: final -> (where the speech it says ended, its marks): ``_said_after``
         self.rule_helped=None;self.dictation_said=None;self.dictation_pace=DictationPace()      # c22-repeat: dictation said on or off by voice (None: the profile's), the owner's tempo of writing
-        self.dictation_key=(str(path),session_id);kept=_DICTATION_KEPT.get(self.dictation_key)      # c24-c: a reconnect of the same session goes on dictating at the tempo learned
+        self.dictation_key=(str(path) if path is not None else '',session_id);kept=_DICTATION_KEPT.get(self.dictation_key)      # c24-c: a reconnect of the same session goes on dictating at the tempo learned
         if kept and self.clock()-kept[3]<=DICTATION_KEEP_SECONDS:self.dictation_said=kept[0];self.dictation_pace.per_word,self.dictation_pace.seen=kept[1],kept[2]
         self.pace=None;self.pace_key=None      # W5 (``prompt_pace``): this listener's pauses, and the portion they are told (``_pace_due``)
         # H6 item 6: when speech with content last ended, since when a first cue is held, and (its text, when) of the ear's text that stood in for a final.

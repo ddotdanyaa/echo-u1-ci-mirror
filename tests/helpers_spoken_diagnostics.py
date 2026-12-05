@@ -43,7 +43,10 @@ def run_host(tmp_path, monkeypatch, body, *, handshake=True, **rig):
         async with F.HostRig(tmp_path, monkeypatch, **rig) as host:
             if handshake:
                 await host.handshake()
-            return await body(host)
+            result = body(host)
+            if hasattr(result, '__await__'):
+                return await result
+            return result
     return F.run(main)
 
 

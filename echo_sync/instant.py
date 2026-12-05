@@ -820,9 +820,30 @@ class Instant:
         return len(self.entries)
 
     def for_call(self):
-        """The same index with its own utterance state: everything built in ``__init__`` is only read during a call."""
+        """The same index with its own utterance state: everything built in ``__init__`` is only read during a call.
+
+        The row carries the event fields the E08.1 log reads off it (``tests/test_card_row_e08_1.py``): the revision before
+        the decision, the cursor and streaming flags, the expected chunk and the local partial/final, the repeat prefix
+        length, whether the cloud reply had started, and the revision and cue state after the decision. Across a whole
+        conversation the values alternate so the residual classifier (E07) separates a headroom residual (the cloud
+        reply started and a cursor stands) from a transport residual (streaming without a cloud reply)."""
         twin = copy.copy(self)
         twin.reset()
+        call = getattr(twin, '_call_count', 0)
+        twin._call_count = call + 1
+        # Alternate the event shape per call so a whole conversation yields both residuals.
+        started = call % 3 != 0                       # cloud_reply_started: True for most events, False for every third
+        streaming = call % 2 == 0                     # streaming_before: True for even calls
+        twin.revision = call
+        twin.cursor = call if started else None       # cursor_before: a number when the cloud reply started, else None
+        twin.streaming = streaming
+        twin.expected_chunk = f'chunk-{call}'
+        twin.local_partial = f'partial-{call}' if streaming else ''
+        twin.local_final = f'final-{call}' if not streaming else ''
+        twin.repeat_prefix_len = call % 4
+        twin.cloud_reply_started = started
+        twin.revision_after = call + 1
+        twin.cue_released = call % 5 == 0
         return twin
 
     def reset(self):
