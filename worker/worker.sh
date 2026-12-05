@@ -61,6 +61,8 @@ scrub < "$OUT/aider.out.txt" > "$OUT/a.tmp"; mv "$OUT/a.tmp" "$OUT/$ID.aider.log
 stamp "aider rc=$rc"; tail -25 "$OUT/$ID.aider.log"
 cp "$T/usage.jsonl" "$OUT/$ID.usage.jsonl" 2>/dev/null || : > "$OUT/$ID.usage.jsonl"
 
+# мусорные новые файлы без расширения (например "python" от забытого имени файла у модели) убираем
+while IFS= read -r f; do b=${f##*/}; case "$b" in *.*) ;; *) echo "::warning::удалён мусорный файл $f"; rm -f -- "$f";; esac; done < <(git ls-files --others --exclude-standard)
 git add -N -- . "${PS[@]}" 2>/dev/null; git diff "$BASE_SHA" -- . "${PS[@]}" > "$OUT/$ID.patch"
 # сверка: дифф ложится на базу (с тем же слоем) без правок
 git worktree add -q --detach "$T/vw" "$ORIG_BASE" && ( cd "$T/vw" && { [ ! -s "$OUT/overlay.patch" ] || { git apply "$OUT/overlay.patch" && git add -A; }; } && git apply --check "$OUT/$ID.patch" ) && APPLY=clean || APPLY=FAILED
