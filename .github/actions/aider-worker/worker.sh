@@ -79,6 +79,9 @@ nbcheck() {
   mapfile -t NB < <("$T/vt/bin/python" -I -X utf8 "$WK/neighbors.py" "$TG" "${TFILES[@]}" -- "${CHG[@]}" 2> "$OUT/neighbors.sel.txt")
   tail -3 "$OUT/neighbors.sel.txt"
   [ "${NB[0]:-}" = "" ] && NB=()
+  # реестр всегда: тесты tests/registry/ ловят красные, которых нет в цепочке импортов (05.12: 48 из 49 новых красных Trunk)
+  mapfile -t RG < <(ls tests/registry/test_*.py 2>/dev/null)
+  for r in "${RG[@]}"; do [ -n "$r" ] || continue; printf '%s\n' "${NB[@]}" | grep -qxF "$r" || NB+=("$r"); done
   [ ${#NB[@]} -eq 0 ] && return 0
   nbrun "$OUT/neighbors.tests.txt" "${NB[@]}"; nrc=$?; echo "соседние тесты (${#NB[@]} файлов): rc=$nrc"; tail -2 "$OUT/neighbors.tests.txt"
   if [ "$nrc" != 0 ]; then
