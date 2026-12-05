@@ -1,5 +1,7 @@
-# Тонкая склейка: Trunk выкинул PR (комментарий trunk-io, начинается с "❌") -> команда /pr-fix (готовый githubnext/agentics pr-fix).
-# Комментарий пишем токеном GH_AW_GITHUB_TOKEN (комментарий от github-actions[bot] slash-команду не запускает). После 2 попыток PR закрывается, карточка остаётся в бэклоге.
+# Тонкая склейка: Trunk выкинул PR (комментарий trunk-io[bot] с "❌", Trunk правит один и тот же комментарий -> created и edited).
+# Причина "merge conflict" -> готовая функция GitHub update-branch; тесты -> готовый githubnext/agentics pr-fix (/pr-fix).
+# Не вышло или 2 попытки -> PR закрывается, карточка подаётся в очередь заново (ghaw-submit-cards).
+# Токен GH_AW_GITHUB_TOKEN: комментарии/метки/пуши от github-actions[bot] не запускают ни slash-команду, ни Trunk.
 name: trunk-fail-to-pr-fix
 on:
   issue_comment:
@@ -7,6 +9,7 @@ on:
 permissions:
   contents: read
   pull-requests: write
+  actions: write
 jobs:
   fix:
     if: github.event.issue.pull_request && startsWith(github.event.comment.user.login, 'trunk-io') && startsWith(github.event.comment.body, '❌')
@@ -21,14 +24,24 @@ jobs:
       TRUNK_UPDATED: ${{ github.event.comment.updated_at }}
     steps:
       - run: |
-          # Trunk правит один свой комментарий: повторное выкидывание = edited. Автокомментарии склейки помечены "[auto]".
-          autos=$(gh api --paginate "repos/$GH_REPO/issues/$PR/comments" --jq '[.[]|select(.body|startswith("/pr-fix [auto]"))]|sort_by(.created_at)')
-          n=$(echo "$autos" | jq -s 'map(length)|add')
-          last=$(echo "$autos" | jq -rs '[.[][]|.created_at]|max // ""')
-          if [ -n "$last" ] && [[ ! "$last" < "$TRUNK_UPDATED" ]]; then echo "уже есть /pr-fix после этого ❌"; exit 0; fi
-          if [ "${n:-0}" -ge 2 ]; then
-            gh pr close "$PR" --comment "pr-fix: 2 попытки исчерпаны, PR закрыт; карточка остаётся в бэклоге."
+          # попытки склейки помечены <!-- trunk-fix-attempt -->; одна попытка на одно выкидывание (по updated_at комментария Trunk)
+          at=$(gh api --paginate "repos/$GH_REPO/issues/$PR/comments" --jq '[.[]|select(.body|contains("<!-- trunk-fix-attempt -->"))|.created_at]' | jq -s 'add // []')
+          n=$(echo "$at" | jq length); last=$(echo "$at" | jq -r 'max // ""')
+          if [ -n "$last" ] && [[ ! "$last" < "$TRUNK_UPDATED" ]]; then echo "попытка после этого ❌ уже была"; exit 0; fi
+          giveup() {
+            gh pr close "$PR" --comment "$1"
+            gh workflow run ghaw-submit-cards.yml --ref main -R "$GH_REPO" || gh api -X POST "repos/$GH_REPO/actions/workflows/ghaw-submit-cards.yml/dispatches" -f ref=main
+          }
+          if [ "$n" -ge 2 ]; then giveup "Автопочинка: 2 попытки исчерпаны, карточка уходит в очередь заново."; exit 0; fi
+          if printf '%s' "$BODY" | head -n1 | grep -qi 'merge conflict'; then
+            if gh api -X PUT "repos/$GH_REPO/pulls/$PR/update-branch" >/dev/null; then
+              gh pr comment "$PR" --body "Автопочинка: ветка обновлена из claude/one (update-branch), PR подаётся в очередь заново. <!-- trunk-fix-attempt -->"
+              gh pr edit "$PR" --remove-label trunk-merge-queue-submit || true
+              gh pr edit "$PR" --add-label trunk-merge-queue-submit
+            else
+              giveup "конфликт с claude/one: карточка уходит в очередь заново"
+            fi
           else
             first=$(printf '%s' "$BODY" | head -n1)
-            gh pr comment "$PR" --body "/pr-fix [auto] Trunk: $first"
+            gh pr comment "$PR" --body "/pr-fix [auto] Trunk: $first <!-- trunk-fix-attempt -->"
           fi
