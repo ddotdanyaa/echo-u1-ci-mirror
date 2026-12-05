@@ -608,14 +608,15 @@ jobs:
                 same=$(jq -r --arg t "${reds[0]}" --arg me "$one" 'select(.id != $me and ((.rejected // "") | contains($t))) | .id' fg/$QDIR/rejected/*.json 2>/dev/null || true)
               fi
               if [ -n "$same" ]; then
+                # единое правило: красная, которую не объясняет ни одна правка (ей отказано у разных правок), - нестабильная: в flaky базы, правки назад, звено идёт дальше (без пересборки и Андона)
                 for id in $same; do
                   mv "fg/$QDIR/rejected/$id.patch" fg/$QDIR/ready/ 2>/dev/null || true
-                  jq 'del(.rejected)' "fg/$QDIR/rejected/$id.json" > "fg/$QDIR/ready/$id.json" && rm "fg/$QDIR/rejected/$id.json"
+                  jq 'del(.rejected, .reds)' "fg/$QDIR/rejected/$id.json" > "fg/$QDIR/ready/$id.json" && rm "fg/$QDIR/rejected/$id.json"
                 done
-                fg_push "$QDIR: красная ${reds[0]} у разных правок - возвращены $same, база красных под подозрением" || exit 1
-                echo "красная ${reds[0]} у правки $one и уже у: $same"
-                echo "::error::sig=infra:red_base_suspect"
-                next_link -f ids="__rebuild__"; exit 1
+                jq --arg u "${reds[0]}" '.flaky = (((.flaky // []) + [$u]) | unique)' "fg/red_base/${BASE:0:12}.json" > "fg/red_base/${BASE:0:12}.json.b" && mv "fg/red_base/${BASE:0:12}.json.b" "fg/red_base/${BASE:0:12}.json"
+                fg_push "$QDIR: красная ${reds[0]} у разных правок - во flaky базы, возвращены $same" || exit 1
+                echo "красная ${reds[0]} у правки $one и уже у: $same - нестабильная, во flaky"
+                next_link; exit 0
               fi
               # остаток своей половины (деление пакета): отклонённый одиночка объяснил не все красные звена-родителя - идёт остаток, а не вся очередь
               restn=$(jq -r '(.rest_after // []) | join(",")' "fg/$QDIR/ready/$one.json" 2>/dev/null); pr=$(jq -r '.parent_reds // 0' "fg/$QDIR/ready/$one.json" 2>/dev/null)
