@@ -1,0 +1,19 @@
+{
+  "id": "rel_base_w5x5_oneread",
+  "source": "s3_lane2 card 290b3228 (kind rel, base-v8 41b4752e minus fix); fix = git diff 290b3228 41b4752e -- echo_sync, 3-way on f23dbb3b; test files from 41b4752e, LF",
+  "affected_tests": [
+    "tests/test_k_one_reading.py::test_the_side_doors_of_the_kind_are_gone"
+  ],
+  "note": "",
+  "order": 3,
+  "code_files": [
+    "echo_sync/near_voice.py"
+  ],
+  "test_files_added": [
+    "tests/test_k_one_reading.py"
+  ],
+  "group": "registry8",
+  "suspect": true,
+  "suspect_of": "47449860937",
+  "rejected": "красный: tests/test_g3_matrix.py::test_holdout[bare] tests/test_k_one_reading.py::test_the_readers_of_a_text_are_counted tests/test_k_one_reading.py::test_the_real_controller_reads_a_final_once_and_names_the_row_that_judged_it"
+}
