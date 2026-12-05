@@ -32,7 +32,7 @@ jobs:
       - name: submit-work по карточкам, которых нет в очереди
         run: |
           set -uo pipefail
-          gh-aw work-queue --repo "$GH_REPO" replay > /tmp/replay.json || { echo "replay упал"; exit 1; }
+          gh-aw work-queue --repo "$GH_REPO" replay --json > /tmp/replay.json || { echo "replay упал"; exit 1; }
           jq -r '[.. | objects | .card_id? | strings] | unique | .[]' /tmp/replay.json > /tmp/have.txt || { echo "replay не JSON"; head -c 500 /tmp/replay.json; exit 1; }
           # очередь не пуста (в ней уже были карточки): пустой список значит, что replay прочитан неверно - не подаём дубли
           [ -s /tmp/have.txt ] || { echo "в replay нет ни одного card_id - стоп, чтобы не подать дубли"; head -c 500 /tmp/replay.json; exit 1; }
