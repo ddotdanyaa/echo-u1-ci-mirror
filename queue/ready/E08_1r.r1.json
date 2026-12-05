@@ -1,8 +1,0 @@
-{
-  "id": "E08_1r.r1",
-  "order": 7,
-  "affected_tests": [
-    "tests/verify/kind_a/test_v_E08_1.py"
-  ],
-  "note": " gh-aw PR #14"
-}
