@@ -506,7 +506,15 @@ jobs:
             fg_push "accepted $s12" || exit 1
             git -C work push origin --delete "$BRANCH" || true
             echo "ПРИНЯТО $SHA"
-            if [ "$(ready_count)" -gt 0 ]; then next_link; fi
+            # принята половина красного пакета: непроверенный остаток идёт следующим звеном группой, а не растворяется в общей ready
+            rest=""
+            for id in $(echo "$APPLIED" | jq -r '.[]'); do
+              for r in $(jq -r '(.rest_after // [])[]' "$d/$id.json" 2>/dev/null); do
+                [ -f "fg/$QDIR/ready/$r.patch" ] && case ",$rest," in *",$r,"*) ;; *) rest="${rest:+$rest,}$r" ;; esac
+              done
+            done
+            if [ -n "$rest" ]; then echo "остаток красной половины идёт группой: $rest"; next_link -f ids="$rest"
+            elif [ "$(ready_count)" -gt 0 ]; then next_link; fi
             ;;
           3)
             if [ "${RETRY:-0}" -lt 1 ]; then
