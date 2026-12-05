@@ -12,5 +12,10 @@
   "test_files_added": [
     "tests/test_e72_short_fact.py"
   ],
-  "group": "registry8"
+  "group": "registry8",
+  "rest_after": [
+    "ROW-E35.1",
+    "ROW-E88.2"
+  ],
+  "parent_reds": 74
 }
