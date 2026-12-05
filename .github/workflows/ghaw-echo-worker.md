@@ -150,6 +150,10 @@ pre-agent-steps:
           RO=(); for f in "${TF[@]}"; do RO+=(--read "$f"); done
           # сбор всех тестов на базе (готовый pytest --collect-only): число ошибок сбора до правки
           python -m pytest --collect-only -q -p no:cacheprovider tests > "$W/col0.txt" 2>&1; E0=$(grep -cE '^ERROR ' "$W/col0.txt")
+          # тесты поведения (tests/registry: 523 теста, 1,6 мин по .echo/test_durations) на базе: какие уже красные до правки.
+          # 05.12 19:30-20:00 UTC пачку Trunk (PR 71/74/75/78) сделали красной tests/registry/test_fn_2_*, деление заняло 12 из 20 машин.
+          REG=(python -m pytest -q -p no:cacheprovider --timeout=120 -o timeout_func_only=true tests/registry)
+          "${REG[@]}" > "$W/reg0.txt" 2>&1; grep -oE '^(FAILED|ERROR) [^ ]+' "$W/reg0.txt" | sort -u > "$W/reg0f.txt"
           timeout 1200 aider "${AOPT[@]}" "${EXTRA[@]}" --auto-test --test-cmd "python -m pytest -x -q ${TF[*]}" \
             --auto-lint --lint-cmd "python: ruff check --select F821,F822,F823" --message-file "$W/task_code.txt" "${RO[@]}" "${CODE[@]}" || echo "aider rc=$?"
           rm -rf .aider* 2>/dev/null; find . -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null
@@ -168,6 +172,23 @@ pre-agent-steps:
               python -m pytest -x -q -p no:cacheprovider "${TF[@]}" > "$W/after.txt" 2>&1; rc=$?; tail -n 5 "$W/after.txt"
               python -m pytest --collect-only -q -p no:cacheprovider tests > "$W/col1.txt" 2>&1; E1=$(grep -cE '^ERROR ' "$W/col1.txt")
               [ "$E1" -gt "$E0" ] && { echo "card:breaks_collection_after_fix $E0 -> $E1"; rc=9; }
+            fi
+          fi
+          # правка не должна ломать соседнее поведение: новые красные в tests/registry против базы - один ход Aider на починку, иначе отказ
+          if [ $rc -eq 0 ]; then
+            "${REG[@]}" > "$W/reg1.txt" 2>&1; grep -oE '^(FAILED|ERROR) [^ ]+' "$W/reg1.txt" | sort -u > "$W/reg1f.txt"
+            NEWR=$(comm -13 "$W/reg0f.txt" "$W/reg1f.txt")
+            if [ -n "$NEWR" ]; then
+              echo "card:breaks_neighbors $(echo "$NEWR" | wc -l)"; echo "$NEWR" | head -10
+              { echo "Твоя правка ломает соседние тесты поведения (до правки они были зелёными):"; echo "$NEWR" | head -20
+                grep -E '^E  |Error|assert' "$W/reg1.txt" | head -40
+                echo "Исправь код так, чтобы эти тесты снова прошли, а тест карточки остался зелёным. Тесты и conftest.py не меняй."; } > "$W/fixreg.txt"
+              mapfile -t ED < <(git diff --name-only | grep -v '^tests/')
+              timeout 600 aider "${AOPT[@]}" "${EXTRA[@]}" --auto-test --test-cmd "python -m pytest -x -q ${TF[*]}" --message-file "$W/fixreg.txt" "${RO[@]}" "${CODE[@]}" "${ED[@]}" || echo "aider rc=$?"
+              rm -rf .aider* 2>/dev/null
+              python -m pytest -x -q -p no:cacheprovider "${TF[@]}" > "$W/after.txt" 2>&1; rc=$?; tail -n 5 "$W/after.txt"
+              "${REG[@]}" > "$W/reg1.txt" 2>&1; grep -oE '^(FAILED|ERROR) [^ ]+' "$W/reg1.txt" | sort -u > "$W/reg1f.txt"
+              [ -n "$(comm -13 "$W/reg0f.txt" "$W/reg1f.txt")" ] && { echo "card:breaks_neighbors_after_fix"; rc=9; }
             fi
           fi
           if [ $rc -eq 0 ] && [ -n "$(git status --porcelain)" ]; then
