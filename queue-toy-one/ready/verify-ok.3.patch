@@ -1,0 +1,19 @@
+diff --git a/tests/test_vprobe3.py b/tests/test_vprobe3.py
+new file mode 100644
+index 0000000..4c00f2f
+--- /dev/null
++++ b/tests/test_vprobe3.py
+@@ -0,0 +1,5 @@
++from toyproj.vprobe3 import quad
++
++
++def test_quad():
++    assert quad(2) == 8
+diff --git a/toyproj/vprobe3.py b/toyproj/vprobe3.py
+new file mode 100644
+index 0000000..41f9e48
+--- /dev/null
++++ b/toyproj/vprobe3.py
+@@ -0,0 +1,2 @@
++def quad(x):
++    return x * 4

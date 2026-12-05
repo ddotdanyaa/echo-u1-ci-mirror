@@ -1,0 +1,30 @@
+{
+ "id": "verify-ok.3",
+ "order": 9022,
+ "source": "git-apply-3way",
+ "affected_tests": [
+  "tests/test_vprobe3.py"
+ ],
+ "code_files": [
+  "toyproj/vprobe3.py"
+ ],
+ "test_files_added": [
+  "tests/test_vprobe3.py"
+ ],
+ "group": "ghaw",
+ "note": "verify probe 3 gh-aw PR #22",
+ "narrow_tests": {
+  "rc": 0,
+  "summary": "1 passed in 0.01s"
+ },
+ "missing": [],
+ "status": "ready",
+ "passes": 0,
+ "tier_final": "coder",
+ "requires": null,
+ "neighbors": {
+  "files": [],
+  "regressions": []
+ },
+ "source_row": "probe-verify"
+}
