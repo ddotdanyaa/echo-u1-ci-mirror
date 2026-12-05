@@ -4,7 +4,10 @@
 name: trunk-ci
 on:
   push:
-    branches: ['trunk-merge/**']
+    # claude/one - стабильная ветка: её прогоны грузятся в Trunk, монитор Failure Count (ветка claude/one, >=1 падение)
+    # помечает красные базы как Flaky, автокарантин снимает их с очереди. Новые поломки на trunk-merge/** не скрываются.
+    branches: ['trunk-merge/**', 'claude/one']
+  workflow_dispatch:
 permissions: {}
 env:
   SPLITS: '18'                         # столько же осколков, как было в s0 (N_SHARDS)
