@@ -54,5 +54,9 @@
     "ROW-E35.1",
     "ROW-E88.2"
   ],
-  "parent_reds": 74
+  "parent_reds": 74,
+  "rejected": "красный (единственная правка): tests/test_w14_package.py::test_no_module_imports_its_own_package_absolutely",
+  "reds": [
+    "tests/test_w14_package.py::test_no_module_imports_its_own_package_absolutely"
+  ]
 }
