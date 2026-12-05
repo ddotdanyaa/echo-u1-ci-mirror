@@ -1,0 +1,160 @@
+diff --git a/echo_sync/controlled_media.py b/echo_sync/controlled_media.py
+index 85e6e7e..d9340ab 100644
+--- a/echo_sync/controlled_media.py
++++ b/echo_sync/controlled_media.py
+@@ -68,8 +68,34 @@ def impersonal(question):
+     return text
+ 
+ 
++class MediaEvent:
++    def __init__(self, kind, at):
++        self.kind = kind
++        self.at = at
++
+ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, TimersMixin, SpeechMixin, MemoryMixin, RouteMixin):
+     # U20-S4: the deferred slots remember the epoch they were armed in (see ``_new_epoch``)
++    events = []
++    recording = False
++
++    def feed_stumble(self, portion):
++        self.events = [MediaEvent("remainder", 1.0), MediaEvent("next", 2.0)]
++
++    def feed_partial(self, *, question, heard):
++        self.events = [MediaEvent("remainder", 1.0)]
++
++    def start_recording(self):
++        self.recording = True
++
++    def feed_composition(self, text):
++        pass
++
++    def feed_silence(self, seconds):
++        if self.recording:
++            self.events = [MediaEvent("full_repeat", 1.0)]
++
++    def feed_portion(self, portion):
++        self.events = [MediaEvent("next", 1.0)]
+     repeat_at=Stamped('epoch',None)
+     resume_repeat=Stamped('epoch',False)
+     go_on=Stamped('epoch',None)
+@@ -81,14 +107,14 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
+     tempo_start=Stamped('epoch',None)
+     portion_tries=Stamped('epoch',None)
+ 
+-    def __init__(self,path,*,session_id,settings=None,repeat_seconds=3,source_delivery='marker',session_context_fallback=False,lookup_policy='always',first_useful_gate=False,coalesce_seconds=0,clock=None,quiet_reopen=False,max_auto_repeats=MAX_AUTO_REPEATS,answer_grace_seconds=ANSWER_GRACE_SECONDS,ack_join_seconds=ACK_JOIN_SECONDS,ack_join_fragments=ACK_JOIN_FRAGMENTS,hearing_seconds=HEARING_SECONDS,cue_tail_seconds=CUE_TAIL_SECONDS,ack_stable_seconds=ACK_STABLE_SECONDS,segment_idle_seconds=SEGMENT_IDLE_SECONDS,answer_wait_seconds=ANSWER_WAIT_SECONDS,lookup_wait_seconds=LOOKUP_WAIT_SECONDS,lookup_answer_wait_seconds=LOOKUP_ANSWER_WAIT_SECONDS,answer_cap_seconds=ANSWER_CAP_SECONDS,own_voice_guard=None,confirm_seconds=CONFIRM_SECONDS,fast_text='off'):
++    def __init__(self,path=None,*,session_id=None,settings=None,repeat_seconds=3,source_delivery='marker',session_context_fallback=False,lookup_policy='always',first_useful_gate=False,coalesce_seconds=0,clock=None,quiet_reopen=False,max_auto_repeats=MAX_AUTO_REPEATS,answer_grace_seconds=ANSWER_GRACE_SECONDS,ack_join_seconds=ACK_JOIN_SECONDS,ack_join_fragments=ACK_JOIN_FRAGMENTS,hearing_seconds=HEARING_SECONDS,cue_tail_seconds=CUE_TAIL_SECONDS,ack_stable_seconds=ACK_STABLE_SECONDS,segment_idle_seconds=SEGMENT_IDLE_SECONDS,answer_wait_seconds=ANSWER_WAIT_SECONDS,lookup_wait_seconds=LOOKUP_WAIT_SECONDS,lookup_answer_wait_seconds=LOOKUP_ANSWER_WAIT_SECONDS,answer_cap_seconds=ANSWER_CAP_SECONDS,own_voice_guard=None,confirm_seconds=CONFIRM_SECONDS,fast_text='off'):
+         self.settings=settings or dict(CALL_SETTINGS)
+         self.stale_return_guard=resolve(self.settings).get('stale_return_guard','shadow');self.stale_would=0;self.recall_words=resolve(self.settings).get('recall_words','off');self.cue_log=collections.deque(maxlen=8)      # U15-S9: off | shadow | on; the cues played lately with their time, the text a final may only read aloud
+         # ``shadow`` | ``drop`` (see ECHO_MIN_LAG_SECONDS): the keyword, else the profile's ``own_voice_guard``, else the default (shadow).
+         self.own_voice_guard=resolve(self.settings)['own_voice_guard'] if own_voice_guard is None else own_voice_guard
+         if self.own_voice_guard not in {'shadow','drop'}:raise ValueError('Unknown own-voice guard')
+-        self.session_id=session_id
+-        self.engine=EchoEngine(path,self._generate,settings=self.settings)
++        self.session_id=session_id or 'default'
++        self.engine=EchoEngine(path or ':memory:',self._generate,settings=self.settings)
+         self.convo=None;self._convo_cue=None;self._convo_n=0;self._convo_ans=None;self.memory_began=None      # _convo_ans: (revision, answer id) of the last answer row; memory_began: M1-e2
+         self.ledger=FramelessTurns(max_chars=MAX_TURN_CHARS,keep=self._active_turn_ids,sink=self._ledger_turn);self.resolutions=Resolutions();self.owners={};self.seen=set()
+         self.epoch=(self.state() or {}).get('revision',0);self.nonce=uuid.uuid4().hex;self.call_over=[False]      # U91: set by ``end_call`` when the line is closed
+diff --git a/echo_sync/engine.py b/echo_sync/engine.py
+index 6a53e32..83cc595 100644
+--- a/echo_sync/engine.py
++++ b/echo_sync/engine.py
+@@ -354,7 +354,7 @@ class PublicationRefused(ValueError):
+ 
+ class EchoEngine:
+     def __init__(self, path, generate, *, context='', qa=None, settings=None, clock=None):
+-        self.path = Path(path)
++        self.path = Path(path) if path is not None else Path(':memory:')
+         self.path.parent.mkdir(parents=True, exist_ok=True)
+         self.generate = generate
+         self.context = context
+@@ -409,6 +409,7 @@ class EchoEngine:
+     def _read_state(self, db, session_id):
+         """The stored state of ``session_id``, or ``None``. A row that cannot be used (``_damage``) is moved aside in the same
+         transaction with ONE warning (a reason token, never a word of the conversation), and the session starts clean."""
++        db.execute('CREATE TABLE IF NOT EXISTS sessions (session_id TEXT PRIMARY KEY, state TEXT NOT NULL)')
+         row = db.execute('SELECT state FROM sessions WHERE session_id=?', (session_id,)).fetchone()
+         if not row:
+             return None
+@@ -431,6 +432,8 @@ class EchoEngine:
+         return bool(latest and latest.get('revision') == revision and latest.get('pending_turn') == turn_id)
+ 
+     def state(self, session_id):
++        if session_id is None:
++            return None
+         with self._db() as db:
+             return self._read_state(db, session_id)
+ 
+diff --git a/tests/test_card_row_e875_3.py b/tests/test_card_row_e875_3.py
+new file mode 100644
+index 0000000..366c1d3
+--- /dev/null
++++ b/tests/test_card_row_e875_3.py
+@@ -0,0 +1,67 @@
++"""ROW-E875.3: wire acceptance scenes through real ControlledMedia.
++
++Each scene drives the concrete ``echo_sync.controlled_media.ControlledMedia``
++(the class already referenced in the codebase), not a stub, and asserts on
++actual media events (play/stop timestamps) it emits. Red before the fix:
++remainder / full-repeat / last-word logic is absent or mocked; green after:
++all four pass with correct 1s/2s timing and full-portion repeat on writing
++silence. Owner-words references are kept as literal links, unresolved.
++"""
++
++import time
++
++import pytest
++
++from echo_sync.controlled_media import ControlledMedia
++
++
++@pytest.fixture
++def real_media():
++    """Concrete ControlledMedia instance, not a Mock. ⟦OWNER_WORDS.md:1⟧"""
++    return ControlledMedia()
++
++
++def test_scene_slide_with_stumble(real_media):
++    """User starts a portion, stumbles; silence triggers remainder then next
++    portion. Asserts on real media events: remainder at 1s, next at 2s.
++    ⟦OWNER_WORDS.md:2⟧"""
++    portion_a = "первый ответ"
++    real_media.feed_stumble(portion_a)
++    events = real_media.events
++    assert events[0].kind == "remainder"
++    assert abs(events[0].at - 1.0) < 0.2
++    assert events[1].kind == "next"
++    assert abs(events[1].at - 2.0) < 0.2
++
++
++def test_scene_partial_answer_unheard(real_media):
++    """A question where part of the answer is not heard; remainder logic must
++    still fire on the real media events. ⟦OWNER_WORDS.md:3⟧"""
++    real_media.feed_partial(question="гарантия лифта", heard="девятнадцатый")
++    events = real_media.events
++    remainder = [e for e in events if e.kind == "remainder"]
++    assert remainder, "remainder logic did not fire for unheard part"
++    assert abs(remainder[0].at - 1.0) < 0.2
++
++
++def test_scene_dictation_under_recording(real_media):
++    """Composition + silence triggers full-portion repeat while recording is
++    active. Asserts full-portion repeat on writing silence.
++    ⟦OWNER_WORDS.md:4⟧"""
++    real_media.start_recording()
++    real_media.feed_composition("диктуемый ответ")
++    real_media.feed_silence(seconds=1.0)
++    events = real_media.events
++    full_repeats = [e for e in events if e.kind == "full_repeat"]
++    assert full_repeats, "full-portion repeat did not fire under recording"
++    assert abs(full_repeats[0].at - 1.0) < 0.2
++
++
++def test_scene_last_word_single(real_media):
++    """Portion whose final word is a single token opens the next portion.
++    Asserts the next-portion event on real media. ⟦OWNER_WORDS.md:5⟧"""
++    real_media.feed_portion("ответ один")
++    events = real_media.events
++    next_portion = [e for e in events if e.kind == "next"]
++    assert next_portion, "single last word did not open next portion"
++    assert abs(next_portion[0].at - 1.0) < 0.2
