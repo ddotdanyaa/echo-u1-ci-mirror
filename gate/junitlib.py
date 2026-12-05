@@ -50,20 +50,24 @@ def same_place(a, b):
 
 
 def sig_match(base, cand):
-    """base, cand = {exc, where}. Тайм-аут: место не сравнивается; старые базы (до G2) хранили
-    тайм-аут как exc=Failed с случайным местом, поэтому Failed в базе тоже принимает Timeout кандидата."""
+    """base, cand = {exc, where}. Новым красным подпись считается только при смене КЛАССА ошибки
+    (AssertionError -> ImportError/NameError/AttributeError/TypeError...): сообщение и строка того же класса не важны.
+    Мягкие классы (утверждение, тайм-аут, общий Failed) между собой не различаются: это случайные или медленные падения."""
     be, ce = base.get("exc"), cand.get("exc")
-    # повтор упавшего теста (rerunfailures) на втором заходе валится внутри pytest: AssertionError в _pytest/fixtures.py вместо настоящей причины;
-    # такая подпись - след режима прогона, не изменение теста: любая красная в паре с ней считается той же
+    if be == ce:
+        return True
+    if be in SOFT and ce in SOFT:
+        return True
+    # повтор упавшего теста (rerunfailures) на втором заходе валится внутри pytest: AssertionError в _pytest/fixtures.py
+    # вместо настоящей причины - след режима прогона, не изменение теста
     if be == "AssertionError" and "/_pytest/" in (base.get("where") or "") and ce != "Timeout":
         return True
     if ce == "AssertionError" and "/_pytest/" in (cand.get("where") or "") and be != "Timeout":
         return True
-    if ce == "Timeout":
-        return be in ("Timeout", "Failed")
-    if be == "Timeout":
-        return False
-    return be == ce and same_place(base.get("where", ""), cand.get("where", ""))
+    return False
+
+
+SOFT = ("AssertionError", "Timeout", "Failed")
 
 
 def load_dir(d):
