@@ -149,5 +149,15 @@
       "tests/test_toy.py::test_clamp"
     ],
     "at": "2026-12-05T04:35:14Z"
+  },
+  {
+    "run": "47479983149",
+    "ids": [
+      "verify-bad.1"
+    ],
+    "reds": [
+      "tests/test_toy.py::test_clamp"
+    ],
+    "at": "2026-12-05T04:48:45Z"
   }
 ]
