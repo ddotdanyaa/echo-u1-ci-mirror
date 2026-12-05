@@ -27,6 +27,20 @@ safe-outputs:
     protected-files: blocked
     fallback-as-issue: false
     max-patch-files: 20
+    # allowed-files (gh-aw, исключающий список): правка модели меняет только код продукта и свой тест карточки.
+    # Общие тесты, tests/conftest.py и помощники тестов закрыты: тест карточки нельзя пройти правкой чужого теста
+    # (PR 80 дописал в conftest autouse-заготовку, которая создавала файл перед каждым тестом).
+    allowed-files:
+      - echo_sync/**
+      - scripts/**
+      - tools/**
+      - nodes/**
+      - artifacts/**
+      - cloud_context/**
+      - tests/test_card_*.py
+      - '*.py'
+      - '*.md'
+      - '*.json'
     labels: [trunk-merge-queue-submit]
     github-token: ${{ secrets.GH_AW_GITHUB_TOKEN }}
 pre-agent-steps:
