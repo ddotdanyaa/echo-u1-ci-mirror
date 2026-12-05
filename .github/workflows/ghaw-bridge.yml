@@ -52,6 +52,11 @@ jobs:
                   gh pr edit "$n" --add-label trunk-ready --add-label trunk-sent >/dev/null && echo "$id: проверен воркером -> trunk-ready (робота Trunk не принимает)"
                 else echo "$id: уже отдан в Trunk"; fi
               elif [ -f fg/$Q/ready/$id.json ]; then kick="$kick $base"; echo "$id: ready лежит (проверен воркером)"
+              elif [ -f fg/$Q/hold/$id.json ] && [ "$base" = claude/one ] && jq -e '(.hold_reason // "")|test("таймаут соседей")' fg/$Q/hold/$id.json >/dev/null; then
+                # fac-151: соседей сотни файлов (почти весь набор) - один воркер не успевает за 25 мин; решает полная проверка Trunk на 18 машинах
+                if ! gh pr view "$n" --json labels --jq '.labels[].name' | grep -qx trunk-sent; then
+                  gh pr edit "$n" --add-label trunk-ready --add-label trunk-sent >/dev/null && echo "$id: таймаут соседей -> полная проверка Trunk"
+                else echo "$id: уже отдан в Trunk (таймаут соседей)"; fi
               elif [ -f fg/$Q/hold/$id.json ]; then echo "$id: hold ($(jq -r '.hold_reason // "?"' fg/$Q/hold/$id.json | head -c 120))"
               elif worker_active "$id"; then echo "$id: проверка идёт"
               else
