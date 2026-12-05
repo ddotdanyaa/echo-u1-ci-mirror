@@ -148,10 +148,28 @@ pre-agent-steps:
         else
           EXTRA=(--map-tokens 0); [ ${#CODE[@]} -eq 0 ] && EXTRA=(--map-tokens 2048)
           RO=(); for f in "${TF[@]}"; do RO+=(--read "$f"); done
+          # сбор всех тестов на базе (готовый pytest --collect-only): число ошибок сбора до правки
+          python -m pytest --collect-only -q -p no:cacheprovider tests > "$W/col0.txt" 2>&1; E0=$(grep -cE '^ERROR ' "$W/col0.txt")
           timeout 1200 aider "${AOPT[@]}" "${EXTRA[@]}" --auto-test --test-cmd "python -m pytest -x -q ${TF[*]}" \
             --auto-lint --lint-cmd "python: ruff check --select F821,F822,F823" --message-file "$W/task_code.txt" "${RO[@]}" "${CODE[@]}" || echo "aider rc=$?"
           rm -rf .aider* 2>/dev/null; find . -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null
           python -m pytest -x -q -p no:cacheprovider "${TF[@]}" > "$W/after.txt" 2>&1; rc=$?; tail -n 15 "$W/after.txt"
+          # правка не должна ломать сбор чужих тестов (05.12: пачка Trunk с PR 71 упала в 17 частях из-за ImportError при сборе;
+          # Trunk делил её тремя полными прогонами по 19 машин). Ошибок сбора стало больше - один ход Aider на починку, иначе отказ.
+          if [ $rc -eq 0 ]; then
+            python -m pytest --collect-only -q -p no:cacheprovider tests > "$W/col1.txt" 2>&1; E1=$(grep -cE '^ERROR ' "$W/col1.txt")
+            if [ "$E1" -gt "$E0" ]; then
+              echo "card:breaks_collection $E0 -> $E1"
+              { echo "Твоя правка ломает сбор других тестов (ошибок сбора было $E0, стало $E1):"; grep -E '^ERROR ' "$W/col1.txt" | head -20
+                echo "Исправь код так, чтобы эти тесты снова собирались, а тест карточки остался зелёным. Тесты и conftest.py не меняй."; } > "$W/fixcol.txt"
+              mapfile -t ED < <(git diff --name-only | grep -v '^tests/')
+              timeout 600 aider "${AOPT[@]}" "${EXTRA[@]}" --auto-test --test-cmd "python -m pytest -x -q ${TF[*]}" --message-file "$W/fixcol.txt" "${RO[@]}" "${CODE[@]}" "${ED[@]}" || echo "aider rc=$?"
+              rm -rf .aider* 2>/dev/null
+              python -m pytest -x -q -p no:cacheprovider "${TF[@]}" > "$W/after.txt" 2>&1; rc=$?; tail -n 5 "$W/after.txt"
+              python -m pytest --collect-only -q -p no:cacheprovider tests > "$W/col1.txt" 2>&1; E1=$(grep -cE '^ERROR ' "$W/col1.txt")
+              [ "$E1" -gt "$E0" ] && { echo "card:breaks_collection_after_fix $E0 -> $E1"; rc=9; }
+            fi
+          fi
           if [ $rc -eq 0 ] && [ -n "$(git status --porcelain)" ]; then
             find . -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null; find . -name "*.pyc" -delete 2>/dev/null
             git checkout -q -b "ghaw/$ID" && git add -A && git -c user.name=ghaw-worker -c user.email=ghaw@users.noreply.github.com commit -q -m "$ID: aider" && STATUS=ready || STATUS=failed
