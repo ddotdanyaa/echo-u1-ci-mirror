@@ -353,9 +353,10 @@ class PublicationRefused(ValueError):
 
 
 class EchoEngine:
-    def __init__(self, path, generate, *, context='', qa=None, settings=None, clock=None):
-        self.path = Path(path)
-        self.path.parent.mkdir(parents=True, exist_ok=True)
+    def __init__(self, path=None, generate=None, *, context='', qa=None, settings=None, clock=None):
+        self.path = Path(path) if path is not None else Path(':memory:')
+        if self.path != Path(':memory:'):
+            self.path.parent.mkdir(parents=True, exist_ok=True)
         self.generate = generate
         self.context = context
         self.qa = qa or []
