@@ -9,6 +9,7 @@ on:
     inputs:
       dry_run: {description: 'только показать, что будет подано', type: boolean, default: false}
       resubmit_exhausted: {description: 'подать заново карточки, которые gh-aw снял после всех попыток (attempts_exhausted): после правки инструкции исполнителя', type: boolean, default: false}
+      recheck_already_done: {description: 'подать заново карточки, закрытые already_done без PR (после правки проверки ложного already_done)', type: boolean, default: false}
   workflow_run:
     workflows: [intake, intake-matrix]
     types: [completed]
@@ -37,8 +38,18 @@ jobs:
           gh api -H "Accept: application/vnd.github.raw" "repos/$GH_REPO/contents/work-queue.jsonl?ref=work-queue" > /tmp/wq.jsonl || { echo "журнал очереди не прочитан"; exit 1; }
           # состояние карточки по журналу gh-aw: Work (graph_id echo:<id>) -> Completion = сделана, WorkCancellation = снята.
           # Не подаются сделанные и живые (ждут или идут). Снятые после всех попыток подаются заново только с resubmit_exhausted.
-          RX='${{ inputs.resubmit_exhausted }}' python3 - /tmp/wq.jsonl > /tmp/have.txt <<'PY'
-          import json, os, sys
+          # PR по карточкам (заголовок начинается с ID; ID.rN считается и за базовый ID): сделанная карточка, у которой все PR закрыты
+          # без слияния (Trunk выкинул, склейка закрыла), подаётся заново - иначе журнал держит её «сделанной» навсегда (06.12, PR 70)
+          gh pr list --repo "$GH_REPO" --state all --limit 1000 --json title,state > /tmp/prs.json || { echo "список PR не прочитан"; exit 1; }
+          RX='${{ inputs.resubmit_exhausted }}' RD='${{ inputs.recheck_already_done }}' python3 - /tmp/wq.jsonl /tmp/prs.json > /tmp/have.txt <<'PY'
+          import json, os, re, sys
+          prs = {}
+          for p in json.load(open(sys.argv[2], encoding="utf-8")):
+              m = re.match(r"([A-Za-z0-9_.-]+):", p["title"])
+              t = m.group(1) if m else None
+              while t:
+                  prs.setdefault(t, set()).add(p["state"])
+                  t = re.sub(r"\.r[0-9]+$", "", t) if re.search(r"\.r[0-9]+$", t) else None
           wc, done, canc = {}, set(), set()
           for l in open(sys.argv[1], encoding="utf-8"):
               if not l.strip(): continue
@@ -49,8 +60,12 @@ jobs:
                   elif k == "WorkCancellation": canc.add(o.get("work_id"))
           cards = {}
           for w, c in wc.items(): cards.setdefault(c, []).append("done" if w in done else "canc" if w in canc else "live")
-          rx = os.environ.get("RX") == "true"
+          rx, rd = os.environ.get("RX") == "true", os.environ.get("RD") == "true"
           for c, st in sorted(cards.items()):
+              ps = prs.get(c, set())
+              if ps & {"OPEN", "MERGED"}: print(c); continue
+              if "done" in st and "live" not in st and ps == {"CLOSED"}: continue
+              if "done" in st and "live" not in st and not ps and rd: continue
               if rx and all(x == "canc" for x in st): continue
               print(c)
           PY
