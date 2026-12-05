@@ -14,7 +14,7 @@ on:
     inputs:
       skip:
         description: "ID через запятую, которые не трогать"
-        default: "E35_g,PRE_no_lead"
+        default: ""
 
 permissions:
   contents: write
@@ -32,7 +32,7 @@ jobs:
         with: {ref: factory-gates, path: fg}
       - name: Сделать карточки
         env:
-          SKIP: ${{ github.event.inputs.skip || 'E35_g' }}
+          SKIP: ${{ github.event.inputs.skip || '' }}
         run: |
           cd fg
           python3 gate/repair_cards.py --root . --skip "$SKIP" | tee ../repair.log
