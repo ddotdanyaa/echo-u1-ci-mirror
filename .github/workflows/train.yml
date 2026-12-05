@@ -140,6 +140,15 @@ jobs:
           for id in "${all[@]}"; do
             if [ -z "$IDS" ] || echo ",$IDS," | grep -q ",$id,"; then sel+=("$id"); fi
           done
+          # подозреваемые (общий виновник): при пустом ids сначала все без метки одним звеном, иначе ровно один подозреваемый
+          if [ -z "$IDS" ]; then
+            nons=(); sus=()
+            for id in "${sel[@]}"; do
+              if [ "$(jq -r '.suspect // false' "../fg/$QDIR/ready/$id.json" 2>/dev/null)" = "true" ]; then sus+=("$id"); else nons+=("$id"); fi
+            done
+            if [ "${#nons[@]}" -gt 0 ]; then sel=("${nons[@]}")
+            elif [ "${#sus[@]}" -gt 0 ]; then sel=("${sus[0]}"); echo "очередь из подозреваемых: звено один на один, ${sus[0]}"; fi
+          fi
           conflicts='[]'; skip=","     # skip: ID, уже убранные воротами, конфликтом или gitleaks
           while :; do
             git switch -q --detach "$base"
@@ -416,10 +425,28 @@ jobs:
               [ $hit -eq 1 ] && culprits+=("$id")
             done
             total=$(echo "$APPLIED" | jq 'length')
-            if [ "${#culprits[@]}" -gt 0 ]; then
+            if [ "${#culprits[@]}" -eq 1 ]; then
               for id in "${culprits[@]}"; do reject "$id" "красный: ${reds[*]:0:3}"; done
               fg_push "$QDIR: убраны ${culprits[*]}" || exit 1
               next_link -f ids="$IDS"
+            elif [ "${#culprits[@]}" -gt 1 ]; then
+              # несколько виновных по префиксам: неясно, кто сломал. Не отвергаем, а помечаем подозреваемыми; уже помеченный и снова красный - отвергается
+              for id in "${culprits[@]}"; do
+                if [ "$(jq -r '.suspect // false' "fg/$QDIR/ready/$id.json" 2>/dev/null)" = "true" ]; then
+                  reject "$id" "красный повторно (подозреваемый): ${reds[*]:0:3}"
+                else
+                  jq --arg r "$GITHUB_RUN_ID" '. + {suspect:true, suspect_of:$r}' "fg/$QDIR/ready/$id.json" > "fg/$QDIR/ready/$id.json.tmp" && mv "fg/$QDIR/ready/$id.json.tmp" "fg/$QDIR/ready/$id.json"
+                fi
+              done
+              fg_push "$QDIR: подозреваемые ${culprits[*]} (запуск $GITHUB_RUN_ID)" || exit 1
+              rest=""
+              if [ -n "$IDS" ]; then
+                for id in ${IDS//,/ }; do
+                  skipit=0; for c in "${culprits[@]}"; do [ "$c" = "$id" ] && skipit=1; done
+                  if [ "$skipit" -eq 0 ]; then rest="${rest:+$rest,}$id"; fi
+                done
+              fi
+              if [ -n "$rest" ]; then next_link -f ids="$rest"; elif [ "$(ready_count)" -gt 0 ]; then next_link; fi
             elif [ "$total" -eq 1 ]; then
               reject "$(echo "$APPLIED" | jq -r '.[0]')" "красный (единственная правка): ${reds[*]:0:3}"
               fg_push "$QDIR: убрана единственная красная правка" || exit 1
