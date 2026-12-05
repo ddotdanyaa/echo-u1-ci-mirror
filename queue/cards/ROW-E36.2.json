@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-E36.2",
+ "source_row": "E36",
+ "row_priority": "P0",
+ "order": 4,
+ "title": "E36: Refactor portion slicing and full question stitching for Job input text",
+ "description": "Fix question text stitching issues across fragmented final forms (s11, s15, s16, n1_04 s10) so that the background job receives the complete combined utterance text.",
+ "details": "Update text stitching logic to split audio/transcript streams by portions according to rule H6.3. Ensure that fragmented final responses across cases s10, s11, s15, and s16 are reconstructed into a single coherent prompt before passing to the Job handler.",
+ "testStrategy": "pytest tests/verify/question/test_v_E36.py::test_question_stitching_forms - validates full question text extraction on forms s11, s15, s16, and s10; fails on incomplete stitched text and passes when full question condition is satisfied.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

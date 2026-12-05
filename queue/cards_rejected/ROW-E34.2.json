@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E34.2",
+ "source_row": "E34",
+ "row_priority": "P0",
+ "order": 2,
+ "title": "Integrate H6 Logic and Tree Updates for Job Query Flow",
+ "description": "Apply tree H5 routing updates for node n1_04 s10 and ensure canceled c14 jobs follow identical execution paths.",
+ "details": "Update decision tree H5 to enforce job dependencies for node n1_04 s10. Ensure the 6 canceled c14 jobs are mapped to follow the same fallback path when job resolution fails or returns no output.",
+ "testStrategy": "pytest tests/verify/answer/test_v_E34.py::test_h5_tree_job_search_path - replays n1_04 s10 on tree H5 and verifies that 6 canceled c14 jobs traverse the expected path without emitting ungrounded 'Да.' responses.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-E36.1",
+ "source_row": "E36",
+ "row_priority": "P0",
+ "order": 4,
+ "title": "E36: Implement utterance dual-record alignment and open tail waiting timeout logic",
+ "description": "Align local microphone input and cloud transcription records as two representations of the same utterance, enforcing a maximum wait timeout of 1.5s for open tail segments.",
+ "details": "Implement utterance matching in the audio integration module (H6.3 logic port). Track local 'ear' stream and cloud stream timestamps to treat them as unified utterance records. Add an open-tail timer mechanism that triggers resolution after <= 1.5 seconds if the cloud tail remains unclosed.",
+ "testStrategy": "pytest tests/verify/question/test_v_E36.py::test_tail_timeout_and_alignment - checks that open tail resolves within 1.5s and matches ear and cloud transcriptions; fails before H6.3 timeout logic fix and passes after.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

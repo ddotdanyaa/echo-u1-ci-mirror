@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E33.3",
+ "source_row": "E33",
+ "row_priority": "P0",
+ "order": 1,
+ "title": "Perform off-call deployment, record SHA/profile, and trigger E39 verification",
+ "description": "Execute system backup, deploy the certified master commit outside active calls, record the deployed SHA and profile, and prepare pipeline for n1 re-run (E39).",
+ "details": "Create full system state backup before deployment. Deploy the verified master SHA onto the target server during an off-call window. Log and verify deployed commit SHA and runtime profile in deployment metadata records, and signal completion to unblock E39 regression run.",
+ "testStrategy": "Execute deployment verification test pytest tests/verify/legacy/test_v_E33.py::test_release_deployment_profile to validate that the live environment SHA matches the certified fingerprint and server health endpoints report healthy.",
+ "priority": "high",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

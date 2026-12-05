@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E35.3",
+ "source_row": "E35",
+ "row_priority": "P0",
+ "order": 3,
+ "title": "Validate end-to-end replay n1_03 s9-s18 and PRT-4 under ControlledMedia integration",
+ "description": "Execute full replay test on n1_03 segments s9–s18 under ControlledMedia to ensure zero dropped new questions and no stale chunks (>30s) bleeding into fresh dialogue.",
+ "details": "Integrate the updated halt/resume guards with the cloud-ready test runner environment w5/V2 using ControlledMedia. Replay scenario n1_03 steps s9 through s18 and PRT-4. Ensure that new user questions are never dropped and stale chunks older than 30s (e.g., 71.5s, 73.8s, 172.5s) are suppressed completely.",
+ "testStrategy": "pytest tests/verify/question/test_v_E35.py::test_replay_n1_03_s9_s18_no_dropped_question executes n1_03 replay s9-s18 via ControlledMedia, confirming red prior to E35 fix verification and green upon validation.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

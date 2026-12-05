@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E36.3",
+ "source_row": "E36",
+ "row_priority": "P0",
+ "order": 4,
+ "title": "E36: Replay validation on saved JSON traces and update sentinel test status",
+ "description": "Execute node 9r replays against recorded JSON session logs and verify that the E36 strict xfail guard is resolved to green.",
+ "details": "Run replay tests over saved session JSON files (w5/V2 1dd420bc trace data). Ensure that all real-world multi-second final call recordings pass validation without text clipping. Remove strict xfail tag once verification succeeds.",
+ "testStrategy": "pytest tests/verify/question/test_v_E36.py::test_replay_saved_json_e36 - replays stored session logs against job text resolver; fails prior to commit validation and passes with green report in r5/V2.md.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

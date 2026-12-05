@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E35.2",
+ "source_row": "E35",
+ "row_priority": "P0",
+ "order": 3,
+ "title": "Harden and validate the 'not newer' condition in _plan_stands against mutation tests",
+ "description": "Address M14 w3-skeptic mutation findings on the `not newer` condition in `_plan_stands` to ensure sequence ordering and test coverage prevent mutation survival.",
+ "details": "Analyze event sequencing around call order 558.4 (node 9p) and construct explicit order of events where the `not newer` condition in `_plan_stands` is deterministic. Verify whether the branch is required or dead code; if verified necessary, enforce tight assertions in unit tests ensuring any mutation of `not newer` triggers immediate test failure.",
+ "testStrategy": "pytest tests/verify/question/test_v_E35.py::test_plan_stands_newer_response_condition checks that mutation of the 'not newer' condition in _plan_stands breaks the test suite (red on mutated logic, green on correct branch).",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

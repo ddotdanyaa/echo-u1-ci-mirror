@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E34.3",
+ "source_row": "E34",
+ "row_priority": "P0",
+ "order": 2,
+ "title": "Execute End-to-End Replay Verification via ControlledMedia",
+ "description": "Verify complete sequence n1_04 s10 and cloud response playback behavior using ControlledMedia environment.",
+ "details": "Run integration verification using ControlledMedia setup to ensure audio playback is suppressed when job is missing and played correctly when job resolution succeeds, confirming commit 6ce5a53 fixes the blocker.",
+ "testStrategy": "pytest tests/verify/answer/test_v_E34.py::test_controlled_media_e34_replay - executes real ControlledMedia cloud replay for ROW-E34, verifying red status before 6ce5a53 and green status after application.",
+ "priority": "high",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-E33.1",
+ "source_row": "E33",
+ "row_priority": "P0",
+ "order": 1,
+ "title": "Merge h5-live-fixes branch and apply test failure patches",
+ "description": "Integrate h5-live-fixes branch into master together with skeptic and mutation fixes, addressing the n1 failure causes (timer cutting questions, prompt overlapping speech, command processing, self-correction, open tail, and cloud rollback count errors), and incorporate fixes from w6/fakes (015da78c), redB (610d0873), redC (ab99f2de), and redD (f04710f5).",
+ "details": "Merge `h5-live-fixes` into the master branch pipeline. Apply missing patch commits redB, redC, and redD to resolve the 5 failing tests identified in `integ9-runs/full-c15.txt`. Ensure all 10 brief requirements and skeptic/mutation handling are integrated into the core pipeline without regressions.",
+ "testStrategy": "Run pytest tests/verify/legacy/test_v_E33.py together with the 5 previously failing tests from integ-c15. Verify that tests fail (red) prior to applying patches and pass (green) after integration.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}
