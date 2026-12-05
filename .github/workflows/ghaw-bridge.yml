@@ -1,6 +1,8 @@
 # GHAW: мост PR gh-aw -> очередь поезда. PR от ветки ghaw/* с базой toy/one или claude/one -> factory-gates:<queue>/ready/<ID>.{patch,json}
 # (toy/one -> queue-toy-one, claude/one -> queue) + dispatch train; принятая правка -> комментарий со ссылкой и закрытие PR; отклонённая -> закрытие с причиной.
-# Здесь же единственное место решения «в ready». Только dispatch/cron на main. Ветку claude/one мост не трогает.
+# Решение «в ready» принимает НЕ мост, а publish.py воркера (одно место для пути Aider и пути gh-aw): для баз из VERIFY_BASES мост ничего не пишет в ready,
+# а один раз на PR запускает worker.yml в режиме verify (метка ghaw-verify; одна повторная попытка с меткой ghaw-verify-retry, если запуск не дал результата).
+# Зелёная проверка (ступень 0 + соседи по цепочке импортов) -> ready, красная -> hold с hold_reason; мост лишь будит поезд, когда ready уже лежит. Только dispatch/cron на main.
 name: ghaw-bridge
 on:
   workflow_dispatch:
@@ -18,6 +20,19 @@ jobs:
         with: {ref: factory-gates, path: fg}
       - run: |
           kick=""
+          # базы, где решение «в ready» идёт через проверку воркера (verify); остальные - прежний путь моста
+          VERIFY_BASES="toy/one"
+          verify_base() { case " $VERIFY_BASES " in *" $1 "*) return 0;; esac; return 1; }
+          worker_active() { gh run list --workflow worker.yml --limit 50 --json status,displayTitle | jq -e --arg id " $1" 'any(.[]; (.status|IN("in_progress","queued","pending","waiting","requested")) and ((.displayTitle // "") | endswith($id)))' >/dev/null; }
+          dispatch_verify() { # $1=n $2=base $3=id $4=body
+            local n=$1 b=$2 i=$3 meta sha
+            meta=$(printf '%s' "$4" | grep -o 'META [A-Za-z0-9+/=]*' | head -1 | cut -d' ' -f2 | base64 -d 2>/dev/null || true); [ -n "$meta" ] || meta='{}'
+            sha=$(gh api "repos/$GH_REPO/git/ref/heads/$b" --jq .object.sha) || return 1
+            printf '%s' "$meta" | jq -c --arg id "$i" --arg n "$n" --arg b "$b" --arg sha "$sha" --arg rd "$Q/ready" '{card:({card_id:$id,title:$id,source_row:(.source_row // ""),note:((.note // "")+" gh-aw PR #"+$n),requires:(.requires // null),affected_tests:(.affected_tests // [])}|tojson), target:$b, base_sha:$sha, verify:"true", pr:$n, publish:"true", ready_dir:$rd, group:"ghaw", order:((.order // (9000+($n|tonumber)))|tostring)}' > /tmp/verify.in.json
+            gh workflow run worker.yml --ref main --json < /tmp/verify.in.json
+          }
+          gh label create ghaw-verify --color ededed --description "gh-aw PR отправлен на проверку воркером" 2>/dev/null || true
+          gh label create ghaw-verify-retry --color fbca04 --description "повторная проверка" 2>/dev/null || true
           while IFS=$'\t' read -r n base head t body; do
             case "$base" in toy/one) Q=queue-toy-one;; claude/one) Q=queue;; *) continue;; esac
             id=${t%%: *}; a=$(ls fg/$Q/accepted/*/$id.json 2>/dev/null | head -1)
@@ -25,6 +40,18 @@ jobs:
               gh pr comment "$n" -b "Принято поездом: кандидат $sha ($Q/accepted/$sha/$id.json). Закрываю PR."; gh pr close "$n"
             elif [ -f fg/$Q/rejected/$id.json ]; then
               gh pr comment "$n" -b "Отклонено воротами поезда ($Q/rejected/$id.json): $(jq -r '.rejected // "?"' fg/$Q/rejected/$id.json). Закрываю PR."; gh pr close "$n"
+            elif verify_base "$base"; then
+              if [ -f fg/$Q/ready/$id.json ]; then kick="$kick $base"; echo "$id: ready лежит (проверен воркером)"
+              elif [ -f fg/$Q/hold/$id.json ]; then echo "$id: hold ($(jq -r '.hold_reason // "?"' fg/$Q/hold/$id.json | head -c 120))"
+              elif worker_active "$id"; then echo "$id: проверка идёт"
+              else
+                labels=$(gh pr view "$n" --json labels --jq '[.labels[].name]|join(" ")')
+                case " $labels " in
+                  *" ghaw-verify-retry "*) echo "$id: проверка дважды без результата - оставляю как есть" ;;
+                  *" ghaw-verify "*) gh pr edit "$n" --add-label ghaw-verify-retry >/dev/null; dispatch_verify "$n" "$base" "$id" "$body" && echo "$id: повторная проверка" ;;
+                  *) gh pr edit "$n" --add-label ghaw-verify >/dev/null; dispatch_verify "$n" "$base" "$id" "$body" && echo "$id: проверка запущена" ;;
+                esac
+              fi
             elif [ ! -f fg/$Q/ready/$id.patch ] && [ ! -f fg/$Q/hold/$id.json ]; then
               mkdir -p fg/$Q/ready; gh api "repos/$GH_REPO/pulls/$n" -H "Accept: application/vnd.github.diff" > fg/$Q/ready/$id.patch
               meta=$(printf '%s' "$body" | grep -o 'META [A-Za-z0-9+/=]*' | head -1 | cut -d' ' -f2 | base64 -d 2>/dev/null || true)
