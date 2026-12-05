@@ -1,0 +1,11 @@
+{
+  "sha": "a5f715e3f0f97a43431523340d05e31d310b0bcc",
+  "base": "7548cfdd66ab55c22936dcd441e8535145fed085",
+  "target": "claude/one",
+  "ids": [
+    "PRE_no_lead",
+    "rel-api-release.1a"
+  ],
+  "run": "47489112630",
+  "at": "2026-12-05T06:40:37Z"
+}
