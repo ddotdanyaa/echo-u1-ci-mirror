@@ -35,6 +35,7 @@ jobs:
           gh label create ghaw-verify-retry --color fbca04 --description "повторная проверка" 2>/dev/null || true
           gh label create trunk-merge-queue-submit --color 0e8a16 --description "в очередь Trunk Merge Queue" 2>/dev/null || true
           gh label create trunk-sent --color c5def5 --description "мост уже отдал PR в Trunk" 2>/dev/null || true
+          gh label create trunk-ready --color 0e8a16 --description "проверен воркером; в очередь Trunk ставит пользователь с правом записи" 2>/dev/null || true
           while IFS=$'\t' read -r n base head t body; do
             case "$base" in toy/one) Q=queue-toy-one;; claude/one) Q=queue;; *) continue;; esac
             id=${t%%: *}; a=$(ls fg/$Q/accepted/*/$id.json 2>/dev/null | head -1)
@@ -48,7 +49,7 @@ jobs:
               if [ -f fg/$Q/ready/$id.json ] && [ "$base" = claude/one ]; then
                 # fac-147: claude/one сливает Trunk Merge Queue; проверенный воркером PR ставится в очередь меткой один раз
                 if ! gh pr view "$n" --json labels --jq '.labels[].name' | grep -qx trunk-sent; then
-                  gh pr edit "$n" --add-label trunk-merge-queue-submit --add-label trunk-sent >/dev/null && echo "$id: проверен воркером -> очередь Trunk"
+                  gh pr edit "$n" --add-label trunk-ready --add-label trunk-sent >/dev/null && echo "$id: проверен воркером -> trunk-ready (робота Trunk не принимает)"
                 else echo "$id: уже отдан в Trunk"; fi
               elif [ -f fg/$Q/ready/$id.json ]; then kick="$kick $base"; echo "$id: ready лежит (проверен воркером)"
               elif [ -f fg/$Q/hold/$id.json ]; then echo "$id: hold ($(jq -r '.hold_reason // "?"' fg/$Q/hold/$id.json | head -c 120))"
