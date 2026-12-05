@@ -78,8 +78,7 @@ models = collections.Counter(r.get("model") for r in ok)
 model = ok[0].get("model") if ok else None
 patch = open(f"{out}/{cid}.patch", encoding="utf8", errors="replace").read()
 files = re.findall(r"^diff --git a/(\S+) b/", patch, flags=re.M)
-newf = re.findall(r"^diff --git a/(\S+) b/\S+
-new file mode", patch, flags=re.M)
+newf = re.findall(r"^diff --git a/(\S+) b/\S+" + chr(10) + "new file mode", patch, flags=re.M)
 tf = set(meta["test_files_added"]) | {f for f in newf if f.startswith("tests/")}; code = [f for f in files if f not in tf and not f.startswith("tests/")]
 tl = open(f"{out}/{cid}.tests.txt", encoding="utf8", errors="replace").read().strip().splitlines()
 res = {"id": cid, "order": int(os.environ["ORDER"]), "source": f"aider:{model}", "affected_tests": meta["tests"] or meta["test_files"],
