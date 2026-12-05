@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F11.2",
+ "source_row": "ROW-F11",
+ "title": "Automate graphify code graph updates and cloud runner storage access",
+ "description": "Set up automated graphify generation on merge and provide reliable artifact access for cloud-based factory runs.",
+ "details": "Create or configure a post-merge job/pipeline script `scripts/update_graphify.py` that triggers `graphify` to refresh dependency relationships into `graphify-out/`. Implement cloud retrieval logic in `factory_context/graph_provider.py` to allow cloud factory runners to query relevant code nodes and dependencies without manual intervention.",
+ "testStrategy": "Execute `pytest tests/test_graphify_sync.py::test_graph_updates_and_cloud_retrieval` - verifies that after an update, `graphify-out` is refreshed, nodes are queryable by cloud runner mocks, and missing graph files fall back cleanly. Red before implementation, green after.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

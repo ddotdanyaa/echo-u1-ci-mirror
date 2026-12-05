@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-F36.1",
+ "source_row": "ROW-F36",
+ "title": "Offload synchronous HTTP calls and redundant I/O from Loop main thread",
+ "description": "Identify and migrate all blocking synchronous HTTP calls and redundant response file read/write operations out of the main Loop thread to prevent stalls exceeding 1 second.",
+ "details": "Audit the main Loop execution cycle for synchronous network calls and file system operations. Offload HTTP calls into a dedicated worker thread pool or asynchronous executor. Optimize response handling by removing redundant disk read/write cycles, passing data via in-memory buffers or streams where possible. Ensure loop ticks record iteration latency to guarantee the main thread does not pause for longer than 1.0s. Refer to owner notes: ⟦слова владельца, строка в OWNER_WORDS.md не найдена⟧ / ⟦OWNER_WORDS.md:27993⟧.",
+ "testStrategy": "pytest tests/test_loop_concurrency.py::test_loop_main_thread_latency_under_one_second — validates that under simulated slow network and I/O conditions, the main Loop thread iteration time does not exceed 1.0s. Fails (red) prior to offloading due to synchronous blocking calls, passes (green) once calls are executed in worker pool.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

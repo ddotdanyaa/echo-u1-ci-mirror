@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-F06.1",
+ "source_row": "ROW-F06",
+ "title": "Implement quota tracking and pre-reset strong model routing",
+ "description": "Extend channel router to track model quota balances and daily reset windows, routing tasks to strong models when quota remains before reset.",
+ "details": "Update the channel selector / router logic in the engine. Implement calculation for time remaining until daily quota reset (e.g., 11:00 reset cycle) and track remaining quota units for strong models (e.g., 3.6 Flash). If a strong model has quota remaining and time until reset is within the active threshold, elevate its priority so pending tasks are dispatched to the strong model rather than light channels, avoiding wasted daily quota.",
+ "testStrategy": "pytest tests/test_model_router_quota.py::test_strong_model_selected_before_daily_reset_with_quota_remaining - Red before router tracks reset time and remaining quota; Green after router directs tasks to the strong model when quota remains near reset.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-F06.2",
+ "source_row": "ROW-F06",
+ "title": "Implement idle suppression to guarantee zero model requests on empty queue",
+ "description": "Ensure the scheduler and channel manager strictly prohibit dispatching any model requests when the task queue is empty.",
+ "details": "Add an explicit queue-empty guard in the polling/dispatch loop. Ensure no idle pings, speculative background calls, or health checks burn rate limits or quota when there are no user tasks in the backlog. Over an idle window (simulated 1-hour cycle with 0 tasks), the channel invocation count for all models must strictly evaluate to 0.",
+ "testStrategy": "pytest tests/test_model_router_quota.py::test_zero_requests_when_queue_is_empty - Red before guard if polling/speculative routines execute requests with an empty queue; Green when total channel requests equal 0 across simulated idle duration.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

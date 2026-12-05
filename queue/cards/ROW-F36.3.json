@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-F36.3",
+ "source_row": "ROW-F36",
+ "title": "Decouple _head_holds check from non-blocking task feeder",
+ "description": "Refactor _head_holds handling so that unresolved hold conditions on specific tasks do not halt or delay dispatching independent ready tasks to available workers.",
+ "details": "Inspect task feeder dispatch cycle. Ensure that `_head_holds` checks evaluate only dependent task lineages and immediately bypass held items instead of blocking the entire dispatch cycle. Confirm that as long as the worker pool has capacity and non-blocked tasks exist, submission of tasks continues without pauses or delays.",
+ "testStrategy": "pytest tests/test_feeder_holds.py::test_head_holds_do_not_block_ready_tasks — verifies that injecting a blocking hold into `_head_holds` for one task does not delay the dispatch of independent ready tasks when pool capacity is available. Fails (red) when feeder waits on `_head_holds`, passes (green) when feed bypasses held items and supplies workers immediately.",
+ "priority": "high",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-F10.1",
+ "source_row": "ROW-F10",
+ "title": "Build AST-based repository call and dependency graph generator without LLM",
+ "description": "Implement a lightweight static analysis module that maps functions, constants, call chains, and imports across the entire repository without using LLM calls, completing within 60 seconds on clean repositories.",
+ "details": "Create `repo_map.py` utilizing Python's `ast` module (and token-level scanners where needed) to index all top-level and class-level function definitions, caller/callee relations, imports, and global constants. Ensure indexing performs in linear time relative to repository size and runs purely locally without external API/LLM overhead. Store function spans (start/end lines) and referenced symbol sets for rapid lookups by context builders.",
+ "testStrategy": "pytest tests/test_repo_map.py::test_repo_map_builds_under_one_minute_without_llm - Verifies that repository map parsing over a sample full repository executes in under 60 seconds without calling any LLM APIs, returning complete caller/callee relations and symbol maps. Fails before implementation due to missing AST scanner module; passes after implementation.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

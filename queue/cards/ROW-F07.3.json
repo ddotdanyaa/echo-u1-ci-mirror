@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F07.3",
+ "source_row": "ROW-F07",
+ "title": "Add daily token telemetry tracking and dispatcher memory constraint checks",
+ "description": "Track aggregated daily token consumption against the ~330M tokens/day target and monitor dispatcher process memory consumption to remain strictly below 500 MB.",
+ "details": "Implement telemetry aggregation in the dispatcher loop recording daily prompt and completion tokens across all active keys, displaying current run-rate versus the 330M/day (20B per 2 months) target. Add runtime memory telemetry to verify the main dispatcher process memory does not exceed 500 MB when scaling across high-concurrency pools.",
+ "testStrategy": "pytest tests/test_pool_telemetry.py::test_token_consumption_target_and_memory_limit - verify that aggregated token metrics are recorded against the daily target and dispatcher memory stays within 500 MB during a sustained mock queue run (red before telemetry/memory audit, green after).",
+ "priority": "medium",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

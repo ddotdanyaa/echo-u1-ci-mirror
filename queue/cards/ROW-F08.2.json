@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F08.2",
+ "source_row": "ROW-F08",
+ "title": "Implement laptop local runner concurrency limiter to maximum 2 parallel checks",
+ "description": "Enforce local execution guardrails so that overnight test runs on a local machine are restricted to at most 2 simultaneous short checks.",
+ "details": "Implement a concurrency limiter in the local test execution harness (e.g., in tools/local_runner.py) using an asynchronous semaphore or process pool bounded to 2 workers when running in local laptop mode. Reject or queue heavy checks and enforce time limits for short checks.",
+ "testStrategy": "pytest tests/ci/test_local_runner_throttle.py::test_local_concurrency_limit_capped_at_two - validates that attempting to launch 3+ simultaneous local test processes is throttled to exactly 2 active concurrent executions. Fails (red) when unconstrained concurrency runs, passes (green) when throttle logic is active.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

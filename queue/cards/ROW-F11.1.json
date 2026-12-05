@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-F11.1",
+ "source_row": "ROW-F11",
+ "title": "Integrate sanitized claude-mem retrieval into factory context provider",
+ "description": "Implement a context extraction module that queries claude-mem for past solutions and known errors related to target files, ensuring all secrets are sanitized before passing to free model workers.",
+ "details": "Create `factory_context/memory_provider.py` with method `get_file_memory_context(file_paths: list[str]) -> str`. Filter historical records to retrieve past failures and successful fixes for specified files. Run data through a secret sanitization filter (redacting tokens, API keys, credentials) so safe memory context can be injected into free worker prompts.",
+ "testStrategy": "Execute `pytest tests/test_factory_context.py::test_memory_retrieval_injects_past_errors_without_secrets` - verifies that a task targeting a file with prior recorded errors receives the error description in the context prompt and that sensitive tokens are stripped. Red before provider implementation, green after.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

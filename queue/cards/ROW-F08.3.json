@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-F08.3",
+ "source_row": "ROW-F08",
+ "title": "Add cloud runner distribution telemetry and privacy compliance verification",
+ "description": "Provide a verification tool to inspect CI run logs and metrics, confirming that up to 20 matrix workers are utilized and no code publishing occurred.",
+ "details": "Develop verification logic in scripts/verify_cloud_run.py to parse GitHub Actions run logs or workflow run API metrics, count active matrix workers in the latest run, and assert zero public code exposure according to row F08 readiness criteria.",
+ "testStrategy": "pytest tests/ci/test_cloud_run_verification.py::test_verify_matrix_utilization_and_secrecy - asserts that the verification script correctly inspects run run-status, reports exact worker count utilized up to 20, and validates private repository isolation. Fails (red) before script implementation, passes (green) after.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

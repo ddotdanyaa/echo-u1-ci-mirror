@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-F11.3",
+ "source_row": "ROW-F11",
+ "title": "Wire memory and graph context into the free worker task execution pipeline",
+ "description": "Connect both claude-mem past error hints and graphify relationship context into the prompt payload before delegating tasks to free model workers.",
+ "details": "Update the free worker task preparation handler in `factory_worker/runner.py` to invoke both `memory_provider` and `graph_provider`. Assemble hints into a dedicated prompt section 'Past Solutions and Graph Context'. Ensure robust error handling so that if memory or graph queries fail, the task still runs resiliently with logged warnings.",
+ "testStrategy": "Execute `pytest tests/test_worker_runner.py::test_free_worker_receives_prior_errors_and_graph_in_prompt` - runs an end-to-end task dispatch on a target file with historical failure data and validates that the compiled prompt given to the free executor includes the past error context. Red before integration, green after.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

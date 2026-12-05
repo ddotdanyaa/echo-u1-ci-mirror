@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F36.2",
+ "source_row": "ROW-F36",
+ "title": "Implement proactive prefetch for triage pipeline",
+ "description": "Enable triage to run ahead of time in background while workers are still processing active queue tasks to prevent feeder starvation.",
+ "details": "Introduce an asynchronous prefetch triage mechanism that monitors queue depth. When queue depth drops below a defined threshold but before workers become idle, trigger triage proactively in the background. Feed triaged tasks into the ready queue continuously so that the feeder always has work available as long as the global task pool is non-empty.",
+ "testStrategy": "pytest tests/test_triage_prefetch.py::test_prefetch_triage_keeps_feeder_populated — validates that triage runs concurrently with active worker task execution and the worker pool never starves while unprocessed tasks remain. Fails (red) when triage only runs synchronously after queue empties, passes (green) with proactive prefetch.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

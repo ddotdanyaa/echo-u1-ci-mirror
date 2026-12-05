@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F10.2",
+ "source_row": "ROW-F10",
+ "title": "Sort and prioritize code windows by symbol importance rather than line numbers",
+ "description": "Refactor code snippet window generation in factory context builders so that windows are ordered strictly by functional relevance and failure traces instead of sequential file line order.",
+ "details": "Update the window sorting algorithm in `factory_context.py`. Calculate priority scores for code windows based on: (1) functions explicitly flagged by failed pytest stack traces or CANNOT responses, (2) modified functions from touched files / commit targets, and (3) directly invoked dependencies, placing low-importance boilerplates or distant helpers at the end. Verify that sort comparator orders windows by descending priority rank regardless of line index.",
+ "testStrategy": "pytest tests/test_factory_context.py::test_code_windows_sorted_by_importance_not_line_number - Asserts that when presenting a file where a crucial helper is located at line 500 and a trivial utility at line 20, the window containing the crucial helper precedes the utility. Red before sorting logic rewrite; green when importance comparator controls snippet ordering.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

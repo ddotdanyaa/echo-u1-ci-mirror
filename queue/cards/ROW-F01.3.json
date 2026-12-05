@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-F01.3",
+ "source_row": "ROW-F01",
+ "title": "Run dual-reader verification and batch export to BACKLOG_ECHO.md and OWNER_WORDS.md",
+ "description": "Execute the full intake pipeline across the 10 target chunks and historical OWNER_WORDS.md, verifying results with a dual-reader cross-check and writing the final output to BACKLOG_ECHO.md.",
+ "details": "Run the completed intake pipeline across the 10 designated chunks and OWNER_WORDS.md. Compare outputs using two independent reader passes to guarantee 0 missed owner thoughts and 0 AI words attributed to the owner. Write formatted output back to BACKLOG_ECHO.md matching backlog row F01 standards, including cross-links formatted as ⟦слова владельца, строка в OWNER_WORDS.md не найдена⟧.",
+ "testStrategy": "pytest tests/test_factory_intake.py::test_end_to_end_dual_reader_verification - runs complete intake on test dataset of 10 chunks, asserts that dual-reader discrepancy metrics equal 0 (0 missed owner thoughts, 0 misattributed AI words), and verifies generated BACKLOG_ECHO.md structure adheres to schema. Red before batch execution and dual-reader integration, green after.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

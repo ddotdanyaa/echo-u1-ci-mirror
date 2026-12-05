@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F01.2",
+ "source_row": "ROW-F01",
+ "title": "Implement semantic deduplication and quote merging (fac_intake_merge)",
+ "description": "Develop deduplication logic within factory_intake to merge duplicate extracted requirements based on shared owner quotes and semantic similarity, compressing 154 items down to no more than 60 unique entries.",
+ "details": "Implement `fac_intake_merge` routine in `tools/factory_intake.py`. Group extracted items by owner quote similarity and semantic embeddings. Merge overlapping items while concatenating citations so that no owner thought is lost. Enforce constraint reducing the initial test set of 154 raw requirements to <= 60 unique items, retaining exact owner quote references formatted as ⟦слова владельца, строка в OWNER_WORDS.md не найдена⟧.",
+ "testStrategy": "pytest tests/test_factory_intake.py::test_intake_merge_deduplication - executes fac_intake_merge against fixture containing 154 raw candidate items; verifies resulting list has <= 60 items, all unique, with preserved owner citations and zero lost owner thoughts. Red before deduplication logic is added, green after.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-F07.1",
+ "source_row": "ROW-F07",
+ "title": "Implement shared file conflict lock for concurrent task execution",
+ "description": "Develop a file-level mutual exclusion lock mechanism to guarantee that tasks accessing or modifying shared files cannot be executed concurrently in the pool.",
+ "details": "Extend the state transaction and locking primitives from Layer A/B to inspect task file manifests. Before leasing or claiming a task in `DESIGN_pool`, evaluate intersecting file paths with currently active running tasks. If a conflict is detected, postpone the lease or place the task in a waiting queue without claiming a model quota slot. Implement atomic lease release upon task completion or failure.",
+ "testStrategy": "pytest tests/test_pool_file_locks.py::test_overlapping_file_tasks_do_not_run_concurrently - verify that two tasks targeting common file paths fail to lease simultaneously (red before lock enforcement, green after).",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

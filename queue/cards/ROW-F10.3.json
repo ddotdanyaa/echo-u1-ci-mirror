@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-F10.3",
+ "source_row": "ROW-F10",
+ "title": "Fill context prompt budget with connected whole definitions",
+ "description": "Expand prompt construction to greedily pack intact connected function definitions and constants along the dependency graph into remaining prompt headroom up to the 28,000 character limit.",
+ "details": "In `factory_context.py`, replace partial line clippings and empty budget margins with an iterative dependency-filling traversal: given initial touch points (failing tests, CANNOT requests, modified functions), look up unresolved callees and referenced constants via the repository map. Pack whole function definitions sequentially until the remaining character budget is exhausted, preventing truncated functions and missing target errors.",
+ "testStrategy": "pytest tests/test_factory_context.py::test_prompt_budget_packs_complete_callee_definitions - Validates that when 8,000-23,000 characters remain in the prompt budget, dependent functions called by the primary function are included in full rather than omitted or sliced into incomplete fragments. Red initially; green after implementing dependency packing loop in factory_context.py.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

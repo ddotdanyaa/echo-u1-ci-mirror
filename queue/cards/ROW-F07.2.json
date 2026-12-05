@@ -1,0 +1,15 @@
+{
+ "card_id": "ROW-F07.2",
+ "source_row": "ROW-F07",
+ "title": "Replace single-worker factory_loop with quota-driven concurrent executor pool",
+ "description": "Implement Layer C pool orchestration in factory_loop to dynamically scale worker threads/tasks up to available key quota (e.g., peak 40+ concurrent requests across multiple keys) without artificial throttle rules.",
+ "details": "Refactor `scripts/factory_next.py` and the main `factory_loop` to compute dynamic concurrency ceilings from the shared key quota log (`a30781bc`, `99adb1f3`). Concurrently dispatch independent, non-file-conflicting tasks via an asynchronous or threaded worker pool up to total available RPM. Integrate retry and cooldown logic (600s doubling up to 4h) for 429 rate limits, ensuring no responses are lost and tasks safely back off rather than stalling or dying.",
+ "testStrategy": "pytest tests/test_factory_loop_pool.py::test_pool_scales_to_quota_limits_without_loss - verify that given 100 independent mock tasks and two configured keys, dispatcher reaches 40+ concurrent executions without dropping tasks or idling prematurely (red before pool loop, green when running parallel).",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}

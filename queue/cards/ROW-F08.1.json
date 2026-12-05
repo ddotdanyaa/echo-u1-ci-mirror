@@ -1,0 +1,13 @@
+{
+ "card_id": "ROW-F08.1",
+ "source_row": "ROW-F08",
+ "title": "Configure GitHub Actions 20-worker matrix workflow for private ECHO test suites",
+ "description": "Set up a matrix workflow in GitHub Actions executing up to 20 parallel Linux runners for factory checks without leaking private ECHO code to public services.",
+ "details": "Create or update .github/workflows/factory_matrix.yml defining a matrix strategy with max-parallel: 20 on ubuntu-latest runners. Configure private repository access using standard GitHub Actions secrets/tokens and secure cache mechanisms without publishing code or test artifacts externally.",
+ "testStrategy": "pytest tests/ci/test_github_matrix.py::test_workflow_matrix_configuration - verifies that .github/workflows/factory_matrix.yml parses correctly, declares a matrix supporting up to 20 parallel Linux workers, and ensures private repository access without external artifact publishing. Fails (red) before workflow definition is added/updated, passes (green) after.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "task-master",
+ "status": "ready"
+}
