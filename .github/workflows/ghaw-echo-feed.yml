@@ -1,0 +1,59 @@
+# GHAW: подача карточек ECHO (factory-gates:queue/cards, target claude/one) в очередь gh-aw.
+# Свободные места = 20 минус все идущие и стоящие запуски репозитория (поезд идёт первым, он уже в счёте). Порядок по полю order.
+# Пропуск: ID карточки или source_row лежит в queue/{ready,hold,accepted}, либо карточка уже подавалась (work-queue.jsonl).
+name: ghaw-echo-feed
+on:
+  workflow_dispatch:
+    inputs:
+      limit: {description: "необязательно: не больше N карточек за запуск (пусто - все свободные места)", required: false, default: "", type: string}
+  schedule: [{cron: '*/15 * * * *'}]
+permissions: {}
+concurrency: {group: ghaw-echo-feed, cancel-in-progress: false}
+jobs:
+  feed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions: {contents: read, actions: write}
+    env: {GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}', LIMIT: '${{ inputs.limit }}'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: factory-gates, path: fg}
+      - run: |
+          act=0
+          for s in in_progress queued waiting pending; do
+            n=$(gh run list --status $s --limit 200 --json workflowName --jq '[.[]|select(.workflowName!="ghaw-echo-feed")]|length'); act=$((act+n))
+          done
+          free=$((20-act)); [ -n "$LIMIT" ] && [ "$LIMIT" -lt "$free" ] && free=$LIMIT
+          echo "активных запусков: $act, свободных мест: $free"
+          [ "$free" -gt 0 ] || exit 0
+          gh api "repos/$GH_REPO/contents/work-queue.jsonl?ref=work-queue" -H "Accept: application/vnd.github.raw" > /tmp/wq.jsonl 2>/dev/null || : > /tmp/wq.jsonl
+          python3 -I - "$free" <<'PY'
+          import json, glob, os, sys, subprocess
+          free = int(sys.argv[1])
+          have = set()
+          for d in ("ready", "hold"):
+              for f in glob.glob(f"fg/queue/{d}/*.json"): have.add(os.path.basename(f)[:-5])
+          for f in glob.glob("fg/queue/accepted/*/*.json"): have.add(os.path.basename(f)[:-5])
+          wq = open("/tmp/wq.jsonl", encoding="utf8", errors="replace").read()
+          cards = []
+          for f in glob.glob("fg/queue/cards/*.json"):
+              try: c = json.load(open(f, encoding="utf8"))
+              except Exception: continue
+              if c.get("status", "ready") != "ready": continue
+              cid = c["card_id"]; src = c.get("source_row") or cid.split(".r")[0]
+              if cid in have or src in have or f"ghaw:{cid}:" in wq: continue
+              cards.append(c)
+          cards.sort(key=lambda c: (c.get("order", 1e9), c["card_id"]))
+          pick = cards[:free]
+          print("к выдаче:", [c["card_id"] for c in pick], "из", len(cards))
+          batches, cur, size = [], [], 0
+          for c in pick:
+              e = {"card_id": c["card_id"], "title": c.get("title", c["card_id"]), "target": "claude/one", "order": c.get("order", 0), "card": c}
+              if c.get("patch"): e["patch_path"] = c["patch"]
+              n = len(json.dumps(e, ensure_ascii=False))
+              if cur and size + n > 50000: batches.append(cur); cur, size = [], 0
+              cur.append(e); size += n
+          if cur: batches.append(cur)
+          for b in batches:
+              subprocess.run(["gh", "workflow", "run", "ghaw-toy-dispatcher.lock.yml", "-f", "cards=" + json.dumps(b, ensure_ascii=False)], check=True)
+          PY
