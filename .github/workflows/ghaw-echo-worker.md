@@ -33,13 +33,13 @@ pre-agent-steps:
     id: stage0
     env:
       GH_AW_ACTIONS_DIR: ${{ runner.temp }}/gh-aw/actions
+      GH_AW_WORK_QUEUE_ENABLED: "true"
     run: |
       set -euo pipefail
       node <<'JS'
       const fs = require("node:fs"), path = require("node:path"), cp = require("node:child_process");
-      const { normalizeAssignment } = require(path.join(process.env.GH_AW_ACTIONS_DIR, "work_queue_claim_scope.cjs"));
-      const ev = JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH, "utf8"));
-      const a = normalizeAssignment(JSON.parse(ev.inputs.work_queue_assignment));
+      const { readClaimScopeContext } = require(path.join(process.env.GH_AW_ACTIONS_DIR, "work_queue_claim_scope.cjs"));
+      const a = readClaimScopeContext().assignment;
       const w = a.claims[0].work;
       fs.mkdirSync("/tmp/gh-aw/agent", { recursive: true });
       const sh = c => cp.execSync(c, { stdio: "inherit" });
@@ -96,7 +96,7 @@ pre-agent-steps:
       fin = lambda outcome: "work-queue work_queue_claim_finish " + shlex.quote(json.dumps({"claim_handle": c["claim_handle"], "outcome": outcome}))
       lines = ["#!/bin/bash", "set -u"]
       if c.get("failed"):
-          lines.append(fin("cancelled"))
+          lines.append(fin("failed"))
       else:
           files = subprocess.run(["git", "diff", "--name-only", "HEAD~1", "HEAD"], capture_output=True, text=True).stdout.split()
           meta = {}
@@ -127,7 +127,6 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           gh workflow run ghaw-bridge.yml --ref main || true
-          gh workflow run ghaw-echo-feed.yml --ref main
 concurrency:
   group: "gh-aw-ghaw-echo-worker-${{ github.run_id }}"
   cancel-in-progress: false
