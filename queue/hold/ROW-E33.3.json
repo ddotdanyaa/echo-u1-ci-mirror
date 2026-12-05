@@ -1,0 +1,50 @@
+{
+ "id": "ROW-E33.3",
+ "order": 1,
+ "status": "red",
+ "reason": "tests_red: тесты PR красные (или пропущены) на текущей базе: 1 failed, 2 passed in 0.62s",
+ "source": "none",
+ "source_row": "E33",
+ "mode": "patch",
+ "affected_tests": [
+  "tests/verify/legacy/test_v_E33.py::test_master_contains_h5",
+  "tests/verify/legacy/test_v_E33.py::test_backup_sha_profile_recorded",
+  "tests/verify/legacy/test_v_E33.py::test_n1_regreend"
+ ],
+ "code_files": [
+  "cloud_context/release_journal.md",
+  "conftest.py"
+ ],
+ "test_files_added": [
+  "tests/test_card_row_e33_3.py"
+ ],
+ "group": "ghaw",
+ "note": " gh-aw PR #24",
+ "narrow_tests": {
+  "rc": 1,
+  "summary": "1 failed, 2 passed in 0.62s"
+ },
+ "missing": [],
+ "base_signature": "",
+ "neighbors": {},
+ "passes": 0,
+ "tier_final": "coder",
+ "requests": 0,
+ "ok_calls": 0,
+ "failed_calls": 0,
+ "models": {},
+ "tokens": [
+  0,
+  0
+ ],
+ "aider_secs": 0.0,
+ "first_ok_after_s": null,
+ "first_fail_after_s": null,
+ "diff_bytes": 14528,
+ "apply_check": "",
+ "preflight_secs": 0.0,
+ "requires": null,
+ "class": "",
+ "contract": "",
+ "hold_reason": "tests_red: тесты PR красные (или пропущены) на текущей базе: 1 failed, 2 passed in 0.62s"
+}
