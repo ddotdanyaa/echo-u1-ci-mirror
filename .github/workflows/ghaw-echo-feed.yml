@@ -42,6 +42,8 @@ jobs:
               for f in glob.glob(f"fg/queue/{d}/*.json"): have.add(os.path.basename(f)[:-5])
           acc = {os.path.basename(f)[:-5] for f in glob.glob("fg/queue/accepted/*/*.json")}
           have |= acc
+          # отказ приёма (queue/cards_rejected, «не код» и т.п.) - одно решение для всех: такая карточка исполнителю не выдаётся (fac-145)
+          have |= {os.path.basename(f)[:-5] for f in glob.glob("fg/queue/cards_rejected/*.json")}
           wq = open("/tmp/wq.jsonl", encoding="utf8", errors="replace").read()
           raw = []
           for f in glob.glob("fg/queue/cards/*.json"):
