@@ -48,13 +48,28 @@ def main():
     root = Path(a.root)
     skip = {x.strip() for x in a.skip.split(",") if x.strip()}
     made, log = 0, []
+    # ID, которые уже снова в очереди поезда или приняты: своих карточек-починок по ним не держим и новых не делаем
+    live = {f.stem for f in (root / "queue" / "ready").glob("*.json")}
+    for f in (root / "queue" / "accepted").glob("*/*.json"):
+        if f.name != "accepted.json":
+            live.add(f.stem)
+    for cf in sorted((root / "queue" / "cards").glob("*.r*.json")):
+        rid0 = cf.name.rsplit(".r", 1)[0]
+        try:
+            if json.loads(cf.read_text(encoding="utf-8")).get("origin") != "repair":
+                continue
+        except ValueError:
+            continue
+        if rid0 in live:
+            cf.unlink(); log.append(f"{rid0}: карточка {cf.name} удалена — правка уже в ready/accepted")
     for jf in sorted((root / "queue" / "rejected").glob("*.json")):
         d = json.loads(jf.read_text(encoding="utf-8"))
         rid = d.get("id") or jf.stem
         rej = (d.get("rejected") or "").strip()
         pf = jf.with_suffix(".patch")
         why = None
-        if rid in skip: why = "в списке пропуска (вернёт владелец поезда)"
+        if rid in live: why = "правка уже в ready/accepted"
+        elif rid in skip: why = "в списке пропуска (вернёт владелец поезда)"
         elif rej.startswith("ворота диффа"): why = "отказ ворот диффа: модель не чинит"
         elif not pf.exists(): why = "нет файла .patch"
         else:
@@ -63,7 +78,7 @@ def main():
             elif not tests: why = "остались только Timeout-тесты"
         if why:
             log.append(f"{rid}: пропуск — {why}"); continue
-        sig = hashlib.sha1((rej + hashlib.sha1(pf.read_bytes()).hexdigest()).encode("utf-8")).hexdigest()[:12]
+        sig = hashlib.sha1((rej + hashlib.sha1(pf.read_bytes().replace(bytes([13,10]), bytes([10]))).hexdigest()).encode("utf-8")).hexdigest()[:12]
         prev = rounds_of(root, rid)
         if any(c.get("rejected_sig") == sig for c in prev):
             log.append(f"{rid}: пропуск — карточка по этой записи отказа уже есть"); continue
