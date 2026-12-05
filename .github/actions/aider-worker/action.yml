@@ -1,0 +1,85 @@
+# Составное действие aider-worker: карточка Task Master (без патча) или карточка с готовыми тестами -> правка в <ID>.patch + <ID>.json -> (по желанию) queue/ready.
+# Один путь от карточки до правки: его вызывают worker.yml (dispatch) и исполнитель очереди gh-aw. Порядок внутри: ступень 0 (git apply --3way подсказки, без модели) ->
+# тест по testStrategy, красный на базе (зелёный = already_done) -> Aider через LiteLLM (лестница GigaChat > Gemma 4 > Flash-Lite > OpenRouter free > Cohere), повтор пока красных
+# меньше, два прохода подряд без снижения - ступень strong (Gemini 3.5 Flash > 2.5 Pro) -> соседние узкие тесты -> классификатор красного (missing) -> решение «в ready» в конце.
+# Нужно от вызывающего задания: runs-on ubuntu, environment с секретами, env: GIGACHAT_API_KEY GEMINI_API_KEY GEMINI_API_KEY_2 OPENROUTER_API_KEY COHERE_API_KEY (из секретов окружения agents),
+# permissions: contents: write (только если publish=true), репозиторий с этим действием уже выгружен (actions/checkout), чтобы ./.github/actions/aider-worker нашёлся.
+name: aider-worker
+description: Карточка -> Aider (LiteLLM, лестница бесплатных моделей) -> патч и json -> queue/ready
+inputs:
+  card: {description: "карточка JSON (card_id, source_row, title, description, details, testStrategy, target; необязательно code_files, affected_tests, test_files_added, order)", required: true}
+  target: {description: "ветка цели (claude/one или toy/one) - для журнала", required: true}
+  base_sha: {description: "SHA базы на цели", required: true}
+  hint_patch: {description: "подсказка: прежний патч (ступень 0 пробует его как есть)", required: false, default: ""}
+  overlay_patch: {description: "слой под правку (например KIT_tests), применяется до работы", required: false, default: ""}
+  pre_patch: {description: "предпосылка (PRE_*), применяется после слоя", required: false, default: ""}
+  order: {description: "порядок в очереди; пусто - поле order карточки", required: false, default: ""}
+  group: {required: false, default: "aider"}
+  drill: {description: "учение: wrongname | hang | allbad", required: false, default: ""}
+  stage0_off: {description: "1 - не пробовать git apply --3way без модели", required: false, default: ""}
+  test_dir: {description: "куда писать тест карточки (режим card)", required: false, default: "tests"}
+  max_passes: {required: false, default: "6"}
+  deadline_s: {description: "после скольких секунд не начинать новый проход", required: false, default: "1500"}
+  publish: {description: "true - при зелёной карточке положить патч и json в ready_dir ветки gates_ref", required: false, default: "false"}
+  ready_dir: {description: "queue/ready (claude/one) или queue-toy-one/ready (toy/one)", required: false, default: "queue/ready"}
+  gates_ref: {required: false, default: "factory-gates"}
+  token: {description: "токен для публикации (нужен contents: write)", required: false, default: "${{ github.token }}"}
+outputs:
+  status: {description: "ready | already_done | red | regression | infra", value: "${{ steps.run.outputs.status }}"}
+  ok: {description: "true только при status=ready", value: "${{ steps.run.outputs.ok }}"}
+  card_id: {value: "${{ steps.run.outputs.card_id }}"}
+  model: {description: "первая модель, ответившая", value: "${{ steps.run.outputs.model }}"}
+  requests: {value: "${{ steps.run.outputs.requests }}"}
+  passes: {description: "число проходов Aider", value: "${{ steps.run.outputs.passes }}"}
+  tier: {description: "ступень на конец: coder | strong", value: "${{ steps.run.outputs.tier }}"}
+  missing: {description: "недостающие имена из красного (через запятую)", value: "${{ steps.run.outputs.missing }}"}
+  artifact: {description: "имя артефакта", value: "${{ steps.meta.outputs.artifact }}"}
+runs:
+  using: composite
+  steps:
+    - name: mask keys
+      shell: bash
+      run: |
+        for n in GIGACHAT_API_KEY GEMINI_API_KEY GEMINI_API_KEY_2 OPENROUTER_API_KEY COHERE_API_KEY; do echo "::add-mask::${!n}"; done
+    - uses: actions/checkout@v4
+      with:
+        ref: ${{ inputs.base_sha }}
+        path: target
+        persist-credentials: false
+    - uses: actions/setup-python@v5
+      with: {python-version: '3.12'}
+    - name: aider-worker
+      id: run
+      shell: bash
+      env:
+        CARD_JSON: ${{ inputs.card }}
+        TARGET: ${{ inputs.target }}
+        BASE_SHA: ${{ inputs.base_sha }}
+        HINT_PATCH: ${{ inputs.hint_patch }}
+        OVERLAY_PATCH: ${{ inputs.overlay_patch }}
+        PRE_PATCH: ${{ inputs.pre_patch }}
+        STAGE0_OFF: ${{ inputs.stage0_off }}
+        ORDER: ${{ inputs.order }}
+        GROUP: ${{ inputs.group }}
+        DRILL: ${{ inputs.drill }}
+        TEST_DIR: ${{ inputs.test_dir }}
+        MAXPASSES: ${{ inputs.max_passes }}
+        DEADLINE_S: ${{ inputs.deadline_s }}
+      run: bash "$GITHUB_ACTION_PATH/worker.sh"
+    - name: publish (решение «в ready» - здесь)
+      if: ${{ always() && steps.run.outputs.status == 'ready' && inputs.publish == 'true' }}
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+      run: python3 -I "$GITHUB_ACTION_PATH/publish.py" "$GITHUB_WORKSPACE/_out" "${{ steps.run.outputs.card_id }}" "${{ inputs.ready_dir }}" "${{ inputs.gates_ref }}"
+    - name: artifact name
+      id: meta
+      if: always()
+      shell: bash
+      run: echo "artifact=worker-$(python3 -I -c 'import json;print(json.load(open("_out/meta.json"))["id"])' 2>/dev/null || echo card)" >> "$GITHUB_OUTPUT"
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: ${{ steps.meta.outputs.artifact }}
+        path: _out/
+        if-no-files-found: ignore

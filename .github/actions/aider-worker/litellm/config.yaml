@@ -32,6 +32,16 @@ model_list:
   - model_name: gemini-flash-lite
     litellm_params: {model: gemini/gemini-3.5-flash-lite, api_key: os.environ/GEMINI_API_KEY_2, rpm: 15}
 
+  # Ступень сильнее (два прохода подряд без снижения красных у coder): Gemini 3.5 Flash, затем 2.5 Pro, по тем же двум ключам Google
+  - model_name: strong
+    litellm_params: {model: gemini/gemini-3.5-flash, api_key: os.environ/GEMINI_API_KEY, rpm: 10}
+  - model_name: strong
+    litellm_params: {model: gemini/gemini-3.5-flash, api_key: os.environ/GEMINI_API_KEY_2, rpm: 10}
+  - model_name: strong-pro
+    litellm_params: {model: gemini/gemini-2.5-pro, api_key: os.environ/GEMINI_API_KEY, rpm: 5}
+  - model_name: strong-pro
+    litellm_params: {model: gemini/gemini-2.5-pro, api_key: os.environ/GEMINI_API_KEY_2, rpm: 5}
+
   # Хвост: суточные лимиты
   - model_name: openrouter-free
     litellm_params:
@@ -81,6 +91,8 @@ router_settings:
     - gemini-flash-lite: [openrouter-free, cohere]
     - openrouter-free: [cohere]
     - fast: [gemini-flash-lite, cohere]
+    - strong: [strong-pro, openrouter-free, cohere]
+    - strong-pro: [openrouter-free, cohere]
   context_window_fallbacks:
     - coder: [gemini-flash-lite]
     - fast: [gemini-flash-lite]

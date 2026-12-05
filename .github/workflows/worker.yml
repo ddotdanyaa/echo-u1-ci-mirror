@@ -1,50 +1,30 @@
-# Воркер станка: карточка (JSON формата П10) -> Aider через LiteLLM (лестница моделей) -> дифф + узкие тесты.
-# Вызов: uses: ./.github/workflows/worker.yml (workflow_call) или workflow_dispatch. Окружение agents пускает только main и теги gh-aw/work-queue/*.
-# Выход: артефакт worker-<ID> = <ID>.patch, <ID>.json (id, order, source=aider:<модель>, affected_tests, code_files, test_files_added, group + итог узких тестов).
-# Сбой станка печатает ::error::sig=infra:<класс> (no_motors, no_proxy), сбой карточки - sig=card:<класс>.
+# Воркер станка: тонкая обёртка над составным действием .github/actions/aider-worker (вся работа - там; его же вызовет исполнитель очереди gh-aw).
+# Запуск: gh workflow run worker.yml --ref main --json (плоский словарь входов). Окружение agents пускает только main и теги gh-aw/work-queue/*.
+# Выход: артефакт worker-<ID> (<ID>.patch, <ID>.json, usage, логи); сбой станка - ::error::sig=infra:<класс>, сбой карточки - sig=card:<класс>.
 name: worker
 on:
-  workflow_call:
-    inputs:
-      card: {description: "карточка JSON (card_id,title,description,details,testStrategy; необязательно code_files, affected_tests, test_files_added)", required: true, type: string}
-      target: {description: "ветка цели (toy/one или claude/one)", required: true, type: string}
-      base_sha: {description: "SHA базы на цели", required: true, type: string}
-      hint_patch: {description: "подсказка: прежний патч (необязательно)", required: false, type: string, default: ""}
-      overlay_patch: {description: "слой под правку: патч, который применяется до работы (например KIT_tests); дифф результата считается от него", required: false, type: string, default: ""}
-      pre_patch: {description: "предпосылка (PRE_*): патч, без которого патчи карточек не ложатся; применяется после слоя, дифф считается от неё", required: false, type: string, default: ""}
-      stage0_off: {description: "1 - не пробовать git apply --3way без модели", required: false, type: string, default: ""}
-      order: {required: false, type: number, default: 0}
-      group: {required: false, type: string, default: "aider"}
-      drill: {description: "учение: wrongname | hang | allbad", required: false, type: string, default: ""}
-    outputs:
-      ok: {description: "true, если есть дифф и узкие тесты зелёные", value: "${{ jobs.worker.outputs.ok }}"}
-      card_id: {value: "${{ jobs.worker.outputs.card_id }}"}
-      model: {description: "модель, сделавшая правку", value: "${{ jobs.worker.outputs.model }}"}
-      artifact: {description: "имя артефакта", value: "${{ jobs.worker.outputs.artifact }}"}
   workflow_dispatch:
     inputs:
-      card: {description: "карточка JSON", required: true, type: string}
-      target: {description: "ветка цели", required: true, type: string}
-      base_sha: {description: "SHA базы", required: true, type: string}
+      card: {description: "карточка JSON (card_id, source_row, title, description, details, testStrategy, target; необязательно code_files, affected_tests, test_files_added)", required: true, type: string}
+      target: {description: "ветка цели (toy/one или claude/one)", required: true, type: string}
+      base_sha: {description: "SHA базы на цели", required: true, type: string}
       hint_patch: {description: "подсказка: прежний патч", required: false, type: string, default: ""}
-      overlay_patch: {description: "слой под правку: патч, который применяется до работы (например KIT_tests); дифф результата считается от него", required: false, type: string, default: ""}
-      pre_patch: {description: "предпосылка (PRE_*): патч, без которого патчи карточек не ложатся; применяется после слоя, дифф считается от неё", required: false, type: string, default: ""}
-      stage0_off: {description: "1 - не пробовать git apply --3way без модели", required: false, type: string, default: ""}
-      order: {required: false, type: number, default: 0}
+      overlay_patch: {description: "слой под правку (например KIT_tests)", required: false, type: string, default: ""}
+      pre_patch: {description: "предпосылка (PRE_*)", required: false, type: string, default: ""}
+      order: {required: false, type: string, default: ""}
       group: {required: false, type: string, default: "aider"}
       drill: {required: false, type: string, default: ""}
+      stage0_off: {required: false, type: string, default: ""}
+      test_dir: {required: false, type: string, default: "tests"}
+      publish: {description: "true - зелёную карточку положить в ready_dir", required: false, type: string, default: "false"}
+      ready_dir: {required: false, type: string, default: "queue/ready"}
 permissions:
-  contents: read
+  contents: write
 jobs:
   worker:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     environment: agents
-    outputs:
-      ok: ${{ steps.run.outputs.ok }}
-      card_id: ${{ steps.run.outputs.card_id }}
-      model: ${{ steps.run.outputs.model }}
-      artifact: ${{ steps.run.outputs.card_id && format('worker-{0}', steps.run.outputs.card_id) || '' }}
     env:
       GIGACHAT_API_KEY: ${{ secrets.GIGACHAT_API_KEY }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -52,42 +32,23 @@ jobs:
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
     steps:
-      - name: mask keys
-        run: |
-          for n in GIGACHAT_API_KEY GEMINI_API_KEY GEMINI_API_KEY_2 OPENROUTER_API_KEY COHERE_API_KEY; do echo "::add-mask::${!n}"; done
-      - name: checkout worker files
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
-          path: w
-          sparse-checkout: .github/worker
+          sparse-checkout: .github/actions/aider-worker
           persist-credentials: false
-      - name: checkout target at base
-        uses: actions/checkout@v4
+      - uses: ./.github/actions/aider-worker
         with:
-          ref: ${{ inputs.base_sha }}
-          path: target
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with: {python-version: '3.12'}
-      - name: run
-        id: run
-        env:
-          CARD_JSON: ${{ inputs.card }}
-          TARGET: ${{ inputs.target }}
-          BASE_SHA: ${{ inputs.base_sha }}
-          HINT_PATCH: ${{ inputs.hint_patch }}
-          OVERLAY_PATCH: ${{ inputs.overlay_patch }}
-          PRE_PATCH: ${{ inputs.pre_patch }}
-          STAGE0_OFF: ${{ inputs.stage0_off }}
-          ORDER: ${{ inputs.order }}
-          GROUP: ${{ inputs.group }}
-          DRILL: ${{ inputs.drill }}
-        run: bash w/.github/worker/worker.sh
-      - name: upload
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ steps.run.outputs.card_id && format('worker-{0}', steps.run.outputs.card_id) || 'worker-failed' }}
-          path: _out/
-          if-no-files-found: ignore
+          card: ${{ inputs.card }}
+          target: ${{ inputs.target }}
+          base_sha: ${{ inputs.base_sha }}
+          hint_patch: ${{ inputs.hint_patch }}
+          overlay_patch: ${{ inputs.overlay_patch }}
+          pre_patch: ${{ inputs.pre_patch }}
+          order: ${{ inputs.order }}
+          group: ${{ inputs.group }}
+          drill: ${{ inputs.drill }}
+          stage0_off: ${{ inputs.stage0_off }}
+          test_dir: ${{ inputs.test_dir }}
+          publish: ${{ inputs.publish }}
+          ready_dir: ${{ inputs.ready_dir }}

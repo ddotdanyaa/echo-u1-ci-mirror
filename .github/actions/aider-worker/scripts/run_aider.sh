@@ -18,7 +18,7 @@ export PATH="$T/va/bin:$PATH"       # aider, ruff и python для test-cmd - и
 export AIDER_TEST_CMD="python -m pytest -x -q ${test_args}"
 rc=0
 aider --config "$here/aider/aider.conf.yml"   --yes-always --no-show-release-notes --no-auto-commits --auto-test   --message-file "$task" "$@" || rc=$?
-git diff --check            # пробелы и маркеры слияния в дифф не пускаем
+rm -rf .aider.tags.cache* 2>/dev/null; git diff --check            # пробелы и маркеры слияния в дифф не пускаем
 # следы Aider в дереве (в status строка вида "?? .aider..." - перед именем пробел или слэш)
 if git status --porcelain | grep -E '(^|[ /])\.aider'; then echo "::error::Aider оставил свои файлы в дереве"; exit 1; fi
 exit "$rc"

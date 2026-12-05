@@ -1,0 +1,187 @@
+#!/usr/bin/env bash
+# Воркер станка (составное действие aider-worker): карточка -> ступень 0 (git apply --3way, без модели) -> [тест по testStrategy, красный на базе] ->
+# Aider через LiteLLM (лестница, повтор пока красных меньше, две остановки подряд - ступень сильнее) -> соседние тесты -> статус.
+# Среда: GITHUB_WORKSPACE (target/ - дерево цели на SHA базы), RUNNER_TEMP, GITHUB_ACTION_PATH, CARD_JSON, TARGET, BASE_SHA, HINT_PATCH, OVERLAY_PATCH, PRE_PATCH, ORDER, GROUP, DRILL, STAGE0_OFF, TEST_DIR.
+set -uo pipefail
+W="$GITHUB_WORKSPACE"; T="$RUNNER_TEMP"; WK="$GITHUB_ACTION_PATH"; TG="$W/target"; OUT="$W/_out"; mkdir -p "$OUT"
+scrub() { sed -E 's/(sk-|AIza|Bearer |Basic |sk-or-v1-)[A-Za-z0-9_=+\/.-]{6,}/\1***/g'; }
+export PYTHONDONTWRITEBYTECODE=1
+PS=(":(exclude,glob)**/__pycache__/**" ":(exclude,glob)**/*.pyc" ":(exclude,glob).pytest_cache/**" ":(exclude,glob).aider*")
+t0=$(date +%s); stamp() { echo "[t+$(( $(date +%s) - t0 ))s] $*"; }
+fail() { echo "::error::sig=$1"; echo "sig=$1" > "$OUT/FAILED"; }
+jget() { python3 -I -c 'import json,sys;v=json.load(open(sys.argv[1])).get(sys.argv[2]);print("" if v is None else v)' "$1" "$2"; }
+jlist() { python3 -I -c 'import json,sys;print(chr(10).join(str(x) for x in json.load(open(sys.argv[1])).get(sys.argv[2],[])))' "$1" "$2"; }
+printf '%s' "$CARD_JSON" > "$OUT/card.json"; printf '%s' "${HINT_PATCH:-}" > "$OUT/hint.patch"
+python3 -I "$WK/card2task.py" --card "$OUT/card.json" --tree "$TG" --hint "$OUT/hint.patch" --task-test "$OUT/task_test.txt" --task-code "$OUT/task_code.txt" --meta "$OUT/meta.json" --test-dir "${TEST_DIR:-tests}" || { fail card:bad_card; exit 1; }
+ID=$(jget "$OUT/meta.json" id); MODE=$(jget "$OUT/meta.json" mode); TEST_PATH=$(jget "$OUT/meta.json" test_path)
+echo "card=$ID mode=$MODE target=$TARGET base=$BASE_SHA drill=${DRILL:-none}"
+cd "$TG" || exit 1
+ORIG_BASE="$BASE_SHA"
+git config user.email worker@example.invalid; git config user.name worker
+STATUS=red; REASON=""; APPLY=""; PSECS=0; PASSES=0; TIER=coder; S0=0; PRC=1; MISSING_JSON="[]"; BASE_SIG=""; NB_JSON="{}"; a0=$(date +%s.%N); a1=$a0
+: > "$OUT/preflight.jsonl"; : > "$OUT/$ID.usage.jsonl"
+
+# слои под правку: overlay (например KIT_tests) и предпосылка (PRE_*); применяются и фиксируются локально, дифф считается от них
+for L in OVERLAY PRE; do
+  v="${L}_PATCH"; lc=$(echo "$L" | tr A-Z a-z)
+  if [ -n "${!v:-}" ]; then
+    printf '%s' "${!v}" > "$OUT/$lc.patch"
+    if git apply "$OUT/$lc.patch"; then git add -A && git commit -qm "$lc" && BASE_SHA=$(git rev-parse HEAD); echo "слой $lc применён, дифф от $BASE_SHA"; else fail card:${lc}_failed; exit 1; fi
+  fi
+done
+# окружение тестов (pytest в своём venv, зависимости цели)
+python3 -m venv "$T/vt" && "$T/vt/bin/pip" install --quiet --disable-pip-version-check "pytest==9.1.1" && { [ ! -f "$TG/.echo/requirements.txt" ] || "$T/vt/bin/pip" install --quiet --disable-pip-version-check -r "$TG/.echo/requirements.txt"; }
+rt() { local o=$1; shift; timeout 600 "$T/vt/bin/python" -m pytest -q -p no:cacheprovider "$@" > "$o" 2>&1; }
+newfiles_clean() { while IFS= read -r f; do b=${f##*/}; case "$b" in *.*) ;; *) echo "::warning::удалён мусорный файл $f"; rm -f -- "$f";; esac; done < <(git ls-files --others --exclude-standard); }
+mkdiff() { newfiles_clean; git add -N -- . "${PS[@]}" 2>/dev/null; git diff "$BASE_SHA" -- . "${PS[@]}" > "$OUT/$ID.patch"; }
+apply_check() {
+  git worktree add -q --detach "$T/vw" "$ORIG_BASE" 2>/dev/null
+  ( cd "$T/vw" && for L in overlay pre; do [ ! -s "$OUT/$L.patch" ] || { git apply "$OUT/$L.patch" && git add -A && git commit -qm "$L"; }; done && git apply --check "$OUT/$ID.patch" ) && APPLY=clean || APPLY=FAILED
+  echo "apply-check на базе (слой + предпосылка + дифф): $APPLY"
+}
+finish() { # итог: сводка, секреты, подпись, код выхода
+  local rc=$1
+  STATUS="$STATUS" REASON="$REASON" APPLY="$APPLY" PSECS="$PSECS" ORDER="${ORDER:-}" GROUP="${GROUP:-aider}" S0="$S0" PASSES="$PASSES" TIER="$TIER" PRC="$PRC" A0="$a0" A1="$a1" NB_JSON="$NB_JSON" MISSING_JSON="$MISSING_JSON" BASE_SIG="$BASE_SIG" python3 -I "$WK/summary.py" "$OUT" "$ID" | tee "$OUT/$ID.summary.txt"
+  if grep -rEl '(AIza[A-Za-z0-9_-]{10,}|sk-[A-Za-z0-9]{16,}|Bearer [A-Za-z0-9._-]{16,})' "$OUT"; then echo "::error::sig=infra:secret_in_artifacts"; rm -rf "${OUT:?}"/*; exit 1; fi
+  exit "$rc"
+}
+
+# ---- ступень 0: исходный патч без модели ----
+STAGE0=no
+if [ -s "$OUT/hint.patch" ] && [ "${STAGE0_OFF:-}" != 1 ] && [ "$MODE" = patch ]; then
+  if git apply --3way "$OUT/hint.patch" 2> "$OUT/stage0.err"; then
+    mapfile -t T0 < <(python3 -I -c 'import json,sys,os;print(chr(10).join(f for f in json.load(open(sys.argv[1]))["test_files"] if os.path.isfile(f)))' "$OUT/meta.json")
+    if [ ${#T0[@]} -gt 0 ]; then
+      rt "$OUT/stage0.tests.txt" "${T0[@]}"; r0=$?; echo "ступень 0 (git apply --3way): тесты rc=$r0"; tail -3 "$OUT/stage0.tests.txt"
+      [ "$r0" = 0 ] && STAGE0=yes
+    fi
+  else echo "ступень 0: git apply --3way не лёг: $(head -c 300 "$OUT/stage0.err")"; fi
+  if [ "$STAGE0" = no ]; then git reset -q --hard HEAD; git clean -fdq; fi
+fi
+if [ "$STAGE0" = yes ]; then
+  S0=1; STATUS=ready; PRC=0; cp "$OUT/stage0.tests.txt" "$OUT/$ID.tests.txt"; mkdiff; apply_check
+  [ "$APPLY" = clean ] || { STATUS=red; REASON=patch_not_applicable; fail card:patch_not_applicable; finish 1; }
+  finish 0
+fi
+# тесты из подсказки (только файлы test_files_added): без них нечем проверять
+if [ -s "$OUT/hint.patch" ] && [ "$MODE" = patch ]; then
+  inc=(); for f in $(python3 -I -c 'import json,sys;print(" ".join(json.load(open(sys.argv[1]))["test_files_added"]))' "$OUT/meta.json"); do inc+=("--include=$f"); done
+  [ ${#inc[@]} -gt 0 ] && { git apply "${inc[@]}" "$OUT/hint.patch" && echo "тесты подсказки применены" || echo "::warning::тесты подсказки не применились"; }
+fi
+mapfile -t CODE < <(jlist "$OUT/meta.json" code_files)
+[ "${CODE[0]:-}" = "" ] && CODE=()
+
+# ---- учение (проверка запасных): ломаем ровно один вход ----
+case "${DRILL:-}" in
+  wrongname) unset GIGACHAT_API_KEY ;;
+  hang) sed 's#https://api.aistudio.giga.chat/v1#http://10.255.255.1:81/v1#' "$WK/litellm/config.yaml" > "$T/config.drill.yaml"; export LITELLM_CONFIG="$T/config.drill.yaml" ;;
+  allbad) for n in GIGACHAT_API_KEY GEMINI_API_KEY GEMINI_API_KEY_2 GOOGLE_API_KEY OPENROUTER_API_KEY COHERE_API_KEY; do export "$n=invalid-drill"; done ;;
+esac
+export PYTHONPATH="$WK/litellm"
+stamp "start_proxy"; bash "$WK/scripts/start_proxy.sh" 2>&1 || { fail infra:no_proxy; REASON=no_proxy; STATUS=infra; finish 1; }
+[ -f "$TG/.echo/requirements.txt" ] && export EXTRA_REQ="$TG/.echo/requirements.txt"
+# предполётная проверка лестницы: один короткий вызов группы coder. Мёртвая лестница = сбой станка за минуты, а не зависание Aider.
+stamp "preflight"; p0=$(date +%s.%N)
+pc=$(curl -sS -m 290 -o "$T/pre.json" -w '%{http_code}' http://127.0.0.1:4000/v1/chat/completions -H "Authorization: Bearer $(cat "$T/litellm.key")" -H 'Content-Type: application/json' -d '{"model":"coder","messages":[{"role":"user","content":"Say ok"}],"max_tokens":8}') || pc=000
+p1=$(date +%s.%N); PSECS=$(python3 -I -c 'import sys;print(round(float(sys.argv[2])-float(sys.argv[1]),1))' "$p0" "$p1")
+mv "$T/usage.jsonl" "$OUT/preflight.jsonl" 2>/dev/null || : > "$OUT/preflight.jsonl"
+python3 -I - "$OUT/preflight.jsonl" "$p0" <<'PY'
+import json, sys
+t0 = float(sys.argv[2])
+for l in open(sys.argv[1], encoding="utf8"):
+    if l.strip():
+        r = json.loads(l); print("preflight", r["event"], r.get("model"), "code=", r.get("code"), "t_end=+%.1fs" % (r["t_end"] - t0), "|", (r.get("error") or "")[:200].replace(chr(10), " "))
+PY
+echo "preflight http=$pc secs=$PSECS"
+if [ "$pc" != 200 ]; then head -c 400 "$T/pre.json" | scrub; echo; fail infra:no_motors; STATUS=infra; REASON=no_motors; finish 1; fi
+
+a0=$(date +%s.%N)
+aider_run() { # $1 файл задачи, $2 тест-аргументы, остальное - ключи и файлы Aider
+  local task=$1 targs=$2; shift 2
+  timeout 480 bash "$WK/scripts/run_aider.sh" "$task" "$targs" "$@" >> "$OUT/aider.out.txt" 2>&1; return $?
+}
+read_args() { # --read по пути тестов и по файлам, где определены недостающие имена
+  RD=(); local f; while IFS= read -r f; do [ -n "$f" ] && RD+=(--read "$f"); done < <(python3 -I "$WK/context.py" --tree "$TG" --tests "${TFILES[@]}" --missing "$OUT/cls.json" | python3 -I -c 'import json,sys;print(chr(10).join(json.load(sys.stdin)["read"]))')
+}
+
+# ---- режим card: сначала тест по testStrategy, красный на базе ----
+if [ "$MODE" = card ]; then
+  TFILES=("$TEST_PATH"); EDITC=()
+  stamp "тест по testStrategy"
+  for try in 1 2; do
+    RD=(); while IFS= read -r f; do [ -n "$f" ] && RD+=(--read "$f"); done < <(python3 -I "$WK/context.py" --tree "$TG" --tests "$TEST_PATH" | python3 -I -c 'import json,sys;print(chr(10).join(json.load(sys.stdin)["read"]))')
+    aider_run "$OUT/task_test.txt" "$TEST_PATH" --no-auto-test --map-tokens 2048 "${RD[@]}" "$TEST_PATH"
+    [ -s "$TEST_PATH" ] && python3 -I -c 'import ast,sys;ast.parse(open(sys.argv[1],encoding="utf8").read())' "$TEST_PATH" 2>/dev/null && break
+    echo "::warning::тест не написан или не разбирается (попытка $try)"; rm -f -- "$TEST_PATH"
+  done
+  if [ ! -s "$TEST_PATH" ]; then STATUS=red; REASON=no_test_written; mkdiff; fail card:no_test_written; a1=$(date +%s.%N); cp "$T/usage.jsonl" "$OUT/$ID.usage.jsonl" 2>/dev/null; : > "$OUT/$ID.tests.txt"; finish 1; fi
+else
+  mapfile -t TFILES < <(python3 -I -c 'import json,sys,os;print(chr(10).join(f for f in json.load(open(sys.argv[1]))["test_files"] if os.path.isfile(f)))' "$OUT/meta.json")
+  [ ${#TFILES[@]} -eq 0 ] && { fail card:no_tests; STATUS=red; REASON=no_tests; finish 1; }
+  [ ${#CODE[@]} -eq 0 ] && { fail card:no_code_files; STATUS=red; REASON=no_code_files; finish 1; }
+fi
+mkdir -p "$T/tsnap"; for f in "${TFILES[@]}"; do mkdir -p "$T/tsnap/$(dirname "$f")"; cp "$f" "$T/tsnap/$f"; done
+
+# ---- красный на базе (проверка самого теста) ----
+rt "$OUT/base.tests.txt" "${TFILES[@]}"; brc=$?
+python3 -I "$WK/classify.py" "$OUT/base.tests.txt" > "$OUT/cls.json"
+BASE_SIG=$(jget "$OUT/cls.json" signature); echo "тест на базе: rc=$brc подпись=$BASE_SIG красных=$(jget "$OUT/cls.json" red) недостающее=$(jget "$OUT/cls.json" missing)"
+if [ "$brc" = 0 ]; then
+  STATUS=already_done; REASON="тест карточки зелёный на базе: поведение уже есть"; PRC=0; a1=$(date +%s.%N); cp "$OUT/base.tests.txt" "$OUT/$ID.tests.txt"; cp "$T/usage.jsonl" "$OUT/$ID.usage.jsonl" 2>/dev/null; : > "$OUT/$ID.patch"; APPLY=none
+  MISSING_JSON="[]"; finish 0
+fi
+if [ "$brc" = 5 ]; then STATUS=red; REASON=no_tests_collected; fail card:no_test_written; a1=$(date +%s.%N); : > "$OUT/$ID.tests.txt"; cp "$T/usage.jsonl" "$OUT/$ID.usage.jsonl" 2>/dev/null; finish 1; fi
+
+# ---- код: проходы Aider, пока красных меньше; два прохода без снижения - ступень сильнее ----
+[ "$MODE" = card ] && [ ${#CODE[@]} -eq 0 ] && mapfile -t CODE < <(python3 -I "$WK/context.py" --tree "$TG" --tests "$TEST_PATH" --card "$OUT/card.json" --want-edit | python3 -I -c 'import json,sys;print(chr(10).join(json.load(sys.stdin)["edit"]))')
+[ "${CODE[0]:-}" = "" ] && CODE=()
+echo "файлы для правки: ${CODE[*]:-(карта репозитория)}"
+TESTARGS="${TFILES[*]}"; best=999999; stall=0; green=0; dl=$(( $(date +%s) + ${DEADLINE_S:-1500} )); last="$OUT/base.tests.txt"
+while [ "$PASSES" -lt "${MAXPASSES:-6}" ] && [ "$(date +%s)" -lt "$dl" ]; do
+  PASSES=$((PASSES+1)); stamp "проход $PASSES ступень=$TIER"
+  { cat "$OUT/task_code.txt"; if [ "$PASSES" -gt 1 ] || [ "$brc" != 0 ]; then echo; echo "Вывод теста сейчас (хвост), он красный - исправь причину в коде, тест не меняй:"; tail -70 "$last" | cut -c1-400; fi; } > "$OUT/task_pass.txt"
+  read_args
+  MA=(); [ "$TIER" = strong ] && MA=(--model openai/strong)
+  EXTRA=(); [ ${#CODE[@]} -eq 0 ] && EXTRA=(--map-tokens 2048)
+  RO=(); for f in "${TFILES[@]}"; do RO+=(--read "$f"); done
+  aider_run "$OUT/task_pass.txt" "$TESTARGS" "${MA[@]}" "${EXTRA[@]}" "${RD[@]}" "${RO[@]}" "${CODE[@]}"; arc=$?
+  rm -rf .aider.tags.cache* 2>/dev/null
+  for f in "${TFILES[@]}"; do cmp -s "$f" "$T/tsnap/$f" || { echo "::warning::тест $f изменён моделью - возвращён"; cp "$T/tsnap/$f" "$f"; }; done
+  rt "$OUT/pass$PASSES.tests.txt" "${TFILES[@]}"; prc=$?; last="$OUT/pass$PASSES.tests.txt"
+  python3 -I "$WK/classify.py" "$last" > "$OUT/cls.json"; red=$(jget "$OUT/cls.json" red)
+  echo "проход $PASSES: aider rc=$arc тесты rc=$prc красных=$red подпись=$(jget "$OUT/cls.json" signature)"
+  if [ "$prc" = 0 ]; then green=1; break; fi
+  if [ "${red:-1}" -lt "$best" ]; then best=$red; stall=0; else stall=$((stall+1)); fi
+  if [ "$stall" -ge 2 ]; then
+    if [ "$TIER" = coder ]; then TIER=strong; stall=0; echo "два прохода без снижения: ступень сильнее (strong)"; else echo "два прохода без снижения на сильной ступени: стоп"; break; fi
+  fi
+done
+a1=$(date +%s.%N)
+scrub < "$OUT/aider.out.txt" > "$OUT/a.tmp"; mv "$OUT/a.tmp" "$OUT/$ID.aider.log"; rm -f "$OUT/aider.out.txt"; tail -15 "$OUT/$ID.aider.log"
+cp "$T/usage.jsonl" "$OUT/$ID.usage.jsonl" 2>/dev/null || : > "$OUT/$ID.usage.jsonl"
+cp "$last" "$OUT/$ID.tests.txt"; PRC=$prc
+MISSING_JSON=$(python3 -I -c 'import json,sys;print(json.dumps(json.load(open(sys.argv[1]))["missing"],ensure_ascii=False))' "$OUT/cls.json")
+mkdiff; apply_check
+grep -q '"ok"' "$OUT/$ID.usage.jsonl" 2>/dev/null || { STATUS=infra; REASON=no_motors; fail infra:no_motors; finish 1; }
+[ -s "$OUT/$ID.patch" ] || { STATUS=red; REASON=no_diff; fail card:no_diff; finish 1; }
+[ "$APPLY" = clean ] || { STATUS=red; REASON=patch_not_applicable; fail card:patch_not_applicable; finish 1; }
+[ "$green" = 1 ] || { STATUS=red; REASON="тесты красные после $PASSES проходов (подпись $(jget "$OUT/cls.json" signature))"; fail card:tests_red; finish 1; }
+
+# ---- соседние узкие тесты: не должны покраснеть ----
+mapfile -t CHG < <(git diff --name-only "$BASE_SHA" -- . "${PS[@]}")
+mapfile -t NB < <(python3 -I "$WK/neighbors.py" "$TG" "${TFILES[@]}" -- "${CHG[@]}")
+[ "${NB[0]:-}" = "" ] && NB=()
+if [ ${#NB[@]} -gt 0 ]; then
+  rt "$OUT/neighbors.tests.txt" "${NB[@]}"; nrc=$?; echo "соседние тесты (${#NB[@]} файлов): rc=$nrc"; tail -2 "$OUT/neighbors.tests.txt"
+  REG=()
+  if [ "$nrc" != 0 ]; then
+    mapfile -t FAILS < <(grep -E '^(FAILED|ERROR) ' "$OUT/neighbors.tests.txt" | sed -E 's/^(FAILED|ERROR) //; s/ - .*//')
+    if [ ${#FAILS[@]} -gt 0 ]; then
+      ( cd "$T/vw" && timeout 600 "$T/vt/bin/python" -m pytest -q -p no:cacheprovider "${FAILS[@]}" > "$OUT/neighbors.base.txt" 2>&1 ); 
+      for f in "${FAILS[@]}"; do grep -qE "^(FAILED|ERROR) ${f//\[/\\[}( - |$)" "$OUT/neighbors.base.txt" 2>/dev/null || REG+=("$f"); done
+    else REG+=("(не разобрано: rc=$nrc)"); fi
+  fi
+  NB_JSON=$(python3 -I -c 'import json,sys;a=sys.argv[1:];i=a.index("--");print(json.dumps({"files":a[:i],"regressions":a[i+1:]},ensure_ascii=False))' "${NB[@]}" -- "${REG[@]}")
+  if [ ${#REG[@]} -gt 0 ]; then STATUS=regression; REASON="соседние тесты покраснели: ${REG[*]:0:5}"; fail card:regression; finish 1; fi
+fi
+STATUS=ready; finish 0
