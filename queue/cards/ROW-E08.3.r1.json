@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-E08.3.r1",
+ "source_row": "ROW-E08.3",
+ "title": "Починить ROW-E08.3 на текущей claude/one",
+ "description": "Правка ROW-E08.3 не сливается с текущей claude/one (конфликт: правка не сливается с текущей claude/one). Перенести правку из патча на текущую claude/one, сохранив её смысл; тесты карточки зелёные.",
+ "details": "Патч: queue/rejected/ROW-E08.3.patch. Источник: git-apply-3way. Файлы: echo_sync/engine.py. Примечание:  gh-aw PR #25",
+ "patch": "queue/rejected/ROW-E08.3.patch",
+ "testStrategy": "Зелёные после переноса на текущую claude/one: tests/verify/kind_a/test_v_E08.py tests/verify/kind_a/test_v_E08.py tests/verify/kind_a/test_v_E08.py::test_E08_release_gate",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "repair",
+ "round": 1,
+ "target": "claude/one",
+ "order": 11,
+ "rejected_sig": "71a71fa0db73",
+ "status": "ready"
+}
