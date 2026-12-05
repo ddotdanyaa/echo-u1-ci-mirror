@@ -1,0 +1,74 @@
+# trunk-ci: проверка веток Trunk Merge Queue (trunk-merge/**) теми же s0 и verdict.py, что у поезда (fac-147).
+# Обязательный статус в Trunk - задание verdict. База красных - ближайший предок по первым родителям, у которого она есть.
+name: trunk-ci
+on:
+  push:
+    branches: ['trunk-merge/**']
+permissions: {}
+env:
+  GATES_SHA: '1951d01a90571194545e9862ec9c6ac8c4a52c26'   # тот же код ворот, что в train.yml
+jobs:
+  base:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {contents: read}
+    outputs:
+      base: ${{ steps.b.outputs.base }}
+      skipn: ${{ steps.b.outputs.skipn }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 300, path: work, persist-credentials: false}
+      - uses: actions/checkout@v4
+        with: {ref: factory-gates, path: fg, sparse-checkout: red_base, persist-credentials: false}
+      - id: b
+        shell: bash
+        run: |
+          for c in $(git -C work rev-list --first-parent -n 300 HEAD); do
+            f="fg/red_base/${c:0:12}.json"
+            if [ -f "$f" ]; then
+              echo "base=$c" >> "$GITHUB_OUTPUT"
+              echo "skipn=$(jq '[.failed[]? | select(.exc=="Timeout")] | length' "$f")" >> "$GITHUB_OUTPUT"
+              echo "база красных: $c"; exit 0
+            fi
+          done
+          echo "::error::sig=no_red_base:${GITHUB_SHA:0:12}"; exit 1
+  s0:
+    needs: base
+    permissions: {contents: read}
+    uses: ddotdanyaa/echo-u1-ci-mirror/.github/workflows/s0.yml@main
+    with:
+      sha: ${{ github.sha }}
+      base: ${{ needs.base.outputs.base }}
+  verdict:
+    name: verdict
+    needs: [base, s0]
+    if: ${{ !cancelled() && needs.base.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: {contents: read}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ env.GATES_SHA }}', path: gates, persist-credentials: false}
+      - uses: actions/checkout@v4
+        with: {ref: factory-gates, path: fg, sparse-checkout: red_base, persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with: {pattern: shard-*, path: junit}
+      - shell: bash
+        env:
+          BASE: ${{ needs.base.outputs.base }}
+          SKIPN: ${{ needs.base.outputs.skipn }}
+          COLLECTED: ${{ needs.s0.outputs.collected }}
+          SHARDS: ${{ needs.s0.outputs.shards }}
+        run: |
+          [ -n "$SHARDS" ] && [ -n "$COLLECTED" ] || { echo "::error::sig=infra:s0 не дошёл до матрицы"; exit 3; }
+          for d in junit/shard-*; do [ -d "$d" ] && mv "$d" "junit/${d##*/shard-}"; done
+          bf="fg/red_base/${BASE:0:12}.json"; bc=$(( $(jq -r '.collected // 0' "$bf") - ${SKIPN:-0} ))
+          n=$COLLECTED; [ "$bc" -gt "$n" ] && n=$bc
+          set +e
+          python gates/gate/verdict.py --junit-dir junit --base "$bf" --collected "$n" --shards "$SHARDS" --out verdict.json
+          code=$?
+          head -c 1500 verdict.json; echo
+          exit $code
