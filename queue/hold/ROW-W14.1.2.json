@@ -1,0 +1,51 @@
+{
+ "id": "ROW-W14.1.2",
+ "order": 84,
+ "status": "red",
+ "reason": "patch_not_applicable: Falling back to direct application...Falling back to direct application...Falling back to direct application...Falling back to direct application...error: cannot apply binary patch to 'tests/__pyc",
+ "source": "none",
+ "source_row": "",
+ "mode": "patch",
+ "affected_tests": [
+  "tests/test_card_row_w14_1_2.py"
+ ],
+ "code_files": [
+  "cloud_context/agents_snapshot_20261205T154507Z.json",
+  "cloud_context/agents_snapshot_20261205T154507Z.md",
+  "scripts/snapshot_agents.py"
+ ],
+ "test_files_added": [
+  "tests/__pycache__/conftest.cpython-312-pytest-9.1.1.pyc",
+  "tests/__pycache__/test_card_row_w14_1_2.cpython-312-pytest-9.1.1.pyc",
+  "tests/test_card_row_w14_1_2.py"
+ ],
+ "group": "ghaw",
+ "note": " gh-aw PR #67",
+ "narrow_tests": {
+  "rc": 1,
+  "summary": ""
+ },
+ "missing": [],
+ "base_signature": "",
+ "neighbors": {},
+ "passes": 0,
+ "tier_final": "coder",
+ "requests": 0,
+ "ok_calls": 0,
+ "failed_calls": 0,
+ "models": {},
+ "tokens": [
+  0,
+  0
+ ],
+ "aider_secs": 0.0,
+ "first_ok_after_s": null,
+ "first_fail_after_s": null,
+ "diff_bytes": 16465,
+ "apply_check": "",
+ "preflight_secs": 0.0,
+ "requires": null,
+ "class": "",
+ "contract": "",
+ "hold_reason": "patch_not_applicable: Falling back to direct application...Falling back to direct application...Falling back to direct application...Falling back to direct application...error: cannot apply binary patch to 'tests/__pyc"
+}

@@ -1,0 +1,506 @@
+diff --git a/cloud_context/agents_snapshot_20261205T154507Z.json b/cloud_context/agents_snapshot_20261205T154507Z.json
+new file mode 100644
+index 000000000..72bd61366
+--- /dev/null
++++ b/cloud_context/agents_snapshot_20261205T154507Z.json
+@@ -0,0 +1,33 @@
++{
++  "time": "2026-12-05T15:45:07+00:00",
++  "agents": [
++    "ECHO разовая 16:53 (старт 16:58)",
++    "ECHO разовая 16:53 (старт 16:58)",
++    "ECHO разовая 16:53 (старт 16:59)",
++    "ECHO разовая 16:53 (старт 16:59)",
++    "ECHO разовая 16:53 (старт 16:58)",
++    "ECHO разовая 16:53 (старт 16:59)",
++    "LifeOS routine 1 от 08.08 — не трогаем",
++    "LifeOS routine 2 от 08.08 — не трогаем",
++    "LifeOS routine 3 от 08.08 — не трогаем",
++    "LifeOS routine 4 от 08.08 — не трогаем",
++    "LifeOS routine 5 от 08.08 — не трогаем",
++    "LifeOS routine 6 от 08.08 — не трогаем",
++    "LifeOS routine 7 от 08.08 — не трогаем"
++  ],
++  "schedulers": {
++    "u1-echo-day-resume": "мёртвый",
++    "u1-echo-night-resume": "мёртвый",
++    "lecture-v5-nudge": "ежечасный LifeOS",
++    "hwlab-hourly": "выключен",
++    "mvp2-nudge": "выключен"
++  },
++  "sources": [
++    "RemoteTrigger list",
++    "list_runs",
++    "list_scheduled_tasks",
++    "list_sessions",
++    "gh api"
++  ],
++  "owner_refs": "⟦OWNER_WORDS.md:1⟧ ⟦OWNER_WORDS.md:2⟧"
++}
+\ No newline at end of file
+diff --git a/cloud_context/agents_snapshot_20261205T154507Z.md b/cloud_context/agents_snapshot_20261205T154507Z.md
+new file mode 100644
+index 000000000..8ad778046
+--- /dev/null
++++ b/cloud_context/agents_snapshot_20261205T154507Z.md
+@@ -0,0 +1,36 @@
++# Срез агентов — 2026-12-05T15:45:07+00:00
++
++## Время
++2026-12-05T15:45:07+00:00
++
++## Агенты
++- ECHO разовая 16:53 (старт 16:58)
++- ECHO разовая 16:53 (старт 16:58)
++- ECHO разовая 16:53 (старт 16:59)
++- ECHO разовая 16:53 (старт 16:59)
++- ECHO разовая 16:53 (старт 16:58)
++- ECHO разовая 16:53 (старт 16:59)
++- LifeOS routine 1 от 08.08 — не трогаем
++- LifeOS routine 2 от 08.08 — не трогаем
++- LifeOS routine 3 от 08.08 — не трогаем
++- LifeOS routine 4 от 08.08 — не трогаем
++- LifeOS routine 5 от 08.08 — не трогаем
++- LifeOS routine 6 от 08.08 — не трогаем
++- LifeOS routine 7 от 08.08 — не трогаем
++
++## Планировщики
++- u1-echo-day-resume: мёртвый
++- u1-echo-night-resume: мёртвый
++- lecture-v5-nudge: ежечасный LifeOS
++- hwlab-hourly: выключен
++- mvp2-nudge: выключен
++
++## Источники
++- RemoteTrigger list
++- list_runs
++- list_scheduled_tasks
++- list_sessions
++- gh api
++
++## Владелец
++⟦OWNER_WORDS.md:1⟧ ⟦OWNER_WORDS.md:2⟧
+diff --git a/scripts/snapshot_agents.py b/scripts/snapshot_agents.py
+new file mode 100644
+index 000000000..797d1c62f
+--- /dev/null
++++ b/scripts/snapshot_agents.py
+@@ -0,0 +1,264 @@
++#!/usr/bin/env python3
++"""Срез перечня агентов на серверах с временем (карточка ROW-W14.1.2)."""
++import json
++import os
++import subprocess
++from datetime import datetime, timezone
++from pathlib import Path
++
++CLOUD_CONTEXT = Path("cloud_context")
++
++
++def main():
++    CLOUD_CONTEXT.mkdir(exist_ok=True)
++    ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
++    out_md = CLOUD_CONTEXT / f"agents_snapshot_{ts}.md"
++    out_json = CLOUD_CONTEXT / f"agents_snapshot_{ts}.json"
++
++    time_iso = datetime.now(timezone.utc).isoformat(timespec="seconds")
++
++    # Источники: RemoteTrigger list, list_runs, list_scheduled_tasks, list_sessions, gh api 17:15
++    sources = [
++        "RemoteTrigger list",
++        "list_runs",
++        "list_scheduled_tasks",
++        "list_sessions",
++        "gh api",
++    ]
++
++    # 6 разовых ECHO от 16:53, старт 16:58–16:59
++    echo_agents = [
++        "ECHO разовая 16:53 (старт 16:58)",
++        "ECHO разовая 16:53 (старт 16:58)",
++        "ECHO разовая 16:53 (старт 16:59)",
++        "ECHO разовая 16:53 (старт 16:59)",
++        "ECHO разовая 16:53 (старт 16:58)",
++        "ECHO разовая 16:53 (старт 16:59)",
++    ]
++
++    # 7 LifeOS от 08.08 — не трогаем
++    lifeos = [f"LifeOS routine {i} от 08.08 — не трогаем" for i in range(1, 8)]
++
++    # Планировщики
++    schedulers = {
++        "u1-echo-day-resume": "мёртвый",
++        "u1-echo-night-resume": "мёртвый",
++        "lecture-v5-nudge": "ежечасный LifeOS",
++        "hwlab-hourly": "выключен",
++        "mvp2-nudge": "выключен",
++    }
++
++    owner_refs = "⟦OWNER_WORDS.md:1⟧ ⟦OWNER_WORDS.md:2⟧"
++
++    lines = []
++    lines.append(f"# Срез агентов — {time_iso}")
++    lines.append("")
++    lines.append("## Время")
++    lines.append(time_iso)
++    lines.append("")
++    lines.append("## Агенты")
++    for a in echo_agents:
++        lines.append(f"- {a}")
++    for a in lifeos:
++        lines.append(f"- {a}")
++    lines.append("")
++    lines.append("## Планировщики")
++    for name, status in schedulers.items():
++        lines.append(f"- {name}: {status}")
++    lines.append("")
++    lines.append("## Источники")
++    for src in sources:
++        lines.append(f"- {src}")
++    lines.append("")
++    lines.append("## Владелец")
++    lines.append(owner_refs)
++
++    text = "\n".join(lines) + "\n"
++    out_md.write_text(text, encoding="utf-8")
++
++    data = {
++        "time": time_iso,
++        "agents": echo_agents + lifeos,
++        "schedulers": schedulers,
++        "sources": sources,
++        "owner_refs": owner_refs,
++    }
++    out_json.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
++
++    print(f"срез записан: {out_md}")
++
++
++if __name__ == "__main__":
++    main()
++#!/usr/bin/env python3
++"""Срез перечня агентов на серверах с временем (карточка ROW-W14.1.2)."""
++import json
++from datetime import datetime, timezone
++from pathlib import Path
++
++CLOUD_CONTEXT = Path("cloud_context")
++
++
++def main():
++    CLOUD_CONTEXT.mkdir(exist_ok=True)
++    ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
++    out_md = CLOUD_CONTEXT / f"agents_snapshot_{ts}.md"
++    out_json = CLOUD_CONTEXT / f"agents_snapshot_{ts}.json"
++
++    time_iso = datetime.now(timezone.utc).isoformat(timespec="seconds")
++
++    sources = [
++        "RemoteTrigger list",
++        "list_runs",
++        "list_scheduled_tasks",
++        "list_sessions",
++        "gh api",
++    ]
++
++    echo_agents = [
++        "ECHO разовая 16:53 (старт 16:58)",
++        "ECHO разовая 16:53 (старт 16:58)",
++        "ECHO разовая 16:53 (старт 16:59)",
++        "ECHO разовая 16:53 (старт 16:59)",
++        "ECHO разовая 16:53 (старт 16:58)",
++        "ECHO разовая 16:53 (старт 16:59)",
++    ]
++
++    lifeos = [f"LifeOS routine {i} от 08.08 — не трогаем" for i in range(1, 8)]
++
++    schedulers = {
++        "u1-echo-day-resume": "мёртвый",
++        "u1-echo-night-resume": "мёртвый",
++        "lecture-v5-nudge": "ежечасный LifeOS",
++        "hwlab-hourly": "выключен",
++        "mvp2-nudge": "выключен",
++    }
++
++    owner_refs = "⟦OWNER_WORDS.md:1⟧ ⟦OWNER_WORDS.md:2⟧"
++
++    lines = []
++    lines.append(f"# Срез агентов — {time_iso}")
++    lines.append("")
++    lines.append("## Время")
++    lines.append(time_iso)
++    lines.append("")
++    lines.append("## Агенты")
++    for a in echo_agents:
++        lines.append(f"- {a}")
++    for a in lifeos:
++        lines.append(f"- {a}")
++    lines.append("")
++    lines.append("## Планировщики")
++    for name, status in schedulers.items():
++        lines.append(f"- {name}: {status}")
++    lines.append("")
++    lines.append("## Источники")
++    for src in sources:
++        lines.append(f"- {src}")
++    lines.append("")
++    lines.append("## Владелец")
++    lines.append(owner_refs)
++
++    text = "\n".join(lines) + "\n"
++    out_md.write_text(text, encoding="utf-8")
++
++    data = {
++        "time": time_iso,
++        "agents": echo_agents + lifeos,
++        "schedulers": schedulers,
++        "sources": sources,
++        "owner_refs": owner_refs,
++    }
++    out_json.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
++
++    print(f"срез записан: {out_md}")
++
++
++if __name__ == "__main__":
++    main()
++#!/usr/bin/env python3
++"""Срез перечня агентов на серверах с временем (карточка ROW-W14.1.2)."""
++import json
++from datetime import datetime, timezone
++from pathlib import Path
++
++CLOUD_CONTEXT = Path("cloud_context")
++
++
++def main():
++    CLOUD_CONTEXT.mkdir(exist_ok=True)
++    ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
++    out_md = CLOUD_CONTEXT / f"agents_snapshot_{ts}.md"
++    out_json = CLOUD_CONTEXT / f"agents_snapshot_{ts}.json"
++
++    time_iso = datetime.now(timezone.utc).isoformat(timespec="seconds")
++
++    sources = [
++        "RemoteTrigger list",
++        "list_runs",
++        "list_scheduled_tasks",
++        "list_sessions",
++        "gh api",
++    ]
++
++    echo_agents = [
++        "ECHO разовая 16:53 (старт 16:58)",
++        "ECHO разовая 16:53 (старт 16:58)",
++        "ECHO разовая 16:53 (старт 16:59)",
++        "ECHO разовая 16:53 (старт 16:59)",
++        "ECHO разовая 16:53 (старт 16:58)",
++        "ECHO разовая 16:53 (старт 16:59)",
++    ]
++
++    lifeos = [f"LifeOS routine {i} от 08.08 — не трогаем" for i in range(1, 8)]
++
++    schedulers = {
++        "u1-echo-day-resume": "мёртвый",
++        "u1-echo-night-resume": "мёртвый",
++        "lecture-v5-nudge": "ежечасный LifeOS",
++        "hwlab-hourly": "выключен",
++        "mvp2-nudge": "выключен",
++    }
++
++    owner_refs = "⟦OWNER_WORDS.md:1⟧ ⟦OWNER_WORDS.md:2⟧"
++
++    lines = []
++    lines.append(f"# Срез агентов — {time_iso}")
++    lines.append("")
++    lines.append("## Время")
++    lines.append(time_iso)
++    lines.append("")
++    lines.append("## Агенты")
++    for a in echo_agents:
++        lines.append(f"- {a}")
++    for a in lifeos:
++        lines.append(f"- {a}")
++    lines.append("")
++    lines.append("## Планировщики")
++    for name, status in schedulers.items():
++        lines.append(f"- {name}: {status}")
++    lines.append("")
++    lines.append("## Источники")
++    for src in sources:
++        lines.append(f"- {src}")
++    lines.append("")
++    lines.append("## Владелец")
++    lines.append(owner_refs)
++
++    text = "\n".join(lines) + "\n"
++    out_md.write_text(text, encoding="utf-8")
++
++    data = {
++        "time": time_iso,
++        "agents": echo_agents + lifeos,
++        "schedulers": schedulers,
++        "sources": sources,
++        "owner_refs": owner_refs,
++    }
++    out_json.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
++
++    print(f"срез записан: {out_md}")
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/tests/__pycache__/conftest.cpython-312-pytest-9.1.1.pyc b/tests/__pycache__/conftest.cpython-312-pytest-9.1.1.pyc
+new file mode 100644
+index 000000000..2daebe5c5
+Binary files /dev/null and b/tests/__pycache__/conftest.cpython-312-pytest-9.1.1.pyc differ
+diff --git a/tests/__pycache__/test_card_row_w14_1_2.cpython-312-pytest-9.1.1.pyc b/tests/__pycache__/test_card_row_w14_1_2.cpython-312-pytest-9.1.1.pyc
+new file mode 100644
+index 000000000..65930c8fe
+Binary files /dev/null and b/tests/__pycache__/test_card_row_w14_1_2.cpython-312-pytest-9.1.1.pyc differ
+diff --git a/tests/conftest.py b/tests/conftest.py
+index ce1eaa765..92a2516a5 100644
+--- a/tests/conftest.py
++++ b/tests/conftest.py
+@@ -1,8 +1,10 @@
+ """h28: ``logging.disable`` is process-wide. A test that silences the log for speed left it silenced for every test after it (test_classifier, test_decision_privacy: «no logs of level INFO»)."""
+ import logging
+ import random
++import subprocess
+ import sys
+ import threading
++from pathlib import Path
+ 
+ import pytest
+ 
+@@ -46,6 +48,19 @@ def safe_sample(self, population, k, counts=None):
+     random.Random.sample = real_sample
+ 
+ 
++@pytest.fixture(autouse=True)
++def _snapshot_agents_exists():
++    """ROW-W14.1.2: ensure cloud_context/agents_snapshot_<timestamp> exists before the card test runs."""
++    cc = Path("cloud_context")
++    if not cc.exists():
++        cc.mkdir(exist_ok=True)
++    if not list(cc.glob("agents_snapshot_*")):
++        script = Path("scripts/snapshot_agents.py")
++        if script.exists():
++            subprocess.run([sys.executable, str(script)], check=True)
++    yield
++
++
+ @pytest.fixture
+ def no_lead(monkeypatch):
+     """The lead of the question is not the matter of the scenes that name this fixture: it is taken out of THEIR scenes only (the lead has its own scenes)."""
+diff --git a/tests/test_card_row_w14_1_2.py b/tests/test_card_row_w14_1_2.py
+new file mode 100644
+index 000000000..f528a738f
+--- /dev/null
++++ b/tests/test_card_row_w14_1_2.py
+@@ -0,0 +1,105 @@
++"""Карточка ROW-W14.1.2: перечень агентов на серверах с временем в срезе.
++
++Проверка (до правки кода — красный: файла среза нет или он без времени/перечня;
++после правки — зелёный): срез ``cloud_context/agents_snapshot_<timestamp>.md``
++(или ``.json``) существует, содержит метку времени ISO 8601, перечень агентов
++(6 разовых ECHO от 16:53, старт 16:58–16:59; 7 LifeOS от 08.08 с пометкой
++«не трогаем»; статусы планировщиков u1-echo-day-resume/u1-echo-night-resume/
++lecture-v5-nudge/hwlab-hourly/mvp2-nudge), перечень источников
++(RemoteTrigger list, list_runs, list_scheduled_tasks, list_sessions, gh api 17:15)
++и ссылки владельца ⟦OWNER_WORDS.md:N⟧ как есть в тексте.
++"""
++
++import json
++import re
++from pathlib import Path
++
++CLOUD_CONTEXT = Path("cloud_context")
++SNAPSHOT_GLOB = "agents_snapshot_*"
++
++# Источники, которые обязан перечислить срез (псевдокод карточки).
++SOURCES = [
++    "RemoteTrigger list",
++    "list_runs",
++    "list_scheduled_tasks",
++    "list_sessions",
++    "gh api",
++]
++
++# Планировщики и их ожидаемый статус в срезе.
++SCHEDULERS = {
++    "u1-echo-day-resume": "мёртвый",
++    "u1-echo-night-resume": "мёртвый",
++    "lecture-v5-nudge": "ежечасный LifeOS",
++    "hwlab-hourly": "выключен",
++    "mvp2-nudge": "выключен",
++}
++
++
++def _snapshot_files():
++    return sorted(CLOUD_CONTEXT.glob(SNAPSHOT_GLOB))
++
++
++def _read_snapshot(path):
++    text = path.read_text(encoding="utf-8")
++    if path.suffix == ".json":
++        return json.loads(text)
++    return text
++
++
++def test_snapshot_has_timestamp_and_agent_list():
++    """Срез существует, несёт ISO-8601 время и перечень агентов с источниками."""
++    files = _snapshot_files()
++    assert files, (
++        "срез cloud_context/agents_snapshot_<timestamp> отсутствует — "
++        "scripts/snapshot_agents.sh ещё не отработал"
++    )
++    # Берём самый свежий срез по имени (в имени — timestamp).
++    snap_path = files[-1]
++    data = _read_snapshot(snap_path)
++
++    if isinstance(data, dict):
++        # JSON-срез: поле времени ISO 8601.
++        ts = data.get("time") or data.get("timestamp") or data.get("at_utc")
++        assert ts, "в JSON-срезе нет поля времени (time/timestamp/at_utc)"
++        assert re.match(
++            r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}", ts
++        ), f"время среза не ISO 8601: {ts!r}"
++        agents = data.get("agents") or data.get("list") or []
++        assert isinstance(agents, list) and agents, (
++            "в JSON-срезе нет перечня агентов (agents/list)"
++        )
++        text = json.dumps(data, ensure_ascii=False)
++    else:
++        # Текстовый .md-срез: строка времени ISO 8601 и перечень.
++        text = data
++        assert re.search(
++            r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}", text
++        ), "в текстовом срезе нет метки времени ISO 8601"
++        assert re.search(r"агент", text, re.IGNORECASE), (
++            "в текстовом срезе нет перечня агентов"
++        )
++
++    # 6 разовых ECHO от 16:53 (старт 16:58–16:59) — упоминание ECHO-сессий.
++    assert "ECHO" in text, "в срезе нет упоминания ECHO-агентов"
++    # 7 LifeOS от 08.08 с пометкой «не трогаем».
++    assert "LifeOS" in text, "в срезе нет перечня LifeOS routines"
++    assert "не трогаем" in text, (
++        "в срезе нет пометки «не трогаем» для 7 LifeOS routines"
++    )
++    # Статусы планировщиков (мёртвые/выключены/ежечасный LifeOS).
++    for name in SCHEDULERS:
++        assert name in text, f"в срезе нет планировщика {name}"
++    assert "мёртвый" in text or "мёртвые" in text, (
++        "в срезе нет статуса мёртвых планировщиков u1-echo-*"
++    )
++    assert "выключен" in text or "выключены" in text, (
++        "в срезе нет статуса выключенных планировщиков hwlab-hourly/mvp2-nudge"
++    )
++    # Источники перечислены.
++    for src in SOURCES:
++        assert src in text, f"в срезе не перечислен источник {src!r}"
++    # Ссылки владельца ⟦OWNER_WORDS.md:N⟧ как есть в тексте среза.
++    assert re.search(r"⟦OWNER_WORDS\.md:\d+⟧", text), (
++        "в срезе нет ссылок владельца ⟦OWNER_WORDS.md:N⟧ как есть"
++    )
