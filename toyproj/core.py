@@ -5,6 +5,12 @@ def add(a, b):
     return a + b
 
 
+def lerp(a, b, t):
+    if not 0 <= t <= 1:
+        raise ValueError("lerp() t must be between 0 and 1")
+    return a + (b - a) * t
+
+
 def slugify(text):
     return "-".join(text.lower().split())
 
