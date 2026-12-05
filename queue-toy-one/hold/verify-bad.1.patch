@@ -1,0 +1,21 @@
+diff --git a/tests/test_vbad.py b/tests/test_vbad.py
+new file mode 100644
+index 0000000..132956f
+--- /dev/null
++++ b/tests/test_vbad.py
+@@ -0,0 +1,2 @@
++def test_vbad_trivial():
++    assert 1 + 1 == 2
+diff --git a/toyproj/core.py b/toyproj/core.py
+index c624249..82e6c9a 100644
+--- a/toyproj/core.py
++++ b/toyproj/core.py
+@@ -16,7 +16,7 @@ def slugify(text):
+ 
+ 
+ def clamp(x, lo, hi):
+-    return max(lo, min(hi, x))
++    return min(lo, max(hi, x))
+ 
+ 
+ def buggy_mean(xs):
