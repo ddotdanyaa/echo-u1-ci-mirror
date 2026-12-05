@@ -7,7 +7,8 @@
   "order": 2,
   "rest_after": [
     "GHAW-14",
-    "GHAW-15"
+    "GHAW-15",
+    "toy-lerp.1"
   ],
   "parent_reds": 3
 }
