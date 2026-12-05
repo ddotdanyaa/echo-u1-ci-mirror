@@ -355,6 +355,8 @@ class PublicationRefused(ValueError):
 class EchoEngine:
     def __init__(self, path, generate, *, context='', qa=None, settings=None, clock=None):
         self.path = Path(path)
+        if self.path.is_dir():
+            self.path = self.path / 'echo-sync' / 'controlled-state.sqlite3'
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.generate = generate
         self.context = context
