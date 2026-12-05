@@ -21,7 +21,7 @@ permissions:
 environment: agents
 engine:
   id: gemini
-  model: gemini-3.5-flash-lite
+  model: gemini-3-flash-preview
 network:
   allowed: [defaults, generativelanguage.googleapis.com]
 tools:
