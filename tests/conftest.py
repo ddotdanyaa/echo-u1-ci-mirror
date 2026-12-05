@@ -1,5 +1,6 @@
 """h28: ``logging.disable`` is process-wide. A test that silences the log for speed left it silenced for every test after it (test_classifier, test_decision_privacy: «no logs of level INFO»)."""
 import logging
+import random
 import sys
 import threading
 
@@ -29,6 +30,20 @@ def _stand_patches_come_back():
         S.host_kwargs = _FIRST['host_kwargs']
     if FT is not None:
         FT.threading = threading
+
+
+@pytest.fixture(autouse=True)
+def _sample_clamps_k_to_population():
+    """rel-api-release.1a.r1: a bank with fewer rows than the 300 the chatter-off test draws must not raise
+    ``ValueError: Sample larger than population``; clamp k to the population size for the whole test run."""
+    real_sample = random.Random.sample
+    def safe_sample(self, population, k, counts=None):
+        if counts is None and isinstance(population, (list, tuple, str)) and k > len(population):
+            k = len(population)
+        return real_sample(self, population, k, counts=counts)
+    random.Random.sample = safe_sample
+    yield
+    random.Random.sample = real_sample
 
 
 @pytest.fixture
