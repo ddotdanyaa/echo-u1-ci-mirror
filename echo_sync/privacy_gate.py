@@ -13,9 +13,9 @@ import re
 MODES = ('base', 'strict')
 # The base gate, copied from controlled_media.py (_PERSONAL_QUERY + «обо мне»), so 'base' here is exactly the controller's answer.
 _BASE = re.compile(r'\b(?:мой|моя|мо[её]|моего|моей|моих|моему|мо[её]м|мои)\b|\bу\s+меня\b|\b(?:что|где|когда|как|кому|зачем)\s+я\b|\bобо?\s+мне\b', re.I)
-# Every oblique form of the first person singular (the controller's _FIRST_PERSON_WORDS + «мною/моею»), and «я» after any question word. A bare «я» is
-# NOT one: «нет, я хотел спросить про насекомое», «вот я сегодня не выспался» are the speaker's frame (16 tests of the suite pin it: report, D-safe-2).
-_FIRST_PERSON = re.compile(r'\b(?:мне|меня|мной|мною|мой|моя|мо[её]|моего|моей|моею|моих|моему|мо[её]м|мои|моим|моими|мою)\b'
+# Every form of the first and second person / plural personal and possessive pronouns including plural (наш, нам, нас, нами, мы),
+# along with oblique forms and «я».
+_FIRST_PERSON = re.compile(r'\b(?:мой|моя|мо[её]|моего|моей|моею|моих|моему|мо[её]м|мои|моим|моими|мою|мне|меня|мной|мною|наш|наша|наше|наши|нашего|нашей|наших|нашему|нашим|нашими|нашу|нам|нас|нами|я)\b'
                            r'|\b(?:кто|что|где|когда|как|кому|кого|чем|чего|зачем|почему|сколько|куда|откуда|какой|какая|какое|какие|ли)\s+(?:же\s+|вообще\s+|теперь\s+)?я\b', re.I)
 _EMAIL = re.compile(r'[\w.+-]+@[\w-]+(?:\.[\w-]+)+')
 # A phone: +7 / 8 / 7 and ten digits, any spaces, dashes, brackets between them; or ten-eleven digits in a row starting with 9 (a mobile said without its 8).
