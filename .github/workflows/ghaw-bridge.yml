@@ -7,6 +7,7 @@ name: ghaw-bridge
 on:
   workflow_dispatch:
   schedule: [{cron: '*/10 * * * *'}]
+  workflow_run: {workflows: ["GHAW Echo Worker", "worker", "trunk-ci"], types: [completed]}
 permissions: {}
 concurrency: {group: ghaw-bridge, cancel-in-progress: false}
 jobs:
