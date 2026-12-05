@@ -56,9 +56,7 @@ pre-agent-steps:
       }
       const out = [`need_aider=${ok ? "" : "1"}`, `base_sha=${cp.execSync("git rev-parse HEAD").toString().trim()}`,
         `card=${JSON.stringify({ card_id: w.card_id, title: w.title, description: w.description || w.title, testStrategy: w.test_strategy || "", target: "toy/one" })}`];
-      fs.appendFileSync(process.env.GITHUB_OUTPUT, out.join("
-") + "
-");
+      fs.appendFileSync(process.env.GITHUB_OUTPUT, out.join(String.fromCharCode(10)) + String.fromCharCode(10));
       JS
   - name: Stage 1 - aider-worker (only when stage 0 did not apply)
     id: aider
