@@ -103,22 +103,58 @@ jobs:
           echo "с учётом PR: $(sort -u /tmp/have.txt | wc -l)"
           DRY='${{ inputs.dry_run }}'
           ok=0; skip=0; bad=0
+          : > /tmp/sel.tsv
           for f in queue/cards/*.json; do
             id=$(jq -r '.card_id // empty' "$f") || { bad=$((bad+1)); continue; }
             [ -n "$id" ] || { bad=$((bad+1)); continue; }
             if grep -qxF "$id" /tmp/have.txt; then skip=$((skip+1)); continue; fi
             case "$(jq -r '.status // "ready"' "$f")" in done|cancelled|deferred) skip=$((skip+1)); continue;; esac
             pr=$(jq -r '{"high":1,"medium":2,"low":3}[.priority // "medium"] // 2' "$f")
-            if [ "$DRY" = true ]; then ok=$((ok+1)); echo "(dry) + $id p$pr"; continue; fi
-            jq '{card: ., card_id: .card_id, title: .title, target: "claude/one",
-                 effect_contract: {outputs: [{max: 1, min: 1, type: "create_pull_request"}], version: 1},
-                 resource_scope: {resources: [{host: "github.com", repository: "ddotdanyaa/echo-u1-ci-mirror", repository_id: "1461611779"}], version: 1}}' "$f" > /tmp/w.json
             nk=$(awk -v id="$id" '$1==id{print $2}' /tmp/nk.txt); nk=${nk:-card}
-            if gh-aw work-queue --repo "$GH_REPO" submit-work --file /tmp/w.json --worker-profile ghaw-echo-worker \
-                 --pool echo --priority "$pr" --graph-id "echo:$id" --node-key "$nk" > /tmp/out.txt 2>&1; then
-              ok=$((ok+1)); echo "+ $id p$pr $nk"
+            if [ "$DRY" = true ]; then ok=$((ok+1)); echo "(dry) + $id p$pr $nk"; continue; fi
+            printf '%s\t%s\t%s\t%s\n' "$id" "$pr" "$nk" "$f" >> /tmp/sel.tsv
+          done
+          # 06.12: подача по одной (submit-work) делала коммит в ветку work-queue каждые 2 с (125 карточек - 4 мин), запуски
+          # исполнителей в это время падали на старте: cas_exhausted «work queue head changed on all 8 publication attempts»
+          # (12 из 12 в 08:09-08:13 UTC). Готовая команда gh-aw submit-graph кладёт до 256 карточек одним коммитом.
+          # work_id = NodeID gh-aw (pkg/workqueue/codec.go: sha256 канонического {"graph_id","node_key"}); неверный gh-aw отклонит сам.
+          python3 - /tmp/sel.tsv <<'PY'
+          import hashlib, json, sys
+          rows = [l.rstrip("\n").split("\t") for l in open(sys.argv[1], encoding="utf-8") if l.strip()]
+          nodes = []
+          for cid, pr, nk, path in rows:
+              card = json.load(open(path, encoding="utf-8"))
+              g = "echo:" + cid
+              payload = {"card": card, "card_id": card.get("card_id"), "title": card.get("title"), "target": "claude/one",
+                         "effect_contract": {"outputs": [{"max": 1, "min": 1, "type": "create_pull_request"}], "version": 1},
+                         "resource_scope": {"resources": [{"host": "github.com", "repository": "ddotdanyaa/echo-u1-ci-mirror", "repository_id": "1461611779"}], "version": 1}}
+              wid = hashlib.sha256(json.dumps({"graph_id": g, "node_key": nk}, separators=(",", ":"), sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+              nodes.append(({"kind": "Work", "work_id": wid, "graph_id": g, "node_key": nk, "pool": "echo", "priority": int(pr),
+                             "fairness_key": "", "worker_profile": "ghaw-echo-worker", "payload": payload, "depends_on": []}, (cid, pr, nk, path)))
+          for i in range(0, len(nodes), 256):
+              part = nodes[i:i + 256]
+              json.dump([n for n, _ in part], open("/tmp/graph_%03d.json" % (i // 256), "w", encoding="utf-8"), ensure_ascii=False)
+              open("/tmp/graph_%03d.tsv" % (i // 256), "w", encoding="utf-8").write("".join("\t".join(r) + "\n" for _, r in part))
+          PY
+          for gf in /tmp/graph_*.json; do
+            [ -e "$gf" ] || continue
+            n=$(jq length "$gf")
+            if gh-aw work-queue --repo "$GH_REPO" submit-graph --file "$gf" > /tmp/out.txt 2>&1; then
+              ok=$((ok+n)); echo "+ одним коммитом $n карточек: $(tail -c 200 /tmp/out.txt | tr '\n' ' ')"
             else
-              bad=$((bad+1)); echo "! $id: $(tail -c 300 /tmp/out.txt)"
+              # пачку не приняли целиком (например, тот же узел с другим содержимым) - эта пачка по одной готовой submit-work
+              echo "submit-graph отказ: $(tail -c 300 /tmp/out.txt)"
+              while IFS=$'\t' read -r id pr nk f; do
+                jq '{card: ., card_id: .card_id, title: .title, target: "claude/one",
+                     effect_contract: {outputs: [{max: 1, min: 1, type: "create_pull_request"}], version: 1},
+                     resource_scope: {resources: [{host: "github.com", repository: "ddotdanyaa/echo-u1-ci-mirror", repository_id: "1461611779"}], version: 1}}' "$f" > /tmp/w.json
+                if gh-aw work-queue --repo "$GH_REPO" submit-work --file /tmp/w.json --worker-profile ghaw-echo-worker \
+                     --pool echo --priority "$pr" --graph-id "echo:$id" --node-key "$nk" > /tmp/out.txt 2>&1; then
+                  ok=$((ok+1)); echo "+ $id p$pr $nk"
+                else
+                  bad=$((bad+1)); echo "! $id: $(tail -c 300 /tmp/out.txt)"
+                fi
+              done < "${gf%.json}.tsv"
             fi
           done
           echo "подано=$ok уже_было=$skip отказ=$bad" | tee -a "$GITHUB_STEP_SUMMARY"

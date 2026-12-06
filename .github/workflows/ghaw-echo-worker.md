@@ -310,6 +310,10 @@ jobs:
 concurrency:
   group: "gh-aw-ghaw-echo-worker-${{ github.run_id }}"
   cancel-in-progress: false
+  # 06.12 08:25 UTC: задание conclusion шло в общей группе по одному (~1 в минуту), очередь итогов отстала на ~3 ч,
+  # места пула gh-aw держались до итога, и диспетчер выдавал 5 исполнителей из 20. Готовая настройка gh-aw:
+  # своя группа conclusion на каждый запуск (docs reference/concurrency.md, job-discriminator).
+  job-discriminator: ${{ github.run_id }}
 timeout-minutes: 45
 strict: true
 ---
