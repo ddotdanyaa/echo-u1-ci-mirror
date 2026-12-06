@@ -14,5 +14,6 @@
  "target": "claude/one",
  "order": 16,
  "rejected_sig": "",
- "status": "ready"
+ "status": "cancelled",
+ "cancel_note": "06.12 снята: тест этой карточки - перенесённая копия охранного теста verify той же строки; строку закрывает карточка ROW-E37.1.v1 (тот же тест из verify, без копии)."
 }

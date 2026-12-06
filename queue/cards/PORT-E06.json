@@ -14,5 +14,6 @@
  "target": "claude/one",
  "order": 71,
  "rejected_sig": "",
- "status": "ready"
+ "status": "cancelled",
+ "cancel_note": "06.12 снята: тест этой карточки - перенесённая копия охранного теста verify той же строки; строку закрывает карточка E06 (семья portion, карточка ROW-E06.v1 после кита KIT-portion-imports) (тот же тест из verify, без копии)."
 }
