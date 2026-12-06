@@ -2,13 +2,16 @@
 # stats/replay - счётчики очереди (план v5 00.8: factory_metrics -> gh aw work stats); release - готовая команда gh-aw
 # для заявок, у которых нет живого запуска: 06.12 12 запусков упали на старте (cas_exhausted), их заявки остались
 # открытыми без записи о запуске, авто-разбор gh-aw такие не возвращает, а пул echo (20 мест) был занят ими на 12 из 20.
+# cancel - готовая cancel-work: снять доступные (не взятые) работы, которые после стыка 2 не закроют строку (строка закрыта,
+# дубль карточки строки по охранному тесту, нет теста). Отказ всей пачки (одна уже взята) -> по одной.
 name: ghaw-queue-admin
 on:
   workflow_dispatch:
     inputs:
-      command: {description: 'stats | replay | release', type: choice, options: [stats, replay, release], default: stats}
+      command: {description: 'stats | replay | release | cancel', type: choice, options: [stats, replay, release, cancel], default: stats}
       dispatch_ids: {description: 'для release: ID через пробел', type: string, default: ''}
-      reason: {description: 'для release: launch_failed | worker_terminated | run_terminal | run_missing | operator', type: string, default: launch_failed}
+      reason: {description: 'release: launch_failed | worker_terminated | run_terminal | run_missing | operator; cancel: worker_contract_obsolete | operator', type: string, default: launch_failed}
+      work_ids: {description: 'для cancel: ID работ через пробел или запятую', type: string, default: ''}
 permissions:
   contents: write
 concurrency:
@@ -25,7 +28,7 @@ jobs:
           gh release download "$GHAW_VERSION" -R github/gh-aw -p linux-amd64 -p checksums.txt -D /tmp/gha
           (cd /tmp/gha && grep " linux-amd64$" checksums.txt | sha256sum -c - >/dev/null) && install -m755 /tmp/gha/linux-amd64 /usr/local/bin/gh-aw
       - name: work-queue ${{ inputs.command }}
-        env: {CMD: '${{ inputs.command }}', IDS: '${{ inputs.dispatch_ids }}', WHY: '${{ inputs.reason }}'}
+        env: {CMD: '${{ inputs.command }}', IDS: '${{ inputs.dispatch_ids }}', WHY: '${{ inputs.reason }}', WIDS: '${{ inputs.work_ids }}'}
         run: |
           set +e
           case "$CMD" in
@@ -37,4 +40,17 @@ jobs:
                 echo "$d: $(head -c 300 /tmp/out.txt | tr '\n' ' ')"
               done
               echo "release: ok=$ok отказ=$bad" | tee -a "$GITHUB_STEP_SUMMARY" ;;
+            cancel)
+              W=$(printf '%s' "$WIDS" | tr ',' ' ')
+              CSV=$(echo $W | tr ' ' ',')
+              echo "работ к снятию: $(echo $W | wc -w), причина $WHY"
+              if gh-aw work-queue --repo "$GH_REPO" cancel-work --work-id "$CSV" --reason "$WHY" > /tmp/out.txt 2>&1; then
+                echo "cancel пачкой: $(tail -c 400 /tmp/out.txt | tr '\n' ' ')" | tee -a "$GITHUB_STEP_SUMMARY"
+              else
+                echo "пачка отклонена: $(head -c 400 /tmp/out.txt | tr '\n' ' ')"; ok=0; bad=0
+                for w in $W; do
+                  if gh-aw work-queue --repo "$GH_REPO" cancel-work --work-id "$w" --reason "$WHY" > /tmp/o1.txt 2>&1; then ok=$((ok+1)); else bad=$((bad+1)); echo "$w: $(head -c 200 /tmp/o1.txt | tr '\n' ' ')"; fi
+                done
+                echo "cancel по одной: ok=$ok отказ=$bad" | tee -a "$GITHUB_STEP_SUMMARY"
+              fi ;;
           esac
