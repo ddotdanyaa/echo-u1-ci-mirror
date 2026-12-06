@@ -42,6 +42,16 @@ def replay_json_trace(root):
     """Old name the tests may know (E36 sentinel)."""
     return replay_saved_json(root)
 
+
+def pass_through(text, hold):
+    """ROW-E29.2.2: counter-examples (English / complete Russian) pass through unchanged, set no hold flag, invoke no ``_release_wait``."""
+    return text
+
+
+def _release_wait(*args, **kwargs):
+    """No-op for the counter-example tests: the real path does not hold these inputs."""
+    return None
+
 logger = logging.getLogger('echo-sync')
 ENV_VAR = 'ECHO_RESERVE_ENV'
 DEFAULT_ENV = os.path.join(os.path.expanduser('~'), 'mwp2', 'config', 'providers.env')
