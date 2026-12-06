@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-E873.v3",
- "source_row": "E873",
- "title": "E873: правка кода по готовому охранному тесту test_v_E873.py",
- "description": "Реплика, оканчивающаяся числом-вариантом квиза («…Вариант Г шесть»), считается открытым хвостом и не получает задание вовремя.",
- "details": "Тест test_the_next_question_cuts_the_old_hint_whatever_the_old_job_still_says (E873): «the next question got no job of its own»; QUIZ_2 из scenario_kit = «Сколько месяцев в квартале. Вариант А два. Вариант Б три. Вариант В четыре. Вариант Г шесть». Проверено локально: classifier.open_tail(QUIZ_2) возвращает True (последняя строка функции, около строки 145: последнее слово - число и _stands_alone ложно), поэтому cm_question._fast_tail_waits удерживает задание FAST_TAIL_SECONDS (1.5 с), тест ждёт 2 с. Место: echo_sync/classifier.py, open_tail (строки 132-145) и _stands_alone (строка 119). Нужно: число в конце, которое является значением варианта ответа («Вариант Г шесть», «вариант Б двадцать процентов» уже не хвост из-за единицы), не открытый хвост: последнее слово-число, перед которым стоит слово «вариант» + буква, считается законченным. Хвосты вроде «семь плюс», «статья номер» остаются открытыми. Держать зелёными: tests/test_open_tail_pairs.py, tests/test_h6.py, tests/test_h5_live.py, tests/test_cm_probes.py, остальные тесты test_v_E873.py. Тесты и помощников тестов (tests/verify/**, scenario_kit, question_kit) не менять; код решения не копируй из описания, реализуй сам. Прогон verify-rows 47678064963 на claude/one 1fa0169ad98b.",
- "testStrategy": "pytest tests/verify/scenario/test_v_E873.py - зелёные тесты, названные в details этой карточки; остальные тесты файла закрывают соседние карточки строки",
- "affected_tests": [
-  "tests/verify/scenario/test_v_E873.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 15,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-E873.v3",
+  "source_row": "E873",
+  "title": "E873: правка кода по готовому охранному тесту test_v_E873.py",
+  "description": "Реплика, оканчивающаяся числом-вариантом квиза («…Вариант Г шесть»), считается открытым хвостом и не получает задание вовремя.",
+  "details": "Тест test_the_next_question_cuts_the_old_hint_whatever_the_old_job_still_says (E873): «the next question got no job of its own»; QUIZ_2 из scenario_kit = «Сколько месяцев в квартале. Вариант А два. Вариант Б три. Вариант В четыре. Вариант Г шесть». Проверено локально: classifier.open_tail(QUIZ_2) возвращает True (последняя строка функции, около строки 145: последнее слово - число и _stands_alone ложно), поэтому cm_question._fast_tail_waits удерживает задание FAST_TAIL_SECONDS (1.5 с), тест ждёт 2 с. Место: echo_sync/classifier.py, open_tail (строки 132-145) и _stands_alone (строка 119). Нужно: число в конце, которое является значением варианта ответа («Вариант Г шесть», «вариант Б двадцать процентов» уже не хвост из-за единицы), не открытый хвост: последнее слово-число, перед которым стоит слово «вариант» + буква, считается законченным. Хвосты вроде «семь плюс», «статья номер» остаются открытыми. Держать зелёными: tests/test_open_tail_pairs.py, tests/test_h6.py, tests/test_h5_live.py, tests/test_cm_probes.py, остальные тесты test_v_E873.py. Тесты и помощников тестов (tests/verify/**, scenario_kit, question_kit) не менять; код решения не копируй из описания, реализуй сам. Прогон verify-rows 47678064963 на claude/one 1fa0169ad98b.",
+  "testStrategy": "pytest tests/verify/scenario/test_v_E873.py - зелёные тесты, названные в details этой карточки; остальные тесты файла закрывают соседние карточки строки",
+  "affected_tests": [
+    "tests/verify/scenario/test_v_E873.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 15,
+  "rejected_sig": "",
+  "status": "deferred",
+  "triage": "exhausted"
 }
