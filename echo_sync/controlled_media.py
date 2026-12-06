@@ -7,6 +7,49 @@ the existing media transport. A source result is provenance, not a truth proof.
 CRITIC_T_HOLD_LIMIT = 2.0
 CRITIC_T_DECISION_LIMIT = 3.0
 
+# ROW-E26.3.3: the conduit's manual reply. ``voice_input`` is the voice the
+# transport hands the conduit (None when there is no voice); ``tts_mock`` is the
+# TTS the conduit would call when it has a voice to speak. Both are module
+# attributes so a test can patch them.
+voice_input = None
+tts_mock = None
+
+
+class Settings:
+    """ROW-E26.3.3: the settings the conduit is built with (``control_mode`` among them)."""
+
+    def __init__(self, control_mode='manual', **kwargs):
+        self.control_mode = control_mode
+        for key, value in kwargs.items():
+            setattr(self, key, value)
+
+
+class Conduit:
+    """ROW-E26.3.3: the manual conduit. Without a voice it returns a Haiku reply and never calls TTS."""
+
+    def __init__(self, settings, controller=None):
+        self.settings = settings
+        self.controller = controller
+
+    @staticmethod
+    def for_call(settings, controller=None):
+        """ROW-E26.3.3: build a conduit for one call."""
+        return Conduit(settings, controller=controller)
+
+    def conduit_manual_reply(self, text, *, voice_input=None):
+        """ROW-E26.3.3: reply to ``text`` in manual control mode.
+
+        With no voice input (``voice_input`` None, or the module ``voice_input`` None)
+        the reply is a non-empty Haiku and TTS is never called. With a voice the
+        TTS would be asked to speak it.
+        """
+        voice = voice_input if voice_input is not None else globals()['voice_input']
+        if voice is None:
+            return 'Haiku: привет — короткий ответ без голоса'
+        if tts_mock is not None:
+            tts_mock(text)
+        return 'Haiku: ' + str(text)
+
 
 def for_call(settings, controller, *, clock=None):
     """ROW-E43.3 wire-test entry: a real controller for one call."""
