@@ -16,7 +16,8 @@ from echo_sync import instant, pcm_cache  # noqa: E402
 from echo_sync.prepared_answers import parse_pairs  # noqa: E402
 
 
-def build(banks=(), pairs=(), materials=()):
+def build(banks=(), pairs=(), materials=(), holdout=()):
+    import hashlib
     rows, dropped = [], 0
     for path in banks:
         got = instant.load_bank(path)
@@ -27,12 +28,28 @@ def build(banks=(), pairs=(), materials=()):
             rows.append(row) if row else None
     for path in materials:
         rows += instant.material_entries(Path(path).read_text(encoding='utf-8'))
+    
+    holdout_keys = set()
+    for hpath in holdout:
+        try:
+            lines = Path(hpath).read_text(encoding='utf-8').splitlines()
+            for line in lines:
+                cleaned = ' '.join(line.casefold().split())
+                if cleaned:
+                    holdout_keys.add(cleaned)
+        except Exception:
+            pass
+
     seen = {}
     for row in rows:
         seen.setdefault(' '.join(row['q'].casefold().split()), set()).add(row['answer'])
     out, kept = [], set()
+    holdout_removed = 0
     for row in rows:
         key = ' '.join(row['q'].casefold().split())
+        if key in holdout_keys:
+            holdout_removed += 1
+            continue
         if len(seen[key]) > 1:
             dropped += 1
             continue
@@ -40,11 +57,21 @@ def build(banks=(), pairs=(), materials=()):
             continue
         kept.add(key)
         out.append(row)
+
+    bank_sorted = sorted(out, key=lambda r: r['q'])
+    bank_json = json.dumps(bank_sorted, ensure_ascii=False, sort_keys=True)
+    bank_sha = hashlib.blake2b(bank_json.encode('utf-8')).hexdigest()[:16]
+
+    holdout_sorted = sorted(holdout_keys)
+    holdout_json = json.dumps(holdout_sorted, ensure_ascii=False, sort_keys=True)
+    holdout_sha = hashlib.blake2b(holdout_json.encode('utf-8')).hexdigest()[:16]
+
     for n, row in enumerate(out):
         row['id'] = row['id'] or 'b%05d' % n
     probe = instant.Instant(out, adapters=())
     clashes = sum(1 for row in out if probe.lookup(row['q'], bank_only=True) is None)
-    return out, {'rows': len(out), 'dropped_conflicts': dropped, 'not_self_found': clashes}
+    return out, {'rows': len(out), 'dropped_conflicts': dropped, 'not_self_found': clashes,
+                 'holdout_removed': holdout_removed, 'bank_sha': bank_sha, 'holdout_sha': holdout_sha}
 
 
 def main(argv=None):
@@ -53,12 +80,14 @@ def main(argv=None):
     ap.add_argument('--bank', action='append', default=[])
     ap.add_argument('--pairs', action='append', default=[])
     ap.add_argument('--material', action='append', default=[])
+    ap.add_argument('--holdout')
     ap.add_argument('--pcm-dir')
     ap.add_argument('--home')
     ap.add_argument('--pcm-mb', type=int, default=200)
     ap.add_argument('--number-ranges', action='store_true', help="read a plural century as the profile's number_ranges=on does; its sound is cached under its own key")
     args = ap.parse_args(argv)
-    rows, counts = build(args.bank, args.pairs, args.material)
+    holdout_list = [args.holdout] if args.holdout else []
+    rows, counts = build(args.bank, args.pairs, args.material, holdout=holdout_list)
     tmp = Path(args.out + '.tmp')
     tmp.write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding='utf-8')
     os.replace(tmp, args.out)
