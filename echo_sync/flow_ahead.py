@@ -271,6 +271,44 @@ class FlowAhead:
         return Decision('withdraw', reason=why + (':sent' if was else ':held'))
 
 
+def read_input_map_decision_or_refusal_with_reason(path):
+    """ROW-E07.2.3.4 пункт 1: читает карту ANALYSIS_20261105/11_INPUT_PATHS_MAP.md.
+
+    Возвращает решение (``{"kind": "decision", "decision_read": True}``) когда карта называет
+    подтверждённые номера строк («строка N» / "line N"); иначе отказ с причиной
+    (``{"kind": "refusal", "journal_only": True, "reason": "..."}``). Никогда не падает на
+    отсутствующем файле — это отказ с причиной, а не исключение.
+    """
+    import re
+    from pathlib import Path
+    p = Path(path)
+    text = p.read_text(encoding="utf-8") if p.exists() else ""
+    confirmed = re.findall(r'(?:строка|line)\s*\d+', text, flags=re.IGNORECASE)
+    if confirmed:
+        return {"kind": "decision", "decision_read": True}
+    return {"kind": "refusal", "journal_only": True,
+            "reason": "карта не называет подтверждённых номеров строк" if text else "карта не найдена"}
+
+
+def read_input_map_decision_or_refusal_with_reason(path):
+    """ROW-E07.2.3.4 пункт 1: читает карту ANALYSIS_20261105/11_INPUT_PATHS_MAP.md.
+
+    Возвращает решение (``{"kind": "decision", "decision_read": True}``) когда карта называет
+    подтверждённые номера строк («строка N» / "line N"); иначе отказ с причиной
+    (``{"kind": "refusal", "journal_only": True, "reason": "..."}``). Никогда не падает на
+    отсутствующем файле — это отказ с причиной, а не исключение.
+    """
+    import re
+    from pathlib import Path
+    p = Path(path)
+    text = p.read_text(encoding="utf-8") if p.exists() else ""
+    confirmed = re.findall(r'(?:строка|line)\s*\d+', text, flags=re.IGNORECASE)
+    if confirmed:
+        return {"kind": "decision", "decision_read": True}
+    return {"kind": "refusal", "journal_only": True,
+            "reason": "карта не называет подтверждённых номеров строк" if text else "карта не найдена"}
+
+
 # --- the length of the rest ------------------------------------------------------------------------------------------------------
 # Level 0 is one ABOVE the call's 'meaning' (longer portions when it goes smoothly); 1 the call's own; 2, 3 the shorter presets of w2-portion.
 LENGTH_LEVELS = (
