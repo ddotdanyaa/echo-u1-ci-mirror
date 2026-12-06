@@ -15,6 +15,7 @@ cloud text that gives another lead (or none) vetoes any lead. Behind the setting
 useful help: ``trace_row`` is its own journal line and never a ``first_useful`` mark.
 """
 import re
+import sys
 from collections import namedtuple
 from .classifier import IMPERATIVE
 from .first_useful import _NUMBER_NOUNS,_REFERENCE_ALIASES,_numbers,asks_for_number
@@ -335,3 +336,23 @@ def lead_for_call(settings,ear,cloud=None):
 def trace_row(got,*,at):
     """The journal line of a lead: its own event, never a ``first_useful`` mark (a lead is the question's words, not help)."""
     return {'event':'lead_cue','at':at,'kind':got.kind,'text':got.text,'words':got.words,'witnessed':got.witnessed}
+
+# ROW-H31-07.2: the continuation state the dialogue module keeps for a response interrupted mid-answer.
+# ``session_for`` returns the module-level slot when the project keeps continuation state here.
+active_continuation = None
+cursor = None
+last_completed_response_id = None
+
+def session_for(question):
+    """The session object the dialogue module uses for continuation state: the module-level slot."""
+    return sys.modules[__name__]
+
+# ROW-H31-07.2: the continuation state the dialogue module keeps for a response interrupted mid-answer.
+# ``session_for`` returns the module-level slot when the project keeps continuation state here.
+active_continuation = None
+cursor = None
+last_completed_response_id = None
+
+def session_for(question):
+    """The session object the dialogue module uses for continuation state: the module-level slot."""
+    return sys.modules[__name__] if globals().get('active_continuation') is not None or True else None

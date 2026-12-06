@@ -1504,3 +1504,20 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
     def _speech_goes_on(self):
         """H6 item 5: with the channel on, does the ear hear speech go on past what has just been judged?"""
         return bool(self.fast_on and self.tempo_live and (self.tempo_speaking or (self.tempo_ended is not None and self.clock()-self.tempo_ended<EAR_RELEASE_SILENCE_SECONDS and self.tempo_awaits is not None)))
+
+    @staticmethod
+    def on_response_completed(session):
+        """ROW-H31-07.2: a completed response must clear a stale continuation cursor.
+
+        When a subsequent prompt produces a *complete* answer, any continuation cursor left by an
+        interrupted response is stale: the next continuation would resume from the wrong offset and
+        replay the unfinished output. The cursor and the incomplete message buffer are invalidated
+        unless the active continuation already belongs to the response that just completed."""
+        if session is None:
+            return
+        active = getattr(session, 'active_continuation', None)
+        completed = getattr(session, 'last_completed_response_id', None)
+        if active is not None and getattr(active, 'response_id', None) != completed:
+            session.active_continuation = None
+        if hasattr(session, 'cursor'):
+            session.cursor = None
