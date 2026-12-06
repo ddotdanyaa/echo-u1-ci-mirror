@@ -37,6 +37,13 @@ jobs:
           at=$(gh api --paginate "repos/$GH_REPO/issues/$PR/comments" --jq '[.[]|select(.body|contains("<!-- trunk-fix-attempt -->"))|.created_at]' | jq -s 'add // []')
           n=$(echo "$at" | jq length); last=$(echo "$at" | jq -r 'max // ""')
           if [ -n "$last" ] && [[ ! "$last" < "$TRUNK_UPDATED" ]]; then echo "попытка после этого ❌ уже была"; exit 0; fi
+          # правило 3: PR закрыл не Trunk и не автоматика - повтор не делаем, это решение координатора. PAT автоматики пишет от имени владельца,
+          # поэтому свои закрытия узнаём по комментарию «Автопочинка»
+          if [ "$(gh pr view "$PR" --json state --jq .state)" = CLOSED ]; then
+            actor=$(gh api "repos/$GH_REPO/issues/$PR/events" --jq '[.[]|select(.event=="closed")|.actor.login]|last // ""')
+            auto=$(gh api --paginate "repos/$GH_REPO/issues/$PR/comments" --jq '.[]|select(.body|startswith("Автопочинка"))|.id' | wc -l)
+            case "$actor" in trunk-io*|github-actions*) ;; *) if [ "${auto:-0}" -eq 0 ]; then echo "PR закрыт $actor, не Trunk и не автоматикой: повтор не делаем"; exit 0; fi;; esac
+          fi
           giveup() {
             gh pr close "$PR" --comment "$1"
             GH_TOKEN="$ACTIONS_TOKEN" gh workflow run ghaw-submit-cards.yml --ref main -R "$GH_REPO"
@@ -51,6 +58,12 @@ jobs:
             title=$(gh pr view "$PR" --json title --jq .title)
             cid=$(printf '%s' "$title" | sed -n 's/^\(ROW-[A-Za-z0-9_-]*\)\.v\([0-9][0-9]*\):.*/\1/p'); ver=$(printf '%s' "$title" | sed -n 's/^\(ROW-[A-Za-z0-9_-]*\)\.v\([0-9][0-9]*\):.*/\2/p')
             [ -n "$cid" ] && [ -n "$ver" ] || exit 1
+            # правила 1-2: номер версии - от самой старшей существующей queue/cards/<ID>.v*.json; версия старше этой из PR значит «заменена»
+            top=$(gh api "repos/$GH_REPO/contents/queue/cards?ref=factory-gates" --jq '.[].name' | sed -n "s/^$cid\.v\([0-9][0-9]*\)\.json$/\1/p" | sort -n | tail -1)
+            if [ -n "$top" ] && [ "$top" -gt "$ver" ]; then
+              gh pr close "$PR" --comment "Автопочинка: карточка заменена v$top, повтор не подаётся. <!-- trunk-fix-attempt -->"
+              exit 0
+            fi
             gh api -H "Accept: application/vnd.github.raw" "repos/$GH_REPO/contents/queue/cards/$cid.v$ver.json?ref=factory-gates" > /tmp/old.json || exit 1
             PRN="$PR" VER="$ver" python3 - /tmp/fail.log /tmp/old.json /tmp/new.json <<'PY'
           import json, os, re, sys
