@@ -5,17 +5,19 @@
 # OpenRouter и Cohere - хвост с суточными лимитами (около 50 и около 30 запросов).
 # fast - мелкие вызовы (слабая модель Aider): Gemma -> Flash-Lite -> Cohere.
 model_list:
-  # coder = сначала сильная бесплатная модель (order 1: Gemini 3.5 Flash на двух ключах Google), GigaChat - order 2.
+  # coder = order 1: GigaChat, order 2: Gemini 3.5 Flash на двух ключах Google.
+  # Замер 06.12 03:20-03:25 UTC (строка litellm-stat, 3 карточки): Gemini 3.5 Flash - 16 отказов RateLimitError из 16,
+  # GigaChat - 4 ответа 200 OK из 4. С Gemini первым каждый вызов сначала тратил повторы на отказ.
   # Готовый механизм LiteLLM `order`: ниже число - раньше; при 429/ошибке/остывании ключей order 1 роутер сам идёт в order 2.
   # Причина (замер 05.12, 40 запусков исполнителя): 18 раз модель не сделала тест карточки зелёным, а Gemini шла только запасной.
   - model_name: coder
-    litellm_params: {model: gemini/gemini-3.5-flash, api_key: os.environ/GEMINI_API_KEY, rpm: 10, order: 1}
+    litellm_params: {model: gemini/gemini-3.5-flash, api_key: os.environ/GEMINI_API_KEY, rpm: 10, order: 2}
   - model_name: coder
-    litellm_params: {model: gemini/gemini-3.5-flash, api_key: os.environ/GEMINI_API_KEY_2, rpm: 10, order: 1}
+    litellm_params: {model: gemini/gemini-3.5-flash, api_key: os.environ/GEMINI_API_KEY_2, rpm: 10, order: 2}
   # GigaChat через AI Studio: ключ Bearer, OAuth и сертификат не нужны; около 25 запросов/мин на аккаунт на все модели.
   - model_name: coder
     litellm_params:
-      order: 2
+      order: 1
       model: openai/GigaChat-4-708B-A41B
       api_base: https://api.aistudio.giga.chat/v1
       api_key: os.environ/GIGACHAT_API_KEY
