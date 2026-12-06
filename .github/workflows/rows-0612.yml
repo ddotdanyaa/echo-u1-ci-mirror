@@ -1,0 +1,93 @@
+# rows-0612: замеры для строк бэклога U187 (gitleaks по claude/one) и U206 (соседи правки по графу ruff против полного набора).
+# Только чтение: ветки не меняются. Запуск вручную (workflow_dispatch).
+name: rows-0612
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gitleaks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/one
+          fetch-depth: 0
+          persist-credentials: false
+      - name: "gitleaks (готовый бинарь) - дерево и история claude/one"
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          url=$(gh api repos/gitleaks/gitleaks/releases/latest --jq '.assets[]|select(.name|test("linux_x64.tar.gz$"))|.browser_download_url')
+          echo "gitleaks: $url"; mkdir -p /tmp/gl && curl -sL "$url" | tar -xz -C /tmp/gl
+          /tmp/gl/gitleaks version
+          echo "tip: $(git rev-parse HEAD), коммитов: $(git rev-list --count HEAD), файлов в дереве: $(git ls-files | wc -l)"
+          # --redact: значения секретов в журнал не попадают
+          /tmp/gl/gitleaks dir . --redact --no-banner -f json -r /tmp/tree.json -l error; echo "дерево: код выхода $?"
+          /tmp/gl/gitleaks git . --redact --no-banner -f json -r /tmp/hist.json -l error; echo "история: код выхода $?"
+          python3 - <<'PY'
+          import json, collections
+          for name in ("tree", "hist"):
+              d = json.load(open(f"/tmp/{name}.json")) or []
+              print(f"== {name}: находок {len(d)}")
+              c = collections.Counter((x.get("RuleID"), x.get("File")) for x in d)
+              for (r, f), n in c.most_common(60): print(f"  {n:4d} {r} {f}")
+              if name == "hist":
+                  print("  коммитов с находками:", len({x.get("Commit") for x in d}))
+          PY
+  aff:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/one
+          fetch-depth: 400
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: .echo/requirements.txt
+      - name: зависимости
+        run: python -m pip install --disable-pip-version-check -q -r .echo/requirements.txt pytest-timeout ruff
+      - name: "соседи реальных правок по графу ruff (как aff_tests в fast_tests.sh) против полного набора"
+        shell: bash
+        run: |
+          set +e
+          git fetch -q origin main --depth=1 && git show FETCH_HEAD:.github/ghaw/fast_tests.sh > /tmp/fast_tests.sh
+          echo "fast_tests.sh на main: $(git rev-parse FETCH_HEAD)"
+          python -I -c 'import json;d=json.load(open(".echo/test_durations",encoding="utf8"));print("--ignore=tests/test_g3_matrix.py\n--ignore=tests/test_roads_lock.py");[print("--deselect="+k) for k,v in d.items() if v>=1]' > /tmp/slow.args
+          echo "медленных исключено: $(grep -c deselect /tmp/slow.args)"
+          python -m pytest --collect-only -q -p no:cacheprovider --continue-on-collection-errors tests > /tmp/full_all.txt 2>&1
+          echo "ВСЕ тесты (сбор): $(grep -c '::' /tmp/full_all.txt)"
+          python -m pytest --collect-only -q -p no:cacheprovider --continue-on-collection-errors @/tmp/slow.args tests > /tmp/full_fast.txt 2>&1
+          FULL=$(grep -c '::' /tmp/full_fast.txt); echo "БЫСТРЫЙ набор (сбор): $FULL"
+          srcs=$(find tests -name '*.py' ! -name 'test_*' ! -name 'conftest.py' -printf '%h\n' | LC_ALL=C sort -u | sed "s/.*/'&'/" | paste -sd, -)
+          ruff analyze graph --config "analyze.direction = 'dependents'" --config "analyze.detect-string-imports = true" --config "src = ['.'${srcs:+, $srcs}]" . > /tmp/graph.json 2> /tmp/graph.err || ruff analyze graph --preview --config "analyze.direction = 'dependents'" --config "analyze.detect-string-imports = true" --config "src = ['.'${srcs:+, $srcs}]" . > /tmp/graph.json 2> /tmp/graph.err
+          echo "граф: $(wc -c < /tmp/graph.json) байт"; tail -n 3 /tmp/graph.err
+          cat > /tmp/aff.py <<'PY'
+          import json, os, sys
+          rel = lambda p: os.path.relpath(p).replace(os.sep, "/") if os.path.isabs(p) else p.replace("\\", "/")
+          g = {rel(k): [rel(x) for x in v] for k, v in json.load(open(sys.argv[1], encoding="utf8")).items()}
+          seen, todo = set(), [l.strip() for l in open(sys.argv[2], encoding="utf8") if l.strip()]
+          while todo:
+              for d in g.get(todo.pop(), []):
+                  if d not in seen: seen.add(d); todo.append(d)
+          for f in sorted(seen):
+              if f.startswith("tests/") and os.path.basename(f).startswith("test_") and f.endswith(".py") and os.path.isfile(f): print(f)
+          PY
+          echo "| коммит | файлов кода | файлов тестов-соседей | тестов в списке | быстрый набор | во сколько раз короче |"
+          for c in $(git log -n 400 --format=%H --no-merges -- 'echo_sync/*.py' 'tools/*.py' | head -40); do
+            git diff --name-only $c^ $c -- '*.py' | grep -v -E '(^|/)tests?/|(^|/)conftest\.py$' | while read f; do [ -f "$f" ] && echo "$f"; done > /tmp/changed.lst
+            [ -s /tmp/changed.lst ] || continue
+            python -I /tmp/aff.py /tmp/graph.json /tmp/changed.lst > /tmp/aff.lst
+            nf=$(grep -c . /tmp/aff.lst); [ "$nf" -gt 0 ] || { echo "| ${c:0:8} | $(grep -c . /tmp/changed.lst) | 0 | 0 | $FULL | (нет соседей-тестов) |"; continue; }
+            python -m pytest --collect-only -q -p no:cacheprovider --continue-on-collection-errors @/tmp/slow.args @/tmp/aff.lst > /tmp/aff_col.txt 2>&1
+            n=$(grep -c '::' /tmp/aff_col.txt)
+            echo "| ${c:0:8} | $(grep -c . /tmp/changed.lst) | $nf | $n | $FULL | $([ $n -gt 0 ] && python3 -c "print(round($FULL/$n,1))") |"
+            k=$((k+1)); [ $k -ge 12 ] && break
+          done
+          echo "--- tools/affected_tests.py (граф graphify) на одном имени:"
+          ls U1/05_WORK/graphify-out 2>/dev/null | head -5; python tools/affected_tests.py echo_sync/controlled_media.py 2>&1 | tail -n 3
