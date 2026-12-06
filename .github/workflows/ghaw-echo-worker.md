@@ -92,10 +92,21 @@ pre-agent-steps:
       pip install -q --disable-pip-version-check "pytest==9.1.1" "pytest-xdist==3.8.0" -r .echo/requirements.txt > /tmp/pip0b.txt 2>&1 || { tail -n 5 /tmp/pip0b.txt; fail "port:pip_failed"; }
       export PYTHONDONTWRITEBYTECODE=1
       mapfile -t TF < <(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- tests | grep -E '(^|/)test_[^/]*\.py$')
-      echo "тесты патча: ${TF[*]:-нет}"
-      [ ${#TF[@]} -gt 0 ] || fail "port:no_tests"
-      timeout 900 python -m pytest -q -p no:cacheprovider -n auto "${TF[@]}" > /tmp/port_t.txt 2>&1; rc=$?; tail -n 15 /tmp/port_t.txt
-      [ $rc -eq 0 ] || fail "port:card_tests_red rc=$rc"
+      # патч только помощника тестов (кит tests/verify/<семья>/*_kit.py, файлов test_*.py нет): импорт помощника + сбор тестов ниже
+      mapfile -t HF < <(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- tests | grep -E '\.py$' | grep -vE '(^|/)(test_[^/]*|conftest)\.py$')
+      echo "тесты патча: ${TF[*]:-нет}; помощники тестов: ${HF[*]:-нет}"
+      if [ ${#TF[@]} -gt 0 ]; then
+        timeout 900 python -m pytest -q -p no:cacheprovider -n auto "${TF[@]}" > /tmp/port_t.txt 2>&1; rc=$?; tail -n 15 /tmp/port_t.txt
+        [ $rc -eq 0 ] || fail "port:card_tests_red rc=$rc"
+      elif [ ${#HF[@]} -gt 0 ]; then
+        for f in "${HF[@]}"; do
+          m=${f%.py}; m=${m//\//.}
+          python -c 'import importlib,sys; sys.path.insert(0,"."); importlib.import_module(sys.argv[1])' "$m" > /tmp/imp0b.txt 2>&1 || { tail -n 8 /tmp/imp0b.txt; fail "port:helper_import $f"; }
+          echo "импорт помощника $m: ok"
+        done
+      else
+        fail "port:no_tests"
+      fi
       python -m pytest --collect-only -q -p no:cacheprovider tests > /tmp/col1.txt 2>&1; E1=$(grep -cE '^ERROR ' /tmp/col1.txt)
       E0=0
       if [ "$E1" -gt 0 ]; then
