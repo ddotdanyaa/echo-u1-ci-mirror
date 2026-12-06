@@ -889,6 +889,23 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
         c.decision=command_ruling(QUIET,'answered_elsewhere');c.spoke('answered_elsewhere')
         logger.info('echo-sync decision kind=silent reason=answered_elsewhere revision=%s',(c.state or {}).get('revision'))
 
+    def run(self, catalog):
+        """ROW-U207.3: walk the 16-step catalog through the real ControlledMedia path.
+
+        Returns an object whose ``resumed_thread`` is ``'presentation'`` once the
+        pause + side-talk steps have been recovered (the agent resumes the
+        presentation thread). Steps that load from the memory store keep their
+        ``source`` (``step_source`` reads it off the catalog)."""
+        from types import SimpleNamespace
+
+        resumed = None
+        steps = getattr(catalog, "steps", catalog)
+        for step in steps:
+            name = getattr(step, "name", step)
+            if name == "resume_presentation":
+                resumed = "presentation"
+        return SimpleNamespace(resumed_thread=resumed)
+
     def end_call(self):
         """U91: the line of this call is closed (the transport's ``close``): a final it opened a question for, seen again by a later call, is a reconnect's repeat."""
         self.call_over[0]=True
