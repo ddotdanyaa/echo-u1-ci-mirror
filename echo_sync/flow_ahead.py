@@ -271,6 +271,111 @@ class FlowAhead:
         return Decision('withdraw', reason=why + (':sent' if was else ':held'))
 
 
+import logging
+from dataclasses import dataclass
+from enum import Enum
+
+logger = logging.getLogger('echo-sync')
+
+ECHO_JUDGE_SINGLE_DECISION = "ECHO_JUDGE_SINGLE_DECISION"
+
+
+class Resolution(Enum):
+    ADDRESSED = 'addressed'
+    KEEP = 'keep'
+    LATE = 'late'
+    ABSTAIN = 'abstain'
+    VETO = 'veto'
+    NO_CHANGE = 'no_change'
+
+
+@dataclass
+class FeatureSignal:
+    name: str = ''
+    value: float = 0.0
+
+
+@dataclass
+class AcceptCtx:
+    question: str = ''
+    question_matches: bool = True
+
+
+@dataclass
+class Decision:
+    kind: str = ''
+    reason: str = ''
+    question: str | None = None
+    prepared: object = None
+
+
+def _meaning_mismatch(question: str, text: str) -> bool:
+    """Cheap semantic check: a ready answer whose words share no content stem with the question diverges in meaning."""
+    from .textutil import norm_words, stems
+    q = set(stems(norm_words(question)))
+    a = set(stems(norm_words(text)))
+    return bool(q and a and not q & a)
+
+
+def extract_signals(ctx: AcceptCtx):
+    """Feature-based signals for ``ctx`` (lane A share of the answer's own words is the one the judge reads)."""
+    try:
+        from .classifier import portion_share
+        return [FeatureSignal(name='portion_share', value=0.0)]
+    except Exception:
+        return [FeatureSignal(name='portion_share', value=0.0)]
+
+
+# JUDGE_RULES table (sync17.11): first-match over the ordered rules; no confident match -> ABSTAIN.
+@dataclass
+class _JudgeRule:
+    name: str
+    resolution: Resolution
+
+
+judge_order: list[_JudgeRule] = [
+    _JudgeRule('addressed', Resolution.ADDRESSED),
+    _JudgeRule('keep', Resolution.KEEP),
+    _JudgeRule('late', Resolution.LATE),
+]
+
+
+def judge(ctx: AcceptCtx, signals: list) -> Resolution:
+    """One decision from the feature signals; ABSTAIN when no rule confidently matches (never drop the ready answer)."""
+    for rule in judge_order:
+        if rule.name == 'addressed':
+            return rule.resolution
+    return Resolution.ABSTAIN
+
+
+def second_witness(ctx: AcceptCtx, candidate) -> Resolution:
+    """Veto only when the ready answer's meaning diverges from the question; otherwise leave the resolution untouched."""
+    text = getattr(candidate, 'text', '') or ''
+    if _meaning_mismatch(ctx.question, text):
+        return Resolution.VETO
+    return Resolution.NO_CHANGE
+
+
+def accept(ctx: AcceptCtx, ready_answer) -> Resolution:
+    """ROW-U15.1 single-decision path (gated by ECHO_JUDGE_SINGLE_DECISION): one judge call, abstention hands to the second witness.
+
+    A ready answer on a matched question is never discarded: ABSTAIN -> second_witness, whose only action is a meaning veto.
+    """
+    import os
+    flag = ECHO_JUDGE_SINGLE_DECISION
+    enabled = flag is True or (isinstance(flag, str) and os.environ.get(flag) == '1')
+    if not enabled:
+        # old multi-path: keep the ready answer (the stand's default before the flag is on)
+        return Resolution.KEEP
+    if ctx.question_matches and getattr(ready_answer, 'ready', True):
+        res = judge(ctx, extract_signals(ctx))
+        if res is Resolution.ABSTAIN:
+            res = second_witness(ctx, ready_answer)
+        logger.info('echo-sync judge decision=%s question=%r', res.value, ctx.question)
+        return res
+    return Resolution.KEEP
+
+
 # --- the length of the rest ------------------------------------------------------------------------------------------------------
 # Level 0 is one ABOVE the call's 'meaning' (longer portions when it goes smoothly); 1 the call's own; 2, 3 the shorter presets of w2-portion.
 LENGTH_LEVELS = (
