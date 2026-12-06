@@ -443,7 +443,7 @@ jobs:
         env:
           GH_AW_WORK_QUEUE_ENABLED: "true"
           GH_AW_WORK_QUEUE_ROLE: "worker"
-          GH_AW_WORK_QUEUE_POLICY: "{\"version\":5,\"pending_limit\":400,\"issues\":false,\"effect_scope\":\"${{ github.repository }}\",\"workers\":[\"ghaw-echo-worker\",\"ghaw-toy-worker\"],\"pools\":{\"default\":{\"concurrency\":20,\"per_account_limit\":0,\"max_attempts\":2},\"echo\":{\"concurrency\":20,\"per_account_limit\":0,\"max_attempts\":2},\"toy\":{\"concurrency\":20,\"per_account_limit\":0,\"max_attempts\":2}}}"
+          GH_AW_WORK_QUEUE_POLICY: "{\"version\":5,\"pending_limit\":400,\"issues\":false,\"effect_scope\":\"${{ github.repository }}\",\"workers\":[\"ghaw-echo-worker\",\"ghaw-toy-worker\"],\"pools\":{\"default\":{\"concurrency\":20,\"per_account_limit\":0,\"max_attempts\":2},\"echo\":{\"concurrency\":20,\"per_account_limit\":0,\"max_attempts\":1},\"toy\":{\"concurrency\":20,\"per_account_limit\":0,\"max_attempts\":2}}}"
         with:
           script: |
             const path = require('path');
@@ -1551,7 +1551,7 @@ jobs:
         env:
           GH_AW_WORK_QUEUE_ENABLED: "true"
           GH_AW_WORK_QUEUE_ROLE: "worker"
-          GH_AW_WORK_QUEUE_POLICY: "{\"version\":5,\"pending_limit\":400,\"issues\":false,\"effect_scope\":\"${{ github.repository }}\",\"workers\":[\"ghaw-echo-worker\",\"ghaw-toy-worker\"],\"pools\":{\"default\":{\"concurrency\":20,\"per_account_limit\":0,\"max_attempts\":2},\"echo\":{\"concurrency\":20,\"per_account_limit\":0,\"max_attempts\":2},\"toy\":{\"concurrency\":20,\"per_account_limit\":0,\"max_attempts\":2}}}"
+          GH_AW_WORK_QUEUE_POLICY: "{\"version\":5,\"pending_limit\":400,\"issues\":false,\"effect_scope\":\"${{ github.repository }}\",\"workers\":[\"ghaw-echo-worker\",\"ghaw-toy-worker\"],\"pools\":{\"default\":{\"concurrency\":20,\"per_account_limit\":0,\"max_attempts\":2},\"echo\":{\"concurrency\":20,\"per_account_limit\":0,\"max_attempts\":1},\"toy\":{\"concurrency\":20,\"per_account_limit\":0,\"max_attempts\":2}}}"
         with:
           script: |
             const path = require('path');
@@ -1781,7 +1781,7 @@ jobs:
         env:
           GH_AW_WORK_QUEUE_ENABLED: "true"
           GH_AW_WORK_QUEUE_ROLE: "worker"
-          GH_AW_WORK_QUEUE_POLICY: "{\"version\":5,\"pending_limit\":400,\"issues\":false,\"effect_scope\":\"${{ github.repository }}\",\"workers\":[\"ghaw-echo-worker\",\"ghaw-toy-worker\"],\"pools\":{\"default\":{\"concurrency\":20,\"per_account_limit\":0,\"max_attempts\":2},\"echo\":{\"concurrency\":20,\"per_account_limit\":0,\"max_attempts\":2},\"toy\":{\"concurrency\":20,\"per_account_limit\":0,\"max_attempts\":2}}}"
+          GH_AW_WORK_QUEUE_POLICY: "{\"version\":5,\"pending_limit\":400,\"issues\":false,\"effect_scope\":\"${{ github.repository }}\",\"workers\":[\"ghaw-echo-worker\",\"ghaw-toy-worker\"],\"pools\":{\"default\":{\"concurrency\":20,\"per_account_limit\":0,\"max_attempts\":2},\"echo\":{\"concurrency\":20,\"per_account_limit\":0,\"max_attempts\":1},\"toy\":{\"concurrency\":20,\"per_account_limit\":0,\"max_attempts\":2}}}"
           GH_AW_JOB_CHECK_RUN_ID: ${{ job.check_run_id }}
           GH_AW_GITHUB_TOKEN_SOURCE: ${{ secrets.GH_AW_GITHUB_TOKEN != '' && 'pat' || 'github_actions' }}
           GH_AW_WORK_QUEUE_TOKEN: ${{ secrets.GH_AW_GITHUB_TOKEN || secrets.GITHUB_TOKEN }}
@@ -1828,7 +1828,7 @@ jobs:
           GH_AW_JOB_CHECK_RUN_ID: ${{ job.check_run_id }}
           GH_AW_WORK_QUEUE_FINISH_INTENT: /tmp/gh-aw/work-queue.finish.jsonl
           GH_AW_WORK_QUEUE_EFFECTS: /tmp/gh-aw/work-queue.effects.jsonl
-          GH_AW_WORK_QUEUE_POLICY: "{\"version\":5,\"pending_limit\":400,\"issues\":false,\"effect_scope\":\"${{ github.repository }}\",\"workers\":[\"ghaw-echo-worker\",\"ghaw-toy-worker\"],\"pools\":{\"default\":{\"concurrency\":20,\"per_account_limit\":0,\"max_attempts\":2},\"echo\":{\"concurrency\":20,\"per_account_limit\":0,\"max_attempts\":2},\"toy\":{\"concurrency\":20,\"per_account_limit\":0,\"max_attempts\":2}}}"
+          GH_AW_WORK_QUEUE_POLICY: "{\"version\":5,\"pending_limit\":400,\"issues\":false,\"effect_scope\":\"${{ github.repository }}\",\"workers\":[\"ghaw-echo-worker\",\"ghaw-toy-worker\"],\"pools\":{\"default\":{\"concurrency\":20,\"per_account_limit\":0,\"max_attempts\":2},\"echo\":{\"concurrency\":20,\"per_account_limit\":0,\"max_attempts\":1},\"toy\":{\"concurrency\":20,\"per_account_limit\":0,\"max_attempts\":2}}}"
           GH_AW_AGENT_OUTPUT: ${{ steps.setup-agent-output-env.outputs.GH_AW_AGENT_OUTPUT }}
           GH_AW_COMMENT_ID: ${{ needs.activation.outputs.comment_id }}
           GH_AW_MENTIONS_GITHUB_TOKEN: ${{ github.token }}
@@ -1853,7 +1853,7 @@ jobs:
         env:
           GH_AW_WORK_QUEUE_ENABLED: "true"
           GH_AW_WORK_QUEUE_ROLE: "worker"
-          GH_AW_WORK_QUEUE_POLICY: "{\"version\":5,\"pending_limit\":400,\"issues\":false,\"effect_scope\":\"${{ github.repository }}\",\"workers\":[\"ghaw-echo-worker\",\"ghaw-toy-worker\"],\"pools\":{\"default\":{\"concurrency\":20,\"per_account_limit\":0,\"max_attempts\":2},\"echo\":{\"concurrency\":20,\"per_account_limit\":0,\"max_attempts\":2},\"toy\":{\"concurrency\":20,\"per_account_limit\":0,\"max_attempts\":2}}}"
+          GH_AW_WORK_QUEUE_POLICY: "{\"version\":5,\"pending_limit\":400,\"issues\":false,\"effect_scope\":\"${{ github.repository }}\",\"workers\":[\"ghaw-echo-worker\",\"ghaw-toy-worker\"],\"pools\":{\"default\":{\"concurrency\":20,\"per_account_limit\":0,\"max_attempts\":2},\"echo\":{\"concurrency\":20,\"per_account_limit\":0,\"max_attempts\":1},\"toy\":{\"concurrency\":20,\"per_account_limit\":0,\"max_attempts\":2}}}"
           GH_AW_JOB_CHECK_RUN_ID: ${{ job.check_run_id }}
           GH_AW_WORK_QUEUE_FINISH_INTENT: /tmp/gh-aw/work-queue.finish.jsonl
           GH_AW_WORK_QUEUE_EFFECTS: /tmp/gh-aw/work-queue.effects.jsonl

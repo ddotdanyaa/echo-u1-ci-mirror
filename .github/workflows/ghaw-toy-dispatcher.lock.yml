@@ -456,7 +456,7 @@ jobs:
         env:
           GH_AW_WORK_QUEUE_ENABLED: "true"
           GH_AW_WORK_QUEUE_ROLE: "dispatcher"
-          GH_AW_WORK_QUEUE_POLICY: "{\"version\":5,\"pending_limit\":400,\"issues\":false,\"effect_scope\":\"${{ github.repository }}\",\"workers\":[\"ghaw-echo-worker\",\"ghaw-toy-worker\"],\"pools\":{\"default\":{\"concurrency\":20,\"per_account_limit\":0,\"max_attempts\":2},\"echo\":{\"concurrency\":20,\"per_account_limit\":0,\"max_attempts\":2},\"toy\":{\"concurrency\":20,\"per_account_limit\":0,\"max_attempts\":2}}}"
+          GH_AW_WORK_QUEUE_POLICY: "{\"version\":5,\"pending_limit\":400,\"issues\":false,\"effect_scope\":\"${{ github.repository }}\",\"workers\":[\"ghaw-echo-worker\",\"ghaw-toy-worker\"],\"pools\":{\"default\":{\"concurrency\":20,\"per_account_limit\":0,\"max_attempts\":2},\"echo\":{\"concurrency\":20,\"per_account_limit\":0,\"max_attempts\":1},\"toy\":{\"concurrency\":20,\"per_account_limit\":0,\"max_attempts\":2}}}"
           GH_AW_WORK_QUEUE_DISPATCH_BUDGET: "40"
         with:
           script: |
@@ -1727,7 +1727,7 @@ jobs:
         env:
           GH_AW_WORK_QUEUE_ENABLED: "true"
           GH_AW_WORK_QUEUE_ROLE: "dispatcher"
-          GH_AW_WORK_QUEUE_POLICY: "{\"version\":5,\"pending_limit\":400,\"issues\":false,\"effect_scope\":\"${{ github.repository }}\",\"workers\":[\"ghaw-echo-worker\",\"ghaw-toy-worker\"],\"pools\":{\"default\":{\"concurrency\":20,\"per_account_limit\":0,\"max_attempts\":2},\"echo\":{\"concurrency\":20,\"per_account_limit\":0,\"max_attempts\":2},\"toy\":{\"concurrency\":20,\"per_account_limit\":0,\"max_attempts\":2}}}"
+          GH_AW_WORK_QUEUE_POLICY: "{\"version\":5,\"pending_limit\":400,\"issues\":false,\"effect_scope\":\"${{ github.repository }}\",\"workers\":[\"ghaw-echo-worker\",\"ghaw-toy-worker\"],\"pools\":{\"default\":{\"concurrency\":20,\"per_account_limit\":0,\"max_attempts\":2},\"echo\":{\"concurrency\":20,\"per_account_limit\":0,\"max_attempts\":1},\"toy\":{\"concurrency\":20,\"per_account_limit\":0,\"max_attempts\":2}}}"
           GH_AW_WORK_QUEUE_DISPATCH_BUDGET: "40"
           GH_AW_JOB_CHECK_RUN_ID: ${{ job.check_run_id }}
           GH_AW_GITHUB_TOKEN_SOURCE: ${{ secrets.GH_AW_GITHUB_TOKEN != '' && 'pat' || 'github_actions' }}
