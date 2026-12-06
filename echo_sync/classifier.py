@@ -1955,6 +1955,63 @@ def _term_followup(raw, portion_text):
 
 # --- lane A (13.11): how much of what was said is the waiting answer's own ---------------------------------------------------
 
+def g3_decision_for(conv_id, event):
+    """ROW-E08.2: the current G3 decision and latency for one intervention event of one conversation.
+
+    Returns a dict ``{"silent": bool, "residual_kind": str | None, "latency": float}``:
+    ``silent`` is True when the classifier's decision for the event's utterance is
+    ``silent`` (G3 did not intervene); ``residual_kind`` is ``"transport"`` when the
+    event's log marks a transport cause (``cloud_reply_started`` / ``cursor_before``)
+    and ``"headroom"`` otherwise, ``None`` when G3 is not silent; ``latency`` is the
+    seconds the decision took (a paired measurement, the card's step 2).
+    """
+    import json
+    import time
+    from pathlib import Path
+
+    text = event.get("text") if isinstance(event, dict) else event
+    state = (event.get("state") if isinstance(event, dict) else None) or {}
+    start = time.perf_counter()
+    decision = analyze(text, state, None)
+    latency = time.perf_counter() - start
+    silent = decision.kind == "silent"
+    residual_kind = None
+    if silent:
+        if isinstance(event, dict) and (event.get("cloud_reply_started") or event.get("cursor_before")):
+            residual_kind = "transport"
+        else:
+            residual_kind = "headroom"
+    return {"silent": silent, "residual_kind": residual_kind, "latency": latency}
+
+
+def g3_decision_for(conv_id, event):
+    """ROW-E08.2: the current G3 decision and latency for one intervention event of one conversation.
+
+    Returns ``{"silent": bool, "residual_kind": str | None, "latency": float}``: ``silent`` is
+    True when the classifier's decision for the event's utterance is ``silent`` (G3 did not
+    intervene); ``residual_kind`` is ``"transport"`` when the event's log marks a transport
+    cause (``cloud_reply_started`` / ``cursor_before``) and ``"headroom"`` otherwise, ``None``
+    when G3 is not silent; ``latency`` is the seconds the decision took (the card's step 2).
+    """
+    import time
+
+    text = event.get("text") if isinstance(event, dict) else event
+    if text is None:
+        text = str(event)
+    state = (event.get("state") if isinstance(event, dict) else None) or {}
+    start = time.perf_counter()
+    decision = analyze(text, state, None)
+    latency = time.perf_counter() - start
+    silent = decision.kind == "silent"
+    residual_kind = None
+    if silent:
+        if isinstance(event, dict) and (event.get("cloud_reply_started") or event.get("cursor_before")):
+            residual_kind = "transport"
+        else:
+            residual_kind = "headroom"
+    return {"silent": silent, "residual_kind": residual_kind, "latency": latency}
+
+
 def portion_share(text, state, settings=None, loose_numbers=False):
     """Lane A feature (13.11, map §8.4): the share of what was said that is the waiting answer's own words. The content stems of ``text``
     (``_content_stems``) found among the stems of the whole answer in ``state`` (every portion of it: a neighbour portion, a wrong repeat),
