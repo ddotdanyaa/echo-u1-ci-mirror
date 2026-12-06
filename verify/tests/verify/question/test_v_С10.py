@@ -1,6 +1,6 @@
 """V С10: accounting through the real call: a table of turnovers, the balance, the bank account (the account 51), and a follow-up in the same call.
 
-Real ControlledMedia (rig ``call``, the working profile). Each question is answered by the job (scripted as in the neighbours); what the row asks is that the call SAYS the answer (the first portion is the answer's beginning, no spoken failure), that a question about a table is a question and not a remark, and that a follow-up («а что такое актив») after the balance gets its own answer, not the balance again.
+Real ControlledMedia (rig ``call``, the working profile). Each question is answered by the job (scripted as in the neighbours); what the row asks is that the call SAYS the answer (the first portion is the answer's beginning, no spoken failure), that a question about a table is a question and not a remark, and that a follow-up («а что такое актив») after the balance gets its own answer, not the balance again (the first portion does not restate the asked term: row Н1, so the check is on the words of the answer).
 Bank 7 (cloud_context/bank/instant_bank_7.json) holds six questions of history and economics and none of accounting: an accounting question must not be taken by any of them (a local hit with a foreign answer): checked by the first test over the real bank. Not run on the laptop.
 """
 import pytest
@@ -42,5 +42,5 @@ def test_the_follow_up_after_the_balance_gets_its_own_answer(call):
     rig.asks('u2', 'А что такое актив', 1, 'Актив — имущество и права организации, от которых ждут выгоды.')
     rig.pump(TICK * 6)
     later = rig.said()[said_before:]
-    assert any(text.startswith('Актив') for text in later), later
+    assert any('имущество' in text for text in later), later
     assert not spoken_failures(rig), [c.text for c in spoken_failures(rig)]

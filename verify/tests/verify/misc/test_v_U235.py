@@ -1,4 +1,4 @@
-"""V U235: the hourly tick of the controller is real. ``echo_sync.engine.on_tick`` has to write a record of every tick (one line of a journal), the record has to follow the schema of ``echo_sync.tick_record`` (U235.2), and the map of problems it checks the plan against is not empty.
+"""V U235: the hourly tick of the controller is real. ``echo_sync.engine.on_tick`` has to write a record of every tick (one line of a journal), the record has to follow the schema of U235.2 (the keys of ``REQUIRED`` below), and the map of problems it checks the plan against is not empty.
 
 On claude/one PR 102 and 104 left stubs: ``write_tick`` is a bare ``pass`` (nothing is written), ``КАРТА_ПРОБЛЕМ`` is ``{}`` (nothing can ever be found), the record has no ``chat_id`` / ``hour_progress`` / ``efficiency_note`` / ``speedup_proposal``. The cards' own tests passed because they set the map and the plan by hand.
 Decision of the coordinator (06 Dec, rule «как удобнее пользователю и как уже работает соседняя механика»): the journal is a JSON-lines file whose path is the module attribute ``engine.TICK_LOG`` (read at the call, so a test sets it); every tick appends one line. Not run on the laptop.
@@ -7,8 +7,9 @@ import json
 
 import pytest
 
-from echo_sync import engine, tick_record
+from echo_sync import engine
 
+REQUIRED = ('timestamp', 'chat_id', 'hour_progress', 'efficiency_note', 'repeated_classes', 'speedup_proposal', 'checked_classes')      # the schema of U235.2 (echo_sync/tick_record.py, which H31-10 deletes: the tick does not import it)
 ALLOWED = {'быстрее', 'больше агентов', 'экономнее', 'нет'}
 OLD = {
     'R37': 'агент не дождался ответа и оборвал вопрос на 19-й секунде',
@@ -19,6 +20,10 @@ OLD = {
 
 def _plan(text, hour=13):
     return lambda chat: {'hour': hour, 'chat': chat, 'rows': [{'id': 't1', 'text': text}]}
+
+
+def _follows_the_schema(rec):
+    return isinstance(rec, dict) and all(key in rec for key in REQUIRED) and rec['speedup_proposal'] in ALLOWED and isinstance(rec['repeated_classes'], list) and (bool(rec['repeated_classes']) or bool(rec['checked_classes']))
 
 
 def _lines(path):
@@ -42,7 +47,7 @@ def test_a_tick_without_a_repeat_is_written_with_the_explicit_no_repeats_and_the
     assert log.exists(), 'on_tick wrote nothing: write_tick is a stub'
     rows = _lines(log)
     assert len(rows) == 1 and rows[0] == json.loads(json.dumps(rec, ensure_ascii=False)), rows
-    assert tick_record.validate_tick(rec), f'the record does not follow the schema of tick_record: {sorted(rec)}'
+    assert _follows_the_schema(rec), f'the record does not follow the schema of tick_record: {sorted(rec)}'
     assert rec['repeated_classes'] == [] and rec['speedup_proposal'] in ALLOWED
     assert {'R37', 'R38', 'R39'} <= set(rec['checked_classes']), rec['checked_classes']
     assert rec.get('note') == 'повторов нет', rec
@@ -55,7 +60,7 @@ def test_a_slightly_changed_old_error_is_a_repeat_and_is_written(tmp_path, monke
     rec = engine.on_tick(13)
     assert log.exists(), 'on_tick wrote nothing: write_tick is a stub'
     assert 'R37' in rec['repeated_classes'], rec
-    assert tick_record.validate_tick(rec), f'the record does not follow the schema of tick_record: {sorted(rec)}'
+    assert _follows_the_schema(rec), f'the record does not follow the schema of tick_record: {sorted(rec)}'
     assert rec['speedup_proposal'] in ALLOWED - {'нет'}, rec['speedup_proposal']
     assert _lines(log)[-1]['repeated_classes'] == rec['repeated_classes']
 

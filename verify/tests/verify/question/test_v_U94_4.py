@@ -1,6 +1,6 @@
 """V U94.4 (M4: one slot of the question). The fields of the open question (``question_id``, ``question_text``, ``question_part``, ``question_reason``, ``question_kind``, ``question_tail``, ``question_clock``) have ONE writer: the class ``QuestionSlot`` of ``echo_sync/question_slot.py``. ``ControlledMedia`` reads them (properties over the slot) and opens a question only through ``QuestionSlot.open``.
 
-On claude/one they are written by four functions (``ControlledMedia.__init__``, ``_open_question``, ``_ear_first_overruled``, ``v5_stale``, ``_fast_failed``), and PR 177 put a stub ``echo_sync/m4_wire.py`` (numbers typed in, the real classes are not called) with a test that checks only itself (``tests/test_card_row_u94_4_3.py``): both go.
+On claude/one they are written by four functions (``ControlledMedia.__init__``, ``_open_question``, ``_ear_first_overruled``, ``v5_stale``, ``_fast_failed``), and PR 177 put a stub ``echo_sync/m4_wire.py`` (numbers typed in, the real classes are not called) with a test that checks only itself: the card ROW-H31-10.v2 deletes both (its patch), so the cards of this row come after it.
 Decision of the coordinator (06 Dec, «как уже работает соседняя механика»): the slot is a small class beside the other state classes, its one verb ``open`` supersedes the question before it (returns what was superseded); no new setting, no new path of the call. The behaviour of the call does not change: the last test is a control and stays green. Not run on the laptop.
 """
 import ast
@@ -48,11 +48,6 @@ def test_the_slot_is_a_real_class_with_one_verb_that_supersedes():
 
 def test_no_code_outside_the_slot_writes_the_fields_of_the_question():
     assert _writers() == [], f'the fields of the question are written outside QuestionSlot: {_writers()}'
-
-
-def test_the_stub_of_pr_177_and_the_test_that_checks_only_itself_are_gone():
-    assert not (ECHO / 'm4_wire.py').exists(), 'echo_sync/m4_wire.py is a stub: numbers typed in, the real classes are not called'
-    assert not (ECHO.parent / 'tests' / 'test_card_row_u94_4_3.py').exists(), 'the test of the stub checks the stub'
 
 
 def test_the_call_keeps_the_open_question_readable_and_a_new_question_replaces_it(call):
