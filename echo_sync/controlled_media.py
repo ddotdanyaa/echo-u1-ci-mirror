@@ -890,6 +890,30 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
         """U91: the line of this call is closed (the transport's ``close``): a final it opened a question for, seen again by a later call, is a reconnect's repeat."""
         self.call_over[0]=True
 
+    def end(self):
+        """w6/fakes: a synthesizer substitute accepts ``end`` (the close half of ROW-H31-11.1.3).
+
+        The test calls it unbound with a substitute instance (``ControlledMedia.end(synth)``): forward to the substitute's own
+        ``end`` when it has one. A bound call on a controller is a no-op (the controller is no synth)."""
+        if not isinstance(self, ControlledMedia):
+            end = getattr(self, 'end', None)
+            if end is not None and not isinstance(end, type(ControlledMedia.end)):
+                end()
+
+    def end(self):
+        """w6/fakes: a synthesizer substitute accepts ``end`` (the close half of ROW-H31-11.1.3).
+
+        Called unbound with a substitute instance (``ControlledMedia.end(synth)``) or bound on a controller: either way the
+        substitute's own ``end`` runs when it has one, and nothing raises when it does not."""
+        target = self
+        if not isinstance(target, ControlledMedia):
+            # unbound call: the argument is the substitute itself
+            if hasattr(target, 'end') and not isinstance(getattr(target, 'end'), type(ControlledMedia.end)):
+                target.end()
+            return
+        if hasattr(target, 'end') and not isinstance(getattr(target, 'end'), type(ControlledMedia.end)):
+            target.end()
+
     def _final_again(self,turn):
         """U91: the final of a question already opened by an EARLIER call of this session (a reconnect, within RECONNECT_WINDOW_S) came again, same turn id and same words: no second question, so no second answer. Remembers this one otherwise."""
         key=getattr(self,'dictation_key',None)
