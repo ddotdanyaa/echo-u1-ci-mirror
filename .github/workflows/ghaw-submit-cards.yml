@@ -41,37 +41,56 @@ jobs:
           # PR по карточкам (заголовок начинается с ID; ID.rN считается и за базовый ID): сделанная карточка, у которой все PR закрыты
           # без слияния (Trunk выкинул, склейка закрыла), подаётся заново - иначе журнал держит её «сделанной» навсегда (06.12, PR 70)
           gh pr list --repo "$GH_REPO" --state all --limit 1000 --json title,state > /tmp/prs.json || { echo "список PR не прочитан"; exit 1; }
-          RX='${{ inputs.resubmit_exhausted }}' RD='${{ inputs.recheck_already_done }}' python3 - /tmp/wq.jsonl /tmp/prs.json > /tmp/have.txt <<'PY'
+          RX='${{ inputs.resubmit_exhausted }}' RD='${{ inputs.recheck_already_done }}' RUNID='${{ github.run_id }}' python3 - /tmp/wq.jsonl /tmp/prs.json > /tmp/have.txt <<'PY'
           import json, os, re, sys
           prs = {}
           for p in json.load(open(sys.argv[2], encoding="utf-8")):
               m = re.match(r"([A-Za-z0-9_.-]+):", p["title"])
               t = m.group(1) if m else None
               while t:
-                  prs.setdefault(t, set()).add(p["state"])
+                  prs.setdefault(t, []).append(p["state"])
                   t = re.sub(r"\.r[0-9]+$", "", t) if re.search(r"\.r[0-9]+$", t) else None
+          # журнал gh-aw: после сжатия (agentics-maintenance -> work-queue compact) первая строка - Checkpoint, в state.works только
+          # живые работы, закрытые из него выпадают (06.12: 1716 строк -> 1, 221 закрытая работа исчезла). Дальше - обычные операции.
           wc, done, canc = {}, set(), set()
           for l in open(sys.argv[1], encoding="utf-8"):
               if not l.strip(): continue
               for o in json.loads(l).get("operations", []):
                   k = o.get("kind")
-                  if k == "Work": wc[o["work_id"]] = o.get("graph_id", "").split(":", 1)[-1]
+                  if k == "Checkpoint":
+                      for wid, w in o.get("state", {}).get("works", {}).items():
+                          wc[wid] = w.get("graph_id", "").split(":", 1)[-1]
+                          s = w.get("state", "")
+                          if s in ("completed", "done"): done.add(wid)
+                          elif s in ("cancelled", "canceled"): canc.add(wid)
+                  elif k == "Work": wc[o["work_id"]] = o.get("graph_id", "").split(":", 1)[-1]
                   elif k == "Completion": done.add(o.get("work_id"))
                   elif k == "WorkCancellation": canc.add(o.get("work_id"))
           cards = {}
           for w, c in wc.items(): cards.setdefault(c, []).append("done" if w in done else "canc" if w in canc else "live")
           rx, rd = os.environ.get("RX") == "true", os.environ.get("RD") == "true"
-          # число Work по карточке: повторная подача - новый узел (node-key card-rN) в том же графе echo:<id>;
-          # тот же (graph_id, node_key) gh-aw считает повтором и ничего не пишет (спецификация work-queue: replacement nodes)
-          with open("/tmp/nwork.txt", "w", encoding="utf-8") as nf:
-              for c, st in cards.items(): nf.write(c + " " + str(len(st)) + chr(10))
-          for c, st in sorted(cards.items()):
-              ps = prs.get(c, set())
-              if ps & {"OPEN", "MERGED"}: print(c); continue
-              if "done" in st and "live" not in st and ps == {"CLOSED"}: continue
-              if "done" in st and "live" not in st and not ps and rd: continue
-              if rx and all(x == "canc" for x in st): continue
-              print(c)
+          # повтор - новый узел в графе echo:<id>: тот же (graph_id, node_key) gh-aw считает повтором и ничего не пишет.
+          # Ключ уникален на запуск подачи и не зависит от истории, которую выбрасывает сжатие.
+          fresh = "card-r" + os.environ.get("RUNID", "0")
+          nk = open("/tmp/nk.txt", "w", encoding="utf-8")
+          for c in sorted(set(cards) | set(prs)):
+              st, ps = cards.get(c, []), prs.get(c, [])
+              if "live" in st or "OPEN" in ps or "MERGED" in ps:   # идёт или есть открытый/влитый PR
+                  print(c); continue
+              if ps:   # все PR закрыты без слияния (Trunk выкинул, склейка закрыла): заново; не больше 3 закрытых PR и 2 работ
+                  if len(ps) >= 3 or len(st) >= 2: print(c)
+                  else: nk.write(c + " " + fresh + chr(10))
+                  continue
+              if st and all(x == "canc" for x in st):   # снята после всех попыток
+                  if rx: nk.write(c + " " + fresh + chr(10))
+                  else: print(c)
+                  continue
+              if "done" in st:   # сделана без PR (already_done)
+                  if rd: nk.write(c + " " + fresh + chr(10))
+                  else: print(c)
+                  continue
+              # в журнале нет (новая или выпала при сжатии): обычный узел card - уже поданную gh-aw отбросит как повтор
+          nk.close()
           PY
           # очередь не пуста (в ней уже были карточки): пустой список значит, что replay прочитан неверно - не подаём дубли
           [ -s /tmp/have.txt ] || { echo "в replay нет ни одного card_id - стоп, чтобы не подать дубли"; exit 1; }
@@ -94,7 +113,7 @@ jobs:
             jq '{card: ., card_id: .card_id, title: .title, target: "claude/one",
                  effect_contract: {outputs: [{max: 1, min: 1, type: "create_pull_request"}], version: 1},
                  resource_scope: {resources: [{host: "github.com", repository: "ddotdanyaa/echo-u1-ci-mirror", repository_id: "1461611779"}], version: 1}}' "$f" > /tmp/w.json
-            nw=$(awk -v id="$id" '$1==id{print $2}' /tmp/nwork.txt); nk=card; [ "${nw:-0}" -gt 0 ] && nk="card-r$((nw+1))"
+            nk=$(awk -v id="$id" '$1==id{print $2}' /tmp/nk.txt); nk=${nk:-card}
             if gh-aw work-queue --repo "$GH_REPO" submit-work --file /tmp/w.json --worker-profile ghaw-echo-worker \
                  --pool echo --priority "$pr" --graph-id "echo:$id" --node-key "$nk" > /tmp/out.txt 2>&1; then
               ok=$((ok+1)); echo "+ $id p$pr $nk"
