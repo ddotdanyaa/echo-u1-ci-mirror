@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-E08.2.v1",
- "source_row": "E08.2",
- "title": "E08.2: строка по готовому охранному тесту test_v_E08_2.py",
- "description": "Строка E08.2 целиком.",
- "details": "Тест строки - готовый tests/verify/kind_a/test_v_E08_2.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one 534274704626: прошло 1, упало 3 (assert @ tests/verify/kind_a/test_v_E08_2.py:31). Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
- "testStrategy": "pytest tests/verify/kind_a/test_v_E08_2.py - все тесты файла зелёные, пропусков 0",
- "affected_tests": [
-  "tests/verify/kind_a/test_v_E08_2.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 2,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-E08.2.v1",
+  "source_row": "E08.2",
+  "title": "E08.2: строка по готовому охранному тесту test_v_E08_2.py",
+  "description": "Строка E08.2 целиком.",
+  "details": "Тест строки - готовый tests/verify/kind_a/test_v_E08_2.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one 534274704626: прошло 1, упало 3 (assert @ tests/verify/kind_a/test_v_E08_2.py:31). Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+  "testStrategy": "pytest tests/verify/kind_a/test_v_E08_2.py - все тесты файла зелёные, пропусков 0",
+  "affected_tests": [
+    "tests/verify/kind_a/test_v_E08_2.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 2,
+  "rejected_sig": "",
+  "status": "deferred",
+  "triage": "exhausted"
 }

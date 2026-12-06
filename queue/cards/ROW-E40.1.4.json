@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-E40.1.4",
- "source_row": "E40",
- "row_priority": "P1",
- "order": 35,
- "title": "Wire corpus scene material-outside-hold into scenarios_m1.json and make run_corpus write material to profile",
- "description": "Activate the 'материал вне начальной выдержки + новая версия + возврат к мысли' scene in scenarios_m1.json and add `material` to the profile dict written by run_corpus so the scene is actually exercised and the profile contains a non-null material field.",
- "details": "In the run_corpus module, add `material` to the profile dict written per scenario (the row states this is currently missing). Add/activate the scene in scenarios_m1.json: material appears after the initial hold, a new version is introduced, and the flow returns to the prior thought. Add a thin pytest tests/test_corpus.py::test_corpus_scene_material_return that runs run_corpus on that single scene with corpus I3 and asserts the written profile JSON contains a non-null `material` field and a return-to-thought marker in the transcript.",
- "testStrategy": "tests/test_corpus.py::test_corpus_scene_material_return — runs run_corpus on the single material-outside-hold scene from scenarios_m1.json with corpus I3; asserts profile JSON has non-null `material` and transcript has a return-to-thought marker; RED before run_corpus writes material, GREEN after.",
- "priority": "high",
- "dependencies": [
-  "1",
-  "2",
-  "3"
- ],
- "parent_task": "Isolation check: flag-off behaviour unchanged for questions and answers",
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-E40.1.4",
+  "source_row": "E40",
+  "row_priority": "P1",
+  "order": 35,
+  "title": "Wire corpus scene material-outside-hold into scenarios_m1.json and make run_corpus write material to profile",
+  "description": "Activate the 'материал вне начальной выдержки + новая версия + возврат к мысли' scene in scenarios_m1.json and add `material` to the profile dict written by run_corpus so the scene is actually exercised and the profile contains a non-null material field.",
+  "details": "In the run_corpus module, add `material` to the profile dict written per scenario (the row states this is currently missing). Add/activate the scene in scenarios_m1.json: material appears after the initial hold, a new version is introduced, and the flow returns to the prior thought. Add a thin pytest tests/test_corpus.py::test_corpus_scene_material_return that runs run_corpus on that single scene with corpus I3 and asserts the written profile JSON contains a non-null `material` field and a return-to-thought marker in the transcript.",
+  "testStrategy": "tests/test_corpus.py::test_corpus_scene_material_return — runs run_corpus on the single material-outside-hold scene from scenarios_m1.json with corpus I3; asserts profile JSON has non-null `material` and transcript has a return-to-thought marker; RED before run_corpus writes material, GREEN after.",
+  "priority": "high",
+  "dependencies": [
+    "1",
+    "2",
+    "3"
+  ],
+  "parent_task": "Isolation check: flag-off behaviour unchanged for questions and answers",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "deferred",
+  "triage": "exhausted"
 }

@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-E38.2",
- "source_row": "E38",
- "row_priority": "P0",
- "order": 6,
- "title": "Fix checker semantics: INVALID on feed break, WAV not cut by early answer, no_stale_audio for repeats 1.1–4.3s, says exclusions, stem принял≠приняли, numbers-in-words for N2",
- "description": "Implement the product-side checker corrections that the PRD lists as already fixed out-of-git (scripts/scenario_engine.py lines 523 and 700) and bind the target test 'early answer does not cut the rest of WAV, explicit barge-in allowed' to SHA claude/one, plus the remaining semantic fixes: INVALID instead of FAIL on feed break, no_stale_audio under new repeats (1.1–4.3 s), says not counting the portion's own words and the phrase «Да, 60 000, а не 40 000», stem «принял» ≠ «приняли», numbers-in-words in probe N2 (half of the probe; product half is E89), and the row PASS→FAIL flip.",
- "details": "1) Feed break: in scripts/scenario_engine.py, on grace before feed_end return verdict INVALID (not FAIL) — keep the existing line-523 `grace waits for feed_end` and line-700 `await feed_task`; add an explicit `input_end_ms` write on the break path. 2) Early answer / WAV: an early answer must not truncate the remaining WAV; only an explicit barge-in (declared barge-in event) may cut it. Pseudo-code: `if event.is_barge_in: cut(wav, event.ms) else: keep(wav, feed_end_ms)`. 3) no_stale_audio: extend the stale-audio guard to accept repeat windows 1.1–4.3 s (parameterize the window, do not hardcode). 4) says: subtract the portion's own words from the count and filter the literal phrase «Да, 60 000, а не 40 000» from scoring. 5) Stem: use exact-match on the normalized stem for «принял» vs «приняли» (no shared-stem collapse). 6) Numbers-in-words: for probe N2 render numbers as words (this is the checker half; the product half belongs to E89 and must NOT be implemented here). 7) Row flip: change the row verdict mapping PASS→FAIL for the affected rows. 8) Bind the target test to SHA claude/one in the test registry.",
- "testStrategy": "pytest::test_early_answer_keeps_wav_barge_in_cuts — feed a fixture WAV with an early (non-barge-in) answer and assert the full remainder is present (red before fix: WAV truncated at early answer; green after: remainder intact); feed an explicit barge-in event and assert the cut happens at barge-in ms. pytest::test_feed_break_returns_invalid_not_fail — simulate grace before feed_end; assert verdict is INVALID and input_end_ms is written (red: FAIL returned). pytest::test_no_stale_audio_repeat_window — sweep repeats 1.1–4.3 s; assert no stale audio flag for any in-window repeat (red: flag raised inside window). pytest::test_says_excludes_own_words_and_phrase — assert the portion's own words and «Да, 60 000, а не 40 000» are not counted. pytest::test_stem_prinyal_vs_prinyali — assert the two stems score separately. pytest::test_n2_numbers_in_words — assert N2 probe renders numbers as words and that no E89 product-side change is present.",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-E38.2",
+  "source_row": "E38",
+  "row_priority": "P0",
+  "order": 6,
+  "title": "Fix checker semantics: INVALID on feed break, WAV not cut by early answer, no_stale_audio for repeats 1.1–4.3s, says exclusions, stem принял≠приняли, numbers-in-words for N2",
+  "description": "Implement the product-side checker corrections that the PRD lists as already fixed out-of-git (scripts/scenario_engine.py lines 523 and 700) and bind the target test 'early answer does not cut the rest of WAV, explicit barge-in allowed' to SHA claude/one, plus the remaining semantic fixes: INVALID instead of FAIL on feed break, no_stale_audio under new repeats (1.1–4.3 s), says not counting the portion's own words and the phrase «Да, 60 000, а не 40 000», stem «принял» ≠ «приняли», numbers-in-words in probe N2 (half of the probe; product half is E89), and the row PASS→FAIL flip.",
+  "details": "1) Feed break: in scripts/scenario_engine.py, on grace before feed_end return verdict INVALID (not FAIL) — keep the existing line-523 `grace waits for feed_end` and line-700 `await feed_task`; add an explicit `input_end_ms` write on the break path. 2) Early answer / WAV: an early answer must not truncate the remaining WAV; only an explicit barge-in (declared barge-in event) may cut it. Pseudo-code: `if event.is_barge_in: cut(wav, event.ms) else: keep(wav, feed_end_ms)`. 3) no_stale_audio: extend the stale-audio guard to accept repeat windows 1.1–4.3 s (parameterize the window, do not hardcode). 4) says: subtract the portion's own words from the count and filter the literal phrase «Да, 60 000, а не 40 000» from scoring. 5) Stem: use exact-match on the normalized stem for «принял» vs «приняли» (no shared-stem collapse). 6) Numbers-in-words: for probe N2 render numbers as words (this is the checker half; the product half belongs to E89 and must NOT be implemented here). 7) Row flip: change the row verdict mapping PASS→FAIL for the affected rows. 8) Bind the target test to SHA claude/one in the test registry.",
+  "testStrategy": "pytest::test_early_answer_keeps_wav_barge_in_cuts — feed a fixture WAV with an early (non-barge-in) answer and assert the full remainder is present (red before fix: WAV truncated at early answer; green after: remainder intact); feed an explicit barge-in event and assert the cut happens at barge-in ms. pytest::test_feed_break_returns_invalid_not_fail — simulate grace before feed_end; assert verdict is INVALID and input_end_ms is written (red: FAIL returned). pytest::test_no_stale_audio_repeat_window — sweep repeats 1.1–4.3 s; assert no stale audio flag for any in-window repeat (red: flag raised inside window). pytest::test_says_excludes_own_words_and_phrase — assert the portion's own words and «Да, 60 000, а не 40 000» are not counted. pytest::test_stem_prinyal_vs_prinyali — assert the two stems score separately. pytest::test_n2_numbers_in_words — assert N2 probe renders numbers as words and that no E89 product-side change is present.",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "deferred",
+  "triage": "exhausted"
 }
