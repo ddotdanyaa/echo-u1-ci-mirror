@@ -252,6 +252,8 @@ pre-agent-steps:
         fi
       fi
       echo "status=$STATUS" >> "$GITHUB_OUTPUT"; echo "ghaw-status card=$ID status=$STATUS" | tee -a "$GITHUB_STEP_SUMMARY"
+      # какая модель отвечала (журнал готового LiteLLM-прокси) - выбор лестницы моделей только по замеру, не угадыванием
+      grep -oE 'acompletion\(model=[^)]+\)[^"]{0,16}|RateLimitError|ServiceUnavailableError|Timeout' "$T/litellm.log" 2>/dev/null | sort | uniq -c | sort -rn | head -10 | sed 's/^/litellm-stat /' || true
       python3 - "$STATUS" "$W/meta.json" "${TF[@]}" <<'PY'
       import json,sys
       p="/tmp/gh-aw/agent/card.json"; c=json.load(open(p)); st=sys.argv[1]
