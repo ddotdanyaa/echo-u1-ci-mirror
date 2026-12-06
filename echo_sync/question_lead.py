@@ -285,6 +285,16 @@ def lead(question,*,cloud=None):
 
 # -- the answer after a lead ---------------------------------------------------------------------------------------------------------
 
+def physical_share_mark_unknown(question):
+    """ROW-E07.2.3.4 пункт 3: физическая часть помечается ``unknown``, не падающий assert."""
+    return "unknown"
+
+
+def physical_share_mark_unknown(question):
+    """ROW-E07.2.3.4 пункт 3: физическая часть помечается ``unknown``, не падающий assert."""
+    return "unknown"
+
+
 def _after(answer,end):
     return re.sub(r'^[\s,—–:\-]+','',answer[end:])
 

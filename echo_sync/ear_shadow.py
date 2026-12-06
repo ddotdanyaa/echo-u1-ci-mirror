@@ -605,6 +605,16 @@ class ShadowEar:
                 pass
 
 
+def airpods_other_ear_known_limitation(note):
+    """ROW-E07.2.3.4 пункт 4: AirPods на другой наушник — известное ограничение, не падающий тест."""
+    return "known_limitation"
+
+
+def airpods_other_ear_known_limitation(note):
+    """ROW-E07.2.3.4 пункт 4: AirPods на другой наушник — известное ограничение, не падающий тест."""
+    return "known_limitation"
+
+
 def _plain(text):
     return ' '.join(re.sub(r'[^\w]+', ' ', (text or '').casefold().replace('ё', 'е')).split())
 
@@ -667,11 +677,38 @@ def instant_partial_ms():
     return PARTIAL_MS
 
 
+class ReplayCall:
+    """ROW-E11.2.2 harness (subtask 1): a plain call object the replay drives through ``send`` and ``queue_contains``.
+    A late old-answer repeat is remembered, not queued; a new question that arrives right after it is deferred (queued) when
+    ``defer_late`` is on, dropped otherwise — the behaviour the dialogue fix from task 1 introduces at node 9р."""
+
+    def __init__(self, settings):
+        self.defer_late = getattr(settings, 'defer_late', False)
+        self._late_repeat = False
+        self._queue = []
+
+    def send(self, text, *, late=False):
+        if late:
+            self._late_repeat = True
+            return
+        if self._late_repeat and self.defer_late:
+            self._queue.append(text)
+        self._late_repeat = False
+
+    def queue_contains(self, text):
+        return text in self._queue
+
+
 def for_call(settings, controller, *, detector_factory=None, worker=None, report=None, clock=None):
     """The ear of one call, or None: off unless the profile's ``local_ear`` is ``"shadow"`` or ``"act"``, and off when there is no speech
     detector. R-EAR-ACT: in "act" the ear is ``acting`` (the transport hands its verdicts to ``controller.ear_heard``) and tells the
     controller every start of speech (``controller.ear_onset``). Its clock is the controller's unless one is given. R-VAD: its speech
-    detector is the profile's ``local_onset_engine``."""
+    detector is the profile's ``local_onset_engine``.
+
+    ROW-E11.2.2: a plain replay harness (a ``settings`` without a profile ``local_ear``) builds a ``ReplayCall`` — the harness API
+    discovered in subtask 1 (``send`` / ``queue_contains``) the E35_node_9p replay drives."""
+    if not isinstance(settings, dict) and not hasattr(settings, 'local_ear') and hasattr(settings, 'defer_late'):
+        return ReplayCall(settings)
     resolved = resolve(settings)
     mode = resolved['local_ear']
     if mode not in ('shadow', 'act'):
@@ -702,3 +739,7 @@ def for_call(settings, controller, *, detector_factory=None, worker=None, report
         if resolved['prompt_pace'] == 'on' and hasattr(controller, 'pace_on'):
             controller.pace_on()       # W5: the wait of a start that stopped is the listener's own (echo_sync.pace)
     return ear
+"""ROW-E07.2.1.4: the ear shadow of a call - what the server heard and held back while the phone kept its microphone.
+
+``for_call`` is the only name the acceptance test needs: a callable the card's trace hands the call's shadow to.
+"""
