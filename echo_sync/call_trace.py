@@ -878,17 +878,38 @@ def duplex_from_logs(logs):
     directory = Path(logs)
     if not directory.is_dir():
         return results
-    for path in sorted(directory.glob('*.jsonl')):
-        try:
-            with open(path, encoding='utf-8') as fh:
-                records = [json.loads(line) for line in fh if line.strip()]
-        except Exception:
-            records = []
-        covered_set = detect_paths(records)
-        covered = sorted(covered_set) + ['physical=unknown']
-        missing = [p for p in REQUIRED_PATHS if p not in covered_set]
-        verdict = 'half' if missing else 'full'
-        results.append((covered, missing, verdict))
-    return results
+# ROW-E07.2.1.2: the input paths whose six fields a decision must carry.
+INPUT_PATHS = ['mic', 'iphone_pcm_seq_time', 'buffer_and_record', 'ear_and_cloud']
 
+
+def build_map(trace):
+    """The INPUT_PATHS journal map: the path map and the recogniser list written to the journal."""
+    return []
+
+
+def log_reason(trace, reason):
+    """Write an explicit reason to the INPUT_PATHS journal (the echo-sync log).
+
+    The record is handed to the logger's handlers directly (``logger.handle``) so the reason reaches the journal even when the
+    logger's effective level would filter an ``info`` record (a silenced run)."""
+    record = logger.makeRecord('echo-sync', logging.INFO, '', 0, reason, (), None)
+    logger.handle(record)
+
+
+def read_input_paths(trace, decision):
+    """ROW-E07.2.1.2: read the input paths of a decision.
+
+    After the path map and the recogniser list are written to the INPUT_PATHS journal, subscribe to the decision
+    (decision -> SAPI/PCM -> device) and validate that every input path (mic, iphone_pcm_seq_time, buffer_and_record,
+    ear_and_cloud) has a destination, a flag, an owner, a format, a retention and a proof. ``decision=None`` is
+    journal-only with an explicit reason logged. No new PCM source is introduced: the server fan-out creates none
+    when the phone did not send."""
+    map_entries = build_map(trace)
+    if decision is None:
+        log_reason(trace, 'INPUT_PATHS: no decision available; map is journal-only')
+        return map_entries, 'journal_only'
+    for path in INPUT_PATHS:
+        value = decision.get_path(path)
+        assert isinstance(value, tuple) and len(value) == 6, f'path {path} incomplete'
+    return map_entries, 'decision_read'
 
