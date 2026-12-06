@@ -28,6 +28,9 @@ class Controller:
     def fast_exchanges(self):
         return []
 
+    def fast_recap(self):         # U138: the memory is on by default, so the channel reads the recap of the call (the real controller has it)
+        return ''
+
     def fast_in_play(self):
         return None
 
