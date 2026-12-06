@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-U35.1.v1",
+ "source_row": "U35.1",
+ "title": "U35.1: строка по готовому охранному тесту test_v_U35_1.py",
+ "description": "Строка U35.1 целиком.",
+ "details": "Тест строки - готовый tests/verify/answer/test_v_U35_1.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one 3509b3b7b513: прошло 4, упало 2 (AssertionError @ tests/verify/answer/test_v_U35_1.py:24). Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+ "testStrategy": "pytest tests/verify/answer/test_v_U35_1.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/answer/test_v_U35_1.py"
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 3,
+ "rejected_sig": "",
+ "status": "ready"
+}

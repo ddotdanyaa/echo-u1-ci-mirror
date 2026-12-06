@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-U30.v1",
+ "source_row": "U30",
+ "title": "U30: строка по готовому охранному тесту test_v_U30.py",
+ "description": "Строка U30 целиком.",
+ "details": "Тест строки - готовый tests/verify/question/test_v_U30.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one 3509b3b7b513: прошло 3, упало 3 (AssertionError @ tests/verify/question/test_v_U30.py:26). Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+ "testStrategy": "pytest tests/verify/question/test_v_U30.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/question/test_v_U30.py"
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 2,
+ "rejected_sig": "",
+ "status": "ready"
+}

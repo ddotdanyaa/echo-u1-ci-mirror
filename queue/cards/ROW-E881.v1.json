@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E881.v1",
+ "source_row": "E881",
+ "title": "E881: строка по готовому охранному тесту test_v_E881.py",
+ "description": "Строка E881 целиком. Части строки из карточек приёма:\n- Implement in-memory conversation map: last 15 utterances verbatim + last-hour semantic summary: Build the core conversation-memory component per ROW-E881: keep the last 15 реплик (utterances) verbatim in memory, and maintain a rolling one-hour window of summarized (по смыслу) content for older turns. The question and quiz options must remain available until the next question is asked.\n- Wire conversation memory into answer generation so 'А?' after 20 turns + quiz returns the correct answer: Integrate the ConversationMemory from task 1 into the existing answer-generation flow so that after 20 реплик and a quiz, the question 'А?' resolves to the correct (current) answer, and after a topic change the answer does not mix in the old question.\n- Add acceptance test suite mirroring the 'готово, когда' criteria and CI gate: Provide the concrete, executable pytest acceptance tests that directly encode the row's 'готово, когда' field, and wire them as a CI gate so the row cannot be marked done while red.",
+ "details": "Тест строки - готовый tests/verify/memory/test_v_E881.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one 3509b3b7b513: прошло 1, упало 3 (AssertionError @ tests/verify/memory/test_v_E881.py:41). Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+ "testStrategy": "pytest tests/verify/memory/test_v_E881.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/memory/test_v_E881.py"
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 10,
+ "rejected_sig": "",
+ "status": "ready"
+}

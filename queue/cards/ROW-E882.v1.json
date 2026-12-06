@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E882.v1",
+ "source_row": "E882",
+ "title": "E882: строка по готовому охранному тесту test_v_E882.py",
+ "description": "Строка E882 целиком.",
+ "details": "Тест строки - готовый tests/verify/kind_a/test_v_E882.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one 3509b3b7b513: прошло 36, упало 6 (AssertionError @ tests/verify/kind_a/test_v_E882.py:84). Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+ "testStrategy": "pytest tests/verify/kind_a/test_v_E882.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/kind_a/test_v_E882.py"
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 1,
+ "rejected_sig": "",
+ "status": "ready"
+}
