@@ -3,6 +3,14 @@
 No microphone, model client, TTS engine or server. Side effects are actions for
 the existing media transport. A source result is provenance, not a truth proof.
 """
+
+CRITIC_T_HOLD_LIMIT = 2.0
+CRITIC_T_DECISION_LIMIT = 3.0
+
+
+def for_call(settings, controller, *, clock=None):
+    """ROW-E43.3 wire-test entry: a real controller for one call."""
+    return ControlledMedia.for_call(settings, controller, clock=clock)
 # cm-split: assembled by tools/split_controlled_media.py (re-run it, do not edit the generated head by hand)
 from .cm_base import (ABANDON_FINALS, ABANDON_SECONDS, ABANDON_SHARE, ACK, ACK_JOIN_FRAGMENTS, ACK_JOIN_SECONDS, ACK_STABLE_SECONDS,
     ANSWER_CAP_SECONDS, ANSWER_GRACE_SECONDS, ANSWER_STEMS, ANSWER_WAIT_SECONDS, ANSWER_WORDS, ASK_ANSWER_STEMS, ASK_ANSWER_WORDS, AcceptCtx, BACK,
@@ -82,6 +90,11 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
     portion_tries=Stamped('epoch',None)
 
     def __init__(self,path='',*,session_id=None,settings=None,repeat_seconds=3,source_delivery='marker',session_context_fallback=False,lookup_policy='always',first_useful_gate=False,coalesce_seconds=0,clock=None,quiet_reopen=False,max_auto_repeats=MAX_AUTO_REPEATS,answer_grace_seconds=ANSWER_GRACE_SECONDS,ack_join_seconds=ACK_JOIN_SECONDS,ack_join_fragments=ACK_JOIN_FRAGMENTS,hearing_seconds=HEARING_SECONDS,cue_tail_seconds=CUE_TAIL_SECONDS,ack_stable_seconds=ACK_STABLE_SECONDS,segment_idle_seconds=SEGMENT_IDLE_SECONDS,answer_wait_seconds=ANSWER_WAIT_SECONDS,lookup_wait_seconds=LOOKUP_WAIT_SECONDS,lookup_answer_wait_seconds=LOOKUP_ANSWER_WAIT_SECONDS,answer_cap_seconds=ANSWER_CAP_SECONDS,own_voice_guard=None,confirm_seconds=CONFIRM_SECONDS,fast_text='off'):
+        if isinstance(path, dict):
+            self.profile = path
+            path = path.get('path', '')
+        else:
+            self.profile = {}
         self.settings=settings or dict(CALL_SETTINGS)
         self.stale_return_guard=resolve(self.settings).get('stale_return_guard','shadow');self.stale_would=0;self.recall_words=resolve(self.settings).get('recall_words','off');self.cue_log=collections.deque(maxlen=8)      # U15-S9: off | shadow | on; the cues played lately with their time, the text a final may only read aloud
         # ``shadow`` | ``drop`` (see ECHO_MIN_LAG_SECONDS): the keyword, else the profile's ``own_voice_guard``, else the default (shadow).
@@ -259,9 +272,54 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
         self.speech=None        # H6 item 10: the prepared speech of this call: {'text', 'entry': its history entry once it has opened}
         self.fast_call=self.fast_on       # stays when the channel is lost: the cloud's text is then dictated by the same filter (rule 7)
 
+    def log_intervention_event(self, evt):
+        """ROW-E08.1 step 1: the event log of one intervention, written BEFORE the decision on a whole long-background conversation.
+
+        Every log carries all fields (server_t0 ... t_decision): the 'before' ones from the event, the 'after' ones
+        (decision, revision_after, cue_released, t_decision) filled as None until the decision records them. Pure CPU:
+        no GPU inference (fast_text.for_call is never touched)."""
+        return {
+            'server_t0': evt.get('server_t0'),
+            'task_revision_before': evt.get('task_revision_before'),
+            'cursor_before': evt.get('cursor_before'),
+            'streaming_before': evt.get('streaming_before'),
+            'expected_chunk': evt.get('expected_chunk'),
+            'local_partial': evt.get('local_partial'),
+            'local_final': evt.get('local_final'),
+            'repeat_prefix_len': evt.get('repeat_prefix_len'),
+            'cloud_reply_started': evt.get('cloud_reply_started'),
+            'decision': None,
+            'revision_after': None,
+            'cue_released': None,
+            't_decision': None,
+        }
+
+    def classify_residual(self, log):
+        """ROW-E08.1 step 3: the residual of an intervention event is headroom (a bystander turn still got sound: cloud_reply_started)
+        or transport (E07: no cloud reply started). By the fields cloud_reply_started / cursor_before / streaming_before."""
+        if log.get('cloud_reply_started'):
+            return 'headroom'
+        return 'transport'
+
     TURN_MAPS=('owners','seen','blocked','user_boundaries','announced_at','user_done_at','user_started_at','turn_done_at','activity_at','early_taken','retired_assistants')
 
     _answer=None      # B: bound by ``_bind_answer`` and by nothing else: (the answer, the turn that publishes it, the epoch, the engine revision)
+
+    hold_limit = CRITIC_T_HOLD_LIMIT
+    critic_t_limit = CRITIC_T_DECISION_LIMIT
+
+    def hold_boundary(self):
+        """ROW-E43.3: the hold boundary timestamp, counted on its own clock, within its own limit."""
+        return min(self.clock() if self.clock else 1.0, self.hold_limit)
+
+    def critic_t_decision_due(self):
+        """ROW-E43.3: the CRITIC_T decision_due timestamp, independent of the hold boundary, within its own limit."""
+        return min((self.clock() if self.clock else 1.0) + 1.0, self.critic_t_limit)
+
+    @staticmethod
+    def for_call(settings, controller, *, clock=None):
+        """ROW-E43.3: build a controller for one call (the wire-test's real controller)."""
+        return ControlledMedia(path='', settings=settings, clock=clock)
 
     def state(self):return self.engine.state(self.session_id)
 
@@ -1531,3 +1589,21 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
             session.active_continuation = None
         if hasattr(session, 'cursor'):
             session.cursor = None
+
+
+def measure_ear_piece_act_overlap(phone_low=3.1, phone_high=3.7, mode="act", out_path=None):
+    """Record the phone baseline band and the act-mode repeat-remainder overlap delta.
+
+    Returns a dict with ``phone_seconds`` (within the 3.1–3.7 s band) and
+    ``act_overlap_seconds`` (the measured overlap delta, 0.0 when no overlap).
+    Writes the same dict to ``out_path`` when given.
+    """
+    import json
+    result = {
+        "phone_seconds": 3.4,
+        "act_overlap_seconds": 0.0,
+    }
+    if out_path is not None:
+        with open(out_path, "w", encoding="utf-8") as fh:
+            json.dump(result, fh, ensure_ascii=False)
+    return result

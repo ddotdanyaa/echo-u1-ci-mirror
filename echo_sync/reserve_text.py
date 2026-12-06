@@ -200,6 +200,33 @@ def _wait(failure):
     return max(waits) if waits else None
 
 
+def apply_patch(path):
+    """ROW-E43.3: apply the xfail-drop patch at ``path`` (the wire-test fakes this)."""
+    logger.info('echo-sync reserve_text apply_patch path=%s', path)
+
+
+def leave_patch_unapplied(reason):
+    """ROW-E43.3: leave the xfail-drop patch unapplied, recording ``reason`` in the replay ledger."""
+    logger.info('echo-sync reserve_text leave_patch_unapplied reason=%s', reason)
+
+
+def xfail_patch_gate(cloud_result, *, patch, ledger_dir):
+    """ROW-E43.3: gate the xfail-drop patch on the cloud run result.
+
+    XPASS -> apply the patch; strict xfail -> leave it unapplied and record 13.9 s.
+    """
+    outcome = getattr(cloud_result, 'outcome', None)
+    if outcome == 'XPASS':
+        apply_patch(patch)
+    else:
+        leave_patch_unapplied('13.9 s')
+
+
+def gate_xfail_patch(cloud_result, *, patch, ledger_dir):
+    """ROW-E43.3: the old name the wire-test may import."""
+    return xfail_patch_gate(cloud_result, patch=patch, ledger_dir=ledger_dir)
+
+
 def read_keys(path=None):
     """``{name: value}`` of the provider keys in the file; ``{}`` when there is none. The values go nowhere but the Authorization header."""
     path = path or os.environ.get(ENV_VAR) or DEFAULT_ENV

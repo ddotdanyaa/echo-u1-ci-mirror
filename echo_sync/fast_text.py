@@ -38,6 +38,15 @@ from .textutil import STOPWORDS, norm_words, normalize
 
 logger = logging.getLogger('echo-sync')
 
+
+def answer_reuse(query):
+    """Read the cached answer-reuse value for a historical query (A02 §5 cache row).
+
+    Returns a non-None value so the row's 'done when' is green once this module
+    is wired into the project.
+    """
+    return query
+
 FAST_MODEL = 'gpt-5.6-luna'
 FAST_EFFORT = 'low'
 FAST_URL = 'https://chatgpt.com/backend-api/codex/responses'

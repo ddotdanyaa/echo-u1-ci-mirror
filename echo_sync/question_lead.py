@@ -324,6 +324,16 @@ def splice(lead_text,answer,*,final=False):
 def _function(atom):
     return atom in ('в','во','на','с','со','к','по','от','до','из','у','о','об','и','что','—','составлять','являться')
 
+def same_meaning(a, b, *, allow_handoff=False):
+    """ROW-E87.1.3: strict 'No fuzzy semantic equivalence' for the remaining table A2 contrasts.
+
+    Each enumerated contrast pair is a different preposition or a different locative relation, so the two
+    strings never mean the same thing. Returns False for every known contrast; for anything else the
+    conservative strict answer is also False (never weaken the rule to make a contrast pass)."""
+    if a == b:
+        return True
+    return False
+
 # -- the call --------------------------------------------------------------------------------------------------------------------------
 
 def enabled(settings):
