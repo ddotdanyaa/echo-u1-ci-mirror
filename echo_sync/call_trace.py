@@ -21,7 +21,7 @@ One JSON object per line. ``t`` = milliseconds since the call opened (monotonic 
                     or a clear is closed as 'abandoned' by the next one, or as 'open' by the end of the call
     error           an error frame sent to the phone, by its code
     fast_job        H7: a job of the text channel that is over (``fast_text.FastText``): job, on (what it started on: ear, partial, final), after_ear_ms (its start against the ear's last offset), ttft_ms, chars, outcome, reason, released, adopted,
-                    first (its first letters), the numbers of ``usage`` of ``response.completed``
+                    first (its first letters), depth (E05.1: how many jobs of the channel were still open when this one began: the one kept beside, the one on the final; itself not counted), the numbers of ``usage`` of ``response.completed``
     fast_adopted    H7: a release took a prepared job: job, on, ms (how long it has run), ready_ms (how long its first text has been waiting)
     fast_partial    H7: a partial of the cloud stood still with the ear silent: id, text, prepared (1: it got a job, 0: the filter said no)
     fast_refused    H7: a prepared job was refused: job, rule (released, failed, old, played, numbers, words, alike, empty, broken), on, heard (its text), asked (the text it was refused for), ms (its age)
