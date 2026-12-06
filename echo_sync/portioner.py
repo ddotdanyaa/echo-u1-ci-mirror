@@ -17,7 +17,6 @@ exactly the same ``normalize`` as before.
 from __future__ import annotations
 
 import collections
-import contextvars
 import functools
 import re
 
@@ -28,21 +27,7 @@ from .textutil import (ABBREVIATIONS, COPULAS, FUNCTION_WORDS as _RUSSIAN_FUNCTI
 
 FUNCTION_WORDS = _RUSSIAN_FUNCTION_WORDS | LATIN_FUNCTION_WORDS      # R21-09: a portion does not end on «the», «of», «without» either
 
-# c22-speed: the g27 portions by sense (``portion_sense`` of the settings, off): every g27 rule below asks ``_sense()``. A public entry sets it from its
-# settings for the time of its call (``_sensed``); a helper called on its own sees it off, as before g27.
-_SENSE = contextvars.ContextVar('portion_sense', default=False)
-_sense = _SENSE.get
-
-
-def _sensed(entry):
-    @functools.wraps(entry)
-    def call(text, settings=None, *args, **keywords):
-        token = _SENSE.set(resolve(settings).get('portion_sense') == 'on')
-        try:
-            return entry(text, settings, *args, **keywords)
-        finally:
-            _SENSE.reset(token)
-    return call
+# g27 portions by sense (U144): the rules below are always on, no key and no per-call switch.
 
 __all__ = ['portions', 'syllables', 'expand_abbreviations', 'cue_cuts', 'meaning_cuts']
 
@@ -139,7 +124,7 @@ def _function_marks(tokens):
         locution.append(bool(tail))
         # an initial is a letter of a name, not the conjunction: «Иванов И. И., а утвердил»
         marks.append(((t.norm in FUNCTION_WORDS or t.norm in _DETERMINERS or bool(tail)) and t.brk < 3 and not t.initial)
-                     or (_sense() and _abbreviated_link(tokens, i)))
+                     or _abbreviated_link(tokens, i))
     return marks
 
 
@@ -580,7 +565,7 @@ def _colon_only(gap):
 
 def _meaning_break(token):
     """``_break`` for clauses: a quotation mark is no boundary («безопасный «образец» возбудителя» is one phrase), nor is a dash alone (g27)."""
-    if token.brk == 2 and (not _CLAUSE_PUNCTUATION.search(token.gap) or (_sense() and _dash_only(token.gap))):
+    if token.brk == 2 and (not _CLAUSE_PUNCTUATION.search(token.gap) or _dash_only(token.gap)):
         return 0
     return token.brk
 
@@ -649,7 +634,7 @@ def _meaning_links(tokens, heads):
     """What a cut after each token costs the listener: tearing the phrase the token belongs to. Clause punctuation after it frees the
     token (the clause bonus applies there; a quotation mark does not), except a word that needs its head (W1F-A: «это,» still needs its
     predicate)."""
-    links, sense = [0] * len(tokens), _sense()
+    links, sense = [0] * len(tokens), True
     for i in range(len(tokens) - 1):
         following = tokens[i + 1].norm
         if not sense:
@@ -733,7 +718,7 @@ def _meaning_marks(text, tokens, cfg, spans):
     func = _function_marks(tokens)
     number = [n or t or j for n, t, j in zip(_number_marks(tokens), _term_marks(tokens, spans), _joint_marks(tokens))]
     names = _name_marks(tokens, cfg)
-    items = _item_marks(text, tokens) if _sense() else [False] * len(tokens)
+    items = _item_marks(text, tokens)
     glue = [f or m or u or p or c or k for f, m, u, p, c, k in
             zip(func, number, _unit_marks(tokens, rates=True), names, _counted_marks(tokens), items)]
     sentences = _sentence_marks(text, tokens)
@@ -761,7 +746,7 @@ def _short_cost(words, whole, cfg, predicate=True):
     if words == 1:
         return MIN_WORDS_PENALTY
     cost = SHORT_PENALTY * max(0, cfg['min_words'] - words)
-    if not predicate and cfg['max_words'] >= 2 * MEANING_MIN_WORDS and _sense():
+    if not predicate and cfg['max_words'] >= 2 * MEANING_MIN_WORDS:
         cost += SHORT_NO_PREDICATE * max(0, MEANING_MIN_WORDS - max(words, cfg['min_words']))
     return cost
 
@@ -779,7 +764,7 @@ def _plan_meaning(tokens, cfg, glue, links, sentences):
     """Token indexes where meaning portions start and end: the cheapest plan of every sentence on its own."""
     n = len(tokens)
     max_syl, max_words = cfg['max_syllables'], cfg['max_words']
-    extra = MEANING_WHOLE_EXTRA_SYLLABLES if _sense() else 0
+    extra = MEANING_WHOLE_EXTRA_SYLLABLES
     # (end token index + 1, syllables, words, last token index, starts a sentence)
     units, i = [], 0
     while i < n:
@@ -830,7 +815,7 @@ def _begins(text, tokens):
         opening = _OPENING.search(gap)
         if opening and _closes_a_number(tokens[i - 1], gap, opening):
             opening = None
-        dash = _GAP_DASH.search(gap) if _sense() else None
+        dash = _GAP_DASH.search(gap)
         start = min(x for x in (dash and dash.start(), opening and opening.start()) if x is not None) if dash or opening else None
         begins.append(tokens[i].start - (len(gap) - start) if start is not None else tokens[i].start)
     begins.append(len(text))
@@ -981,14 +966,12 @@ def _plan(answer, cfg, *, spoken=False):
     return text, tokens, _avoid_phone_commands(text, tokens, cuts) or []
 
 
-@_sensed
 def portions(answer, settings=None, *, spoken=False):
     """The spoken portions of ``answer`` (a list of strings; empty when the answer has no words)."""
     text, tokens, cuts = _plan(answer, resolve(settings), spoken=spoken)
     return _slice(text, tokens, cuts) if cuts else []
 
 
-@_sensed
 def stable_prefix(text, settings=None, *, committed='', eager=False, starving=False):
     """One complete planned portion plus lexical lookahead, NOT fact checking.
 
@@ -1018,12 +1001,12 @@ def stable_prefix(text, settings=None, *, committed='', eager=False, starving=Fa
     if tail[-1].isalnum() or (cfg['portion_mode'] == 'meaning' and re.search(r'\d[.,]$', tail)):
         tail = tail[:matches[-1].start()]
     if starving and cfg['portion_mode'] == 'meaning':
-        return committed + (tail[:_open_end(tail, len(tail.rstrip()))] if _sense() else tail.rstrip())
+        return committed + tail[:_open_end(tail, len(tail.rstrip()))]
     text_, tokens, cuts = _plan(tail, cfg)
     spans = _spans(text_, tokens, cuts) if cuts else []
     if cfg['portion_mode'] == 'meaning':
         end = _meaning_stable_end(text_, tokens, cuts, spans, eager, cfg)
-        return committed + tail[:_open_end(text_, end) if _sense() else end]
+        return committed + tail[:_open_end(text_, end)]
     # The syllable planner balances a whole chain of portions, so where its FIRST cut falls depends on where the partial text
     # happens to end (DEF-SEG-17: with one portion behind it the stream left one-word portions the plan of the whole text
     # avoids). With three behind it the stream and the plan of the whole text agree on all 208 answers of the S6 corpus.
@@ -1214,7 +1197,7 @@ def _punct_closes(tokens):
         return False
     if _copula(tokens, len(tokens) - 1) and not any(c in last.gap for c in ':;'):
         return False
-    if _sense() and (_dash_only(last.gap) or (last.norm in _CORRELATIVES and ',' in last.gap) or last.norm in COPULAS):
+    if (_dash_only(last.gap) or (last.norm in _CORRELATIVES and ',' in last.gap) or last.norm in COPULAS):
         return False                                   # g27: «травматизм —» waits for what it is, «те,» for its clause, «это,» for its predicate
     return not (last.norm in LOCUTION_TAILS and len(tokens) > 1 and tokens[-2].norm in PREPOSITIONS)
 
@@ -1232,7 +1215,6 @@ def _counted_marks(tokens):
     return marks
 
 
-@_sensed
 def cue_cuts(text, settings, *, final, max_words=CUE_MAX_WORDS):
     """``(text, cuts, complete, closed)``: where the first cue of ``text`` may end.
 
@@ -1330,7 +1312,6 @@ def _cue_marks(tokens, cfg, terms, max_words, settled):
     return slack, cap, budget, glue, heads, held, keeps, needed
 
 
-@_sensed
 def first_clause(text, settings, *, max_words=CUE_MAX_WORDS):
     """``(clause, needed)``: the first clause of ``text`` through the punctuation attached to its last word (, ; : or the end of the
     sentence), once it has arrived, and the number of words its first-cue window needs (``cue_cuts``: ``complete``). ``(None, 0)``
@@ -1379,7 +1360,6 @@ def first_window(settings, *, number=False):
     return min(MEANING_FIRST_MAX_WORDS, cfg['max_words']), cfg['max_syllables']
 
 
-@_sensed
 def meaning_cuts(text, settings, *, final, number=False):
     """``(text, cuts, complete)``: where the FIRST meaning portion of an arriving ``text`` may end.
 

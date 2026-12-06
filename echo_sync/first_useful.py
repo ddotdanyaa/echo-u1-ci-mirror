@@ -503,6 +503,12 @@ def _portion_cap_holds(body,question,settings):
     firm rule»)."""
     return portion_size(body)[0]<=_portion_cap(question,settings,body)
 
+def _leaves_a_stub(probe,end):
+    """U144: does a cue ending at ``end`` leave one or two words of its sentence behind, the sentence's end being known? Those words would be a portion of their own (no portion is two words but the tail of an answer)."""
+    rest=probe[end:]
+    stop=re.search(r'[.!?…]',rest)
+    return bool(stop) and 1<=len(WORDS.findall(rest[:stop.start()]))<=2
+
 def _clause_inside_cap(text,cue,question,settings,*,final,last):
     """c20-first-cue: the sentence is longer than a portion may be, so G15 cannot finish it - but the portion still ends where a thought
     ends. The LAST place of the first window (``portioner.meaning_cuts``) that closes a clause or a sentence, tears no phrase, holds the
@@ -515,6 +521,7 @@ def _clause_inside_cap(text,cue,question,settings,*,final,last):
     for cut in cuts:
         candidate=probe[:cut.end].strip()
         if len(candidate)<=len(best) or cut.torn or candidate[-1:] not in _CLOSES_A_THOUGHT:continue
+        if _leaves_a_stub(probe,cut.end):continue      # U144
         # c22-reviewfix: a candidate with no number asked has the window of before (``first_window``: 8), as the core's own rule
         cap=_portion_cap(question,settings) if not asks_for_number(question) or says_the_number_asked(candidate,question) else first_window(settings)[0]
         if portion_size(candidate)[0]>cap or is_phone_phrase(candidate) or not strip_process_prefix(candidate,question):continue
