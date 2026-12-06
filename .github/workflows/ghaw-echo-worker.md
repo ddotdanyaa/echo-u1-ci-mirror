@@ -142,7 +142,9 @@ pre-agent-steps:
     run: |
       set +e; set -uo pipefail   # шелл раннера запускает bash -e: красный pytest не должен убивать шаг
       T="${RUNNER_TEMP:-/tmp}"; W=/tmp/ghaw-w; mkdir -p "$W" /tmp/aider
-      fail() { echo "::warning::$1"; echo "status=failed" >> "$GITHUB_OUTPUT"; python3 -I -c 'import json;p="/tmp/gh-aw/agent/card.json";c=json.load(open(p));c["failed"]=True;json.dump(c,open(p,"w"))'; exit 0; }
+      # сбой трубы (429/таймаут/pip/сбор тестов, префикс infra:): шаг падает без итога по Claim - gh-aw снимает попытку как worker_terminated, а не worker_failed;
+      # ghaw-submit-cards по этой причине в журнале возвращает карточку (не больше 3 раз), а предметный отказ (worker_failed) уходит в триаж
+      fail() { case "$1" in infra:*) echo "::warning::$1"; echo "sig=$1"; exit 1;; esac; echo "::warning::$1"; echo "status=failed" >> "$GITHUB_OUTPUT"; python3 -I -c 'import json;p="/tmp/gh-aw/agent/card.json";c=json.load(open(p));c["failed"]=True;json.dump(c,open(p,"w"))'; exit 0; }
       git fetch -q origin main
       echo '__pycache__/' >> .git/info/exclude; echo '*.pyc' >> .git/info/exclude   # байткод прогонов не виден git: готовый exclude вместо своего отсева
       git show FETCH_HEAD:.github/litellm/config.yaml > "$W/litellm.yaml"
@@ -161,12 +163,13 @@ pre-agent-steps:
       "$T/vl/bin/pip" install -q --disable-pip-version-check "litellm[proxy]==1.112.2" & p1=$!
       "$T/va/bin/pip" install -q --disable-pip-version-check "aider-chat==0.86.2" "pytest==9.1.1" "ruff==0.12.12" "pytest-xdist==3.8.0" & p2=$!
       "$T/vm/bin/pip" install -q --disable-pip-version-check "mini-swe-agent==2.4.6" & p3=$!
-      wait $p1 && wait $p2 || fail "pip install failed"
+      wait $p1 && wait $p2 || fail "infra:pip_install_failed"
       wait $p3 || echo "mswea: установка mini-swe-agent не удалась - запасной агент выключен"
       [ -f .echo/requirements.txt ] && "$T/va/bin/pip" install -q --disable-pip-version-check -r .echo/requirements.txt
       export LITELLM_MASTER_KEY="sk-$(openssl rand -hex 16)"; echo "::add-mask::$LITELLM_MASTER_KEY"
       LITELLM_LOG=INFO nohup "$T/vl/bin/litellm" --config "$W/litellm.yaml" --host 127.0.0.1 --port 4000 > "$T/litellm.log" 2>&1 &
-      for i in $(seq 1 60); do curl -fsS -m 2 http://127.0.0.1:4000/health/liveliness >/dev/null 2>&1 && { echo "litellm готов за $i c"; break; }; sleep 1; done
+      LREADY=0; for i in $(seq 1 60); do curl -fsS -m 2 http://127.0.0.1:4000/health/liveliness >/dev/null 2>&1 && { echo "litellm готов за $i c"; LREADY=1; break; }; sleep 1; done
+      [ "$LREADY" = 1 ] || fail "infra:litellm_not_ready"
       export PYTHONDONTWRITEBYTECODE=1
       export PATH="$T/va/bin:$PATH" OPENAI_API_KEY="$LITELLM_MASTER_KEY" OPENAI_API_BASE=http://127.0.0.1:4000/v1
       # карточка -> тексты задач и файлы теста (готовый card2task.py, как есть)
@@ -315,7 +318,11 @@ pre-agent-steps:
             if git diff --cached --quiet; then STATUS=failed; echo "sig=card:only_files_outside_allowed"
             else git -c user.name=ghaw-worker -c user.email=ghaw@users.noreply.github.com commit -q -m "$ID: aider" && STATUS=ready || STATUS=failed; fi
             git checkout -q -- . 2>/dev/null; git clean -fdq 2>/dev/null
-          else STATUS=failed; echo "sig=card:tests_red_or_no_diff rc=$rc"; fi
+          else
+            # Aider упёрся в предел времени (rc=124: 429/квоты) или pytest не смог собрать/найти тест (rc=4) - сбой трубы, не вина карточки
+            if [ "${LAST_ARC:-0}" -eq 124 ] || [ "$rc" -eq 4 ]; then fail "infra:aider_timeout_or_collect rc=$rc arc=${LAST_ARC:-0}"; fi
+            STATUS=failed; echo "sig=card:tests_red_or_no_diff rc=$rc"
+          fi
         fi
       fi
       echo "status=$STATUS" >> "$GITHUB_OUTPUT"; echo "ghaw-status card=$ID status=$STATUS" | tee -a "$GITHUB_STEP_SUMMARY"

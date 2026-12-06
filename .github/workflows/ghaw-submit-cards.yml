@@ -35,6 +35,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: {ref: factory-gates, sparse-checkout: queue/cards}
+      - uses: actions/checkout@v4   # дерево claude/one: проверка «у карточки есть готовый тест» тем же card2task.py, что у исполнителя
+        with: {ref: claude/one, path: one, sparse-checkout: tests, persist-credentials: false}
+      - uses: actions/checkout@v4
+        with: {ref: main, path: m, sparse-checkout: .github/ghaw, persist-credentials: false}
       - name: gh-aw ${{ env.GHAW_VERSION }} (sha256 по checksums.txt релиза)
         run: |
           gh release download "$GHAW_VERSION" -R github/gh-aw -p linux-amd64 -p checksums.txt -D /tmp/gha
@@ -61,27 +65,38 @@ jobs:
           # журнал gh-aw: после сжатия (agentics-maintenance -> work-queue compact) первая строка - Checkpoint, в state.works только
           # живые работы, закрытые из него выпадают (06.12: 1716 строк -> 1, 221 закрытая работа исчезла). Дальше - обычные операции.
           wc, done, canc = {}, set(), set()
+          wreason, dmap = {}, {}   # причины закрытия попыток: worker_failed - предметный отказ; worker_terminated/launch_failed/run_* - сбой трубы (задание упало, не дойдя до итога)
           for l in open(sys.argv[1], encoding="utf-8"):
               if not l.strip(): continue
               for o in json.loads(l).get("operations", []):
                   k = o.get("kind")
                   if k == "Checkpoint":
+                      for cl in o.get("state", {}).get("claims", {}).values():
+                          dmap[cl.get("dispatch_id")] = cl.get("work_id")
+                          if cl.get("cancellation_reason"): wreason.setdefault(cl.get("work_id"), set()).add(cl["cancellation_reason"])
                       for wid, w in o.get("state", {}).get("works", {}).items():
                           wc[wid] = w.get("graph_id", "").split(":", 1)[-1]
                           s = w.get("state", "")
                           if s in ("completed", "done"): done.add(wid)
                           elif s in ("cancelled", "canceled"): canc.add(wid)
                   elif k == "Work": wc[o["work_id"]] = o.get("graph_id", "").split(":", 1)[-1]
+                  elif k == "Claim": dmap[o.get("dispatch_id")] = o.get("work_id")
+                  elif k == "ClaimCancellation": wreason.setdefault(o.get("work_id"), set()).add(o.get("reason"))
+                  elif k == "Release":
+                      if dmap.get(o.get("dispatch_id")): wreason.setdefault(dmap[o["dispatch_id"]], set()).add(o.get("reason"))
                   elif k == "Completion": done.add(o.get("work_id"))
                   elif k == "WorkCancellation": canc.add(o.get("work_id"))
-          cards = {}
-          for w, c in wc.items(): cards.setdefault(c, []).append("done" if w in done else "canc" if w in canc else "live")
+          cards, creason = {}, {}
+          for w, c in wc.items():
+              cards.setdefault(c, []).append("done" if w in done else "canc" if w in canc else "live")
+              creason.setdefault(c, set()).update(wreason.get(w, set()))
           json.dump(prs, open("/tmp/prmap.json", "w", encoding="utf-8")); json.dump(cards, open("/tmp/cardstate.json", "w", encoding="utf-8"))
           rx, rd = os.environ.get("RX") == "true", os.environ.get("RD") == "true"
           # повтор - новый узел в графе echo:<id>: тот же (graph_id, node_key) gh-aw считает повтором и ничего не пишет.
           # Ключ уникален на запуск подачи и не зависит от истории, которую выбрасывает сжатие.
           fresh = "card-r" + os.environ.get("RUNID", "0")
           nk = open("/tmp/nk.txt", "w", encoding="utf-8")
+          subj, infra = open("/tmp/subj.txt", "w", encoding="utf-8"), open("/tmp/infra.txt", "w", encoding="utf-8")
           for c in sorted(set(cards) | set(prs)):
               st, ps = cards.get(c, []), prs.get(c, [])
               if "live" in st or "OPEN" in ps or "MERGED" in ps:   # идёт или есть открытый/влитый PR
@@ -91,15 +106,18 @@ jobs:
                   else: nk.write(c + " " + fresh + chr(10))
                   continue
               if st and all(x == "canc" for x in st):   # снята после всех попыток
-                  if rx: nk.write(c + " " + fresh + chr(10))
-                  else: print(c)
+                  rs = creason.get(c, set())
+                  if rs and "worker_failed" not in rs:   # сбой трубы (задание упало без итога): попытка возвращается - подача заново, не больше 3 раз на карточку (tries_infra)
+                      nk.write(c + " " + fresh + chr(10)); infra.write(c + chr(10))
+                  elif rx: nk.write(c + " " + fresh + chr(10))
+                  else: subj.write(c + chr(10))   # предметный отказ: в триаж (status deferred, triage exhausted), не в бой; обратно - resubmit_exhausted
                   continue
               if "done" in st:   # сделана без PR (already_done)
                   if rd: nk.write(c + " " + fresh + chr(10))
                   else: print(c)
                   continue
               # в журнале нет (новая или выпала при сжатии): обычный узел card - уже поданную gh-aw отбросит как повтор
-          nk.close()
+          nk.close(); subj.close(); infra.close()
           PY
           # очередь не пуста (в ней уже были карточки): пустой список значит, что replay прочитан неверно - не подаём дубли
           [ -s /tmp/have.txt ] || { echo "в replay нет ни одного card_id - стоп, чтобы не подать дубли"; exit 1; }
@@ -118,7 +136,21 @@ jobs:
             [ -n "$id" ] || { bad=$((bad+1)); continue; }
             [ -z "$ONLY" ] || case " $ONLY " in *" $id "*) ;; *) continue;; esac
             if grep -qxF "$id" /tmp/have.txt; then skip=$((skip+1)); continue; fi
-            case "$(jq -r '.status // "ready"' "$f")" in done|cancelled|deferred) skip=$((skip+1)); continue;; esac
+            case "$(jq -r '.status // "ready"' "$f")" in
+              done|cancelled) skip=$((skip+1)); continue;;
+              deferred) if [ '${{ inputs.resubmit_exhausted }}' = true ] && jq -e '.triage | IN("exhausted","infra_exhausted")' "$f" >/dev/null 2>&1; then :; else skip=$((skip+1)); continue; fi;;
+            esac
+            tri=""
+            if grep -qxF "$id" /tmp/subj.txt 2>/dev/null; then tri=exhausted
+            elif grep -qxF "$id" /tmp/infra.txt 2>/dev/null && [ "$(jq -r '.tries_infra // 0' "$f")" -ge 3 ]; then tri=infra_exhausted
+            elif [ -z "$(jq -r '.patch // empty' "$f")" ] && python3 -I m/.github/ghaw/card2task.py --card "$f" --tree one --hint /dev/null --task-test /tmp/tt.txt --task-code /tmp/tc.txt --meta /tmp/meta.json >/dev/null 2>&1 \
+                 && [ "$(jq -r .mode /tmp/meta.json)" = none ]; then tri=no_test; fi   # без готового теста карточка в бой не идёт (31 % отказов воркера, замер 06.12)
+            if [ -n "$tri" ]; then
+              if [ "$DRY" = true ]; then echo "(dry) триаж $id: $tri"
+              else jq --arg r "$tri" '.status = "deferred" | .triage = $r' "$f" > /tmp/t.json && mv /tmp/t.json "$f"; echo "$id $tri" >> /tmp/triage.log; fi
+              continue
+            fi
+            if grep -qxF "$id" /tmp/infra.txt 2>/dev/null && [ "$DRY" != true ]; then jq '.tries_infra = ((.tries_infra // 0) + 1)' "$f" > /tmp/t.json && mv /tmp/t.json "$f"; echo "$id infra_retry" >> /tmp/triage.log; fi
             pr=$(jq -r '{"high":1,"medium":2,"low":3}[.priority // "medium"] // 2' "$f")
             nk=$(awk -v id="$id" '$1==id{print $2}' /tmp/nk.txt); nk=${nk:-card}
             if [ "$DRY" = true ]; then ok=$((ok+1)); echo "(dry) + $id p$pr $nk"; continue; fi
@@ -186,8 +218,14 @@ jobs:
               done < "${gf%.json}.tsv"
             fi
           done
+          if [ -s /tmp/triage.log ] && [ "$DRY" != true ]; then
+            echo "триаж и возврат попыток: $(wc -l < /tmp/triage.log) карточек"; cat /tmp/triage.log | head -50
+            git config user.name ghaw-submit; git config user.email ghaw-submit@users.noreply.github.com
+            git add queue/cards && git commit -q -m "ghaw-submit-cards: триаж карточек без теста и исчерпанных, счётчик возвратов после сбоя трубы" \
+              && { for i in 1 2 3; do git push -q origin HEAD:factory-gates && break; git pull -q --rebase origin factory-gates; done; }
+          fi
           echo "подано=$ok уже_было=$skip отказ=$bad ждут_слияния=$(cat /tmp/held.txt 2>/dev/null || echo 0)" | tee -a "$GITHUB_STEP_SUMMARY"
           echo "OK=$ok" >> "$GITHUB_ENV"
       - name: разбудить диспетчер gh-aw
-        if: env.OK != '0' && inputs.dry_run != true
+        if: always() && inputs.dry_run != true   # ok=0 (новых нет, готовые висят в очереди) - диспетчер всё равно идёт (ночное поручение 06.12)
         run: gh workflow run ghaw-toy-dispatcher.lock.yml --ref main
