@@ -104,6 +104,7 @@ pre-agent-steps:
       git fetch -q origin main
       git show FETCH_HEAD:.github/litellm/config.yaml > "$W/litellm.yaml"
       git show FETCH_HEAD:.github/ghaw/card2task.py > "$W/card2task.py"
+      git show FETCH_HEAD:.github/ghaw/test_imports.py > "$W/test_imports.py"
       python3 -m venv "$T/vl"; python3 -m venv "$T/va"
       "$T/vl/bin/pip" install -q --disable-pip-version-check "litellm[proxy]==1.112.2" & p1=$!
       "$T/va/bin/pip" install -q --disable-pip-version-check "aider-chat==0.86.2" "pytest==9.1.1" "ruff==0.12.12" & p2=$!
@@ -190,35 +191,13 @@ pre-agent-steps:
         else
           EXTRA=(--map-tokens 0); [ ${#CODE[@]} -eq 0 ] && EXTRA=(--map-tokens 2048)
           RO=(); for f in "${TF[@]}"; do RO+=(--read "$f"); done
-          # модули echo_sync, которые импортирует тест, - файлы правки (живой журнал 06.12 03:45: шаг кода получал только тест,
-          # модель просила «добавьте echo_sync/journal.py, controlled_media.py»). Нет файла модуля - Aider создаёт его сам.
-          mapfile -t TIMP < <(python3 -I -c 'if 1:
-          import ast,os,sys
-          out=[]
-          def add(p):
-              if p not in out: out.append(p)
-          for t in sys.argv[1:]:
-              try: tree=ast.parse(open(t,encoding="utf8").read())
-              except Exception: continue
-              for n in ast.walk(tree):
-                  mods=[a.name for a in n.names] if isinstance(n,ast.Import) else ([n.module] if isinstance(n,ast.ImportFrom) and n.module and not n.level else [])
-                  subs=[n.module+"."+a.name for a in n.names] if isinstance(n,ast.ImportFrom) and n.module and not n.level else []
-                  for m in mods+subs:
-                      if m.split(".")[0]!="echo_sync": continue
-                      p=m.replace(".","/")
-                      if os.path.isfile(p+".py"): add(p+".py")
-                      elif os.path.isfile(p+"/__init__.py"): add(p+"/__init__.py")
-                      elif os.path.isdir(os.path.dirname(p)) and not os.path.isdir(p) and (m in mods or m.split(".")[-1].islower()): add(p+".py")
-          print(chr(10).join(out))' "${TF[@]}" 2>/dev/null)
+          # модули echo_sync из импортов теста - файлы правки (06.12: шаг кода просил «добавьте echo_sync/journal.py»)
+          mapfile -t TIMP < <(python3 -I "$W/test_imports.py" "${TF[@]}" 2>/dev/null)
           for f in "${TIMP[@]}"; do f=${f//[[:cntrl:]]/}; [ -n "$f" ] || continue; case " ${CODE[*]} " in *" $f "*) ;; *) CODE+=("$f");; esac; done
           echo "файлы правки: ${CODE[*]:-нет} (из импортов теста ${#TIMP[@]})"
-          # тесты поведения (tests/registry: 523 теста, 1,6 мин по .echo/test_durations): правка не должна делать их красными.
-          # 05.12 19:30-20:00 UTC пачку Trunk (PR 71/74/75/78) сделали красной tests/registry/test_fn_2_*, деление заняло 12 из 20 машин.
+          # соседнее поведение по умолчанию - tests/registry (05.12: пачку Trunk красили tests/registry/test_fn_2_*)
           REG=(python -m pytest -q -p no:cacheprovider --timeout=120 -o timeout_func_only=true tests/registry)
-          # Соседи правки - готовый pytest-testmon (данные testmon-base.yml по claude/one): тесты, которые задевает дифф.
-          # Замер 06.12: 5 из 5 красных пачек Trunk сломаны самими PR в тестах вне tests/registry (test_w5_flow, test_w14_package,
-          # test_h31_tail, test_card_row_e88_3), каждая пачка - деление на 19 машин. Без данных, при «задето всё» (другой набор пакетов,
-          # новая база) или без окружения vt - прежний tests/registry. Новые файлы тестов (их нет в HEAD) не берутся: на базе их нет.
+          # соседи правки - готовый pytest-testmon по данным testmon-base.yml (06.12: 5 из 5 красных пачек Trunk - тесты вне registry); нет данных или «задето всё» - registry
           pick_nb() {
             local d=${TMD:-/home/runner/testmon}
             [ -s "$d/testmondata" ] && [ -x "$T/vt/bin/python" ] || { echo "testmon: нет данных или vt - соседи tests/registry"; return; }
@@ -230,9 +209,7 @@ pre-agent-steps:
             echo "testmon: $(grep -m1 -oE 'changed files: .{0,160}' "$W/tm.txt"); тестов $(grep -cE '^tests/' "$W/tm.txt"), файлов ${#TMF[@]}"
             [ ${#TMF[@]} -gt 0 ] && REG=(timeout 480 "$T/vt/bin/python" -m pytest -q -p no:cacheprovider -n auto --timeout=120 -o timeout_func_only=true "${TMF[@]}")
           }
-          # База для сравнения (сбор всех тестов и tests/registry) считается только когда тест карточки уже зелёный и после правки
-          # есть ошибки: замер 06.12 - базовый прогон шёл до Aider в каждой карточке (2,7 из ~6,5 мин шага), а 16 из 18 карточек
-          # до сравнения не доходили, 20 машин заняты. База = дерево до правки через готовый git stash (машина раннера одноразовая).
+          # база сравнения - по требованию, через git stash (06.12: базовый прогон до Aider брал 2,7 из 6,5 мин шага)
           on_base() { if [ -z "$(git status --porcelain)" ]; then "$@"; return; fi
             git stash push -q -u || { echo "card:stash_failed"; return 1; }; "$@"; git stash pop -q || echo "card:stash_pop_failed"; }
           col_run() { python -m pytest --collect-only -q -p no:cacheprovider tests > "$1" 2>&1; }
@@ -242,8 +219,7 @@ pre-agent-steps:
             --auto-lint --lint-cmd "python: ruff check --select F821,F822,F823" --message-file "$W/task_code.txt" "${RO[@]}" "${CODE[@]}" || echo "aider rc=$?"
           rm -rf .aider* 2>/dev/null; find . -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null
           python -m pytest -x -q -p no:cacheprovider "${TF[@]}" > "$W/after.txt" 2>&1; rc=$?; tail -n 15 "$W/after.txt"
-          # правка не должна ломать сбор чужих тестов (05.12: пачка Trunk с PR 71 упала в 17 частях из-за ImportError при сборе;
-          # Trunk делил её тремя полными прогонами по 19 машин). Ошибок сбора стало больше - один ход Aider на починку, иначе отказ.
+          # правка не должна ломать сбор чужих тестов (05.12: ImportError при сборе - пачка Trunk красная в 17 частях)
           if [ $rc -eq 0 ]; then
             col_run "$W/col1.txt"; E1=$(grep -cE '^ERROR ' "$W/col1.txt")
             E0=0; if [ "$E1" -gt 0 ]; then on_base col_run "$W/col0.txt"; E0=$(grep -cE '^ERROR ' "$W/col0.txt" 2>/dev/null); E0=${E0:-0}; fi
@@ -294,8 +270,7 @@ pre-agent-steps:
           fi
           if [ $rc -eq 0 ] && [ -n "$(git status --porcelain)" ]; then
             find . -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null; find . -name "*.pyc" -delete 2>/dev/null
-            # в коммит - только маски allowed-files: прогоны тестов создают .pyc и файлы вроде «None» уже после отката выше
-            # (06.12 00:00-00:25 UTC 16 из 16 готовых правок отклонены safe-outputs из-за них); после коммита дерево = коммит
+            # в коммит - только маски allowed-files (06.12: .pyc и «None» от прогонов - 16 из 16 правок отклонены safe-outputs)
             git checkout -q -b "ghaw/$ID" && git add -A
             DROP=(); while IFS= read -r f; do [ -n "$f" ] || continue; case "$f" in echo_sync/*|scripts/*|tools/*|nodes/*|artifacts/*|cloud_context/*|tests/test_card_*.py) ;; */*) DROP+=("$f");; *.py|*.md|*.json) ;; *) DROP+=("$f");; esac; done < <(git diff --cached --name-only)
             [ ${#DROP[@]} -gt 0 ] && { echo "card:dropped_from_commit ${DROP[*]}"; git reset -q -- "${DROP[@]}"; }
