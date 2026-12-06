@@ -546,6 +546,9 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
     @staticmethod
     def public_search_allowed(question):
         """E88: may ``question`` reach the public search? The gate of the route and, past it, no word of the listener's own affairs (``_SEARCH_PERSONAL``); a request to tell («скажи мне»), a wish to know, «наша эра» are none."""
+        from echo_sync.volatility import route_need
+        if route_need(str(question), {'kind': 'question'}) is not None:
+            return False
         general=_GENERAL_FIRST_PERSON.sub(' ',str(question))
         return ControlledMedia.public_lookup_allowed(question) and not _SEARCH_PERSONAL.search(general) and privacy_gate.personal_reason(general) is None     # w10 item 1 (W9S-F1): nor «кто/почему/сколько я», a phone, an e-mail, a card, a document number
 
