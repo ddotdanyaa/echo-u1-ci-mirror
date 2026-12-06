@@ -9,7 +9,7 @@ import logging
 
 import pytest
 
-from test_one_m1_kind import said_over_the_portion
+from one_m1_kind_kit import said_over_the_portion
 from test_stable_partial_ack import PORTION, Speaker, dictation
 
 ARMY = 'Армия готовилась к походу, нужны были мундиры, обувь, шинели и оружие. Всё это закупали по всей стране.'

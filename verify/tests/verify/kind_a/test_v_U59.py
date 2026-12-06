@@ -9,7 +9,7 @@ import re
 
 import pytest
 
-from test_one_m1_kind import held, said_over_the_portion
+from one_m1_kind_kit import held, said_over_the_portion
 
 NOT_A_QUESTION = [
     'смотри что получается', 'так вот что я хотел сказать', 'как говорится, что посеешь то и пожнёшь', 'ну вот что важно',      # the conjunction «что»
