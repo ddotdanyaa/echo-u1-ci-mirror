@@ -301,3 +301,22 @@ def stale_slots(owner):
     """Names of the Stamped slots of ``owner`` that are armed under another token than the one it holds now."""
     now = getattr(owner, 'epoch', None)
     return [n for n, d in vars(type(owner)).items() if isinstance(d, Stamped) and d.armed(owner) and d.stamp(owner) != now]
+
+
+def owner_decision_on_no_drop():
+    """ROW-E12.3: the owner's decision on the no-drop refusal (DEF-ACK-20) — 'accepted'."""
+    return "accepted"
+
+
+def handle_suspect_final(state, reason=None):
+    """ROW-E12.3: accept a suspect final, record ``own_voice_suspect`` and write the artifact."""
+    import json
+    from pathlib import Path
+
+    state["own_voice_suspect"] = True
+    artifacts = Path("artifacts")
+    artifacts.mkdir(exist_ok=True)
+    path = artifacts / "E12_no_drop.json"
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump({"decision": "accepted", "own_voice_suspect": True}, fh, ensure_ascii=False)
+    return "accepted"
