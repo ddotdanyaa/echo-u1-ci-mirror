@@ -60,7 +60,7 @@ def test_request_has_the_minute_10_pointer_and_is_byte_identical_with_the_flag_o
 
 def test_flag_defaults_off_and_needs_the_ledger():
     assert resolve({})['topic_recap'] == 'off'
-    assert resolve({'topic_recap': 'on'})['topic_recap'] == 'off'
+    assert resolve({'topic_recap': 'on', 'conversation_ledger': 'off'})['topic_recap'] == 'off'      # U138: the memory is on by default; the rule «needs the ledger» is checked with the ledger explicitly off
     assert resolve({'topic_recap': 'on', 'conversation_ledger': 'memory'})['topic_recap'] == 'on'
 
 
