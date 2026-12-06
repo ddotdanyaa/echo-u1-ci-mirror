@@ -101,8 +101,11 @@ msg = head + [tests_line, "Правь только файлы кода. Тест
               "Если тесту нужно имя, которого нет в дереве, добавь его в файл кода (новый файл - блоком SEARCH/REPLACE с пустым SEARCH). conftest.py и файлы тестов не меняй: такую правку очередь отклонит (allowed-files).",
               # живой журнал 06.12 03:45: шаг кода просил «добавьте echo_sync/journal.py» и ждал ответа
               "Вопросов не задавай и файлов не проси: ответить некому. Модули, которые импортирует тест, уже в чате; пустой файл - новый модуль, напиши его.", NOTOOLS]
+keep_green = [str(x) for x in (c.get("keep_green") or [])]
+if keep_green:  # соседние тесты, которые сломала прошлая попытка: сейчас зелёные, должны остаться зелёными (не смешивать с affected_tests)
+    msg += ["", "Не сломай эти тесты (сейчас зелёные, после правки должны остаться зелёными): " + ", ".join(keep_green)]
 if hint:
     msg += ["", "Подсказка: прежний патч для этой задачи на более старой базе (может не совпасть с текущим кодом; используй смысл, не копируй вслепую):", hint]
 open(a.task_code, "w", encoding="utf8").write("\n".join(msg))
 json.dump({"id": cid, "mode": mode, "code_files": code, "tests": tests, "test_files": tfiles, "test_files_added": added, "test_path": test_path, "has_hint": bool(hint), "has_contract": contract,
-           "order": c.get("order"), "source_row": c.get("source_row"), "card_target": c.get("target"), "overlay": overlay}, open(a.meta, "w", encoding="utf8"), ensure_ascii=False)
+           "order": c.get("order"), "source_row": c.get("source_row"), "card_target": c.get("target"), "overlay": overlay, "keep_green": keep_green}, open(a.meta, "w", encoding="utf8"), ensure_ascii=False)

@@ -14,7 +14,7 @@ on:
     - cron: '*/10 * * * *'
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write   # запись версии карточки в factory-gates штатным GITHUB_TOKEN (PAT там не нужен)
   pull-requests: write
   actions: write
 jobs:
@@ -41,6 +41,71 @@ jobs:
             gh pr close "$PR" --comment "$1"
             GH_TOKEN="$ACTIONS_TOKEN" gh workflow run ghaw-submit-cards.yml --ref main -R "$GH_REPO"
           }
+          # Повтор после красных тестов Trunk: имена НЕ карантинных упавших тестов из журнала прогона trunk-ci этого SHA идут в новую версию карточки
+          # (keep_green), исполнитель обязан их не ломать. Любой сбой -> return 1, и тогда поведение прежнее (карточка заново вслепую).
+          retry_with_tests() (
+            set +e
+            sha=$(printf '%s' "$BODY" | grep -o 'commit/[0-9a-f]\{40\}' | head -1 | cut -d/ -f2); [ -n "$sha" ] || exit 1
+            run=$(gh api "repos/$GH_REPO/commits/$sha/check-runs?per_page=100" --jq '[.check_runs[]|select(.name=="verdict")|.details_url][0] // ""' | grep -o 'runs/[0-9]*' | head -1 | cut -d/ -f2); [ -n "$run" ] || exit 1
+            gh run view "$run" --log-failed > /tmp/fail.log 2>/dev/null; [ -s /tmp/fail.log ] || exit 1
+            title=$(gh pr view "$PR" --json title --jq .title)
+            cid=$(printf '%s' "$title" | sed -n 's/^\(ROW-[A-Za-z0-9_-]*\)\.v\([0-9][0-9]*\):.*/\1/p'); ver=$(printf '%s' "$title" | sed -n 's/^\(ROW-[A-Za-z0-9_-]*\)\.v\([0-9][0-9]*\):.*/\2/p')
+            [ -n "$cid" ] && [ -n "$ver" ] || exit 1
+            gh api -H "Accept: application/vnd.github.raw" "repos/$GH_REPO/contents/queue/cards/$cid.v$ver.json?ref=factory-gates" > /tmp/old.json || exit 1
+            PRN="$PR" VER="$ver" python3 - /tmp/fail.log /tmp/old.json /tmp/new.json <<'PY'
+          import json, os, re, sys
+          ansi = re.compile(r"\x1b\[[0-9;]*m")
+          lines = [ansi.sub("", l.rstrip("\n")) for l in open(sys.argv[1], encoding="utf-8", errors="replace")]
+          fails, params = [], {}
+          for i, l in enumerate(lines):
+              m = re.search(r"##\[error\](tests/[\w./-]+\.py):\d+: in (\w+)", l)
+              if m:
+                  err = ""
+                  for l2 in lines[i + 1:i + 40]:
+                      e = re.search(r"\tE   (\S.*)$", l2) or re.match(r"E   (\S.*)$", l2)
+                      if e: err = e.group(1).strip()[:160]; break
+                  fails.append((m.group(1), m.group(2), err))
+              elif "##[error]" not in l:
+                  for p in re.finditer(r"pytest/(\w+)(\[[^\]\s]+\])", l):
+                      params.setdefault(p.group(1), [])
+                      if p.group(2) not in params[p.group(1)]: params[p.group(1)].append(p.group(2))
+          ids = []
+          for f, n, err in fails:
+              for p in (params.get(n) or [""]):
+                  if (f + "::" + n + p, err) not in ids: ids.append((f + "::" + n + p, err))
+          if not ids: sys.exit(1)
+          c = json.load(open(sys.argv[2], encoding="utf-8"))
+          ver = int(os.environ["VER"]); base = re.sub(r"\.v[0-9]+$", "", c["card_id"])
+          c["card_id"] = f"{base}.v{ver + 1}"
+          c["keep_green"] = list(dict.fromkeys(list(c.get("keep_green") or []) + [i for i, _ in ids]))
+          note = "Прошлая попытка (PR #" + os.environ["PRN"] + ") сломала соседние тесты: " + "; ".join(i + (" - " + e if e else "") for i, e in ids) + ". Они зелёные на claude/one и должны остаться зелёными; правка не должна менять их поведение."
+          c["details"] = (str(c.get("details") or "") + " " + note).strip()
+          json.dump(c, open(sys.argv[3], "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+          print(c["card_id"], len(ids))
+          PY
+            [ $? -eq 0 ] && [ -s /tmp/new.json ] || exit 1
+            new="$cid.v$((ver+1))"
+            if [ "$ver" -ge 2 ]; then
+              gh pr close "$PR" --comment "Автопочинка: карточка $cid второй раз ломает соседние тесты (см. журнал прогона trunk-ci), повтор не подаётся - эскалация координатору. <!-- trunk-fix-attempt -->"
+              exit 0
+            fi
+            if gh api "repos/$GH_REPO/contents/queue/cards/$new.json?ref=factory-gates" >/dev/null 2>&1; then echo "$new уже есть в factory-gates"
+            else
+              ok=0
+              for try in 1 2 3; do
+                head=$(gh api "repos/$GH_REPO/git/ref/heads/factory-gates" --jq .object.sha) || continue
+                base_tree=$(gh api "repos/$GH_REPO/git/commits/$head" --jq .tree.sha) || continue
+                blob=$(gh api -X POST "repos/$GH_REPO/git/blobs" -f encoding=base64 -f content="$(base64 -w0 /tmp/new.json)" --jq .sha) || continue
+                tree=$(jq -n --arg b "$base_tree" --arg p "queue/cards/$new.json" --arg s "$blob" '{base_tree:$b,tree:[{path:$p,mode:"100644",type:"blob",sha:$s}]}' | gh api -X POST "repos/$GH_REPO/git/trees" --input - --jq .sha) || continue
+                cm=$(jq -n --arg m "$new: повтор $cid.v$ver после красных тестов Trunk (keep_green)" --arg t "$tree" --arg h "$head" '{message:$m,tree:$t,parents:[$h]}' | gh api -X POST "repos/$GH_REPO/git/commits" --input - --jq .sha) || continue
+                if gh api -X PATCH "repos/$GH_REPO/git/refs/heads/factory-gates" -f sha="$cm" -F force=false >/dev/null; then ok=1; break; fi
+              done
+              [ $ok -eq 1 ] || exit 1
+            fi
+            gh pr close "$PR" --comment "Автопочинка: Trunk снял PR из-за красных тестов; карточка подана заново как $new с именами сломанных тестов (keep_green). <!-- trunk-fix-attempt -->"
+            GH_TOKEN="$ACTIONS_TOKEN" gh workflow run ghaw-submit-cards.yml --ref main -R "$GH_REPO" -f dry_run=false -f only="$new"
+            exit 0
+          )
           if [ "$n" -ge 2 ]; then giveup "Автопочинка: 2 попытки исчерпаны, карточка уходит в очередь заново."; exit 0; fi
           if printf '%s' "$BODY" | head -n1 | grep -qi 'merge conflict'; then
             # update-branch отвечает 422 и на настоящий конфликт, и на «There are no new commits on the base branch» (05.12: PR 70 закрыт зря).
@@ -58,6 +123,7 @@ jobs:
             # бесплатный предел - 20 запросов в сутки на модель (журнал PR Fix 47596995439: "limit: 20, model: gemini-3.8-flash",
             # 3 попытки - TerminalQuotaError); PR 94 после такого отказа висел вне очереди. Исполнитель идёт через LiteLLM (GigaChat).
             first=$(printf '%s' "$BODY" | head -n1)
+            if retry_with_tests; then exit 0; fi
             giveup "Автопочинка: Trunk - $first; карточка уходит в очередь заново на текущей claude/one. <!-- trunk-fix-attempt -->"
           fi
   conflicts:
