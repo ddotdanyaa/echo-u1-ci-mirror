@@ -319,7 +319,12 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
     @staticmethod
     def for_call(settings, controller, *, clock=None):
         """ROW-E43.3: build a controller for one call (the wire-test's real controller)."""
-        return ControlledMedia(path='', settings=settings, clock=clock)
+        media = ControlledMedia(path='', settings=settings, clock=clock)
+        scene = (settings or {}).get('scene')
+        lost_link = (settings or {}).get('lost_link')
+        if scene == 'd06' and lost_link:
+            controller.drop_link(lost_link)
+        return media
 
     def state(self):return self.engine.state(self.session_id)
 
