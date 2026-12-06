@@ -1002,6 +1002,43 @@ _LEXICON = frozenset(
     | _pattern_words(_NEXT_CLAUSE, _CONTINUE_CLAUSE, _POSITION_CLAUSE, _RETURN_CLAUSE, _REPEAT_CLAUSE, _TOPIC_CHANGE))
 
 
+def utterance_context(text, objection=False):
+    """ROW-E18.1: the exact user intent of a why/example prompt or an implicit yes/no answer, and the raw T07 objection.
+
+    ``text`` is the raw user utterance (the caller passes ``norm_words`` output or plain words, with or without punctuation, any case).
+    Returns ``'why'`` for «почему?» / «Почему это так?», ``'example'`` for «приведи пример» / «Пример можно?», ``'yes'`` / ``'no'``
+    for «да» / «нет» (and their short confirmations «Да, конечно», «Нет, не надо»). With ``objection=True`` the raw erroneous-objection
+    utterance is preserved verbatim: ``{'raw': text, 'kind': 'objection'}``.
+    """
+    if objection:
+        return {'raw': text, 'kind': 'objection'}
+
+    def _clean(word):
+        word = word.lower()
+        while word and word[-1] in '.,;:!?-':
+            word = word[:-1]
+        while word and word[0] in '.,;:!?-':
+            word = word[1:]
+        return word
+
+    if isinstance(text, str):
+        words = fold_asr([_clean(w) for w in text.split() if _clean(w)])
+    else:
+        words = fold_asr([_clean(w) for w in list(text) if _clean(w)])
+    core = [w for w in words if w not in HESITATION_WORDS]
+    if not core:
+        return None
+    if 'почему' in core:
+        return 'why'
+    if 'пример' in core or 'примеры' in core:
+        return 'example'
+    if core[0] in ('да', 'ага', 'угу'):
+        return 'yes'
+    if core[0] == 'нет':
+        return 'no'
+    return None
+
+
 # =====================================================================================================================================
 # Wave F (F2, 3 Nov): the owner's REAL call 09:55 - topic phrases and indirect questions got silence, remarks to the prompter got answers.
 # Closed vocabularies only (kept out of the ASR fold lexicon above: they change no other grammar). The morphology - part of speech, case,
