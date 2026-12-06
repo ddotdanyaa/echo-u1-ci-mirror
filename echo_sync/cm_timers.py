@@ -4,6 +4,10 @@ from .cm_base import (CONVERSATION_GAP_S, CUE_SYNTHESIS_SECONDS, MAP_ROWS, NO_AN
 
 
 class TimersMixin:
+    def _arm(self,at):
+        """U94.5 (U40): the ONE writer of ``repeat_at``, the moment the silence timer runs to (None: no timer). The slot is ``Stamped``: the reply token it is armed under is the owner's of that moment, and ``_repeat_gate`` drops
+        it when the question moved on. Every other method asks here; the AST count in tests/test_m5_tick.py holds the number of writes elsewhere to what is still to be moved."""
+        self.repeat_at=at
     def begin_call(self):
         """``_begin_call``; then M1-e2: the start of the conversation the memory counts from (``memory_began``, the engine's clock). ``call_began`` is decided by the age of the last
         portion spoken; the memory goes on with the conversation when the line came back within CONVERSATION_GAP_S of the last thing the ledger holds (said, answered, played)."""
@@ -23,7 +27,7 @@ class TimersMixin:
         if not text or text==SILENT:return []
         self.said_lately.append(text);self.cue_log.append((self.clock(),text))
         self.call_issued=True;self.cue_outstanding=True
-        state=self.state();self.repeat_at=None;self.resume_repeat=False;self.tempo_hold=None
+        state=self.state();self._arm(None);self.resume_repeat=False;self.tempo_hold=None
         now=self.clock();self.cued_mark=(state.get('revision'),state.get('chunk_index'),self.question_id,now);self.cue_window=[now,now+CUE_SYNTHESIS_SECONDS+self._spoken_estimate(state)+self.cue_tail_seconds]
         self.cue_heard=False;self.cue_input_ms=None   # nothing of it is audible until the transport reports the first frame
         # ``replay``: spoken again at the live frontier of a streaming answer (the listener has confirmed all the text there is and
@@ -79,7 +83,7 @@ class TimersMixin:
         return self._recording() if record_on(resolve(self.settings)['record_mode']) else self.dictation
     def _tempo_arm(self,at):
         """The silence timer runs to ``at``, unless a cue is being said (its end arms it) or nothing waits."""
-        if not self._cue_playing(self.clock()) and self._position(self.state()) is not None:self.repeat_at=at
+        if not self._cue_playing(self.clock()) and self._position(self.state()) is not None:self._arm(at)
     def _tempo_resume(self,now):
         """The final of a try, on the tick (``resume_repeat``): it ends a hold and never puts a running timer off; a wrong repeat has its second as ever. The wait counts from the end of the speech the
         hold was for, not from a transcript that came seconds after it."""
