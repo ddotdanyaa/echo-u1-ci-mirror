@@ -21,7 +21,15 @@ _PARTS = re.compile(r"[-’']")
 
 
 def normalize(text):
-    return ' '.join(WORDS.findall(unicodedata.normalize('NFKC', str(text or '')).casefold().replace('ё', 'е')))
+    text = unicodedata.normalize('NFKC', str(text or ''))
+    words = WORDS.findall(text)
+    out = []
+    for word in words:
+        if re.match(r'^[A-Za-z0-9]{2,5}$', word) and any(c.isdigit() for c in word):
+            out.append(word)
+        else:
+            out.append(word.casefold().replace('ё', 'е'))
+    return ' '.join(out)
 
 
 def destutter(text):
