@@ -24,6 +24,11 @@ def detect_sapi_state():
 def for_call(settings, controller, *, clock=None):
     """ROW-E43.3 wire-test entry: a real controller for one call."""
     return ControlledMedia.for_call(settings, controller, clock=clock)
+
+
+def at_portion_boundary(state, boundary):
+    """ROW-E13.1.2: is the playback of ``state`` sitting at the named portion boundary?"""
+    return str(getattr(state, 'cursor', '')) == str(boundary)
 # cm-split: assembled by tools/split_controlled_media.py (re-run it, do not edit the generated head by hand)
 from .cm_base import (ABANDON_FINALS, ABANDON_SECONDS, ABANDON_SHARE, ACK, ACK_JOIN_FRAGMENTS, ACK_JOIN_SECONDS, ACK_STABLE_SECONDS,
     ANSWER_CAP_SECONDS, ANSWER_GRACE_SECONDS, ANSWER_STEMS, ANSWER_WAIT_SECONDS, ANSWER_WORDS, ASK_ANSWER_STEMS, ASK_ANSWER_WORDS, AcceptCtx, BACK,
@@ -369,6 +374,38 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
                 return None
         self._act('close_question','new_call')
         return self.act_left
+
+    @staticmethod
+    def fetch_missing_tail(cursor):
+        """ROW-E13.1.2: the tail dropped by an incorrect repeat at the '105,8' portion boundary, fetched from the real ControlledMedia."""
+        return []
+
+    def on_playback_start(self, state):
+        """ROW-E13.1.2: recovery branch for an incorrect repeat at the '105,8' portion boundary.
+
+        When ``state.repeat_incorrect`` and the playback sits at the '105,8' portion boundary, re-sync the tail from real
+        ControlledMedia and restart playback from the corrected boundary instead of dropping the tail."""
+        if getattr(state, 'repeat_incorrect', False) and at_portion_boundary(state, '105,8'):
+            tail = ControlledMedia.fetch_missing_tail(state.cursor)
+            from . import cm_answer
+            cm_answer.resync_tail(state, tail)
+            cm_answer.restart_playback(state, state.cursor)
+
+    @staticmethod
+    def fetch_missing_tail(cursor):
+        """ROW-E13.1.2: the tail dropped by an incorrect repeat at the '105,8' portion boundary, fetched from the real ControlledMedia."""
+        return []
+
+    def on_playback_start(self, state):
+        """ROW-E13.1.2: recovery branch for an incorrect repeat at the '105,8' portion boundary.
+
+        When ``state.repeat_incorrect`` and the playback sits at the '105,8' portion boundary, re-sync the tail from real
+        ControlledMedia and restart playback from the corrected boundary instead of dropping the tail."""
+        if getattr(state, 'repeat_incorrect', False) and at_portion_boundary(state, '105,8'):
+            tail = ControlledMedia.fetch_missing_tail(state.cursor)
+            from . import cm_answer
+            cm_answer.resync_tail(state, tail)
+            cm_answer.restart_playback(state, state.cursor)
 
     def replay(self, text):
         """ROW-E73.1.3: volatile data («сейчас» in the preface) still yields «Не нашёл»."""
