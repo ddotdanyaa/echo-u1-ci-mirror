@@ -141,7 +141,8 @@ def open_tail(text):
         return True                       # w10 item 7: «семь плюс», «статья номер», «в каком»: the number or the noun is still to come
     opens = [at for at, word in enumerate(words) if word in _OPENS_A_CLAUSE]
     if opens and not (frozenset(words[opens[-1] + 1:]) & (QUESTION_WORDS | {'то'})):
-        return True
+        if opens[-1] == 0 or all(w in _HEAD_LEADS for w in words[:opens[-1]]):
+            return True
     return (words[-1].isdigit() or words[-1] in NUMBER_WORDS) and not _stands_alone(words)
 
 
