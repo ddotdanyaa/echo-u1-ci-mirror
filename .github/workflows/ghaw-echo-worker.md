@@ -207,13 +207,19 @@ pre-agent-steps:
               echo "testmon: $(grep -m1 -oE 'packages installed[^.]*|new DB' "$W/tm.txt") - соседи tests/registry"; return; fi
             mapfile -t TMF < <(grep -oE '^tests/[^:]+\.py' "$W/tm.txt" | sort -u | while read -r f; do git cat-file -e "HEAD:$f" 2>/dev/null && echo "$f"; done)
             echo "testmon: $(grep -m1 -oE 'changed files: .{0,160}' "$W/tm.txt"); тестов $(grep -cE '^tests/' "$W/tm.txt"), файлов ${#TMF[@]}"
-            [ ${#TMF[@]} -gt 0 ] && REG=(timeout 480 "$T/vt/bin/python" -m pytest -q -p no:cacheprovider -n auto --timeout=120 -o timeout_func_only=true "${TMF[@]}")
+            # новый модуль пакета testmon не видит (06.12: PR 118 voice_owner.py - пачка Trunk красная на test_u20_timer_policy)
+            git status --porcelain -- echo_sync | grep -qE '^(\?\?|A )' && mapfile -t -O ${#TMF[@]} TMF < <(git grep -lE 'unscanned_modules|walk_packages|iter_modules|rglob\(|os\.walk' -- 'tests/test_*.py')
+            [ ${#TMF[@]} -gt 0 ] && { NBPY="$T/vt/bin/python"; REG=(timeout -s INT -k 30 480 "$NBPY" -m pytest -q -p no:cacheprovider -n auto --timeout=120 -o timeout_func_only=true "${TMF[@]}"); }
           }
+          NBPY=python
+          # база - только красные после правки (параметры [..] отброшены: в них пробелы), тем же python
+          reg_ids() { mapfile -t FID < <(sed -E 's/^[A-Z]+ //' "$W/reg1f.txt"); timeout -s INT -k 30 480 "$NBPY" -m pytest -q -p no:cacheprovider --timeout=120 -o timeout_func_only=true "${FID[@]}" > "$1" 2>&1; RR=$?; nb_f "$1" > "$2"; }
           # база сравнения - по требованию, через git stash (06.12: базовый прогон до Aider брал 2,7 из 6,5 мин шага)
           on_base() { if [ -z "$(git status --porcelain)" ]; then "$@"; return; fi
             git stash push -q -u || { echo "card:stash_failed"; return 1; }; "$@"; git stash pop -q || echo "card:stash_pop_failed"; }
           col_run() { python -m pytest --collect-only -q -p no:cacheprovider tests > "$1" 2>&1; }
-          reg_run() { "${REG[@]}" > "$1" 2>&1; RR=$?; grep -oE '^(FAILED|ERROR) [^ ]+' "$1" | sort -u > "$2"; }
+          nb_f() { grep -oE '^(FAILED|ERROR) [^ ]+' "$1" | sed -E 's/\[.*//' | sort -u; }
+          reg_run() { "${REG[@]}" > "$1" 2>&1; RR=$?; nb_f "$1" > "$2"; }
           : > "$W/reg0f.txt"
           timeout 1200 aider "${AOPT[@]}" "${EXTRA[@]}" --auto-test --test-cmd "python -m pytest -x -q ${TF[*]}" \
             --auto-lint --lint-cmd "python: ruff check --select F821,F822,F823" --message-file "$W/task_code.txt" "${RO[@]}" "${CODE[@]}" || echo "aider rc=$?"
@@ -239,9 +245,9 @@ pre-agent-steps:
           if [ $rc -eq 0 ]; then
             pick_nb; t_nb=$(date +%s)
             reg_run "$W/reg1.txt" "$W/reg1f.txt"; echo "соседи после правки: $(tail -n 1 "$W/reg1.txt" | cut -c1-120) за $(( $(date +%s) - t_nb )) c"
-            # предел 480 c на прогон (срок задания 30 мин): соседи не досчитаны - их проверит Trunk, как до testmon
-            [ "$RR" = 124 ] && { echo "card:neighbors_timeout"; : > "$W/reg1f.txt"; }
-            if [ -s "$W/reg1f.txt" ]; then on_base reg_run "$W/reg0.txt" "$W/reg0f.txt"
+            # срез 480 c - SIGINT: pytest печатает красные до среза, они идут в сравнение (06.12: у E77.2.3 стёрт красный до среза)
+            [ "$RR" = 124 ] && echo "card:neighbors_timeout красных до среза $(wc -l < "$W/reg1f.txt")"
+            if [ -s "$W/reg1f.txt" ]; then on_base reg_ids "$W/reg0.txt" "$W/reg0f.txt"
               [ "$RR" = 124 ] && { echo "card:neighbors_base_timeout"; cp "$W/reg1f.txt" "$W/reg0f.txt"; }; fi
             NEWR=$(comm -13 "$W/reg0f.txt" "$W/reg1f.txt")
             if [ -n "$NEWR" ]; then
@@ -253,7 +259,7 @@ pre-agent-steps:
               timeout 600 aider "${AOPT[@]}" "${EXTRA[@]}" --auto-test --test-cmd "python -m pytest -x -q ${TF[*]}" --message-file "$W/fixreg.txt" "${RO[@]}" "${CODE[@]}" "${ED[@]}" || echo "aider rc=$?"
               rm -rf .aider* 2>/dev/null
               python -m pytest -x -q -p no:cacheprovider "${TF[@]}" > "$W/after.txt" 2>&1; rc=$?; tail -n 5 "$W/after.txt"
-              reg_run "$W/reg1.txt" "$W/reg1f.txt"; [ "$RR" = 124 ] && { echo "card:neighbors_timeout"; : > "$W/reg1f.txt"; }
+              reg_run "$W/reg1.txt" "$W/reg1f.txt"; [ "$RR" = 124 ] && echo "card:neighbors_timeout"
               [ -n "$(comm -13 "$W/reg0f.txt" "$W/reg1f.txt")" ] && { echo "card:breaks_neighbors_after_fix"; rc=9; }
             fi
           fi
