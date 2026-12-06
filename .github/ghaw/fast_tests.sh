@@ -112,7 +112,8 @@ diff_gate_check() {
   # не правка модели (06.12 12:12 keep_path отбил PORT-U80, PORT-U180 по tests/__pycache__/*.pyc; 12:51 ROW-H31-03.v1 - охранный
   # тест зелёный, отбит по файлу «None» в корне, который оставил прогон тестов)
   local ps=(echo_sync scripts tools nodes artifacts cloud_context tests ':(glob)*.py' ':(glob)*.md' ':(glob)*.json' ':!*__pycache__*' ':!*.pyc')
-  git add -A -N -- "${ps[@]}" 2>/dev/null; git diff HEAD -- "${ps[@]}" > "$W/card.diff"; git reset -q 2>/dev/null
+  # git add с путём, которого нет в дереве (nodes, artifacts), падает целиком (fatal: pathspec did not match) - добавлять всё, сужать дифф
+  git add -A -N -- . ':!*__pycache__*' ':!*.pyc' 2>/dev/null; git diff HEAD -- "${ps[@]}" > "$W/card.diff"; git reset -q 2>/dev/null
   GATE_TOOLS="$W/fg" python3 "$W/fg/gate/diff_gate.py" --diff "$W/card.diff" --base HEAD --require-ruff > "$W/gate.txt" 2>&1; local g=$?
   if [ $g -eq 1 ]; then echo "card:diff_gate $(head -c 400 "$W/gate.txt")"; rc=10; return 1; fi
   if [ $g -eq 0 ]; then echo "ворота правки: пройдены"; else echo "ворота правки: не запустились (код $g)"; tail -n 3 "$W/gate.txt"; fi
