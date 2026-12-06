@@ -1,6 +1,6 @@
 """Карточка (Task Master / П10, JSON) -> тексты задач для Aider + meta.json. Только стандартная библиотека.
 Режим patch: у карточки есть готовые тесты (affected_tests / test_files_added / пути tests/... в тексте). Режим card: тестов нет - исполнитель пишет тест по testStrategy сам."""
-import argparse, json, os, re
+import argparse, json, os, re, subprocess
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--card", required=True); ap.add_argument("--tree", required=True); ap.add_argument("--hint", default="")
@@ -23,6 +23,44 @@ contract = bool(_t.strip())
 if contract:  # тест-контракт из предыдущего прогона: новые файлы тестов в нём - тесты карточки, режим patch
     ta = re.findall(r"^diff --git a/\S+ b/(\S+)[\r]?[\n]new file mode", _t, re.M)
     added = list(dict.fromkeys(list(added) + ta))
+# стык 2 (разбор E36 06.12): тест строки - готовый охранный тест verify_all (ветка factory-gates, verify/tests/verify/...), а не
+# тест, который пишет модель (карточки звали несуществующие tests/verify/..., модель писала тест и код сама - заглушки, 0 из 9 строк
+# закрыто при 100+ влитых PR). Файл теста карточки, которого нет в дереве, и недостающие помощники его папки (кит) кладутся в дерево
+# новыми файлами правки. Поиск: путь карточки, затем имя файла, затем строка бэклога (test_v_<строка>.py), если тестов в карточке нет.
+FG = "refs/remotes/origin/factory-gates"
+def _git(args):
+    try: r = subprocess.run(["git", "-C", a.tree] + args, capture_output=True, timeout=300)
+    except Exception: return None
+    return r.stdout if r.returncode == 0 else None
+overlay = []
+if not contract:
+    want = list(dict.fromkeys([t.split("::")[0] for t in tests] + list(added)))
+    missing = [t for t in want if t not in added and not os.path.isfile(os.path.join(a.tree, t))]
+    row = re.sub(r"^ROW-", "", str(c.get("source_row") or ""))
+    if (missing or (not want and row)) and _git(["fetch", "-q", "origin", "+refs/heads/factory-gates:" + FG]) is not None:
+        fg = [x[len("verify/"):] for x in (_git(["ls-tree", "-r", "--name-only", FG, "verify/tests"]) or b"").decode("utf8", "replace").split()]
+        byname = {}
+        for x in fg: byname.setdefault(os.path.basename(x), []).append(x)
+        def _find(t):
+            if t in fg: return t
+            b = byname.get(os.path.basename(t), [])
+            return b[0] if len(b) == 1 else None
+        got = {t: _find(t) for t in missing}
+        if not want and row:
+            got["row"] = _find("test_v_" + re.sub(r"[^A-Za-z0-9]+", "_", row).strip("_") + ".py")
+        for t, q0 in got.items():
+            if not q0: continue
+            d = os.path.dirname(q0)
+            for q in [q0] + [x for x in fg if os.path.dirname(x) == d and not os.path.basename(x).startswith("test_")]:
+                dst = os.path.join(a.tree, q)
+                if os.path.exists(dst): continue
+                data = _git(["show", FG + ":verify/" + q])
+                if data is None: continue
+                os.makedirs(os.path.dirname(dst), exist_ok=True); open(dst, "wb").write(data); overlay.append(q)
+            if t == "row": tests = tests + [q0]
+            elif t != q0: tests = [q0 if x.split("::")[0] == t else x for x in tests]
+    added = list(dict.fromkeys(list(added) + [q for q in overlay if os.path.basename(q).startswith("test_")]))
+    if overlay: print("verify из factory-gates: " + ", ".join(overlay))
 tfiles = list(dict.fromkeys([t.split("::")[0] for t in tests] + added))
 # режим patch - только если тесты уже есть в дереве или приедут в патче (added); названный в тексте, но отсутствующий на базе тест - это тест, который ещё предстоит написать
 have = [t for t in tfiles if t in added or os.path.isfile(os.path.join(a.tree, t))]
@@ -30,6 +68,11 @@ if contract: have = tfiles
 if os.environ.get("OVERLAY_PATCH") or os.environ.get("PRE_PATCH"): have = tfiles  # слои ещё не наложены: тесты могут приехать из них
 # частичный набор тестов (одни есть, других нет) - режим card: аудит 06.12, патч с недостижимой целью жёг до 100k токенов Aider
 mode = "patch" if tfiles and len(have) == len(tfiles) else "card"
+# без готового теста (нет ни в дереве, ни в подсказке, ни в verify) карточка модели не выдаётся: тест и код одной модели -
+# заглушки (Codex и Gemini 06.12, ACCEPT_CHECK_0612). Исполнитель видит пустой список тестов: card:no_tests, PR нет
+if mode == "card":
+    print("card:no_independent_test " + ", ".join(tfiles))
+    mode, tfiles = "none", []
 test_path = f"{a.test_dir}/test_card_{re.sub(r'[^a-z0-9]+', '_', cid.lower()).strip('_')}.py"
 hint = open(a.hint, encoding="utf8", errors="replace").read()[:30000] if a.hint and os.path.exists(a.hint) else ""
 head = [f"Карточка {cid}: {c.get('title', '')}", "", str(c.get("description") or ""), "", str(c.get("details") or ""), "", "Проверка: " + str(c.get("testStrategy") or ""), ""]
@@ -62,4 +105,4 @@ if hint:
     msg += ["", "Подсказка: прежний патч для этой задачи на более старой базе (может не совпасть с текущим кодом; используй смысл, не копируй вслепую):", hint]
 open(a.task_code, "w", encoding="utf8").write("\n".join(msg))
 json.dump({"id": cid, "mode": mode, "code_files": code, "tests": tests, "test_files": tfiles, "test_files_added": added, "test_path": test_path, "has_hint": bool(hint), "has_contract": contract,
-           "order": c.get("order"), "source_row": c.get("source_row"), "card_target": c.get("target")}, open(a.meta, "w", encoding="utf8"), ensure_ascii=False)
+           "order": c.get("order"), "source_row": c.get("source_row"), "card_target": c.get("target"), "overlay": overlay}, open(a.meta, "w", encoding="utf8"), ensure_ascii=False)

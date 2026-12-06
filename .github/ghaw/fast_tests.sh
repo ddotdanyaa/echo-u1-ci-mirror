@@ -20,7 +20,7 @@ slow_args() { python3 -I -c 'import json,sys;d=json.load(open(sys.argv[1],encodi
 
 # полный быстрый прогон пишет кэш pytest вне дерева ($W/pc): по нему база прогоняет только упавшие (--lf)
 fast_run() {
-  (cd "$1" && timeout 900 "${PYB[@]}" -o "cache_dir=$W/pc" -n auto --dist worksteal @"$W/slow.args" tests > "$2" 2>&1)
+  (cd "$1" && timeout 900 "${PYB[@]}" -o "cache_dir=$W/pc" -n auto --dist worksteal @"$W/slow.args" "${3:-tests}" > "$2" 2>&1)
   tail -n 1 "$2"; ids_of "$2" > "$2.ids"
 }
 
@@ -73,14 +73,61 @@ stub_check() {
   echo "card:stub_code_after_fix $(grep -c . "$W/stubnew.txt")"; head -n 20 "$W/stubnew.txt"; rc=10; return 1
 }
 
+# соседи правки (стык 3, разбор E36 06.12: исполнитель гонял все 26 405 быстрых тестов - 548 с против 25 с модели, 20 машин
+# стояли под тестами): готовый граф импортов ruff (ruff analyze graph, направление dependents) -> тесты, которые прямо или через
+# помощников импортируют изменённые файлы кода. Граф не построился - полный быстрый набор, как раньше; весь набор гонит Trunk.
+aff_tests() {
+  local srcs g
+  srcs=$(find tests -name '*.py' ! -name 'test_*' ! -name 'conftest.py' -printf '%h\n' 2>/dev/null | LC_ALL=C sort -u | sed "s/.*/'&'/" | paste -sd, -)
+  git add -A -N 2>/dev/null; git diff --name-only HEAD -- '*.py' | grep -v -E '(^|/)tests?/|(^|/)conftest\.py$' > "$W/changed.lst"; git reset -q 2>/dev/null
+  g=(--config "analyze.direction = 'dependents'" --config "analyze.detect-string-imports = true" --config "src = ['.'${srcs:+, $srcs}]" .)
+  { ruff analyze graph "${g[@]}" || ruff analyze graph --preview "${g[@]}"; } > "$W/graph.json" 2> "$W/graph.err" || return 1
+  python3 -I - "$W/graph.json" "$W/changed.lst" > "$W/aff.lst" <<'PY'
+import json, os, sys
+rel = lambda p: os.path.relpath(p).replace(os.sep, "/") if os.path.isabs(p) else p.replace("\\", "/")
+g = {rel(k): [rel(x) for x in v] for k, v in json.load(open(sys.argv[1], encoding="utf8")).items()}
+seen, todo = set(), [l.strip() for l in open(sys.argv[2], encoding="utf8") if l.strip()]
+while todo:
+    for d in g.get(todo.pop(), []):
+        if d not in seen: seen.add(d); todo.append(d)
+for f in sorted(seen):
+    if f.startswith("tests/") and os.path.basename(f).startswith("test_") and f.endswith(".py") and os.path.isfile(f): print(f)
+PY
+}
+
+# ворота правки (стык 4, план 00.8 «ворота PR»): готовый gate/diff_gate.py ветки factory-gates по закреплённому SHA (PR его не
+# меняют): conftest не тронут, тесты только добавляются, без skip/xfail, assert не убраны, секреты, py_compile, ruff F821-F823
+GATES_SHA=083abd38b3b083cd1c1cf1371fc92aad995d2cf8
+diff_gate_check() {
+  mkdir -p "$W/fg"
+  # файлы verify из factory-gates (тест строки и его кит) правка менять не может: вернуть как были и прогнать тест карточки заново
+  local ch=0 q
+  while IFS= read -r q; do [ -n "$q" ] || continue
+    git show "refs/remotes/origin/factory-gates:verify/$q" > "$W/ov.tmp" 2>/dev/null && ! cmp -s "$W/ov.tmp" "$q" && { cp "$W/ov.tmp" "$q"; ch=1; echo "card:verify_file_edited $q"; }
+  done < <(jg overlay 2>/dev/null)
+  if [ $ch = 1 ]; then timeout 900 python -m pytest -x -q -p no:cacheprovider "${TF[@]}" > "$W/after.txt" 2>&1 || { echo "card:verify_restore_red"; tail -n 5 "$W/after.txt"; rc=10; return 1; }; fi
+  { git cat-file -e "$GATES_SHA^{commit}" 2>/dev/null || git fetch -q origin "+refs/heads/factory-gates:refs/remotes/origin/factory-gates"; } \
+    && git archive "$GATES_SHA" gate tools | tar -x -C "$W/fg" || { echo "ворота правки: пропуск (factory-gates $GATES_SHA не получен)"; return 0; }
+  git add -A -N 2>/dev/null; git diff HEAD > "$W/card.diff"; git reset -q 2>/dev/null
+  GATE_TOOLS="$W/fg" python3 "$W/fg/gate/diff_gate.py" --diff "$W/card.diff" --base HEAD --require-ruff > "$W/gate.txt" 2>&1; local g=$?
+  if [ $g -eq 1 ]; then echo "card:diff_gate $(head -c 400 "$W/gate.txt")"; rc=10; return 1; fi
+  if [ $g -eq 0 ]; then echo "ворота правки: пройдены"; else echo "ворота правки: не запустились (код $g)"; tail -n 3 "$W/gate.txt"; fi
+  return 0
+}
+
 # правка не должна ломать быстрые тесты: новые красные = упавшие после правки и зелёные на базе; повтор после правки
 # отсеивает нестабильные; исправление - один круг того же Aider со штатным --auto-test по этим тестам.
 # Предел задания 45 мин - после 35 мин не начинать.
 fast_check() {
+  diff_gate_check || return 0
   stub_check || return 0
   [ -n "${PB:-}" ] && [ "$SECONDS" -lt 2100 ] || { echo "быстрые тесты: пропуск (база ${PB:-нет}, ${SECONDS} c)"; return 0; }
-  local st0 n
-  st0=$(git status --porcelain -uall | LC_ALL=C sort); fast_run . "$W/fast1.txt"; tidy "$st0"
+  local st0 n tgt=tests
+  if aff_tests; then
+    if [ -s "$W/aff.lst" ]; then tgt="@$W/aff.lst"; echo "быстрые тесты: соседи правки по графу ruff - $(grep -c . "$W/aff.lst") файлов тестов"
+    else echo "быстрые тесты: изменённый код не импортирует ни один тест (граф ruff, файлов кода $(grep -c . "$W/changed.lst"))"; return 0; fi
+  else echo "быстрые тесты: граф ruff не построен - весь быстрый набор"; tail -n 3 "$W/graph.err"; fi
+  st0=$(git status --porcelain -uall | LC_ALL=C sort); fast_run . "$W/fast1.txt" "$tgt"; tidy "$st0"
   : > "$W/new.ids"
   if [ -s "$W/fast1.txt.ids" ]; then
     (cd "$W/base" && timeout 600 "${PYB[@]}" -o "cache_dir=$W/pc" --lf --lfnf none -n auto --dist worksteal @"$W/slow.args" tests > "$W/fast0.txt" 2>&1)

@@ -38,6 +38,7 @@ safe-outputs:
       - artifacts/**
       - cloud_context/**
       - tests/test_card_*.py
+      - tests/verify/**
       - '*.py'
       - '*.md'
       - '*.json'
@@ -180,6 +181,12 @@ pre-agent-steps:
         fi
         if [ "$STATUS" = failed ]; then :
         elif [ $rc -eq 0 ] && ! grep -qiE 'skipped|xfail|xpass' "$W/base.txt"; then STATUS=already_done
+          # стык 2: тест строки из verify (factory-gates) зелёный на базе - в PR уходит сам охранный тест с китом (строка закрывается коммитом с тестом)
+          mapfile -t NEWT < <(git ls-files --others --exclude-standard -- tests/verify)
+          if [ ${#NEWT[@]} -gt 0 ]; then
+            echo "охранный тест в PR: ${NEWT[*]}"
+            git checkout -q -b "ghaw/$ID" && git add -- "${NEWT[@]}" && git -c user.name=ghaw-worker -c user.email=ghaw@users.noreply.github.com commit -q -m "$ID: охранный тест строки" && STATUS=ready || STATUS=failed
+          fi
         else
           EXTRA=(--map-tokens 0); [ ${#CODE[@]} -eq 0 ] && EXTRA=(--map-tokens 2048)
           RO=(); for f in "${TF[@]}"; do RO+=(--read "$f"); done
@@ -234,7 +241,7 @@ pre-agent-steps:
           # файлы вне allowed-files (safe-outputs отклоняет весь PR: аудит 06.12 - 3 из 9 готовых правок потеряны) - вернуть до коммита;
           # маски те же, что в safe-outputs.create-pull-request.allowed-files выше
           if [ $rc -eq 0 ]; then
-            OUT=(); while IFS= read -r f; do [ -n "$f" ] || continue; case "$f" in echo_sync/*|scripts/*|tools/*|nodes/*|artifacts/*|cloud_context/*|tests/test_card_*.py) ;; */*) OUT+=("$f");; *.py|*.md|*.json) ;; *) OUT+=("$f");; esac; done < <(git status --porcelain -uall | cut -c4- | sed -E 's/.* -> //')
+            OUT=(); while IFS= read -r f; do [ -n "$f" ] || continue; case "$f" in echo_sync/*|scripts/*|tools/*|nodes/*|artifacts/*|cloud_context/*|tests/test_card_*.py) ;; tests/verify/*) git cat-file -e "HEAD:$f" 2>/dev/null && OUT+=("$f");; */*) OUT+=("$f");; *.py|*.md|*.json) ;; *) OUT+=("$f");; esac; done < <(git status --porcelain -uall | cut -c4- | sed -E 's/.* -> //')
             if [ ${#OUT[@]} -gt 0 ]; then
               echo "card:outside_allowed ${OUT[*]}"
               for f in "${OUT[@]}"; do git checkout -q -- "$f" 2>/dev/null || rm -f -- "$f"; done
@@ -246,7 +253,7 @@ pre-agent-steps:
             find . -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null; find . -name "*.pyc" -delete 2>/dev/null
             # в коммит - только маски allowed-files (06.12: .pyc и «None» от прогонов - 16 из 16 правок отклонены safe-outputs)
             git checkout -q -b "ghaw/$ID" && git add -A
-            DROP=(); while IFS= read -r f; do [ -n "$f" ] || continue; case "$f" in echo_sync/*|scripts/*|tools/*|nodes/*|artifacts/*|cloud_context/*|tests/test_card_*.py) ;; */*) DROP+=("$f");; *.py|*.md|*.json) ;; *) DROP+=("$f");; esac; done < <(git diff --cached --name-only)
+            DROP=(); while IFS= read -r f; do [ -n "$f" ] || continue; case "$f" in echo_sync/*|scripts/*|tools/*|nodes/*|artifacts/*|cloud_context/*|tests/test_card_*.py) ;; tests/verify/*) git cat-file -e "HEAD:$f" 2>/dev/null && DROP+=("$f");; */*) DROP+=("$f");; *.py|*.md|*.json) ;; *) DROP+=("$f");; esac; done < <(git diff --cached --name-only)
             [ ${#DROP[@]} -gt 0 ] && { echo "card:dropped_from_commit ${DROP[*]}"; git reset -q -- "${DROP[@]}"; }
             if git diff --cached --quiet; then STATUS=failed; echo "sig=card:only_files_outside_allowed"
             else git -c user.name=ghaw-worker -c user.email=ghaw@users.noreply.github.com commit -q -m "$ID: aider" && STATUS=ready || STATUS=failed; fi
