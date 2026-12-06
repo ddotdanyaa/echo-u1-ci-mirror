@@ -244,7 +244,7 @@ def read_keys(path=None):
     try:
         with io.open(path, encoding='utf-8', errors='replace') as lines:
             for line in lines:
-                match = re.match(r'\s*((?:GROQ|GEMINI)_API_KEY\w*)\s*=\s*["\']?([^"\'\s#]+)', line)
+                match = re.match(r'\s*((?:GROQ|GEMINI|TAVILY)_API_KEY\w*)\s*=\s*["\']?([^"\'\s#]+)', line)
                 if match:
                     found[match.group(1)] = match.group(2)
     except OSError:

@@ -13,6 +13,8 @@ logger = logging.getLogger('echo-sync')
 SEARCH_S = 8.0                # the whole search of one road; the call's lookup gives up at LOOKUP_TIMEOUT_S
 MODELS = ('openai/gpt-oss-20b', 'openai/gpt-oss-120b')
 KEYS = ('GROQ_API_KEY', 'GROQ_API_KEY_2')
+TAVILY_URL = 'https://api.tavily.com/search'
+GEMINI_SEARCH_MODEL = 'gemini-3.5-flash-lite'
 ASK = ('Найди в интернете ответ на вопрос и ответь кратко по-русски: факт, имя, дата или число, одной-двумя фразами. '
        'Называй только то, что нашёл; если не нашёл - скажи «не нашёл».')
 FOUND_CHARS, TEXT_CHARS = 1200, 1500
@@ -61,4 +63,64 @@ def search(question, *, keys=None, post=None, clock=None):
                     reserve_text._REST[road] = clock() + reserve_text.REST_S
                 logger.warning('echo-sync reserve_search road=%s model=%s refused reason=%s', name, model,
                                str(error)[:40] if isinstance(error, reserve_text.ReserveError) else type(error).__name__)
+    def _tavily():
+        if 'TAVILY_API_KEY' not in keys:
+            return None
+        return ('TAVILY_API_KEY', ('TAVILY_API_KEY', 'search:tavily'), TAVILY_URL,
+                {'query': str(question), 'max_results': 3, 'include_answer': True, 'search_depth': 'basic'},
+                {'Authorization': 'Bearer ' + keys['TAVILY_API_KEY'], 'Content-Type': 'application/json', 'User-Agent': 'echo-sync/1'},
+                _tavily_row)
+
+    def _gemini():
+        if 'GEMINI_API_KEY' not in keys:
+            return None
+        return ('GEMINI_API_KEY', ('GEMINI_API_KEY', 'search:gemini'), 'https://generativelanguage.googleapis.com/v1beta/models/' + GEMINI_SEARCH_MODEL + ':generateContent',
+                {'contents': [{'role': 'user', 'parts': [{'text': ASK + '\n\n' + str(question)}]}], 'tools': [{'google_search': {}}],
+                 'generationConfig': {'temperature': 0.2, 'maxOutputTokens': 500}},
+                {'x-goog-api-key': keys['GEMINI_API_KEY'], 'Content-Type': 'application/json', 'User-Agent': 'echo-sync/1'},
+                _gemini_row)
+
+    for spec in (_tavily, _gemini):
+        built = spec()
+        if built is None:
+            continue
+        name, road, url, body, headers, parse = built
+        with reserve_text._LOCK:
+            if clock() < reserve_text._REST.get(road, 0.0):
+                continue
+        began = clock()
+        try:
+            data = post(url, headers, body, SEARCH_S)
+            if isinstance(data, dict) and 'choices' in data:
+                data = data['choices'][0]['message']
+            row = parse(data)
+            logger.info('echo-sync reserve_search road=%s ms=%d', road[1], (clock() - began) * 1000)
+            return [row]
+        except Exception as error:      # noqa: BLE001 - a road that fails is the turn of the next road
+            with reserve_text._LOCK:
+                reserve_text._REST[road] = clock() + reserve_text.REST_S
+            logger.warning('echo-sync reserve_search road=%s refused reason=%s', road[1],
+                           str(error)[:40] if isinstance(error, reserve_text.ReserveError) else type(error).__name__)
     return []
+
+
+def _tavily_row(data):
+    answer = str(data.get('answer') or '').strip()
+    results = data.get('results') or []
+    found = ' '.join(str(r.get('content') or '') for r in results if isinstance(r, dict))
+    if not answer and not found:
+        raise reserve_text.ReserveError('empty')
+    first = next((r for r in results if isinstance(r, dict)), None)
+    return {'url': first.get('url') or NO_URL if first else NO_URL,
+            'title': first.get('title') or 'web search' if first else 'web search',
+            'text': (answer + '\n' + found[:FOUND_CHARS])[:TEXT_CHARS]}
+
+
+def _gemini_row(data):
+    cand = data['candidates'][0]
+    said = ''.join(p.get('text', '') for p in cand['content']['parts']).strip()
+    if not said:
+        raise reserve_text.ReserveError('empty')
+    chunks = (cand.get('groundingMetadata') or {}).get('groundingChunks') or []
+    web = chunks[0].get('web') if chunks else {}
+    return {'url': web.get('uri') or NO_URL, 'title': web.get('title') or 'web search', 'text': said[:TEXT_CHARS]}
