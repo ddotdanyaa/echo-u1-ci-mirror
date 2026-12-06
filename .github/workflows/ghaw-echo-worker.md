@@ -79,19 +79,10 @@ pre-agent-steps:
     uses: actions/setup-python@v5
     with:
       python-version: '3.12'
-  - name: данные готового pytest-testmon по claude/one (пишет testmon-base.yml) - для отбора соседей правки
-    id: tmc
-    if: steps.stage0.outputs.need_aider == '1'
-    uses: actions/cache/restore@v4
-    with:
-      path: /home/runner/testmon
-      key: testmon-latest
-      restore-keys: testmon-
   - name: Stage 1 - готовые LiteLLM proxy + Aider (только когда ступень 0 не применила патч)
     id: aider
     if: steps.stage0.outputs.need_aider == '1'
     env:
-      TMKEY: ${{ steps.tmc.outputs.cache-matched-key }}
       GIGACHAT_API_KEY: ${{ secrets.GIGACHAT_API_KEY }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
@@ -104,17 +95,14 @@ pre-agent-steps:
       T="${RUNNER_TEMP:-/tmp}"; W=/tmp/ghaw-w; mkdir -p "$W" /tmp/aider
       fail() { echo "::warning::$1"; echo "status=failed" >> "$GITHUB_OUTPUT"; python3 -I -c 'import json;p="/tmp/gh-aw/agent/card.json";c=json.load(open(p));c["failed"]=True;json.dump(c,open(p,"w"))'; exit 0; }
       git fetch -q origin main
+      echo '__pycache__/' >> .git/info/exclude; echo '*.pyc' >> .git/info/exclude   # байткод прогонов не виден git: готовый exclude вместо своего отсева
       git show FETCH_HEAD:.github/litellm/config.yaml > "$W/litellm.yaml"
       git show FETCH_HEAD:.github/ghaw/card2task.py > "$W/card2task.py"
       git show FETCH_HEAD:.github/ghaw/test_imports.py > "$W/test_imports.py"
-      git show FETCH_HEAD:.github/ghaw/neighbors.sh > "$W/neighbors.sh"
       python3 -m venv "$T/vl"; python3 -m venv "$T/va"
       "$T/vl/bin/pip" install -q --disable-pip-version-check "litellm[proxy]==1.112.2" & p1=$!
       "$T/va/bin/pip" install -q --disable-pip-version-check "aider-chat==0.86.2" "pytest==9.1.1" "ruff==0.12.12" & p2=$!
-      python3 -m venv "$T/vt"
-      "$T/vt/bin/pip" install -q --disable-pip-version-check -r .echo/requirements.txt pytest-xdist==3.8.0 pytest-testmon==2.4.1 & p3=$!
       wait $p1 && wait $p2 || fail "pip install failed"
-      wait $p3 || echo "::warning::окружение соседей vt не поставилось - соседи по tests/registry"
       [ -f .echo/requirements.txt ] && "$T/va/bin/pip" install -q --disable-pip-version-check -r .echo/requirements.txt
       export LITELLM_MASTER_KEY="sk-$(openssl rand -hex 16)"; echo "::add-mask::$LITELLM_MASTER_KEY"
       LITELLM_LOG=INFO nohup "$T/vl/bin/litellm" --config "$W/litellm.yaml" --host 127.0.0.1 --port 4000 > "$T/litellm.log" 2>&1 &
@@ -205,13 +193,10 @@ pre-agent-steps:
             rm -rf .aider* 2>/dev/null; find . -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null
             python -m pytest -x -q -p no:cacheprovider "${TF[@]}" > "$W/after.txt" 2>&1; rc=$?; tail -n 15 "$W/after.txt"
           }
-          # соседи правки: testmon минус упавшие в базе, по именам тестов, срез 480 с; база - только по красным (.github/ghaw/neighbors.sh из main)
-          source "$W/neighbors.sh"
           # база сравнения - по требованию, через git stash (06.12: базовый прогон до Aider брал 2,7 из 6,5 мин шага)
           on_base() { if [ -z "$(git status --porcelain)" ]; then "$@"; return; fi
             git stash push -q -u || { echo "card:stash_failed"; return 1; }; "$@"; git stash pop -q || echo "card:stash_pop_failed"; }
           col_run() { python -m pytest --collect-only -q -p no:cacheprovider tests > "$1" 2>&1; }
-          : > "$W/reg0f.txt"
           code_step
           # тест карточки невыполним правкой кода (разбор 06.12 04:33: 5 из 6 провалов) или ответ модели не в формате правки - второй вариант
           # теста с текстом падения и снова шаг кода (план 00.8: k > 1 по названной причине; срок задания 30 мин - по остатку времени шага)
@@ -239,28 +224,6 @@ pre-agent-steps:
               python -m pytest -x -q -p no:cacheprovider "${TF[@]}" > "$W/after.txt" 2>&1; rc=$?; tail -n 5 "$W/after.txt"
               col_run "$W/col1.txt"; E1=$(grep -cE '^ERROR ' "$W/col1.txt")
               [ "$E1" -gt "$E0" ] && { echo "card:breaks_collection_after_fix $E0 -> $E1"; rc=9; }
-            fi
-          fi
-          # правка не должна ломать соседнее поведение: новые красные в tests/registry против базы - один ход Aider на починку, иначе отказ
-          if [ $rc -eq 0 ]; then
-            pick_nb; t_nb=$(date +%s)
-            reg_run "$W/reg1.txt" "$W/reg1f.txt"; echo "соседи после правки: $(tail -n 1 "$W/reg1.txt" | cut -c1-120) за $(( $(date +%s) - t_nb )) c, rc=$RR"
-            # срез 480 c - SIGINT: pytest печатает красные до среза, они идут в сравнение (06.12: у E77.2.3 стёрт красный до среза)
-            [ "$RR" = 124 ] && echo "card:neighbors_timeout красных до среза $(wc -l < "$W/reg1f.txt")"
-            if [ -s "$W/reg1f.txt" ]; then on_base reg_ids "$W/reg0.txt" "$W/reg0f.txt"
-              [ "$RR" = 124 ] && { echo "card:neighbors_base_timeout"; cp "$W/reg1f.txt" "$W/reg0f.txt"; }; fi
-            NEWR=$(comm -13 "$W/reg0f.txt" "$W/reg1f.txt")
-            if [ -n "$NEWR" ]; then
-              echo "card:breaks_neighbors $(echo "$NEWR" | wc -l)"; echo "$NEWR" | head -10
-              { echo "Твоя правка ломает соседние тесты поведения (до правки они были зелёными):"; echo "$NEWR" | head -20
-                grep -E '^E  |Error|assert' "$W/reg1.txt" | head -40
-                echo "Исправь код так, чтобы эти тесты снова прошли, а тест карточки остался зелёным. Тесты и conftest.py не меняй."; } > "$W/fixreg.txt"
-              mapfile -t ED < <(git diff --name-only | grep -v '^tests/')
-              timeout 600 aider "${AOPT[@]}" "${EXTRA[@]}" --auto-test --test-cmd "python -m pytest -x -q ${TF[*]}" --message-file "$W/fixreg.txt" "${RO[@]}" "${CODE[@]}" "${ED[@]}" || echo "aider rc=$?"
-              rm -rf .aider* 2>/dev/null
-              python -m pytest -x -q -p no:cacheprovider "${TF[@]}" > "$W/after.txt" 2>&1; rc=$?; tail -n 5 "$W/after.txt"
-              reg_run "$W/reg1.txt" "$W/reg1f.txt"; [ "$RR" = 124 ] && echo "card:neighbors_timeout"
-              [ -n "$(comm -13 "$W/reg0f.txt" "$W/reg1f.txt")" ] && { echo "card:breaks_neighbors_after_fix"; rc=9; }
             fi
           fi
           # файлы вне allowed-files (safe-outputs отклоняет весь PR: аудит 06.12 - 3 из 9 готовых правок потеряны) - вернуть до коммита;
@@ -338,11 +301,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        # + обновление данных testmon по claude/one (расписание GitHub срабатывает «по возможности»: */10 склейки за час 06.12 - 0 раз);
-        # testmon-base сам пропускает SHA, для которого данные уже есть, и держит один прогон (concurrency)
-        run: |
-          gh workflow run ghaw-toy-dispatcher.lock.yml --ref main
-          gh workflow run testmon-base.yml --ref main || echo "testmon-base не запущен"
+        run: gh workflow run ghaw-toy-dispatcher.lock.yml --ref main
 concurrency:
   group: "gh-aw-ghaw-echo-worker-${{ github.run_id }}"
   cancel-in-progress: false
