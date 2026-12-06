@@ -890,6 +890,14 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
         """U91: the line of this call is closed (the transport's ``close``): a final it opened a question for, seen again by a later call, is a reconnect's repeat."""
         self.call_over[0]=True
 
+    def close(self):
+        """ROW-U09.1.4: log the close code, who closed and the stages of the call."""
+        logger.info('call closed', extra={
+            'close_code': getattr(self, 'close_code', None),
+            'closer': getattr(self, 'closer', None),
+            'stages': list(getattr(self, 'stages', ())),
+        })
+
     def _final_again(self,turn):
         """U91: the final of a question already opened by an EARLIER call of this session (a reconnect, within RECONNECT_WINDOW_S) came again, same turn id and same words: no second question, so no second answer. Remembers this one otherwise."""
         key=getattr(self,'dictation_key',None)
