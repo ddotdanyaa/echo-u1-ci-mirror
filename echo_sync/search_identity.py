@@ -29,6 +29,8 @@ _IGNORABLE = frozenset('говориться быть являться знач�
 _SYNONYMS = {'истратить': 'потратить', 'израсходовать': 'потратить', 'остаться': 'остаться', 'получиться': 'быть', 'стоить': 'стоимость', 'цена': 'стоимость', 'размер': 'ставка'}
 _NEGATIONS = frozenset({'не', 'нет', 'ни'})
 _REFERENCE_WORDS = frozenset({'статья', 'пункт', 'глава', 'счет', 'часть', 'раздел'})   # «статья 19» and «19-я статья» are one reference
+_FROM = frozenset({'из', 'от', 'с', 'со'})      # E87.1: the two ends of a road (the role a place has in the question): where from, where to
+_TO = frozenset({'в', 'во', 'до', 'на', 'к', 'ко'})
 
 
 def _low(text):
@@ -161,6 +163,22 @@ def _protected(atoms):
     return key
 
 
+def _ends(text):
+    """E87.1: the role of each word that stands after «из / от / с» ('from') or «в / до / на / к» ('to'): «из Москвы в Питер» and «из Питера в Москву» have the same words and are two questions.
+    A word with no such preposition has no role (a paraphrase may drop it); only two roles that DIFFER for the same word refuse (``same_meaning``)."""
+    roles, pending = {}, None
+    for atom in _atoms(text)[0]:
+        if atom in _FROM:
+            pending = 'from'
+        elif atom in _TO:
+            pending = 'to'
+        elif atom.isalpha():
+            if pending:
+                roles.setdefault(atom, pending)
+            pending = None
+    return roles
+
+
 def _lcs(a, b):
     row = [0] * (len(b) + 1)
     for x in a:
@@ -221,6 +239,9 @@ def same_meaning(a, b, allow_handoff=None):
         words = lambda atoms: [x for x in atoms if x not in _NEGATIONS and not x.startswith('#') and x.isalpha()]
         wl, wr = words(left), words(right)
         if sorted(wl) != sorted(wr):
+            return False
+        ends_a, ends_b = _ends(a), _ends(b)
+        if any(ends_a[w] != ends_b[w] for w in ends_a.keys() & ends_b.keys()):
             return False
         return wl == wr or _lcs(wl, wr) >= len(wl) - 1
     except Exception:  # noqa: BLE001
