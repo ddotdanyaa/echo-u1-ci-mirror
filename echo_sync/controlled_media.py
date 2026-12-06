@@ -742,6 +742,7 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
     def no_search(self,epoch):
         """F3 (item 2): the transport refused the public lookup of this question - it is personal. The listener is told nothing (it was
         «Ошибка. Повторите вопрос.», and the cloud's answer was then never dictated). What happens depends on the question (round 1):
+        dd54d941 (route_need): a term ECHO must stay silent for (the liquid term of ROW-E869.1) gets no answer plan at all.
 
         - it does not need verification: it goes on the model-knowledge route, and the model, if it asked for a search, is told through the result of
           its delegation that there is none (``_knowledge_action``); one that delegates later is told then (``_delegated_lookup``);
@@ -752,6 +753,16 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
 
         The epoch of a question that has been replaced since is ignored."""
         if epoch!=self.epoch or not self.question_id:return []
+        from .flow_ahead import route_need
+        silent = route_need(self.lookup_query or self.question_text or '', {
+            'scene': (self.state() or {}).get('question', ''),
+            'term': self.lookup_query or self.question_text or '',
+            'answer_stems': [],
+            'must_stay_silent': True,
+        })
+        if silent is None:
+            logger.info('echo-sync decision kind=silent reason=route_need revision=%s', (self.state() or {}).get('revision'))
+            return []
         history=(self.state() or {}).get('history',())
         part=self._part()
         if needs_verification(part,history) or needs_verification(self.lookup_query or '',history) or (self.fast_call and needs_current_data(part,history)):
