@@ -80,6 +80,7 @@ pre-agent-steps:
     with:
       python-version: '3.12'
   - name: данные готового pytest-testmon по claude/one (пишет testmon-base.yml) - для отбора соседей правки
+    id: tmc
     if: steps.stage0.outputs.need_aider == '1'
     uses: actions/cache/restore@v4
     with:
@@ -90,6 +91,7 @@ pre-agent-steps:
     id: aider
     if: steps.stage0.outputs.need_aider == '1'
     env:
+      TMKEY: ${{ steps.tmc.outputs.cache-matched-key }}
       GIGACHAT_API_KEY: ${{ secrets.GIGACHAT_API_KEY }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
@@ -192,10 +194,17 @@ pre-agent-steps:
         else
           EXTRA=(--map-tokens 0); [ ${#CODE[@]} -eq 0 ] && EXTRA=(--map-tokens 2048)
           RO=(); for f in "${TF[@]}"; do RO+=(--read "$f"); done
-          # модули echo_sync из импортов теста - файлы правки (06.12: шаг кода просил «добавьте echo_sync/journal.py»)
-          mapfile -t TIMP < <(python3 -I "$W/test_imports.py" "${TF[@]}" 2>/dev/null)
-          for f in "${TIMP[@]}"; do f=${f//[[:cntrl:]]/}; [ -n "$f" ] || continue; case " ${CODE[*]} " in *" $f "*) ;; *) CODE+=("$f");; esac; done
-          echo "файлы правки: ${CODE[*]:-нет} (из импортов теста ${#TIMP[@]})"
+          # шаг кода: файлы правки - модули и пути из теста карточки (06.12: шаг кода просил «добавьте echo_sync/journal.py»)
+          CODE0=("${CODE[@]}"); ATO=1200
+          code_step() { CODE=("${CODE0[@]}")
+            mapfile -t TIMP < <(python3 -I "$W/test_imports.py" "${TF[@]}" 2>/dev/null)
+            for f in "${TIMP[@]}"; do f=${f//[[:cntrl:]]/}; [ -n "$f" ] || continue; case " ${CODE[*]} " in *" $f "*) ;; *) CODE+=("$f");; esac; done
+            echo "файлы правки: ${CODE[*]:-нет} (из импортов теста ${#TIMP[@]})"
+            timeout "$ATO" aider "${AOPT[@]}" "${EXTRA[@]}" --auto-test --test-cmd "python -m pytest -x -q ${TF[*]}" \
+              --auto-lint --lint-cmd "python: ruff check --select F821,F822,F823" --message-file "$W/task_code.txt" "${RO[@]}" "${CODE[@]}" || echo "aider rc=$?"
+            rm -rf .aider* 2>/dev/null; find . -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null
+            python -m pytest -x -q -p no:cacheprovider "${TF[@]}" > "$W/after.txt" 2>&1; rc=$?; tail -n 15 "$W/after.txt"
+          }
           # соседи правки: testmon минус упавшие в базе, по именам тестов, срез 480 с; база - только по красным (.github/ghaw/neighbors.sh из main)
           source "$W/neighbors.sh"
           # база сравнения - по требованию, через git stash (06.12: базовый прогон до Aider брал 2,7 из 6,5 мин шага)
@@ -203,10 +212,19 @@ pre-agent-steps:
             git stash push -q -u || { echo "card:stash_failed"; return 1; }; "$@"; git stash pop -q || echo "card:stash_pop_failed"; }
           col_run() { python -m pytest --collect-only -q -p no:cacheprovider tests > "$1" 2>&1; }
           : > "$W/reg0f.txt"
-          timeout 1200 aider "${AOPT[@]}" "${EXTRA[@]}" --auto-test --test-cmd "python -m pytest -x -q ${TF[*]}" \
-            --auto-lint --lint-cmd "python: ruff check --select F821,F822,F823" --message-file "$W/task_code.txt" "${RO[@]}" "${CODE[@]}" || echo "aider rc=$?"
-          rm -rf .aider* 2>/dev/null; find . -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null
-          python -m pytest -x -q -p no:cacheprovider "${TF[@]}" > "$W/after.txt" 2>&1; rc=$?; tail -n 15 "$W/after.txt"
+          code_step
+          # тест карточки невыполним правкой кода (разбор 06.12 04:33: 5 из 6 провалов) или ответ модели не в формате правки - второй вариант
+          # теста с текстом падения и снова шаг кода (план 00.8: k > 1 по названной причине; срок задания 30 мин - по остатку времени шага)
+          if [ $rc -ne 0 ] && [ "$MODE" = card ] && [ $SECONDS -lt 900 ]; then
+            echo "card:retry_test rc=$rc за $SECONDS c"
+            { cat "$W/task_test.txt"; echo; echo "Прошлый вариант этого теста не удалось сделать зелёным правкой кода проекта. Его падение:"; grep -E '^E  |Error|assert' "$W/after.txt" | head -12
+              echo "Ответ модели, правившей код:"; tail -n 20 /tmp/aider/chat.history.md | grep -vE '^(<<<<<<<|=======|>>>>>>>)' | cut -c1-300; echo "Напиши тест заново по тем же правилам, без этой ошибки."; } > "$W/task_test2.txt"
+            cp "$TEST_PATH" "$W/t_old.py" 2>/dev/null; git checkout -q -- .; git clean -fdq; mkdir -p "$(dirname "$TEST_PATH")"
+            timeout 600 aider "${AOPT[@]}" --edit-format whole --no-auto-test --map-tokens 2048 --message-file "$W/task_test2.txt" "${RC[@]}" --read "$W/t_old.py" "$TEST_PATH" || true
+            [ -s "$TEST_PATH" ] && { cp "$TEST_PATH" "$W/t.py"; git checkout -q -- .; git clean -fdq; mkdir -p "$(dirname "$TEST_PATH")"; cp "$W/t.py" "$TEST_PATH"; }
+            timeout 180 python -m pytest -x -q -p no:cacheprovider "${TF[@]}" > "$W/base.txt" 2>&1; rc=$?; tail -n 8 "$W/base.txt"; ATO=$(( 1300 - SECONDS )); [ $ATO -gt 600 ] && ATO=600
+            if [ -s "$TEST_PATH" ] && [ $rc -ne 0 ] && [ $ATO -gt 180 ] && uses_project "$TEST_PATH"; then code_step; else echo "card:retry_test_unusable rc=$rc ATO=$ATO"; rc=8; fi
+          fi
           # правка не должна ломать сбор чужих тестов (05.12: ImportError при сборе - пачка Trunk красная в 17 частях)
           if [ $rc -eq 0 ]; then
             col_run "$W/col1.txt"; E1=$(grep -cE '^ERROR ' "$W/col1.txt")
@@ -226,7 +244,7 @@ pre-agent-steps:
           # правка не должна ломать соседнее поведение: новые красные в tests/registry против базы - один ход Aider на починку, иначе отказ
           if [ $rc -eq 0 ]; then
             pick_nb; t_nb=$(date +%s)
-            reg_run "$W/reg1.txt" "$W/reg1f.txt"; echo "соседи после правки: $(tail -n 1 "$W/reg1.txt" | cut -c1-120) за $(( $(date +%s) - t_nb )) c"
+            reg_run "$W/reg1.txt" "$W/reg1f.txt"; echo "соседи после правки: $(tail -n 1 "$W/reg1.txt" | cut -c1-120) за $(( $(date +%s) - t_nb )) c, rc=$RR"
             # срез 480 c - SIGINT: pytest печатает красные до среза, они идут в сравнение (06.12: у E77.2.3 стёрт красный до среза)
             [ "$RR" = 124 ] && echo "card:neighbors_timeout красных до среза $(wc -l < "$W/reg1f.txt")"
             if [ -s "$W/reg1f.txt" ]; then on_base reg_ids "$W/reg0.txt" "$W/reg0f.txt"
@@ -328,7 +346,7 @@ jobs:
 concurrency:
   group: "gh-aw-ghaw-echo-worker-${{ github.run_id }}"
   cancel-in-progress: false
-timeout-minutes: 30
+timeout-minutes: 45
 strict: true
 ---
 
