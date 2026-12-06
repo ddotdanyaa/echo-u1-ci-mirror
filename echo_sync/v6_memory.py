@@ -46,7 +46,8 @@ START = {'chars': 4000,            # the card is never longer
          'exchanges': 6,           # the newest exchanges word for word (the old HISTORY_EXCHANGES)
          'reply_chars': 600,       # each side of an exchange (the old HISTORY_CHARS)
          'window': 15,             # one-research (OWNER_REQUIREMENTS U-new-8): the last utterances of both sides in spoken order, what the exchanges did not show (interview-copilot app.js:487: 15)
-         'window_share': 0.25,     # the window takes at most this share of the budget: retrieval and exact things below keep their room
+         'window_share': 0.4,      # the window takes at most this share of the budget (U138: all of the last 15 stand in it, each line clipped to its part of the share); retrieval and exact things above it have been placed already and keep their room
+         'window_line_min': 48,    # a window line is never clipped below this many characters (its head with the time and the speaker included): below it the oldest lines of the window go, as before
          'brief_chars': 520,       # the window before it, one line: each utterance's head (HF speech-to-speech chat.py:1373 summarises older turns; here extractive, no model)
          'brief_head': 28,         # characters of each utterance in the brief
          'unanswered': 3,          # said and not answered since the last answer, shown as the old block showed them
@@ -484,8 +485,10 @@ def _assemble(proj, start, question, budget, step, n_lines, line_chars, pinned, 
     gone |= _superseded(rows, set(win) | set(got) | set(exact), common)      # the old value that a later row of the room corrects is not told as a fact in force here either
     win = [i for i in win if i not in gone]
     pairs, norms = [], set()
+    room = min(b.budget - b.used, int(budget * START['window_share'])) - len(HEAD['window']) - (2 if b.sections else 0)
+    per = max(START['window_line_min'], room // max(1, len(win)) - 1)      # U138: the last 15 are ALL in the window: when whole lines would not fit the share, every line is clipped to its equal part of it (window() keeps the clues), not the oldest dropped
     for i in reversed(win):              # the same words twice are not shown twice (as ``_place``): the newest stands
-        line = _line(rows[i], start, line_chars)
+        line = _line(rows[i], start, min(line_chars, per))
         if line and rows[i].norm not in norms:
             norms.add(rows[i].norm)
             pairs.append((i, line))
