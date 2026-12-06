@@ -584,6 +584,10 @@ class EchoEngine:
             latest = self._read_state(db, session_id)
         return bool(latest and latest.get('revision') == revision and latest.get('pending_turn') == turn_id)
 
+    def replay_e091_gaps(self, path):
+        """ROW-E08.3.r1: replay the R1-R4 event stream from ``path`` and return the reply state dict (see module ``replay_e091_gaps``)."""
+        return replay_e091_gaps(path)
+
     def state(self, session_id):
         with self._db() as db:
             return self._read_state(db, session_id)
