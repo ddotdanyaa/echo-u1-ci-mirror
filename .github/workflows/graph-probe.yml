@@ -1,0 +1,47 @@
+# Временная проба (координатор 06.12): почему aff_tests (fast_tests.sh) не нашёл тестов-соседей правки echo_sync/fast_text.py (PR 307).
+# Те же команды ruff, что в aff_tests; после разбора файл удаляется.
+name: graph-probe
+on:
+  workflow_dispatch:
+    inputs:
+      ref: {default: 'claude/one', type: string}
+      file: {default: 'echo_sync/fast_text.py', type: string}
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ inputs.ref }}', persist-credentials: false, fetch-depth: 1}
+      - env: {F: '${{ inputs.file }}'}
+        run: |
+          set +e
+          pip install -q ruff==0.12.12
+          ruff --version
+          srcs=$(find tests -name '*.py' ! -name 'test_*' ! -name 'conftest.py' -printf '%h\n' 2>/dev/null | LC_ALL=C sort -u | sed "s/.*/'&'/" | paste -sd, -)
+          echo "src dirs: $(echo "$srcs" | tr ',' '\n' | wc -l)"
+          g=(--config "analyze.direction = 'dependents'" --config "analyze.detect-string-imports = true" --config "src = ['.'${srcs:+, $srcs}]" .)
+          ruff analyze graph "${g[@]}" > /tmp/g1.json 2> /tmp/g1.err; echo "plain rc=$?"; tail -n 3 /tmp/g1.err
+          ruff analyze graph --preview "${g[@]}" > /tmp/g2.json 2> /tmp/g2.err; echo "preview rc=$?"; tail -n 3 /tmp/g2.err
+          echo "$F" > /tmp/changed.lst
+          for j in /tmp/g1.json /tmp/g2.json; do
+          python3 -I - "$j" /tmp/changed.lst "$F" <<'PY'
+          import json, os, sys
+          try: raw = json.load(open(sys.argv[1], encoding="utf8"))
+          except Exception as e: print(sys.argv[1], "не JSON:", e); raise SystemExit
+          rel = lambda p: os.path.relpath(p).replace(os.sep, "/") if os.path.isabs(p) else p.replace("\\", "/")
+          ks = list(raw)[:3]; print(sys.argv[1], "ключей", len(raw), "пример", ks)
+          g = {rel(k): [rel(x) for x in v] for k, v in raw.items()}
+          f = sys.argv[3]; print("ключ есть:", f in g, "прямых зависимых:", len(g.get(f, [])), g.get(f, [])[:15])
+          print("рёбер всего:", sum(len(v) for v in g.values()), "ключей tests/:", sum(1 for k in g if k.startswith("tests/")))
+          hnm = "tests/helpers_night_memory.py"; print("helpers_night_memory: ключ", hnm in g, "зависимых", len(g.get(hnm, [])), g.get(hnm, [])[:8])
+          seen, todo = set(), [f]
+          while todo:
+              for d in g.get(todo.pop(), []):
+                  if d not in seen: seen.add(d); todo.append(d)
+          t = sorted(x for x in seen if x.startswith("tests/") and os.path.basename(x).startswith("test_") and x.endswith(".py") and os.path.isfile(x))
+          print("замыкание:", len(seen), "тестов:", len(t), t[:10])
+          PY
+          done
