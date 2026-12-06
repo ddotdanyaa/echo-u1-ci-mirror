@@ -3,6 +3,9 @@ name: GHAW Toy Dispatcher
 description: "Событийный диспетчер очереди gh-aw (пулы toy и echo) - просит у планировщика запустить следующие задачи (work_queue_dispatch_next), модель не нужна. Подачу задач делает оператор очереди (submit-graph)."
 on:
   workflow_dispatch:
+  # страховка тянущей раздачи: когда пул echo стоит на пределе, исполнители не завершаются и не будят диспетчер - его будит расписание
+  schedule:
+    - cron: '*/10 * * * *'
   workflow_run:
     workflows: ["GHAW Toy Worker", "GHAW Echo Worker"]
     types: [completed]
@@ -10,6 +13,8 @@ on:
   bots: ["github-actions[bot]"]
 permissions:
   contents: read
+  pull-requests: read
+  actions: read
 environment: agents
 engine:
   id: gemini
@@ -34,7 +39,28 @@ steps:
         const path = require("node:path"), fs = require("node:fs"), crypto = require("node:crypto");
         const { INTENT_VERSION, stageIntent } = require(path.join(process.env.RUNNER_TEMP, "gh-aw/actions/work_queue_intents.cjs"));
         const file = path.join(process.env.RUNNER_TEMP, "gh-aw/safeoutputs/work-queue/work-queue.intents.jsonl");
-        for (const pool of ["toy", "echo"]) stageIntent(file, { version: INTENT_VERSION, intent_id: `intent:${crypto.randomUUID()}`, kind: "dispatch_next", parameters: { pool, max_claims: 20, max_dispatches: 20 } });
+        // Тянущая раздача (канбан): пул echo получает исполнителей, пока PR в очереди Trunk плюс исполнители в пути меньше двух
+        // полных волн проверки Trunk (пачка 8 x 2 пачки одновременно x 2). Сверх этого PR часами стоят в очереди, а исполнители
+        // занимают машины, нужные проверке Trunk (20 мест аккаунта). 06.12 06:30: 70 PR в очереди, 41 исполнитель в пути,
+        // проверки Trunk ждали машину 2-10 мин, слито 8 в час. Предел считается из настроек Trunk, а не подбирается руками.
+        const { owner, repo } = context.repo;
+        const WIP = 8 * 2 * 2;
+        let echo = 20;
+        try {
+          const prs = await github.paginate(github.rest.pulls.list, { owner, repo, state: "open", base: "claude/one", per_page: 100 });
+          const queued = prs.filter(p => p.labels.some(l => l.name === "trunk-merge-queue-submit")).length;
+          let inflight = 0;
+          // pending не считается: у таких запусков PR уже есть, ждёт только итог gh-aw (задание conclusion идёт по одному на пул)
+          for (const status of ["requested", "waiting", "queued", "in_progress"]) {
+            const r = await github.rest.actions.listWorkflowRuns({ owner, repo, workflow_id: "ghaw-echo-worker.lock.yml", status, per_page: 1 });
+            inflight += r.data.total_count;
+          }
+          echo = Math.max(0, Math.min(20, WIP - queued - inflight));
+          core.info(`echo: PR в очереди Trunk ${queued}, исполнителей в пути ${inflight}, предел ${WIP} -> выдать ${echo}`);
+        } catch (e) { core.warning(`подсчёт очереди Trunk не удался (${e.message}) - выдача как раньше`); }
+        for (const [pool, n] of [["toy", 20], ["echo", echo]]) {
+          if (n > 0) stageIntent(file, { version: INTENT_VERSION, intent_id: `intent:${crypto.randomUUID()}`, kind: "dispatch_next", parameters: { pool, max_claims: n, max_dispatches: n } });
+        }
         fs.mkdirSync("/tmp/gh-aw/agent", { recursive: true });
         fs.writeFileSync("/tmp/gh-aw/agent/harness.sh", "#!/bin/bash\necho '{\"type\":\"result\",\"status\":\"success\",\"stats\":{}}'\n", { mode: 0o755 });
 concurrency:
