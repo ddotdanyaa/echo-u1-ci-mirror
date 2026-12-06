@@ -23,7 +23,9 @@ permissions:
   contents: write
   actions: write
 concurrency:
-  group: ghaw-submit-cards
+  # у группы с cancel-in-progress: false всё равно одно ожидающее место: новая подача вытесняла ожидающую (06.12, подача A7 run 47687203621 отменена).
+  # Подача идемпотентна (тот же graph_id+node_key gh-aw отбрасывает как повтор, карточки с Work в журнале не подаются), поэтому группа на запуск - никто никого не отменяет.
+  group: ghaw-submit-cards-${{ github.run_id }}
   cancel-in-progress: false
 jobs:
   submit:
