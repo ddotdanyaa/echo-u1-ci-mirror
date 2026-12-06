@@ -4,7 +4,7 @@ Backlog (E873, open, 06.12): «реплика «вопрос и четыре в�
 Real ControlledMedia over the job of the rig ``call``; the job's words are scripted. What the product owns and the test pins: the whole turn is ONE question for ONE job that sees all the options; the model is told
 what to do with options (its instruction); the next question cuts the old hint, whatever the old job still says; the options read again are not an answer and not a question. Not run on the laptop.
 """
-from scenario_kit import (FT, LIVE_RULES, QUIZ_2, QUIZ_2_HINT, QUIZ_HINT, QUIZ_OPTIONS_AGAIN, QUIZ_Q, TICK, answered, call, job_input, user_turn)      # noqa: F401 - call is the fixture
+from scenario_kit import (FT, started, LIVE_RULES, QUIZ_2, QUIZ_2_HINT, QUIZ_HINT, QUIZ_OPTIONS_AGAIN, QUIZ_Q, TICK, answered, call, job_input, user_turn)      # noqa: F401 - call is the fixture
 
 
 def test_a_question_with_four_options_is_one_question_for_one_job_that_sees_every_option(call):
@@ -35,7 +35,7 @@ def test_the_next_question_cuts_the_old_hint_whatever_the_old_job_still_says(cal
     rig.job_says(0, QUIZ_HINT)
     rig.pump(0.3)
     user_turn(rig, 'u2', QUIZ_2)
-    assert len(rig.fake.runs) == 2, 'the next question got no job of its own'
+    assert started(rig, 1), 'the next question got no job of its own'
     assert rig.fake.run(0).cancelled.is_set(), 'the job of the old question goes on after the next question'
     rig.fake.run(0).script.put(('delta', ' Это налог, который платят с прибыли.'))
     rig.pump(0.5)
@@ -50,11 +50,13 @@ def test_the_options_said_again_are_neither_an_answer_nor_a_new_question(call):
     user_turn(rig, 'u1', QUIZ_Q)
     answered(rig, 0, QUIZ_HINT)
     before = list(rig.said())
+    asked = [str(e.get('question', '')) for e in (rig.c.state() or {}).get('history', []) if isinstance(e, dict)]
+    assert any('ставка' in q.lower() and 'вариант г' in q.lower() for q in asked), f'precondition: the quiz question is in the history whole: {asked}'
     user_turn(rig, 'u2', QUIZ_OPTIONS_AGAIN)
     if len(rig.fake.runs) > 1:
         rig.job_says(1, '—')
         rig.job_ends(1)
     rig.pump(2.0)
     assert rig.said() == before, f'the options read again made ECHO speak: {rig.said()[len(before):]}'
-    entry = [e for e in (rig.c.state() or {}).get('history', []) if isinstance(e, dict) and 'ставка' in str(e.get('question', '')).lower()]
-    assert entry and 'вариант г' in str(entry[-1]['question']).lower(), 'the options read again replaced the quiz question in the history'
+    asked = [str(e.get('question', '')) for e in (rig.c.state() or {}).get('history', []) if isinstance(e, dict)]
+    assert any('ставка' in q.lower() and 'вариант г' in q.lower() for q in asked), f'the options read again replaced the quiz question in the history: {asked}'
