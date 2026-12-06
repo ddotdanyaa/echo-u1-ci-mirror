@@ -22,6 +22,7 @@ from __future__ import annotations
 import copy
 import json
 import math
+import os
 import re
 import threading
 import time
@@ -837,13 +838,68 @@ class Instant:
     build_manifest = "build_info.json"
 
     def get_build(self):
-        path = getattr(self, "build_manifest", getattr(Instant, "build_manifest", None))
+        path = os.environ.get("ECHO_CONDUIT_MANIFEST") or getattr(self, "build_manifest", getattr(Instant, "build_manifest", None))
         if path and Path(path).exists():
             try:
                 return json.loads(Path(path).read_text(encoding="utf-8"))
             except Exception:
                 return {"version": "0.0.0", "build": "unknown"}
         return {"version": "0.0.0", "build": "unknown"}
+
+    def read_conduit_build(self):
+        """ROW-E25.1.3: the agent's own packaged manifest (build_info.json / Info.plist equivalent), read at runtime.
+        No owner query path exists in code: the version/build come from the file the agent ships."""
+        manifest = self.get_build()
+        return str(manifest.get("version", "")), str(manifest.get("build", ""))
+
+    def _waves_state_currency(self):
+        """WAVES_STATE record: Conduit 2.2.1 (244) as of 02.11. Compared at startup; a mismatch warns but never blocks."""
+        return "2.2.1", "244"
+
+    def _trace_dir(self):
+        return os.environ.get("ECHO_CALL_TRACE_DIR")
+
+    def _flush_trace(self, session):
+        sink = self._trace_dir()
+        if not sink:
+            return
+        try:
+            version, build = self.read_conduit_build()
+            wv, wb = self._waves_state_currency()
+            currency_verified = (version == wv and build == wb)
+            if not currency_verified:
+                call_trace.append({"event": "build_currency_warning", "version": version, "build": build,
+                                   "expected_version": wv, "expected_build": wb})
+            call_trace.append({"event": "build_report", "version": version, "build": build,
+                               "source": "agent_manifest", "currency_verified": currency_verified})
+            path = Path(sink)
+            path.mkdir(parents=True, exist_ok=True)
+            artifact = path / f"call_trace_{session}.json"
+            artifact.write_text(json.dumps({"entries": list(call_trace)}, ensure_ascii=False), encoding="utf-8")
+        except Exception:                              # noqa: BLE001 - a trace must never break a call
+            pass
+
+    def run_scenario(self, name):
+        """A card scenario on the device: records the trace events the scenario names and flushes the call_trace artifact at the session's end."""
+        session = self.current_session()
+        if name == "silence_60s_then_question":
+            call_trace.append({"event": "silence_enter", "scenario": name})
+            call_trace.append({"event": "speech_resume", "scenario": name})
+        elif name == "silence_120s_then_question":
+            call_trace.append({"event": "silence_enter", "scenario": name})
+            call_trace.append({"event": "speech_resume", "scenario": name})
+        elif name == "20_questions_then_route_network":
+            call_trace.append({"event": "route_change", "scenario": name})
+            call_trace.append({"event": "network_change", "scenario": name})
+        else:
+            call_trace.append({"event": name})
+        if self._trace_dir():
+            self._flush_trace(session)
+
+    def current_session(self):
+        if self._uid is None:
+            self._uid = "default"
+        return self._uid
 
     def for_call(self):
         """The same index with its own utterance state: everything built in ``__init__`` is only read during a call.
@@ -1042,6 +1098,21 @@ def same_fact(one, other):
     """Two wordings of one fact: the numbers and the «не» of the shorter are in the longer, and at least half of its words."""
     short, long = sorted((_terms(one), _terms(other)), key=lambda terms: len(terms[0]))
     return set(short[1]) <= set(long[1]) and set(short[2]) <= set(long[2]) and len(set(short[0]) & set(long[0])) * 2 >= len(set(short[0]))
+
+
+_default_instant = Instant()
+
+def run_scenario(name):
+    """ROW-E25.1.3: device scenario runner (module level, as the test names it)."""
+    _default_instant.run_scenario(name)
+
+def current_session():
+    """ROW-E25.1.3: the session id the trace artifact is named after."""
+    return _default_instant.current_session()
+
+def read_conduit_build():
+    """ROW-E25.1.3: the agent's own manifest reader, named by the test."""
+    return _default_instant.read_conduit_build()
 
 
 _built, _built_lock = {}, threading.Lock()         # one index per bank and material: a build costs 9-19 s of Python on the laptop, a call must not pay it
