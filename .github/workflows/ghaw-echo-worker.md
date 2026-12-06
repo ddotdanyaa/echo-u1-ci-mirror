@@ -332,7 +332,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh workflow run ghaw-toy-dispatcher.lock.yml --ref main
+        # + обновление данных testmon по claude/one (расписание GitHub срабатывает «по возможности»: */10 склейки за час 06.12 - 0 раз);
+        # testmon-base сам пропускает SHA, для которого данные уже есть, и держит один прогон (concurrency)
+        run: |
+          gh workflow run ghaw-toy-dispatcher.lock.yml --ref main
+          gh workflow run testmon-base.yml --ref main || echo "testmon-base не запущен"
 concurrency:
   group: "gh-aw-ghaw-echo-worker-${{ github.run_id }}"
   cancel-in-progress: false
