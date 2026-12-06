@@ -128,6 +128,7 @@ jobs:
               payload = {"card": card, "card_id": card.get("card_id"), "title": card.get("title"), "target": "claude/one",
                          "effect_contract": {"outputs": [{"max": 1, "min": 1, "type": "create_pull_request"}], "version": 1},
                          "resource_scope": {"resources": [{"host": "github.com", "repository": "ddotdanyaa/echo-u1-ci-mirror", "repository_id": "1461611779"}], "version": 1}}
+              if card.get("patch"): payload["patch_path"] = card["patch"]   # ступень 0 исполнителя берёт готовый дифф (путь R, queue/port) из factory-gates
               wid = hashlib.sha256(json.dumps({"graph_id": g, "node_key": nk}, separators=(",", ":"), sort_keys=True, ensure_ascii=False).encode()).hexdigest()
               nodes.append(({"kind": "Work", "work_id": wid, "graph_id": g, "node_key": nk, "pool": "echo", "priority": int(pr),
                              "fairness_key": "", "worker_profile": "ghaw-echo-worker", "payload": payload, "depends_on": []}, (cid, pr, nk, path)))
@@ -145,7 +146,7 @@ jobs:
               # пачку не приняли целиком (например, тот же узел с другим содержимым) - эта пачка по одной готовой submit-work
               echo "submit-graph отказ: $(tail -c 300 /tmp/out.txt)"
               while IFS=$'\t' read -r id pr nk f; do
-                jq '{card: ., card_id: .card_id, title: .title, target: "claude/one",
+                jq '{card: ., card_id: .card_id, title: .title, target: "claude/one", patch_path: .patch,
                      effect_contract: {outputs: [{max: 1, min: 1, type: "create_pull_request"}], version: 1},
                      resource_scope: {resources: [{host: "github.com", repository: "ddotdanyaa/echo-u1-ci-mirror", repository_id: "1461611779"}], version: 1}}' "$f" > /tmp/w.json
                 if gh-aw work-queue --repo "$GH_REPO" submit-work --file /tmp/w.json --worker-profile ghaw-echo-worker \
