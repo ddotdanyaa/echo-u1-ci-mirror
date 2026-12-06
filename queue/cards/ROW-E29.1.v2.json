@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E29.1.v2",
+ "source_row": "E29.1",
+ "title": "E29.1: правка кода по готовому охранному тесту test_v_E29_1.py",
+ "description": "Строка E29.1: законченное придаточное после главной части не держится как открытый хвост.",
+ "details": "Тест строки - готовый tests/verify/kind_b/test_v_E29_1.py (охранный тест verify, исправлен 06.12: правило отпуска проверяется через ControlledMedia._utterance_over). На вершине claude/one 57d4d963: прошло 28, упало 2 - test_a_finished_clause_after_a_head_is_not_held: «что будет если не платить налоги» и «это нужно чтобы платить меньше» не отпускаются после EAR_RELEASE_SILENCE_SECONDS (0,9 с) тишины, правило держит их как открытый хвост до EAR_TAIL_SILENCE_SECONDS (2,5 с). Нужно: придаточное с «если/чтобы», у которого есть своя главная часть перед ним и глагол после союза, - законченная фраза (отпуск через 0,9 с); придаточное без главной части («если он опоздает») остаётся открытым хвостом (2,5 с). Место: echo_sync/classifier.py, функция open_tail. Правь только код продукта; тест и помощники тестов не меняй; соседний тест test_new_pairs_through_the_controller (28 случаев) должен остаться зелёным.",
+ "testStrategy": "pytest tests/verify/kind_b/test_v_E29_1.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/kind_b/test_v_E29_1.py"
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 1,
+ "rejected_sig": "",
+ "status": "ready"
+}

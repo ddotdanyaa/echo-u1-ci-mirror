@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-U138.v2",
+ "source_row": "U138",
+ "title": "U138: правка кода по готовому охранному тесту test_v_U138.py",
+ "description": "Строка U138: память всегда включена, ключа выключения памяти нет.",
+ "details": "Тест строки - готовый tests/verify/memory/test_v_U138.py. Профиль выпуска держит память включённой (conversation_ledger='memory'), а в echo_sync/settings.py DEFAULTS стоит conversation_ledger='off': test_no_setting_switches_the_memory_off красный. Нужно: значение по умолчанию conversation_ledger='memory' (как в профиле выпуска), в DEFAULTS нет ключей памяти со значениями on/off/True/False. Затем добейся, чтобы и два других теста файла стали зелёными (факт 5-й минуты используется на 40-й; последние 15 реплик целиком в запросе, 15 до них - одной строкой справки). Тесты и помощники тестов не меняй.",
+ "testStrategy": "pytest tests/verify/memory/test_v_U138.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/memory/test_v_U138.py"
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 4,
+ "rejected_sig": "",
+ "status": "ready"
+}
