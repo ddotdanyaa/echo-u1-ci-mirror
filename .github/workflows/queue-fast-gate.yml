@@ -1,0 +1,70 @@
+# Ворота быстрых тестов для PR, которые уже стоят в очереди Trunk (план 00.8: ворота PR по соседям). Запуск руками (dispatch).
+# Новые PR проверяет сам исполнитель (.github/ghaw/fast_tests.sh); этот запуск чистит очередь от PR, собранных до этой проверки:
+# замер 06.12 03-07 UTC - Trunk выкинул за тесты 8 PR из 34, пачка из 8 почти всегда делилась, 41 PR ждали деления пачки.
+# PR = refs/pull/N/merge (PR, слитый GitHub с claude/one); новые красные - красные на нём и зелёные на его первом родителе.
+# PR с новыми красными закрывается, карточка подаётся заново (ghaw-submit-cards, как в trunk-fail-to-pr-fix).
+name: queue-fast-gate
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pull-requests: write
+  actions: write
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      prs: ${{ steps.l.outputs.prs }}
+    steps:
+      - id: l
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          p=$(gh pr list -R "$GITHUB_REPOSITORY" --base claude/one --label trunk-merge-queue-submit --state open -L 250 --json number --jq '[.[].number]')
+          echo "PR в очереди: $p"; echo "prs=$p" >> "$GITHUB_OUTPUT"
+  gate:
+    needs: list
+    if: needs.list.outputs.prs != '[]' && needs.list.outputs.prs != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        pr: ${{ fromJSON(needs.list.outputs.prs) }}
+    env:
+      PR: ${{ matrix.pr }}
+      W: /tmp/gate
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/pull/${{ matrix.pr }}/merge
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: .echo/requirements.txt
+      - run: python -m pip install -q --disable-pip-version-check -r .echo/requirements.txt pytest-xdist==3.8.0
+      - name: быстрые тесты PR против его базы
+        env:
+          CLOSE_TOKEN: ${{ secrets.GH_AW_GITHUB_TOKEN }}
+        run: |
+          set +e; mkdir -p "$W"
+          git fetch -q --depth=1 origin main && git show FETCH_HEAD:.github/ghaw/fast_tests.sh > "$W/fast_tests.sh"
+          source "$W/fast_tests.sh"; gate_pr
+          [ -s "$W/new.ids" ] || exit 0
+          n=$(grep -c . "$W/new.ids")
+          { echo "Ворота быстрых тестов: правка ломает тесты проекта ($n шт.), на claude/one они проходят:"; head -n 15 "$W/new.ids" | sed 's/^/- /'
+            echo; echo "PR закрыт, карточка уходит в очередь заново: исполнитель теперь сам гоняет эти тесты до PR."; } > "$W/c.md"
+          GH_TOKEN="$CLOSE_TOKEN" gh pr close "$PR" -R "$GITHUB_REPOSITORY" --comment "$(cat "$W/c.md")"
+  resubmit:
+    needs: [list, gate]
+    if: always() && needs.list.outputs.prs != '[]' && needs.list.outputs.prs != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ghaw-submit-cards.yml --ref main -R "$GITHUB_REPOSITORY"
