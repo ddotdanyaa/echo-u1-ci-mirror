@@ -78,7 +78,6 @@ from .pcm_trim import trim_leading_silence
 from .loop_guard import EarTap,SharedOnset,WakeTicker
 from . import warm
 from .sapi_worker import profile_sapi_worker, lang_ssml
-from .settings import CALL_SETTINGS, DEFAULTS as SETTING_DEFAULTS, SETTINGS_FILE, load as load_settings, resolve as resolve_settings, timer_policy_check
 
 def keep_worker_resident(worker):
     """Pin the shared SAPI worker for the life of the server; returns at once (safe on the event loop).
