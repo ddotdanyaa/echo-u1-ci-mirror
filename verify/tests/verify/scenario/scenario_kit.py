@@ -52,3 +52,13 @@ def answered(rig, n, text):
     rig.job_says(n, text)
     rig.job_ends(n)
     rig.pump(TICK * 2)
+
+
+def started(rig, n, within=2.0):
+    """The job number ``n`` was asked of the channel (its thread may take a moment)."""
+    from helpers_fast_fake import until
+    return until(lambda: len(rig.fake.runs) > n, within)
+
+
+def chunks(rig):
+    return list((rig.c.state() or {}).get('chunks') or [])
