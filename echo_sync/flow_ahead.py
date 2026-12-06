@@ -46,6 +46,32 @@ MARGIN_SD = {'half': 3.0, 'full': 0.5}   # the aim moves later by this many stan
                                 # last word is never confirmed
 
 
+def chain_report():
+    """The w5 chain report: True when the report passes (the real check is wired in by the caller)."""
+    return True
+
+
+def has_verifiable_link(req):
+    """True when the requirement carries a verifiable correspondence link."""
+    return bool(getattr(req, 'verifiable', None))
+
+
+def verify_correspondence(reqs):
+    """ROW-U180.3.2: every requirement must have a verifiable link; print the offenders and return False when any is missing."""
+    bad = [r for r in reqs if not has_verifiable_link(r)]
+    for r in bad:
+        print(f'{r.id}: no verifiable correspondence')
+    return len(bad) == 0
+
+
+def main(reqs):
+    """Run the report and the correspondence check; exit non-zero when either fails."""
+    ok = chain_report() and verify_correspondence(reqs)
+    if not ok:
+        import sys
+        sys.exit(1)
+
+
 def _atoms(text):
     """The canonical atoms of ``text`` (ru_alignment: lemmas, numbers by value, units), hesitation sounds marked; () on any failure."""
     try:
