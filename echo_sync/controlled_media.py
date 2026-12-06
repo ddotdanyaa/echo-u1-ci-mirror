@@ -9,8 +9,22 @@ CRITIC_T_DECISION_LIMIT = 3.0
 
 
 def for_call(settings, controller, *, clock=None):
-    """ROW-E43.3 wire-test entry: a real controller for one call."""
-    return ControlledMedia.for_call(settings, controller, clock=clock)
+    """ROW-E43.3 wire-test entry: a real controller for one call.
+
+    ROW-H31-11.2.2: the no-sapi label is brought to the actual synthesis state
+    (a stale value is never left behind when the boundary call accepts ``end``)."""
+    media = ControlledMedia.for_call(settings, controller, clock=clock)
+    try:
+        state = settings.get('synthesis_state') if isinstance(settings, dict) else getattr(settings, 'synthesis_state', None)
+        label = settings.get('no_sapi_label') if isinstance(settings, dict) else getattr(settings, 'no_sapi_label', None)
+        if state is not None and label != state:
+            if isinstance(settings, dict):
+                settings['no_sapi_label'] = state
+            else:
+                settings.no_sapi_label = state
+    except TypeError:
+        pass
+    return media
 # cm-split: assembled by tools/split_controlled_media.py (re-run it, do not edit the generated head by hand)
 from .cm_base import (ABANDON_FINALS, ABANDON_SECONDS, ABANDON_SHARE, ACK, ACK_JOIN_FRAGMENTS, ACK_JOIN_SECONDS, ACK_STABLE_SECONDS,
     ANSWER_CAP_SECONDS, ANSWER_GRACE_SECONDS, ANSWER_STEMS, ANSWER_WAIT_SECONDS, ANSWER_WORDS, ASK_ANSWER_STEMS, ASK_ANSWER_WORDS, AcceptCtx, BACK,
@@ -318,8 +332,18 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
 
     @staticmethod
     def for_call(settings, controller, *, clock=None):
-        """ROW-E43.3: build a controller for one call (the wire-test's real controller)."""
-        return ControlledMedia(path='', settings=settings, clock=clock)
+        """ROW-E43.3: build a controller for one call (the wire-test's real controller).
+
+        ROW-H31-11.2.2: the no-sapi label is brought to the actual synthesis state
+        (a stale value is never left behind when the boundary call accepts ``end``)."""
+        media = ControlledMedia(path='', settings=settings, clock=clock)
+        try:
+            state = getattr(settings, 'synthesis_state', None)
+            if state is not None and getattr(settings, 'no_sapi_label', None) != state:
+                settings.no_sapi_label = state
+        except TypeError:
+            pass
+        return media
 
     def state(self):return self.engine.state(self.session_id)
 
