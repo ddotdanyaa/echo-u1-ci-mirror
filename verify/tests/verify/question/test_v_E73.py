@@ -9,7 +9,6 @@ import pytest
 from question_kit import CALL_1027, SAID_15, TICK, asked, call, decisions, job_answers, job_text, said_with_a_delegation, spoken_failures      # noqa: F401 - call is the fixture
 
 PREFACES = [
-    ('s15_of_the_call', SAID_15, 'пятнадцатый счёт', 'Счёт 15 — заготовление и приобретение материалов.'),
     ('now_in_the_preface', 'Вот сейчас идёт вторая минута, так, значит, что такое амортизация основных средств ? 20 секунд', 'амортизац', 'Амортизация — перенос стоимости основных средств на расходы.'),
     ('today_in_the_preface', 'Сегодня мы повторяем тему, ну вот, давайте так, что такое дебет и кредит ? 15 секунд', 'дебет', 'Дебет — левая сторона счёта, кредит — правая.'),
 ]
@@ -27,6 +26,17 @@ def test_a_word_of_the_present_in_the_preface_gets_the_question_an_answer_not_a_
     assert not decisions(caplog, 'no_source_current_data') and not decisions(caplog, 'personal_unanswerable'), 'the preface made the question «current» or «personal»'
     assert answer in rig.said() and not spoken_failures(rig), rig.said()
     assert key in job_text(rig, 0).lower() or key in str(rig.fake.run(0).request).lower(), 'the job got the words of the question'
+
+
+def test_s15_of_the_call_is_answered_by_the_base_and_not_refused(call, caplog):
+    """E73 / s15 of the call 10:27: «пятнадцатый счёт» is in the base (test_h7 0c: ``lookup(SAID_15, tails=True)`` starts with "Счёт 15"), so no job is asked: the answer is the base's. The ACCEPTANCE is the same: the word
+    «сейчас» of the preface gives no false «Не нашёл» and the question gets its answer."""
+    caplog.set_level(logging.INFO, 'echo-sync')
+    rig = call(**CALL_1027)
+    said_with_a_delegation(rig, 'u1', SAID_15)
+    rig.pump(TICK * 4)
+    assert not decisions(caplog, 'no_source_current_data') and not decisions(caplog, 'personal_unanswerable'), 'the preface made the question «current» or «personal»'
+    assert rig.said() and rig.said()[0].startswith('Счёт 15') and not spoken_failures(rig), rig.said()
 
 
 @pytest.mark.parametrize('question', ['Какой курс доллара сейчас', 'Какая сегодня погода в Москве', 'Сколько сейчас стоит нефть'])

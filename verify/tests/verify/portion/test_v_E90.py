@@ -11,7 +11,7 @@ from portion_kit import GRID, LIVE_RULES, TEMPO_REPEAT_SECONDS, TEMPO_STEP_SECON
 
 
 def test_the_release_profile_names_no_repeat_seconds_and_the_tempo_rule_stands():
-    for profile in ({'local_ear': 'act', 'fast_text': 'on'}, {'local_ear': 'act'}):
+    for profile in ({'local_ear': 'act', 'fast_text': 'on', 'prompt_tempo': 'ear'}, {'local_ear': 'act', 'prompt_tempo': 'ear'}):      # the release profile has the tempo of the ear (the rig's own ``tempo='ear'``); without it the product's default wait is 6 s
         assert 'repeat_seconds' not in profile
         assert resolve(profile)['repeat_seconds'] == TEMPO_REPEAT_SECONDS
 

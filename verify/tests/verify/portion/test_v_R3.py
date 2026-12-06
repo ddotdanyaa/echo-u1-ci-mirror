@@ -18,7 +18,7 @@ def answer_of(rig, text):
 
 
 def test_a_form_of_the_last_word_moves_on(call):
-    rig = rig_of(call)
+    rig = rig_of(call, repeat_rule='on')
     before = answer_of(rig, 'Реформа прошла в XIII–XV веках. Потом всё изменилось.')
     assert state(rig)['chunks'][0].rstrip('.').endswith('веках'), f'precondition: the portion ends in the word: {state(rig)["chunks"]}'
     utter(rig, 'века', speech=0.6, turn='u2', final='века')
@@ -27,7 +27,7 @@ def test_a_form_of_the_last_word_moves_on(call):
 
 
 def test_a_number_said_in_words_moves_on(call):
-    rig = rig_of(call)
+    rig = rig_of(call, repeat_rule='on')
     before = answer_of(rig, 'Реформа началась в XV. Потом всё изменилось.')
     assert state(rig)['chunks'][0].rstrip('.').endswith('XV'), f'precondition: the portion ends in the number: {state(rig)["chunks"]}'
     utter(rig, 'пятнадцатый', speech=0.6, turn='u2', final='пятнадцатый')
@@ -37,7 +37,7 @@ def test_a_number_said_in_words_moves_on(call):
 
 @pytest.mark.parametrize('noise', ['погода сегодня хорошая', 'да нет'], ids=['talk', 'short'])
 def test_speech_that_is_not_the_portion_moves_nothing(call, noise):
-    rig = rig_of(call)
+    rig = rig_of(call, repeat_rule='on')
     before = answer_of(rig, 'Реформа прошла в XIII–XV веках. Потом всё изменилось.')
     utter(rig, noise, speech=1.0, turn='u2', final=noise)
     rig.pump(0.5)

@@ -12,7 +12,8 @@ def test_the_job_of_a_cancelled_question_is_never_spoken(call):
     rig.pump(TICK)
     rig.w.feed(S.turn_done('u2', 'user', 'Что такое инфляция'))
     rig.pump(TICK)
-    rig.fake.run(0).say('Лев Толстой.')
+    rig.fake.run(0).script.put(('delta', 'Лев Толстой.'))      # the cancelled job's thread may be over already (FakeRun.say would then wait for an ack that never comes): the late text is only left for it, what is asserted is that nothing of it sounds
+    rig.pump(0.05)
     rig.pump(1.0)
     job_answers(rig, rig.fast.count - 1, 'Устойчивый рост цен.')
     assert texts(rig) == ['Устойчивый рост цен.'], texts(rig)

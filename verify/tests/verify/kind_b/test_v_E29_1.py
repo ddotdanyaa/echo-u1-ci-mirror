@@ -12,6 +12,21 @@ from echo_sync.classifier import open_tail
 from echo_sync.controlled_media import EAR_RELEASE_SILENCE_SECONDS, EAR_TAIL_SILENCE_SECONDS
 from test_h3_tempo import call       # noqa: F401 - call is the fixture
 
+EPS = 1e-3
+
+
+def over(rig, text, quiet):
+    """Does the controller let the utterance ``text`` go after ``quiet`` seconds of silence? ``ControlledMedia._release_wait`` does not exist (the rule is ``_utterance_over``: EAR_RELEASE_SILENCE_SECONDS,
+    EAR_TAIL_SILENCE_SECONDS on an open tail). Only the silence is measured: the ear has heard speech (an onset and its end, no text), so nothing waits for a final."""
+    c = rig.c
+    if not c.tempo_live:
+        rig.onset()
+        rig.pump(0.5)
+        rig.offset()
+    assert c.tempo_live, 'precondition: the ear keeps the tempo'
+    c.tempo_ended = c.clock() - quiet
+    return c._utterance_over(text)
+
 NEW_PAIRS = [
     ('как рассчитать амортизацию по', 'как рассчитать амортизацию'), ('объясни разницу между', 'объясни разницу между доходом и прибылью'),
     ('мне нужно узнать про', 'мне нужно узнать про налог на имущество'), ('сколько будет двадцать плюс', 'сколько будет двадцать плюс пять'),
@@ -36,13 +51,14 @@ def test_every_mutant_of_open_tail_is_killed_by_the_pairs(name):
 def test_new_pairs_through_the_controller(call, opened, closed):
     rig = call()
     assert open_tail(opened) and not open_tail(closed), (opened, closed)
-    assert rig.c._release_wait(opened) == EAR_TAIL_SILENCE_SECONDS
-    assert rig.c._release_wait(closed) <= EAR_RELEASE_SILENCE_SECONDS
+    assert not over(rig, opened, EAR_RELEASE_SILENCE_SECONDS + EPS) and not over(rig, opened, EAR_TAIL_SILENCE_SECONDS - EPS), 'an open tail is held up to EAR_TAIL_SILENCE_SECONDS'
+    assert over(rig, opened, EAR_TAIL_SILENCE_SECONDS + EPS)
+    assert over(rig, closed, EAR_RELEASE_SILENCE_SECONDS + EPS), 'a finished text goes after EAR_RELEASE_SILENCE_SECONDS'
 
 
 @pytest.mark.parametrize('text', ['что будет если не платить налоги', 'это нужно чтобы платить меньше'])
 def test_a_finished_clause_after_a_head_is_not_held(call, text):
     """E29.1: held 1,6 s extra before the fix (open_tail read «если/чтобы» with no question word after it as an open tail); a clause with no head of its own stays open."""
     rig = call()
-    assert rig.c._release_wait('если он опоздает') == EAR_TAIL_SILENCE_SECONDS
-    assert rig.c._release_wait(text) <= EAR_RELEASE_SILENCE_SECONDS
+    assert not over(rig, 'если он опоздает', EAR_TAIL_SILENCE_SECONDS - EPS) and over(rig, 'если он опоздает', EAR_TAIL_SILENCE_SECONDS + EPS)
+    assert over(rig, text, EAR_RELEASE_SILENCE_SECONDS + EPS)
