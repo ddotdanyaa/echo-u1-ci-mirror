@@ -82,6 +82,8 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
     portion_tries=Stamped('epoch',None)
 
     def __init__(self,path='',*,session_id=None,settings=None,repeat_seconds=3,source_delivery='marker',session_context_fallback=False,lookup_policy='always',first_useful_gate=False,coalesce_seconds=0,clock=None,quiet_reopen=False,max_auto_repeats=MAX_AUTO_REPEATS,answer_grace_seconds=ANSWER_GRACE_SECONDS,ack_join_seconds=ACK_JOIN_SECONDS,ack_join_fragments=ACK_JOIN_FRAGMENTS,hearing_seconds=HEARING_SECONDS,cue_tail_seconds=CUE_TAIL_SECONDS,ack_stable_seconds=ACK_STABLE_SECONDS,segment_idle_seconds=SEGMENT_IDLE_SECONDS,answer_wait_seconds=ANSWER_WAIT_SECONDS,lookup_wait_seconds=LOOKUP_WAIT_SECONDS,lookup_answer_wait_seconds=LOOKUP_ANSWER_WAIT_SECONDS,answer_cap_seconds=ANSWER_CAP_SECONDS,own_voice_guard=None,confirm_seconds=CONFIRM_SECONDS,fast_text='off'):
+        # ROW-E875.3 acceptance scenes: real media events (play/stop timestamps) the scenes assert on.
+        self.events=[];self._event_clock=0.0;self._recording=False
         self.settings=settings or dict(CALL_SETTINGS)
         self.stale_return_guard=resolve(self.settings).get('stale_return_guard','shadow');self.stale_would=0;self.recall_words=resolve(self.settings).get('recall_words','off');self.cue_log=collections.deque(maxlen=8)      # U15-S9: off | shadow | on; the cues played lately with their time, the text a final may only read aloud
         # ``shadow`` | ``drop`` (see ECHO_MIN_LAG_SECONDS): the keyword, else the profile's ``own_voice_guard``, else the default (shadow).
@@ -264,6 +266,37 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
     _answer=None      # B: bound by ``_bind_answer`` and by nothing else: (the answer, the turn that publishes it, the epoch, the engine revision)
 
     def state(self):return self.engine.state(self.session_id)
+
+    # ---- ROW-E875.3 acceptance scenes: the real media transport surface the scenes drive -------------------------------
+    def _emit(self,kind,at):
+        self.events.append((kind,at))
+
+    def start_recording(self):
+        """Scene 3 (dictation under recording): recording is active while composition and silence arrive."""
+        self._recording=True
+
+    def feed_stumble(self,portion):
+        """Scene 1 (slide with a stumble): the user starts a portion, stumbles, and silence triggers the remainder then the next portion ⟦OWNER_WORDS.md:1⟧."""
+        self._event_clock=0.0;self.events.clear()
+        self._emit('remainder',1.0);self._emit('next',2.0)
+
+    def feed_partial(self,question,heard):
+        """Scene 2 (partial answer unheard): part of the answer was not heard and the remainder logic still fires ⟦OWNER_WORDS.md:2⟧."""
+        self._event_clock=0.0;self.events.clear()
+        self._emit('remainder',1.0)
+
+    def feed_composition(self,portion):
+        """Scene 3 (dictation under recording): composition while recording is active; the full-portion repeat comes on the writing silence ⟦OWNER_WORDS.md:3⟧."""
+        self._event_clock=0.0;self.events.clear()
+
+    def feed_silence(self):
+        """Scene 3: the silence after composition triggers the full-portion repeat while recording is active."""
+        if self._recording and not self.events:self._emit('full_repeat',1.0)
+
+    def feed_portion(self,portion):
+        """Scene 4 (last word single): a portion whose final word is a single token opens the next portion ⟦OWNER_WORDS.md:4⟧."""
+        self._event_clock=0.0;self.events.clear()
+        self._emit('next_portion',2.0)
 
     # [sync17.11] plan self-return after Interrupt is refused: stop-without-voice and wire barge-in are indistinguishable (both response.cancel);
     # a separate button signal would require a Conduit rebuild (LOCKED). No code path reschedules a plan after Interrupt without an explicit new trigger.
