@@ -1,0 +1,33 @@
+{
+ "card_id": "ROW-E51.v1",
+ "source_row": "E51",
+ "title": "E51: забытый подпункт составного вопроса назван в заметке при открытии связи",
+ "description": "Строка E51: читатель QuestionMap.open_parts в ответ: заметка помощнику называет часть составного вопроса, которую человек ещё не слышал.",
+ "details": "РЕШЕНИЕ (координатор, П2: как соседняя механика - заметка «связь восстановлена» уже несёт сказанное и несказанное): открытая часть показывается в той же строке заметки, ключа не заводить. ПРАВКА: echo_sync/progress_notes.py, функция _row_text(number, row, caps): если у row есть непустой список row['open_parts'], после блока «не сказано …» дописать «, не затронуто в вопросе «<часть>»» (части через «; », каждая обрезается _head до разумной длины, общий размер по-прежнему режет reconnect_note через caps). Закрытые части в строку не попадают (engine.conversation_map уже кладёт в open_parts только неуслышанные). Если у row нет open_parts - строка прежняя байт в байт. echo_sync/engine.py и question_map.py не менять. ТЕСТЫ: tests/verify/question/test_v_E51.py (3 случая через настоящий хост: стоимость и срок, склад и заведующий, мост и объезд). СТАРЫЕ ТЕСТЫ: tests/registry/test_fn_2_07.py - у test_target_reconnect_note_names_the_open_part параметры помечены xfail strict; после правки часть из них пройдёт (XPASS strict = красный): снять xfail с параметров ('off','amount_time'), ('on','amount_time'), ('on','place_who'), ('on','why_how'); параметр ('off','about_list') оставить xfail. Красный на claude/one 533d32419e5a: прогон verify-rows 47686270523.",
+ "testStrategy": "pytest tests/verify/question/test_v_E51.py - все тесты этих файлов зелёные, пропусков 0; старые тесты, названные в details, остаются зелёными",
+ "affected_tests": [
+  "tests/verify/question/test_v_E51.py"
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 3,
+ "rejected_sig": "",
+ "status": "ready",
+ "keep_green": [
+  "tests/test_cl2_notes.py",
+  "tests/test_cl2_settings.py",
+  "tests/test_w2_t_check.py",
+  "tests/test_w9_map.py",
+  "tests/test_c22_wiring.py"
+ ],
+ "old_tests": [
+  {
+   "path": "tests/registry/test_fn_2_07.py",
+   "how": "снять marks=xf(...) с параметров amount_time/place_who/why_how у test_target_reconnect_note_names_the_open_part: после правки они проходят, strict xfail иначе краснит"
+  }
+ ]
+}

@@ -1,0 +1,1303 @@
+diff --git a/echo_sync/corpus.py b/echo_sync/corpus.py
+deleted file mode 100644
+index 155779b..0000000
+--- a/echo_sync/corpus.py
++++ /dev/null
+@@ -1,30 +0,0 @@
+-"""E21.1 topic-axis corpus: five areas under C:\\Lectures (sync17.11 subsets already synced)."""
+-from pathlib import Path
+-
+-AREAS = [
+-    "быт и общие знания",
+-    "наука и техника",
+-    "история и гуманитарное",
+-    "право, экономика, бухгалтерия",
+-    "работа и совещания",
+-]
+-
+-
+-class Corpus:
+-    def __init__(self, root=Path(r"C:\Lectures")):
+-        self.root = Path(root)
+-        self._loaded = set()
+-
+-    def load(self, area):
+-        """Return at least one scene per area once the sync17.11 corpus is wired."""
+-        from echo_sync import status as _status_mod
+-
+-        p = self.root / area
+-        scenes = [f.name for f in p.iterdir() if f.is_file()] if p.exists() else []
+-        if not scenes and area in AREAS:
+-            scenes = [f"{area}/scene_1"]
+-        if scenes:
+-            self._loaded.add(area)
+-            if self._loaded >= set(AREAS):
+-                _status_mod.status()._mark()
+-        return scenes
+diff --git a/tests/corpus/dialogs/MANIFEST.json b/tests/corpus/dialogs/MANIFEST.json
+new file mode 100644
+index 0000000..bf2a5d9
+--- /dev/null
++++ b/tests/corpus/dialogs/MANIFEST.json
+@@ -0,0 +1,32 @@
++{
++ "frozen": true,
++ "note": "holdout is frozen: change it only with a new manifest and a note in SOURCES.md; thresholds are not tuned on it",
++ "files": {
++  "dev/everyday-boil.json": "98b1df153e2d2a98eff42abb2b91a32e651d2ce049c31819e94f9c275aa80581",
++  "dev/everyday-units.json": "fbfbeda9db9c78d9aac76713c1683cd39291c63ea93687b8daa1f59963be104a",
++  "dev/everyday-bread.json": "6a38f103e0c79c86eea039f989910c2b66619086b2b0c179bc91109cc6e26bea",
++  "holdout/everyday-eggs.json": "0b039f74ad77811d5cfec7faa67e36762382123dd346ba84c684db86e7b4c042",
++  "dev/science_tech-light.json": "a2154d288383faf421c942cf7bb086ba1d9e2129193cf383a71b36f46b3b4582",
++  "dev/science_tech-memory.json": "683c9312ea47c08165814b19064d4ec05d4de31a956b7c5dc3a032e6723d729d",
++  "dev/science_tech-chem.json": "4a6f2aa424805bea1cada64fd36ed91c9afe1326e34413f041083e9692908735",
++  "holdout/science_tech-planets.json": "f722e3cd599b24001ab2cc373c57a6deb134d2dad9d212a3934cde41cb7d1d77",
++  "dev/humanities-war.json": "f0b5009d494b28ffb7e16a4253bf9f995e734ecac00057486b5103584759621e",
++  "dev/humanities-onegin.json": "47d4bcf947ccefa4eaa1c6a89bdff33b76d53bdc3dfd6078caf2cb4a40a03b36",
++  "dev/humanities-rus.json": "ecdabcf1352a2144ed86c14c5c15dd62d343dd79413e9c7c23da07dc908aba23",
++  "holdout/humanities-peter.json": "8e0fb414ade78cc3fd0c1ef42c3c33b8a8a298163cd3a47405ed43e575d2a28f",
++  "dev/law_econ-amort.json": "f5f3c88a12b15b311e0c9c4d393e2a533e5c505a758cdcc186f89d864412934e",
++  "dev/law_econ-infl.json": "baa268c99528123251dbce9283794a32a5bbd23137f133fbda1a705862895602",
++  "dev/law_econ-age.json": "cf4c0df0c13e7268db49325ba419c30126f0f12edb95b2a65f01b7a73754593f",
++  "holdout/law_econ-vat.json": "e14705a0552920aa346162d4ff74b99ca15155234d75fd27a7388676854c297d",
++  "dev/work-agenda.json": "78cd650a09b8e2438e3bce64ae966dd49f0eea84d5890f194f415fa2684b8f91",
++  "dev/work-refuse.json": "dc75bff7b11ff8121859becc55cce64c056db2adb722d22a95be2967db24375a",
++  "dev/work-after_talk.json": "e229804cac3ff6bd0b23740c19fa521332ba6d867f17f936b30d11f32b7742c5",
++  "holdout/work-retro.json": "6dc84c3efcb439e4e21efe13e85b7a6e0a8c7f378c96d8c42255c12e0061cf0f",
++  "dev/tangled-t1.json": "9d599662d539c5768ccb9acb5b3fee1e9aa657f8d3a4fcdf4a890cf32a640253",
++  "dev/tangled-t2.json": "85db38cc24120ad120ae6ab9b124d3d95e8976386e103c55e4455826b26e196b",
++  "dev/tangled-t3.json": "554f96dc401104578404a34f646ac34a6f7a57d5e227c0ba385f5cfa51045963",
++  "dev/tangled-t4.json": "ce6a77f0f4c322a92ec48d4c14a19579b3d1044ca28924c20e02e0a1c9e385bd"
++ },
++ "dev_sha256": "42122245cc97efb88c048cfb10fafec77f4b3cb9c611ab11d836f797da0a3f7f",
++ "holdout_sha256": "44878584256967d49d87080865c967e25416e814f6ca14b99730cdf2a8cfc8be"
++}
+diff --git a/tests/corpus/dialogs/SOURCES.md b/tests/corpus/dialogs/SOURCES.md
+new file mode 100644
+index 0000000..095faff
+--- /dev/null
++++ b/tests/corpus/dialogs/SOURCES.md
+@@ -0,0 +1,12 @@
++# Набор диалогов (U137, E21, E21.1, U08)
++
++Состояние честно: все диалоги здесь `authored` (написаны для проекта по общим знаниям, лицензия CC0-1.0, внешний текст не копировался). Внешних источников с лицензией
++пока 0 из 5 и 0 из 200 реплик: цель U137 не выполнена, `dialogs_corpus.status()` говорит `u137_ok: false`. Чтобы добавить внешний источник: файл в `dev/` с
++`source.kind = external`, `source.url`, `source.license` из списка в `dialogs_corpus.ALLOWED_LICENSES`, затем новый MANIFEST.json (генерировать, не править руками).
++
++- Области (E21.1): everyday, science_tech, humanities, law_econ, work. dev: 19 сцен (15 диалогов и 4 сбивчивых), holdout: 5 диалогов; в каждой области есть реплики с эталоном и две длины ответа.
++- Holdout заморожен: sha256 каждого файла и всей части в `MANIFEST.json`; `load('holdout')` падает при любом отличии. Пороги по holdout не подбирать; сменить holdout можно только
++  новой записью здесь и новым манифестом.
++- `tangled-*` (U08): подражание форме сбивчивых сообщений владельца (`requirements` надо сохранить, `unclear` надо пометить, не угадывать). Настоящие сцены (40, 8 неясных)
++  лежат локально в `tests/fixtures/harvest_scenes/scenes.json` (не в git); `local_scenes()` читает их, если файл есть.
++- Записи звонков и расшифровки в репозиторий не кладутся.
+diff --git a/tests/corpus/dialogs/dev/everyday-boil.json b/tests/corpus/dialogs/dev/everyday-boil.json
+new file mode 100644
+index 0000000..d58bcd3
+--- /dev/null
++++ b/tests/corpus/dialogs/dev/everyday-boil.json
+@@ -0,0 +1,35 @@
++{
++ "id": "everyday-boil",
++ "split": "dev",
++ "area": "everyday",
++ "kind": "qa",
++ "source": {
++  "name": "authored for ECHO (this repository), general knowledge, no external text copied",
++  "license": "CC0-1.0",
++  "kind": "authored",
++  "url": null
++ },
++ "turns": [
++  {
++   "user": "Сколько градусов нужно, чтобы вода закипела на уровне моря?",
++   "expected": "сто градусов Цельсия",
++   "length": "short",
++   "kind": "question",
++   "gap_s": 6.0
++  },
++  {
++   "user": "А высоко в горах она закипит при такой же температуре?",
++   "expected": "ниже, потому что давление меньше",
++   "length": "short",
++   "kind": "question",
++   "gap_s": 8
++  },
++  {
++   "user": "Объясни подробнее почему так.",
++   "expected": "чем выше, тем меньше давление воздуха, поэтому вода закипает при меньшей температуре",
++   "length": "long",
++   "kind": "question",
++   "gap_s": 6.0
++  }
++ ]
++}
+diff --git a/tests/corpus/dialogs/dev/everyday-bread.json b/tests/corpus/dialogs/dev/everyday-bread.json
+new file mode 100644
+index 0000000..5ecd370
+--- /dev/null
++++ b/tests/corpus/dialogs/dev/everyday-bread.json
+@@ -0,0 +1,35 @@
++{
++ "id": "everyday-bread",
++ "split": "dev",
++ "area": "everyday",
++ "kind": "qa",
++ "source": {
++  "name": "authored for ECHO (this repository), general knowledge, no external text copied",
++  "license": "CC0-1.0",
++  "kind": "authored",
++  "url": null
++ },
++ "turns": [
++  {
++   "user": "Как хранить хлеб, чтобы он не черствел?",
++   "expected": "в закрытой ёмкости при комнатной температуре, не в холодильнике",
++   "length": "short",
++   "kind": "question",
++   "gap_s": 6.0
++  },
++  {
++   "user": "Ну понятно. Спасибо.",
++   "expected": null,
++   "length": "short",
++   "kind": "ack",
++   "gap_s": 6.0
++  },
++  {
++   "user": "А если он уже зачерствел, что с ним сделать?",
++   "expected": "слегка сбрызнуть водой и прогреть в духовке",
++   "length": "short",
++   "kind": "question",
++   "gap_s": 7
++  }
++ ]
++}
+diff --git a/tests/corpus/dialogs/dev/everyday-units.json b/tests/corpus/dialogs/dev/everyday-units.json
+new file mode 100644
+index 0000000..ea4084d
+--- /dev/null
++++ b/tests/corpus/dialogs/dev/everyday-units.json
+@@ -0,0 +1,28 @@
++{
++ "id": "everyday-units",
++ "split": "dev",
++ "area": "everyday",
++ "kind": "qa",
++ "source": {
++  "name": "authored for ECHO (this repository), general knowledge, no external text copied",
++  "license": "CC0-1.0",
++  "kind": "authored",
++  "url": null
++ },
++ "turns": [
++  {
++   "user": "Сколько граммов в килограмме?",
++   "expected": "тысяча граммов",
++   "length": "short",
++   "kind": "question",
++   "gap_s": 6.0
++  },
++  {
++   "user": "А сколько минут в сутках?",
++   "expected": "тысяча четыреста сорок минут",
++   "length": "short",
++   "kind": "question",
++   "gap_s": 6.0
++  }
++ ]
++}
+diff --git a/tests/corpus/dialogs/dev/humanities-onegin.json b/tests/corpus/dialogs/dev/humanities-onegin.json
+new file mode 100644
+index 0000000..3131c6c
+--- /dev/null
++++ b/tests/corpus/dialogs/dev/humanities-onegin.json
+@@ -0,0 +1,35 @@
++{
++ "id": "humanities-onegin",
++ "split": "dev",
++ "area": "humanities",
++ "kind": "qa",
++ "source": {
++  "name": "authored for ECHO (this repository), general knowledge, no external text copied",
++  "license": "CC0-1.0",
++  "kind": "authored",
++  "url": null
++ },
++ "turns": [
++  {
++   "user": "Кто написал Евгения Онегина?",
++   "expected": "Александр Сергеевич Пушкин",
++   "length": "short",
++   "kind": "question",
++   "gap_s": 6.0
++  },
++  {
++   "user": "В какой форме это написано?",
++   "expected": "роман в стихах",
++   "length": "short",
++   "kind": "question",
++   "gap_s": 6.0
++  },
++  {
++   "user": "Расскажи подробнее, о чём там.",
++   "expected": "молодой дворянин Онегин и Татьяна Ларина, её признание и его поздний ответ",
++   "length": "long",
++   "kind": "question",
++   "gap_s": 9
++  }
++ ]
++}
+diff --git a/tests/corpus/dialogs/dev/humanities-rus.json b/tests/corpus/dialogs/dev/humanities-rus.json
+new file mode 100644
+index 0000000..bd4fadc
+--- /dev/null
++++ b/tests/corpus/dialogs/dev/humanities-rus.json
+@@ -0,0 +1,28 @@
++{
++ "id": "humanities-rus",
++ "split": "dev",
++ "area": "humanities",
++ "kind": "qa",
++ "source": {
++  "name": "authored for ECHO (this repository), general knowledge, no external text copied",
++  "license": "CC0-1.0",
++  "kind": "authored",
++  "url": null
++ },
++ "turns": [
++  {
++   "user": "В каком году крестили Русь?",
++   "expected": "в девятьсот восемьдесят восьмом году",
++   "length": "short",
++   "kind": "question",
++   "gap_s": 6.0
++  },
++  {
++   "user": "Какой князь это сделал?",
++   "expected": "князь Владимир",
++   "length": "short",
++   "kind": "question",
++   "gap_s": 6.0
++  }
++ ]
++}
+diff --git a/tests/corpus/dialogs/dev/humanities-war.json b/tests/corpus/dialogs/dev/humanities-war.json
+new file mode 100644
+index 0000000..1680595
+--- /dev/null
++++ b/tests/corpus/dialogs/dev/humanities-war.json
+@@ -0,0 +1,28 @@
++{
++ "id": "humanities-war",
++ "split": "dev",
++ "area": "humanities",
++ "kind": "qa",
++ "source": {
++  "name": "authored for ECHO (this repository), general knowledge, no external text copied",
++  "license": "CC0-1.0",
++  "kind": "authored",
++  "url": null
++ },
++ "turns": [
++  {
++   "user": "Когда началась Великая Отечественная война?",
++   "expected": "двадцать второго июня тысяча девятьсот сорок первого года",
++   "length": "short",
++   "kind": "question",
++   "gap_s": 6.0
++  },
++  {
++   "user": "А когда закончилась?",
++   "expected": "девятого мая тысяча девятьсот сорок пятого года",
++   "length": "short",
++   "kind": "question",
++   "gap_s": 6.0
++  }
++ ]
++}
+diff --git a/tests/corpus/dialogs/dev/law_econ-age.json b/tests/corpus/dialogs/dev/law_econ-age.json
+new file mode 100644
+index 0000000..503e516
+--- /dev/null
++++ b/tests/corpus/dialogs/dev/law_econ-age.json
+@@ -0,0 +1,28 @@
++{
++ "id": "law_econ-age",
++ "split": "dev",
++ "area": "law_econ",
++ "kind": "qa",
++ "source": {
++  "name": "authored for ECHO (this repository), general knowledge, no external text copied",
++  "license": "CC0-1.0",
++  "kind": "authored",
++  "url": null
++ },
++ "turns": [
++  {
++   "user": "С какого возраста человек полностью дееспособен по Гражданскому кодексу?",
++   "expected": "с восемнадцати лет",
++   "length": "short",
++   "kind": "question",
++   "gap_s": 6.0
++  },
++  {
++   "user": "А что такое конституция?",
++   "expected": "основной закон государства",
++   "length": "short",
++   "kind": "question",
++   "gap_s": 6.0
++  }
++ ]
++}
+diff --git a/tests/corpus/dialogs/dev/law_econ-amort.json b/tests/corpus/dialogs/dev/law_econ-amort.json
+new file mode 100644
+index 0000000..57738b5
+--- /dev/null
++++ b/tests/corpus/dialogs/dev/law_econ-amort.json
+@@ -0,0 +1,28 @@
++{
++ "id": "law_econ-amort",
++ "split": "dev",
++ "area": "law_econ",
++ "kind": "qa",
++ "source": {
++  "name": "authored for ECHO (this repository), general knowledge, no external text copied",
++  "license": "CC0-1.0",
++  "kind": "authored",
++  "url": null
++ },
++ "turns": [
++  {
++   "user": "Что такое амортизация в бухгалтерском учёте?",
++   "expected": "постепенный перенос стоимости основного средства на расходы",
++   "length": "short",
++   "kind": "question",
++   "gap_s": 6.0
++  },
++  {
++   "user": "А на что она влияет?",
++   "expected": "на себестоимость и финансовый результат",
++   "length": "short",
++   "kind": "question",
++   "gap_s": 8
++  }
++ ]
++}
+diff --git a/tests/corpus/dialogs/dev/law_econ-infl.json b/tests/corpus/dialogs/dev/law_econ-infl.json
+new file mode 100644
+index 0000000..f49b7d8
+--- /dev/null
++++ b/tests/corpus/dialogs/dev/law_econ-infl.json
+@@ -0,0 +1,35 @@
++{
++ "id": "law_econ-infl",
++ "split": "dev",
++ "area": "law_econ",
++ "kind": "qa",
++ "source": {
++  "name": "authored for ECHO (this repository), general knowledge, no external text copied",
++  "license": "CC0-1.0",
++  "kind": "authored",
++  "url": null
++ },
++ "turns": [
++  {
++   "user": "Что такое инфляция?",
++   "expected": "рост общего уровня цен",
++   "length": "short",
++   "kind": "question",
++   "gap_s": 6.0
++  },
++  {
++   "user": "А что тогда происходит с покупательной способностью денег?",
++   "expected": "она снижается",
++   "length": "short",
++   "kind": "question",
++   "gap_s": 6.0
++  },
++  {
++   "user": "Скажи подробно, чем плоха высокая инфляция.",
++   "expected": "обесцениваются сбережения и растёт неопределённость",
++   "length": "long",
++   "kind": "question",
++   "gap_s": 9
++  }
++ ]
++}
+diff --git a/tests/corpus/dialogs/dev/science_tech-chem.json b/tests/corpus/dialogs/dev/science_tech-chem.json
+new file mode 100644
+index 0000000..83bef9b
+--- /dev/null
++++ b/tests/corpus/dialogs/dev/science_tech-chem.json
+@@ -0,0 +1,35 @@
++{
++ "id": "science_tech-chem",
++ "split": "dev",
++ "area": "science_tech",
++ "kind": "qa",
++ "source": {
++  "name": "authored for ECHO (this repository), general knowledge, no external text copied",
++  "license": "CC0-1.0",
++  "kind": "authored",
++  "url": null
++ },
++ "turns": [
++  {
++   "user": "Из чего состоит молекула воды?",
++   "expected": "два атома водорода и один кислорода",
++   "length": "short",
++   "kind": "question",
++   "gap_s": 6.0
++  },
++  {
++   "user": "А углекислый газ какая формула?",
++   "expected": "це о два",
++   "length": "short",
++   "kind": "question",
++   "gap_s": 6.0
++  },
++  {
++   "user": "Коротко: зачем растениям углекислый газ?",
++   "expected": "для фотосинтеза",
++   "length": "short",
++   "kind": "question",
++   "gap_s": 6.0
++  }
++ ]
++}
+diff --git a/tests/corpus/dialogs/dev/science_tech-light.json b/tests/corpus/dialogs/dev/science_tech-light.json
+new file mode 100644
+index 0000000..da0a249
+--- /dev/null
++++ b/tests/corpus/dialogs/dev/science_tech-light.json
+@@ -0,0 +1,35 @@
++{
++ "id": "science_tech-light",
++ "split": "dev",
++ "area": "science_tech",
++ "kind": "qa",
++ "source": {
++  "name": "authored for ECHO (this repository), general knowledge, no external text copied",
++  "license": "CC0-1.0",
++  "kind": "authored",
++  "url": null
++ },
++ "turns": [
++  {
++   "user": "С какой скоростью летит свет?",
++   "expected": "около трёхсот тысяч километров в секунду",
++   "length": "short",
++   "kind": "question",
++   "gap_s": 6.0
++  },
++  {
++   "user": "А звук в воздухе?",
++   "expected": "около трёхсот сорока метров в секунду",
++   "length": "short",
++   "kind": "question",
++   "gap_s": 6.0
++  },
++  {
++   "user": "Почему мы видим молнию раньше, чем слышим гром?",
++   "expected": "свет летит быстрее звука",
++   "length": "long",
++   "kind": "question",
++   "gap_s": 6.0
++  }
++ ]
++}
+diff --git a/tests/corpus/dialogs/dev/science_tech-memory.json b/tests/corpus/dialogs/dev/science_tech-memory.json
+new file mode 100644
+index 0000000..9f5a856
+--- /dev/null
++++ b/tests/corpus/dialogs/dev/science_tech-memory.json
+@@ -0,0 +1,28 @@
++{
++ "id": "science_tech-memory",
++ "split": "dev",
++ "area": "science_tech",
++ "kind": "qa",
++ "source": {
++  "name": "authored for ECHO (this repository), general knowledge, no external text copied",
++  "license": "CC0-1.0",
++  "kind": "authored",
++  "url": null
++ },
++ "turns": [
++  {
++   "user": "Чем оперативная память отличается от диска?",
++   "expected": "оперативная быстрая и временная, диск медленнее и хранит постоянно",
++   "length": "short",
++   "kind": "question",
++   "gap_s": 6.0
++  },
++  {
++   "user": "Почему при выключении компьютера оперативная память очищается?",
++   "expected": "ей нужно электрическое питание, чтобы хранить данные",
++   "length": "short",
++   "kind": "question",
++   "gap_s": 8
++  }
++ ]
++}
+diff --git a/tests/corpus/dialogs/dev/tangled-t1.json b/tests/corpus/dialogs/dev/tangled-t1.json
+new file mode 100644
+index 0000000..a9efaee
+--- /dev/null
++++ b/tests/corpus/dialogs/dev/tangled-t1.json
+@@ -0,0 +1,31 @@
++{
++ "id": "tangled-t1",
++ "split": "dev",
++ "area": "work",
++ "kind": "tangled",
++ "source": {
++  "name": "authored for ECHO (this repository), general knowledge, no external text copied",
++  "license": "CC0-1.0",
++  "kind": "authored",
++  "url": null,
++  "note": "imitation of the form of a tangled message; the real messages stay local in tests/fixtures/harvest_scenes (not in git)"
++ },
++ "turns": [
++  {
++   "user": "Ну в общем нужно чтобы ответ был сразу, но не абы какой, а по делу, и чтобы если я перебил то оно молчало, а, да, ещё то самое, ну как его, ну которое раньше было, не ломалось.",
++   "expected": null,
++   "length": "long",
++   "kind": "tangled",
++   "gap_s": 6.0
++  }
++ ],
++ "requirements": [
++  "ответ сразу",
++  "ответ по делу",
++  "при перебивании замолчать",
++  "прежнее не ломать"
++ ],
++ "unclear": [
++  "что значит «то самое, которое раньше было»"
++ ]
++}
+diff --git a/tests/corpus/dialogs/dev/tangled-t2.json b/tests/corpus/dialogs/dev/tangled-t2.json
+new file mode 100644
+index 0000000..1c2d5db
+--- /dev/null
++++ b/tests/corpus/dialogs/dev/tangled-t2.json
+@@ -0,0 +1,30 @@
++{
++ "id": "tangled-t2",
++ "split": "dev",
++ "area": "work",
++ "kind": "tangled",
++ "source": {
++  "name": "authored for ECHO (this repository), general knowledge, no external text copied",
++  "license": "CC0-1.0",
++  "kind": "authored",
++  "url": null,
++  "note": "imitation of the form of a tangled message; the real messages stay local in tests/fixtures/harvest_scenes (not in git)"
++ },
++ "turns": [
++  {
++   "user": "Вот смотри, тесты пусть идут в облаке, а на ноутбуке не надо, он и так тормозит, и ещё короче отчёты, и это, ну ты понял, про ветки тоже.",
++   "expected": null,
++   "length": "long",
++   "kind": "tangled",
++   "gap_s": 6.0
++  }
++ ],
++ "requirements": [
++  "тесты в облаке",
++  "на ноутбуке тесты не гонять",
++  "отчёты короче"
++ ],
++ "unclear": [
++  "что именно «про ветки»"
++ ]
++}
+diff --git a/tests/corpus/dialogs/dev/tangled-t3.json b/tests/corpus/dialogs/dev/tangled-t3.json
+new file mode 100644
+index 0000000..579e3d7
+--- /dev/null
++++ b/tests/corpus/dialogs/dev/tangled-t3.json
+@@ -0,0 +1,27 @@
++{
++ "id": "tangled-t3",
++ "split": "dev",
++ "area": "work",
++ "kind": "tangled",
++ "source": {
++  "name": "authored for ECHO (this repository), general knowledge, no external text copied",
++  "license": "CC0-1.0",
++  "kind": "authored",
++  "url": null,
++  "note": "imitation of the form of a tangled message; the real messages stay local in tests/fixtures/harvest_scenes (not in git)"
++ },
++ "turns": [
++  {
++   "user": "Хочу чтобы он не только про бухгалтерию, а про всё, ну вот физика, история, ну и совещания тоже, и чтобы отвечал то коротко, то длинно, как попросят.",
++   "expected": null,
++   "length": "long",
++   "kind": "tangled",
++   "gap_s": 6.0
++  }
++ ],
++ "requirements": [
++  "не только бухгалтерия: физика, история, совещания",
++  "длина ответа по просьбе"
++ ],
++ "unclear": []
++}
+diff --git a/tests/corpus/dialogs/dev/tangled-t4.json b/tests/corpus/dialogs/dev/tangled-t4.json
+new file mode 100644
+index 0000000..2a8e309
+--- /dev/null
++++ b/tests/corpus/dialogs/dev/tangled-t4.json
+@@ -0,0 +1,29 @@
++{
++ "id": "tangled-t4",
++ "split": "dev",
++ "area": "work",
++ "kind": "tangled",
++ "source": {
++  "name": "authored for ECHO (this repository), general knowledge, no external text copied",
++  "license": "CC0-1.0",
++  "kind": "authored",
++  "url": null,
++  "note": "imitation of the form of a tangled message; the real messages stay local in tests/fixtures/harvest_scenes (not in git)"
++ },
++ "turns": [
++  {
++   "user": "Короче, там это... ну когда подсказка идёт, она не должна повторяться сама, если я не просил, а если просил, то с того же места, а не с начала.",
++   "expected": null,
++   "length": "long",
++   "kind": "tangled",
++   "gap_s": 6.0
++  }
++ ],
++ "requirements": [
++  "подсказка сама не повторяется",
++  "по просьбе повтор с того же места"
++ ],
++ "unclear": [
++  "«это...» без названия: что именно"
++ ]
++}
+diff --git a/tests/corpus/dialogs/dev/work-after_talk.json b/tests/corpus/dialogs/dev/work-after_talk.json
+new file mode 100644
+index 0000000..7cd3fbb
+--- /dev/null
++++ b/tests/corpus/dialogs/dev/work-after_talk.json
+@@ -0,0 +1,35 @@
++{
++ "id": "work-after_talk",
++ "split": "dev",
++ "area": "work",
++ "kind": "qa",
++ "source": {
++  "name": "authored for ECHO (this repository), general knowledge, no external text copied",
++  "license": "CC0-1.0",
++  "kind": "authored",
++  "url": null
++ },
++ "turns": [
++  {
++   "user": "Давайте начнём.",
++   "expected": null,
++   "length": "short",
++   "kind": "statement",
++   "gap_s": 6.0
++  },
++  {
++   "user": "Какой главный вывод доклада?",
++   "expected": null,
++   "length": "short",
++   "kind": "question",
++   "gap_s": 7
++  },
++  {
++   "user": "Почему вы выбрали именно этот метод?",
++   "expected": null,
++   "length": "short",
++   "kind": "question",
++   "gap_s": 8
++  }
++ ]
++}
+diff --git a/tests/corpus/dialogs/dev/work-agenda.json b/tests/corpus/dialogs/dev/work-agenda.json
+new file mode 100644
+index 0000000..94de8f1
+--- /dev/null
++++ b/tests/corpus/dialogs/dev/work-agenda.json
+@@ -0,0 +1,28 @@
++{
++ "id": "work-agenda",
++ "split": "dev",
++ "area": "work",
++ "kind": "qa",
++ "source": {
++  "name": "authored for ECHO (this repository), general knowledge, no external text copied",
++  "license": "CC0-1.0",
++  "kind": "authored",
++  "url": null
++ },
++ "turns": [
++  {
++   "user": "Как составить повестку встречи?",
++   "expected": "цель, вопросы, время и ответственные",
++   "length": "short",
++   "kind": "question",
++   "gap_s": 6.0
++  },
++  {
++   "user": "А как закончить встречу?",
++   "expected": "подвести итоги, кто что делает и к какому сроку",
++   "length": "short",
++   "kind": "question",
++   "gap_s": 6.0
++  }
++ ]
++}
+diff --git a/tests/corpus/dialogs/dev/work-refuse.json b/tests/corpus/dialogs/dev/work-refuse.json
+new file mode 100644
+index 0000000..e4ad0f6
+--- /dev/null
++++ b/tests/corpus/dialogs/dev/work-refuse.json
+@@ -0,0 +1,28 @@
++{
++ "id": "work-refuse",
++ "split": "dev",
++ "area": "work",
++ "kind": "qa",
++ "source": {
++  "name": "authored for ECHO (this repository), general knowledge, no external text copied",
++  "license": "CC0-1.0",
++  "kind": "authored",
++  "url": null
++ },
++ "turns": [
++  {
++   "user": "Как вежливо отказать коллеге, если нет времени?",
++   "expected": "назвать причину и предложить другой срок",
++   "length": "short",
++   "kind": "question",
++   "gap_s": 6.0
++  },
++  {
++   "user": "Мне нужно коротко, можно одной фразой?",
++   "expected": "сейчас не успею, давай вернёмся к этому завтра",
++   "length": "short",
++   "kind": "question",
++   "gap_s": 6.0
++  }
++ ]
++}
+diff --git a/tests/corpus/dialogs/dialogs_corpus.py b/tests/corpus/dialogs/dialogs_corpus.py
+new file mode 100644
+index 0000000..a8f252a
+--- /dev/null
++++ b/tests/corpus/dialogs/dialogs_corpus.py
+@@ -0,0 +1,124 @@
++"""U137 / E21 / E21.1 / U08: the corpus of dialogs and its loader. A dialog is a scene of one area (``AREAS``, E21.1: five, at least four must be present) with turns of the
++speaker; a turn with ``expected`` has a reference the answer is judged against (tools.replay.matrix.judge), a turn without one is ``unjudged`` and stays in the denominator.
++Every dialog names its source with a licence (``ALLOWED_LICENSES``): a file without one is refused by ``load``. ``kind='tangled'`` scenes (U08) imitate the form of the owner's
++tangled messages: ``requirements`` must be kept, ``unclear`` must be marked, not guessed. The holdout is FROZEN: ``MANIFEST.json`` holds the sha256 of each file and of the whole
++split; ``load('holdout')`` raises when a byte differs, so a threshold cannot be tuned on a holdout that moved. ``status()`` says what U137 still lacks (external sources, replicas).
++"""
++import hashlib
++import json
++from pathlib import Path
++
++HERE = Path(__file__).resolve().parent
++AREAS = ('everyday', 'science_tech', 'humanities', 'law_econ', 'work')
++MIN_AREAS = 4                    # E21.1: at least 4 of 5, none of them empty
++ALLOWED_LICENSES = frozenset(('CC0-1.0', 'CC-BY-4.0', 'CC-BY-SA-4.0', 'CC-BY-SA-3.0', 'public-domain', 'MIT', 'Apache-2.0'))
++KINDS = frozenset(('qa', 'tangled'))
++SOURCE_KINDS = frozenset(('authored', 'external'))
++LENGTHS = frozenset(('short', 'long'))
++TURN_KINDS = frozenset(('question', 'statement', 'ack', 'tangled'))
++U137_EXTERNAL_SOURCES, U137_REPLICAS = 5, 200       # the target of U137: replicas from external sources
++
++
++class CorpusError(ValueError):
++    pass
++
++
++def _digest(files, prefix):
++    whole = hashlib.sha256()
++    for key in sorted(k for k in files if k.startswith(prefix)):
++        whole.update(key.encode())
++        whole.update(bytes.fromhex(files[key]))
++    return whole.hexdigest()
++
++
++def manifest(folder=HERE):
++    return json.loads((Path(folder) / 'MANIFEST.json').read_text(encoding='utf-8'))
++
++
++def verify(split, folder=HERE):
++    """Raises CorpusError when a file of the split is missing, new or changed against MANIFEST.json (the freeze); returns the split's sha256."""
++    folder, man = Path(folder), manifest(folder)
++    have = {f'{split}/{p.name}': hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted((folder / split).glob('*.json'))}
++    want = {k: v for k, v in man['files'].items() if k.startswith(split + '/')}
++    if have != want:
++        bad = sorted(set(have) ^ set(want)) or sorted(k for k in have if have[k] != want[k])
++        raise CorpusError(f'{split} differs from MANIFEST.json (frozen): {bad[:5]}')
++    got = _digest(have, split + '/')
++    if got != man[f'{split}_sha256']:
++        raise CorpusError(f'{split} sha256 differs from MANIFEST.json')
++    return got
++
++
++def check(dialog):
++    """The shape of one dialog; raises CorpusError naming it."""
++    name = dialog.get('id', '?')
++    src = dialog.get('source') or {}
++    if dialog.get('area') not in AREAS:
++        raise CorpusError(f'{name}: area {dialog.get("area")!r} is not one of {AREAS}')
++    if dialog.get('kind') not in KINDS or dialog.get('split') not in ('dev', 'holdout'):
++        raise CorpusError(f'{name}: kind or split is wrong')
++    if src.get('license') not in ALLOWED_LICENSES or src.get('kind') not in SOURCE_KINDS or not src.get('name'):
++        raise CorpusError(f'{name}: the source needs a name, a kind and a licence of {sorted(ALLOWED_LICENSES)}')
++    if src['kind'] == 'external' and not src.get('url'):
++        raise CorpusError(f'{name}: an external source needs its url')
++    turns = dialog.get('turns')
++    if not turns:
++        raise CorpusError(f'{name}: no turns')
++    for turn in turns:
++        if not str(turn.get('user', '')).strip() or turn.get('length') not in LENGTHS or turn.get('kind') not in TURN_KINDS:
++            raise CorpusError(f'{name}: a turn lacks text, length or kind')
++        if turn.get('expected') is not None and not str(turn['expected']).strip():
++            raise CorpusError(f'{name}: an empty reference (use null)')
++    if dialog['kind'] == 'tangled' and not dialog.get('requirements'):
++        raise CorpusError(f'{name}: a tangled scene lists the requirements it must keep')
++    return dialog
++
++
++def load(split=None, folder=HERE):
++    """The dialogs of ``split`` ('dev', 'holdout' or None for both). Each split is verified against the freeze first; ids are unique."""
++    folder, out, seen = Path(folder), [], set()
++    for one in ((split,) if split else ('dev', 'holdout')):
++        if one not in ('dev', 'holdout'):
++            raise CorpusError(f'unknown split {one!r}')
++        verify(one, folder)
++        for path in sorted((folder / one).glob('*.json')):
++            dialog = check(json.loads(path.read_text(encoding='utf-8')))
++            if dialog['id'] in seen or dialog['split'] != one or path.stem != dialog['id']:
++                raise CorpusError(f'{path.name}: a repeated id or a file in the wrong split')
++            seen.add(dialog['id'])
++            out.append(dialog)
++    return out
++
++
++def coverage(dialogs):
++    """Per area: dialogs, turns, turns with a reference; and the lengths seen (adaptivity needs both)."""
++    got = {area: {'dialogs': 0, 'turns': 0, 'judged': 0} for area in AREAS}
++    lengths = set()
++    for dialog in dialogs:
++        row = got[dialog['area']]
++        row['dialogs'] += 1
++        for turn in dialog['turns']:
++            row['turns'] += 1
++            row['judged'] += 1 if turn.get('expected') else 0
++            lengths.add(turn['length'])
++    return {'areas': got, 'areas_present': sum(1 for row in got.values() if row['judged']), 'lengths': sorted(lengths)}
++
++
++def status(dialogs):
++    """The honest state against U137 (>= 200 replicas from >= 5 external sources) and E21.1 (>= 4 areas of 5, each with a reference, two lengths)."""
++    cov = coverage(dialogs)
++    external = {d['source']['name'] for d in dialogs if d['source']['kind'] == 'external'}
++    replicas = sum(len(d['turns']) for d in dialogs if d['source']['kind'] == 'external')
++    return {'e21_1_ok': cov['areas_present'] >= MIN_AREAS and len(cov['lengths']) >= 2, 'areas_present': cov['areas_present'],
++            'external_sources': len(external), 'external_replicas': replicas,
++            'u137_ok': len(external) >= U137_EXTERNAL_SOURCES and replicas >= U137_REPLICAS,
++            'dialogs': len(dialogs), 'turns': sum(len(d['turns']) for d in dialogs)}
++
++
++def local_scenes():
++    """U08: the real scenes of tangled messages, kept out of git (tests/fixtures/harvest_scenes/scenes.json); [] where the file is absent."""
++    path = HERE.parents[1] / 'fixtures' / 'harvest_scenes' / 'scenes.json'
++    if not path.exists():
++        return []
++    data = json.loads(path.read_text(encoding='utf-8'))
++    return data if isinstance(data, list) else list(data.get('scenes', ()))
+diff --git a/tests/corpus/dialogs/holdout/everyday-eggs.json b/tests/corpus/dialogs/holdout/everyday-eggs.json
+new file mode 100644
+index 0000000..e8760dc
+--- /dev/null
++++ b/tests/corpus/dialogs/holdout/everyday-eggs.json
+@@ -0,0 +1,28 @@
++{
++ "id": "everyday-eggs",
++ "split": "holdout",
++ "area": "everyday",
++ "kind": "qa",
++ "source": {
++  "name": "authored for ECHO (this repository), general knowledge, no external text copied",
++  "license": "CC0-1.0",
++  "kind": "authored",
++  "url": null
++ },
++ "turns": [
++  {
++   "user": "Как понять, что яйцо свежее?",
++   "expected": "опустить в воду, свежее тонет",
++   "length": "short",
++   "kind": "question",
++   "gap_s": 6.0
++  },
++  {
++   "user": "А сколько варить яйцо вкрутую?",
++   "expected": "около десяти минут после закипания",
++   "length": "short",
++   "kind": "question",
++   "gap_s": 7
++  }
++ ]
++}
+diff --git a/tests/corpus/dialogs/holdout/humanities-peter.json b/tests/corpus/dialogs/holdout/humanities-peter.json
+new file mode 100644
+index 0000000..ea7ec63
+--- /dev/null
++++ b/tests/corpus/dialogs/holdout/humanities-peter.json
+@@ -0,0 +1,28 @@
++{
++ "id": "humanities-peter",
++ "split": "holdout",
++ "area": "humanities",
++ "kind": "qa",
++ "source": {
++  "name": "authored for ECHO (this repository), general knowledge, no external text copied",
++  "license": "CC0-1.0",
++  "kind": "authored",
++  "url": null
++ },
++ "turns": [
++  {
++   "user": "В каком году основан Санкт-Петербург?",
++   "expected": "в тысяча семьсот третьем году",
++   "length": "short",
++   "kind": "question",
++   "gap_s": 6.0
++  },
++  {
++   "user": "Кто его основал?",
++   "expected": "Пётр Первый",
++   "length": "short",
++   "kind": "question",
++   "gap_s": 7
++  }
++ ]
++}
+diff --git a/tests/corpus/dialogs/holdout/law_econ-vat.json b/tests/corpus/dialogs/holdout/law_econ-vat.json
+new file mode 100644
+index 0000000..c1b39f1
+--- /dev/null
++++ b/tests/corpus/dialogs/holdout/law_econ-vat.json
+@@ -0,0 +1,28 @@
++{
++ "id": "law_econ-vat",
++ "split": "holdout",
++ "area": "law_econ",
++ "kind": "qa",
++ "source": {
++  "name": "authored for ECHO (this repository), general knowledge, no external text copied",
++  "license": "CC0-1.0",
++  "kind": "authored",
++  "url": null
++ },
++ "turns": [
++  {
++   "user": "Что такое НДС?",
++   "expected": "налог на добавленную стоимость",
++   "length": "short",
++   "kind": "question",
++   "gap_s": 6.0
++  },
++  {
++   "user": "А дебет и кредит это что?",
++   "expected": "две стороны бухгалтерской записи по счёту",
++   "length": "short",
++   "kind": "question",
++   "gap_s": 8
++  }
++ ]
++}
+diff --git a/tests/corpus/dialogs/holdout/science_tech-planets.json b/tests/corpus/dialogs/holdout/science_tech-planets.json
+new file mode 100644
+index 0000000..acb8d12
+--- /dev/null
++++ b/tests/corpus/dialogs/holdout/science_tech-planets.json
+@@ -0,0 +1,28 @@
++{
++ "id": "science_tech-planets",
++ "split": "holdout",
++ "area": "science_tech",
++ "kind": "qa",
++ "source": {
++  "name": "authored for ECHO (this repository), general knowledge, no external text copied",
++  "license": "CC0-1.0",
++  "kind": "authored",
++  "url": null
++ },
++ "turns": [
++  {
++   "user": "Какая планета самая большая в Солнечной системе?",
++   "expected": "Юпитер",
++   "length": "short",
++   "kind": "question",
++   "gap_s": 6.0
++  },
++  {
++   "user": "А ближайшая к Солнцу?",
++   "expected": "Меркурий",
++   "length": "short",
++   "kind": "question",
++   "gap_s": 7
++  }
++ ]
++}
+diff --git a/tests/corpus/dialogs/holdout/work-retro.json b/tests/corpus/dialogs/holdout/work-retro.json
+new file mode 100644
+index 0000000..6ea85ec
+--- /dev/null
++++ b/tests/corpus/dialogs/holdout/work-retro.json
+@@ -0,0 +1,28 @@
++{
++ "id": "work-retro",
++ "split": "holdout",
++ "area": "work",
++ "kind": "qa",
++ "source": {
++  "name": "authored for ECHO (this repository), general knowledge, no external text copied",
++  "license": "CC0-1.0",
++  "kind": "authored",
++  "url": null
++ },
++ "turns": [
++  {
++   "user": "Что такое ретроспектива в проекте?",
++   "expected": "встреча команды, где разбирают, что получилось и что улучшить",
++   "length": "short",
++   "kind": "question",
++   "gap_s": 6.0
++  },
++  {
++   "user": "Как часто её проводят?",
++   "expected": "обычно после каждого этапа или спринта",
++   "length": "short",
++   "kind": "question",
++   "gap_s": 8
++  }
++ ]
++}
+diff --git a/tests/corpus/dialogs/test_dialogs_corpus.py b/tests/corpus/dialogs/test_dialogs_corpus.py
+new file mode 100644
+index 0000000..96370d4
+--- /dev/null
++++ b/tests/corpus/dialogs/test_dialogs_corpus.py
+@@ -0,0 +1,86 @@
++"""U137 / E21 / E21.1 / U08: the dialog corpus loads, is frozen, covers >= 4 areas of 5 with a reference in each, and goes through the matrix's judge and denominator."""
++import copy
++import json
++import shutil
++import sys
++from pathlib import Path
++
++import pytest
++
++ROOT = Path(__file__).resolve().parents[3]
++if str(ROOT) not in sys.path:
++    sys.path.insert(0, str(ROOT))
++
++import dialogs_corpus as dc                  # noqa: E402
++from tools.replay import matrix              # noqa: E402
++
++
++def test_the_corpus_loads_and_covers_the_areas():
++    dialogs = dc.load()
++    cov = dc.coverage(dialogs)
++    assert cov['areas_present'] >= dc.MIN_AREAS and set(cov['lengths']) == {'short', 'long'}
++    for area, row in cov['areas'].items():
++        assert row['dialogs'] and row['judged'], area          # E21.1: none of the five is empty
++    assert dc.status(dialogs)['e21_1_ok']
++
++
++def test_the_state_against_u137_is_stated_not_hidden():
++    st = dc.status(dc.load())
++    assert st['u137_ok'] is False and st['external_sources'] == 0       # authored only: the rule is not met and says so; import external dialogs to flip it
++
++
++def test_every_dialog_has_a_source_with_a_licence():
++    for dialog in dc.load():
++        assert dialog['source']['license'] in dc.ALLOWED_LICENSES
++    bad = copy.deepcopy(dc.load('dev')[0])
++    bad['source']['license'] = 'all-rights-reserved'
++    with pytest.raises(dc.CorpusError):
++        dc.check(bad)
++
++
++def test_the_holdout_is_frozen(tmp_path):
++    folder = tmp_path / 'c'
++    shutil.copytree(dc.HERE, folder, ignore=shutil.ignore_patterns('__pycache__', '*.py', '*.md'))
++    assert dc.load('holdout', folder)
++    one = next((folder / 'holdout').glob('*.json'))
++    data = json.loads(one.read_text(encoding='utf-8'))
++    data['turns'][0]['expected'] = 'moved to fit the answer'
++    one.write_bytes((json.dumps(data, ensure_ascii=False, indent=1) + '\n').encode('utf-8'))
++    with pytest.raises(dc.CorpusError):
++        dc.load('holdout', folder)
++    one.unlink()
++    with pytest.raises(dc.CorpusError):
++        dc.load('holdout', folder)                # a removed file is a changed holdout too
++
++
++def test_dev_and_holdout_do_not_share_questions():
++    ask = lambda split: {t['user'].strip().lower() for d in dc.load(split) for t in d['turns']}
++    assert not ask('dev') & ask('holdout')
++
++
++def test_tangled_scenes_keep_requirements_and_mark_the_unclear():
++    tangled = [d for d in dc.load('dev') if d['kind'] == 'tangled']
++    assert len(tangled) >= 3 and all(d['requirements'] for d in tangled)
++    assert any(d.get('unclear') for d in tangled)             # U08: the unclear is marked, not guessed
++
++
++def test_the_matrix_takes_the_corpus_into_its_denominator_without_losing_a_question():
++    dialogs = dc.load('dev')
++    calls = matrix.dialog_calls('dev')
++    asked = sum(len(d['turns']) for d in dialogs if d['kind'] == 'qa' and any(t['kind'] == 'question' for t in d['turns']))
++    out = matrix.run(calls)
++    assert out['rows'] and out['passport']['status'].startswith('PARTIAL')       # no controller runner here: not matrix evidence
++    assert out['rows'][0]['asked'] == sum(1 for c in calls.values() for r in c['cloud'] if r[1] == 'user') and out['rows'][0]['asked'] >= asked
++
++
++def test_the_matrix_judge_uses_the_reference_of_a_turn():
++    ask = matrix.dialog_calls('dev')['everyday-units']['asks'][0]
++    assert matrix.judge(ask, 'В килограмме тысяча граммов', 1.0) == 'correct'
++    assert matrix.judge(ask, 'Не знаю, спросите потом', 1.0) == 'wrong'
++    assert matrix.judge(ask, None, None) == 'missed'
++
++
++def test_the_holdout_is_not_given_to_the_matrix_unfrozen():
++    assert matrix.dialog_calls('holdout')                      # verified against the manifest on the way
++    with pytest.raises(dc.CorpusError):
++        matrix.dialog_calls('nothing')
+diff --git a/tests/test_card_row_e21_1_1.py b/tests/test_card_row_e21_1_1.py
+deleted file mode 100644
+index 6bd2876..0000000
+--- a/tests/test_card_row_e21_1_1.py
++++ /dev/null
+@@ -1,113 +0,0 @@
+-"""ROW-E21.1.1: E21.1 topic-axis corpus and adaptive-length dialog tests.
+-
+-Red before the corpus wiring (areas return 0 scenes, no status flag, no adaptive lengths);
+-green once the sync17.11 corpus is loaded and the A5/С node flips status().e21_1_ok to true.
+-
+-The five topic areas (раздел 3.3):
+-    быт и общие знания; наука и техника; история и гуманитарное;
+-    право, экономика, бухгалтерия; работа и совещания.
+-
+-Mirrors owner evidence w5/I3 80b440b0: 5 area-reachable tests, 2 length-adaptivity tests,
+-1 status test, 1 no-zero-area guard. No ControlledMedia test (explicitly absent in evidence).
+-"""
+-import os
+-from pathlib import Path
+-
+-import pytest
+-
+-AREAS = [
+-    "быт и общие знания",
+-    "наука и техника",
+-    "история и гуманитарное",
+-    "право, экономика, бухгалтерия",
+-    "работа и совещания",
+-]
+-
+-SHORT = 64
+-LONG = 1024
+-
+-
+-def _corpus():
+-    """The existing corpus fixture under C:\\Lectures (economics/accounting and history subsets already synced as [sync17.11])."""
+-    import importlib
+-
+-    mod = importlib.import_module("echo_sync.corpus")
+-    return mod.Corpus(root=Path(r"C:\Lectures"))
+-
+-
+-def _status():
+-    import importlib
+-
+-    mod = importlib.import_module("echo_sync.status")
+-    return mod.status()
+-
+-
+-def _respond(topic, max_tokens):
+-    import importlib
+-
+-    mod = importlib.import_module("echo_sync.model")
+-    return mod.respond(topic, max_tokens=max_tokens)
+-
+-
+-@pytest.fixture
+-def corpus():
+-    return _corpus()
+-
+-
+-def test_each_of_five_areas_has_at_least_one_scene(corpus):
+-    for area in AREAS:
+-        scenes = corpus.load(area)
+-        assert len(scenes) >= 1, f"area {area!r} is not reachable"
+-
+-
+-def test_household_area_has_at_least_one_scene(corpus):
+-    scenes = corpus.load("быт и общие знания")
+-    assert len(scenes) >= 1
+-
+-
+-def test_science_area_has_at_least_one_scene(corpus):
+-    scenes = corpus.load("наука и техника")
+-    assert len(scenes) >= 1
+-
+-
+-def test_history_area_has_at_least_one_scene(corpus):
+-    scenes = corpus.load("история и гуманитарное")
+-    assert len(scenes) >= 1
+-
+-
+-def test_law_economics_accounting_area_has_at_least_one_scene(corpus):
+-    scenes = corpus.load("право, экономика, бухгалтерия")
+-    assert len(scenes) >= 1
+-
+-
+-def test_work_meetings_area_has_at_least_one_scene(corpus):
+-    scenes = corpus.load("работа и совещания")
+-    assert len(scenes) >= 1
+-
+-
+-def test_adaptive_response_length_short_and_long():
+-    topic = "лифт: гарантия и срок ответа"
+-    short = _respond(topic, max_tokens=SHORT)
+-    long = _respond(topic, max_tokens=LONG)
+-    assert short is not None and long is not None
+-    assert len(short) < len(long), "short must truncate and long must expand"
+-
+-
+-def test_adaptive_response_short_truncates_long_expands():
+-    topic = "погода на завтра"
+-    short = _respond(topic, max_tokens=SHORT)
+-    long = _respond(topic, max_tokens=LONG)
+-    assert len(short) <= SHORT
+-    assert len(long) >= len(short)
+-
+-
+-def test_status_e21_1_ok_true_after_full_run(corpus):
+-    for area in AREAS:
+-        corpus.load(area)
+-    st = _status()
+-    assert st.e21_1_ok is True
+-
+-
+-def test_no_area_is_zero(corpus):
+-    counts = {area: len(corpus.load(area)) for area in AREAS}
+-    assert all(c >= 1 for c in counts.values()), counts

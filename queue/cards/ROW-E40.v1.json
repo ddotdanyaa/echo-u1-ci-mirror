@@ -1,0 +1,31 @@
+{
+ "card_id": "ROW-E40.v1",
+ "source_row": "E40",
+ "title": "E40: подготовленная речь без ключа prepared_speech",
+ "description": "Строка E40: «начинаем» + материал ведут речь порциями всегда; ключ prepared_speech удаляется (правило хозяина, не переключатель).",
+ "details": "РЕШЕНИЕ (координатор, П2): подготовленная речь - правило хозяина звонка, всегда включена; ключа в профиле нет (sync17.11: «prepared_speech всегда включено», CLAUDE.md: поведенческих ключей в settings.DEFAULTS нет). ПРАВКА: (1) echo_sync/settings.py: удалить строку 'prepared_speech': 'off' в DEFAULTS (вместе с комментарием над ней) и строку pick('prepared_speech', ...) в resolve; (2) echo_sync/controlled_host.py, функция открытия звонка рядом с material_pick: строку «if profile_settings['prepared_speech']=='on':controller.prepare_speech(context.excerpt)» заменить на безусловный вызов controller.prepare_speech(context.excerpt) (внутри того же try, отступ как у соседних строк). Больше ничего не менять: echo_sync/control_flow.py и cm_*.py не трогать (их тексты и комментарии остаются). ТЕСТЫ: tests/verify/question/test_v_E40.py (красных 2: ключ в DEFAULTS и условие в хосте; третий тест - ведение речи порциями без задания модели - зелёный и должен остаться). СТАРЫЕ ТЕСТЫ: в tests/test_h6.py заменить test_the_setting_is_off_by_default на проверку «'prepared_speech' not in resolve({'prepared_speech': 'on'})», а в test_the_host_gives_the_call_its_speech убрать проверку строки «profile_settings['prepared_speech']» и оставить проверку 'prepare_speech(context.excerpt)'; остальные тесты раздела 10 test_h6.py не менять. Красный на claude/one 533d32419e5a: прогон verify-rows 47686270523.",
+ "testStrategy": "pytest tests/verify/question/test_v_E40.py - все тесты этих файлов зелёные, пропусков 0; старые тесты, названные в details, остаются зелёными",
+ "affected_tests": [
+  "tests/verify/question/test_v_E40.py"
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 1,
+ "rejected_sig": "",
+ "status": "ready",
+ "keep_green": [
+  "tests/registry/test_fn_3_11b.py",
+  "tests/test_h6.py::test_with_no_mode_a_material_and_no_question_say_nothing",
+  "tests/test_w14_package.py"
+ ],
+ "old_tests": [
+  {
+   "path": "tests/test_h6.py",
+   "how": "test_the_setting_is_off_by_default: проверять отсутствие ключа prepared_speech; test_the_host_gives_the_call_its_speech: без проверки строки с profile_settings['prepared_speech']"
+  }
+ ]
+}

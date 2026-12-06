@@ -1,0 +1,30 @@
+{
+ "card_id": "ROW-U94.5.v3",
+ "source_row": "U94.5",
+ "title": "U94.5: cm_kind пишет таймер повтора только через _arm",
+ "description": "Строка U94.5, шаг 3: 9 записей в cm_kind.py.",
+ "details": "РЕШЕНИЕ (координатор, П2): один писатель таймера повтора - метод _arm(self, at) в echo_sync/cm_timers.py: «def _arm(self,at):self.repeat_at=at». Остальные места ставят и снимают слот только вызовом self._arm(значение) (снять = self._arm(None)); значения и условия вокруг записей не менять, порядок побочных действий в строке не менять. Строка целиком - 22 записи в 4 файлах (cm_timers 2, cm_portion 6, cm_kind 9, controlled_media 5), по карточке на файл. Строка «repeat_at = Stamped('epoch', None)» на уровне класса в controlled_media.py - описание, не запись, её не трогать. ЭТА КАРТОЧКА: echo_sync/cm_kind.py, 9 записей self.repeat_at=... (_expire_hearing, local_onset, partial_quiet, _tempo_foreign, _tempo_heard x5) заменить вызовами self._arm(...); в строках с несколькими присваиваниями через «;» менять только присваивание repeat_at. Другие файлы не менять. ТЕСТЫ: tests/verify/portion/test_v_U94_5_2.py. Красный на claude/one 533d32419e5a: прогон verify-rows 47686270523.",
+ "testStrategy": "pytest tests/verify/portion/test_v_U94_5_2.py - все тесты этих файлов зелёные, пропусков 0; старые тесты, названные в details, остаются зелёными",
+ "affected_tests": [
+  "tests/verify/portion/test_v_U94_5_2.py"
+ ],
+ "priority": "high",
+ "dependencies": [
+  "ROW-U94.5.v1"
+ ],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 6,
+ "rejected_sig": "",
+ "status": "ready",
+ "keep_green": [
+  "tests/test_one_timers.py",
+  "tests/test_u20_timer_policy.py",
+  "tests/registry/test_fn_5_04.py",
+  "tests/test_h3_tempo.py",
+  "tests/test_repeat_cases.py",
+  "tests/test_h5_live.py"
+ ]
+}
