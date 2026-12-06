@@ -1,0 +1,139 @@
+# trunk-ci: проверка веток Trunk Merge Queue (trunk-merge/**) готовыми инструментами:
+# pytest-split (осколки по .echo/test_durations), pytest-rerunfailures (--reruns 2), trunk-io/analytics-uploader (junit в Trunk Flaky Tests, карантин решает Trunk).
+# Красные базы снимает только карантин Trunk (без своих списков). Обязательный статус в Trunk - задание verdict (имя сохранено). Наши s0.yml, gate/verdict.py и red_base здесь не используются.
+name: trunk-ci
+on:
+  push:
+    # Только ветки очереди. Автопрогон claude/one после каждого слияния снят 05.12 (замер 22:13 МСК: 5 полных проверок заняли
+    # все 20 машин, исполнителей 0): в claude/one попадает только проверенное Trunk целиком, нестабильные тесты ловит монитор
+    # Pass on Retry на всех ветках. Прогон базы - вручную (workflow_dispatch на claude/one), карантин Trunk как раньше.
+    branches: ['trunk-merge/**']
+  workflow_dispatch:
+# claude/one: после каждого слияния нужен только самый свежий прогон базы (GitHub держит один идущий и один свежий ожидающий,
+# старые ожидающие отменяет сам). Ветки trunk-merge/** - каждая в своей группе, их проверки не трогаются.
+concurrency:
+  group: trunk-ci-${{ github.ref == 'refs/heads/claude/one' && 'base' || github.run_id }}
+  cancel-in-progress: false
+permissions: {}
+env:
+  # 06.12 07:55 UTC проба 47623845238: 3 осколка - pytest 394-442 с (процессор 223-259 % из 400 %), 6 осколков - 187-478 с, g3 253-473 с;
+  # время пачки то же (его задаёт g3), заданий на пачку 6 вместо 10 (roads идёт на машине g3), машинного времени осколков на 27 % меньше.
+  SPLITS: '3'
+  DURATIONS_PATH: '.echo/test_durations'
+  REQ_FILE: .echo/requirements.txt
+  ROADS_FILE: tests/test_roads_lock.py
+  # test_g3_matrix считает всю матрицу (matrix.run) один раз на процесс: под -n auto каждый поток xdist считал её заново и упирался в 120 с
+  # (замер 06.12 00:40 МСК: 7 из 8 красных пачек Trunk - таймаут test_dev/test_holdout). Отдельная машина, один процесс, предел 1200 с.
+  G3_FILE: tests/test_g3_matrix.py
+  PYTHONUTF8: '1'
+jobs:
+  # Сбор тестов (pytest --collect-only) на одной машине до 19 осколков. Ветка очереди, у которой ошибок сбора больше, чем
+  # у claude/one, падает за минуту на одной машине, а не 19 машинами по 8 минут (замер 05.12 22:14 МСК: пачка с PR 71 -
+  # ImportError при сборе - красная во всех осколках, деление пачки Trunk заняло все 20 машин, исполнители стояли в очереди).
+  collect:
+    name: collect
+    runs-on: ubuntu-latest
+    permissions: {contents: read}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: ${{ env.REQ_FILE }}
+      - name: Install test dependencies
+        run: python -m pip install --disable-pip-version-check -r "$REQ_FILE" pytest-split==0.11.0 pytest-rerunfailures==16.7 pytest-xdist==3.8.0
+      - name: ошибок сбора не больше, чем у claude/one
+        if: ${{ github.event_name == 'push' }}
+        shell: bash
+        run: |
+          set +e; set -uo pipefail   # шелл раннера - bash -e: красный pytest при сборе не должен обрывать шаг
+          col() { (cd "$1" && python -m pytest --collect-only -q -p no:cacheprovider tests > "$2" 2>&1); grep -oE '^ERROR [^ ]+' "$2" | sort -u; }
+          git fetch -q --depth=1 "https://github.com/${{ github.repository }}" claude/one && git worktree add -q /tmp/base FETCH_HEAD || { echo "claude/one не получена - сравнение сбора пропущено"; exit 0; }
+          col . /tmp/head.txt > /tmp/e_head.txt; col /tmp/base /tmp/base.txt > /tmp/e_base.txt
+          new=$(comm -13 /tmp/e_base.txt /tmp/e_head.txt)
+          echo "ошибок сбора: база $(wc -l < /tmp/e_base.txt), ветка $(wc -l < /tmp/e_head.txt)"
+          if [ -n "$new" ]; then echo "новые ошибки сбора:"; echo "$new"; tail -n 40 /tmp/head.txt; exit 1; fi
+
+  shard:
+    name: shard ${{ matrix.shard }}
+    needs: collect
+    runs-on: ubuntu-latest
+    permissions: {contents: read}
+    strategy:
+      # ветка очереди: первый красный осколок (после повторов и карантина Trunk) снимает остальные - пачка всё равно красная,
+      # машины уходят исполнителям. Прогон базы (workflow_dispatch) идёт целиком, чтобы видеть весь список красных.
+      fail-fast: ${{ github.event_name == 'push' }}
+      max-parallel: 20
+      matrix:
+        shard: [1, 2, 3, g3]
+    env:
+      # загрузка в Trunk включается, только когда есть и секрет, и id коллекции (переменная репозитория TRUNK_COLLECTION_ID)
+      TRUNK_ON: ${{ secrets.TRUNK_API_KEY != '' && vars.TRUNK_COLLECTION_ID != '' }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: ${{ env.REQ_FILE }}
+      - name: Install test dependencies
+        run: python -m pip install --disable-pip-version-check -r "$REQ_FILE" pytest-split==0.11.0 pytest-rerunfailures==16.7 pytest-xdist==3.8.0
+      - name: pytest
+        id: t
+        continue-on-error: true
+        shell: bash
+        run: |
+          S=${{ matrix.shard }}
+          mkdir -p out
+          # --rerun-except (pytest-rerunfailures): упавший по pytest-timeout тест не повторяется - он и так стоит 120 с,
+          # два повтора давали 360 с на машине (test_g3_matrix в самых долгих частях). Остальные падения повторяются как раньше.
+          # Ошибки определения теста hypothesis (FlakyStrategyDefinition, Unsatisfiable) повтор не лечит: 06.12 05:42
+          # test_s6_state_machine (215 с) с двумя повторами растянул осколок до 587 с при остальных 188-325 с.
+          args=(--reruns 2 --rerun-except 'from pytest-timeout' --rerun-except '^(FlakyStrategyDefinition|Unsatisfiable): ' --timeout=120 -o timeout_func_only=true)
+          P=(python -m pytest -q -p no:cacheprovider --tb=short --continue-on-collection-errors)
+          rc=0
+          if [ "$S" = g3 ]; then
+            # roads - на машине g3 перед матрицей, тоже одним процессом: отдельная машина roads работала 34-41 с,
+            # а место для неё пачка ждала наравне с осколками (06.12 при 20 местах на всё)
+            "${P[@]}" "${args[@]}" "$ROADS_FILE" --junitxml=out/junit-roads.xml || rc=$?
+            args+=(--timeout=1200 "$G3_FILE")   # последний --timeout побеждает; без -n: матрица считается один раз
+          else
+            args+=(tests --ignore="$ROADS_FILE" --ignore="$G3_FILE" --splits "$SPLITS" --group "$S" --splitting-algorithm least_duration --durations-path "$DURATIONS_PATH" -n auto --dist worksteal)
+          fi
+          "${P[@]}" "${args[@]}" --junitxml="out/junit-$S.xml" || rc=$?
+          exit $rc
+      - name: загрузка junit в Trunk Flaky Tests
+        id: up
+        if: ${{ always() && env.TRUNK_ON == 'true' }}
+        uses: trunk-io/analytics-uploader@v3
+        with:
+          junit-paths: out/junit-*.xml
+          org-slug: ddotdanyaa
+          test-collection-id: ${{ vars.TRUNK_COLLECTION_ID }}
+          token: ${{ secrets.TRUNK_API_KEY }}
+          previous-step-outcome: ${{ steps.t.outcome }}
+      # итог осколка: при загрузке решает Trunk (карантин), без неё - сам pytest
+      - name: итог осколка
+        if: ${{ always() }}
+        shell: bash
+        env:
+          T: ${{ steps.t.outcome }}
+          U: ${{ steps.up.outcome }}
+        run: |
+          echo "pytest=$T uploader=$U trunk_on=$TRUNK_ON"
+          if [ "$TRUNK_ON" = true ]; then [ "$U" = success ] || exit 1; else [ "$T" = success ] || exit 1; fi
+  verdict:
+    name: verdict
+    needs: shard
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: все осколки зелёные
+        env:
+          R: ${{ needs.shard.result }}
+        run: |
+          echo "осколки: $R"
+          [ "$R" = success ]
