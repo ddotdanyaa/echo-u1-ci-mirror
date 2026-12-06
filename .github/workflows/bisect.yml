@@ -1,5 +1,6 @@
 # Поиск слияния, сломавшего тест: готовый git bisect run (git >= 2.29, --first-parent) по истории claude/one.
 # Один тест на машину матрицы; выход pytest 0 - хорошо, 1 и 2 - плохо, иначе (нет такого теста) - пропуск 125.
+# После каждого шага дерево машины возвращается к коммиту шага (reset --hard + clean на машине GitHub, не на ноутбуке).
 name: bisect
 on:
   workflow_dispatch:
@@ -36,6 +37,7 @@ jobs:
           cat > /tmp/one.sh <<'SH'
           timeout 600 python -m pytest -q -x -p no:cacheprovider --timeout=300 "$T" > /tmp/last.txt 2>&1; r=$?
           tail -n 2 /tmp/last.txt
+          git reset -q --hard; git clean -fdq   # тесты пишут файлы в дерево (artifacts/, cloud_context/) - иначе checkout следующего шага падает
           case $r in 0) exit 0;; 1|2) exit 1;; *) exit 125;; esac
           SH
           git bisect start --first-parent "$BAD" "$GOOD"
