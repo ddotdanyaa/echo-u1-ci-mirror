@@ -12,10 +12,6 @@ import helpers_s6_ack as H                                               # noqa:
 ANSWER = ('Вода закипает в обычной кастрюле на плите, при ста градусах Цельсия. При ста градусах вода кипит. В горах она закипает раньше.')
 
 
-
-    return [a['type'] for a in out.actions]
-
-
 def test_the_owner_repeating_the_whole_portion_advances_the_plan(tmp_path):
     d = H.Dictation(tmp_path / 'u94-11a', ANSWER)
     out = d.say(d.current, gap=4.0)
