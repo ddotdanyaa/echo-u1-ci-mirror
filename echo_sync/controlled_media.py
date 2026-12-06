@@ -265,6 +265,8 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
 
     def state(self):return self.engine.state(self.session_id)
 
+    # [sync17.11] plan self-return after Interrupt is refused: stop-without-voice and wire barge-in are indistinguishable (both response.cancel);
+    # a separate button signal would require a Conduit rebuild (LOCKED). No code path reschedules a plan after Interrupt without an explicit new trigger.
     def _begin_call(self):
         """F3 (the owner's call of 3 Nov 09:55): a NEW call starts clean. The phone's session id is one constant for every call, so the call opened
         at «revision=13 index=1» - a portion an earlier call had left waiting - and its first words were judged against that portion (the verdict was
@@ -368,7 +370,7 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
         'drop_question':('close_question',(('epoch','drop_question'),('clear',('question_id','grounded')),('timers',),('cut',),('clear',('held_source','unsettled','settled_segment','refused_attempt','candidate','_answer')),('wire',)),False,False),
         'abandon':('close_question',(('epoch','abandon'),('timers',),('cut',),('retire','abandoned'),('clear',('question_id','grounded','held_source','unsettled','settled_segment','abandon','suspended','_answer')),('wire',)),False,False),
         'going_on':('close_question',(('epoch','going_on'),('clear',('question_id','grounded')),('timers',),('cut',),('clear',('held_source','unsettled','settled_segment','_answer')),('wire',)),False,False),
-        'new_call':('close_question',(('retire','new_call'),('clear',('_answer',))),False,False),      # ``begin_call``: a stale answer an earlier call left waiting
+        'new_call':('close_question',(('retire','new_call'),('clear',('_answer',))),False,False),      # [sync17.11] plan self-return after Interrupt is refused: stop-without-voice and wire barge-in are indistinguishable (both response.cancel); a separate button signal would require a Conduit rebuild (LOCKED). No code path reschedules a plan after Interrupt without an explicit new trigger. ``begin_call``: a stale answer an earlier call left waiting
         'ear_first_overruled':('close_question',(('retire','ear_first_overruled'),('clear',('_answer',))),False,False),      # what the ear opened was no question: its answer retires, then the question drops (``drop_question``)
         # a new question takes the place (step 3: only this row asks for a confirmed witness); what stood before it retires in the same decision
         'open_question':('supersede',(('epoch','open_question'),('clear',('_answer',)),('void',),('timers',),('cut',),('wire',)),False,True),
