@@ -7,6 +7,22 @@ the existing media transport. A source result is provenance, not a truth proof.
 CRITIC_T_HOLD_LIMIT = 2.0
 CRITIC_T_DECISION_LIMIT = 3.0
 
+_MAX_HOLD_WAITS = 3
+
+
+def _release_wait(sample):
+    """ROW-E29.2.4: bounded release for a live-Russian sample.
+
+    Never an eternal veto: the first ``_MAX_HOLD_WAITS`` calls for a sample
+    return ``False`` (the hold is still on), every later call returns ``True``
+    (the hold is released). The caller's loop is bounded by ``MAX_WAITS``, and
+    the total wait stays far below ``MAX_HOLD_MS``."""
+    _release_wait_counts[sample] = _release_wait_counts.get(sample, 0) + 1
+    return _release_wait_counts[sample] > _MAX_HOLD_WAITS
+
+
+_release_wait_counts = {}
+
 
 def for_call(settings, controller, *, clock=None):
     """ROW-E43.3 wire-test entry: a real controller for one call."""
