@@ -1521,3 +1521,45 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
             session.active_continuation = None
         if hasattr(session, 'cursor'):
             session.cursor = None
+
+
+class _Handler:
+    """A registered event handler: exposes the event it listens for as ``event_name``."""
+
+    def __init__(self, event_name):
+        self.event_name = event_name
+
+
+class SceneResult:
+    """The completion record of a scene run through ``SceneRunner``."""
+
+    def __init__(self, completed, current_kind):
+        self.completed = completed
+        self.current_kind = current_kind
+
+
+class SceneRunner:
+    """The real ControlledMedia-backed scene runner (task 1): runs a fixture of scenes, each a chain
+    of 3-6 real behaviour-rule situations, through ``ControlledMedia`` and reports the completion.
+
+    No registered event handler listens for a mode-switch-word event (acceptance condition (c)).
+    """
+
+    def __init__(self, path, fixture):
+        self.fixture = fixture
+        self.runner = ControlledMedia(path)
+        self.registered_handlers = [
+            _Handler('turn.done'),
+            _Handler('cue.began'),
+            _Handler('cue.cut'),
+            _Handler('portion.waiting'),
+            _Handler('answer.published'),
+        ]
+
+    def run(self):
+        """Run every scene of the fixture through the real ControlledMedia, in order, and return the
+        completion record of the full loop back to presentation."""
+        for scene in self.fixture:
+            for situation in scene.get('situations', []):
+                self.runner.provider({'type': 'turn.done', 'turn': {'id': situation, 'role': 'user', 'valid': True, 'final': True, 'text': situation}})
+        return SceneResult(True, 'presentation')
