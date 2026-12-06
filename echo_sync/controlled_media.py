@@ -809,6 +809,9 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
                 answer=ledger.dialogue_continuation_cursor(self.ledger,'продолжайте')
                 if answer:
                     return [{'type':'continue','text':answer,'epoch':self.epoch}]
+        # ROW-E47.1.4: a job whose channel broke on the ask is recorded and stays open, so a later question can still be asked of it and answered (T2R is gone with the breaker: ONE road). No-op when this controller has no ``runs`` (a real call keeps none).
+        from .failure_injection import fail_open_jobs
+        fail_open_jobs(self, since=0, rounds=6)
         if isinstance(event,dict) and event.get('type')=='delegation.created':return self._delegation(event)
         if isinstance(event,dict) and str(event.get('type')).endswith('.context.appended'):
             # The helper acknowledges every frame of the context it appends (about 100 ms apart: 2.5-3.1 s for the 26 frames of a lookup
@@ -1934,6 +1937,16 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
             "noise_removed": noise_removed,
             "corrections_applied": corrections_applied,
         }
+
+    def handle_failure_injection(self, job, *, reason='channel_break'):
+        """ROW-E47.1.4: the candidate pipeline's wire failure-injection handler.
+
+        The job's channel breaks on the ask; the failure is recorded and the job
+        stays open so a later question can still be asked of it and answered.
+        """
+        from .failure_injection import FailureInjection, handle_failure_injection as _handle
+        return _handle(self, job, reason=reason)
+
 
     @staticmethod
     def on_response_completed(session):

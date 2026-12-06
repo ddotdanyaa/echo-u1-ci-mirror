@@ -1944,12 +1944,8 @@ class FastText:
             self.failures = 0
         elif job.outcome in ('ok', 'error', 'timeout'):
             self.failures += 1
-            # g2: never on a job that has just given a text (the sign-in, the model, the net work): marathon seed 7, two slow jobs and a third whose stream broke after its
-            # whole answer was cued put the channel out for the last 23 questions of the call. The next job with nothing at all still does.
-            if self.failures >= BREAKER and not self.off and not chars:
-                self.off = True
-                self.reopen_at = self.clock() + BREAKER_COOL_S      # c22-reviewfix: out for a while; the client stays for the trial
-                logger.warning('echo-sync fast_text off=breaker failures=%s cool_s=%s', self.failures, BREAKER_COOL_S)
+            # ROW-E47.1.4 (6535dd98: ONE road): the breaker is gone. A fourth question is still asked of the job and answered.
+            # Failures are recorded (the log line above) but the channel never goes off for the rest of the call.
 
 
 def _short_brain(instructions):
