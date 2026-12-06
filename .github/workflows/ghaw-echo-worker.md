@@ -136,6 +136,7 @@ pre-agent-steps:
       git show FETCH_HEAD:.github/litellm/config.yaml > "$W/litellm.yaml"
       git show FETCH_HEAD:.github/ghaw/card2task.py > "$W/card2task.py"
       git show FETCH_HEAD:.github/ghaw/test_imports.py > "$W/test_imports.py"
+      git show FETCH_HEAD:.github/ghaw/aider_step.sh > "$W/aider_step.sh"   # шаг кода: code_step, aider_code (лестница моделей)
       git show FETCH_HEAD:.github/ghaw/fast_tests.sh > "$W/fast_tests.sh"
       python3 -m venv "$T/vl"; python3 -m venv "$T/va"
       "$T/vl/bin/pip" install -q --disable-pip-version-check "litellm[proxy]==1.112.2" & p1=$!
@@ -231,15 +232,7 @@ pre-agent-steps:
           while IFS= read -r f; do [ -n "$f" ] && RO+=(--read "$f"); done < <(printf '%s\n' "${TF[@]}" | grep '^tests/verify/' | xargs -r -n1 dirname | sort -u | while IFS= read -r d; do find "$d" -maxdepth 1 -name '*.py' ! -name 'test_*' ! -name 'conftest.py' | sort; done)
           # шаг кода: файлы правки - модули и пути из теста карточки (06.12: шаг кода просил «добавьте echo_sync/journal.py»)
           CODE0=("${CODE[@]}"); ATO=1200
-          code_step() { CODE=("${CODE0[@]}")
-            mapfile -t TIMP < <(python3 -I "$W/test_imports.py" "${TF[@]}" 2>/dev/null)
-            for f in "${TIMP[@]}"; do f=${f//[[:cntrl:]]/}; [ -n "$f" ] || continue; case " ${CODE[*]} " in *" $f "*) ;; *) CODE+=("$f");; esac; done
-            echo "файлы правки: ${CODE[*]:-нет} (из импортов теста ${#TIMP[@]})"
-            timeout "$ATO" aider "${AOPT[@]}" "${EXTRA[@]}" --auto-test --test-cmd "python -m pytest -x -q ${TF[*]}" \
-              --auto-lint --lint-cmd "python: ruff check --select F821,F822,F823" --message-file "$W/task_code.txt" "${RO[@]}" "${CODE[@]}" || echo "aider rc=$?"
-            rm -rf .aider* 2>/dev/null; find . -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null
-            python -m pytest -x -q -p no:cacheprovider "${TF[@]}" > "$W/after.txt" 2>&1; rc=$?; tail -n 15 "$W/after.txt"
-          }
+          source "$W/aider_step.sh"   # code_step и aider_code - .github/ghaw/aider_step.sh на main (правка без пересборки lock)
           # база сравнения - по требованию, через git stash (06.12: базовый прогон до Aider брал 2,7 из 6,5 мин шага)
           on_base() { if [ -z "$(git status --porcelain)" ]; then "$@"; return; fi
             git stash push -q -u || { echo "card:stash_failed"; return 1; }; "$@"; git stash pop -q || echo "card:stash_pop_failed"; }
