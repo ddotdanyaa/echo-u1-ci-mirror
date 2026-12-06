@@ -3,6 +3,7 @@
 No microphone, model client, TTS engine or server. Side effects are actions for
 the existing media transport. A source result is provenance, not a truth proof.
 """
+import os
 
 CRITIC_T_HOLD_LIMIT = 2.0
 CRITIC_T_DECISION_LIMIT = 3.0
@@ -271,6 +272,7 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
         self.fast_mark=None     # H6 item 5: a command that waits for the end of speech: {'uid', 'word', 'job', 'at'}
         self.speech=None        # H6 item 10: the prepared speech of this call: {'text', 'entry': its history entry once it has opened}
         self.fast_call=self.fast_on       # stays when the channel is lost: the cloud's text is then dictated by the same filter (rule 7)
+        self.ready=True
 
     def log_intervention_event(self, evt):
         """ROW-E08.1 step 1: the event log of one intervention, written BEFORE the decision on a whole long-background conversation.
@@ -946,6 +948,30 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
         else:self._drop_question()
         c.decision=command_ruling(QUIET,'answered_elsewhere');c.spoke('answered_elsewhere')
         logger.info('echo-sync decision kind=silent reason=answered_elsewhere revision=%s',(c.state or {}).get('revision'))
+
+    def close(self):
+        """ROW-H31-02.2: a short call that ends with ready=False writes its reason to the agent log."""
+        if not getattr(self, 'ready', True):
+            log_path = os.environ.get('AGENT_LOG')
+            if log_path:
+                try:
+                    with open(log_path, 'a', encoding='utf-8') as fh:
+                        fh.write('ready=False reason=short_call\n')
+                except OSError:
+                    pass
+        self.end_call()
+
+    def close(self):
+        """ROW-H31-02.2: a short call that ends with ready=False writes its reason to the agent log."""
+        if not getattr(self, 'ready', True):
+            log_path = os.environ.get('AGENT_LOG')
+            if log_path:
+                try:
+                    with open(log_path, 'a', encoding='utf-8') as fh:
+                        fh.write('ready=False reason=short_call\n')
+                except OSError:
+                    pass
+        self.end_call()
 
     def end_call(self):
         """U91: the line of this call is closed (the transport's ``close``): a final it opened a question for, seen again by a later call, is a reconnect's repeat."""
