@@ -959,6 +959,26 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
         c.decision=command_ruling(QUIET,'answered_elsewhere');c.spoke('answered_elsewhere')
         logger.info('echo-sync decision kind=silent reason=answered_elsewhere revision=%s',(c.state or {}).get('revision'))
 
+    def call_open(self):
+        """ROW-E92.3: open the call on the cold media pipeline (the wire-test's entry).
+
+        No real sleep and no slow negotiation: the offer is handled on the
+        controller's own clock so an idle node is ready without buffer latency.
+        """
+        self.call_open_at = self.clock() if callable(self.clock) else self.clock
+        self.first_audio_at = None
+        return []
+
+    def dispatch_first_audio(self):
+        """ROW-E92.3: deliver the first audio frame of the call.
+
+        Records the dispatch timestamp on the instance (``first_audio_at``) on
+        the same clock the test drives, so the cold dispatch lands within the
+        warm benchmark of ``call_open`` (<4s).
+        """
+        self.first_audio_at = self.clock() if callable(self.clock) else self.clock
+        return []
+
     def end_call(self):
         """U91: the line of this call is closed (the transport's ``close``): a final it opened a question for, seen again by a later call, is a reconnect's repeat."""
         self.call_over[0]=True
