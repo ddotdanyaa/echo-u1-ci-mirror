@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-U140.v1",
+ "source_row": "U140",
+ "title": "U140: строка по готовому охранному тесту test_v_U140.py",
+ "description": "Строка U140 целиком.",
+ "details": "Тест строки - готовый tests/verify/question/test_v_U140.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one d3721b33d2de: прошло 0, упало 10 (AssertionError @ tests/verify/question/test_v_U140.py:51). Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+ "testStrategy": "pytest tests/verify/question/test_v_U140.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/question/test_v_U140.py"
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 3,
+ "rejected_sig": "",
+ "status": "ready"
+}
