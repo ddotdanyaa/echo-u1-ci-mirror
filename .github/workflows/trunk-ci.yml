@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: false
 permissions: {}
 env:
-  SPLITS: '18'                         # столько же осколков, как было в s0 (N_SHARDS)
+  SPLITS: '6'                          # проба 06.12 05:42: 6 осколков - 8 заданий на пачку вместо 20, самый долгий ~ g3
   DURATIONS_PATH: '.echo/test_durations'
   REQ_FILE: .echo/requirements.txt
   ROADS_FILE: tests/test_roads_lock.py
@@ -110,7 +110,7 @@ jobs:
           echo "соседи пачки: $(wc -l < "$W/nb.txt") тестов, оценка ${ES:-?} с, осколок ${ESH:-?} с"
           # тем же python, что осколки, с теми же повторами
           timeout -s INT -k 30 480 python -m pytest -q -p no:cacheprovider -n auto --timeout=120 -o timeout_func_only=true \
-            --continue-on-collection-errors --reruns 2 --rerun-except 'from pytest-timeout' "@$W/nb.txt" > "$W/nb_out.txt" 2>&1
+            --continue-on-collection-errors --reruns 2 --rerun-except 'from pytest-timeout' --rerun-except '^(FlakyStrategyDefinition|Unsatisfiable): ' "@$W/nb.txt" > "$W/nb_out.txt" 2>&1
           RR=$?; nb_f "$W/nb_out.txt" | sed -E 's/^[A-Z]+ //' | sort -u > "$W/red_ids.txt"
           echo "соседи пачки: rc=$RR, красных $(wc -l < "$W/red_ids.txt") за $SECONDS с"; tail -n 2 "$W/nb_out.txt"
           [ -s "$W/red_ids.txt" ] || exit 0
@@ -119,7 +119,7 @@ jobs:
           # Сверка не досчитана (срез, сбой, нет итога pytest) - пропуск, решают осколки (рецензия wf_816f5532-d4f, 06.12).
           pyt_done() { grep -qE '^(=+ )?[0-9]+ (passed|failed|error|skipped|xfailed|xpassed|deselected)|no tests ran' "$1"; }
           one_run() { (cd "$1" && timeout -s INT -k 30 300 python -m pytest -q -p no:cacheprovider -n auto --timeout=120 -o timeout_func_only=true \
-            --continue-on-collection-errors --reruns 2 --rerun-except 'from pytest-timeout' "${@:3}") > "$2" 2>&1; }
+            --continue-on-collection-errors --reruns 2 --rerun-except 'from pytest-timeout' --rerun-except '^(FlakyStrategyDefinition|Unsatisfiable): ' "${@:3}") > "$2" 2>&1; }
           sed -E 's/^ERROR //' /tmp/e_base.txt 2>/dev/null | sort -u > "$W/red0.txt"
           git worktree add -q --detach /tmp/nbbase "$NB_FROM" || { echo "соседи пачки: копия claude/one не создана - пропуск"; exit 0; }
           cut -d: -f1 "$W/red_ids.txt" | sort -u | while read -r f; do [ -f "/tmp/nbbase/$f" ] && echo "$f"; done > "$W/red_files.txt"
@@ -164,7 +164,7 @@ jobs:
       fail-fast: ${{ github.event_name == 'push' }}
       max-parallel: 20
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, roads, g3]
+        shard: [1, 2, 3, 4, 5, 6, roads, g3]
     env:
       # загрузка в Trunk включается, только когда есть и секрет, и id коллекции (переменная репозитория TRUNK_COLLECTION_ID)
       TRUNK_ON: ${{ secrets.TRUNK_API_KEY != '' && vars.TRUNK_COLLECTION_ID != '' }}
@@ -187,7 +187,9 @@ jobs:
           mkdir -p out
           # --rerun-except (pytest-rerunfailures): упавший по pytest-timeout тест не повторяется - он и так стоит 120 с,
           # два повтора давали 360 с на машине (test_g3_matrix в самых долгих частях). Остальные падения повторяются как раньше.
-          args=(--reruns 2 --rerun-except 'from pytest-timeout' --timeout=120 -o timeout_func_only=true)
+          # Ошибки определения теста hypothesis (FlakyStrategyDefinition, Unsatisfiable) повтор не лечит: 06.12 05:42
+          # test_s6_state_machine (215 с) с двумя повторами растянул осколок до 587 с при остальных 188-325 с.
+          args=(--reruns 2 --rerun-except 'from pytest-timeout' --rerun-except '^(FlakyStrategyDefinition|Unsatisfiable): ' --timeout=120 -o timeout_func_only=true)
           if [ "$S" = roads ]; then
             args+=("$ROADS_FILE")
           elif [ "$S" = g3 ]; then
