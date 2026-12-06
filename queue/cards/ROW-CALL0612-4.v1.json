@@ -1,0 +1,22 @@
+{
+ "card_id": "ROW-CALL0612-4.v1",
+ "source_row": "CALL0612-4",
+ "title": "CALL0612-4: Ответ быстрого текста пришёл через 3,4 с и отменил следующий вопрос (echo_sync/cm_kind.py _fast_declined, echo_sync/cm_question.py _plan_after_decline)",
+ "description": "Ответ быстрого текста пришёл через 3,4 с и отменил следующий вопрос (echo_sync/cm_kind.py _fast_declined, echo_sync/cm_question.py _plan_after_decline)",
+ "details": "Журнал звонка 904c7a3e4c9c от 06.12 21:03 (служебный журнал, не публикуется): задание fast_text job=1 on=final: ttft_ms=3404, chars=1, outcome=ok, перед этим fast_refused rule=released (в 2066 мс) - решение kind=silent reason=fast_text_declined, затем why drop_question rule=drop_question by=_plan_after_decline и said_back для следующей реплики (turn_EsAt2...), ответ на новый вопрос не прозвучал. Место: cm_kind.py _fast_declined (~2498, ставит self.fast_declined=self.question_id) и cm_question.py _plan_after_decline (~218-228, ветка qid==self.fast_declined вызывает _drop_question). Нужно: вердикт 'declined' от задания, пришедшего позже, чем начался разговор о новом вопросе (self.hearing, newer ear_final с большим uid), не сбрасывает новый вопрос; отказ released не считается 'declined'; тест воспроизводит последовательность из журнала. Версия кода: claude/one 1fa0169ad98b.",
+ "testStrategy": "pytest tests/test_c24_a1_declined.py tests/test_c24_a1_harvest.py tests/test_h2_brain.py - все тесты этих файлов зелёные, пропусков 0; новый тест воспроизводит сцену из details",
+ "affected_tests": [
+  "tests/test_c24_a1_declined.py",
+  "tests/test_c24_a1_harvest.py",
+  "tests/test_h2_brain.py"
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 4,
+ "rejected_sig": "",
+ "status": "ready"
+}

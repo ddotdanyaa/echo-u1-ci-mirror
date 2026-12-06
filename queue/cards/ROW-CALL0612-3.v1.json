@@ -1,0 +1,22 @@
+{
+ "card_id": "ROW-CALL0612-3.v1",
+ "source_row": "CALL0612-3",
+ "title": "CALL0612-3: Детектор речи silero не успевает за 2 с и звонок остаётся на энергетическом (echo_sync/local_ear.py, make_onset_async / ONSET_BUILD_TIMEOUT_S)",
+ "description": "Детектор речи silero не успевает за 2 с и звонок остаётся на энергетическом (echo_sync/local_ear.py, make_onset_async / ONSET_BUILD_TIMEOUT_S)",
+ "details": "Журнал звонка 904c7a3e4c9c от 06.12 21:03 (служебный журнал, не публикуется): в 21:03:14, через 3 с после открытия звонка, строка 'local speech onset engine=energy requested=silero reason=TimeoutError'; все дальнейшие onset в звонке - engine=energy. Место: echo_sync/local_ear.py, make_onset_async (ONSET_BUILD_TIMEOUT_S=2.0, результат потока после тайм-аута выбрасывается), вызовы controlled_host.py ~620 и native_media_socket.py ~300. Нужно: детектор silero строится один раз при загрузке плагина (прогрев, кэш на процесс) и звонок берёт готовый; построенный после тайм-аута детектор не выбрасывается, а подменяет энергетический на границе тишины; тайм-аут и строка лога остаются. Версия кода: claude/one 1fa0169ad98b.",
+ "testStrategy": "pytest tests/test_r_vad_modes.py tests/test_r_vad_silero.py tests/test_local_ear.py - все тесты этих файлов зелёные, пропусков 0; новый тест воспроизводит сцену из details",
+ "affected_tests": [
+  "tests/test_r_vad_modes.py",
+  "tests/test_r_vad_silero.py",
+  "tests/test_local_ear.py"
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 3,
+ "rejected_sig": "",
+ "status": "ready"
+}

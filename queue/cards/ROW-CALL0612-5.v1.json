@@ -1,0 +1,22 @@
+{
+ "card_id": "ROW-CALL0612-5.v1",
+ "source_row": "CALL0612-5",
+ "title": "CALL0612-5: Поиск в сети не запускается для вопроса, отвергнутого быстрым текстом (echo_sync/cm_kind.py _fast_declined -> _fast_no_search, native_media_socket.py NO_SEARCH_RESULT)",
+ "description": "Поиск в сети не запускается для вопроса, отвергнутого быстрым текстом (echo_sync/cm_kind.py _fast_declined -> _fast_no_search, native_media_socket.py NO_SEARCH_RESULT)",
+ "details": "Журнал звонка 904c7a3e4c9c от 06.12 21:03 (служебный журнал, не публикуется): вопрос 'question_mark' в 21:04:25: в журнале нет ни одного события поиска (lookup/search), после fast_text_declined в ответ уходит только '_fast_no_search' (текст 'no search was made for this question', native_media_socket.py ~147-180); ответа с источниками нет. Место: cm_kind.py _fast_declined (~2498-2510: route in ('sources','unsourced') считается routed, но при пустом plan поиск не ставится), cm_portion.py ~367. Нужно: при вопросе, который требует источников (route sources/unsourced) и отказе быстрого текста, ставится поиск (lookup_topic уже сохраняется) и ответ идёт с источником; в 'NO_SEARCH_RESULT' поиск не объявляется несделанным, если он поставлен. Тест: вопрос с route sources + declined даёт запуск lookup. Версия кода: claude/one 1fa0169ad98b.",
+ "testStrategy": "pytest tests/test_c24_a1_declined.py tests/test_c24_a1_harvest.py tests/test_always_answer_host.py - все тесты этих файлов зелёные, пропусков 0; новый тест воспроизводит сцену из details",
+ "affected_tests": [
+  "tests/test_c24_a1_declined.py",
+  "tests/test_c24_a1_harvest.py",
+  "tests/test_always_answer_host.py"
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 5,
+ "rejected_sig": "",
+ "status": "ready"
+}
