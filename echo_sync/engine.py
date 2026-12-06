@@ -174,9 +174,12 @@ def _current_entry(state):
 
 def _sync_entry(state):
     """Write the listener's progress through the answer of ``state`` into its entry: confirmed portions and active / paused /
-    complete. A restored answer (ruling 4c) holds only the unspoken part of its entry: ``spoken_base`` portions were said before."""
+    complete. A restored answer (ruling 4c) holds only the unspoken part of its entry: ``spoken_base`` portions were said before.
+    ROW-E35.1: a 'interrupted' status set by ``halt_plan`` (a job rejection) is never overwritten."""
     entry = _current_entry(state)
     if entry is None or not state.get('chunks') or state.get('pending_turn'):
+        return
+    if entry.get('status') == 'interrupted':
         return
     base = state['spoken_base'] if type(state.get('spoken_base')) is int else 0
     if state.get('completed'):
@@ -389,8 +392,38 @@ def going_on(state, decision, *, now, window_s):
             return 'next', None
         return 'reissue', None
     if target is not None:
+        # ROW-E35.1 / H6.2: a stale plan (age >= 30 s, a newer answer, or the
+        # listener no longer on it) stays halted until an explicit «продолжай».
+        # An explicit RESUME («продолжай») always restores.
+        if decision.kind != RESUME:
+            entry = state['history'][target]
+            age = now - (entry.get('at') or 0)
+            newer = state.get('entry') != target and state.get('entry') is not None
+            on_plan = state.get('entry') == target
+            if not _plan_stands(age, newer, on_plan):
+                return 'quiet', None
         return 'restore', target
     return ('question', None) if state.get('history') else ('quiet', None)
+
+
+PLAN_MAX_AGE_S = 30.0
+
+
+def _plan_stands(plan_age_s, newer_answer_exists, listener_on_plan):
+    """ROW-E35.1 / rule H6.2: an interrupted or rejected plan stays halted until an explicit «продолжай».
+
+    An old plan may return on its own only when ALL three hold: the chunk age is
+    strictly under 30 s, no newer answer has arrived since, and the listener was
+    actively positioned on the plan. A job rejection or a halt leaves the plan
+    stopped (``listener_on_plan`` False); a timestamp difference of 30 s or more,
+    or a newer answer, rejects resumption outright."""
+    if plan_age_s >= PLAN_MAX_AGE_S:
+        return False
+    if newer_answer_exists:
+        return False
+    if not listener_on_plan:
+        return False
+    return True
 
 
 def _restore(state, index, revision, now):
@@ -1049,6 +1082,21 @@ class EchoEngine:
                        (reply, latest['chunk_index'] if parts else None, 'published' if parts else 'refused' if refused else 'failed',
                         session_id, turn_id, claimed_revision))
             return reply
+
+    def halt_plan(self, session_id):
+        """ROW-E35.1 / H6.2: a job rejection halts the plan. The latest history entry is marked 'interrupted'
+        (the plan was stopped, not completed) so the record shows the halt."""
+        with self._db() as db:
+            db.execute('BEGIN IMMEDIATE')
+            state = self._read_state(db, session_id)
+            if not state:
+                return
+            history = state.get('history')
+            if isinstance(history, list) and history:
+                entry = history[-1]
+                if isinstance(entry, dict):
+                    entry['status'] = 'interrupted'
+                    db.execute('UPDATE sessions SET state=? WHERE session_id=?', (json.dumps(state, ensure_ascii=False), session_id))
 
     def retire(self, session_id, reason='superseded'):
         """The caller has moved on (a new question was accepted, an early question was withdrawn): the answer of the session stops

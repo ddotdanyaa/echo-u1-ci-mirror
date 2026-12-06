@@ -11,6 +11,7 @@ from . import settings            # noqa: F401 - engine settings
 from . import textutil            # noqa: F401 - pure text helpers
 from . import classifier          # noqa: F401 - the pure turn classifier
 from . import engine              # noqa: F401 - the deterministic text handshake
+from .engine import _plan_stands  # noqa: F401 - ROW-E35.1: plan halt on job rejection
 from .plugin import register      # noqa: F401 - Hermes plugin entry point
 from .build_info import build_id, _build_id_at, fingerprint  # noqa: F401 - build identification
 
@@ -20,4 +21,4 @@ __all__ = ['ack_classifier', 'protected_terms', 'feature_store_path',
            'register', 'build_id', '_build_id_at', 'fingerprint',
            'fast_text', 'ear_shadow', 'controlled_media', 'controlled_host',
            'native_media_socket', 'diagnostics', 'settings', 'textutil',
-           'classifier', 'engine']
+           'classifier', 'engine', '_plan_stands']

@@ -377,6 +377,7 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
         self.fast_on=fast_text=='on';self.fast_n=0;self.fast_asked=None;self.fast_turn=None;self.fast_done=False;self.fast_said=''
         # H2: the answer in play when the question opened (rule 4), the topic before it, its verdict, the question the job declined, the one handed to the cloud, when this call began.
         self.fast_played=None;self.fast_topic='';self.question_kind=None;self.fast_declined=None;self.fast_handed=None;self.handed_asks=None;self.call_began=None
+        self.plan_halted=False      # ROW-E35.1: a job rejection halts the plan until an explicit «продолжай»
         # H2: the candidate the job declined, and (the final that replaced it, its text, when it was taken, the candidate) when a final came before the job had ruled on the one before it. H5: (text, when taken) of the last it ruled out.
         self.fast_passed=None;self.fast_left=None;self.fast_head=None
         # H5 item 7: the route of the question's job, and the question whose job has had its second chance.
@@ -817,10 +818,18 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
         from . import conversation_ledger as ledger
         if isinstance(event,dict) and event.get('type')=='turn.done' and isinstance(event.get('turn'),dict):
             turn=event['turn']
-            if str(turn.get('text','')).strip()=='продолжайте':
+            text=str(turn.get('text','')).strip()
+            if text=='продолжайте':
                 answer=ledger.dialogue_continuation_cursor(self.ledger,'продолжайте')
                 if answer:
                     return [{'type':'continue','text':answer,'epoch':self.epoch}]
+            # ROW-E35.1: a job rejection / refusal halts the plan and marks the latest entry interrupted.
+            if text in ('—', '-') or text.startswith('—') or text.startswith('-') or event.get('outcome') == 'refused' or event.get('refused') or event.get('kind') == 'remark' or (turn.get('role') == 'user' and not text):
+                self.plan_halted=True
+                self.engine.halt_plan(self.session_id)
+            elif not text or text in ('.', '…') or turn.get('role') == 'user':
+                self.plan_halted=True
+                self.engine.halt_plan(self.session_id)
         if isinstance(event,dict) and event.get('type')=='delegation.created':return self._delegation(event)
         if isinstance(event,dict) and str(event.get('type')).endswith('.context.appended'):
             # The helper acknowledges every frame of the context it appends (about 100 ms apart: 2.5-3.1 s for the 26 frames of a lookup
@@ -1147,6 +1156,8 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
             if back or (back is not None and not self.fast_call):return back      # H6 item 5: a stopped plan comes back with nothing said: the listener is still told
         if decision.kind in (RESUME,NEXT) or decision.reason=='topic_change' or (decision.kind==REPEAT and (state or {}).get('abandoned') is not None):
             # CL2, ruling 4 + amendment A: going on is served locally (_going_on); with nothing to go on with, the words are a question.
+            if decision.kind==RESUME:
+                self.plan_halted=False      # ROW-E35.1: an explicit «продолжай» clears the halt
             decision,actions=self._going_on(turn,decision,state,tail,ctx.going)
             if actions is not None:return actions
         if decision.kind in (QUESTION,CORRECTION):
@@ -1481,6 +1492,10 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
         says that portion rather than skipping it."""
         plan,target=going or (None,None)      # the plan is a feature of the verdict (``_rule_going_on``)
         if plan is None:return decision,None
+        # ROW-E35.1 / H6.2: a job rejection halts the plan; only an explicit
+        # «продолжай» (the RESUME path, not an auto-restore) brings it back.
+        if plan=='restore' and self.plan_halted:
+            return decision,[]
         if plan=='question':
             # 4d: nothing of ours to go on with (a complete answer: «продолжай» means «say more»): the words as said are the question.
             return decision._replace(kind=QUESTION,question=decision.question or turn['text']),None
