@@ -1,0 +1,34 @@
+# Готовый API очереди Trunk (docs: merge-queue/reference/merge.md): /v1/getQueue - состояние и настройки,
+# /v1/updateQueue - смена настроек (поля как в trunk_merge_queue Terraform: batch, batchingMinSize, concurrency,
+# bisectionConcurrency, pendingFailureDepth, optimizationMode ...). Ключ - секрет TRUNK_API_KEY, в лог не выводится.
+name: trunk-queue
+on:
+  workflow_dispatch:
+    inputs:
+      update:
+        description: 'JSON полей для /v1/updateQueue (пусто - только прочитать)'
+        required: false
+        default: ''
+permissions:
+  contents: read
+jobs:
+  queue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TRUNK_API_KEY: ${{ secrets.TRUNK_API_KEY }}
+      UPD: ${{ inputs.update }}
+    steps:
+      - run: |
+          set +e
+          REPO='{"host":"github.com","owner":"ddotdanyaa","name":"echo-u1-ci-mirror"}'
+          if [ -n "$UPD" ]; then
+            body=$(jq -cn --argjson r "$REPO" --argjson u "$UPD" '{repo:$r,targetBranch:"claude/one"} + $u')
+            echo "updateQueue: $(echo "$body" | jq -c 'del(.repo)')"
+            curl -sS -X POST https://api.trunk.io/v1/updateQueue -H "Content-Type: application/json" -H "x-api-token: $TRUNK_API_KEY" -d "$body" -w '\nhttp %{http_code}\n'
+          fi
+          curl -sS -X POST https://api.trunk.io/v1/getQueue -H "Content-Type: application/json" -H "x-api-token: $TRUNK_API_KEY" \
+            -d "{\"repo\":$REPO,\"targetBranch\":\"claude/one\"}" -o /tmp/q.json -w 'getQueue http %{http_code}\n'
+          jq 'del(.enqueuedPullRequests)' /tmp/q.json
+          jq -r '.enqueuedPullRequests[]? | "\(.prNumber // .pr_number // .number) \(.state // .status)"' /tmp/q.json | head -40
+          exit 0
