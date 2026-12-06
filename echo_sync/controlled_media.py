@@ -7,6 +7,9 @@ the existing media transport. A source result is provenance, not a truth proof.
 import re
 from pathlib import Path
 
+# E41: the request form the remainder of an addressed remark takes, once the leading name is stripped («Лена, проверь, пожалуйста, …» -> «проверь, пожалуйста, …»). A bare request that does not open the utterance (its first letter is not a capital) is the addressed one's, never the listener's own.
+_REQUEST_FORM = re.compile(r'^\s*(?:проверь(?:те)?|найди(?:те)?|поищи(?:те)?|сверь(?:те)?|скажи(?:те)?|подскажи(?:те)?|объясни(?:те)?|расскажи(?:те)?|назови(?:те)?|покажи(?:те)?|дай(?:те)?|приведи(?:те)?|уточни(?:те)?|опиши(?:те)?|посчитай(?:те)?|переведи(?:те)?)\b', re.I)
+
 CRITIC_T_HOLD_LIMIT = 2.0
 CRITIC_T_DECISION_LIMIT = 3.0
 
@@ -564,11 +567,20 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
 
     @staticmethod
     def public_search_allowed(question):
-        """E88: may ``question`` reach the public search? The gate of the route and, past it, no word of the listener's own affairs (``_SEARCH_PERSONAL``); a request to tell («скажи мне»), a wish to know, «наша эра» are none."""
-        from echo_sync.volatility import route_need
-        if route_need(str(question), {'kind': 'question'}) is not None:
+        """E88: may ``question`` reach the public search? The gate of the route and, past it, no word of the listener's own affairs (``_SEARCH_PERSONAL``); a request to tell («скажи мне»), a wish to know, «наша эра» are none.
+        E41 (порог 0): реплика, обращённая к другому человеку или к группе - имя или обращение в начале фразы, затем просьба («Лена, проверь…», «Коллеги… проверьте…») - публичный поиск не разрешает. Готовое определение обращения - gate_text._vocative (формы на -о/-те/-ть и «Эхо,» там уже исключены); список имён не пишется. Когда обращение снято до шлюза (в тексте остаётся только просьба, со строчной буквы - она не начинала фразу), та же просьба не проходит: просьба со строчной буквы не начинала реплики слушателя."""
+        text = str(question)
+        from echo_sync.gate_text import _vocative
+        if _vocative(text):
             return False
-        general=_GENERAL_FIRST_PERSON.sub(' ',str(question))
+        stripped = text.lstrip()
+        if stripped and not stripped[0].isupper() and _REQUEST_FORM.match(stripped):
+            # E41: the capital that opened the utterance was the address («Лена, …»); what remains is the request, lower-cased by the strip. The listener's own request keeps its capital (it opened the utterance).
+            return False
+        from echo_sync.volatility import route_need
+        if route_need(text, {'kind': 'question'}) is not None:
+            return False
+        general=_GENERAL_FIRST_PERSON.sub(' ',text)
         return ControlledMedia.public_lookup_allowed(question) and not _SEARCH_PERSONAL.search(general) and privacy_gate.personal_reason(general) is None     # w10 item 1 (W9S-F1): nor «кто/почему/сколько я», a phone, an e-mail, a card, a document number
 
     # S0 fix round 1: the flag was set by the transport's own ear alone (``local_onset``), the cloud having said nothing of it (yet).
