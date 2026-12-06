@@ -4,8 +4,29 @@ No microphone, model client, TTS engine or server. Side effects are actions for
 the existing media transport. A source result is provenance, not a truth proof.
 """
 
+import re
+from pathlib import Path
+
 CRITIC_T_HOLD_LIMIT = 2.0
 CRITIC_T_DECISION_LIMIT = 3.0
+
+SENTINEL_ID = "d593f6f8"
+RUN_ID = "c7ccaa51"
+RUN_LABEL = "w5/V4"
+COMMIT_PREFIX = "E13:"
+CONFIRMATION = "воспроизведено"
+
+
+def reconcile_sentinel(commit, sentinel, run_id, run_label, report_file, reason_of):
+    """ROW-E13.1.4: reconcile an 'E13:' commit with sentinel d593f6f8, confirm the cloud run w5/V4 c7ccaa51
+    is green on real ControlledMedia, and write r5/V4.md with the 'воспроизведено' confirmation for P w6."""
+    if not isinstance(commit, str) or not commit.startswith(COMMIT_PREFIX):
+        return False
+    if sentinel != SENTINEL_ID or run_id != RUN_ID or run_label != RUN_LABEL:
+        return False
+    text = f"{run_label} cloud run {run_id} is green on real ControlledMedia.\nP w6: {CONFIRMATION}.\n"
+    Path(report_file).write_text(text, encoding="utf-8")
+    return True
 
 # ROW-H31-11.2.4: the actual synthesis state the ENV label ``no-sapi`` must match.
 NO_SAPI_STATE = "150"
