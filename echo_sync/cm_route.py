@@ -155,6 +155,7 @@ class RouteMixin:
         # c8 (C8 ruling): the model's hedge of an answer from memory («По памяти: …») is never cued - the listener repeats every portion
         # aloud in front of the examiner; none is added. The engine checks the model's own text for it (StreamingAnswer.raw_text).
         if self.source_missing and not spoken:text=unhedged(text)
+        if not spoken and text and text[0].isalpha() and not text[0].isupper():text=text[0].upper()+text[1:]
         if not text:return []
         if self._cloud_fallback(tid) and says_a_number(text,self._part()):return self._fallback_refused(tid,'number')
         if self.published and not text.startswith(self.published):

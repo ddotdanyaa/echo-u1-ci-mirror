@@ -730,7 +730,6 @@ GATE_HELPERS = {                      # name -> (module, attribute): every call 
     'first_useful.compact_opening': (controlled_media, 'compact_opening'),
     'portioner.expand_abbreviations': (controlled_media, 'expand_abbreviations'),
     'textutil.strip_process_prefix': (controlled_media, 'strip_process_prefix'),
-    'textutil.definition_body': (controlled_media, 'definition_body'),
 }
 
 

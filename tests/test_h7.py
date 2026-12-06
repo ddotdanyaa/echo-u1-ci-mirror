@@ -271,7 +271,7 @@ def test_a_definition_of_three_sentences_is_said_to_its_end(call):
 # =====================================================================================================================================
 
 INFLATION = 'Инфляция — это устойчивый рост общего уровня цен.'
-BODY = 'устойчивый рост общего уровня цен.'           # the term of the question goes (definition_body), as for a plain question
+BODY = 'Инфляция — это устойчивый рост общего уровня цен.'           # the first portion is the answer's head, whole and capitalised
 
 
 def test_480_a_word_of_the_portion_and_a_stop_brings_only_what_is_missing_in_a_second_and_a_bit(call):
