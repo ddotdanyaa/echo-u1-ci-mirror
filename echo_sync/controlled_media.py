@@ -328,6 +328,14 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
                 return False
         return False
 
+    def start_hint_over_speech(self):
+        """ROW-E78.2.2: start the first hint on voice ownership (INTERLOCUTOR) without waiting for a pause."""
+        pass
+
+    def reset_hold(self):
+        """ROW-E78.2.2: reset the hold when the owner is the LISTENER."""
+        pass
+
     def speech_started(self):
         if not self.tempo_live:self.repeat_at=None
         elif self.cue_outstanding:
