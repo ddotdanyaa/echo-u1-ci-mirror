@@ -47,6 +47,36 @@ def answer_reuse(query):
     """
     return query
 
+
+class ReplayHandler:
+    """ROW-E10.1 (node 9р, A1-Р replay): a cut/обрыв must not lose the tail (хвост) or the cursor (позиция).
+
+    ``on_cut`` persists ``(tail, cursor)`` before the truncation the cut performs; ``on_resume`` restores the tail into the
+    buffer and returns the cursor, so the lowercase-after-cut variant (K/A red variant from r6/Q.md) is retained.
+    """
+
+    def on_cut(self, buffer, cursor):
+        tail = list(buffer[cursor:])
+        return (tail, cursor)
+
+    def on_resume(self, buffer, cut_state):
+        tail, pos = cut_state
+        buffer[:] = list(buffer)[:pos] + list(tail)
+        return pos
+
+
+replay_handler = ReplayHandler()
+
+
+def on_cut(buffer, cursor):
+    """Module-level helper for the replay path: persist the tail and the cursor before the cut truncates the buffer."""
+    return replay_handler.on_cut(buffer, cursor)
+
+
+def on_resume(buffer, cut_state):
+    """Module-level helper for the replay path: restore the tail and the cursor after the cut."""
+    return replay_handler.on_resume(buffer, cut_state)
+
 FAST_MODEL = 'gpt-5.6-luna'
 FAST_EFFORT = 'low'
 FAST_URL = 'https://chatgpt.com/backend-api/codex/responses'
