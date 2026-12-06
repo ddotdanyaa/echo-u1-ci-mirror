@@ -142,8 +142,6 @@ pre-agent-steps:
     run: |
       set +e; set -uo pipefail   # шелл раннера запускает bash -e: красный pytest не должен убивать шаг
       T="${RUNNER_TEMP:-/tmp}"; W=/tmp/ghaw-w; mkdir -p "$W" /tmp/aider
-      # сбой трубы (429/таймаут/pip/сбор тестов, префикс infra:): шаг падает без итога по Claim - gh-aw снимает попытку как worker_terminated, а не worker_failed;
-      # ghaw-submit-cards по этой причине в журнале возвращает карточку (не больше 3 раз), а предметный отказ (worker_failed) уходит в триаж
       fail() { case "$1" in infra:*) echo "::warning::$1"; echo "sig=$1"; exit 1;; esac; echo "::warning::$1"; echo "status=failed" >> "$GITHUB_OUTPUT"; python3 -I -c 'import json;p="/tmp/gh-aw/agent/card.json";c=json.load(open(p));c["failed"]=True;json.dump(c,open(p,"w"))'; exit 0; }
       git fetch -q origin main
       echo '__pycache__/' >> .git/info/exclude; echo '*.pyc' >> .git/info/exclude   # байткод прогонов не виден git: готовый exclude вместо своего отсева
@@ -153,12 +151,7 @@ pre-agent-steps:
       git show FETCH_HEAD:.github/ghaw/mswea_step.sh > "$W/mswea_step.sh"   # запасной исполнитель mini-swe-agent (mswea_code)
       git show FETCH_HEAD:.github/ghaw/aider_step.sh > "$W/aider_step.sh"   # шаг кода: code_step, aider_code (лестница моделей)
       git show FETCH_HEAD:.github/ghaw/fast_tests.sh > "$W/fast_tests.sh"
-      # ранний отказ карточки без готового теста: до установки aider/litellm/mini-swe-agent (замер 06.12, 110 логов worker_failed: card:no_tests - 31 % запусков,
-      # ~5 мин машины на каждый); тот же card2task.py и те же аргументы, что в вызове ниже, - решение совпадает
-      printf '%s' "$CARD_JSON" > "$W/card.json"; printf '%s' "$HINT_PATCH" > "$W/hint.patch"
-      if python3 -I "$W/card2task.py" --card "$W/card.json" --tree . --hint "$W/hint.patch" --task-test "$W/e_tt.txt" --task-code "$W/e_tc.txt" --meta "$W/e_meta.json" > "$W/e_out.txt" 2>&1 \n         && [ "$(python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1])).get("mode"))' "$W/e_meta.json")" = none ]; then
-        cat "$W/e_out.txt"; echo "sig=card:no_tests"; fail "card:no_tests до установки aider"
-      fi
+      git show FETCH_HEAD:.github/ghaw/early_check.sh > "$W/early_check.sh"; source "$W/early_check.sh"; early_no_tests   # ранний отказ без теста и сбой трубы: правила - в этом файле на main
       python3 -m venv "$T/vl"; python3 -m venv "$T/va"; python3 -m venv "$T/vm"
       "$T/vl/bin/pip" install -q --disable-pip-version-check "litellm[proxy]==1.112.2" & p1=$!
       "$T/va/bin/pip" install -q --disable-pip-version-check "aider-chat==0.86.2" "pytest==9.1.1" "ruff==0.12.12" "pytest-xdist==3.8.0" & p2=$!
@@ -319,8 +312,7 @@ pre-agent-steps:
             else git -c user.name=ghaw-worker -c user.email=ghaw@users.noreply.github.com commit -q -m "$ID: aider" && STATUS=ready || STATUS=failed; fi
             git checkout -q -- . 2>/dev/null; git clean -fdq 2>/dev/null
           else
-            # Aider упёрся в предел времени (rc=124: 429/квоты) или pytest не смог собрать/найти тест (rc=4) - сбой трубы, не вина карточки
-            if [ "${LAST_ARC:-0}" -eq 124 ] || [ "$rc" -eq 4 ]; then fail "infra:aider_timeout_or_collect rc=$rc arc=${LAST_ARC:-0}"; fi
+            infra_check
             STATUS=failed; echo "sig=card:tests_red_or_no_diff rc=$rc"
           fi
         fi
