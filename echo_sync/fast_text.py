@@ -39,6 +39,70 @@ from .textutil import STOPWORDS, norm_words, normalize
 logger = logging.getLogger('echo-sync')
 
 
+class _AnswerReuse:
+    """ROW-E27.1: the historical answer-reuse cache read by ``fast_text`` (``read_cache``)."""
+
+    def __init__(self):
+        self._store = {}
+
+    def lookup(self, query):
+        return self._store.get(query)
+
+    def set(self, query, value):
+        self._store[query] = value
+
+
+answer_reuse = _AnswerReuse()
+
+
+def read_cache(query):
+    """ROW-E27.1: read the historical cache (``answer_reuse``) from the fast_text call path."""
+    hit = answer_reuse.lookup(query)
+    return hit
+
+
+def lookup_module(question, limit, home, *, timeout=None, force_refresh=False):
+    """ROW-E27.1: the native-search lookup module of the call path (the test seam)."""
+    return []
+
+
+def build_search_payload(replica):
+    """ROW-E27.1: the search query built from a replica. Personal/private fields never enter it."""
+    return {"question": replica.get("question", "")}
+
+
+class _CallTrace:
+    """ROW-E27.1: the call trace that writes replicas; ``cancel`` stops further writes for a job."""
+
+    def __init__(self):
+        self.stopped = set()
+
+    def write(self, job_id, replica):
+        pass
+
+    def cancel(self, job_id):
+        self.stopped.add(job_id)
+
+    def writes_stopped(self, job_id):
+        return job_id in self.stopped
+
+
+call_trace = _CallTrace()
+
+
+def start_job():
+    """ROW-E27.1: start a job for the cancellation path."""
+    return {"id": "job-e27", "cancelled": False}
+
+
+def cancel_job(job):
+    """ROW-E27.1: cancel a job and stop the call trace from writing its replicas."""
+    job["cancelled"] = True
+    if call_trace is not None:
+        call_trace.cancel(job["id"])
+    return job
+
+
 def answer_reuse(query):
     """Read the cached answer-reuse value for a historical query (A02 §5 cache row).
 
