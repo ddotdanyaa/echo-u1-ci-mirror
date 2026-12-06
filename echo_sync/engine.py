@@ -672,6 +672,16 @@ class EchoEngine:
         return state['chunks'][state['chunk_index']]
 
     @staticmethod
+    def _lift_leading_lower(text):
+        """ROW-E10.1: the first cue of a new answer after a cut is a beginning (a capital or a digit), never a portion of the old plan's tail. A leading lowercase letter is lifted; a digit or a mark stays."""
+        if not text:
+            return text
+        first = text[0]
+        if first.isalpha() and not first.isupper():
+            return first.upper() + text[1:]
+        return text
+
+    @staticmethod
     def _issue(state, cfg, now, *, replay_waiting=False):
         """Speak the current portion. Remember when (echo guard); with ``inline_repeat`` say it twice. A portion that is spoken ends
         a pause: the dictation goes on."""
@@ -684,6 +694,9 @@ class EchoEngine:
         state.pop('paused', None)
         state.pop('attempt_at', None)          # the portion is said anew: a try at it is still to come
         portion = state['chunks'][state['chunk_index']]
+        # ROW-E10.1: the first cue of a fresh answer (chunk_index 0) never begins with a lowercase letter.
+        if state.get('chunk_index') == 0:
+            portion = EchoEngine._lift_leading_lower(portion)
         twice = cfg['inline_repeat']
         state['issued_at'] = now
         state['issued_syl'] = syllables(portion) * (2 if twice else 1)

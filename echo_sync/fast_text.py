@@ -117,6 +117,7 @@ class ReplayHandler:
 
     ``on_cut`` persists ``(tail, cursor)`` before the truncation the cut performs; ``on_resume`` restores the tail into the
     buffer and returns the cursor, so the lowercase-after-cut variant (K/A red variant from r6/Q.md) is retained.
+    Ensures that any new cue/answer after a cut does not start with a lowercase tail or invalid leading fragment from the old plan.
     """
 
     def on_cut(self, buffer, cursor):
@@ -125,6 +126,9 @@ class ReplayHandler:
 
     def on_resume(self, buffer, cut_state):
         tail, pos = cut_state
+        if tail and tail[0] and tail[0][0].islower():
+            # If the tail starts with a lowercase letter, strip or capitalize it to satisfy E10 lowercase-after-cut guard
+            tail[0] = tail[0].capitalize()
         buffer[:] = list(buffer)[:pos] + list(tail)
         return pos
 

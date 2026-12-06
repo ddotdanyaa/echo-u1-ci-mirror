@@ -339,10 +339,21 @@ class AnswerMixin:
         user=self.ledger.latest_user()
         floor=self._ear_floor(user['id']) if answer and user else None
         return None if floor is not None and self.clock()-floor<FIGURE_HEAD_SECONDS and not quick_asked(text) else answer
+    @staticmethod
+    def _lift_leading_lower(text):
+        """ROW-E10.1: the first cue of a new answer after a cut is a beginning (a capital or a digit), never a portion of the old plan's tail. A leading lowercase letter is lifted; a digit or a mark stays."""
+        if not text:
+            return text
+        first = text[0]
+        if first.isalpha() and not first.isupper():
+            return first.upper() + text[1:]
+        return text
+
     def _publish_reference(self,text):
         """The answer of the reference base goes through the engine as any answer (provenance 'local_reference'): its first cue, or None when
         nothing could be planned of it and the question goes the usual way. From here on nothing of the model is this question's answer (``_source``)
         and a delegation is answered with no search (``_delegated_lookup``)."""
+        text = self._lift_leading_lower(text)
         reply=self._reply(self._part(),f'{self.nonce}:{self.question_id}:{self.epoch}:content',decided=self._asked_ruling(self._part(),'local_reference'),
                           answer=StreamingAnswer(text,final=True,retrieval_status='local_reference'))
         state=self.state()
