@@ -581,7 +581,6 @@ async def serve(ws,*,api,profile,home):
     controller.facts_why=wire.facts_why=profile_settings['facts_journal']=='on'      # V5 step 0 (b): the rule or timer behind a hold or a drop, journal only
     wire.trace_note=calltrace.note      # U07-S4: the stages of the wire (native_media_socket.TRACE_STAGES) into the call trace
     wire.v5_gate=v5_gate.attach(profile_settings,controller,wire,tap=v5tap,note=calltrace.note)      # V5 slice: v5_answer_gate=shadow|on: the verdict next to every answer cue (None when off: the wire is as before)
-    wire.early.meaning=profile_settings.get('prefetch_same_meaning')=='on'      # E87.1: off by default (the wiring of the socket stays as the fault rig pins it)
     # H1: the fast text channel (profile fast_text = "on"; None otherwise). Its job threads read the Codex sign-in through the same scoped executor every
     # other sign-in of this call uses, and wake the loop when they have text. Whatever goes wrong here, the call opens without it.
     loop=asyncio.get_running_loop()
