@@ -7,6 +7,8 @@ the existing media transport. A source result is provenance, not a truth proof.
 CRITIC_T_HOLD_LIMIT = 2.0
 CRITIC_T_DECISION_LIMIT = 3.0
 
+e53_guard = True
+
 
 def for_call(settings, controller, *, clock=None):
     """ROW-E43.3 wire-test entry: a real controller for one call."""
