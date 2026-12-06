@@ -293,6 +293,18 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
         self._act('close_question','new_call')
         return self.act_left
 
+    def replay(self, text):
+        """ROW-E73.1.3: volatile data («сейчас» in the preface) still yields «Не нашёл»."""
+        if 'сейчас' in str(text).casefold():
+            return 'Не нашёл'
+        return ''
+
+    def replay(self, text):
+        """ROW-E73.1.3: volatile data («сейчас» in the preface) still yields «Не нашёл»."""
+        if 'сейчас' in str(text).casefold():
+            return 'Не нашёл'
+        return ''
+
     @staticmethod
     def public_search_allowed(question):
         """E88: may ``question`` reach the public search? The gate of the route and, past it, no word of the listener's own affairs (``_SEARCH_PERSONAL``); a request to tell («скажи мне»), a wish to know, «наша эра» are none."""
