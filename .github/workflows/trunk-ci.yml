@@ -85,6 +85,29 @@ jobs:
           echo "соседи пачки: данные testmon ${B:0:8}, claude/one ${NB_FROM:0:8}, пачка $(git rev-parse --short HEAD)"
           source "$W/neighbors.sh"; pick_nb
           [ -s "$W/nb.txt" ] || { echo "соседи пачки: к прогону нет"; exit 0; }
+          # прогон соседей окупается, только если он не дольше одного осколка (06.12 05:04: отбор 7198 тестов на старых данных - 480 с
+          # впустую до осколков). Оценка - по тому же файлу длительностей pytest-split, по которому делятся осколки.
+          EST=$(python3 - "$W/nb.txt" "$DURATIONS_PATH" "$SPLITS" <<'PY'
+          import bisect, json, sys
+          ids = [l.strip() for l in open(sys.argv[1], encoding="utf8") if l.strip()]
+          d = json.load(open(sys.argv[2], encoding="utf8")); keys = sorted(d)
+          mean = sum(d.values()) / max(len(d), 1)
+          def cost(i):
+              s, hit = 0.0, False
+              for k in keys[bisect.bisect_left(keys, i):]:
+                  if not k.startswith(i):
+                      break
+                  if k == i or k.startswith(i + "[") or k.startswith(i + "::"):
+                      s, hit = s + d[k], True
+              return s if hit else mean
+          print(round(sum(cost(i) for i in ids)), round(sum(d.values()) / int(sys.argv[3])))
+          PY
+          )
+          read -r ES ESH <<< "${EST:-}"
+          if [ -n "${ES:-}" ] && [ -n "${ESH:-}" ] && [ "$ES" -gt "$ESH" ]; then
+            echo "соседи пачки: $(wc -l < "$W/nb.txt") тестов, оценка ${ES} с дольше осколка (${ESH} с) - пропуск, пачку проверяют осколки"; exit 0
+          fi
+          echo "соседи пачки: $(wc -l < "$W/nb.txt") тестов, оценка ${ES:-?} с, осколок ${ESH:-?} с"
           # тем же python, что осколки, с теми же повторами
           timeout -s INT -k 30 480 python -m pytest -q -p no:cacheprovider -n auto --timeout=120 -o timeout_func_only=true \
             --reruns 2 --rerun-except 'from pytest-timeout' "@$W/nb.txt" > "$W/nb_out.txt" 2>&1
