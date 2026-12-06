@@ -6,13 +6,13 @@ name: trunk-fail-to-pr-fix
 on:
   issue_comment:
     types: [created, edited]
-  # после каждой проверки Trunk: PR из очереди, попавшие в конфликт после чужих слияний, Trunk не берёт и сам не снимает
-  # (06.12: PR 75 простоял с меткой 4 ч в CONFLICTING) - закрыть и подать карточку заново
-  # trunk-ci лежит только в claude/one и событие по нему не пришло (06.12 01:52) - ещё и после каждого исполнителя (файл на main);
-  # всплеск схлопывает concurrency задания conflicts
-  workflow_run:
-    workflows: [trunk-ci, GHAW Echo Worker]
-    types: [completed]
+  # PR из очереди, попавшие в конфликт после чужих слияний, Trunk не берёт и сам не снимает (06.12: PR 75 простоял 4 ч
+  # в CONFLICTING) - закрыть и подать карточку заново; там же сжатие журнала gh-aw по его длине.
+  # workflow_run здесь не срабатывает (06.12 проверено: ни по trunk-ci, ни по исполнителю - их запуски порождены GITHUB_TOKEN),
+  # поэтому расписание: это задержка обнаружения, а не тормоз потока
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
 permissions:
   contents: read
   pull-requests: write
@@ -58,7 +58,7 @@ jobs:
             gh pr comment "$PR" --body "/pr-fix [auto] Trunk: $first <!-- trunk-fix-attempt -->"
           fi
   conflicts:
-    if: github.event_name == 'workflow_run'
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     concurrency: {group: trunk-conflicts, cancel-in-progress: false}
