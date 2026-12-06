@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-E36.v1",
- "source_row": "E36",
- "title": "E36: строка по готовому охранному тесту test_v_E36.py",
- "description": "Строка E36 целиком. Части строки из карточек приёма:\n- E36: Implement utterance dual-record alignment and open tail waiting timeout logic: Align local microphone input and cloud transcription records as two representations of the same utterance, enforcing a maximum wait timeout of 1.5s for open tail segments.\n- E36: Refactor portion slicing and full question stitching for Job input text: Fix question text stitching issues across fragmented final forms (s11, s15, s16, n1_04 s10) so that the background job receives the complete combined utterance text.\n- E36: Replay validation on saved JSON traces and update sentinel test status: Execute node 9r replays against recorded JSON session logs and verify that the E36 strict xfail guard is resolved to green.",
- "details": "Тест строки - готовый tests/verify/question/test_v_E36.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one 7f33203f1a95: прошло 5, упало 1 (AssertionError @ tests/verify/question/test_v_E36.py:29). Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
- "testStrategy": "pytest tests/verify/question/test_v_E36.py - все тесты файла зелёные, пропусков 0",
- "affected_tests": [
-  "tests/verify/question/test_v_E36.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 1,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-E36.v1",
+  "source_row": "E36",
+  "title": "E36: строка по готовому охранному тесту test_v_E36.py",
+  "description": "Строка E36 целиком. Части строки из карточек приёма:\n- E36: Implement utterance dual-record alignment and open tail waiting timeout logic: Align local microphone input and cloud transcription records as two representations of the same utterance, enforcing a maximum wait timeout of 1.5s for open tail segments.\n- E36: Refactor portion slicing and full question stitching for Job input text: Fix question text stitching issues across fragmented final forms (s11, s15, s16, n1_04 s10) so that the background job receives the complete combined utterance text.\n- E36: Replay validation on saved JSON traces and update sentinel test status: Execute node 9r replays against recorded JSON session logs and verify that the E36 strict xfail guard is resolved to green.",
+  "details": "Тест строки - готовый tests/verify/question/test_v_E36.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one 7f33203f1a95: прошло 5, упало 1 (AssertionError @ tests/verify/question/test_v_E36.py:29). Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+  "testStrategy": "pytest tests/verify/question/test_v_E36.py - все тесты файла зелёные, пропусков 0",
+  "affected_tests": [
+    "tests/verify/question/test_v_E36.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 1,
+  "rejected_sig": "",
+  "status": "deferred",
+  "triage": "exhausted"
 }

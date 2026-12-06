@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-E36.v2",
- "source_row": "E36",
- "title": "E36: правка кода по готовому охранному тесту test_v_E36.py",
- "description": "Строка E36: ответ задачи на длинный вопрос с условиями, где ухо кусками, а облако целиком, звучит.",
- "details": "Тест строки - готовый tests/verify/question/test_v_E36.py. На вершине claude/one 1fa0169a: прошло 5, упало 1 - test_the_ear_in_pieces_and_the_cloud_whole_the_job_is_asked_the_whole_condition_and_its_answer_is_said: полное условие в запросе 1 есть (проверка на «двадцать», «начислят», «сто тысяч» прошла), но после job_says(1, 'Проценты составят 40 000...') и job_ends(1) в озвучке только старая порция 'Купили материалы за 10 000 рублей:'. Найдено чтением: Job.push (echo_sync/fast_text.py около 1345-1350) молча возвращается, если job.cancelled или есть outcome, поэтому ответ отменённого запроса 1 не доходит до _fast_fed и не создаёт ход. Отмена приходит от FastText.release (fast_text.py около 1461-1498): запрос, у которого _why_not (около 1790) вернул причину, не проходит _fits, и release делает _replace(job): _cancel старого и _start нового (запрос 2, его тест не кормит). Повторный release по тому же вопросу возможен после сброса fast_asked: проверь три места сброса - ControlledMedia._ear_first_overruled (echo_sync/controlled_media.py около 1696-1715: fast_asked=None, seen.discard, заново _accept_user), _fast_failed (cm_answer.py около 687-694), _fast_tail_due; и путь _fast_pump (native_media_socket.py около 1228-1240) -> fast.finish -> _cancel, когда _fast_fed (cm_kind.py около 2468-2472) видит fast_asked != (qid, turn). Какой именно путь срабатывает в этой сцене, чтением не доказано: включи логи теста (caplog), найди строки 'ear first=', 'ear_first_overruled', 'fast_text refused', 'fast_adopted', 'fast_twin' и по ним выбери. Нужно: один cloud final высказывания даёт один живой запрос; смена вопроса или ухо-кусок не отменяют живой запрос, чей question_id остаётся открытым; ответ этого запроса озвучивается (первая порция '40 000...' звучит). Соседние тесты, которые должны остаться зелёными: tests/test_h5_live.py (n1_01 step 8, около 51-68), tests/test_h4_ear_first.py, tests/test_a2_same_question.py, tests/test_b_ruling_lock.py, оставшиеся 5 тестов файла test_v_E36.py. Старый strict xfail tests/test_w3_replays.py около строки 163 описывает именно эту сцену: после правки он даст XPASS и станет красным; тест не менять, написать об этом в итоге.",
- "testStrategy": "pytest tests/verify/question/test_v_E36.py - все тесты файла зелёные, пропусков 0",
- "affected_tests": [
-  "tests/verify/question/test_v_E36.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 2,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-E36.v2",
+  "source_row": "E36",
+  "title": "E36: правка кода по готовому охранному тесту test_v_E36.py",
+  "description": "Строка E36: ответ задачи на длинный вопрос с условиями, где ухо кусками, а облако целиком, звучит.",
+  "details": "Тест строки - готовый tests/verify/question/test_v_E36.py. На вершине claude/one 1fa0169a: прошло 5, упало 1 - test_the_ear_in_pieces_and_the_cloud_whole_the_job_is_asked_the_whole_condition_and_its_answer_is_said: полное условие в запросе 1 есть (проверка на «двадцать», «начислят», «сто тысяч» прошла), но после job_says(1, 'Проценты составят 40 000...') и job_ends(1) в озвучке только старая порция 'Купили материалы за 10 000 рублей:'. Найдено чтением: Job.push (echo_sync/fast_text.py около 1345-1350) молча возвращается, если job.cancelled или есть outcome, поэтому ответ отменённого запроса 1 не доходит до _fast_fed и не создаёт ход. Отмена приходит от FastText.release (fast_text.py около 1461-1498): запрос, у которого _why_not (около 1790) вернул причину, не проходит _fits, и release делает _replace(job): _cancel старого и _start нового (запрос 2, его тест не кормит). Повторный release по тому же вопросу возможен после сброса fast_asked: проверь три места сброса - ControlledMedia._ear_first_overruled (echo_sync/controlled_media.py около 1696-1715: fast_asked=None, seen.discard, заново _accept_user), _fast_failed (cm_answer.py около 687-694), _fast_tail_due; и путь _fast_pump (native_media_socket.py около 1228-1240) -> fast.finish -> _cancel, когда _fast_fed (cm_kind.py около 2468-2472) видит fast_asked != (qid, turn). Какой именно путь срабатывает в этой сцене, чтением не доказано: включи логи теста (caplog), найди строки 'ear first=', 'ear_first_overruled', 'fast_text refused', 'fast_adopted', 'fast_twin' и по ним выбери. Нужно: один cloud final высказывания даёт один живой запрос; смена вопроса или ухо-кусок не отменяют живой запрос, чей question_id остаётся открытым; ответ этого запроса озвучивается (первая порция '40 000...' звучит). Соседние тесты, которые должны остаться зелёными: tests/test_h5_live.py (n1_01 step 8, около 51-68), tests/test_h4_ear_first.py, tests/test_a2_same_question.py, tests/test_b_ruling_lock.py, оставшиеся 5 тестов файла test_v_E36.py. Старый strict xfail tests/test_w3_replays.py около строки 163 описывает именно эту сцену: после правки он даст XPASS и станет красным; тест не менять, написать об этом в итоге.",
+  "testStrategy": "pytest tests/verify/question/test_v_E36.py - все тесты файла зелёные, пропусков 0",
+  "affected_tests": [
+    "tests/verify/question/test_v_E36.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 2,
+  "rejected_sig": "",
+  "status": "deferred",
+  "triage": "exhausted"
 }

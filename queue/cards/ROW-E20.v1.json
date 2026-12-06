@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-E20.v1",
- "source_row": "E20",
- "title": "E20: строка по готовому охранному тесту test_v_E20.py",
- "description": "Строка E20 целиком. Части строки из карточек приёма:\n- Implement multi-party dialogue handling with corrections and background noise in ControlledMedia: Enhance ControlledMedia processing to handle long conversations, background audio, interrupter events, and runtime speech corrections.\n- Implement and pass the 7-test acceptance suite in test_v_E20.py: Wire real ControlledMedia into tests/verify/kind_a/test_v_E20.py and ensure all 7 verification tests for ROW-E20 pass green.",
- "details": "Тест строки - готовый tests/verify/kind_a/test_v_E20.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one 534274704626: прошло 3, упало 4 (AssertionError @ tests/verify/kind_a/test_v_E20.py:35). Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
- "testStrategy": "pytest tests/verify/kind_a/test_v_E20.py - все тесты файла зелёные, пропусков 0",
- "affected_tests": [
-  "tests/verify/kind_a/test_v_E20.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 5,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-E20.v1",
+  "source_row": "E20",
+  "title": "E20: строка по готовому охранному тесту test_v_E20.py",
+  "description": "Строка E20 целиком. Части строки из карточек приёма:\n- Implement multi-party dialogue handling with corrections and background noise in ControlledMedia: Enhance ControlledMedia processing to handle long conversations, background audio, interrupter events, and runtime speech corrections.\n- Implement and pass the 7-test acceptance suite in test_v_E20.py: Wire real ControlledMedia into tests/verify/kind_a/test_v_E20.py and ensure all 7 verification tests for ROW-E20 pass green.",
+  "details": "Тест строки - готовый tests/verify/kind_a/test_v_E20.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one 534274704626: прошло 3, упало 4 (AssertionError @ tests/verify/kind_a/test_v_E20.py:35). Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+  "testStrategy": "pytest tests/verify/kind_a/test_v_E20.py - все тесты файла зелёные, пропусков 0",
+  "affected_tests": [
+    "tests/verify/kind_a/test_v_E20.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 5,
+  "rejected_sig": "",
+  "status": "deferred",
+  "triage": "exhausted"
 }
