@@ -1,9 +1,11 @@
-# Временная проба (координатор 06.12): разрешает ли граф ruff импорт помощников тестов (import helpers_night_memory из tests/registry).
+# Временная проба (координатор 06.12): настоящая aff_tests из fast_tests.sh заданной ветки на поддельной правке файла продукта.
 name: graph-probe
 on:
   workflow_dispatch:
     inputs:
       ref: {default: 'claude/one', type: string}
+      ft: {default: 'tmp/fast-tests-probe', type: string}
+      file: {default: 'echo_sync/fast_text.py', type: string}
 permissions:
   contents: read
 jobs:
@@ -13,21 +15,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: {ref: '${{ inputs.ref }}', persist-credentials: false, fetch-depth: 1}
-      - run: |
+      - env: {FT: '${{ inputs.ft }}', F: '${{ inputs.file }}'}
+        run: |
           set +e
-          pip install -q -U ruff; ruff --version
-          srcs=$(find tests -name '*.py' ! -name 'test_*' ! -name 'conftest.py' -printf '%h\n' 2>/dev/null | LC_ALL=C sort -u | sed "s/.*/'&'/" | paste -sd, -)
-          echo "src: $(echo "$srcs" | cut -c1-300)"
-          ruff analyze graph --config "analyze.detect-string-imports = true" --config "src = ['.'${srcs:+, $srcs}]" . > /tmp/a.json 2>/tmp/a.err; echo "A rc=$?"
-          ruff analyze graph --config "src = ['.', 'tests']" . > /tmp/b.json 2>/tmp/b.err; echo "B rc=$?"
-          ruff analyze graph --config "analyze.detect-string-imports = true" --config "src = ['.'${srcs:+, $srcs}]" tests/registry/test_fn_2_01.py tests/helpers_night_memory.py > /tmp/c.json 2>/tmp/c.err; echo "C rc=$?"; head -c 600 /tmp/c.json; echo; tail -n 3 /tmp/c.err
-          for j in a b; do python3 -I -c "
-          import json,sys
-          g=json.load(open('/tmp/$j.json'))
-          f='tests/registry/test_fn_2_01.py'
-          print('$j', f, g.get(f))
-          print('$j', 'tests/test_c22_speed.py', g.get('tests/test_c22_speed.py'))
-          n=sum(1 for k,v in g.items() if k.startswith('tests/') for x in v if x.startswith('tests/'))
-          print('$j', 'рёбер tests->tests:', n)
-          "; done
-          ls tests/registry | head -5; ls tests/registry/__init__.py tests/__init__.py 2>&1
+          python3 -m venv /tmp/va && /tmp/va/bin/pip install -q ruff==0.12.12; export PATH="/tmp/va/bin:$PATH"
+          git fetch -q --depth=1 origin "$FT" && git show FETCH_HEAD:.github/ghaw/fast_tests.sh > /tmp/ft.sh
+          W=/tmp/ghaw-w; mkdir -p "$W"; source /tmp/ft.sh
+          echo "# проба" >> "$F"
+          time aff_tests; echo "aff_tests rc=$?"
+          echo "изменено: $(cat $W/changed.lst)"; echo "тестов: $(grep -c . $W/aff.lst)"; tail -n 3 "$W/graph.err"
+          ls "$W/ruffg/bin" 2>&1 | head -3
+          for t in tests/registry/test_fn_2_01.py tests/registry/test_fn_2_04.py tests/test_c22_speed.py tests/test_c22_repeat_scenes.py tests/break/answer_route/test_b_answer_roads.py tests/test_a8_review.py; do printf '%s: ' "$t"; grep -qx "$t" "$W/aff.lst" && echo есть || echo нет; done
+          echo "всего файлов test_*.py: $(find tests -name 'test_*.py' | wc -l)"
