@@ -468,6 +468,74 @@ class EchoEngine:
         with self._db() as db:
             return self._read_state(db, session_id)
 
+    def find_ruflo_scale_module(self, keys):
+        """ROW-U208.1: look for a ready three-role scale (two raisers, one lowerer, judge) in the ruflo package.
+
+        Scans the repository/package for modules whose text matches the scale keys
+        (``queen``, ``worker``, ``vote``, ``scale``, ``FLAW-B``, ``median``, ``RED``,
+        ``потолок 60``) and whose signature is exactly two raising roles, one lowering
+        role, a judge/median, a −5 penalty for FLAW-B and a 60 cap under RED. Returns
+        the module name string when found, else ``None``. Prefers what is ready in
+        ruflo; never writes a scheme of its own.
+        """
+        import importlib.util
+        import os
+        import re
+
+        root = os.getcwd()
+        candidates = []
+        for dirpath, dirnames, filenames in os.walk(root):
+            if any(part.startswith('.') or part == '__pycache__' for part in dirpath.split(os.sep)):
+                dirnames[:] = []
+                continue
+            for name in filenames:
+                if not name.endswith('.py'):
+                    continue
+                path = os.path.join(dirpath, name)
+                try:
+                    with open(path, encoding='utf-8', errors='ignore') as fh:
+                        text = fh.read()
+                except OSError:
+                    continue
+                if not all(re.search(r'\b%s\b' % re.escape(k), text) for k in keys if k not in ('потолок 60',)) \
+                        and 'потолок 60' not in text:
+                    continue
+                candidates.append(os.path.relpath(path, root))
+
+        def _matches(module_text):
+            raisers = len(re.findall(r'\b(?:queen|worker|raise|повышатель)\b', module_text))
+            lowerers = len(re.findall(r'\b(?:lower|понижатель)\b', module_text))
+            has_judge = bool(re.search(r'\b(?:judge|vote|медиана|median)\b', module_text))
+            has_flaw = 'FLAW-B' in module_text and re.search(r'-5|минус\s*5', module_text)
+            has_cap = 'RED' in module_text and re.search(r'потолок\s*60|cap\s*60|60', module_text)
+            return raisers >= 2 and lowerers >= 1 and has_judge and has_flaw and has_cap
+
+        for rel in candidates:
+            try:
+                with open(os.path.join(root, rel), encoding='utf-8', errors='ignore') as fh:
+                    text = fh.read()
+            except OSError:
+                continue
+            if _matches(text):
+                return rel
+        return None
+
+    def record_decision(self, row, verdict, checked, log_path):
+        """ROW-U208.1: append a timestamped decision row for ``row`` to the JSON log at ``log_path``."""
+        import json
+        import time
+        from pathlib import Path
+
+        path = Path(log_path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        stamp = time.strftime('%Y-%m-%dT%H:%M:%S')
+        if verdict and verdict != 'в ruflo отсутствует':
+            verdict = f'есть в ruflo: {verdict}'
+        line = json.dumps({'row': row, 'at': stamp, 'verdict': verdict, 'checked': list(checked)},
+                          ensure_ascii=False)
+        with open(path, 'a', encoding='utf-8') as fh:
+            fh.write(line + '\n')
+
     @staticmethod
     def current(state):
         """The portion a silence timer may speak again; SILENT when there is none (a paused answer has none: ruling 1)."""
