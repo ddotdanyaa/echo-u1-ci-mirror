@@ -36,7 +36,6 @@ def test_thirty_of_thirty_articles_are_said_word_for_word_and_the_first_portion_
                 wrong.append((asked, got[:6], want[:6]))
             elif cues[0].t - at > 1.0:
                 slow.append((asked, round(cues[0].t - at, 2)))
-        assert not wrong, f'{30 - len(wrong)} of 30 word for word; wrong: {wrong[:5]}'
-        assert not slow, f'the first portion in more than 1 s: {slow[:5]}'
+        assert not wrong and not slow, f'{30 - len(wrong)} of 30 word for word; wrong: {wrong[:5]}; the first portion in more than 1 s: {slow[:5]}'
     finally:
         lb.use(None)

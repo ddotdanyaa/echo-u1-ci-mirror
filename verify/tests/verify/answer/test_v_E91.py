@@ -43,15 +43,15 @@ def test_an_article_is_said_word_for_word_with_no_job_of_the_model(call, base):
     assert not rig.fake.runs, 'a law article is no question for the model'
 
 
-def test_after_the_repeat_the_next_portion_goes_on_in_the_same_text(call, base):
+def test_after_the_next_the_portion_goes_on_in_the_same_text(call, base):
     rig = call(**LIVE_RULES)
     say(rig, 'u1', ASKED)
     rig.pump(2.0)
     want = words(lb.lookup(ASKED, today='2026-11-05'))
     first = rig.cues()[0].text
-    say(rig, 'u2', S.relaxed(first))
-    rig.pump(2.0)
-    assert len(rig.cues()) >= 2, 'the next portion is said after the repeat'
+    say(rig, 'u2', 'дальше')
+    rig.pump(0.5)
+    assert len(rig.cues()) >= 2, 'the next portion is said after «дальше»'
     got = words(first) + words(rig.cues()[1].text)
     assert got == want[:len(got)], ('the second portion goes on in the text of the base', got, want[:len(got)])
 
@@ -67,3 +67,9 @@ def test_which_word_it_starts_with_is_answered_from_the_base(call, base):
     want = lb.lookup('с какого слова начинается', [first])
     assert want, 'the base knows the answer to «с какого слова» after the portion'
     assert len(rig.cues()) > cues and words(rig.cues()[cues].text)[:2] == words(want)[:2], ('the controller says what the base answers', [c.text for c in rig.cues()[cues:]], want)
+
+
+def test_the_base_reads_the_article_from_a_question_in_the_history_too(base):
+    """What the controller passes as history is the QUESTIONS of the call (cm_kind._reference), not the answers: «с какого слова» after «статья 81 ТК» must find the article in them."""
+    got = lb.lookup('с какого слова начинается', [ASKED], today='2026-11-05')
+    assert got and 'Трудовой договор может' in got, got

@@ -25,7 +25,7 @@ def test_a_good_repeat_is_counted_and_the_next_portion_comes_fast(call):
     before, cues = index(rig), len(rig.cues())
     at = rig.w.clock.t
     say(rig, 'u2', S.relaxed(first))
-    rig.pump(2.0)
+    rig.pump(0.5)           # inside the wait of the auto repeat: only what the repeat caused is counted
     assert len(rig.cues()) == cues + 1, ('the next portion is said once after the repeat', [c.text for c in rig.cues()])
     nxt = rig.cues()[cues]
     assert nxt.text != first and index(rig) == before + 1, ('the cursor went on by one', index(rig), before)
@@ -38,7 +38,7 @@ def test_a_request_to_hear_again_keeps_the_cursor_and_says_the_same_portion(call
     first = rig.cues()[0].text
     before, cues = index(rig), len(rig.cues())
     say(rig, 'u2', 'повтори')
-    rig.pump(2.0)
+    rig.pump(0.5)
     assert index(rig) == before, 'the cursor does not move on a request to hear again'
     assert len(rig.cues()) == cues + 1 and rig.cues()[cues].text == first, [c.text for c in rig.cues()]
 
@@ -48,5 +48,5 @@ def test_one_next_is_one_step(call):
     start(rig)
     before = index(rig)
     say(rig, 'u2', 'дальше')
-    rig.pump(2.0)
+    rig.pump(0.5)
     assert index(rig) == before + 1, ('one «дальше» moves the cursor by one portion, not two', before, index(rig))
