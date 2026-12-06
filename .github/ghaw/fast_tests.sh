@@ -80,12 +80,17 @@ aff_tests() {
   local srcs g
   srcs=$(find tests -name '*.py' ! -name 'test_*' ! -name 'conftest.py' -printf '%h\n' 2>/dev/null | LC_ALL=C sort -u | sed "s/.*/'&'/" | paste -sd, -)
   git add -A -N 2>/dev/null; git diff --name-only HEAD -- '*.py' | grep -v -E '(^|/)tests?/|(^|/)conftest\.py$' > "$W/changed.lst"; git reset -q 2>/dev/null
-  g=(--config "analyze.direction = 'dependents'" --config "analyze.detect-string-imports = true" --config "src = ['.'${srcs:+, $srcs}]" .)
+  # карта зависимостей (направление по умолчанию); analyze.direction = 'dependents' через --config ruff 0.12.12 не применяет - карта
+  # выходит та же «файл -> что он импортирует» (проба graph-probe 47655104022: у helpers_night_memory «зависимые» - его же импорты),
+  # и у правки E46 (PR 307) соседей 0 при 40 красных в Trunk; зависимых строит переворот карты ниже
+  g=(--config "analyze.detect-string-imports = true" --config "src = ['.'${srcs:+, $srcs}]" .)
   { ruff analyze graph "${g[@]}" || ruff analyze graph --preview "${g[@]}"; } > "$W/graph.json" 2> "$W/graph.err" || return 1
   python3 -I - "$W/graph.json" "$W/changed.lst" > "$W/aff.lst" <<'PY'
 import json, os, sys
 rel = lambda p: os.path.relpath(p).replace(os.sep, "/") if os.path.isabs(p) else p.replace("\\", "/")
-g = {rel(k): [rel(x) for x in v] for k, v in json.load(open(sys.argv[1], encoding="utf8")).items()}
+g = {}
+for k, v in json.load(open(sys.argv[1], encoding="utf8")).items():
+    for x in v: g.setdefault(rel(x), []).append(rel(k))   # импортируемый -> кто его импортирует
 seen, todo = set(), [l.strip() for l in open(sys.argv[2], encoding="utf8") if l.strip()]
 while todo:
     for d in g.get(todo.pop(), []):
