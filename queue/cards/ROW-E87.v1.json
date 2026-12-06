@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E87.v1",
+ "source_row": "E87",
+ "title": "E87: строка по готовому охранному тесту test_v_E87.py",
+ "description": "Строка E87 целиком. Части строки из карточек приёма:\n- Enforce strict non-fuzzy matching in same_meaning for native_prefetch.py:109: Modify same_meaning at native_prefetch.py:109 so it rejects a hand-off (задел) without the explicit flag, enforcing the 'No fuzzy semantic equivalence' rule and A08 §4.4; role-of-word distinction by preposition (из/от/с vs в/до/на/к) must be preserved as already contributed in sync17.11.\n- Add ear_early_ms guard and verify no-flag evidence e30dab7: Address the evidence that ear_early_ms=0 exists for ear-early and that flag is absent (e30dab7): add an explicit guard so a zero/absent ear_early_ms cannot silently enable the fuzzy path, and add a regression test pinning this evidence.\n- Evaluate and document remaining 4 contrasts of table A2: The row states the other 4 contrasts of table A2 are unevaluated (unknown). Add tests that pin each of the 4 contrasts so their pass/fail state is known, and record results in r6/Q.md without changing matching logic beyond task 1-2 fixes.\n- Implement exact-match comparison for numbers and negation in same_question: Fix the `same_question` comparison so that permuting numbers (80/20 vs 20/80) and flipping negation («не нагревать а охлаждать» vs «нагревать а не охлаждать») are treated as DIFFERENT questions, eliminating false acceptance of another party's turn after clarification. `_fits` and `_ear_agrees` must rely on this corrected comparison. Follow the owner's words ⟦OWNER_WORDS.md:N⟧ and the constraint: numbers and «не» must be exact, one table in both directions.\n- Run contrast acceptance/rejection tests with late edit through prepare → revision → adopt/release → PCM: Execute the acceptance behaviour the row specifies: contrast pairs must pass through prepare → revision → adopt/release → PCM (they were not run before per 'Состояние'). Verify late edit (поздняя правка) is handled, acceptable paraphrases stay alive, and early задел is not released on role/condition change before confirmation. This is the same task as A2 (cloud/a2-same-question), not a second one.\n- Verify guard test, sync17.11 closure, and E87 commit reconciliation in cloud run: Close the administrative/evidence loop: the sync17.11 guard test was внесено (test-guard, ID not closed) and is waiting for the cloud run; there is no confirming 'E87:' commit or it is not reconciled. Red = card. Confirm the fix commit is labelled 'E87:', reconcile the guard test ID, and ensure the cloud run (w5/V2 1dd420bc, base d593f6f8) goes green. Q w6 forecast is red (Q, R fast_text) with no code change — verify the forecast flips only due to the E87 code change, not a status edit.",
+ "details": "Тест строки - готовый tests/verify/question/test_v_E87.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one d3721b33d2de: прошло 27, упало 14 (AssertionError @ tests/verify/question/test_v_E87.py:45). Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+ "testStrategy": "pytest tests/verify/question/test_v_E87.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/question/test_v_E87.py"
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 8,
+ "rejected_sig": "",
+ "status": "ready"
+}

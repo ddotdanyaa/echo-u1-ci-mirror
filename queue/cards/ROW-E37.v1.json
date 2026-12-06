@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E37.v1",
+ "source_row": "E37",
+ "title": "E37: строка по готовому охранному тесту test_v_E37.py",
+ "description": "Строка E37 целиком. Части строки из карточек приёма:\n- Сверить тест-страж tests/verify/legacy/test_v_E37_1.py через настоящий ControlledMedia и зафиксировать красный результат: По полю «готово, когда» (раздел 3.3) и доказательственному следу: прогнать тест-страж tests/verify/legacy/test_v_E37_1.py через настоящий ControlledMedia, подтвердить красный результат до правки (красный сид = карточка K), зафиксировать его в базе d593f6f8 и в отчёте r5/V5.md.\n- Закрыть путь E37 «стоп доказан»: ответ не звучит после услышанного «Стоп.» (сид 14, раздел 3.3): Реализовать исправление по приёмке раздела 3.3: когда «Стоп.» услышан ухом (81,84) с act=no reason=changed_since_onset, уже принятый ответ не должен звучать в 82,24 — останов должен происходить по факту услышанного стопа, а не только по финалу облака 84,22. После правки тест-страж зелёный, коммит с префиксом «E37.1:» сверен, карточка K снимается.\n- R1 fake-clock replay guard: no audio cut before final cloud over prompt: Implement and lock the R1 server-side replay guard (short command over the prompt must not cut audio until the final cloud) on fake clocks: prompt at t0, ear 0.5-0.9, cloud speech start 1.5 -> wait cancel. Wire the existing test tests/verify/legacy/test_v_E37.py through real ControlledMedia and the w5/V5 8379fd1c cloud run as the acceptance gate.\n- R4 stop->ear-first->diverging final: pause without repeat: Close the R4 replay (stopped plan revives): 'stop -> ear-first -> diverging final' must yield a pause, no repeat. Land on the same integ-c15 branch guard as R1 and keep the sync17.11 test-guard ID open until cloud run passes.",
+ "details": "Тест строки - готовый tests/verify/legacy/test_v_E37.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one d3721b33d2de он уже зелёный (прошло 5): правка кода не нужна, в PR уходит сам охранный тест с китом, чтобы строка закрылась коммитом с тестом.",
+ "testStrategy": "pytest tests/verify/legacy/test_v_E37.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/legacy/test_v_E37.py"
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 5,
+ "rejected_sig": "",
+ "status": "ready"
+}

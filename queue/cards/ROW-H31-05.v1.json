@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-H31-05.v1",
+ "source_row": "H31-05",
+ "title": "H31-05: строка по готовому охранному тесту test_v_H31_05.py",
+ "description": "Строка H31-05 целиком. Части строки из карточек приёма:\n- Implement controller replaces-flag handling to clear temporary refusal on real text arrival: Implement the controller logic described in ROW-H31-05: when the `replaces` flag is read and genuine (real) text arrives, the temporary refusal state must be cleared so that the refusal is not concatenated/glued with the subsequent real answer. The acceptance criterion is: 'отказ не склеивается с ответом' (the refusal is not glued to the answer).",
+ "details": "Тест строки - готовый tests/verify/route/test_v_H31_05.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one d3721b33d2de: прошло 0, упало 1 (AssertionError @ tests/test_h1_fast_text.py:61). Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+ "testStrategy": "pytest tests/verify/route/test_v_H31_05.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/route/test_v_H31_05.py"
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 9,
+ "rejected_sig": "",
+ "status": "ready"
+}
