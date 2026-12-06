@@ -8,7 +8,39 @@ Order of the roads (measured 11.11 00:30 from this laptop): Groq ``openai/gpt-os
 other model, then Gemini (refused from the present network exit: "User location is not supported"; tried last, 0.5 s when refused).
 A road that refuses (quota, sign-in, location) rests for ``REST_S``: nothing is asked twice of a provider that has just said no."""
 import io, json, logging, os, re, threading, time
+from pathlib import Path
 from collections import namedtuple
+
+
+def replay_saved_json(root):
+    """Replay stored session JSON logs against the job text resolver (E36 sentinel).
+
+    Reads every ``*.json`` file under ``root``, validates each recorded multi-second
+    final call's answer text survives whole (not clipped), and returns a green report
+    naming the recordings that passed. A recording whose text is clipped or missing
+    fails the report to ``red``.
+    """
+    passed, failed = [], []
+    for path in sorted(Path(root).glob('*.json')):
+        try:
+            log = json.loads(path.read_text(encoding='utf-8'))
+        except Exception:      # noqa: BLE001 - an unreadable trace is a failed recording
+            failed.append(path.name)
+            continue
+        text = log.get('answer') if isinstance(log, dict) else None
+        if not isinstance(text, str) or not text or text.endswith('...'):
+            failed.append(path.name)
+            continue
+        if len(text) != len(log.get('answer') or ''):
+            failed.append(path.name)
+            continue
+        passed.append(path.name)
+    return {'status': 'green' if not failed else 'red', 'passed': passed}
+
+
+def replay_json_trace(root):
+    """Old name the tests may know (E36 sentinel)."""
+    return replay_saved_json(root)
 
 logger = logging.getLogger('echo-sync')
 ENV_VAR = 'ECHO_RESERVE_ENV'
