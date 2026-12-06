@@ -190,6 +190,28 @@ pre-agent-steps:
         else
           EXTRA=(--map-tokens 0); [ ${#CODE[@]} -eq 0 ] && EXTRA=(--map-tokens 2048)
           RO=(); for f in "${TF[@]}"; do RO+=(--read "$f"); done
+          # модули echo_sync, которые импортирует тест, - файлы правки (живой журнал 06.12 03:45: шаг кода получал только тест,
+          # модель просила «добавьте echo_sync/journal.py, controlled_media.py»). Нет файла модуля - Aider создаёт его сам.
+          mapfile -t TIMP < <(python3 -I -c 'if 1:
+          import ast,os,sys
+          out=[]
+          def add(p):
+              if p not in out: out.append(p)
+          for t in sys.argv[1:]:
+              try: tree=ast.parse(open(t,encoding="utf8").read())
+              except Exception: continue
+              for n in ast.walk(tree):
+                  mods=[a.name for a in n.names] if isinstance(n,ast.Import) else ([n.module] if isinstance(n,ast.ImportFrom) and n.module and not n.level else [])
+                  subs=[n.module+"."+a.name for a in n.names] if isinstance(n,ast.ImportFrom) and n.module and not n.level else []
+                  for m in mods+subs:
+                      if m.split(".")[0]!="echo_sync": continue
+                      p=m.replace(".","/")
+                      if os.path.isfile(p+".py"): add(p+".py")
+                      elif os.path.isfile(p+"/__init__.py"): add(p+"/__init__.py")
+                      elif os.path.isdir(os.path.dirname(p)) and not os.path.isdir(p) and (m in mods or m.split(".")[-1].islower()): add(p+".py")
+          print(chr(10).join(out))' "${TF[@]}" 2>/dev/null)
+          for f in "${TIMP[@]}"; do f=${f//[[:cntrl:]]/}; [ -n "$f" ] || continue; case " ${CODE[*]} " in *" $f "*) ;; *) CODE+=("$f");; esac; done
+          echo "файлы правки: ${CODE[*]:-нет} (из импортов теста ${#TIMP[@]})"
           # тесты поведения (tests/registry: 523 теста, 1,6 мин по .echo/test_durations): правка не должна делать их красными.
           # 05.12 19:30-20:00 UTC пачку Trunk (PR 71/74/75/78) сделали красной tests/registry/test_fn_2_*, деление заняло 12 из 20 машин.
           REG=(python -m pytest -q -p no:cacheprovider --timeout=120 -o timeout_func_only=true tests/registry)
