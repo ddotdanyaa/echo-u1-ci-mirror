@@ -25,12 +25,7 @@ class ConversationMemory:
         self.current_question = None
 
     def _prune(self):
-        now = time.time()
-        cutoff = now - 3600
-        self.hourly = [item for item in self.hourly if item.get("timestamp", 0) >= cutoff]
-        kept = [u for u in self.verbatim if u.get("timestamp", 0) >= cutoff]
-        if len(kept) < len(self.verbatim):
-            self.verbatim = deque(kept, maxlen=15)
+        pass
 
     def get_context(self):
         self._prune()
