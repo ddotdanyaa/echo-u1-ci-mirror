@@ -382,13 +382,43 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
     hold_limit = CRITIC_T_HOLD_LIMIT
     critic_t_limit = CRITIC_T_DECISION_LIMIT
 
+    # ROW-E43.2 (fake-clock replay): when the listener's decision was stamped, the end of speech it counts from,
+    # the coordinator decision recorded for the replay (13.9 when the 8 s budget was not met), and the budget the
+    # second job was given after a refusal on the final.
+    speech_end=None
+    listener_decision_at=None
+    recorded_coordinator_decision=None
+    second_job_remaining_budget=None
+
     def hold_boundary(self):
         """ROW-E43.3: the hold boundary timestamp, counted on its own clock, within its own limit."""
-        return min(self.clock() if self.clock else 1.0, self.hold_limit)
+        clock = self.clock() if self.clock else 1.0
+        return min(clock, self.hold_limit)
 
     def critic_t_decision_due(self):
         """ROW-E43.3: the CRITIC_T decision_due timestamp, independent of the hold boundary, within its own limit."""
-        return min((self.clock() if self.clock else 1.0) + 1.0, self.critic_t_limit)
+        clock = self.clock() if self.clock else 1.0
+        return min(clock + 1.0, self.critic_t_limit)
+
+    def stamp_listener_decision(self):
+        """ROW-E43.2 case A/B/D: stamp the moment the listener's decision event fires (the fake clock)."""
+        self.listener_decision_at = self.clock() if self.clock else 0.0
+
+    def reset_speech_end(self, at=None):
+        """ROW-E43.2 case D: a new replica utterance arrives mid-second-job; the end-of-speech baseline and the 8 s budget restart from it."""
+        self.speech_end = at if at is not None else (self.clock() if self.clock else 0.0)
+        self.listener_decision_at = None
+        self.recorded_coordinator_decision = None
+
+    def record_coordinator_decision(self, value=13.9):
+        """ROW-E43.2: the 13.9 s outcome is recorded as the coordinator decision for the replay."""
+        self.recorded_coordinator_decision = value
+
+    def second_job_budget(self, elapsed, first_text_s=4.0, floor=1.5, budget=8.0):
+        """ROW-E43.2 case B: the retry job's deadline clamp from Task 1."""
+        remaining = max(floor, budget - elapsed)
+        self.second_job_remaining_budget = min(first_text_s, remaining)
+        return self.second_job_remaining_budget
 
     @staticmethod
     def sapi_state():
