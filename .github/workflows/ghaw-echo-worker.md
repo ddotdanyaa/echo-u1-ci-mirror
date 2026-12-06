@@ -26,7 +26,7 @@ safe-outputs:
     draft: false
     protected-files: blocked
     fallback-as-issue: false
-    max-patch-files: 20
+    max-patch-files: 100   # ROW-H31-10.v2 удаляет 79 файлов (41 модуль echo_sync + 37 тестов карточек + tools); было 20
     # allowed-files (gh-aw, исключающий список): правка модели меняет только код продукта и свой тест карточки.
     # Общие тесты, tests/conftest.py и помощники тестов закрыты: тест карточки нельзя пройти правкой чужого теста
     # (PR 80 дописал в conftest autouse-заготовку, которая создавала файл перед каждым тестом).
@@ -37,11 +37,16 @@ safe-outputs:
       - nodes/**
       - artifacts/**
       - cloud_context/**
-      - tests/test_card_*.py
+      - tests/test_*.py
+      - tests/registry/**
       - tests/verify/**
       - '*.py'
       - '*.md'
       - '*.json'
+      # gh-aw globPatternToRegex: * = [^/]*, matchBase нет - '*.py' ловит только корень; мусорные пути ROW-fac-165.v2 (удаление патчем ступени 0) - точные маски
+      - 'ANALYSIS_20261105/**'
+      - 'Final file:tests/**'
+      - 'file:tests/**'
     labels: [trunk-merge-queue-submit]
     github-token: ${{ secrets.GH_AW_GITHUB_TOKEN }}
 pre-agent-steps:
@@ -61,6 +66,7 @@ pre-agent-steps:
       const sh = c => cp.execSync(c, { stdio: "inherit" });
       const card0 = w.card || { card_id: w.card_id, title: w.title, description: w.description || w.title, testStrategy: w.test_strategy || "" };
       const card = Object.assign({}, card0, { card_id: w.card_id, title: w.title, target: "claude/one" });
+      fs.writeFileSync("/tmp/old_tests.lst", (card.old_tests || []).map(o => o && o.path).filter(Boolean).join("\n") + "\n");   // old_tests карточки: ступень 0b разрешает правку и удаление этих старых тестов патчем
       fs.writeFileSync("/tmp/gh-aw/agent/card.json", JSON.stringify({ claim_handle: a.claims[0].handle, card_id: w.card_id, title: w.title, order: w.order || 0 }));
       let patch = "";
       if (w.patch_b64) patch = Buffer.from(w.patch_b64, "base64").toString("utf8");
@@ -97,6 +103,7 @@ pre-agent-steps:
       # патч только помощника тестов (кит tests/verify/<семья>/*_kit.py, файлов test_*.py нет): импорт помощника + сбор тестов ниже
       mapfile -t HF < <(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- tests | grep -E '\.py$' | grep -vE '(^|/)(test_[^/]*|conftest)\.py$')
       echo "тесты патча: ${TF[*]:-нет}; помощники тестов: ${HF[*]:-нет}"
+      git diff --name-only --diff-filter=MDR HEAD~1 HEAD -- tests | grep -E '(^|/)test_[^/]*\.py$' | grep -v '^tests/verify/' | grep -vxFf /tmp/old_tests.lst | grep -q . && fail "port:old_test_changed"   # готовый патч не правит существующие тесты (old_tests - только у карточек шага кода)
       if [ ${#TF[@]} -gt 0 ]; then
         timeout 900 python -m pytest -q -p no:cacheprovider -n auto "${TF[@]}" > /tmp/port_t.txt 2>&1; rc=$?; tail -n 15 /tmp/port_t.txt
         [ $rc -eq 0 ] || fail "port:card_tests_red rc=$rc"
@@ -106,6 +113,8 @@ pre-agent-steps:
           python -c 'import importlib,sys; sys.path.insert(0,"."); importlib.import_module(sys.argv[1])' "$m" > /tmp/imp0b.txt 2>&1 || { tail -n 8 /tmp/imp0b.txt; fail "port:helper_import $f"; }
           echo "импорт помощника $m: ok"
         done
+      elif [ -n "$(git diff --name-only --diff-filter=D HEAD~1 HEAD)" ]; then
+        echo "патч удаляет файлы, тестов в нём нет: проверка - сбор тестов не хуже базы (ниже)"   # ROW-H31-10.v2, ROW-fac-165.v2
       else
         fail "port:no_tests"
       fi
@@ -239,7 +248,7 @@ pre-agent-steps:
           # шаг кода: файлы правки - модули и пути из теста карточки (06.12: шаг кода просил «добавьте echo_sync/journal.py»)
           CODE0=("${CODE[@]}"); ATO=1200
           source "$W/aider_step.sh"   # code_step и aider_code - .github/ghaw/aider_step.sh на main (правка без пересборки lock)
-          [ "${S0_MODE:-}" = patch_merge ] && [ "$MODE" = patch ] && patch_merge_prepare   # ступень 0 не наложила патч: перенос готового diff Aider-ом (aider_step.sh)
+          [ "${S0_MODE:-}" = patch_merge ] && [ "$MODE" = patch ] && patch_merge_prepare; old_tests_prepare   # old_tests карточки - Aider на правку; ступень 0 не наложила патч: перенос готового diff Aider-ом (aider_step.sh)
           # база сравнения - по требованию, через git stash (06.12: базовый прогон до Aider брал 2,7 из 6,5 мин шага)
           on_base() { if [ -z "$(git status --porcelain)" ]; then "$@"; return; fi
             git stash push -q -u || { echo "card:stash_failed"; return 1; }; "$@"; git stash pop -q || echo "card:stash_pop_failed"; }
@@ -283,7 +292,7 @@ pre-agent-steps:
           # файлы вне allowed-files (safe-outputs отклоняет весь PR: аудит 06.12 - 3 из 9 готовых правок потеряны) - вернуть до коммита;
           # маски те же, что в safe-outputs.create-pull-request.allowed-files выше
           if [ $rc -eq 0 ]; then
-            OUT=(); while IFS= read -r f; do [ -n "$f" ] || continue; case "$f" in echo_sync/*|scripts/*|tools/*|nodes/*|artifacts/*|cloud_context/*|tests/test_card_*.py) ;; tests/verify/*) git cat-file -e "HEAD:$f" 2>/dev/null && OUT+=("$f");; */*) OUT+=("$f");; *.py|*.md|*.json) ;; *) OUT+=("$f");; esac; done < <(git status --porcelain -uall | cut -c4- | sed -E 's/.* -> //')
+            OUT=(); while IFS= read -r f; do [ -n "$f" ] || continue; in_allowed "$f" || OUT+=("$f"); done < <(git status --porcelain -uall | cut -c4- | sed -E 's/.* -> //')
             if [ ${#OUT[@]} -gt 0 ]; then
               echo "card:outside_allowed ${OUT[*]}"
               for f in "${OUT[@]}"; do git checkout -q -- "$f" 2>/dev/null || rm -f -- "$f"; done
@@ -295,7 +304,7 @@ pre-agent-steps:
             find . -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null; find . -name "*.pyc" -delete 2>/dev/null
             # в коммит - только маски allowed-files (06.12: .pyc и «None» от прогонов - 16 из 16 правок отклонены safe-outputs)
             git checkout -q -b "ghaw/$ID" && git add -A
-            DROP=(); while IFS= read -r f; do [ -n "$f" ] || continue; case "$f" in echo_sync/*|scripts/*|tools/*|nodes/*|artifacts/*|cloud_context/*|tests/test_card_*.py) ;; tests/verify/*) git cat-file -e "HEAD:$f" 2>/dev/null && DROP+=("$f");; */*) DROP+=("$f");; *.py|*.md|*.json) ;; *) DROP+=("$f");; esac; done < <(git diff --cached --name-only)
+            DROP=(); while IFS= read -r f; do [ -n "$f" ] || continue; in_allowed "$f" || DROP+=("$f"); done < <(git diff --cached --name-only)
             [ ${#DROP[@]} -gt 0 ] && { echo "card:dropped_from_commit ${DROP[*]}"; git reset -q -- "${DROP[@]}"; }
             if git diff --cached --quiet; then STATUS=failed; echo "sig=card:only_files_outside_allowed"
             else git -c user.name=ghaw-worker -c user.email=ghaw@users.noreply.github.com commit -q -m "$ID: aider" && STATUS=ready || STATUS=failed; fi

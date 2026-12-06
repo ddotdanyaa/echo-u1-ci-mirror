@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/**'
+      - '.github/ghaw/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,3 +18,6 @@ jobs:
         run: |
           bash <(curl -sS https://raw.githubusercontent.com/rhysd/actionlint/v1.7.7/scripts/download-actionlint.bash) 1.7.7
           ./actionlint -color -ignore 'shellcheck reported issue in this script: SC[0-9]+:(info|style|warning):' .github/workflows/train.yml .github/workflows/s0.yml .github/workflows/guard.yml .github/workflows/actionlint.yml .github/workflows/replay14.yml
+      - name: bash -n and LF in .github/ghaw/*.sh (06.12 CRLF in aider_step.sh burned 8 cards)
+        run: |
+          for f in .github/ghaw/*.sh; do bash -n "$f" || exit 1; if grep -q $'\r' "$f"; then echo "CRLF in $f"; exit 1; fi; done
