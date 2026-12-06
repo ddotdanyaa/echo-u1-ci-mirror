@@ -20,7 +20,9 @@ code_step() { CODE=("${CODE0[@]}")
 # aider_code <модель роутера> <секунды> <файл задания>: Aider с авто-тестом по тесту карточки, затем прогон теста (rc, after.txt)
 aider_code() { local m=$1 t=$2 msg=$3 a ao=("${AOPT[@]/openai\/coder/openai\/$1}")
   aider_run() { timeout "$t" aider "${ao[@]}" "${EXTRA[@]}" --auto-test --test-cmd "python -m pytest -x -q ${TF[*]}" \
-    --auto-lint --lint-cmd "python: ruff check --select F821,F822,F823" --message-file "$msg" "${RO[@]}" "${CODE[@]}" 2>&1 | tee "$W/aider_code.log"; return "${PIPESTATUS[0]}"; }
+    --auto-lint --lint-cmd "python: ruff check --select F821,F822,F823" --message-file "$msg" "${RO[@]}" "${CODE[@]}" 2>&1 | tee "$W/aider_code.log"; local pr=${PIPESTATUS[0]}
+    cat "$W/aider_code.log" >> "$W/aider_all.log"   # журнал всех проходов Aider: фильтр mswea_gate ищет в нём «Tokens:» (был ли хоть один ответ модели)
+    return "$pr"; }
   aider_run; a=$?
   # 06.12: ответ GigaChat с вызовом функции роняет подсчёт истории Aider (json.dumps Function в summarize_start; E08.2, PORT-U94.5);
   # правки уже на диске - тот же вызов ещё раз с чистой историей
@@ -28,4 +30,37 @@ aider_code() { local m=$1 t=$2 msg=$3 a ao=("${AOPT[@]/openai\/coder/openai\/$1}
   [ $a -eq 0 ] || echo "aider rc=$a ($m)"
   rm -rf .aider* 2>/dev/null; find . -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null
   python -m pytest -x -q -p no:cacheprovider "${TF[@]}" > "$W/after.txt" 2>&1; rc=$?; tail -n 15 "$W/after.txt"
+}
+
+# stage0=patch_merge (владелец 06.12: «применить именно этот готовый diff на текущую базу, а не придумывать решение заново»): ступень 0 не наложила
+# патч через git apply --3way (конфликт со свежими вливаниями). Готовый diff идёт в Aider: патч - только чтение, правятся файлы патча, задание - перенос.
+# Зовётся после source этого файла, до code_step; меняет CODE0, RO и $W/task_code.txt. Дальше те же ворота и тесты карточки.
+patch_merge_prepare() {
+  [ -s "$W/hint.patch" ] || return 0
+  echo "stage0=patch_merge: Aider переносит готовый патч на текущую базу (патч - только чтение)"
+  local f PMF; mapfile -t PMF < <(sed -nE 's#^diff --git a/[^ ]+ b/([^ ]+).*#\1#p' "$W/hint.patch" | grep -vE '^tests/|(^|/)(test_[^/]*|conftest)\.py$' | sort -u)
+  for f in "${PMF[@]}"; do case " ${CODE0[*]} " in *" $f "*) ;; *) CODE0+=("$f");; esac; done
+  RO+=(--read "$W/hint.patch"); EXTRA=(--map-tokens 0)
+  sed '/^Подсказка: прежний патч/,$d' "$W/task_code.txt" > "$W/task_merge.txt"
+  { echo; echo "ГОТОВЫЙ ПАТЧ этой карточки лежит в чате только для чтения (hint.patch): он не наложился на текущий код из-за конфликта со свежими правками."
+    echo "Задача: перенеси именно этот diff на текущий код файлов из чата: сохрани смысл и каждое изменение патча, разреши конфликт со свежими правками (текущий код - основа), других изменений не делай и своего решения не придумывай."
+    echo "Файлы теста и сам hint.patch не меняй. Ответ - только блоки SEARCH/REPLACE."; } >> "$W/task_merge.txt"
+  mv "$W/task_merge.txt" "$W/task_code.txt"
+}
+
+# keep_green: node id соседних тестов, которые прошлая попытка сломала в Trunk (поле задания keep_green в $W/meta.json, не affected_tests).
+# После правки они обязаны остаться зелёными: красные - один повтор Aider с выводом падения, потом failed с sig=card:breaks_keep_green. Нет поля - ничего не делает.
+keep_green_check() {
+  local KG; mapfile -t KG < <(python3 -I -c 'import json,sys;v=json.load(open(sys.argv[1])).get("keep_green") or [];print(chr(10).join(v if isinstance(v,list) else [v]))' "$W/meta.json" 2>/dev/null | grep .)
+  [ ${#KG[@]} -gt 0 ] || return 0
+  timeout 600 python -m pytest -q -p no:cacheprovider "${KG[@]}" > "$W/kg.txt" 2>&1; local krc=$?; tail -n 8 "$W/kg.txt"
+  [ $krc -eq 0 ] && { echo "keep_green: ${#KG[@]} тестов зелёные"; return 0; }
+  echo "keep_green: красные (rc=$krc) - один повтор Aider с выводом падения"
+  { echo "Твоя правка ломает соседние тесты, которые были зелёными на базе и должны остаться зелёными (keep_green): ${KG[*]}"; echo "Падение:"; grep -E '^E  |Error|assert|FAILED' "$W/kg.txt" | head -25
+    echo "Исправь код так, чтобы эти тесты снова проходили, а тест карточки остался зелёным. Тесты и conftest.py не меняй."; } > "$W/fixkg.txt"
+  local ED; mapfile -t ED < <(git diff --name-only | grep -v '^tests/')
+  timeout 600 aider "${AOPT[@]}" "${EXTRA[@]}" --auto-test --test-cmd "python -m pytest -x -q ${TF[*]} ${KG[*]}" --message-file "$W/fixkg.txt" "${RO[@]}" "${CODE0[@]}" "${ED[@]}" || echo "aider rc=$?"
+  rm -rf .aider* 2>/dev/null; find . -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null
+  python -m pytest -x -q -p no:cacheprovider "${TF[@]}" "${KG[@]}" > "$W/after.txt" 2>&1; rc=$?; tail -n 5 "$W/after.txt"
+  [ $rc -eq 0 ] || echo "sig=card:breaks_keep_green rc=$rc"
 }

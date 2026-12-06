@@ -2,15 +2,30 @@
 # (code_step: coder + strong) не сделал тест строки зелёным. Подключается через source; файл берётся с main при каждом запуске.
 # Пробы: workflow mswea-probe (E68 зелёная, E41 зелёная при step_limit 150, GigaChat через тот же LiteLLM proxy и config.yaml).
 # Переменные шага: T W TF CODE MODE rc SECONDS. Итог - rc и $W/after.txt, как у aider_code.
+# Защитный фильтр причины (владелец 06.12: «запускать мини только при падении теста»): mini зовётся только при предметном отказе Aider.
+# Пропуск кончается своей строкой sig=mswea_skip:<причина>, rc остаётся красным, карточка завершится failed с видимой причиной.
+#  1) Aider не получил ни одного ответа модели (в журнале нет ни одной строки «Tokens:»): квота, лимит, прокси, сеть, таймаут запроса;
+#  2) тест карточки на базе (правки Aider откачены) не собирается или не запускается (pytest rc не 1: ImportError/SyntaxError при сборе, rc 2/4/5);
+#  3) тест на базе зелёный (нечего чинить).
+# Остаётся: тесты запустились и красные (assert/ожидание/вызов отсутствующего имени) - rc=1 pytest.
+mswea_gate() {
+  if ! grep -qs 'Tokens:' "$W/aider_all.log"; then echo "sig=mswea_skip:no_model_reply (Aider не получил ни одного ответа модели: квота/прокси/сеть/таймаут запроса)"; return 1; fi
+  # код продукта - к базе (правки Aider красные); тесты, помощники и охранные тесты остаются
+  git diff --name-only | grep -vE '^(tests/|conftest\.py)' | xargs -r git checkout -q --
+  git ls-files --others --exclude-standard | grep -vE '^tests/' | xargs -r rm -f --
+  python -m pytest -x -q -p no:cacheprovider "${TF[@]}" > "$W/ms_full.txt" 2>&1; local prc=$?
+  tail -n 30 "$W/ms_full.txt" > "$W/ms_fail.txt"
+  if [ $prc -eq 0 ]; then echo "sig=mswea_skip:base_green (тест карточки на базе зелёный)"; return 1; fi
+  if [ $prc -ne 1 ] || grep -qE 'errors? during collection|ERROR collecting' "$W/ms_full.txt"; then
+    echo "sig=mswea_skip:test_not_runnable pytest_rc=$prc (сбор теста карточки: проблема контракта, не кода)"; tail -n 6 "$W/ms_full.txt"; return 1; fi
+  return 0
+}
 mswea_code() {
   [ -x "$T/vm/bin/mini" ] || { echo "mswea: mini не установлен - пропуск"; return 0; }
   local mt=$(( 3300 - SECONDS )); [ $mt -gt 2100 ] && mt=2100
   [ $mt -ge 300 ] || { echo "mswea: нет времени ($mt c) - пропуск"; return 0; }
-  echo "mswea: Aider не сделал тест зелёным (rc=$rc) - запасной агент mini-swe-agent, срок $mt c"
-  # код продукта - к базе (правки Aider красные); тесты, помощники и охранные тесты остаются
-  git diff --name-only | grep -vE '^(tests/|conftest\.py)' | xargs -r git checkout -q --
-  git ls-files --others --exclude-standard | grep -vE '^tests/' | xargs -r rm -f --
-  python -m pytest -x -q -p no:cacheprovider "${TF[@]}" 2>&1 | tail -n 30 > "$W/ms_fail.txt"
+  mswea_gate || return 0
+  echo "mswea: Aider не сделал тест зелёным (rc=$rc), тест красный по существу - запасной агент mini-swe-agent, срок $mt c"
   { echo "В репозитории $(pwd) (рабочая папка, все команды запускай из неё, cd не нужен) красный тест: python -m pytest -x -q ${TF[*]}"
     echo "Задача: правкой кода продукта (echo_sync/ и другие не-тестовые модули) исправь поведение, которое проверяет этот тест, так, чтобы он стал зелёным."
     echo "Правка должна исправлять причину падения по смыслу теста (прочти его докстринг), а не подгонять код под формальный признак теста."

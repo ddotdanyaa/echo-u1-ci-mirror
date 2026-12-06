@@ -65,15 +65,17 @@ pre-agent-steps:
       let patch = "";
       if (w.patch_b64) patch = Buffer.from(w.patch_b64, "base64").toString("utf8");
       else if (w.patch_path) { try { sh("git fetch -q origin factory-gates"); patch = cp.execSync(`git show FETCH_HEAD:${w.patch_path}`, { maxBuffer: 64 << 20 }).toString("utf8"); } catch (e) { patch = ""; } }
-      let ok = false;
+      let ok = false, s0 = "";
       if (patch) {
         fs.writeFileSync("/tmp/card.patch", patch);
         try { sh(`git checkout -q -b ghaw/${w.card_id}`); sh("git apply --index --3way /tmp/card.patch");
-          sh(`git -c user.name=ghaw-worker -c user.email=ghaw@users.noreply.github.com commit -q -m "${w.card_id}: ${w.title.replace(/"/g, "")}"`); ok = true; } catch (e) { sh("git reset -q --hard HEAD"); sh("git checkout -q -"); }
+          sh(`git -c user.name=ghaw-worker -c user.email=ghaw@users.noreply.github.com commit -q -m "${w.card_id}: ${w.title.replace(/"/g, "")}"`); ok = true; } catch (e) { sh("git reset -q --hard HEAD"); sh("git checkout -q -"); try { sh(`git branch -D ghaw/${w.card_id}`); } catch (e2) {}
+          // конфликт со свежими вливаниями: раньше ступень молча сдавалась и карточка шла в LLM-шаг как «подсказка». Теперь готовый патч - в Aider на перенос
+          s0 = "patch_merge"; console.log("stage0=patch_merge: git apply --3way не принял готовый патч, он уйдёт в Aider на перенос на текущую базу"); }
       }
       const base = cp.execSync("git rev-parse HEAD").toString().trim();
       const o = process.env.GITHUB_OUTPUT;
-      fs.appendFileSync(o, `need_aider=${ok ? "" : "1"}\nbase_sha=${base}\ncard=${JSON.stringify(card)}\n`);
+      fs.appendFileSync(o, `need_aider=${ok ? "" : "1"}\ns0_mode=${s0}\nbase_sha=${base}\ncard=${JSON.stringify(card)}\n`);
       fs.appendFileSync(o, `hint<<GHAW_EOF\n${patch}\nGHAW_EOF\n`);
       JS
   - name: Python 3.12 для aider-chat (на образе раннера python3 новее 3.12, aider 0.86.2 его не ставится)
@@ -126,6 +128,7 @@ pre-agent-steps:
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
       CARD_JSON: ${{ steps.stage0.outputs.card }}
+      S0_MODE: ${{ steps.stage0.outputs.s0_mode }}
       HINT_PATCH: ${{ steps.stage0.outputs.hint }}
     run: |
       set +e; set -uo pipefail   # шелл раннера запускает bash -e: красный pytest не должен убивать шаг
@@ -236,6 +239,7 @@ pre-agent-steps:
           # шаг кода: файлы правки - модули и пути из теста карточки (06.12: шаг кода просил «добавьте echo_sync/journal.py»)
           CODE0=("${CODE[@]}"); ATO=1200
           source "$W/aider_step.sh"   # code_step и aider_code - .github/ghaw/aider_step.sh на main (правка без пересборки lock)
+          [ "${S0_MODE:-}" = patch_merge ] && [ "$MODE" = patch ] && patch_merge_prepare   # ступень 0 не наложила патч: перенос готового diff Aider-ом (aider_step.sh)
           # база сравнения - по требованию, через git stash (06.12: базовый прогон до Aider брал 2,7 из 6,5 мин шага)
           on_base() { if [ -z "$(git status --porcelain)" ]; then "$@"; return; fi
             git stash push -q -u || { echo "card:stash_failed"; return 1; }; "$@"; git stash pop -q || echo "card:stash_pop_failed"; }
@@ -275,6 +279,7 @@ pre-agent-steps:
           fi
           # правка не должна ломать быстрые тесты проекта (8 из 34 PR выкинуты Trunk за тесты, замер 06.12 07:00 UTC)
           [ $rc -eq 0 ] && fast_check
+          [ $rc -eq 0 ] && keep_green_check   # keep_green: соседние тесты прошлой попытки остаются зелёными (aider_step.sh)
           # файлы вне allowed-files (safe-outputs отклоняет весь PR: аудит 06.12 - 3 из 9 готовых правок потеряны) - вернуть до коммита;
           # маски те же, что в safe-outputs.create-pull-request.allowed-files выше
           if [ $rc -eq 0 ]; then
