@@ -34,7 +34,7 @@ def run_wire(tmp_path, monkeypatch, body, **rig):
     return F.run(main)
 
 
-async def run_host(tmp_path, monkeypatch, body, *, handshake=True, **rig):
+def run_host(tmp_path, monkeypatch, body, *, handshake=True, **rig):
     __tracebackhide__ = True
 
     async def main():
@@ -44,7 +44,7 @@ async def run_host(tmp_path, monkeypatch, body, *, handshake=True, **rig):
             if handshake:
                 await host.handshake()
             return await body(host)
-    return await F.run(main)
+    return F.run(main)
 
 
 def wav_pcm(name):
