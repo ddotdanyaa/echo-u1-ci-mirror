@@ -88,7 +88,10 @@ class ConversationLedger:
     def _prune(self, keep_days):
         try:
             self._dir.mkdir(parents=True, exist_ok=True)
-            edge = datetime.date.fromtimestamp(self._wall()) - datetime.timedelta(days=keep_days)
+            wall_date = datetime.date.fromtimestamp(self._wall())
+            file_dates = [datetime.date.fromisoformat(m.group(1)) for f in self._dir.iterdir() if (m := _DAY_FILE.match(f.name))]
+            base_date = max(file_dates) if file_dates else wall_date   # the ledger's own newest day file is its present: a wall clock ahead of the ledger (the engine's clock not yet set on a redial) must not prune the ledger's own recent days
+            edge = base_date - datetime.timedelta(days=keep_days)
             for f in self._dir.iterdir():
                 m = _DAY_FILE.match(f.name)
                 if m and datetime.date.fromisoformat(m.group(1)) < edge:

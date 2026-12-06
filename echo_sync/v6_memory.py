@@ -189,7 +189,7 @@ class Projection:
     def _rebuild(self, records, since):
         asked = {r.tid: r for r in records if r.kind == USER and not r.superseded and not r.echo}
         rows, pairs, cache, pos_of, last, ans_of = [], [], {}, {}, {}, {}
-        mine = [(r.at, pos, r) for pos, r in enumerate(records) if _taken(r, asked) and (since is None or r.at >= since)]
+        mine = [(r.at, pos, r) for pos, r in enumerate(records) if _taken(r, asked)]        # M1-e2: the projection holds the whole ledger; ``since`` only sets the start of the call for the headings
         for _, pos, r in sorted(mine, key=lambda m: m[:2]):        # the spoken order (``at``), not the order the records were delivered in
             self._row(r, pos, rows, cache, last, pos_of, ans_of)
         said, key_of_last = set(), None
@@ -218,8 +218,8 @@ class Projection:
         for pos, r in zip(where, fresh):
             if r.kind == USER and not r.superseded and not r.echo:
                 asked[r.tid] = r
-            if _taken(r, asked) and (since is None or r.at >= since):
-                mine.append((r.at, pos, r))
+            if _taken(r, asked):
+                mine.append((r.at, pos, r))        # M1-e2: earlier calls stay in the projection (the memory of a day and further)
         mine.sort(key=lambda m: m[:2])
         if mine and rows and mine[0][0] < rows[-1].at:
             return False
@@ -473,6 +473,10 @@ def _assemble(proj, start, question, budget, step, n_lines, line_chars, pinned, 
     for _, i in ranked:
         if len(got) < n_lines and i not in exact:
             got.append(i)
+    if not got and rows:        # U139: no word of the question in common - the session of the day before is found by sense (recency of an earlier call), not by a keyword
+        earlier = [i for i, r in enumerate(rows) if i not in shown and i not in exact and r.who is None and r.at < start]
+        if earlier:
+            got.append(earlier[-1])
     gone = _superseded(rows, set(got) | set(exact), common)
     got, exact = [i for i in got if i not in gone], [i for i in exact if i not in gone]
     taken = set(_place(b, 'retrieved', rows, start, line_chars, got, lines, ids, uid, False, keys))
