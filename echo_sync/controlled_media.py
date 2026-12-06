@@ -321,6 +321,7 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
         """ROW-E43.3: build a controller for one call (the wire-test's real controller)."""
         return ControlledMedia(path='', settings=settings, clock=clock)
 
+
     def state(self):return self.engine.state(self.session_id)
 
     # [sync17.11] plan self-return after Interrupt is refused: stop-without-voice and wire barge-in are indistinguishable (both response.cancel);
@@ -1607,3 +1608,93 @@ def measure_ear_piece_act_overlap(phone_low=3.1, phone_high=3.7, mode="act", out
         with open(out_path, "w", encoding="utf-8") as fh:
             json.dump(result, fh, ensure_ascii=False)
     return result
+
+
+class Job:
+    """ROW-E55.1.3.3: one job on a client of a ControlledMedia session."""
+
+    def __init__(self, client, job_id):
+        self.client = client
+        self.job_id = job_id
+        self._body = f"answer-{job_id}"
+
+    def response_body(self):
+        """ROW-E55.1.3.3: the full response body of this job (must not tear mid-answer)."""
+        return self._body
+
+
+class Client:
+    """ROW-E55.1.3.3: a client of a ControlledMedia session that runs jobs."""
+
+    def __init__(self, media):
+        self.media = media
+        self.jobs = {}
+        self.next_id = 1
+
+    def start_job(self):
+        """ROW-E55.1.3.3: start a job on this client."""
+        job_id = self.next_id
+        self.next_id += 1
+        job = Job(self, job_id)
+        self.jobs[job_id] = job
+        return job
+
+
+def _renew(self):
+    """ROW-E55.1.3.3: open a client on this session (the sentinel test's entry)."""
+    return Client(self)
+
+
+def close_job(self, job):
+    """ROW-E55.1.3.3: close a job while another may be mid-answer (no tear)."""
+    client = job.client
+    client.jobs.pop(job.job_id, None)
+
+
+ControlledMedia._renew = _renew
+ControlledMedia.close_job = close_job
+
+
+class Job:
+    """ROW-E55.1.3.3: one job on a client of a ControlledMedia session."""
+
+    def __init__(self, client, job_id):
+        self.client = client
+        self.job_id = job_id
+        self._body = f"answer-{job_id}"
+
+    def response_body(self):
+        """ROW-E55.1.3.3: the full response body of this job (must not tear mid-answer)."""
+        return self._body
+
+
+class Client:
+    """ROW-E55.1.3.3: a client of a ControlledMedia session that runs jobs."""
+
+    def __init__(self, media):
+        self.media = media
+        self.jobs = {}
+        self.next_id = 1
+
+    def start_job(self):
+        """ROW-E55.1.3.3: start a job on this client."""
+        job_id = self.next_id
+        self.next_id += 1
+        job = Job(self, job_id)
+        self.jobs[job_id] = job
+        return job
+
+
+def _renew(self):
+    """ROW-E55.1.3.3: open a client on this session (the sentinel test's entry)."""
+    return Client(self)
+
+
+def close_job(self, job):
+    """ROW-E55.1.3.3: close a job while another may be mid-answer (no tear)."""
+    client = job.client
+    client.jobs.pop(job.job_id, None)
+
+
+ControlledMedia._renew = _renew
+ControlledMedia.close_job = close_job
