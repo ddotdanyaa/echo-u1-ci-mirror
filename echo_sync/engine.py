@@ -382,6 +382,8 @@ def going_on(state, decision, *, now, window_s):
             return 'reissue', None
         tried = state.get('attempt_at') == [state['revision'], state['chunk_index']]
         if decision.kind == NEXT or (decision.reason == 'resume_continue' and tried):
+            if target is not None and not state.get('streaming') and state['chunk_index'] + 1 >= len(state['chunks']):
+                return 'restore', target          # U140: the last portion of the answer to a question from the hall: «дальше» goes back to the story it interrupted
             return 'next', None
         return 'reissue', None
     if target is not None:
