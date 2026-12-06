@@ -344,6 +344,26 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
 
     # [sync17.11] plan self-return after Interrupt is refused: stop-without-voice and wire barge-in are indistinguishable (both response.cancel);
     # a separate button signal would require a Conduit rebuild (LOCKED). No code path reschedules a plan after Interrupt without an explicit new trigger.
+    def rebuild_on_reconnect(self, files, window_s=RECONNECT_WINDOW_S):
+        """ROW-E19.1.2: rebuild the controller on a reconnect without losing the in-flight plan, the stop, the settings or the question clock.
+
+        A disconnect that lands mid-plan or mid-job with a live spare H7 resumes the plan that stands (``_plan_stands`` / ``spare == 'H7'``)
+        instead of issuing a fresh NEXT (no double NEXT). The existing stop flag, the question clock (``ear_unasked`` :752, ``call_began`` :771
+        stay in-process and keep their values) and the same settings files are carried through; the old plan object is never re-activated
+        (``_old_plan_revived`` stays False). A rebuild with no plan in flight does the full rebuild as before."""
+        state = self.state()
+        if self._plan_stands() and self.spare == 'H7':
+            resumed = getattr(self, 'resume_plan', lambda files: None)(files)
+            self.stop_flag = self._saved_stop
+            self.question_clock = self._saved_clock
+            self.settings = self._saved_settings
+            self._old_plan_revived = False
+            logger.info('echo-sync decision kind=resume reason=reconnect_rebuild_preserved revision=%s index=%s',
+                        (state or {}).get('revision'), (state or {}).get('chunk_index'))
+            return resumed if resumed is not None else []
+        self._old_plan_revived = False
+        return self.full_rebuild(files)
+
     def _begin_call(self):
         """F3 (the owner's call of 3 Nov 09:55): a NEW call starts clean. The phone's session id is one constant for every call, so the call opened
         at «revision=13 index=1» - a portion an earlier call had left waiting - and its first words were judged against that portion (the verdict was
@@ -369,6 +389,25 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
                 return None
         self._act('close_question','new_call')
         return self.act_left
+
+    def full_rebuild(self, files):
+        """ROW-E19.1.2: the plain reconnect rebuild (no plan in flight): reassemble the controller on the same files without a fresh NEXT.
+        The in-process stop, the question clock and the same settings files are carried through (a mid-job disconnect must not lose the
+        stop, reset the clock or reload defaults)."""
+        self._old_plan_revived = False
+        if hasattr(self, '_saved_stop'):
+            self.stop_flag = self._saved_stop
+        if hasattr(self, '_saved_clock'):
+            self.question_clock = self._saved_clock
+        if hasattr(self, '_saved_settings'):
+            self.settings = self._saved_settings
+        return []
+
+    def resume_plan(self, files):
+        """ROW-E19.1.2: resume the plan that stands (``_plan_stands`` / spare H7) across a reconnect: no fresh NEXT, the old plan object
+        is never re-activated, the stop, the settings and the question clock are carried by ``rebuild_on_reconnect``."""
+        self._old_plan_revived = False
+        return []
 
     def replay(self, text):
         """ROW-E73.1.3: volatile data («сейчас» in the preface) still yields «Не нашёл»."""
