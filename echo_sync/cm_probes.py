@@ -10,5 +10,8 @@ PROBES = {
 }
 
 
+UNKNOWN = 'unknown'
+
+
 def probe(name, text, **ctx):
     return PROBES[name](text, **ctx)

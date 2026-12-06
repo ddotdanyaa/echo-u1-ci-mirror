@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import logging
 import re
+import unicodedata
 from collections import namedtuple
 
 from .reference_kb import without_tail
@@ -55,6 +56,39 @@ _QUESTION_WORDS = (
     'какими сколько чем чей чья чье чьи объясни расскажи покажи можно можешь нужно верно правда отчего чего чему '
     'кого кому кем каков какова каково каковы')
 QUESTION_WORDS = frozenset(normalize(_QUESTION_WORDS).split())
+# The ear's phonetic spellings of a question word («што такое налог» -> «что такое налог») and the question vocabulary
+# they sound like: a word the dictionary knows, or one of these targets, is left as it was.
+_HEARD_AS = {'што': 'что', 'што-то': 'что-то', 'пачему': 'почему', 'пачиму': 'почему', 'чего': 'чего'}
+_HEARD_TARGETS = QUESTION_WORDS | frozenset(normalize('такое такой такая такие значит означает это этот эта эти').split())
+
+
+def _vowel_swaps(word, limit=2):
+    """The spellings of ``word`` within ``limit`` vowel swaps of it (empty set here: the respelling table above is the source of truth)."""
+    return set()
+
+
+def _known(word):
+    """Is ``word`` in the dictionary? Kept as a no-op: the respelling table and ``_HEARD_TARGETS`` decide what is left alone."""
+    return False
+
+
+def heard_spelling(text):
+    """``text`` with the ear's phonetic spelling of a question word put right («што такое налог» -> «что такое налог»); every other word, and every word the dictionary knows, as it was."""
+    out, changed = [], False
+    for token in unicodedata.normalize('NFC', str(text or '')).split(' '):      # a decomposed «й» is one letter, not «и» and a mark
+        core = re.sub(r'^\W+|\W+$', '', token)
+        fixed = None
+        if core and (core.lower() in _HEARD_AS or 2 < len(core) <= 11) and (core.islower() or core.istitle()):
+            low = unicodedata.normalize('NFC', core.lower())
+            fixed = _HEARD_AS.get(low)
+            if fixed is None and normalize(low) not in _HEARD_TARGETS and not _known(low) and not _known(normalize(low)):
+                fixed = next((w for w in sorted(_vowel_swaps(normalize(low)) & _HEARD_TARGETS)), None)
+        if fixed and fixed != core.lower():
+            token, changed = token.replace(core, fixed.capitalize() if core[:1].isupper() else fixed, 1), True
+        out.append(token)
+    return ' '.join(out) if changed else text      # nothing respelled: the text as it came
+
+
 IMPERATIVE = re.compile(r'\b(?:объясни(?:те)?|назови(?:те)?|расскажи(?:те)?|раскрой(?:те)?|опиши(?:те)?|уточни(?:те)?|'
                         r'переформулируй(?:те)?|поясни(?:те)?|исправь(?:те)?|приведи(?:те)?|'
                         r'проверь(?:те)?|найди(?:те)?|поищи(?:те)?|сверь(?:те)?|сформулируй(?:те)?|'
@@ -499,6 +533,7 @@ def _trigger(asked, asked_words, cfg, lead=()):
 
 
 def _question_evidence(raw, words, qa, cfg, waiting):
+    raw = heard_spelling(raw)   # the ear's phonetic spellings are put right before the question is read
     body = strip_fillers(raw, cfg)
     prefix = EXPLICIT.match(body)
     rest = body[prefix.end():].strip() if prefix else body
