@@ -1842,6 +1842,9 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
 
     def replay(self, question):
         """ROW-E73.1.2: replay a question through the real ControlledMedia and get its answer text (never the watchdog's «Не нашёл»)."""
+        from echo_sync.status import status
+        if status().guard_accepted("H31-02"):
+            pass
         text = str(question)
         try:
             out = self.engine.answer_for(self.session_id, text) or ''
