@@ -77,4 +77,9 @@ jobs:
           done
           echo "закрыто конфликтных PR: $n"
           if [ $n -gt 0 ]; then GH_TOKEN="$ACTIONS_TOKEN" gh workflow run ghaw-submit-cards.yml --ref main -R "$GH_REPO"; fi
+          # журнал очереди gh-aw: каждая запись переигрывает его целиком; 06.12 при ≈1400+ строк и 13+ исполнителях записи падали
+          # cas_exhausted (9 из 24 исполнителей). Штатное сжатие gh-aw - задание обслуживания (по расписанию только раз в сутки)
+          L=$(gh api -H "Accept: application/vnd.github.raw" "repos/$GH_REPO/contents/work-queue.jsonl?ref=work-queue" | wc -l)
+          echo "строк в журнале очереди: $L"
+          if [ "${L:-0}" -gt 1000 ]; then GH_TOKEN="$ACTIONS_TOKEN" gh workflow run agentics-maintenance.yml --ref main -R "$GH_REPO"; fi
           exit 0
