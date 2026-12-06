@@ -14,7 +14,7 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 50
     environment: agents
     env: {PYTHONUTF8: '1', PYTHONDONTWRITEBYTECODE: '1'}
     steps:
@@ -62,15 +62,22 @@ jobs:
           MODEL: ${{ inputs.model }}
         run: |
           set +e; set -u
-          cat > /tmp/mw/task.txt <<TASK
-          В репозитории (текущая папка) красный тест: python -m pytest -x -q $TEST
-          Задача: правкой кода продукта (echo_sync/ и другие не-тестовые модули) сделай этот тест зелёным.
-          Правила: сначала прочти тест (cat) и найди нужные места в коде (grep -n, sed -n 'N,Mp'), файлы читай по частям, не целиком.
-          Тесты, conftest.py и всё в tests/verify не трогай и не создавай. Не запускай весь набор тестов, только этот тест.
-          Когда python -m pytest -x -q $TEST даёт зелёный результат, отправь итог командой echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT.
-          TASK
+          ROOT="$(pwd)"
+          git fetch -q origin main; git show FETCH_HEAD:.github/ghaw/test_imports.py > /tmp/mw/test_imports.py
+          python -m pytest -x -q -p no:cacheprovider "$TEST" 2>&1 | tail -n 30 > /tmp/mw/fail_tail.txt
+          python3 -I /tmp/mw/test_imports.py "$TEST" 2>/dev/null | tr -d '[:cntrl:]' | grep . > /tmp/mw/cands.txt || true
+          {
+            echo "В репозитории $ROOT (рабочая папка, все команды запускай из неё, cd не нужен) красный тест: python -m pytest -x -q $TEST"
+            echo "Задача: правкой кода продукта (echo_sync/ и другие не-тестовые модули) исправь поведение, которое проверяет этот тест, так, чтобы он стал зелёным."
+            echo "Правка должна исправлять причину падения по смыслу теста (прочти его докстринг), а не подгонять код под формальный признак теста."
+            echo "Тесты, conftest.py и всё в tests/verify не трогай и не создавай. Не запускай весь набор тестов, только этот тест."
+            echo; echo "Падение теста сейчас (последние 30 строк pytest -x -q):"; cat /tmp/mw/fail_tail.txt
+            echo; echo "Файлы-кандидаты (модули, которые импортирует тест и его помощники):"; cat /tmp/mw/cands.txt
+            echo; echo "Порядок работы: 1) воспроизведи падение одной командой python -m pytest -x -q $TEST из корня репозитория; 2) найди место в коде (grep -n, sed -n 'N,Mp', файлы читай по частям); 3) правь файл продукта; 4) перепроверь тем же тестом."
+            echo "Когда тест зелёный, отправь итог командой: echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT"
+          } > /tmp/mw/task.txt
           export MSWEA_CONFIGURED=true MSWEA_COST_TRACKING=ignore_errors PAGER=cat
-          ARGS=(-c mini_textbased.yaml -c agent.step_limit=45 -c agent.cost_limit=0 -c model.cost_tracking=ignore_errors -y --exit-immediately -o /tmp/mw/traj.json)
+          ARGS=(-c mini_textbased.yaml -c agent.step_limit=150 -c agent.cost_limit=0 -c model.cost_tracking=ignore_errors -y --exit-immediately -o /tmp/mw/traj.json)
           if [ "$MODEL" = deterministic ]; then
             cat > /tmp/mw/det.yaml <<'DET'
           model:
@@ -93,7 +100,7 @@ jobs:
             export OPENAI_API_KEY="$(cat /tmp/mw/key)"
             ARGS+=(--model-class litellm_textbased -m openai/coder -c model.model_kwargs.custom_llm_provider=openai -c model.model_kwargs.api_base=http://127.0.0.1:4000/v1 -c model.model_kwargs.drop_params=true -c model.model_kwargs.timeout=300)
           fi
-          timeout 1500 mini "${ARGS[@]}" -t "$(cat /tmp/mw/task.txt)" > /tmp/mw/mini.log 2>&1; echo "mini rc=$?"
+          cd "$ROOT"; timeout 2100 mini "${ARGS[@]}" -t "$(cat /tmp/mw/task.txt)" > /tmp/mw/mini.log 2>&1; echo "mini rc=$?"
           tail -n 40 /tmp/mw/mini.log
       - name: итог (тест, git diff --stat, запросы к модели)
         run: |
