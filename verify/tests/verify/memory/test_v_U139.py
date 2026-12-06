@@ -25,6 +25,8 @@ def test_a_question_with_no_word_of_the_session_of_the_day_before_finds_it(tmp_p
         call.say(FACT)
         call.pump(5.0, 1.0)
         call.jobs_done()
+        day_files = [f for f in tmp_path.rglob('*') if f.is_file() and f.suffix in ('.jsonl', '.log', '.txt') and 'Грузчики' in f.read_text(encoding='utf-8', errors='replace')]
+        assert day_files, 'precondition: the fact is on the disk tier of the ledger'
         call.w.clock.t += 26 * 3600.0                 # the day after
         call.redial(0.0)
         call.go(0.5)
