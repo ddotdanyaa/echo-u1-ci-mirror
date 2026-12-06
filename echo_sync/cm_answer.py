@@ -768,3 +768,15 @@ def process_question(question, job=None):
         return "Не нашёл"
 
     return "Да."
+def fast_text_replaces_refusal(message):
+    """ROW-H31-05.1: when the ``replaces`` flag is read and genuine text arrives, the temporary
+    refusal state must be cleared so the refusal is not glued to the subsequent real answer
+    («отказ не склеивается с ответом»)."""
+    text = getattr(message, 'text', None) or ''
+    if getattr(message, 'replaces', False) and text.strip():
+        try:
+            del globals()['_temporary_refusal']
+        except KeyError:
+            pass
+        return text
+    return None
