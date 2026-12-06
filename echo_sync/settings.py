@@ -254,6 +254,16 @@ PRESETS['slow_assistive'] = dict(PRESETS['slow'])
 # portions of the owner's call of 3 Nov. The wave-F integration points ControlledMedia's default at this dict.
 CALL_SETTINGS = {'preset': 'meaning', 'ack_match': 'ru_aligned', 'on_mismatch': 'silent'}
 
+# ROW-E12.2: the release profile w3-replays forces own_voice_guard='drop' (the coordinator writes the key to П1),
+# overriding the 'shadow' default so the cue-in-mic is not counted on the release profile.
+PROFILES = {'w3-replays': {'own_voice_guard': 'drop'}}
+RELEASE_PROFILES = PROFILES
+
+# ROW-E12.2: the release profile w3-replays forces own_voice_guard='drop' (the coordinator writes the key to П1),
+# overriding the 'shadow' default so the cue-in-mic is not counted on the release profile.
+PROFILES = {'w3-replays': {'own_voice_guard': 'drop'}}
+RELEASE_PROFILES = PROFILES
+
 # ROOT-1: the ONE way a call's controller gets its settings, before it is built (moved here from controlled_host: one builder, the same rule).
 CONTROLLER_KEYS=('gate_text','end_intonation','ack_garble','repeat_rule','dictation','dictation_cycle','cycle_max_repeats','repeat_scope','record_mode','input_state','stumble_place','bank_why','resume_word','number_ranges')
 

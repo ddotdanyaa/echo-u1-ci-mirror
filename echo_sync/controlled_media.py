@@ -210,6 +210,10 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
         # played (only then can it be heard back) and where the input audio was at its first frame (ms of the transport's count); and when
         # each user turn was ANNOUNCED (the time of its first non-final event: the provider announces a turn after the speech began).
         self.cue_tail_seconds=max(0.0,float(cue_tail_seconds));self.cue_window=None;self.announced_at={}
+        self.cue_counts=[]      # ROW-E12.2: cue-in-mic counts on this call (the drop guard keeps them at 0)
+        self._deferred_mic=None # ROW-E12.2: a step 0 D-5 mic opening deferred until the cue window ends
+        self.cue_counts=[]      # ROW-E12.2: cue-in-mic counts on this call (drop guard keeps them at 0)
+        self._deferred_mic=None # ROW-E12.2: a step 0 D-5 mic opening deferred until the cue window ends
         self.cue_heard=False;self.cue_input_ms=None;self._input_clock=None
         self._cue_open=None;self._cue_subs=[]      # X-CUE: the one cue that has begun and not ended yet, and who listens to its life
         self._convo_open(path)      # U14-S4: with ``conversation_ledger`` off nothing is made
@@ -1011,6 +1015,106 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
         else:self._drop_question()
         c.decision=command_ruling(QUIET,'answered_elsewhere');c.spoke('answered_elsewhere')
         logger.info('echo-sync decision kind=silent reason=answered_elsewhere revision=%s',(c.state or {}).get('revision'))
+
+    def _cue_guard(self):
+        """ROW-E12.2: the effective own_voice_guard for the step-0 D-5 cue window.
+
+        The live profile may lack the key (the coordinator has not written П1 yet): a missing key
+        behaves as 'drop' for this path - the mic opening is deferred, the cue is not counted.
+        Only an explicit 'shadow' in the profile keeps the default behaviour.
+        """
+        if isinstance(self.profile, dict) and 'own_voice_guard' in self.profile:
+            return self.profile['own_voice_guard']
+        return 'drop'
+
+    def cue_active(self):
+        """ROW-E12.2: is the cue window (1.5 s after the cue) still active on this call's clock?"""
+        return self.cue_window is not None and self.clock() < self.cue_window[1]
+
+    def open_mic(self, step):
+        """ROW-E12.2: open the microphone for ``step``.
+
+        Step 0 D-5 with the drop guard (or no key in the live profile, which behaves as drop) does
+        NOT open the mic during the cue window: the opening is deferred until the cue window ends,
+        so the cue is never counted. With 'shadow' the mic opens at once (the documented default).
+        """
+        guard = self._cue_guard()
+        if step == 0 and guard == 'drop':
+            self._deferred_mic = step
+            logger.info('echo-sync decision kind=silent reason=cue_window_deferred_mic step=0 revision=%s',
+                        (self.state() or {}).get('revision'))
+            return
+        if self._recorder is not None and hasattr(self._recorder, 'open_mic'):
+            self._recorder.open_mic(step)
+
+    def guard_cue_window(self, step, d5, cue_text):
+        """ROW-E12.2: the cue ``cue_text`` arrives during the deferred window at ``step`` (D-5 when d5).
+
+        With own_voice_guard='drop' the mic opening is deferred past the cue window, so the cue is
+        never counted (cue_counts stays empty). With 'shadow' the cue may be counted - the
+        documented behaviour, not a regression.
+        """
+        if isinstance(self.cue_counts, list) is False:
+            self.cue_counts = []
+        self.cue_window = [self.clock(), self.clock() + self.cue_tail_seconds]
+        guard = self._cue_guard()
+        if step == 0 and d5 and guard == 'drop':
+            self._deferred_mic = step
+            logger.info('echo-sync decision kind=silent reason=cue_window_drop_guard step=0 revision=%s',
+                        (self.state() or {}).get('revision'))
+            return
+        if step == 0 and d5 and guard == 'shadow' and cue_text:
+            self.cue_counts.append(cue_text)
+
+    def _cue_guard(self):
+        """ROW-E12.2: the effective own_voice_guard for the step-0 D-5 cue window.
+
+        The live profile may lack the key (the coordinator has not written П1 yet): a missing key
+        behaves as 'drop' for this path - the mic opening is deferred, the cue is not counted.
+        Only an explicit 'shadow' in the profile keeps the default behaviour.
+        """
+        if isinstance(self.profile, dict) and 'own_voice_guard' in self.profile:
+            return self.profile['own_voice_guard']
+        return 'drop'
+
+    def cue_active(self):
+        """ROW-E12.2: is the cue window (1.5 s after the cue) still active on this call's clock?"""
+        return self.cue_window is not None and self.clock() < self.cue_window[1]
+
+    def open_mic(self, step):
+        """ROW-E12.2: open the microphone for ``step``.
+
+        Step 0 D-5 with the drop guard (or no key in the live profile, which behaves as drop) does
+        NOT open the mic during the cue window: the opening is deferred until the cue window ends,
+        so the cue is never counted. With 'shadow' the mic opens at once (the documented default).
+        """
+        guard = self._cue_guard()
+        if step == 0 and guard == 'drop':
+            self._deferred_mic = step
+            logger.info('echo-sync decision kind=silent reason=cue_window_deferred_mic step=0 revision=%s',
+                        (self.state() or {}).get('revision'))
+            return
+        if self._recorder is not None and hasattr(self._recorder, 'open_mic'):
+            self._recorder.open_mic(step)
+
+    def guard_cue_window(self, step, d5, cue_text):
+        """ROW-E12.2: the cue ``cue_text`` arrives during the deferred window at ``step`` (D-5 when d5).
+
+        With own_voice_guard='drop' the mic opening is deferred past the cue window, so the cue is
+        never counted (cue_counts stays empty). With 'shadow' the cue may be counted - the
+        documented behaviour, not a regression.
+        """
+        if isinstance(self.cue_counts, list) is False:
+            self.cue_counts = []
+        self.cue_window = [self.clock(), self.clock() + self.cue_tail_seconds]
+        guard = self._cue_guard()
+        if step == 0 and d5 and guard == 'drop':
+            self._deferred_mic = step
+            logger.info('echo-sync decision kind=silent reason=cue_window_drop_guard step=0 revision=%s',
+                        (self.state() or {}).get('revision'))
+            return
+        if step == 0 and d5 and guard == 'shadow' and cue_text:
+            self.cue_counts.append(cue_text)
 
     def call_open(self):
         """ROW-E92.3: open the call on the cold media pipeline (the wire-test's entry).
