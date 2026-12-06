@@ -64,3 +64,20 @@ keep_green_check() {
   python -m pytest -x -q -p no:cacheprovider "${TF[@]}" "${KG[@]}" > "$W/after.txt" 2>&1; rc=$?; tail -n 5 "$W/after.txt"
   [ $rc -eq 0 ] || echo "sig=card:breaks_keep_green rc=$rc"
 }
+
+# old_tests карточки: старые тесты вне tests/verify, которые правка обязана переписать (поле meta.json old_tests = [{path, how}]).
+# Существующие файлы - Aider на правку (CODE0), список путей - воротам diff_gate (--old-tests, fast_tests.sh) и откатам mini; текст «как менять» уже в task_code.txt (card2task.py).
+old_tests_prepare() {
+  : > "$W/old_tests.lst"
+  python3 -I -c 'import json,sys;print(chr(10).join(o["path"] for o in (json.load(open(sys.argv[1])).get("old_tests") or [])))' "$W/meta.json" 2>/dev/null | grep . > "$W/old_tests.lst"
+  [ -s "$W/old_tests.lst" ] || return 0
+  local f; while IFS= read -r f; do f=${f//[[:cntrl:]]/}; [ -f "$f" ] || { echo "old_tests: нет файла $f"; continue; }; case " ${CODE0[*]} " in *" $f "*) ;; *) CODE0+=("$f");; esac; done < "$W/old_tests.lst"
+  echo "old_tests: Aider правит: $(tr '
+' ' ' < "$W/old_tests.lst")"
+}
+
+# путь разрешён к коммиту (маски allowed-files воркера; одно место вместо двух копий case в md)
+# существующий тест вне tests/verify (tests/test_*.py, tests/registry/*) - только из old_tests карточки ($W/old_tests.lst), новые файлы тестов свободны
+in_allowed() { case "$1" in echo_sync/*|scripts/*|tools/*|nodes/*|artifacts/*|cloud_context/*) return 0;;
+  tests/test_*.py|tests/registry/*) git cat-file -e "HEAD:$1" 2>/dev/null && ! grep -qxF "$1" "$W/old_tests.lst" 2>/dev/null && return 1; return 0;;
+  tests/verify/*) git cat-file -e "HEAD:$1" 2>/dev/null && return 1; return 0;; */*) return 1;; *.py|*.md|*.json) return 0;; *) return 1;; esac; }

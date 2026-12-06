@@ -108,7 +108,7 @@ PY
 
 # ворота правки (стык 4, план 00.8 «ворота PR»): готовый gate/diff_gate.py ветки factory-gates по закреплённому SHA (PR его не
 # меняют): conftest не тронут, тесты только добавляются, без skip/xfail, assert не убраны, секреты, py_compile, ruff F821-F823
-GATES_SHA=c4d84db6e00065c8b40a7e3a66634e3f05464eab
+GATES_SHA=a785511ec637af9e5d90e4695f00853f07a7f612
 diff_gate_check() {
   mkdir -p "$W/fg"
   # файлы verify из factory-gates (тест строки и его кит) правка менять не может: вернуть как были и прогнать тест карточки заново
@@ -130,7 +130,8 @@ diff_gate_check() {
   local i ro=(${RO[@]+"${RO[@]}"}); for ((i=1; i<${#ro[@]}; i+=2)); do ps+=(":!${ro[i]}"); done
   # git add с путём, которого нет в дереве (nodes, artifacts), падает целиком (fatal: pathspec did not match) - добавлять всё, сужать дифф
   git add -A -N -- . ':!*__pycache__*' ':!*.pyc' 2>/dev/null; git diff HEAD -- "${ps[@]}" > "$W/card.diff"; git reset -q 2>/dev/null
-  PYTHONPATH="$W/fg/py${PYTHONPATH:+:$PYTHONPATH}" GATE_TOOLS="$W/fg" python3 "$W/fg/gate/diff_gate.py" --diff "$W/card.diff" --base HEAD --require-ruff > "$W/gate.txt" 2>&1; local g=$?
+  [ -f "$W/old_tests.lst" ] || : > "$W/old_tests.lst"   # старые тесты карточки (поле old_tests): ворота разрешают их правку и удаление, остальные существующие тесты вне tests/verify - отказ tests_scope
+  PYTHONPATH="$W/fg/py${PYTHONPATH:+:$PYTHONPATH}" GATE_TOOLS="$W/fg" python3 "$W/fg/gate/diff_gate.py" --diff "$W/card.diff" --base HEAD --require-ruff --old-tests "$W/old_tests.lst" > "$W/gate.txt" 2>&1; local g=$?
   if [ $g -eq 1 ]; then echo "card:diff_gate $(head -c 400 "$W/gate.txt")"; rc=10; return 1; fi
   if [ $g -eq 0 ]; then echo "ворота правки: пройдены"; else echo "ворота правки: не запустились (код $g)"; tail -n 3 "$W/gate.txt"; fi
   return 0

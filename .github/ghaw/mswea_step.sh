@@ -9,6 +9,7 @@
 #  3) тест на базе зелёный (нечего чинить).
 # Остаётся: тесты запустились и красные (assert/ожидание/вызов отсутствующего имени) - rc=1 pytest.
 mswea_gate() {
+  [ -f "$W/old_tests.lst" ] || : > "$W/old_tests.lst"
   if ! grep -qs 'Tokens:' "$W/aider_all.log"; then echo "sig=mswea_skip:no_model_reply (Aider не получил ни одного ответа модели: квота/прокси/сеть/таймаут запроса)"; return 1; fi
   # код продукта - к базе (правки Aider красные); тесты, помощники и охранные тесты остаются
   git diff --name-only | grep -vE '^(tests/|conftest\.py)' | xargs -r git checkout -q --
@@ -42,7 +43,7 @@ mswea_code() {
   python3 -I -c 'import json,sys;j=json.load(open(sys.argv[1]));i=j.get("info") or {};print("mswea: запросов",(i.get("model_stats") or {}).get("api_calls"),"итог",i.get("exit_status"))' "$W/ms_traj.json" 2>/dev/null || true
   # уборка: резервные копии агента, правки тестов
   git ls-files --others --exclude-standard | grep -E '\.(bak[0-9]*|orig|rej)$' | xargs -r rm -f --
-  git diff --name-only | grep -E '^(tests/|conftest\.py)' | xargs -r git checkout -q --
+  git diff --name-only | grep -E '^(tests/|conftest\.py)' | grep -vxFf "$W/old_tests.lst" | xargs -r git checkout -q --   # старые тесты карточки (old_tests) правит Aider - не откатывать
   find . -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null
   python -m pytest -x -q -p no:cacheprovider "${TF[@]}" > "$W/after.txt" 2>&1; rc=$?; tail -n 15 "$W/after.txt"
 }

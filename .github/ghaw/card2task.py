@@ -104,8 +104,11 @@ msg = head + [tests_line, "Правь только файлы кода. Тест
 keep_green = [str(x) for x in (c.get("keep_green") or [])]
 if keep_green:  # соседние тесты, которые сломала прошлая попытка: сейчас зелёные, должны остаться зелёными (не смешивать с affected_tests)
     msg += ["", "Не сломай эти тесты (сейчас зелёные, после правки должны остаться зелёными): " + ", ".join(keep_green)]
+old_tests = [{"path": str(o["path"]), "how": str(o.get("how") or "")} for o in (c.get("old_tests") or []) if isinstance(o, dict) and o.get("path")]
+if old_tests:  # старые тесты вне tests/verify, которые правка карточки обязана переписать/снять/удалить (воркер даёт их Aider на правку, ворота diff_gate их пропускают)
+    msg += ["", "Исключение из правила «тесты не меняй»: эти старые тесты можно менять только так (остальные тесты не трогай):"] + ["- %s: %s" % (o["path"], o["how"]) for o in old_tests]
 if hint:
     msg += ["", "Подсказка: прежний патч для этой задачи на более старой базе (может не совпасть с текущим кодом; используй смысл, не копируй вслепую):", hint]
 open(a.task_code, "w", encoding="utf8").write("\n".join(msg))
 json.dump({"id": cid, "mode": mode, "code_files": code, "tests": tests, "test_files": tfiles, "test_files_added": added, "test_path": test_path, "has_hint": bool(hint), "has_contract": contract,
-           "order": c.get("order"), "source_row": c.get("source_row"), "card_target": c.get("target"), "overlay": overlay, "keep_green": keep_green}, open(a.meta, "w", encoding="utf8"), ensure_ascii=False)
+           "order": c.get("order"), "source_row": c.get("source_row"), "card_target": c.get("target"), "overlay": overlay, "keep_green": keep_green, "old_tests": old_tests}, open(a.meta, "w", encoding="utf8"), ensure_ascii=False)
