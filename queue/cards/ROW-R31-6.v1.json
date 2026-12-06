@@ -1,0 +1,39 @@
+{
+ "card_id": "ROW-R31-6.v1",
+ "source_row": "R31-6",
+ "title": "R31-6: правило повторов и «повтори последние N слов» всегда, ключ repeat_rule удалён",
+ "description": "В каждом звонке работают команды места (landmark_command, «повтори последние три слова») и правило хозяина повторов; ключа repeat_rule в профиле нет. dictation остаётся режимом по голосу (строка U94.8).",
+ "details": "РЕШЕНИЕ (координатор по П2: правило повторов - прямая просьба владельца, рабочий профиль у владельца уже repeat_rule=on (tests/test_g37_backlog.py), ключ только прячет функцию от звонка; режим dictation переключается голосом «диктуй медленно» и остаётся отдельной строкой U94.8). ПРАВКИ: (1) echo_sync/settings.py: удалить 'repeat_rule': 'off' из DEFAULTS (с комментарием над ним), строку pick('repeat_rule', ...) в resolve и имя 'repeat_rule' из кортежа CONTROLLER_KEYS. (2) echo_sync/cm_kind.py около строки 1931: метод _rule_on вернуть True без чтения settings (docstring: правило хозяина всегда); вызовы _rule_on (cm_kind, cm_portion, controlled_media) не менять. ТЕСТ: tests/verify/portion/test_v_R31_6.py (ключа нет; настоящий ControlledMedia через tools.replay.repeat_scenes.make_rig({}) - «повтори последние три слова» даёт «облагаемый доход гражданина.» без ключей профиля). Риск: сцены и тесты, которые считали правило выключенным по умолчанию (тишина - порция снова, последнее слово - сразу следующая порция), теперь идут по правилу; их ожидания менять на ожидания правила, не ослаблять и не удалять сцены. Красный на claude/one 1eb02f0306e7: прогон verify-rows 47685753252 (assert на поведение и на ключ в settings.DEFAULTS).",
+ "testStrategy": "pytest tests/verify/portion/test_v_R31_6.py - все тесты этих файлов зелёные, пропусков 0; старые тесты, названные в keep_green и old_tests, остаются зелёными",
+ "affected_tests": [
+  "tests/verify/portion/test_v_R31_6.py"
+ ],
+ "keep_green": [
+  "tests/test_card_port_r31_6_1_r31_6_last_words.py",
+  "tests/test_c22_repeat_scenes.py",
+  "tests/test_c24_landmark_wiring.py"
+ ],
+ "old_tests": [
+  {
+   "path": "tests/test_c22_repeat_wiring.py",
+   "how": "строки 34-37: убрать repeat_rule из кортежей и из resolve({...}) и из множества HOST_PASSES-проверки; dictation, resume_word, stumble_place оставить как есть"
+  },
+  {
+   "path": "tools/replay/repeat_scenes.py",
+   "how": "если сцена называется «без правила»/off - перевести на ожидание правила; ключ repeat_rule из флагов сцен убрать (CANDIDATE его не содержит)"
+  },
+  {
+   "path": "tests/test_repeat_cases.py",
+   "how": "ожидания случаев, зависевшие от выключенного правила, заменить ожиданиями правила (порция следом при названном последнем слове, повтор при тишине): значения сверить с repeat_rule.verdict и cycle_wait"
+  }
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 4,
+ "rejected_sig": "",
+ "status": "ready"
+}

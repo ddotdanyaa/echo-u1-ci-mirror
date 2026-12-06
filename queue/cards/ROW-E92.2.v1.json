@@ -1,0 +1,36 @@
+{
+ "card_id": "ROW-E92.2.v1",
+ "source_row": "E92.2",
+ "title": "E92.2: запасной звуковой помощник включён всегда, ключ spare_helper удалён",
+ "description": "Хост держит один запасной помощник звука на запуск без ключа; живой запасной берётся без start(), умерший или старше max_age_s нет.",
+ "details": "РЕШЕНИЕ (координатор по П2: запасной помощник только экономит холодный старт 7-14 с следующего открытия, вреда для разговора нет; ключ запрещён CLAUDE.md). ПРАВКИ: (1) echo_sync/settings.py: удалить из DEFAULTS пару 'spare_helper': 'off' с комментарием над ней (# --- W6 item 10...) и строку pick('spare_helper', ...) в resolve. (2) echo_sync/controlled_host.py около строки 448: блок if profile_settings.get('spare_helper')=='on': сделать безусловным (убрать if, тело на один уровень левее): python,environment,flags,_=selected; spare=_SPARES.get((str(helper_path),python)); если None - создать SpareHelper(...) как раньше. Остальной код (connect, spared) не менять. helper_pool.py не менять: поведение «живой берётся без start(), умерший или старше max_age_s нет» уже проверено tests/test_w6_spare_helper.py. ТЕСТ: tests/verify/route/test_v_E92_2.py (ключа нет ни в DEFAULTS, ни в хосте; SpareHelper и _SPARES строятся без условия). Риск: тесты, поднимающие настоящий serve (helpers_s6_fault.HostRig и его потребители), теперь получат запасной помощник и попробуют запустить процесс: в общем помощнике подставить заглушку controlled_host.SpareHelper (фабрика, не стартующая процесс), не меняя ожиданий тестов. Красный на claude/one 1eb02f0306e7: прогон verify-rows 47685753252 (assert на поведение и на ключ в settings.DEFAULTS).",
+ "testStrategy": "pytest tests/verify/route/test_v_E92_2.py - все тесты этих файлов зелёные, пропусков 0; старые тесты, названные в keep_green и old_tests, остаются зелёными",
+ "affected_tests": [
+  "tests/verify/route/test_v_E92_2.py"
+ ],
+ "keep_green": [
+  "tests/test_w6_spare_helper.py",
+  "tests/test_u31_open_stages.py",
+  "tests/test_never_silent.py",
+  "tests/test_g23_old_answer.py"
+ ],
+ "old_tests": [
+  {
+   "path": "tests/test_w6_spare_helper.py",
+   "how": "тест test_the_flag_is_off_by_default (около строки 55) удалить: ключа нет; замена - tests/verify/route/test_v_E92_2.py; остальные тесты файла не менять"
+  },
+  {
+   "path": "tests/helpers_s6_fault.py",
+   "how": "только если serve-тесты падают из-за запуска настоящего помощника: в HostRig подменить controlled_host.SpareHelper заглушкой, которая не стартует процесс; ожидания тестов не менять"
+  }
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 2,
+ "rejected_sig": "",
+ "status": "ready"
+}
