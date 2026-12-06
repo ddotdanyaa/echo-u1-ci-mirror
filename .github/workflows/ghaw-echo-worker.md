@@ -136,12 +136,15 @@ pre-agent-steps:
       git show FETCH_HEAD:.github/litellm/config.yaml > "$W/litellm.yaml"
       git show FETCH_HEAD:.github/ghaw/card2task.py > "$W/card2task.py"
       git show FETCH_HEAD:.github/ghaw/test_imports.py > "$W/test_imports.py"
+      git show FETCH_HEAD:.github/ghaw/mswea_step.sh > "$W/mswea_step.sh"   # запасной исполнитель mini-swe-agent (mswea_code)
       git show FETCH_HEAD:.github/ghaw/aider_step.sh > "$W/aider_step.sh"   # шаг кода: code_step, aider_code (лестница моделей)
       git show FETCH_HEAD:.github/ghaw/fast_tests.sh > "$W/fast_tests.sh"
-      python3 -m venv "$T/vl"; python3 -m venv "$T/va"
+      python3 -m venv "$T/vl"; python3 -m venv "$T/va"; python3 -m venv "$T/vm"
       "$T/vl/bin/pip" install -q --disable-pip-version-check "litellm[proxy]==1.112.2" & p1=$!
       "$T/va/bin/pip" install -q --disable-pip-version-check "aider-chat==0.86.2" "pytest==9.1.1" "ruff==0.12.12" "pytest-xdist==3.8.0" & p2=$!
+      "$T/vm/bin/pip" install -q --disable-pip-version-check "mini-swe-agent==2.4.6" & p3=$!
       wait $p1 && wait $p2 || fail "pip install failed"
+      wait $p3 || echo "mswea: установка mini-swe-agent не удалась - запасной агент выключен"
       [ -f .echo/requirements.txt ] && "$T/va/bin/pip" install -q --disable-pip-version-check -r .echo/requirements.txt
       export LITELLM_MASTER_KEY="sk-$(openssl rand -hex 16)"; echo "::add-mask::$LITELLM_MASTER_KEY"
       LITELLM_LOG=INFO nohup "$T/vl/bin/litellm" --config "$W/litellm.yaml" --host 127.0.0.1 --port 4000 > "$T/litellm.log" 2>&1 &
@@ -240,6 +243,8 @@ pre-agent-steps:
           # быстрые тесты проекта (< 1 с): база фоном, пока Aider ждёт модель; логика - .github/ghaw/fast_tests.sh на main
           source "$W/fast_tests.sh"; fast_start
           code_step
+          # запасной исполнитель: только режим patch и только когда Aider (coder + strong) не довёл тест до зелёного; дальше прежняя цепочка
+          if [ $rc -ne 0 ] && [ "$MODE" = patch ]; then source "$W/mswea_step.sh"; mswea_code; fi
           # тест карточки невыполним правкой кода (разбор 06.12 04:33: 5 из 6 провалов) или ответ модели не в формате правки - второй вариант
           # теста с текстом падения и снова шаг кода (план 00.8: k > 1 по названной причине; срок задания 30 мин - по остатку времени шага)
           if [ $rc -ne 0 ] && [ "$MODE" = card ] && [ $SECONDS -lt 900 ]; then
@@ -353,7 +358,7 @@ concurrency:
   # места пула gh-aw держались до итога, и диспетчер выдавал 5 исполнителей из 20. Готовая настройка gh-aw:
   # своя группа conclusion на каждый запуск (docs reference/concurrency.md, job-discriminator).
   job-discriminator: ${{ github.run_id }}
-timeout-minutes: 45
+timeout-minutes: 80
 strict: true
 ---
 
