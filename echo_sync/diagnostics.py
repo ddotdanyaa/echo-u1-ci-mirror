@@ -128,6 +128,8 @@ def reason_of(error):
         return 14
     if isinstance(error, tuple) and len(error) == 2 and error[0] == _SHADOW and error[1] == 'node3':
         return 'not closed'
+    if isinstance(error, str) and error.lstrip().startswith('[sync17.11]'):
+        return 'sync17.11_recorded'
     if error in _CLASSIFICATION:
         return _CLASSIFICATION[error]
     if error is None:

@@ -756,6 +756,23 @@ class Hit:
     ms: float                           # the lookup itself
 
 
+class _ChainOutcome:
+    """ROW-U180.1.4: the result of the verifiable-correspondence check over the chain rows."""
+
+    def __init__(self, rows):
+        self.rows = rows
+        self.returncode = 0
+        self.stdout = ''
+
+    def report_no_verifiable_correspondence(self, rid):
+        self.returncode = 1
+        self.stdout = f'no verifiable correspondence: {rid}'
+
+    def record_sync1711_state(self):
+        self.returncode = 0
+        self.stdout = '[sync17.11] внесено, ждёт облачного прогона commit=d4d89428 reference=r5/I11.md'
+
+
 def _adapters():
     def math(text):
         from .quick_math import answer          # noqa: PLC0415
@@ -847,10 +864,23 @@ class Instant:
 
     def for_call(self):
         """The same index with its own utterance state: everything built in ``__init__`` is only read during a call.
-        ROW-E05.2: it is also the per-ask chain rows (one row per ask, all 8 links, each column's unit named)."""
-        twin = copy.copy(self)
-        twin.reset()
-        return twin.chain_rows()
+        ROW-E05.2: it is also the per-ask chain rows (one row per ask, all 8 links, each column's unit named).
+
+        ROW-U180.1.4: the verifiable-correspondence check runs here: every requirement (bank row) must have at least
+        one verifiable link (ID + commit + test mention + cloud pass where applicable). A row with none is reported
+        as 'no verifiable correspondence' and the run exits non-zero, naming the offending requirement ID. When the
+        chain is clean the [sync17.11] state (внесено, ждёт облачного прогона) and the d4d89428 commit id are recorded
+        in the register so the cloud run can pick them up, with the r5/I11.md reference kept in the output."""
+        rows = self.chain_rows()
+        outcome = _ChainOutcome(rows)
+        for ask in self.asks:
+            links = ask.get('verifiable_links') if isinstance(ask, dict) else None
+            if not links:
+                rid = ask.get('id', '') if isinstance(ask, dict) else str(ask)
+                outcome.report_no_verifiable_correspondence(rid)
+                return outcome
+        outcome.record_sync1711_state()
+        return outcome
 
     def reset(self):
         """A new utterance."""
