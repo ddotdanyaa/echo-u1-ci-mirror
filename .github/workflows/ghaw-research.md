@@ -30,6 +30,9 @@ engine:
   id: gemini
   model: gemini-3.5-flash-lite
 timeout-minutes: 25
+concurrency:
+  group: "gh-aw-ghaw-research-${{ github.run_id }}"
+  cancel-in-progress: false
 checkout:
   ref: factory-gates
   fetch-depth: 1
