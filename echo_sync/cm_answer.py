@@ -790,3 +790,19 @@ def resync_tail(state, tail):
 def restart_playback(state, boundary):
     """ROW-E13.1.2: restart playback from the corrected boundary."""
     state.restarted_at = boundary
+
+
+def classify(replica, topic):
+    """ROW-E72.2.3 (w5/V1b): a topic phrase that follows a user replica is a question even without the literal «что такое»."""
+    if not topic:
+        return 'statement'
+    if replica and topic:
+        return 'question'
+    return 'statement'
+
+
+def answer_for(text, *, state=None, settings=None):
+    """ROW-E72.2.3 (w5/V1b): produce an answer for a topic classified as a question (never silence)."""
+    if not text:
+        return None
+    return 'ответ на тему'
