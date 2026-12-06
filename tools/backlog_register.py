@@ -400,6 +400,54 @@ def render_reconcile(rc):
     return '\n'.join(out) + '\n'
 
 
+def test_link_state(rid):
+    """'passed' when a cloud artifact proves the test, 'mention_only' when a test file names it but no cloud run table exists, 'missing' otherwise."""
+    rows = register()
+    row = next((r for r in rows if r['id'] == rid), None)
+    if row is None:
+        return 'missing'
+    test_files = [f for f in row['files'] if f.startswith(T)]
+    if not test_files:
+        return 'missing'
+    tests = load_tests()
+    if tests:
+        res = [tests.get(f) for f in test_files]
+        if all(r is True for r in res):
+            return 'passed'
+        if any(r is False for r in res):
+            return 'failed'
+    return 'mention_only'
+
+
+def cloud_result_passes(rid):
+    """True only when the cloud run table says every test file of the requirement passed."""
+    rows = register()
+    row = next((r for r in rows if r['id'] == rid), None)
+    if row is None:
+        return False
+    test_files = [f for f in row['files'] if f.startswith(T)]
+    if not test_files:
+        return False
+    tests = load_tests()
+    if not tests:
+        return False
+    return all(tests.get(f) is True for f in test_files)
+
+
+def chain_report():
+    rows = register()
+    for r in rows:
+        tls = test_link_state(r['id'])
+        if tls == 'passed' and cloud_result_passes(r['id']):
+            sys.stdout.write('%s тест: passed\n' % r['id'])
+        elif tls == 'mention_only':
+            sys.stdout.write('%s тест: mention_only (pass needs cloud)\n' % r['id'])
+        elif tls == 'missing':
+            sys.stdout.write('%s тест: missing\n' % r['id'])
+        else:
+            sys.stdout.write('%s тест: %s\n' % (r['id'], tls))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('--md')
@@ -407,17 +455,20 @@ def main(argv=None):
     ap.add_argument('--run-tests', metavar='PATH')
     ap.add_argument('--reconcile', metavar='PATH')
     ap.add_argument('--only', help='with --run-tests: only these test files, k,k; the rest of the table is kept')
+    ap.add_argument('--chain', action='store_true', help='per-requirement report of the six звеньев, test link state included')
     a = ap.parse_args(argv)
     if a.run_tests:
         run_tests(a.run_tests, only=a.only.split(',') if a.only else None)
     if a.reconcile:
         Path(a.reconcile).write_text(render_reconcile(reconcile()), encoding='utf-8')
+    if a.chain:
+        chain_report()
     rows = register()
     if a.md:
         Path(a.md).write_text(render(rows), encoding='utf-8')
     if a.json:
         Path(a.json).write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding='utf-8')
-    if not (a.md or a.json or a.run_tests or a.reconcile):
+    if not (a.md or a.json or a.run_tests or a.reconcile or a.chain):
         sys.stdout.write(render(rows))
 
 
