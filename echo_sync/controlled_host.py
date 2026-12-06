@@ -47,6 +47,7 @@ import asyncio
 import base64
 import contextlib
 import contextvars
+import hashlib
 import inspect
 import json
 import sys
@@ -203,6 +204,7 @@ class SubscriptionSource:
         await self.writer.close()
         return await self.bridge.close()
 
+_LAST_SETTINGS={}
 _SPARES={}      # W6 item 10: (helper path, python) -> helper_pool.SpareHelper, alive between calls
 
 def stages_of(marks):
@@ -277,6 +279,14 @@ async def open_subscription(api,profile,helper_path,runtime,*,bridge_factory=Thr
             if logger:logger.warning('Controlled media setup failed phase=%s type=%s elapsed_ms=%s stages=%s',phase,type(error).__name__,round((clock()-begun)*1000),stages_of(marks))
             raise
     raise RuntimeError('Media unreachable')
+
+def profile_passport(context):
+    """E97: what the profile of this call holds, as numbers and labels for the passport of the call (the call trace): ``profile`` is one hash of the subject, the audience, the style and the version of the
+    material, so that two calls (a release candidate and the one it is compared with) can be told to have run on one profile, or not. The subject, the style and the material themselves never leave the profile."""
+    digest=hashlib.sha256()
+    for part in (context.subject,context.audience,context.style,context.material_sha256):digest.update(str(part).encode('utf-8')+b'|')
+    return {'profile':digest.hexdigest()[:12],'subject_chars':len(context.subject),'audience_chars':len(context.audience),'style_chars':len(context.style),
+            'material':context.material_sha256[:12] or 'none','material_chars':context.material_chars}
 
 def who_closed(error,closing):
     """U07-S1 (U09): ``(closer, code)`` of the end of a call, numbers and labels only. 'cloud': the upstream channel was lost and the host closed the phone's socket (``closing``);
@@ -414,6 +424,7 @@ async def serve(ws,*,api,profile,home):
         closing['by']='cloud';closing['code']=1011
         with contextlib.suppress(Exception):await ws.close(code=1011)
     closing={'by':None,'code':None}      # U07-S1: set where the host itself closes the phone's socket
+    passported={'done':False}
     def writer_failed(reason,channel=None):
         task=asyncio.create_task(helper_lost(reason,channel));announcing.add(task);task.add_done_callback(announcing.discard)
     async def instructions_for_call():
@@ -425,6 +436,7 @@ async def serve(ws,*,api,profile,home):
         try:
             context=await asyncio.wait_for(asyncio.to_thread(warm.material_cache.load if profile_settings['warm_start']=='on' else load_call_context,home),MATERIAL_LOAD_TIMEOUT_S)
             text=build_instructions(context)
+            if not passported['done']:passported['done']=True;calltrace.note('profile',**profile_passport(context))      # E97: the profile this call runs on is in its passport, whatever the owner's files hold
             call_text['value']=build_instructions(context,fast_text.BRAIN_POLICY)
             call_text['pinned']=[f'{name}: {value}' for name,value in (('Тема',context.subject),('Слушатели',context.audience),('Стиль',context.style)) if value]      # V6 memory: the owner's standing lines of this call (pinned in the card)
             if profile_settings['material_pick']=='on':       # w5-material: parts by the question; W13 item 7: always when on, the job's own cap (material_pick.JOB_MATERIAL_CHARS)
