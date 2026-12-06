@@ -110,12 +110,10 @@ jobs:
         shell: bash
         run: |
           set +e
-          python -I -c 'import json;d=json.load(open(".echo/test_durations",encoding="utf8"));print("--ignore=tests/test_g3_matrix.py
---ignore=tests/test_roads_lock.py");[print("--deselect="+k) for k,v in d.items() if v>=1]' > /tmp/slow.args
+          python -I -c 'import json;d=json.load(open(".echo/test_durations",encoding="utf8"));print("--ignore=tests/test_g3_matrix.py\n--ignore=tests/test_roads_lock.py");[print("--deselect="+k) for k,v in d.items() if v>=1]' > /tmp/slow.args
           python -m pytest --collect-only -q -p no:cacheprovider --continue-on-collection-errors @/tmp/slow.args tests > /tmp/full_fast.txt 2>&1
           FULL=$(grep -c '::' /tmp/full_fast.txt); echo "БЫСТРЫЙ набор (сбор): $FULL"
-          srcs=$(find tests -name '*.py' ! -name 'test_*' ! -name 'conftest.py' -printf '%h
-' | LC_ALL=C sort -u | sed "s/.*/'&'/" | paste -sd, -)
+          srcs=$(find tests -name '*.py' ! -name 'test_*' ! -name 'conftest.py' -printf '%h\n' | LC_ALL=C sort -u | sed "s/.*/'&'/" | paste -sd, -)
           ruff analyze graph --config "analyze.direction = 'dependents'" --config "analyze.detect-string-imports = true" --config "src = ['.'${srcs:+, $srcs}]" . > /tmp/graph.json 2> /tmp/graph.err
           cat > /tmp/aff.py <<'PY'
           import json, os, sys
@@ -129,7 +127,7 @@ jobs:
               if f.startswith("tests/") and os.path.basename(f).startswith("test_") and f.endswith(".py") and os.path.isfile(f): print(f)
           PY
           echo "| изменённый файл | файлов тестов-соседей | тестов в списке | быстрый набор | во сколько раз короче |"
-          for f in echo_sync/cm_kind.py echo_sync/controlled_media.py echo_sync/classifier.py echo_sync/cm_answer.py echo_sync/cm_question.py echo_sync/fast_text.py echo_sync/settings.py $(ls echo_sync/*.py | shuf -n 25 --random-source=<(yes)); do
+          for f in echo_sync/cm_kind.py echo_sync/controlled_media.py echo_sync/classifier.py echo_sync/cm_answer.py echo_sync/cm_question.py echo_sync/fast_text.py echo_sync/settings.py $(ls echo_sync/*.py | awk 'NR%12==0'); do
             [ -f "$f" ] || continue
             echo "$f" > /tmp/changed.lst
             python -I /tmp/aff.py /tmp/graph.json /tmp/changed.lst > /tmp/aff.lst
