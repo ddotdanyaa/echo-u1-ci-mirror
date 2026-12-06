@@ -84,7 +84,13 @@ aff_tests() {
   # выходит та же «файл -> что он импортирует» (проба graph-probe 47655104022: у helpers_night_memory «зависимые» - его же импорты),
   # и у правки E46 (PR 307) соседей 0 при 40 красных в Trunk; зависимых строит переворот карты ниже
   g=(--config "analyze.detect-string-imports = true" --config "src = ['.'${srcs:+, $srcs}]" .)
-  { ruff analyze graph "${g[@]}" || ruff analyze graph --preview "${g[@]}"; } > "$W/graph.json" 2> "$W/graph.err" || return 1
+  # граф строит ruff 0.17.6 в своей папке: 0.12.12 исполнителя не разрешает импорты помощников тестов по src (проба graph-probe
+  # 47655739935: tests/registry/test_fn_2_01.py -> [] на 0.12.12, -> helpers_night_memory, helpers_s6_state на 0.17.6); ruff
+  # проверки правки (Aider --lint-cmd, ворота) остаётся прежним; не встал - прежний ruff
+  local rg="$W/ruffg/bin/ruff"
+  [ -x "$rg" ] || python3 -m pip install -q --disable-pip-version-check --target "$W/ruffg" ruff==0.17.6 > /dev/null 2>&1
+  [ -x "$rg" ] || rg=ruff
+  { "$rg" analyze graph "${g[@]}" || "$rg" analyze graph --preview "${g[@]}"; } > "$W/graph.json" 2> "$W/graph.err" || return 1
   python3 -I - "$W/graph.json" "$W/changed.lst" > "$W/aff.lst" <<'PY'
 import json, os, sys
 rel = lambda p: os.path.relpath(p).replace(os.sep, "/") if os.path.isabs(p) else p.replace("\\", "/")
