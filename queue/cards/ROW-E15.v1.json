@@ -1,31 +1,32 @@
 {
- "card_id": "ROW-E15.v1",
- "source_row": "E15",
- "title": "E15: выбор частей материала под вопрос без ключа material_pick",
- "description": "Строка E15: выбор версии материала и охват длинного файла всегда включены; ключ material_pick удаляется.",
- "details": "РЕШЕНИЕ (координатор, П2): подбор частей материала под вопрос (material_pick.for_job, предел JOB_MATERIAL_CHARS) - правило хозяина звонка, всегда; ключа нет. ПРАВКА: (1) echo_sync/settings.py: удалить 'material_pick': 'off' в DEFAULTS (с комментарием) и строку pick('material_pick', ...) в resolve; (2) echo_sync/controlled_host.py, открытие звонка (рядом с call_text['pinned']): условие «if profile_settings['material_pick']=='on':» убрать, его тело (picker=material_pick.for_job(...), brain_for, call_text['fn']=brain_for) выполнять всегда (сдвинуть отступ тела на уровень условия). material_pick.py не менять. ТЕСТЫ: tests/verify/question/test_v_E15.py (красных 2: ключ и условие в хосте; третий - выбор частей нужной версии из 40 000 знаков - зелёный и должен остаться). СТАРЫЕ ТЕСТЫ: tests/test_w13_material.py::test_the_host_picks_whenever_the_flag_is_on - искать строку с «material_pick.for_job(» вместо строки с «profile_settings['material_pick']=='on'» и проверять, что в этой строке нет «truncated». Красный на claude/one 533d32419e5a: прогон verify-rows 47686270523.",
- "testStrategy": "pytest tests/verify/question/test_v_E15.py - все тесты этих файлов зелёные, пропусков 0; старые тесты, названные в details, остаются зелёными",
- "affected_tests": [
-  "tests/verify/question/test_v_E15.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 2,
- "rejected_sig": "",
- "status": "ready",
- "keep_green": [
-  "tests/test_w13_material.py",
-  "tests/test_w14_package.py",
-  "tests/test_h6.py"
- ],
- "old_tests": [
-  {
-   "path": "tests/test_w13_material.py",
-   "how": "test_the_host_picks_whenever_the_flag_is_on: искать строку по «material_pick.for_job(», условия по ключу больше нет"
-  }
- ]
+  "card_id": "ROW-E15.v1",
+  "source_row": "E15",
+  "title": "E15: выбор частей материала под вопрос без ключа material_pick",
+  "description": "Строка E15: выбор версии материала и охват длинного файла всегда включены; ключ material_pick удаляется.",
+  "details": "РЕШЕНИЕ (координатор, П2): подбор частей материала под вопрос (material_pick.for_job, предел JOB_MATERIAL_CHARS) - правило хозяина звонка, всегда; ключа нет. ПРАВКА: (1) echo_sync/settings.py: удалить 'material_pick': 'off' в DEFAULTS (с комментарием) и строку pick('material_pick', ...) в resolve; (2) echo_sync/controlled_host.py, открытие звонка (рядом с call_text['pinned']): условие «if profile_settings['material_pick']=='on':» убрать, его тело (picker=material_pick.for_job(...), brain_for, call_text['fn']=brain_for) выполнять всегда (сдвинуть отступ тела на уровень условия). material_pick.py не менять. ТЕСТЫ: tests/verify/question/test_v_E15.py (красных 2: ключ и условие в хосте; третий - выбор частей нужной версии из 40 000 знаков - зелёный и должен остаться). СТАРЫЕ ТЕСТЫ: tests/test_w13_material.py::test_the_host_picks_whenever_the_flag_is_on - искать строку с «material_pick.for_job(» вместо строки с «profile_settings['material_pick']=='on'» и проверять, что в этой строке нет «truncated». Красный на claude/one 533d32419e5a: прогон verify-rows 47686270523.",
+  "testStrategy": "pytest tests/verify/question/test_v_E15.py - все тесты этих файлов зелёные, пропусков 0; старые тесты, названные в details, остаются зелёными",
+  "affected_tests": [
+    "tests/verify/question/test_v_E15.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 2,
+  "rejected_sig": "",
+  "status": "deferred",
+  "keep_green": [
+    "tests/test_w13_material.py",
+    "tests/test_w14_package.py",
+    "tests/test_h6.py"
+  ],
+  "old_tests": [
+    {
+      "path": "tests/test_w13_material.py",
+      "how": "test_the_host_picks_whenever_the_flag_is_on: искать строку по «material_pick.for_job(», условия по ключу больше нет"
+    }
+  ],
+  "triage": "exhausted"
 }
