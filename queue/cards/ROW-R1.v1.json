@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-R1.v1",
+ "source_row": "R1",
+ "title": "R1: строка по готовому охранному тесту test_v_R1.py",
+ "description": "Строка R1 целиком.",
+ "details": "Тест строки - готовый tests/verify/answer/test_v_R1.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one 3509b3b7b513 он уже зелёный (прошло 3): правка кода не нужна, в PR уходит сам охранный тест с китом, чтобы строка закрылась коммитом с тестом.",
+ "testStrategy": "pytest tests/verify/answer/test_v_R1.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/answer/test_v_R1.py"
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 1,
+ "rejected_sig": "",
+ "status": "ready"
+}
