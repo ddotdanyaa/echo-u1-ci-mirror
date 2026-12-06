@@ -211,7 +211,7 @@ DEFAULTS = {
     # the SAME call upgrades to the full path. Nothing of it is a second model: no network, no key, no new API.
     'local_fallback': 'off',          # "off" (as before: the call dies when the cloud is unreachable) | "on"
     # --- U14 (ledger, B1): the call's words kept word for word. "memory": the hot window only; "disk": also a day file on the laptop. The four after it read the ledger and are off without it
-    'conversation_ledger': 'off',    # "off" | "memory" | "disk"
+    'conversation_ledger': 'memory', # "off" | "memory" | "disk" - U138: the memory is always on; the default is "memory"
     'recall_words': 'off',           # "off" | "on": «повтори мои последние 20 слов» from the ledger; needs the ledger
     'topic_recap': 'off',            # "off" | "on": the block «Ранее в этом разговоре» in the model's prompt; needs the ledger
     'ledger_carry': 'off',           # "off" | "on": a short summary of earlier calls for the model; needs conversation_ledger "disk"
