@@ -15,7 +15,7 @@ jobs:
         with: {ref: '${{ inputs.ref }}', persist-credentials: false, fetch-depth: 1}
       - run: |
           set +e
-          pip install -q ruff==0.12.12
+          pip install -q -U ruff; ruff --version
           srcs=$(find tests -name '*.py' ! -name 'test_*' ! -name 'conftest.py' -printf '%h\n' 2>/dev/null | LC_ALL=C sort -u | sed "s/.*/'&'/" | paste -sd, -)
           echo "src: $(echo "$srcs" | cut -c1-300)"
           ruff analyze graph --config "analyze.detect-string-imports = true" --config "src = ['.'${srcs:+, $srcs}]" . > /tmp/a.json 2>/tmp/a.err; echo "A rc=$?"
