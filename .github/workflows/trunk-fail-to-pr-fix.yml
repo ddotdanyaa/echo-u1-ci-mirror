@@ -8,8 +8,10 @@ on:
     types: [created, edited]
   # после каждой проверки Trunk: PR из очереди, попавшие в конфликт после чужих слияний, Trunk не берёт и сам не снимает
   # (06.12: PR 75 простоял с меткой 4 ч в CONFLICTING) - закрыть и подать карточку заново
+  # trunk-ci лежит только в claude/one и событие по нему не пришло (06.12 01:52) - ещё и после каждого исполнителя (файл на main);
+  # всплеск схлопывает concurrency задания conflicts
   workflow_run:
-    workflows: [trunk-ci]
+    workflows: [trunk-ci, GHAW Echo Worker]
     types: [completed]
 permissions:
   contents: read
