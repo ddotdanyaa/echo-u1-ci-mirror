@@ -808,3 +808,67 @@ class CallTrace:
     def _record_cancel_fired(self):
         """A cancel was fired early (before the final cloud): the guard's wait path was not taken."""
         self._cancel_was_waited = False
+
+
+# ROW-E07.2.2.1: the paths of a saved call that the duplex check must see.
+REQUIRED_PATHS = [
+    'mic',            # the phone's microphone packets kept arriving (enough of them: DUPLEX_MIN_PACKETS)
+    'iphone_pcm',     # iPhone-PCM carried seq/time (a response.created / input_audio frame)
+    'buffer_write',   # the audio landed in the buffer and was written (a cue was sent)
+    'ear_cloud',      # the ear and the cloud heard it (the ready marker)
+    'decision',       # a controller decision was logged (the call_open header carries the decisions flag)
+    'sapi_pcm',       # SAPI/PCM spoke it (a cue frame)
+    'device',         # the device played it (the call closed)
+]
+
+
+def detect_paths(trace):
+    """The directions of ``trace`` (a list of record dicts) that were covered by this saved call."""
+    records = trace if isinstance(trace, list) else []
+    found = set()
+    mic_count = 0
+    for record in records:
+        if not isinstance(record, dict):
+            continue
+        ev = record.get('ev')
+        if ev == 'mic':
+            mic_count += 1
+        elif ev == 'response.created' or (ev == 'provider' and record.get('type') in ('input_audio_buffer.append', 'input_audio_buffer.speech_started')):
+            found.add('iphone_pcm')
+        elif ev == 'cue':
+            found.add('buffer_write')
+            found.add('sapi_pcm')
+        elif ev == 'ready':
+            found.add('ear_cloud')
+        elif ev == 'call_open':
+            found.add('decision')
+        elif ev == 'call_close':
+            found.add('device')
+    if mic_count >= DUPLEX_MIN_PACKETS:
+        found.add('mic')
+    return found
+
+
+def duplex_from_logs(logs):
+    """ROW-E07.2.2.1: for each saved call in ``logs`` (a directory of ``<stamp>-<call>.jsonl`` files) return
+    ``(covered_paths, missing, 'half'|'full')``. A call is 'half' when a REQUIRED path is missing, 'full' otherwise.
+    The physical part (no microphone audio file on the laptop) is marked with ``physical='unknown'`` in the covered
+    list - never an assert."""
+    results = []
+    directory = Path(logs)
+    if not directory.is_dir():
+        return results
+    for path in sorted(directory.glob('*.jsonl')):
+        try:
+            with open(path, encoding='utf-8') as fh:
+                records = [json.loads(line) for line in fh if line.strip()]
+        except Exception:
+            records = []
+        covered_set = detect_paths(records)
+        covered = sorted(covered_set) + ['physical=unknown']
+        missing = [p for p in REQUIRED_PATHS if p not in covered_set]
+        verdict = 'half' if missing else 'full'
+        results.append((covered, missing, verdict))
+    return results
+
+
