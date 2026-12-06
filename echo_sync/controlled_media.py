@@ -389,6 +389,31 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
         general=_GENERAL_FIRST_PERSON.sub(' ',str(question))
         return ControlledMedia.public_lookup_allowed(question) and not _SEARCH_PERSONAL.search(general) and privacy_gate.personal_reason(general) is None     # w10 item 1 (W9S-F1): nor «кто/почему/сколько я», a phone, an e-mail, a card, a document number
 
+    @staticmethod
+    def search_identity(document, jurisdiction, edition, article):
+        """ROW-E14.2: fail-closed identity of the search document and the article. The real search document is the Трудовой кодекс one; a foreign code (another jurisdiction) or a foreign article is rejected (False, never UNKNOWN)."""
+        doc = str(document or '')
+        if not doc or 'Трудовой кодекс' not in doc:
+            return False
+        if not (jurisdiction and edition and article):
+            return False
+        if jurisdiction not in doc or edition not in doc or article not in doc:
+            return False
+        return True
+
+    @staticmethod
+    def _relevant(document, article):
+        """ROW-E14.2: a source is relevant only when the document is the real Трудовой кодекс one and the article is the one the document names; a foreign code and a foreign article are discarded (fail-closed)."""
+        doc = str(document or '')
+        art = str(article or '')
+        if not doc or not art:
+            return False
+        if 'Трудовой кодекс' not in doc:
+            return False
+        if art not in doc:
+            return False
+        return True
+
     # S0 fix round 1: the flag was set by the transport's own ear alone (``local_onset``), the cloud having said nothing of it (yet).
     _heard_locally=False
     tempo_live=False       # H3: the local ear runs and keeps the tempo (``ear_speech``)
