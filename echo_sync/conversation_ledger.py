@@ -435,3 +435,15 @@ class ConversationLedger:
 
     def __len__(self):
         return len(self._recs)
+
+
+def dialogue_continuation_cursor(ledger, text):
+    """ROW-H31-07.1: 'продолжайте' resolves to the newest COMPLETED listener turn (final_rev True), never a stale uncompleted one."""
+    if str(text or '').strip() != 'продолжайте':
+        return ''
+    for r in reversed(ledger._recs):
+        if r.kind == USER and r.final_rev and not r.superseded and not r.echo:
+            return r.text
+    return ''
+
+

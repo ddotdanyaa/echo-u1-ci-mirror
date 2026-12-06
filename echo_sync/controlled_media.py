@@ -794,6 +794,13 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
         return self._fast_release('model')+self._knowledge_action()
 
     def provider(self,event):
+        from . import conversation_ledger as ledger
+        if isinstance(event,dict) and event.get('type')=='turn.done' and isinstance(event.get('turn'),dict):
+            turn=event['turn']
+            if str(turn.get('text','')).strip()=='продолжайте':
+                answer=ledger.dialogue_continuation_cursor(self.ledger,'продолжайте')
+                if answer:
+                    return [{'type':'continue','text':answer,'epoch':self.epoch}]
         if isinstance(event,dict) and event.get('type')=='delegation.created':return self._delegation(event)
         if isinstance(event,dict) and str(event.get('type')).endswith('.context.appended'):
             # The helper acknowledges every frame of the context it appends (about 100 ms apart: 2.5-3.1 s for the 26 frames of a lookup
