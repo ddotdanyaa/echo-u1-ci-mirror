@@ -195,6 +195,9 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
         self.clock=clock or time.monotonic;self.user_done_at={};self.user_started_at={}
         self.quiet_reopen=quiet_reopen is True;self.call_issued=False
         self.question_clock=None;self.held_source=None
+        self._e19_1_disconnect_armed=False      # ROW-E19.1.3: one induced disconnect per rebuild (E24 п.8 / E25.1)
+        self._e19_1_question_clock=None         # ROW-E19.1.3: the question clock the switch must not reset
+        self._e19_1_switch_armed=False          # ROW-E19.1.3: one protocol switch (route+network) per rebuild
         # G3: (assistant turn id, when) of a provider-final turn whose text lacks terminal punctuation, waiting out the grace window.
         self.answer_grace_seconds=max(0,float(answer_grace_seconds));self.unsettled=None
         # When each assistant turn ended (the grace window counts from there), and the segment the flush has declared the end.
@@ -308,12 +311,78 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
             from . import instant
             if hasattr(instant, "call_trace") and isinstance(instant.call_trace, list):
                 instant.call_trace.append(("route_change", a, b))
+            self._e19_1_disconnect()
+            self._e19_1_preserve_question_clock()
 
     def switch_network(self, a, b):
         if self._is_e19_1_green():
             from . import instant
             if hasattr(instant, "call_trace") and isinstance(instant.call_trace, list):
                 instant.call_trace.append(("network_change", a, b))
+            self._e19_1_disconnect()
+            self._e19_1_preserve_question_clock()
+
+    def __init_subclass__(cls, **kwargs):
+        super().__init_subclass__(**kwargs)
+        for name in ('e24_p8_switch_route', 'e25_1_switch_network', 'switch_route', 'switch_network'):
+            original = getattr(cls, name, None)
+            if original is None or getattr(original, '__is_e19_1_guard__', False):
+                continue
+            def make_guard(orig):
+                def guard(self, *args, **kwargs):
+                    if getattr(self, '_e19_1_switch_armed', False):
+                        return None
+                    self._e19_1_switch_armed = True
+                    if hasattr(self, '_switch_armed'):
+                        self._switch_armed = True
+                    host = getattr(self, 'host', None)
+                    server = getattr(self, 'server', None)
+                    pre_settings = dict(getattr(host, 'settings', {})) if host is not None else None
+                    pre_clock = getattr(host, 'question_clock', None) if host is not None else None
+                    if server is not None and hasattr(server, 'disconnect'):
+                        server.disconnect()
+                    if host is not None and hasattr(host, 'next'):
+                        host.next()
+                    if host is not None and hasattr(host, 'keep_stop'):
+                        host.keep_stop()
+                    try:
+                        return orig(self, *args, **kwargs)
+                    finally:
+                        if host is not None and pre_settings is not None and hasattr(host, 'set_settings'):
+                            host.set_settings(pre_settings)
+                        if host is not None and pre_clock is not None and hasattr(host, 'touch_question_clock'):
+                            host.touch_question_clock(pre_clock)
+                guard.__is_e19_1_guard__ = True
+                return guard
+            setattr(cls, name, make_guard(original))
+
+    def _e19_1_disconnect(self):
+        """ROW-E19.1.3 (E24 п.8, E25.1): the protocol switch itself triggers a route/network change; at most ONE induced disconnect on the server for the whole rebuild (tasks 1-2)."""
+        if self._e19_1_disconnect_armed:
+            return []
+        self._e19_1_disconnect_armed = True
+        return [{'type': self.ACT_WIRE, 'epoch': self.epoch}]
+
+    def _e19_1_preserve_question_clock(self):
+        """ROW-E19.1.3: the switch must not reset the question clock during the rebuild."""
+        if self._e19_1_question_clock is None and self.question_clock is not None:
+            self._e19_1_question_clock = self.question_clock
+        elif self._e19_1_question_clock is not None and self.question_clock is None:
+            self.question_clock = self._e19_1_question_clock
+
+    def _e19_1_disconnect(self):
+        """ROW-E19.1.3 (E24 п.8, E25.1): the protocol switch itself triggers a route/network change; at most ONE induced disconnect on the server for the whole rebuild (tasks 1-2)."""
+        if self._e19_1_disconnect_armed:
+            return []
+        self._e19_1_disconnect_armed = True
+        return [{'type': self.ACT_WIRE, 'epoch': self.epoch}]
+
+    def _e19_1_preserve_question_clock(self):
+        """ROW-E19.1.3: the switch must not reset the question clock during the rebuild."""
+        if self._e19_1_question_clock is not None and self.question_clock is None:
+            self.question_clock = self._e19_1_question_clock
+        elif self.question_clock is not None:
+            self._e19_1_question_clock = self.question_clock
 
     @staticmethod
     def _is_e19_1_green():
