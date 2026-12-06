@@ -47,6 +47,9 @@ def _one(task):
     return name, seed, metrics, eps, round(time.time() - began, 2)
 
 
+NOISE_SEEDS = 20           # U136: a board before/after on fewer seeds than this is noise; the proof of a lock is a shrunk scene red before, green after
+
+
 def rehearse(names, seeds, *, seed0=0, jobs=4, flags=None, mutant=None, cap=None, long_seeds=None, progress=True):
     """Every (rehearsal, seed): the board of each rehearsal, all episodes, the wall seconds."""
     def count(n):
@@ -120,6 +123,11 @@ def compare(a, b):
         cell = lambda k: f"{x[k]}→{y[k]}" + (' ▲' if y[k] > x[k] else ' ▼' if y[k] < x[k] else '')
         lines.append(f"| {name} | {x['to_cue_p50']}→{y['to_cue_p50']} | {x['to_cue_p90']}→{y['to_cue_p90']} | {cell('false_cue')} | {cell('missed')} | {cell('false_step')} | "
                      f"{cell('lost_place')} | {cell('old_answer')} | {','.join(x['red']) or '—'} → {','.join(y['red']) or '—'} |")
+    few = min(a['seeds'], b['seeds'])
+    lines.append('')
+    if few < NOISE_SEEDS:
+        lines.append(f'ШУМ: сидов {few} < {NOISE_SEEDS}: разница досок на таком числе сидов шум (одна правка сдвигает все линии).')
+    lines.append('Разница досок не доказательство замка: доказательство это сцена `python -m tools.rehearsal.shrink`, красная до правки и зелёная после (U136).')
     return '\n'.join(lines) + '\n'
 
 
