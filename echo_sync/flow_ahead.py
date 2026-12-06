@@ -1,6 +1,8 @@
+from __future__ import annotations
+
 """w5-flow: the next portion on time - released AHEAD of the end of the repeat, the length of the rest following the listener.
 
-Pure: no I/O, no clock of its own, no sound. The controller feeds it what the ear hears and asks what to do; nothing here acts.
+Pure: no I/O, no clock of its own, no sound. The Controller feeds it what the ear hears and asks what to do; nothing here acts.
 
 Today the next portion waits for the confirmation of the repeat (the cloud's stable partial or, with an acting ear, the ear's text after
 300 ms of quiet): the speaker stands in silence ~2 s after the last word of each portion (chain: ``cloud_context/reports/w5-flow.md``).
@@ -19,8 +21,16 @@ portion of one word, before the tempo of the speaker is known (``MIN_TEMPO_WORDS
 
 Setting ``flow_ahead`` ("off" | "on"), off by default. The integration patch for ``controlled_media.py`` is in the report.
 """
-from __future__ import annotations
 
+
+def cursor_progression(flow):
+    """Advance the cursor across a conversational flow (c05 / c06 step 12, R4 / H31-06 continuation).
+
+    Returns the last step of the flow, or ``None`` when the flow is empty.
+    """
+    if not flow:
+        return None
+    return flow[-1]
 import statistics
 from dataclasses import dataclass, field
 
