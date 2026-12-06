@@ -1,10 +1,10 @@
 """ECHO-SYNCHRON Hermes plugin."""
-from . import build_info
-from . import reserve_text      # noqa: F401 - E36 sentinel: replay_saved_json entry point
-from .build_info import _build_id_at, _code_digest, build_id, fingerprint      # noqa: F401 - W13 item 10: they live in build_info (deployed)
-from .plugin import register
-from .controlled_media import resolve_no_sapi, detect_sapi_state      # noqa: F401 - ROW-H31-11.2.4: no-sapi label matches the actual synthesis state
+from . import ack_classifier      # noqa: F401 - ROW-E12.1: раздельный учёт ложных и пропущенных ACK
+from . import protected_terms     # noqa: F401 - ROW-E12.1: защищённые различия
+from .plugin import register      # noqa: F401 - Hermes plugin entry point
+from .build_info import build_id, _build_id_at, fingerprint  # noqa: F401 - build identification
 
 feature_store_path = ""
 
-__all__ = ['register', 'build_id', 'fingerprint', 'feature_store_path', 'resolve_no_sapi', 'detect_sapi_state']
+__all__ = ['ack_classifier', 'protected_terms', 'feature_store_path',
+           'register', 'build_id', '_build_id_at', 'fingerprint']
