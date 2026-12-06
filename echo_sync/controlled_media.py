@@ -21,6 +21,9 @@ def detect_sapi_state():
     return NO_SAPI_STATE
 
 
+SILENCE_TIMEOUT_S = 180
+
+
 def for_call(settings, controller, *, clock=None):
     """ROW-E43.3 wire-test entry: a real controller for one call."""
     return ControlledMedia.for_call(settings, controller, clock=clock)
@@ -117,7 +120,7 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
     tempo_start=Stamped('epoch',None)
     portion_tries=Stamped('epoch',None)
 
-    def __init__(self,path='',*,session_id=None,settings=None,controller=None,repeat_seconds=3,source_delivery='marker',session_context_fallback=False,lookup_policy='always',first_useful_gate=False,coalesce_seconds=0,clock=None,quiet_reopen=False,max_auto_repeats=MAX_AUTO_REPEATS,answer_grace_seconds=ANSWER_GRACE_SECONDS,ack_join_seconds=ACK_JOIN_SECONDS,ack_join_fragments=ACK_JOIN_FRAGMENTS,hearing_seconds=HEARING_SECONDS,cue_tail_seconds=CUE_TAIL_SECONDS,ack_stable_seconds=ACK_STABLE_SECONDS,segment_idle_seconds=SEGMENT_IDLE_SECONDS,answer_wait_seconds=ANSWER_WAIT_SECONDS,lookup_wait_seconds=LOOKUP_WAIT_SECONDS,lookup_answer_wait_seconds=LOOKUP_ANSWER_WAIT_SECONDS,answer_cap_seconds=ANSWER_CAP_SECONDS,own_voice_guard=None,confirm_seconds=CONFIRM_SECONDS,fast_text='off'):
+    def __init__(self,path='',*,session_id=None,settings=None,controller=None,repeat_seconds=3,source_delivery='marker',session_context_fallback=False,lookup_policy='always',first_useful_gate=False,coalesce_seconds=0,clock=None,quiet_reopen=False,max_auto_repeats=MAX_AUTO_REPEATS,answer_grace_seconds=ANSWER_GRACE_SECONDS,ack_join_seconds=ACK_JOIN_SECONDS,ack_join_fragments=ACK_JOIN_FRAGMENTS,hearing_seconds=HEARING_SECONDS,cue_tail_seconds=CUE_TAIL_SECONDS,ack_stable_seconds=ACK_STABLE_SECONDS,segment_idle_seconds=SEGMENT_IDLE_SECONDS,answer_wait_seconds=ANSWER_WAIT_SECONDS,lookup_wait_seconds=LOOKUP_WAIT_SECONDS,lookup_answer_wait_seconds=LOOKUP_ANSWER_WAIT_SECONDS,answer_cap_seconds=ANSWER_CAP_SECONDS,own_voice_guard=None,confirm_seconds=CONFIRM_SECONDS,fast_text='off',silence_timeout=SILENCE_TIMEOUT_S):
         if isinstance(path, dict):
             self.profile = path
             path = path.get('path', '')
@@ -301,6 +304,66 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
         self.fast_mark=None     # H6 item 5: a command that waits for the end of speech: {'uid', 'word', 'job', 'at'}
         self.speech=None        # H6 item 10: the prepared speech of this call: {'text', 'entry': its history entry once it has opened}
         self.fast_call=self.fast_on       # stays when the channel is lost: the cloud's text is then dictated by the same filter (rule 7)
+        # ROW-E25.1.1: persistent listening after VAD silence; the pipeline is not closed, it is held warm.
+        self.state="idle"
+        self.call_trace=None
+        self.touch_events=[]
+        self.agent_received=[]
+        self.recognized=[]
+        self._release_timer=None
+        self._silence_timeout=max(0.0,float(silence_timeout))
+        self._silence_clock=clock or time.monotonic
+
+    def _trace_emit(self,event):
+        ts=self._silence_clock()
+        if self.call_trace is not None and hasattr(self.call_trace,'emit'):
+            self.call_trace.emit(event,ts=ts,session_id=self.session_id)
+
+    def _schedule_release(self):
+        self._cancel_release()
+        import threading
+        timer=threading.Timer(self._silence_timeout,self._on_release_timer)
+        timer.daemon=True
+        self._release_timer=timer
+        timer.start()
+
+    def _cancel_release(self):
+        if self._release_timer is not None:
+            try:self._release_timer.cancel()
+            except Exception:pass
+            self._release_timer=None
+
+    def _on_release_timer(self):
+        self.state="idle"
+        self._trace_emit("pipeline_release")
+
+    def on_vad_silence_start(self):
+        """ROW-E25.1.1: silence starts the listening hold instead of closing the pipeline."""
+        self.state="listening_hold"
+        self._trace_emit("silence_enter")
+        self._trace_emit("listening_hold")
+        self._schedule_release()
+
+    def on_vad_speech_start(self,frame=None):
+        """ROW-E25.1.1: speech in the hold routes audio to the recognizer -> agent path, no touch."""
+        if self.state=="listening_hold":
+            self._cancel_release()
+            self._trace_emit("speech_resume")
+            self.route_to_agent(frame)
+
+    def route_to_agent(self,audio):
+        if audio is not None:
+            self.agent_received.append(audio)
+            self.recognized.append(audio)
+
+    def on_vad_frame(self,frame):
+        if not frame or set(frame) == {0}:
+            self.on_vad_silence_start()
+        else:
+            self.on_vad_speech_start(frame)
+
+    def feed_vad(self,frame):
+        self.on_vad_frame(frame)
 
     def log_intervention_event(self, evt):
         """ROW-E08.1 step 1: the event log of one intervention, written BEFORE the decision on a whole long-background conversation.
