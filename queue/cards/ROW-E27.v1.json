@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E27.v1",
+ "source_row": "E27",
+ "title": "E27: строка по готовому охранному тесту test_v_E27.py",
+ "description": "Строка E27 целиком. Части строки из карточек приёма:\n- Verify presence/usage of historical cache/provenance/privacy/cancellation at current SHA: Implement and run the acceptance test guard for row E27 (BACKLOG_ECHO.md:1165): verify at the current SHA that historical cache, provenance, privacy, and cancellation features are present and actually used in the call path. Privacy is P1; the rest are P2. The test file is tests/verify/answer/test_v_E27.py (w5/V3, commit 4bf0432f). It must check that cancellation (job cancel) works and that personal data does not go into search. The test is currently a sentinel (ID not closed) and is waiting for a cloud run; make it red before the fix and green after.\n- Bring table A02 §5 to verification (Haiku) and close the A-family open items: The next action for E27 is to take table A02 §5 to verification (Haiku). The cache (answer_reuse not read by fast_text) and native-search items are explicitly NOT covered by the E27 test and are open at the A family. This task drives the A02 §5 table to a verified state and closes the open cache/native-search items that the sentinel test left open.\n- Close the sync17.11 sentinel and record evidence in r5/V3.md: The evidence note says [sync17.11] was внесено (test guard, ID not closed) and is waiting for a cloud run. After tasks 1 and 2 produce green tests, close the sentinel ID and record the final evidence (A02 §5 doc, r5/V3.md) so the E27 row can move from 'обязательство · частично' to done.",
+ "details": "Тест строки - готовый tests/verify/answer/test_v_E27.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one 534274704626: прошло 1, упало 1 (AssertionError @ tests/test_h1_fast_text.py:61). Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+ "testStrategy": "pytest tests/verify/answer/test_v_E27.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/answer/test_v_E27.py"
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 6,
+ "rejected_sig": "",
+ "status": "ready"
+}

@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-H31-03.v1",
+ "source_row": "H31-03",
+ "title": "H31-03: строка по готовому охранному тесту test_v_H31_03.py",
+ "description": "Строка H31-03 целиком. Части строки из карточек приёма:\n- Verify green cloud run from Task 1 and guard/commit from Task 2: Confirm Task 1 produced a green cloud run of tests/verify/lists/test_v_H31_03.py via real ControlledMedia (w5/V7 47881fe7) and Task 2 verified guard d593f6f8 and commit 'H31-03:'.\n- Set row H31-03 state to 'стенд зелёный' in BACKLOG_ECHO.md:1594: Mark the BACKLOG_ECHO.md line 1594 row H31-03 as 'стенд зелёный' without modifying owner links.",
+ "details": "Тест строки - готовый tests/verify/lists/test_v_H31_03.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one 534274704626: прошло 0, упало 2 (AssertionError @ tests/verify/lists/test_v_H31_03.py:35). Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+ "testStrategy": "pytest tests/verify/lists/test_v_H31_03.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/lists/test_v_H31_03.py"
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 16,
+ "rejected_sig": "",
+ "status": "ready"
+}

@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E18.v1",
+ "source_row": "E18",
+ "title": "E18: строка по готовому охранному тесту test_v_E18.py",
+ "description": "Строка E18 целиком. Части строки из карточек приёма:\n- Implement Utterance & Context Handler for Clarifications and Objections (E18): Enhance dialogue context processing for why/example prompts, yes/no questions lacking explicit question marks, and handle T07 erroneous objections.\n- Persist Partial Dialogue Progress and Enforce Rule Revises H2 (Decision P-10): Implement rule revises H2 and decision P-10 (section 8) to maintain plan integrity and retain partial progress during interruptions or clarifications.",
+ "details": "Тест строки - готовый tests/verify/question/test_v_E18.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one 534274704626: прошло 5, упало 4 (AssertionError @ tests/verify/question/test_v_E18.py:29). Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+ "testStrategy": "pytest tests/verify/question/test_v_E18.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/question/test_v_E18.py"
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 4,
+ "rejected_sig": "",
+ "status": "ready"
+}

@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E10.v1",
+ "source_row": "E10",
+ "title": "E10: строка по готовому охранному тесту test_v_E10.py",
+ "description": "Строка E10 целиком. Части строки из карточек приёма:\n- Implement tail and position preservation for new ECHO-SYNCHRON variants: Core logic for ROW-E10: new variants must preserve the tail (хвост) and position (позиция) after a cut/обрыв, ensuring a lowercase letter after the cut is handled correctly without losing state.\n- Suppress stale old results from being voiced (G3 round 2, stale 22→3): Ensure old/stale results are not озвучиваются (voiced) — the acceptance condition 'старые результаты не озвучиваются'. Blocks the partially-stale G3 round 2 path and the polluted holdout.\n- Wire fresh scenes E21 (node 18) into replay and confirm cloud run of sentinel test: Connect the fresh scenes (E21, узел 18) into the A1-Р replay (node 9р) and drive the already- внесённый test-страж to a cloud run so ID E10 can close; the lowercase-after-cut open state is resolved by tasks 1-2.",
+ "details": "Тест строки - готовый tests/verify/question/test_v_E10.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one 534274704626: прошло 4, упало 1 (AssertionError @ tests/verify/question/test_v_E10.py:63). Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+ "testStrategy": "pytest tests/verify/question/test_v_E10.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/question/test_v_E10.py"
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 3,
+ "rejected_sig": "",
+ "status": "ready"
+}

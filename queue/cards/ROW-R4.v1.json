@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-R4.v1",
+ "source_row": "R4",
+ "title": "R4: строка по готовому охранному тесту test_v_R4.py",
+ "description": "Строка R4 целиком.",
+ "details": "Тест строки - готовый tests/verify/question/test_v_R4.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one 534274704626: прошло 2, упало 1 (AssertionError @ tests/test_h1_fast_text.py:105). Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+ "testStrategy": "pytest tests/verify/question/test_v_R4.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/question/test_v_R4.py"
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 18,
+ "rejected_sig": "",
+ "status": "ready"
+}

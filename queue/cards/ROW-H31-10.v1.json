@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-H31-10.v1",
+ "source_row": "H31-10",
+ "title": "H31-10: строка по готовому охранному тесту test_v_H31_10.py",
+ "description": "Строка H31-10 целиком.",
+ "details": "Тест строки - готовый tests/verify/lists/test_v_H31_10.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one 534274704626: прошло 2, упало 1 (AssertionError @ tests/verify/lists/test_v_H31_10.py:58). Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+ "testStrategy": "pytest tests/verify/lists/test_v_H31_10.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/lists/test_v_H31_10.py"
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 17,
+ "rejected_sig": "",
+ "status": "ready"
+}
