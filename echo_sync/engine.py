@@ -184,7 +184,9 @@ def _sync_entry(state):
         entry['spoken'] = len(chunks) if isinstance(chunks, list) else base + len(state['chunks'])
         entry['status'] = 'complete'
     else:
-        entry['spoken'] = base + state['chunk_index'] + (1 if state.get('stream_waiting_next') else 0)
+        issued = 1 if (state.get('issued_at') is not None and state['chunk_index'] == 0) else 0
+        calculated = base + state['chunk_index'] + issued + (1 if state.get('stream_waiting_next') else 0)
+        entry['spoken'] = max(entry.get('spoken', 0), calculated) if base == 0 else calculated
         entry['status'] = 'paused' if state.get('paused') else 'active'
 
 
