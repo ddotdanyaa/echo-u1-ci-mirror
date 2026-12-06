@@ -1343,6 +1343,7 @@ class Job:
         self.twin, self.args = False, None    # w5-tail: it is the second job of its question; what it was made of (text, material, also)
         self.accounted = self.told = False
         self.walk, self.asked = None, None    # always-answer: the roads of its question (``reserve_text.Walk``; None: the old path) and the moment the question asked for it (``release``)
+        self.depth = 0                        # E05.1: how many jobs of the channel were still open when this one began (the one kept beside, the one on the final); itself not counted
 
     @property
     def done(self):
@@ -1847,6 +1848,7 @@ class FastText:
 
     def _start(self, text, material='', also='', on='final', walk=None):
         self.count += 1
+        depth = len({job for job in (self.job, getattr(self, 'spare', None)) if job is not None and job.outcome is None})      # E05.1: the jobs still open when this one begins; the new one not counted
         try:
             try:
                 instructions = self.instructions(text, self.history())     # w5-material: a host that picks the material by the question
@@ -1877,6 +1879,7 @@ class FastText:
         played = self._played()
         job = Job(self.count, text, build_request(text, instructions=instructions, history=history, material=material, played=played, also=also), self.clock(), material, played, on, self._since_ear())
         job.args = (text, material, also)
+        job.depth = depth
         if self.roads is not None:
             from .reserve_text import Walk      # noqa: PLC0415 - the roads are there only when the stream owns them
             job.walk = walk or Walk(job.request)
@@ -1933,7 +1936,7 @@ class FastText:
         if job.refused_over:
             self.note('fast_refused_sum', job=job.number, rules=dict(job.refused_over), last_t=job.refused_last[0], last_asked=job.refused_last[1])
         self.note('fast_job', job=job.number, on=job.on, after_ear_ms=job.after_ear, ttft_ms=ttft, chars=chars, outcome=job.outcome, reason=job.reason or '-', released=int(job.released is not None), adopted=int(job.adopted),
-                   first=job.buffer[:80], **(job.usage or {}))
+                   first=job.buffer[:80], depth=job.depth, **(job.usage or {}))
         if self.roads is not None:        # always-answer: the roads own the verdict on a road (its rest, its stalls); no breaker, no count of the guard: a dead question never puts the channel out
             return      # a silent loss of a road is the owner's word (``_roads_step`` -> ``roads.lost``): an interruption, a finish or a close of the call is none
         if self.tail is not None:         # w5-tail (E55.1): a stall of the net is no failure of the channel; only the sign-in and the model's own errors put it out
