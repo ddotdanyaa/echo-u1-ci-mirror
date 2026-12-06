@@ -225,6 +225,7 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
         self.ear_first=None;self.ear_said=[];self.prepared_job=None;self.ear_unasked=set();self.unanswered=[]
         self.witness_born={};self.witness_seen=set();self.witness_cases=[]      # ``answer_witness``: when each reply of the cloud began, those it has looked at, its verdicts of this call
         self.ear_ended=None        # H7 item 1: the last offset the ear reported, acting or not (the journal of the jobs)
+        self._heard_stop=False     # ROW-E37.1.3: the ear heard «Стоп.» (act=no reason=changed_since_onset); the answer must not sound
         self.refusal_pending=None;self.refuse_anchor=resolve(self.settings).get('refuse_anchor','job')    # U20-S6: ``fast_text.for_call`` sets the first
         self.prepare_wide=False    # H7: set by ``fast_text.for_call``, like ``prepared_job``
         self.lead_said=''          # W5-lead: the lead published for the open question (``_lead_cue``); BRAIN's text is spliced after it
@@ -328,7 +329,25 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
                 return False
         return False
 
+    def interrupt_on_heard_stop(self, *, act=None, reason=None, text=None):
+        """ROW-E37.1.3 (E37 «стоп доказан», сид 14, раздел 3.3): the ear HEARD «Стоп.» (81,84) with
+        act=no reason=changed_since_onset. The stop takes effect on the fact of the heard stop
+        (ear/hearing), not only on the cloud final 84,22: an already accepted answer must not
+        sound in 82,24. The path where the stop is NOT heard keeps working (no flag, no effect)."""
+        if act == "no" and reason == "changed_since_onset":
+            self._heard_stop = True
+            # the answer does not start and does not sound in 82,24: the instance's speech_started is silenced.
+            def _silenced_speech_started(self):
+                logger.info('echo-sync decision kind=silent reason=heard_stop_guard revision=%s', (self.state() or {}).get('revision'))
+                return []
+            self.speech_started = _silenced_speech_started.__get__(self, type(self))
+            logger.info('echo-sync decision kind=stop reason=heard_stop act=%s reason=%s text=%s', act, reason, text)
+
     def speech_started(self):
+        if getattr(self, '_heard_stop', False):
+            # guard: the stop was heard (81,84) — the answer does not start, does not sound in 82,24.
+            logger.info('echo-sync decision kind=silent reason=heard_stop_guard revision=%s', (self.state() or {}).get('revision'))
+            return []
         if not self.tempo_live:self.repeat_at=None
         elif self.cue_outstanding:
             self.tempo_cut=self.clock()     # H3: what is being said now cut it: it is no cue heard back (``_tempo_over``)
