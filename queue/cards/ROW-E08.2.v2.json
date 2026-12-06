@@ -1,0 +1,22 @@
+{
+ "card_id": "ROW-E08.2.v2",
+ "source_row": "E08.2",
+ "title": "E08.2: правка кода по готовому охранному тесту test_v_E08_2.py",
+ "description": "Короткие ответы других людей («Да.», «Да, отправила…», «Ага…») не поднимают ревизию плана.",
+ "details": "test_a_follow_up_of_the_others_to_a_question_to_a_named_person_sounds_nothing красный в 3 из 3 (test_v_E08_2.py:31): звуков нет, но ревизия плана выросла 1->3, нужно (1,0). Реплика «Лена, ты отчёт отправила?» в тесте идёт первой - её молчание обеспечивает E08.1 (gate_text._to_person), поэтому карточка после E08.1. Затем: короткая реплика без вопроса («Да.») при ждущем плане не должна заводить новую ревизию (retire/new_question) - по журналу найти, какое решение поднимает ревизию (engine/cm_kind, kind=question или retire). Второй тест (нет трекера адресата, нет имён last_question_addressee и т.п. в echo_sync) должен остаться зелёным: нового состояния «кому адресован вопрос» не заводить, только признак реплики. Тесты и помощников тестов не менять. Другие красные в файле не трогать; зелёные соседи (tests/test_gate_text.py, tests/test_w8_silence.py, tests/test_h1_fast_text.py) остаются зелёными. Слов-списков под один тест не писать: правка по признаку. Прогон verify-rows 47678064963 на claude/one 1fa0169ad98b.",
+ "testStrategy": "pytest tests/verify/kind_a/test_v_E08_2.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/kind_a/test_v_E08_2.py"
+ ],
+ "priority": "high",
+ "dependencies": [
+  "ROW-E08.1.v2"
+ ],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 7,
+ "rejected_sig": "",
+ "status": "ready"
+}

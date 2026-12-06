@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-D1.v1",
+ "source_row": "D1",
+ "title": "D1: правка кода по готовому охранному тесту test_v_D1.py",
+ "description": "Повтор того же turn id с другой по смыслу речью должен стать новым высказыванием, а уточнение той же речи остаётся ревизией.",
+ "details": "Тест: tests/verify/kind_b/test_v_D1.py, на claude/one (прогон verify-rows 47678064963, sha 1fa0169ad98b) красные все 3 теста: (1) через настоящий контроллер помощник H.Dictation.say с tid='u-1' даёт курсор 1, а нужно before+2 («the reused id was swallowed»); (2) apply(done('u-1','user',вторая_речь)) возвращает id 'u-1' (assert 'u-1' != 'u-1'); (3) у FramelessTurns нет метода effective и третий final не сравнивается с последней речью. Место: echo_sync/voice_turns.py, FramelessTurns.apply, ветка turn.done пользовательского хода, где сейчас любой второй иной final того же id считается revised (строки ~55-63). Нужное поведение: второй final с тем же id, не похожий словесно на прежнюю речь, заводит НОВЫЙ id (в ответе apply и в sink уходит новый id, прежний ход остаётся как есть); final, похожий на прежний (уточнение: слова в цифры и обратно, одно-два изменённых слова), остаётся ревизией с revisions+1 под тем же id; повтор любого из двух уже виденных final-текстов не создаёт третий ход (apply возвращает None); третий final сравнивается с ПОСЛЕДНЕЙ речью под этим id; добавить метод effective(tid), возвращающий действующий id (последний из заведённых под исходным tid). Сходство считать нормализацией (числа словами к цифрам, регистр, пунктуация) и долей общих слов; правило нового высказывания применять только когда в обеих речах не меньше 4 слов, иначе короткие поправки остаются ревизией. Соседние тесты, которые должны остаться зелёными: tests/test_voice_turns.py (особенно test_revised_user_final_updates_the_turn_and_a_change_of_role_is_a_conflict: '15 процентов' -> '50 процентов' = ревизия), tests/test_revised_final.py целиком ('раз'->'два'->'три' = ревизии 1 и 2, пустая ревизия, смена роли = конфликт), tests/test_c16_long_call.py, tests/test_marathon.py, tests/test_u15_turn.py. Контроллер, читающий ответ apply, должен брать новый id как новый вопрос (проверь вызовы ledger.apply в echo_sync/cm_*.py и controlled_media.py, правь только если новый id там отбрасывается). Тесты и помощников тестов (tests/verify/**, helpers_*, scenario_kit, route_kit) не менять; править можно только код продукта (echo_sync/, tools/) и, где указано, новый файл. Запрещено добавлять поведенческие ключи в settings.DEFAULTS и имена окружения.",
+ "testStrategy": "pytest tests/verify/kind_b/test_v_D1.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/kind_b/test_v_D1.py"
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 1,
+ "rejected_sig": "",
+ "status": "ready"
+}

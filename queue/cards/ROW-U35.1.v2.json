@@ -1,0 +1,22 @@
+{
+ "card_id": "ROW-U35.1.v2",
+ "source_row": "U35.1",
+ "title": "U35.1: правка кода по готовому охранному тесту test_v_U35_1.py",
+ "description": "(а) Длинная просьба без вопросительного слова идёт в задачу; (б) один отказ задачи не теряет ответ облака.",
+ "details": "Красные: test_a_substantive_answer_to_a_long_question_without_a_question_word_reaches_the_cue[объясните порядок подачи декларации по НДС…] (fast.count==0, test_v_U35_1.py:24) и test_one_refusal_of_the_model_does_not_close_a_question_the_cloud_answered[declines] (said=[], jobs=1). Место (а): echo_sync/cm_kind.py, _talk_no_question (стр. ~2367) и вызов ~1029: просьба с глаголом-повелителем в начале длинной фразы (объясните/подскажите) не считается разговором и задача спрашивается. Место (б): после отказа задачи (declines) ответ облака, уже пришедший по тому же вопросу, должен озвучиваться (ветка _candidate_back/_candidate_evidence, cm_kind.py ~2620-2630). Тест с рассказом-историей (длинное повествование, «—» от задачи) остаётся зелёным; случай fails (б) остаётся зелёным. Тесты и помощников тестов не менять. Другие красные в файле не трогать; зелёные соседи (tests/test_gate_text.py, tests/test_w8_silence.py, tests/test_h1_fast_text.py) остаются зелёными. Слов-списков под один тест не писать: правка по признаку. Прогон verify-rows 47678064963 на claude/one 1fa0169ad98b.",
+ "testStrategy": "pytest tests/verify/answer/test_v_U35_1.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/answer/test_v_U35_1.py"
+ ],
+ "priority": "high",
+ "dependencies": [
+  "ROW-E85.v2"
+ ],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 10,
+ "rejected_sig": "",
+ "status": "ready"
+}

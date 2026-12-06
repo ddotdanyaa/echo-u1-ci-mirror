@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E08.1.v2",
+ "source_row": "E08.1",
+ "title": "E08.1: правка кода по готовому охранному тесту test_v_E08_1.py",
+ "description": "Реплика с обращением по имени к другому человеку, пока план ждёт, не запускает задачу и ничего не озвучивает.",
+ "details": "Тест test_the_words_to_a_named_other_person_end_in_the_limited_action красный в 5 из 5 (Миша/Лена/Паша/Света/Коллеги) на claude/one 1fa0169: jobs=1, должно 0. Причина по коду: echo_sync/gate_text.py, _to_person (стр. ~223-231) выходит сразу при _answer_in_play(context), когда в контексте последним стоит ответ ассистента (план ждёт); обращение по имени (_vocative, стр. ~140) при этом не учитывается. Нужно: если реплика начинается с обращения к другому человеку/группе (_vocative), вердикт to_person (молчание, без задачи, без публичного поиска) выдаётся и при ответе в игре; контроль «Ты уверена?» без имени после ответа остаётся адресован ассистенту. Для «Света, скажи, во сколько…» глагол из _IMPER не должен снимать молчание, если реплика начата с обращения по имени. Проверить, что echo_sync/controlled_media/cm_kind вызывает gate_text.decide с этим контекстом (тест идёт через ControlledMedia). Второй тест файла (реплики без имени) остаётся зелёным. Тесты и помощников тестов не менять. Другие красные в файле не трогать; зелёные соседи (tests/test_gate_text.py, tests/test_w8_silence.py, tests/test_h1_fast_text.py) остаются зелёными. Слов-списков под один тест не писать: правка по признаку. Прогон verify-rows 47678064963 на claude/one 1fa0169ad98b.",
+ "testStrategy": "pytest tests/verify/kind_a/test_v_E08_1.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/kind_a/test_v_E08_1.py"
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 5,
+ "rejected_sig": "",
+ "status": "ready"
+}

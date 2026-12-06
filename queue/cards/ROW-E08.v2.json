@@ -1,0 +1,22 @@
+{
+ "card_id": "ROW-E08.v2",
+ "source_row": "E08",
+ "title": "E08: правка кода по готовому охранному тесту test_v_E08.py",
+ "description": "Чужая речь со словами вопроса при ждущем плане не получает озвученный ответ задачи.",
+ "details": "test_two_others_say_the_words_of_a_question_and_nothing_new_sounds_while_the_job_answers красный (verify-rows 47678064963, test_v_E08.py:22): ответ задачи «Максимум шесть месяцев.» прозвучал 3 раза, нужно 0 новых звуков. Корень близок E08.1 (реплика посторонних доходит до задачи и её ответ озвучивается), поэтому карточка идёт после E08.1. Нужно: после слияния E08.1 прогнать тест; если красный остаётся, найти по журналу прогона (строки echo-sync judge/decision для этой сцены), какое правило судьи (echo_sync/cm_kind.py _judge/_rule_not_addressed, echo_sync/utterance_judge.py not_addressed) допускает ответ, и не допускать озвучивание ответа задачи на реплику, адресованную не слушателю. Допустимо закрыть карточку без правки кода, если после E08.1 тест зелёный - тогда в итоге написать это. Тесты и помощников тестов не менять. Другие красные в файле не трогать; зелёные соседи (tests/test_gate_text.py, tests/test_w8_silence.py, tests/test_h1_fast_text.py) остаются зелёными. Слов-списков под один тест не писать: правка по признаку.",
+ "testStrategy": "pytest tests/verify/kind_a/test_v_E08.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/kind_a/test_v_E08.py"
+ ],
+ "priority": "high",
+ "dependencies": [
+  "ROW-E08.1.v2"
+ ],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 6,
+ "rejected_sig": "",
+ "status": "ready"
+}

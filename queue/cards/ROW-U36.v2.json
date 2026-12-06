@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-U36.v2",
+ "source_row": "U36",
+ "title": "U36: правка кода по готовому охранному тесту test_v_U36.py",
+ "description": "Если число статьи на слух и в final облака различается, уверенный ответ по одному из чисел не звучит.",
+ "details": "test_the_numbers_of_the_ear_and_the_cloud_differ_no_confident_answer_is_published красный в 2 параметрах (семнадцатая vs двадцать первая и т.п., test_v_U36.py:36): после final звучит «Статья 21 …» без оговорки и без обоих чисел. Нужно: при расхождении числа слышимого ухом и числа final облака вслух звучит либо переспрос, либо ответ с обоими числами (hedged в тесте), а не уверенный ответ по одному. Место: echo_sync/cm_kind.py около _ear_agrees (стр. ~1745) и сверка с final (~1781), плюс fast_text.revises (fast_text.py ~944). Тест «числа совпали» (test_when_the_witnesses_agree_...) и tests/test_h4_ear_first остаются зелёными. Тесты и помощников тестов не менять. Другие красные в файле не трогать; зелёные соседи (tests/test_gate_text.py, tests/test_w8_silence.py, tests/test_h1_fast_text.py) остаются зелёными. Слов-списков под один тест не писать: правка по признаку. Прогон verify-rows 47678064963 на claude/one 1fa0169ad98b.",
+ "testStrategy": "pytest tests/verify/answer/test_v_U36.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/answer/test_v_U36.py"
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 11,
+ "rejected_sig": "",
+ "status": "ready"
+}

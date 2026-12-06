@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E86.v2",
+ "source_row": "E86",
+ "title": "E86: правка кода по готовому охранному тесту test_v_E86.py",
+ "description": "Если устойчивый кусок облака называет другую статью, ответ уха не звучит.",
+ "details": "test_the_stable_piece_that_names_another_article_never_lets_the_ears_answer_sound красный (test_v_E86.py:36): ответ про статью 17 прозвучал дважды при куске облака про 18. Место: echo_sync/cm_kind.py, метод открытого хода уха (стр. ~1689-1691): при включённом ear_job ветка _turn_reads стоит раньше ветки two_witnesses (_two_witnesses, стр. 1694) и при разногласии лишь ждёт, потом срок отпускает ответ. Нужно: когда two_witnesses включён и устойчивый кусок облака называет другое число/статью, вердикт CUT (cloud_disagrees) действует и при ear_job, то есть ответ уха не звучит до final. Первый тест файла (кусок согласен - звучит до final) и tests/test_ear_early остаются зелёными. Не уверен, какая ветка срабатывает в стенде: сверить по журналу прогона. Тесты и помощников тестов не менять. Другие красные в файле не трогать; зелёные соседи (tests/test_gate_text.py, tests/test_w8_silence.py, tests/test_h1_fast_text.py) остаются зелёными. Слов-списков под один тест не писать: правка по признаку. Прогон verify-rows 47678064963 на claude/one 1fa0169ad98b.",
+ "testStrategy": "pytest tests/verify/answer/test_v_E86.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/answer/test_v_E86.py"
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 12,
+ "rejected_sig": "",
+ "status": "ready"
+}

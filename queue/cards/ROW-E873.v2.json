@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E873.v2",
+ "source_row": "E873",
+ "title": "E873: правка кода по готовому охранному тесту test_v_E873.py",
+ "description": "Инструкция модели не говорит, что делать с вопросом с вариантами ответа.",
+ "details": "Тест tests/verify/scenario/test_v_E873.py::test_the_instruction_of_the_model_says_what_to_do_with_options, красный (verify-rows 47678064963): в FT.BRAIN_POLICY нет слова «вариант». Место: echo_sync/fast_text.py, константы BRAIN (строка 173) / BRAIN_KEEP (строка 191), BRAIN_POLICY = BRAIN + BRAIN_KEEP (строка 197). Нужно: одна короткая фраза русским текстом в инструкции: если в вопросе названы варианты ответа (вариант А, Б, В, Г), подсказка - только верный вариант (буква и его слова), без пересказа вопроса и без чтения остальных вариантов. Добавлять в BRAIN_KEEP (она входит и в короткую политику brain_short.SHORT_POLICY). Держать зелёными: tests/test_w9_brain.py (длина BRAIN_SHORT <= 0.75 длины BRAIN, таблица KEEP), tests/test_h7.py строки 254-256 (подстроки BRAIN), tests/test_h2_brain.py (строки 68-77), tests/test_brain_text.py, tests/verify/answer/test_v_U65.py::test_the_task_the_default_profile_sends_to_the_model_is_short (политика короче 4500 знаков). Тесты и помощников тестов (tests/verify/**, scenario_kit, question_kit) не менять; код решения не копируй из описания, реализуй сам.",
+ "testStrategy": "pytest tests/verify/scenario/test_v_E873.py - зелёные тесты, названные в details этой карточки; остальные тесты файла закрывают соседние карточки строки",
+ "affected_tests": [
+  "tests/verify/scenario/test_v_E873.py"
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 14,
+ "rejected_sig": "",
+ "status": "ready"
+}

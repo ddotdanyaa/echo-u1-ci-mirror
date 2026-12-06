@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E85.v2",
+ "source_row": "E85",
+ "title": "E85: правка кода по готовому охранному тесту test_v_E85.py",
+ "description": "Отказ задачи на реплике болтовни не произносится как «Нет ответа. Повторите вопрос.».",
+ "details": "test_the_job_refuses_every_line_of_the_talk_and_nothing_false_is_said красный (test_v_E85.py:33): rig.said()==[] ожидалось, получено две фразы «Нет ответа. Повторите вопрос.». Место: echo_sync/cm_kind.py, _candidate_back (стр. ~2620): ветка g19 для candidate с id ear-final-* возвращает action unanswered/ear_question_unanswered, если analyze(...).kind==QUESTION; и _candidate_given_up (стр. ~2640-2652). Нужно: вслух отказ говорить только когда реплика действительно признана вопросом по судье с прежним контекстом (а не по слабой форме при болтовне), на реплику болтовни отказ задачи проходит молча. Тест test_w8_silence и первый/третий тесты E85, а также сцена «вопрос без final, потом вопрос» остаются зелёными; «никогда молча» для настоящего вопроса (g19) сохраняется. Тесты и помощников тестов не менять. Другие красные в файле не трогать; зелёные соседи (tests/test_gate_text.py, tests/test_w8_silence.py, tests/test_h1_fast_text.py) остаются зелёными. Слов-списков под один тест не писать: правка по признаку. Прогон verify-rows 47678064963 на claude/one 1fa0169ad98b.",
+ "testStrategy": "pytest tests/verify/kind_a/test_v_E85.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/kind_a/test_v_E85.py"
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 9,
+ "rejected_sig": "",
+ "status": "ready"
+}

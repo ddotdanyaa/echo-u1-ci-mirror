@@ -1,0 +1,22 @@
+{
+ "card_id": "ROW-E20.v2",
+ "source_row": "E20",
+ "title": "E20: правка кода по готовому охранному тесту test_v_E20.py",
+ "description": "Роли, не обращённые к слушателю (коллега по имени, «а вы во сколько выезжаете», приглашение зала, перебивающий), не меняют ревизию плана.",
+ "details": "test_a_role_that_is_not_asking_the_listener_leaves_the_call_where_it_was красный в 4 из 6: colleague_by_name, colleague_about_his_business, audience_invited_to_ask, breaks_in_to_the_speaker (ревизия 1->3 или 1->2, звука и поиска нет). colleague_by_name закрывает E08.1 (общий корень), поэтому карточка после E08.1. Остальные три: по журналу прогона найти решение, поднимающее ревизию, и добиться, чтобы реплика без вопроса к слушателю при ждущем плане оставляла ревизию и курсор. Роли speaker_own_text, private_chat_aside и контроль «слушатель спрашивает - ответ звучит» остаются зелёными. Тесты и помощников тестов не менять. Другие красные в файле не трогать; зелёные соседи (tests/test_gate_text.py, tests/test_w8_silence.py, tests/test_h1_fast_text.py) остаются зелёными. Слов-списков под один тест не писать: правка по признаку. Прогон verify-rows 47678064963 на claude/one 1fa0169ad98b.",
+ "testStrategy": "pytest tests/verify/kind_a/test_v_E20.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/kind_a/test_v_E20.py"
+ ],
+ "priority": "high",
+ "dependencies": [
+  "ROW-E08.2.v2"
+ ],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 8,
+ "rejected_sig": "",
+ "status": "ready"
+}
