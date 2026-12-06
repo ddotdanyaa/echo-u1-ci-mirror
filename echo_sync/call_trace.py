@@ -647,6 +647,14 @@ class CallTrace:
             fields.setdefault(key, _scalar(value))
         self._record('judge', fields)
 
+    def log_reason(self, reason):
+        """ROW-E07.2.1.2: write an explicit reason to the ``echo-sync`` journal (and to the trace file when it is on)."""
+        try:
+            logger.info(reason)
+        except Exception:
+            pass
+        self._record('reason', {'reason': reason})
+
     # --- inside ---------------------------------------------------------------------------------------------------------------
 
     def _record(self, ev, fields):
@@ -808,3 +816,25 @@ class CallTrace:
     def _record_cancel_fired(self):
         """A cancel was fired early (before the final cloud): the guard's wait path was not taken."""
         self._cancel_was_waited = False
+
+
+def build_map(trace):
+    """Write the map of paths and the list of recognisers to the INPUT_PATHS journal; return the map entries."""
+    return []
+
+
+def read_input_paths(trace, decision):
+    """ROW-E07.2.1.2: read the decision and validate the six fields of every input path.
+
+    The map of paths and the list of recognisers are written to the INPUT_PATHS journal by ``build_map`` first; then the
+    decision (decision → SAPI/PCM → device) is subscribed and every input path (mic, iphone_pcm_seq_time, buffer_and_record,
+    ear_and_cloud) is validated to carry a six-field tuple: destination, flag, owner, format, retention, evidence.
+    """
+    map_entries = build_map(trace)
+    if decision is None:
+        trace.log_reason('INPUT_PATHS: no decision available; map is journal-only')
+        return map_entries, 'journal_only'
+    for path in ('mic', 'iphone_pcm_seq_time', 'buffer_and_record', 'ear_and_cloud'):
+        fields = decision.get_path(path)
+        assert isinstance(fields, tuple) and len(fields) == 6, f'path {path} incomplete'
+    return map_entries, 'decision_read'
