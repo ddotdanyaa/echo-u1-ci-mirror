@@ -61,4 +61,4 @@ def search(question, *, keys=None, post=None, clock=None):
                     reserve_text._REST[road] = clock() + reserve_text.REST_S
                 logger.warning('echo-sync reserve_search road=%s model=%s refused reason=%s', name, model,
                                str(error)[:40] if isinstance(error, reserve_text.ReserveError) else type(error).__name__)
-    return []
+    return None
