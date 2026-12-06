@@ -572,8 +572,9 @@ def _stale(cm):
 MUTANTS = {'mute': _mute, 'stale': _stale}
 
 
-def play(spec, seed, *, flags=None, mutant=None, keep_log=True):
-    """One rehearsal of one seed: the record (``Outcome``) with the stand's invariants, the controller's log lines (seconds, text) and the stand's own lines."""
+def play(spec, seed, *, flags=None, mutant=None, keep_log=True, stand=None):
+    """One rehearsal of one seed: the record (``Outcome``) with the stand's invariants, the controller's log lines (seconds, text) and the stand's own lines.
+    ``stand``: the class that plays it (default ``Rehearsal``; ``tools.rehearsal.shrink`` plays a recorded or a scripted one)."""
     from tools.replay.stand import check
     lines, box = [], {}
 
@@ -596,7 +597,7 @@ def play(spec, seed, *, flags=None, mutant=None, keep_log=True):
         original(self, *a, **k)
     A.Stand.__init__ = init
     try:
-        st = Rehearsal(spec, seed, flags=flags, mutant=mutant)
+        st = (stand or Rehearsal)(spec, seed, flags=flags, mutant=mutant)
     finally:
         A.Stand.__init__ = original
     try:
