@@ -2,6 +2,9 @@
 # Есть файл модуля - он; есть пакет - его __init__.py; нет файла, но есть папка-родитель - путь нового модуля (Aider создаст).
 # Плюс пути файлов строкой в тесте ("scripts/x.txt" или ROOT / "scripts" / "x.txt") в папках правки: 06.12 карточка H31-11.1.1
 # проверяла scripts/known_red.txt, а файлов правки у шага кода не было.
+# Плюс импорты echo_sync помощников теста (06.12 12:40 ROW-E36.v1: охранный тест verify ходит в продукт через кит семьи
+# question_kit.py, своих импортов echo_sync у теста нет - файлов правки не было, модель правила кит): модуль-помощник рядом
+# с тестом или в tests/, имя не test_* и не conftest, один уровень.
 import ast, os, sys
 
 out = []
@@ -16,15 +19,23 @@ def strs(n):
     return []
 
 
-for t in sys.argv[1:]:
+def parse(t):
     try:
-        tree = ast.parse(open(t, encoding="utf8").read())
+        return ast.parse(open(t, encoding="utf8").read())
     except Exception:
-        continue
+        return None
+
+
+def modules(tree):
     for n in ast.walk(tree):
         rel = isinstance(n, ast.ImportFrom) and n.module and not n.level
         mods = [a.name for a in n.names] if isinstance(n, ast.Import) else ([n.module] if rel else [])
         subs = [n.module + "." + a.name for a in n.names] if rel else []
+        yield mods, subs
+
+
+def echo_files(tree):
+    for mods, subs in modules(tree):
         for m in mods + subs:
             if m.split(".")[0] != "echo_sync":
                 continue
@@ -39,6 +50,9 @@ for t in sys.argv[1:]:
                 continue
             if f not in out:
                 out.append(f)
+
+
+def string_paths(tree):
     for n in ast.walk(tree):
         if isinstance(n, ast.BinOp) and isinstance(n.op, ast.Div):
             parts = strs(n)
@@ -51,4 +65,34 @@ for t in sys.argv[1:]:
             continue
         if (os.path.isfile(p) or os.path.isdir(os.path.dirname(p))) and not os.path.isdir(p) and p not in out:
             out.append(p)
+
+
+def helpers(t, tree):
+    d, res = os.path.dirname(t), []
+    for mods, _ in modules(tree):
+        for m in mods:
+            top = m.split(".")[0]
+            if top == "echo_sync" or top.startswith("test_") or top == "conftest":
+                continue
+            for c in (os.path.join(d, top + ".py"), os.path.join("tests", top + ".py")):
+                if os.path.isfile(c):
+                    c = c.replace(os.sep, "/")
+                    if c not in res:
+                        res.append(c)
+                    break
+    return res
+
+
+later = []
+for t in sys.argv[1:]:
+    tree = parse(t)
+    if tree is None:
+        continue
+    echo_files(tree)
+    string_paths(tree)
+    later += [h for h in helpers(t, tree) if h not in later and h not in sys.argv[1:]]
+for h in later:
+    tree = parse(h)
+    if tree is not None:
+        echo_files(tree)
 print(chr(10).join(out))

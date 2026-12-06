@@ -226,6 +226,9 @@ pre-agent-steps:
         else
           EXTRA=(--map-tokens 0); [ ${#CODE[@]} -eq 0 ] && EXTRA=(--map-tokens 2048)
           RO=(); for f in "${TF[@]}"; do RO+=(--read "$f"); done
+          # кит охранного теста verify (помощники рядом с тестом) - тоже только чтение: 06.12 12:40 ROW-E36.v1 файлов правки не было,
+          # и модель правила tests/verify/question/question_kit.py вместо кода продукта
+          while IFS= read -r f; do [ -n "$f" ] && RO+=(--read "$f"); done < <(printf '%s\n' "${TF[@]}" | grep '^tests/verify/' | xargs -r -n1 dirname | sort -u | while IFS= read -r d; do find "$d" -maxdepth 1 -name '*.py' ! -name 'test_*' ! -name 'conftest.py' | sort; done)
           # шаг кода: файлы правки - модули и пути из теста карточки (06.12: шаг кода просил «добавьте echo_sync/journal.py»)
           CODE0=("${CODE[@]}"); ATO=1200
           code_step() { CODE=("${CODE0[@]}")
