@@ -487,7 +487,7 @@ def resolve(raw=None):
     pick('echo_guard', _flag(raw.get('echo_guard', d['echo_guard']), d['echo_guard']))
     pick('sec_per_syllable', _number(raw.get('sec_per_syllable', d['sec_per_syllable']), d['sec_per_syllable'], 0.0, integer=False))
     pick('inline_repeat', _flag(raw.get('inline_repeat', d['inline_repeat']), d['inline_repeat']))
-    wait = TEMPO_REPEAT_SECONDS if out['prompt_tempo'] == 'ear' else d['repeat_seconds']
+    wait = TEMPO_REPEAT_SECONDS if out['prompt_tempo'] == 'ear' or 'repeat_seconds' not in raw else d['repeat_seconds']
     pick('repeat_seconds', _number(raw.get('repeat_seconds', wait), wait, 1, 60, integer=False))
     pick('max_auto_repeats', _number(raw.get('max_auto_repeats', d['max_auto_repeats']), d['max_auto_repeats'], 0, 10, integer=True))
     cycle_max = raw.get('cycle_max_repeats', d['cycle_max_repeats'])
