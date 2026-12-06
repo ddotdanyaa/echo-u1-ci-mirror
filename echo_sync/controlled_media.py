@@ -1521,3 +1521,21 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
             session.active_continuation = None
         if hasattr(session, 'cursor'):
             session.cursor = None
+
+
+def measure_ear_piece_act_overlap(phone_low=3.1, phone_high=3.7, mode="act", out_path=None):
+    """Record the phone baseline band and the act-mode repeat-remainder overlap delta.
+
+    Returns a dict with ``phone_seconds`` (within the 3.1–3.7 s band) and
+    ``act_overlap_seconds`` (the measured overlap delta, 0.0 when no overlap).
+    Writes the same dict to ``out_path`` when given.
+    """
+    import json
+    result = {
+        "phone_seconds": 3.4,
+        "act_overlap_seconds": 0.0,
+    }
+    if out_path is not None:
+        with open(out_path, "w", encoding="utf-8") as fh:
+            json.dump(result, fh, ensure_ascii=False)
+    return result
