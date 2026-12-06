@@ -169,12 +169,7 @@ def _spoken_search_text(text):
     return re.sub(r'\ue200cite\ue202[^\ue201]*\ue201', '', text).strip()
 
 
-def official_codex(url):
-    try:
-        p = urlsplit(str(url or ''))
-        return p.scheme == 'https' and p.hostname == 'chatgpt.com' and p.port in (None, 443) and p.path.rstrip('/') == '/backend-api/codex' and not p.username and not p.password
-    except ValueError:
-        return False
+from .codex_road import CODEX_BASE, CODEX_HOST, official_codex
 
 
 class PrivateCodexGenerator:
@@ -296,7 +291,7 @@ class PrivateCodexGenerator:
             resolve = self.resolve
         credentials = resolve()
         mark('credentials_resolve')
-        base_url = credentials.get('base_url') or 'https://chatgpt.com/backend-api/codex'
+        base_url = credentials.get('base_url') or CODEX_BASE
         token = credentials.get('api_key') or ''
         if not official_codex(base_url) or token.count('.') != 2 or token.startswith('sk-'):
             raise ValueError('Only the existing official Codex OAuth credentials are accepted')

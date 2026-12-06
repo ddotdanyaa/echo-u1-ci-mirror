@@ -25,7 +25,7 @@ from .fast_text import BRAIN_POLICY, FAST_EFFORT, FAST_MODEL, FAST_URL, FIRST_TE
 
 logger = logging.getLogger('echo-sync')
 
-WS_URL = 'wss://chatgpt.com/backend-api/codex/responses'
+from .codex_road import WS_URL
 WS_BETA = 'responses_websockets=2026-02-06'       # codex-rs/core/src/client.rs RESPONSES_WEBSOCKETS_V2_BETA_HEADER_VALUE (exp_transport.py)
 KEEP = 2                     # idle sockets kept: the second is prepare_wide's, more would be sockets nobody uses
 DRAIN_S = WHOLE_S            # the rest of a cancelled answer: the socket is nobody's until its answer is over
