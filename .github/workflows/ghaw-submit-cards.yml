@@ -2,7 +2,10 @@
 # карточки, которые нарезал Task Master (intake.yml / intake-matrix.yml -> factory-gates:queue/cards), кладутся в очередь
 # gh-aw готовой командой `gh-aw work-queue submit-work`. Уже поданные карточки (card_id есть в replay очереди) второй раз
 # не подаются. Приоритет карточки Task Master (high/medium/low) -> встроенный приоритет очереди gh-aw (1/2/3).
-# После подачи будится диспетчер gh-aw. Срабатывает сам после каждого приёма и вручную.
+# После подачи будится диспетчер gh-aw. Срабатывает сам после каждого приёма, раз в 20 минут и вручную.
+# Зависимости карточки (Task Master: номера подзадач той же строки, «1» -> ROW-<строка>.1): карточка подаётся, только когда
+# PR каждого предшественника влит в claude/one. Ребро gh-aw {"kind":"work"} отпускает по Completion, то есть по открытому PR,
+# а правка зависимой карточки должна лечь на базу с влитым предшественником (разбор E36 06.12: depends_on всегда был []).
 name: ghaw-submit-cards
 on:
   workflow_dispatch:
@@ -13,6 +16,8 @@ on:
   workflow_run:
     workflows: [intake, intake-matrix]
     types: [completed]
+  schedule:
+    - cron: '7,27,47 * * * *'   # отпустить карточки с влитыми предшественниками; подать заново выкинутые Trunk
 permissions:
   contents: write
   actions: write
@@ -68,6 +73,7 @@ jobs:
                   elif k == "WorkCancellation": canc.add(o.get("work_id"))
           cards = {}
           for w, c in wc.items(): cards.setdefault(c, []).append("done" if w in done else "canc" if w in canc else "live")
+          json.dump(prs, open("/tmp/prmap.json", "w", encoding="utf-8")); json.dump(cards, open("/tmp/cardstate.json", "w", encoding="utf-8"))
           rx, rd = os.environ.get("RX") == "true", os.environ.get("RD") == "true"
           # повтор - новый узел в графе echo:<id>: тот же (graph_id, node_key) gh-aw считает повтором и ничего не пишет.
           # Ключ уникален на запуск подачи и не зависит от истории, которую выбрасывает сжатие.
@@ -119,11 +125,28 @@ jobs:
           # (12 из 12 в 08:09-08:13 UTC). Готовая команда gh-aw submit-graph кладёт до 256 карточек одним коммитом.
           # work_id = NodeID gh-aw (pkg/workqueue/codec.go: sha256 канонического {"graph_id","node_key"}); неверный gh-aw отклонит сам.
           python3 - /tmp/sel.tsv <<'PY'
-          import hashlib, json, sys
+          import glob, hashlib, json, sys
           rows = [l.rstrip("\n").split("\t") for l in open(sys.argv[1], encoding="utf-8") if l.strip()]
-          nodes = []
+          status = {}
+          for p in glob.glob("queue/cards/*.json"):
+              try: c = json.load(open(p, encoding="utf-8"))
+              except Exception: continue
+              status[c.get("card_id")] = c.get("status") or "ready"
+          prs = json.load(open("/tmp/prmap.json", encoding="utf-8")); st = json.load(open("/tmp/cardstate.json", encoding="utf-8"))
+          def dep_id(card, d):
+              d = str(d).strip()
+              if d.startswith(("ROW-", "PORT-")) or not card.get("source_row"): return d
+              return "ROW-%s.%s" % (card["source_row"], d)
+          def merged(d):   # влит PR (свой или повтора .rN); карточки нет или снята; сделана без PR (already_done)
+              if "MERGED" in prs.get(d, []): return True
+              if d not in status or status[d] in ("done", "cancelled", "deferred"): return True
+              return "done" in st.get(d, []) and not prs.get(d)
+          nodes, held = [], 0
           for cid, pr, nk, path in rows:
               card = json.load(open(path, encoding="utf-8"))
+              wait = [d for d in (dep_id(card, x) for x in card.get("dependencies") or []) if d != cid and not merged(d)]
+              if wait:
+                  held += 1; print("ждёт слияния предшественников %s: %s" % (cid, ", ".join(wait))); continue
               g = "echo:" + cid
               payload = {"card": card, "card_id": card.get("card_id"), "title": card.get("title"), "target": "claude/one",
                          "effect_contract": {"outputs": [{"max": 1, "min": 1, "type": "create_pull_request"}], "version": 1},
@@ -131,11 +154,12 @@ jobs:
               if card.get("patch"): payload["patch_path"] = card["patch"]   # ступень 0 исполнителя берёт готовый дифф (путь R, queue/port) из factory-gates
               wid = hashlib.sha256(json.dumps({"graph_id": g, "node_key": nk}, separators=(",", ":"), sort_keys=True, ensure_ascii=False).encode()).hexdigest()
               nodes.append(({"kind": "Work", "work_id": wid, "graph_id": g, "node_key": nk, "pool": "echo", "priority": int(pr),
-                             "fairness_key": "", "worker_profile": "ghaw-echo-worker", "payload": payload, "depends_on": []}, (cid, pr, nk, path)))
+                             "fairness_key": str(card.get("source_row") or "")[:128], "worker_profile": "ghaw-echo-worker", "payload": payload, "depends_on": []}, (cid, pr, nk, path)))
           for i in range(0, len(nodes), 256):
               part = nodes[i:i + 256]
               json.dump([n for n, _ in part], open("/tmp/graph_%03d.json" % (i // 256), "w", encoding="utf-8"), ensure_ascii=False)
               open("/tmp/graph_%03d.tsv" % (i // 256), "w", encoding="utf-8").write("".join("\t".join(r) + "\n" for _, r in part))
+          open("/tmp/held.txt", "w").write(str(held))
           PY
           for gf in /tmp/graph_*.json; do
             [ -e "$gf" ] || continue
@@ -158,7 +182,7 @@ jobs:
               done < "${gf%.json}.tsv"
             fi
           done
-          echo "подано=$ok уже_было=$skip отказ=$bad" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "подано=$ok уже_было=$skip отказ=$bad ждут_слияния=$(cat /tmp/held.txt 2>/dev/null || echo 0)" | tee -a "$GITHUB_STEP_SUMMARY"
           echo "OK=$ok" >> "$GITHUB_ENV"
       - name: разбудить диспетчер gh-aw
         if: env.OK != '0' && inputs.dry_run != true
