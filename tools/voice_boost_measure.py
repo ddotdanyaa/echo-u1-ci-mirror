@@ -22,6 +22,15 @@ def stats(pcm):
     return peak, db(peak), round(rms), db(rms), clip
 
 
+def gain_report(pcm, gain, presence=0.0):
+    """U142: what ``voice_boost`` does to ``pcm`` at ``gain``: the RMS and the peak gain in dB, the peak, the number of clipped samples. The one the test and the owner read."""
+    out = b''.join(vb.boost_frames(pcm, gain, presence))
+    before, after = smp(pcm), smp(out)
+    rms = lambda s: math.sqrt(sum(x * x for x in s) / len(s))
+    return {'rms_gain_db': round(20 * math.log10(rms(after) / rms(before)), 2), 'peak_gain_db': round(20 * math.log10(max(map(abs, after)) / max(map(abs, before))), 2),
+            'peak': max(map(abs, after)), 'clipped': sum(1 for x in after if abs(x) >= 32767), 'bytes_in': len(pcm), 'bytes_out': len(out)}
+
+
 def synth(amp, seconds=3.0, f0=140.0):
     out = []
     for n in range(int(seconds * RATE)):
@@ -54,7 +63,7 @@ def main():
         w = wave.open(p);sources.append(('wav ' + os.path.basename(p), w.readframes(w.getnframes())))
     print('%-28s %-11s %7s %7s %8s %8s %8s %9s %9s' % ('source', 'gain/pres', 'peak', 'dBFS', 'rms', 'dBFS', 'clip%', 'max ms/fr', 'avg ms/fr'))
     for name, pcm in sources:
-        for gain, pres in ((1.0, 0), (2.0, 0), (3.0, 0), (2.0, 4.0), (3.0, 4.0)):
+        for gain, pres in ((1.0, 0), (2.0, 0), (vb.OWNER_GAIN, 0), (3.0, 0), (2.0, 4.0), (3.0, 4.0)):
             out, worst, avg = (pcm, 0.0, 0.0) if gain == 1.0 and not pres else timed(pcm, gain, pres)
             pk, pkdb, r, rdb, clip = stats(out)
             print('%-28s %-11s %7d %7.1f %8d %8.1f %8.4f %9.3f %9.3f' % (name, '%g/%g' % (gain, pres), pk, pkdb, r, rdb, clip * 100, worst, avg))

@@ -24,6 +24,10 @@ NORM_MIN, NORM_MAX = 0.5, 4.0
 VOICED_POWER = (32768.0 ** 2) * 10 ** (-4.5)   # a 20 ms frame above -45 dBFS counts as voice in the portion's RMS
 PRESENCE_HZ, PRESENCE_Q = 3000.0, 0.9
 GAIN_MIN, GAIN_MAX, PRESENCE_MAX_DB = 0.25, 4.0, 9.0
+# U142 (the owner, 14.11: the cue is about twice too quiet in the ear-piece): the gain a cue goes to the phone with. Measured by tools/voice_boost_measure.py on the six packaged WAVs: +6.7 .. +8.0 dB of RMS (2.0 gave 5.85 on one of them,
+# the knee takes a little off), peaks 23754 .. 30225 under CEIL, clipped samples 0. The speech of the SAPI voice has a crest factor near 17 dB, so this fits under the limiter; a louder phrase leans on the soft knee. This is the
+# level ``settings.DEFAULTS['voice_gain']`` carries into ``NativeMediaSocket(voice_gain=...)``. No intra-portion compressor on purpose (HARVEST, quiet word endings): add one only after a phone check of the endings, and with no key.
+OWNER_GAIN = 2.2
 
 
 def active(gain, presence_db):
