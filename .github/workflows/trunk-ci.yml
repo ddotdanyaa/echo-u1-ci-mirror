@@ -16,7 +16,9 @@ concurrency:
   cancel-in-progress: false
 permissions: {}
 env:
-  SPLITS: '6'                          # 06.12: 18 осколков = 20 заданий на пачку при 20 местах аккаунта; пробы 47613342089 и 47614996269 - 6 осколков зелёные, 187-420 с, g3 238 с
+  # 06.12 07:55 UTC проба 47623845238: 3 осколка - pytest 394-442 с (процессор 223-259 % из 400 %), 6 осколков - 187-478 с, g3 253-473 с;
+  # время пачки то же (его задаёт g3), заданий на пачку 6 вместо 10 (roads идёт на машине g3), машинного времени осколков на 27 % меньше.
+  SPLITS: '3'
   DURATIONS_PATH: '.echo/test_durations'
   REQ_FILE: .echo/requirements.txt
   ROADS_FILE: tests/test_roads_lock.py
@@ -65,7 +67,7 @@ jobs:
       fail-fast: ${{ github.event_name == 'push' }}
       max-parallel: 20
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, roads, g3]
+        shard: [1, 2, 3, g3]
     env:
       # загрузка в Trunk включается, только когда есть и секрет, и id коллекции (переменная репозитория TRUNK_COLLECTION_ID)
       TRUNK_ON: ${{ secrets.TRUNK_API_KEY != '' && vars.TRUNK_COLLECTION_ID != '' }}
@@ -91,14 +93,18 @@ jobs:
           # Ошибки определения теста hypothesis (FlakyStrategyDefinition, Unsatisfiable) повтор не лечит: 06.12 05:42
           # test_s6_state_machine (215 с) с двумя повторами растянул осколок до 587 с при остальных 188-325 с.
           args=(--reruns 2 --rerun-except 'from pytest-timeout' --rerun-except '^(FlakyStrategyDefinition|Unsatisfiable): ' --timeout=120 -o timeout_func_only=true)
-          if [ "$S" = roads ]; then
-            args+=("$ROADS_FILE")
-          elif [ "$S" = g3 ]; then
+          P=(python -m pytest -q -p no:cacheprovider --tb=short --continue-on-collection-errors)
+          rc=0
+          if [ "$S" = g3 ]; then
+            # roads - на машине g3 перед матрицей, тоже одним процессом: отдельная машина roads работала 34-41 с,
+            # а место для неё пачка ждала наравне с осколками (06.12 при 20 местах на всё)
+            "${P[@]}" "${args[@]}" "$ROADS_FILE" --junitxml=out/junit-roads.xml || rc=$?
             args+=(--timeout=1200 "$G3_FILE")   # последний --timeout побеждает; без -n: матрица считается один раз
           else
             args+=(tests --ignore="$ROADS_FILE" --ignore="$G3_FILE" --splits "$SPLITS" --group "$S" --splitting-algorithm least_duration --durations-path "$DURATIONS_PATH" -n auto --dist worksteal)
           fi
-          python -m pytest -q -p no:cacheprovider --tb=short --continue-on-collection-errors "${args[@]}" --junitxml="out/junit-$S.xml"
+          "${P[@]}" "${args[@]}" --junitxml="out/junit-$S.xml" || rc=$?
+          exit $rc
       - name: загрузка junit в Trunk Flaky Tests
         id: up
         if: ${{ always() && env.TRUNK_ON == 'true' }}
