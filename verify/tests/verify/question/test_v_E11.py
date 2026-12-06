@@ -6,7 +6,7 @@ import pytest
 
 import helpers_s6_state as S
 from question_kit import ACCOUNT, AMORT, AMORT_ANSWER, LIVE_RULES, MATERIALS, TICK, answered, call, heard, job_text, plan, user_turn      # noqa: F401 - call is the fixture
-from echo_sync.timer_policy import TEMPO_REPEAT_SECONDS
+from echo_sync.settings import TEMPO_REPEAT_SECONDS
 
 
 def test_a_late_repeat_and_the_question_after_it_in_one_utterance(call):

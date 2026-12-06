@@ -14,5 +14,6 @@
  "parent_task": "Call termination stops everything and the plan does not self-return (replay E19.1); keep 'plan self-return after Interrupt' as strict xfail",
  "origin": "task-master",
  "target": "claude/one",
- "status": "ready"
+ "status": "cancelled",
+ "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге"
 }

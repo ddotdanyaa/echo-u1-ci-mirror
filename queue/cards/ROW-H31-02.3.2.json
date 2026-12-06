@@ -14,5 +14,6 @@
  "parent_task": "Связать guard теста с причиной коротких звонков 07.11",
  "origin": "task-master",
  "target": "claude/one",
- "status": "ready"
+ "status": "cancelled",
+ "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге"
 }

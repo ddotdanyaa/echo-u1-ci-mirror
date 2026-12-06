@@ -6,7 +6,7 @@ Not run on the laptop: the verdict is the cloud's.
 import pytest
 
 from echo_sync.fast_text import FIRST_TEXT_S
-from echo_sync.timer_policy import TEMPO_REPEAT_SECONDS
+from echo_sync.settings import TEMPO_REPEAT_SECONDS
 from question_kit import ACCOUNT, AMORT, AMORT_ANSWER, LIVE_RULES, MATERIALS, TICK, answered, call, heard, plan, user_turn      # noqa: F401 - call is the fixture
 
 THINK = FIRST_TEXT_S - 1.0       # the job has said nothing yet and its bound has not come

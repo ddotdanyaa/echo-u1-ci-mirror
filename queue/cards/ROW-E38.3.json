@@ -15,5 +15,6 @@
  "parent_task": null,
  "origin": "task-master",
  "target": "claude/one",
- "status": "ready"
+ "status": "cancelled",
+ "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): нет теста ни в карточке, ни у строки (card:no_tests)"
 }

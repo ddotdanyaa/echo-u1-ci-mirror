@@ -9,7 +9,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 import helpers_s6_state as S
-from echo_sync.timer_policy import TEMPO_REPEAT_SECONDS
+from echo_sync.settings import TEMPO_REPEAT_SECONDS
 from test_h3_tempo import call       # noqa: F401 - call is the fixture
 from test_h5_live import ACCOUNT, LIVE, MATERIALS, plan
 

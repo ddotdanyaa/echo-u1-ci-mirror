@@ -14,5 +14,6 @@
  "target": "claude/one",
  "order": 34,
  "rejected_sig": "",
- "status": "ready"
+ "status": "cancelled",
+ "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге"
 }

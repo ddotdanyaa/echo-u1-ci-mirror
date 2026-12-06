@@ -13,7 +13,7 @@ from test_h3_tempo import TICK, call  # noqa: E402,F401
 from test_h4_ear_first import slow  # noqa: E402
 from test_h5_live import LIVE, plan  # noqa: E402
 from test_h6 import INERTIA, TWO_NOTICE, plan_in_flight  # noqa: E402
-from echo_sync.timer_policy import TEMPO_REPEAT_SECONDS  # noqa: E402
+from echo_sync.settings import TEMPO_REPEAT_SECONDS  # noqa: E402
 
 STOPS = ['стоп', 'стой']
 

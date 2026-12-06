@@ -12,5 +12,6 @@
  "parent_task": "Close the wave-4 regression evidence and mark E42 unblocked for release",
  "origin": "task-master",
  "target": "claude/one",
- "status": "ready"
+ "status": "cancelled",
+ "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге"
 }

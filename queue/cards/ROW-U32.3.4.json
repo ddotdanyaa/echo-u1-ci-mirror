@@ -15,5 +15,6 @@
  "parent_task": "Правило эскалации модели в ControlledMedia и его тест",
  "origin": "task-master",
  "target": "claude/one",
- "status": "ready"
+ "status": "cancelled",
+ "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге"
 }

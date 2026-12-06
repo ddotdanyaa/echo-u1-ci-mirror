@@ -2,7 +2,7 @@
 honest sentence of the roads (``reserve_text.REFUSAL``, 8 s of silence of every road) is the answer; the sentence is not part of it (cm_answer: ``reason=fast_text_replaces_refusal``). Real ControlledMedia
 and wire (rig ``call``); the job's text is late by design. What this proves is the logic of the controller, not a measurement."""
 from route_kit import LIVE, RIGHT, TICK, asked, call, texts, BAPTISM      # noqa: F401
-from echo_sync.reserve_text import REFUSAL, REFUSE_AFTER_S
+from echo_sync.tail_guard import REFUSAL, REFUSE_AFTER_S
 
 
 def test_a_job_text_that_comes_after_the_refusal_is_the_answer_and_not_glued_to_the_refusal(call):

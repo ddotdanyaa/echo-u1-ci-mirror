@@ -12,5 +12,6 @@
  "parent_task": "Add counter-example and live-Russian acceptance tests for E29",
  "origin": "task-master",
  "target": "claude/one",
- "status": "ready"
+ "status": "cancelled",
+ "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге"
 }

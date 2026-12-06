@@ -15,5 +15,6 @@
  "parent_task": "Add E11 scenario to E35 replays (node 9р) and verify post-H2 behavior",
  "origin": "task-master",
  "target": "claude/one",
- "status": "ready"
+ "status": "cancelled",
+ "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): у строки есть готовый охранный тест verify - работу делает карточка строки ROW-<строка>.v1"
 }

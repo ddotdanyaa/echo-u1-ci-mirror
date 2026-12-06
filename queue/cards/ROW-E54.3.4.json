@@ -14,5 +14,6 @@
  "parent_task": "Close E54 guard: verify cloud run, commit tag 'E54:', and 01 §1 'repeat over speech' not reproduced",
  "origin": "task-master",
  "target": "claude/one",
- "status": "ready"
+ "status": "cancelled",
+ "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге"
 }

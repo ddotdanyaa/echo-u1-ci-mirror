@@ -1,0 +1,19 @@
+{
+ "card_id": "KIT-portion-imports.v1",
+ "source_row": "",
+ "title": "кит охранных тестов portion: константы с их нынешнего места (settings, repeat_rule)",
+ "description": "Общий кит tests/verify/portion/portion_kit.py берёт TEMPO_REPEAT_SECONDS и DICTATION_CYCLE_SECONDS из echo_sync.timer_policy, а на вершине claude/one они определены в echo_sync.settings и echo_sync.repeat_rule (значения те же). Из-за этого все тесты, которые подключают кит, падают на импорте, и строки с охранными тестами этой семьи не могут закрыться. Правка - только две строки импорта кита.",
+ "details": "Патч: queue/port/KIT-portion-imports.patch (готовый дифф координатора, путь R, ступень 0 без модели). Утверждения тестов не меняются. Разбор: verify-rows прогон 47643129972 на 7f33203f - 40 ошибок ImportError TEMPO_REPEAT_SECONDS из timer_policy.",
+ "patch": "queue/port/KIT-portion-imports.patch",
+ "testStrategy": "python -c 'import tests.verify.portion.portion_kit' не падает на импорте; тесты tests/verify/portion собираются без ImportError",
+ "affected_tests": [],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "coordinator",
+ "round": 0,
+ "target": "claude/one",
+ "order": 0,
+ "rejected_sig": "",
+ "status": "ready"
+}

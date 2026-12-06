@@ -14,5 +14,6 @@
  "parent_task": "Acceptance evidence: 10-question-per-topic host run + cloud run with skipped=0 and missing-materials list",
  "origin": "task-master",
  "target": "claude/one",
- "status": "ready"
+ "status": "cancelled",
+ "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): тест карточки нет ни в claude/one, ни в verify (card:no_independent_test)"
 }

@@ -15,5 +15,6 @@
  "parent_task": "Разобрать первую партию старых красных из scripts/known_red.txt до пустого списка",
  "origin": "task-master",
  "target": "claude/one",
- "status": "ready"
+ "status": "cancelled",
+ "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): тест карточки нет ни в claude/one, ни в verify (card:no_independent_test)"
 }

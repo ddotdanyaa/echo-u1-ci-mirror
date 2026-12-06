@@ -12,5 +12,6 @@
  "parent_task": "Закрыть ручной режим E26 в тест-страже и связать с E26.2 (блокерная часть)",
  "origin": "task-master",
  "target": "claude/one",
- "status": "ready"
+ "status": "cancelled",
+ "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): у строки есть готовый охранный тест verify - работу делает карточка строки ROW-<строка>.v1"
 }

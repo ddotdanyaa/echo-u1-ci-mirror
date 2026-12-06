@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 from echo_sync.cm_base import FIRST_HOLD_SECONDS
 from echo_sync.controlled_media import HOLD_BOUNDS
 from echo_sync.settings import resolve
-from echo_sync.timer_policy import ONSET_HOLD_MAX_S
+from echo_sync.native_media_socket import ONSET_HOLD_MAX_S
 from test_h3_tempo import call       # noqa: F401 - call is the fixture
 from test_h5_live import ACCOUNT, LIVE, MATERIALS, asked
 
