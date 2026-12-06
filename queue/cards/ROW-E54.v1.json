@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E54.v1",
+ "source_row": "E54",
+ "title": "E54: строка по готовому охранному тесту test_v_E54.py",
+ "description": "Строка E54 целиком. Части строки из карточек приёма:\n- Assert 20:34 order path timing and non-audible tail before onset: On the 20:34 order path, assert portion_return_at >= speech_onset + 0.14 s and that the returned tail is not audible before onset, verifying the E54 timing fix end-to-end through real ControlledMedia.\n- Assert 01 §1 'repeat over speech' count == 0 on live Р-05 replay: On the live conversation with tempo enabled, verify hint time ≈2–3 s, zero repeats before speech onset, and итог 01 §1 'repeat over speech' count == 0 on the 15-s comma-cut Р-05 replay.",
+ "details": "Тест строки - готовый tests/verify/portion/test_v_E54.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one 963c687d479f он уже зелёный (прошло 3): правка кода не нужна, в PR уходит сам охранный тест с китом, чтобы строка закрылась коммитом с тестом.",
+ "testStrategy": "pytest tests/verify/portion/test_v_E54.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/portion/test_v_E54.py"
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 6,
+ "rejected_sig": "",
+ "status": "ready"
+}
