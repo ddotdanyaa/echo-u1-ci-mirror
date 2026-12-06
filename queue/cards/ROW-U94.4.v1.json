@@ -1,0 +1,24 @@
+{
+ "card_id": "ROW-U94.4.v1",
+ "source_row": "U94.4",
+ "title": "U94.4 (М4, шаг 1): класс QuestionSlot - один хозяин полей открытого вопроса",
+ "description": "Новый модуль echo_sync/question_slot.py с классом QuestionSlot: слот открытого вопроса. Семь полей (id, text, part, reason, kind, tail, clock) и единственный глагол open, который вытесняет прежний вопрос и возвращает то, что вытеснил.",
+ "details": "РЕШЕНИЕ (координатор по П2): слот - маленький класс рядом с другими классами состояния, без флагов в settings и без нового пути звонка. API (по тесту): QuestionSlot() - все поля пустые: id=None, text='', part='', reason='', kind=None, tail='', clock=None. open(tid, text, part, reason, kind, tail='', clock=None) -> None, если прежнего вопроса не было (id был None), иначе словарь {'id','text','part','reason','kind','tail','clock'} вытесненного вопроса; после open поля равны новым значениям. Дополнительно: touch(clock) - обновить только clock; set_text(text) - заменить только text; reset() - вернуть все поля к пустым. Класс не читает часы сам (clock передаётся). Это только новый файл и класс; подключение к ControlledMedia - следующая карточка ROW-U94.4.v2. Красный на claude/one 533d32419e5a: прогон verify-rows 47686716757 (assert на поведение, не ошибка сборки).",
+ "testStrategy": "pytest tests/verify/question/test_v_U94_4.py::test_the_slot_is_a_real_class_with_one_verb_that_supersedes - зелёный",
+ "affected_tests": [
+  "tests/verify/question/test_v_U94_4.py::test_the_slot_is_a_real_class_with_one_verb_that_supersedes"
+ ],
+ "old_tests": [],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 3,
+ "rejected_sig": "",
+ "status": "ready",
+ "affected_files": [
+  "echo_sync/question_slot.py"
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "card_id": "ROW-U94.4.v2",
+ "source_row": "U94.4",
+ "title": "U94.4 (М4, шаг 2): ControlledMedia читает поля вопроса из QuestionSlot и пишет их только через него",
+ "description": "Поля question_id, question_text, question_part, question_reason, question_kind, question_tail, question_clock в ControlledMedia становятся свойствами над одним QuestionSlot; все записи вне echo_sync/question_slot.py заменены вызовами слота. Поведение звонка не меняется.",
+ "details": "Предшественники: ROW-U94.4.v1 (класс QuestionSlot) и ROW-H31-10.v2 (удаляет заглушку echo_sync/m4_wire.py и её тест). ЗАПИСИ, которые надо убрать (AST-тест ищет self.<поле> = ... вне question_slot.py): echo_sync/controlled_media.py - __init__ (строки около 230, 236, 237, 321, 376: начальные значения, вместо них self._question = QuestionSlot() и reset() там, где поле обнулялось), _open_question (около 1279-1281: все семь полей одним вызовом self._question.open(tid, next_question, part, decision.reason, decision.kind, tail=<тот же расчёт tail>, clock=self.clock())), место около строки 1707 (question_text='' -> self._question.set_text('')), место около 1848 (question_clock=self.clock() -> self._question.touch(self.clock())); echo_sync/cm_answer.py около строки 691 (question_clock=self.clock() -> self._question.touch(self.clock())). ЧТЕНИЕ: на ControlledMedia объявить семь read-only свойств (question_id, question_text, question_part, question_reason, question_kind, question_tail, question_clock), возвращающих поля слота, чтобы остальной код (около 200 чтений) не менялся. Порядок побочных эффектов _open_question не менять (before=..., suspended, _act). Новых настроек, ключей и путей звонка не заводить. Тест-замок: на всём echo_sync вне question_slot.py нет присваиваний self.question_*; контроль поведения (звонок читает вопрос, новый вопрос заменяет старый) остаётся зелёным. Красный на claude/one 533d32419e5a: прогон verify-rows 47686716757 (assert на поведение, не ошибка сборки).",
+ "testStrategy": "pytest tests/verify/question/test_v_U94_4.py tests/test_h5_live.py tests/test_h3_tempo.py - все тесты этих файлов зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/question/test_v_U94_4.py",
+  "tests/test_h5_live.py",
+  "tests/test_h3_tempo.py"
+ ],
+ "old_tests": [],
+ "priority": "high",
+ "dependencies": [
+  "ROW-U94.4.v1",
+  "ROW-H31-10.v2"
+ ],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 4,
+ "rejected_sig": "",
+ "status": "ready",
+ "affected_files": [
+  "echo_sync/controlled_media.py",
+  "echo_sync/cm_answer.py",
+  "echo_sync/question_slot.py"
+ ]
+}
