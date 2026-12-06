@@ -49,15 +49,8 @@ jobs:
           mkdir -p /home/runner/testmon; ls -la /home/runner/testmon
           python -m venv /home/runner/vt
           /home/runner/vt/bin/pip install -q --disable-pip-version-check -r .echo/requirements.txt pytest-xdist==3.8.0 pytest-testmon==2.4.1
-          # testmon 2.4.1 никогда не отсеивает упавшие в прошлый раз тесты: ~600 упавших в базе (часть со срезом 120 с) делали каждое
-          # обновление 36+ мин (06.12 04:06). Их записи остаются (testmon хранит всё собранное: retain по именам до --deselect),
-          # исполнитель их и так вычитает (neighbors.sh), Trunk держит их в карантине. Обновление - только задетое слияниями.
-          : > /tmp/desel.txt
-          [ -s /home/runner/testmon/testmondata ] && python3 -I -c "import sqlite3,sys; [print('--deselect', r[0], sep=chr(10)) for r in sqlite3.connect(sys.argv[1]).execute('select distinct test_name from test_execution where failed=1')]" /home/runner/testmon/testmondata > /tmp/desel.txt
-          echo "упавших в данных - мимо прогона: $(( $(wc -l < /tmp/desel.txt) / 2 ))"
-          DS=(); [ -s /tmp/desel.txt ] && DS=("@/tmp/desel.txt")
           /home/runner/vt/bin/python -m pytest -q -p no:cacheprovider --testmon -n auto --timeout=120 -o timeout_func_only=true \
-            --continue-on-collection-errors tests --ignore=tests/test_roads_lock.py --ignore=tests/test_g3_matrix.py "${DS[@]}" > /tmp/tm.txt 2>&1
+            --continue-on-collection-errors tests --ignore=tests/test_roads_lock.py --ignore=tests/test_g3_matrix.py > /tmp/tm.txt 2>&1
           echo "pytest rc=$?"
           grep -E "^testmon:|changed files|new DB|packages" /tmp/tm.txt | head -5
           tail -n 3 /tmp/tm.txt
