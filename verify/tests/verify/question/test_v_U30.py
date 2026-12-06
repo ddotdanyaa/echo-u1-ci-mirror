@@ -29,8 +29,11 @@ def test_the_question_word_the_ear_got_wrong_does_not_throw_the_answer_away(call
     rig.pump(TICK * 2)
     assert any(answer.split()[0] in text for text in rig.said()), f'U30: the ready answer is not cued before the cloud\'s final: {rig.said()}'
     assert rig.cues()[0].t - ended <= SILENCE + 0.6, 'U30: the answer came late'
+    first = rig.cues()[0]
     final(rig, 'u1', said_by_the_cloud)
-    assert len(rig.fake.runs) == 1, 'the final opened a second job: the ready one was thrown away'
+    rig.pump(0.5)
+    assert not first.cleared, 'U30: the final threw the cued answer away'
+    assert sum(answer.split()[0] in text for text in rig.said()) == 1, f'U30: the answer sounds twice: {rig.said()}'
 
 
 @pytest.mark.parametrize('heard', STATEMENTS)
