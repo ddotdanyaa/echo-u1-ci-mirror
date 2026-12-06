@@ -1,0 +1,70 @@
+# verify-rows: приёмка строк бэклога готовыми охранными тестами verify_all (стыки 2 и 4, разбор E36 06.12).
+# Дерево продукта (claude/one или SHA) + тесты из factory-gates:verify/ - только файлы, которых в дереве нет (файлы продукта не трогаются).
+# Итог по каждому файлу test_v_<ID>.py: зелёный (все прошли, пропусков 0) / красный / не собрался - разбор готовым gate/junitlib.py.
+# Читает координатор: зелёная строка -> тест в claude/one карточкой, красная -> карточка строки с этим тестом (режим patch, не card).
+name: verify-rows
+run-name: "verify-rows ref=${{ inputs.ref }}"
+on:
+  workflow_dispatch:
+    inputs:
+      ref: {description: 'ветка или SHA продукта', default: 'claude/one', type: string}
+      files: {description: 'пути tests/verify/... через пробел; пусто - все test_v_*.py', default: '', type: string}
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env: {PYTHONUTF8: '1', PYTHONDONTWRITEBYTECODE: '1'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ inputs.ref }}', persist-credentials: false, fetch-depth: 1}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: тесты verify из factory-gates поверх дерева (только недостающие файлы)
+        run: |
+          set +e
+          mkdir -p out /tmp/fg; : > out/added.txt; : > out/kept.txt
+          git fetch -q --depth=1 origin factory-gates 2>/dev/null || git fetch -q --depth=1 "https://github.com/${{ github.repository }}" factory-gates
+          git archive FETCH_HEAD verify gate/junitlib.py | tar -x -C /tmp/fg
+          (cd /tmp/fg/verify && find tests -type f -name '*.py' | sort) | while read -r f; do
+            if [ -e "$f" ]; then echo "$f" >> out/kept.txt; else mkdir -p "$(dirname "$f")"; cp "/tmp/fg/verify/$f" "$f"; echo "$f" >> out/added.txt; fi
+          done
+          echo "из factory-gates добавлено $(wc -l < out/added.txt), уже было в дереве $(wc -l < out/kept.txt); вершина $(git rev-parse --short=12 HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
+          git rev-parse HEAD > out/sha.txt
+      - name: pytest по тестам verify
+        env: {FILES: '${{ inputs.files }}'}
+        run: |
+          set +e
+          pip install -q --disable-pip-version-check -r .echo/requirements.txt pytest-xdist==3.8.0
+          [ -n "$FILES" ] || FILES=$(find tests/verify -name 'test_v_*.py' | sort | tr '\n' ' ')
+          echo "$FILES" | tr ' ' '\n' | grep . > out/sel.txt
+          python -m pytest -q -p no:cacheprovider -n auto --timeout=300 --continue-on-collection-errors --junitxml=out/junit.xml $FILES > out/pytest.txt 2>&1
+          echo "pytest rc=$?"; tail -n 25 out/pytest.txt
+      - name: итог по файлам (готовый junitlib из factory-gates)
+        run: |
+          set +e
+          python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import collections, json, os, sys
+          sys.path.insert(0, "/tmp/fg/gate")
+          import junitlib
+          r = junitlib.load_files(["out/junit.xml"]) if os.path.exists("out/junit.xml") else {"tests": {}, "failed": {}, "skipped": set()}
+          per = collections.defaultdict(lambda: {"passed": 0, "failed": 0, "skipped": 0, "first": ""})
+          for nid, st in r["tests"].items():
+              f = nid.split("::")[0]; per[f][st] += 1
+              if st == "failed" and not per[f]["first"]:
+                  x = r["failed"].get(nid, {}); per[f]["first"] = (str(x.get("exc", ""))[:200] + " @ " + str(x.get("where", ""))[:100])
+          added = set(open("out/added.txt").read().split())
+          rows = []
+          for f in open("out/sel.txt").read().split():
+              p = per.get(f, {"passed": 0, "failed": 0, "skipped": 0, "first": ""})
+              v = "green" if p["passed"] and not p["failed"] and not p["skipped"] else "red" if p["failed"] else "skipped" if p["skipped"] else "no_tests"
+              rows.append({"file": f, "verdict": v, "in_tree": f not in added, **p})
+          json.dump({"sha": open("out/sha.txt").read().strip(), "rows": rows}, open("out/rows.json", "w"), ensure_ascii=False, indent=1)
+          c = collections.Counter(x["verdict"] for x in rows)
+          print("файлов %d: %s" % (len(rows), ", ".join("%s %d" % kv for kv in sorted(c.items()))))
+          for x in rows: print("%-8s %-50s прошло %d упало %d пропуск %d %s" % (x["verdict"], x["file"], x["passed"], x["failed"], x["skipped"], x["first"][:160]))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: verify-rows, path: out/}
