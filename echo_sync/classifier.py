@@ -1730,6 +1730,8 @@ def _decide(text, state, qa, settings=None):
     #     asks nothing of the subject: nothing is dictated, no search.
     plain = ' '.join(w for w in words if w not in fillers)
     if _PROCESS_QUESTION.search(plain) and _PROCESS_MARK.search(plain) and not (waiting and _partial_of(heard, portion)):
+        if waiting:
+            return Decision(QUESTION, 'process_question', raw, None)
         return Decision(QUIET, 'process_question', None, None)
     going = _going_on(words, fillers)
     if going and not (waiting and _partial_of(heard, portion)):
