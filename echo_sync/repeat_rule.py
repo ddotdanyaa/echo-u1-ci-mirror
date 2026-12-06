@@ -221,8 +221,55 @@ _NOT_A_WORD = frozenset({'начала', 'начало', 'конца', 'коне
 LANDMARK_WORDS = 3          # a landmark is one word, or a few that tell it from its twin
 
 
+_LAST_VERBS = (('повтори',), ('повторите',), ('скажи',), ('продиктуй',), ('диктуй',), ('прочитай',), ('читай',), ('давай',), ('еще', 'раз'), ('повтори', 'мне'), ('повторите', 'мне'), ('скажи', 'мне'))
+_LAST_NOUNS = frozenset({'слов', 'слова', 'слово'})
+_LAST_ADJ = frozenset({'последние', 'последних', 'последнее', 'последняя'})
+_ONE = {'одно': 1, 'одну': 1, 'одна': 1, 'одного': 1, 'две': 2, 'двух': 2, 'трех': 3, 'четырех': 4}
+LAST_WORDS_MAX = 99         # «повтори последние N слов»: a number of words a mouth can ask for; more is no command
+
+
+def _count_words(tokens):
+    """R31-6: the number the tokens say (digits, or number words: «пять», «двадцать пять», «две»), or None."""
+    if not tokens:
+        return None
+    if len(tokens) == 1 and tokens[0].isdigit():
+        return int(tokens[0])
+    from .ru_alignment import _NUMBERS
+    total, last = 0, None
+    for token in tokens:
+        value = _ONE.get(token, _NUMBERS.get(token))
+        if value is None or (last is not None and (last < 10 or value >= 10 or last % 10)):
+            return None
+        total, last = total + value, value
+    return total
+
+
+def last_words_command(text):
+    """R31-6: «повтори последние N слов» (a verb of saying, «последние», a number, «слов»; short, said first). N, or None. «последнее слово X» with no verb is the other command (``_AFTER``: the last word written)."""
+    words = _words(text)
+    while words and words[0] in _LEAD:
+        words = words[1:]
+    if not words or len(words) > COMMAND_WORDS:
+        return None
+    for verb in sorted(_LAST_VERBS, key=len, reverse=True):
+        if tuple(words[:len(verb)]) != verb:
+            continue
+        rest = words[len(verb):]
+        if rest and rest[0] == 'только':
+            rest = rest[1:]
+        if len(rest) < 3 or rest[0] not in _LAST_ADJ or rest[-1] not in _LAST_NOUNS:
+            continue
+        n = _count_words(rest[1:-1])
+        if n is not None and 1 <= n <= LAST_WORDS_MAX:
+            return n
+    return None
+
+
 def landmark_command(text):
-    """``(mode, words)``: 'after' (on after the words) or 'from' (on from them) and the words named, or None."""
+    """``(mode, words)``: 'after' (on after the words) or 'from' (on from them) and the words named; ``('last', (N,))``: the last N words of the portion (R31-6); or None."""
+    n = last_words_command(text)
+    if n is not None:
+        return 'last', (str(n),)
     words = _words(text)
     while words and words[0] in _LEAD:
         words = words[1:]
@@ -249,6 +296,15 @@ def landmark(text, portion, at=None):
         mode, target = said
         from .stumble_place import _offsets
         written = list(_canonical(str(portion), (), True))
+        if mode == 'last':      # R31-6: the last N words of the portion that waits, said again; N past its length: the portion whole
+            starts = _offsets(str(portion), written)
+            if not written or starts is None:
+                return None
+            begin = starts[max(0, len(written) - int(target[0]))]
+            while begin and str(portion)[begin - 1] in '«"„“(\'':
+                begin -= 1
+            rest = str(portion)[begin:].strip()
+            return ('rest', rest) if rest else None
         named = [_key(a) for a in _canonical(' '.join(target), (), True)]
         own = [_key(a) for a in written]
         if not written or not named:
