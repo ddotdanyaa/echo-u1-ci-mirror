@@ -16,15 +16,31 @@ RATES = {'Date': '2026-12-05T11:30:00+03:00', 'Valute': {
 DAY = datetime.datetime(2026, 12, 5, 15, 0)
 
 
-@pytest.fixture
-def D():
+def _module():
     try:
         from echo_sync import direct_sources as module
     except ImportError:
         pytest.fail('E58.1: echo_sync/direct_sources.py does not exist')
     module.reset()
+    return module
+
+
+@pytest.fixture
+def D():
+    module = type('Lazy', (), {})()
+    holder = {}
+
+    def get(name):
+        def call(*args, **kwargs):
+            if 'm' not in holder:
+                holder['m'] = _module()
+            return getattr(holder['m'], name)(*args, **kwargs)
+        return call
+    for name in ('warm', 'lookup', 'reset'):
+        setattr(module, name, get(name))
     yield module
-    module.reset()
+    if 'm' in holder:
+        holder['m'].reset()
 
 
 def test_the_dollar_rate_is_said_from_memory_with_the_date_of_the_data(D):

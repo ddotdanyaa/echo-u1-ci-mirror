@@ -1,0 +1,27 @@
+{
+ "card_id": "ROW-U49.v1",
+ "source_row": "U49",
+ "title": "U49: запасной веб-поиск: после дорог Groq спрашиваются Tavily, потом Gemini",
+ "description": "Дорога Groq browser_search на бесплатном ключе отдаёт отказ (замер 03.12). Запасной поиск в echo_sync/reserve_search.py должен идти дальше по живым дорогам: после Groq Tavily, потом Gemini; результат в том же виде строк {url, title, text}, что у штатного поиска.",
+ "details": "РЕШЕНИЕ (координатор по П2): порядок дорог такой: сначала цикл Groq как сейчас (без изменений), затем Tavily, затем Gemini. Ключи читает тот же reserve_text.read_keys из файла провайдеров. 1) echo_sync/reserve_text.py, read_keys: регулярное выражение `((?:GROQ|GEMINI)_API_KEY\\w*)` расширить на TAVILY: `((?:GROQ|GEMINI|TAVILY)_API_KEY\\w*)`; остальное в функции не трогать. 2) echo_sync/reserve_search.py, search(question, *, keys=None, post=None, clock=None): после цикла по MODELS и KEYS (он остаётся как есть) добавить две дороги, каждая по образцу цикла Groq: проверка отдыха `reserve_text._REST.get(road, 0.0)` под `reserve_text._LOCK`; при любой ошибке `reserve_text._REST[road] = clock() + reserve_text.REST_S` и запись warning в logger без текста ключа; при успехе return [одна строка]. ДОРОГА TAVILY: road = ('TAVILY_API_KEY', 'search:tavily'); пропускать, если ключа нет в keys; post(TAVILY_URL, headers, body, SEARCH_S), где TAVILY_URL = 'https://api.tavily.com/search', headers = {'Authorization': 'Bearer ' + keys['TAVILY_API_KEY'], 'Content-Type': 'application/json', 'User-Agent': 'echo-sync/1'}, body = {'query': str(question), 'max_results': 3, 'include_answer': True, 'search_depth': 'basic'}. Ответ: answer = str(data.get('answer') or '').strip(); results = data.get('results') или []; found = ' '.join(str(r.get('content') or '') for r in results if isinstance(r, dict)); если answer и found пусты, raise reserve_text.ReserveError('empty'). Строка: {'url': url первого результата или NO_URL, 'title': title первого результата или 'web search', 'text': (answer + '\\n' + found[:FOUND_CHARS])[:TEXT_CHARS]}. ДОРОГА GEMINI: road = ('GEMINI_API_KEY', 'search:gemini'); пропускать без ключа; post('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent', {'x-goog-api-key': ключ, 'Content-Type': 'application/json', 'User-Agent': 'echo-sync/1'}, {'contents': [{'role': 'user', 'parts': [{'text': ASK + '\\n\\n' + str(question)}]}], 'tools': [{'google_search': {}}], 'generationConfig': {'temperature': 0.2, 'maxOutputTokens': 500}}, SEARCH_S). Ответ: cand = data['candidates'][0]; said = ''.join(p.get('text', '') for p in cand['content']['parts']).strip(); пустой said: ReserveError('empty'); chunks = (cand.get('groundingMetadata') or {}).get('groundingChunks') or []; web = (chunks[0].get('web') or {}) если chunks иначе {}; строка {'url': web.get('uri') or NO_URL, 'title': web.get('title') or 'web search', 'text': said[:TEXT_CHARS]}. Имя модели и два адреса вынести константами модуля (TAVILY_URL, GEMINI_SEARCH_MODEL). Сеть в тестах не трогается: post подставной. Место подключения (controlled_host.lookup, cm_answer) не менять: оно уже вызывает reserve_search.search. ТЕСТ: tests/verify/route/test_v_U49.py (5 тестов, сейчас красных 4: Tavily, Gemini, отдых Tavily, чтение ключа Tavily; пятый, «нет дорог — нет строки», зелёный и должен остаться). Старые тесты tests/test_reserve_search.py, tests/test_reserve_text.py, tests/test_reserve_roads.py, tests/test_reserve_brief.py остаются зелёными. Красный на claude/one 533d32419e5a: прогон verify-rows 47686111156.",
+ "testStrategy": "pytest tests/verify/route/test_v_U49.py - все тесты этих файлов зелёные, пропусков 0; старые тесты, названные в keep_green, остаются зелёными",
+ "affected_tests": [
+  "tests/verify/route/test_v_U49.py"
+ ],
+ "keep_green": [
+  "tests/test_reserve_search.py",
+  "tests/test_reserve_text.py",
+  "tests/test_reserve_roads.py",
+  "tests/test_reserve_brief.py"
+ ],
+ "old_tests": [],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 1,
+ "rejected_sig": "",
+ "status": "ready"
+}
