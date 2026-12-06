@@ -29,7 +29,7 @@ environment: agents
 engine:
   id: gemini
   model: gemini-3.5-flash-lite
-timeout-minutes: 40
+timeout-minutes: 55
 concurrency:
   group: "gh-aw-ghaw-research-${{ github.run_id }}"
   cancel-in-progress: false
@@ -57,12 +57,17 @@ safe-outputs:
       - research/*.md
 pre-agent-steps:
   - name: Код ветки claude/one в каталог src/ (только чтение; в PR не попадает)
+    env:
+      CARD_ID: ${{ github.event.inputs.card_id }}
     run: |
       set -euo pipefail
       git fetch -q --depth=1 origin claude/one
       mkdir -p src && git archive FETCH_HEAD | tar -x -C src
       echo 'src/' >> .git/info/exclude
       echo "src: $(find src -type f | wc -l) файлов, claude/one=$(git rev-parse FETCH_HEAD)"
+      # create_pull_request отклоняет ветку, равную base (factory-gates): рабочая ветка создаётся до агента, git checkout для модели закрыт политикой gemini-cli
+      git checkout -q -b "research-${CARD_ID}"
+      git config user.name 'ghaw-research'; git config user.email 'ghaw-research@users.noreply.github.com'
 post-steps:
   - name: Проверяющий отчёта (без модели)
     env:
@@ -138,4 +143,4 @@ post-steps:
 
 Правила: нельзя выдумывать пути, номера строк и числа; нельзя цитировать слова владельца; нельзя писать ключи и токены. Проверяющий без модели после тебя откроет каждый путь и каждый номер строки: любой несуществующий путь или число без источника отклонят весь отчёт.
 
-Когда файл записан, выполни `git add research/<ID>.md` и `git commit -m <ID>`, затем вызови `create_pull_request` командой оболочки `safeoutputs create_pull_request '{"title":"<ID>","body":"<3 строки>"}'` (заголовок `${{ github.event.inputs.card_id }}`, тело - ответ в 3 строки).
+Когда файл записан, выполни `git add research/<ID>.md` и `git commit -m <ID>`. Ветка `research-<ID>` уже создана и выбрана, имя автора git задано: не вызывай `git checkout`, `git branch`, `git config`. Затем вызови `create_pull_request` командой оболочки `safeoutputs create_pull_request '{"title":"<ID>","body":"<3 строки>"}'` (заголовок `${{ github.event.inputs.card_id }}`, тело - ответ в 3 строки).
