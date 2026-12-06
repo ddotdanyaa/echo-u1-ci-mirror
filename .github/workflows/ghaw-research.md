@@ -29,7 +29,7 @@ environment: agents
 engine:
   id: gemini
   model: gemini-3.5-flash-lite
-timeout-minutes: 25
+timeout-minutes: 40
 concurrency:
   group: "gh-aw-ghaw-research-${{ github.run_id }}"
   cancel-in-progress: false
@@ -39,7 +39,7 @@ checkout:
 network: defaults
 tools:
   edit:
-  bash: ["cat", "ls", "find", "grep", "head", "tail", "wc", "sed", "awk", "sort", "uniq"]
+  bash: ["cat", "ls", "find", "grep", "head", "tail", "wc", "sed", "awk", "sort", "uniq", "git status", "git add", "git commit", "safeoutputs"]
   github:
     toolsets: [repos, pull_requests, actions]
     min-integrity: none
@@ -126,7 +126,7 @@ post-steps:
 
 ## Задание
 
-Ответь на вопрос карточки только по данным репозитория: файлы в каталоге `src/`, журналы запусков Actions, список и итоги PR репозитория `${{ github.repository }}` (инструменты github). Интернет не нужен. Контекст у тебя большой: читай файлы целиком, а не по куску.
+Ответь на вопрос карточки только по данным репозитория: файлы в каталоге `src/`, журналы запусков Actions, список и итоги PR репозитория `${{ github.repository }}` (инструменты github). Интернет не нужен. Контекст у тебя большой (около миллиона токенов): читай файлы целиком, а не по куску. Файлы каталога `src/` читай командой `cat src/<путь>` (инструмент read_file их не видит: каталог исключён из git); список - `find src -name "*.py"`, поиск - `grep -rn`.
 
 Напиши ровно один файл `research/${{ github.event.inputs.card_id }}.md` (инструмент правки файлов; каталог `research/` создай). Другие файлы не меняй. Структура файла, заголовки второго уровня дословно:
 
@@ -138,4 +138,4 @@ post-steps:
 
 Правила: нельзя выдумывать пути, номера строк и числа; нельзя цитировать слова владельца; нельзя писать ключи и токены. Проверяющий без модели после тебя откроет каждый путь и каждый номер строки: любой несуществующий путь или число без источника отклонят весь отчёт.
 
-Когда файл записан, вызови `create_pull_request` (заголовок `${{ github.event.inputs.card_id }}`, тело - ответ в 3 строки).
+Когда файл записан, выполни `git add research/<ID>.md` и `git commit -m <ID>`, затем вызови `create_pull_request` командой оболочки `safeoutputs create_pull_request '{"title":"<ID>","body":"<3 строки>"}'` (заголовок `${{ github.event.inputs.card_id }}`, тело - ответ в 3 строки).
