@@ -10,7 +10,14 @@ answer is asked for. Every text is cleaned and fenced (the «» quotes around ea
 * a reconnect note (ruling 5b) is at most RECONNECT_FRAMES frames of NOTE_BYTES each, for the newest MAP_ROWS fresh entries of the map.
 
 Nothing here logs: the caller logs sizes and counts only, never the text.
+
+ROW-E19.2: the STOP flag is persisted into the session state (JSON by the backlog schema) and reconnect moves the position only once —
+only while the STOP flag is clear and the move counter is 0, then the counter is incremented atomically (one read-modify-write of the state
+file, guarded by a module lock).
 """
+import json
+import os
+import threading
 import unicodedata
 
 NOTE_BYTES = 500                 # one commentary frame (Conduit GPTLiveProtocol's context chunk size)
@@ -115,6 +122,44 @@ def reconnect_note(rows):
         if smaller is None:
             return _cut(text, budget)
         caps = smaller
+
+
+_STATE_LOCK = threading.Lock()
+
+
+def _read_state(path):
+    with open(path, 'r', encoding='utf-8') as fh:
+        return json.load(fh)
+
+
+def _write_state(path, state):
+    tmp = path + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as fh:
+        json.dump(state, fh, ensure_ascii=False)
+    os.replace(tmp, path)
+
+
+def stop_watch(*, path, flag, value=True):
+    """ROW-E19.2: persist the STOP ``flag`` (e.g. ``'stop'``) as ``value`` into the JSON session state at ``path``."""
+    with _STATE_LOCK:
+        state = _read_state(path)
+        state[flag] = value
+        _write_state(path, state)
+
+
+def reconnect_move(*, path, stop_flag, moves_key):
+    """ROW-E19.2: one reconnect step — if STOP is set, do nothing; if the move counter is 0, set ``pos`` to ``target`` and increment the
+    counter atomically (one locked read-modify-write of the state file). A second reconnect therefore never moves the position again."""
+    with _STATE_LOCK:
+        state = _read_state(path)
+        if state.get(stop_flag):
+            return
+        if state.get(moves_key, 0) != 0:
+            return
+        if 'target' in state:
+            state['pos'] = state['target']
+        state[moves_key] = state.get(moves_key, 0) + 1
+        _write_state(path, state)
 
 
 def split_frames(text, budget=NOTE_BYTES, limit=RECONNECT_FRAMES):
