@@ -22,7 +22,7 @@ jobs:
           ruff --version
           srcs=$(find tests -name '*.py' ! -name 'test_*' ! -name 'conftest.py' -printf '%h\n' 2>/dev/null | LC_ALL=C sort -u | sed "s/.*/'&'/" | paste -sd, -)
           echo "src dirs: $(echo "$srcs" | tr ',' '\n' | wc -l)"
-          g=(--config "analyze.direction = 'dependents'" --config "analyze.detect-string-imports = true" --config "src = ['.'${srcs:+, $srcs}]" .)
+          g=(--config "analyze.detect-string-imports = true" --config "src = ['.'${srcs:+, $srcs}]" .)
           ruff analyze graph "${g[@]}" > /tmp/g1.json 2> /tmp/g1.err; echo "plain rc=$?"; tail -n 3 /tmp/g1.err
           ruff analyze graph --preview "${g[@]}" > /tmp/g2.json 2> /tmp/g2.err; echo "preview rc=$?"; tail -n 3 /tmp/g2.err
           echo "$F" > /tmp/changed.lst
@@ -33,7 +33,9 @@ jobs:
           except Exception as e: print(sys.argv[1], "не JSON:", e); raise SystemExit
           rel = lambda p: os.path.relpath(p).replace(os.sep, "/") if os.path.isabs(p) else p.replace("\\", "/")
           ks = list(raw)[:3]; print(sys.argv[1], "ключей", len(raw), "пример", ks)
-          g = {rel(k): [rel(x) for x in v] for k, v in raw.items()}
+          g = {}
+          for k, v in raw.items():
+              for x in v: g.setdefault(rel(x), []).append(rel(k))
           f = sys.argv[3]; print("ключ есть:", f in g, "прямых зависимых:", len(g.get(f, [])), g.get(f, [])[:15])
           print("рёбер всего:", sum(len(v) for v in g.values()), "ключей tests/:", sum(1 for k in g if k.startswith("tests/")))
           hnm = "tests/helpers_night_memory.py"; print("helpers_night_memory: ключ", hnm in g, "зависимых", len(g.get(hnm, [])), g.get(hnm, [])[:8])
