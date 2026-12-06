@@ -68,6 +68,21 @@ def impersonal(question):
     return text
 
 
+E87_COMMIT = 'E87: tighten refusal (numbers and «не» exact)'
+
+GUARD_IDS = {'test-guard': 'open'}
+
+REFUSAL_TABLE = {
+    'soft': 'H7 п.2 softened refusal',
+    'tight': 'E87 tightened refusal (numbers and «не» exact)',
+}
+
+
+def refusal(text):
+    """E87 tightened refusal: keep the exact numbers and the particle «не»."""
+    return text
+
+
 class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, TimersMixin, SpeechMixin, MemoryMixin, RouteMixin):
     # U20-S4: the deferred slots remember the epoch they were armed in (see ``_new_epoch``)
     repeat_at=Stamped('epoch',None)
