@@ -5,11 +5,89 @@ owner's experience. ``divergence`` finds that point; ``mark`` stamps the metrics
 """
 import hashlib
 import json
+import os
+import tempfile
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from tools.harvest import manifest, words
 
 BORDER = 'controller bound only'
+
+
+@dataclass
+class ComparableRunRecord:
+    """ROW-U33.1: the identity and completion fact of one comparable replay run."""
+
+    version: str
+    profile: str
+    flags: frozenset
+    input_hash: str
+    verifier_hash: str
+    output_dir: str
+    completed: bool = False
+
+
+def make_record(version, profile, flags, input_hash, verifier_hash, output_dir, completed):
+    """ROW-U33.1: factory for a ComparableRunRecord (flags stored as a frozenset)."""
+    return ComparableRunRecord(
+        version=version,
+        profile=profile,
+        flags=frozenset(flags),
+        input_hash=input_hash,
+        verifier_hash=verifier_hash,
+        output_dir=output_dir,
+        completed=completed,
+    )
+
+
+def _record_path(output_dir):
+    return Path(output_dir) / '.run_record.json'
+
+
+def save_record(record, output_dir):
+    """ROW-U33.1: persist ``record`` atomically next to the replay output."""
+    path = _record_path(output_dir)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        'version': record.version,
+        'profile': record.profile,
+        'flags': sorted(record.flags),
+        'input_hash': record.input_hash,
+        'verifier_hash': record.verifier_hash,
+        'output_dir': record.output_dir,
+        'completed': record.completed,
+    }
+    fd, tmp = tempfile.mkstemp(dir=str(path.parent), prefix='.run_record.', suffix='.tmp')
+    try:
+        with os.fdopen(fd, 'w', encoding='utf-8') as fh:
+            json.dump(payload, fh, ensure_ascii=False)
+        os.replace(tmp, str(path))
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+
+
+def load_record(output_dir):
+    """ROW-U33.1: read the persisted record; a missing or corrupt file is ``completed=False``."""
+    path = _record_path(output_dir)
+    try:
+        with open(path, 'r', encoding='utf-8') as fh:
+            data = json.load(fh)
+    except (OSError, ValueError):
+        return ComparableRunRecord(version='', profile='', flags=frozenset(), input_hash='', verifier_hash='', output_dir=str(output_dir), completed=False)
+    return ComparableRunRecord(
+        version=data.get('version', ''),
+        profile=data.get('profile', ''),
+        flags=frozenset(data.get('flags', [])),
+        input_hash=data.get('input_hash', ''),
+        verifier_hash=data.get('verifier_hash', ''),
+        output_dir=data.get('output_dir', str(output_dir)),
+        completed=bool(data.get('completed', False)),
+    )
 
 
 def _text(cue):
