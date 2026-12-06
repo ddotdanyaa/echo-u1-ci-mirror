@@ -24,7 +24,7 @@ def test_reading_further_than_the_portion_moves_the_pointer_past_everything_read
 def test_a_retelling_by_the_anchor_words_moves_the_pointer_and_asks_the_model_nothing(call):
     rig = speech(call(**LIVE_RULES))
     cut = opened(rig)
-    said_final(rig, 'u2', 'ну в общем сегодня мы разберём точку безубыточности и скажу что это объём продаж при котором прибыль нулевая')
+    said_final(rig, 'u2', 'ну в общем сегодня разберём точку безубыточности, объём продаж, при котором прибыль нулевая')
     assert rig.fake.runs == [], 'the telling got a job of the model'
     assert rig.c.state()['chunk_index'] >= 2, f'the speaker told the portions 1-3 in his words, the pointer is at {rig.c.state()["chunk_index"]}'
     assert rig.said()[-1] != cut[0] and rig.said()[-1] != cut[1]
