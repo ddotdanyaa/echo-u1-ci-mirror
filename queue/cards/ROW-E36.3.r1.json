@@ -14,5 +14,6 @@
  "target": "claude/one",
  "order": 4,
  "rejected_sig": "59adedfa0215",
- "status": "ready"
+ "status": "cancelled",
+ "cancel_note": "06.12 не подавать: у строки E36 есть готовый охранный тест verify - работу делает карточка ROW-E36.v1"
 }
