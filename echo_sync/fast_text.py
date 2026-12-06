@@ -700,9 +700,16 @@ def _negated(atoms):
 
 def _nots_agree(left, right):
     """g17 (3000 portions of the bank): «Декларация представляется позднее 30 апреля» said to «не позднее 30 апреля», «не облагается» said to «облагается»: the meaning is the other one, and that is
-    said again. A «не» of ``left`` stands where ``right`` has one; a word ``right`` says with «не» is not said without it."""
+    said again. A «не» of ``left`` stands where ``right`` has one; a word ``right`` says with «не» is not said without it.
+    U53 strict: the last word «не» (or «ни») must be strict; if the portion ends in «не»/«ни», the heard text must also end in «не»/«ни».
+    """
     (mine, plain), (theirs, _) = _negated(left), _negated(right)
-    return not mine - theirs and not (plain & theirs) - mine
+    if not mine - theirs and not (plain & theirs) - mine:
+        if right and right[-1].atom in ('не', 'ни'):
+            if not left or left[-1].atom not in ('не', 'ни'):
+                return False
+        return True
+    return False
 
 
 def reads_out(heard, portion):
