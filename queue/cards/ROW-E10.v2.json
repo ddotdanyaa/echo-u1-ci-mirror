@@ -1,0 +1,54 @@
+{
+ "card_id": "ROW-E10.v2",
+ "source_row": "E10",
+ "title": "E10: голова ответа на «Что такое X» не срезается, реплика после обрыва начинается с заглавной.",
+ "description": "E10: голова ответа на «Что такое X» не срезается, реплика после обрыва начинается с заглавной.",
+ "details": "Тест строки tests/verify/question/test_v_E10.py. На claude/one 1fa0169a красный [what]: первая реплика после обрыва и нового вопроса «Что такое амортизация» - «постепенный перенос стоимости на расходы.» с маленькой буквы, начало «Амортизация —» не прозвучало. Место: echo_sync/textutil.py definition_body (строки ~48-69), её вызывает echo_sync/cm_route.py (~134) до first_cue и нарезки: срезает тему вопроса и «это» или тире. Нужно: срез головы убрать, функцию definition_body удалить вместе с вызовом; первая озвученная порция ответа на «Что такое X» целая и с заглавной. Учти echo_sync/first_useful.py elide_restated_head (~72-91): он не должен срезать голову «Тема — ...» из первой порции (проверка следующей карточкой ROW-H31-03.v2). Правь код продукта и только перечисленные старые тесты и только так, как написано в old_tests.how; тест строки и помощники tests/verify не меняй; любой другой красный старый тест - остановись и опиши его.",
+ "testStrategy": "pytest tests/verify/question/test_v_E10.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/question/test_v_E10.py"
+ ],
+ "old_tests": [
+  {
+   "path": "tests/test_definition_body.py",
+   "how": "удалить файл целиком вместе с функцией textutil.definition_body; замена - tests/verify/question/test_v_E10.py и tests/verify/lists/test_v_H31_03.py (первая порция ответа на «Что такое X» целая, с головой)"
+  },
+  {
+   "path": "tests/test_h1_fast_text.py",
+   "how": "константы STORED и FIRST_CUE (строки ~32-33): первая порция теперь начинается с головы ответа и заглавной, как её выдаёт модель («Инерция - свойство тела ...»); поправить строки констант и ожидания, зависящие от них, тест не удалять"
+  },
+  {
+   "path": "tests/test_h7.py",
+   "how": "константа BODY (строка ~274): «Инфляция это устойчивый рост общего уровня цен.» целиком вместо среза «устойчивый рост ...»; сравнения с BODY оставить"
+  },
+  {
+   "path": "tests/helpers_r21_first.py",
+   "how": "убрать импорт definition_body (строка ~19) и вызов (строка ~47) в цепочке очистки перед first_cue; обновить докстринг"
+  },
+  {
+   "path": "tests/test_r21_first_portion.py",
+   "how": "ожидаемые первые порции для вопросов «Что такое X»: с головой, заглавной буквой; остальные случаи не трогать"
+  },
+  {
+   "path": "tests/test_task_c_live_replay.py",
+   "how": "убрать импорт definition_body (строка ~23) и его вызов в строке ~116: compact_opening получает ответ без среза головы; ожидания поправить"
+  },
+  {
+   "path": "tests/test_s6_fault_injection.py",
+   "how": "удалить запись \"textutil.definition_body\" из таблицы подмен (строка ~733): функции больше нет; остальные записи не трогать"
+  }
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 14,
+ "rejected_sig": "",
+ "status": "ready",
+ "affected_files": [
+  "echo_sync/cm_route.py",
+  "echo_sync/textutil.py"
+ ]
+}

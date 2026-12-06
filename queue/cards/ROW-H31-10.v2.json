@@ -1,0 +1,221 @@
+{
+ "card_id": "ROW-H31-10.v2",
+ "source_row": "H31-10",
+ "title": "H31-10: удалить 41 модуль echo_sync без читателя и их карточные тесты (готовый патч)",
+ "description": "Тест строки tests/verify/lists/test_v_H31_10.py (красный test_the_modules_that_no_code_reads_are_the_allowance_and_not_more: 41 модуль без читателя).",
+ "details": "Готовый патч удаления (git diff --cached --binary от claude/one 1fa0169, применяется git apply --index --3way): удаляет 41 модулей echo_sync (ack_align, audio_integration, chain, chain_acceptance, checker, cloud_run, compaction, control, control_flow, coordinator, corpus, e44, echo_cloud, failure_table, gates, host_run, input_map, long_tail_decision, m4_wire, personal_vad, port_lock, push_guard, remeasure_node16, replay_graph, replay_neighbor_phrases, replays, report, report_bank_quality, row_status, scene_engine, search_race, sentinels, serve, smart_turn_v32, sync17_register, tick_record, tts_text_check, u106_replay, voice_owner, w19_index, workspace_map), 37 карточных теста и строку N123 N124 N125 в tools/backlog_register.py. Проверено до патча: ни один из модулей не запускается вне импорта Python (git grep по .github, scripts, *.ps1, *.sh, *.yml, plugin.yaml: serve и workspace_map без запусков; echo_cloud и push_guard в .echo/ и tools/ - только однофамильные файлы и комментарии; host_run запускается тестом по пути, тест при его отсутствии делает skip). После патча детектор теста даёт один модуль без читателя: conversation_memory - его подключает ROW-E881.v2, поэтому карточка зависит от неё. Если патч не лёг (сдвиг базы), пересобери удаление тем же списком файлов.",
+ "testStrategy": "pytest tests/verify/lists/test_v_H31_10.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/lists/test_v_H31_10.py"
+ ],
+ "old_tests": [
+  {
+   "path": "tests/test_card_rel_api_release_1.py",
+   "how": "удалить файл целиком (карточный тест удаляемого модуля, других тестов в нём нет); замена - tests/verify/lists/test_v_H31_10.py: модулей echo_sync без читателя нет"
+  },
+  {
+   "path": "tests/test_card_row_e07_2_3_1.py",
+   "how": "удалить файл целиком (карточный тест удаляемого модуля, других тестов в нём нет); замена - tests/verify/lists/test_v_H31_10.py: модулей echo_sync без читателя нет"
+  },
+  {
+   "path": "tests/test_card_row_e08_3.py",
+   "how": "удалить файл целиком (карточный тест удаляемого модуля, других тестов в нём нет); замена - tests/verify/lists/test_v_H31_10.py: модулей echo_sync без читателя нет"
+  },
+  {
+   "path": "tests/test_card_row_e10_3.py",
+   "how": "удалить файл целиком (карточный тест удаляемого модуля, других тестов в нём нет); замена - tests/verify/lists/test_v_H31_10.py: модулей echo_sync без читателя нет"
+  },
+  {
+   "path": "tests/test_card_row_e11_1_3.py",
+   "how": "удалить файл целиком (карточный тест удаляемого модуля, других тестов в нём нет); замена - tests/verify/lists/test_v_H31_10.py: модулей echo_sync без читателя нет"
+  },
+  {
+   "path": "tests/test_card_row_e11_1_4.py",
+   "how": "удалить файл целиком (карточный тест удаляемого модуля, других тестов в нём нет); замена - tests/verify/lists/test_v_H31_10.py: модулей echo_sync без читателя нет"
+  },
+  {
+   "path": "tests/test_card_row_e12_3.py",
+   "how": "удалить файл целиком (карточный тест удаляемого модуля, других тестов в нём нет); замена - tests/verify/lists/test_v_H31_10.py: модулей echo_sync без читателя нет"
+  },
+  {
+   "path": "tests/test_card_row_e13_1_1.py",
+   "how": "удалить файл целиком (карточный тест удаляемого модуля, других тестов в нём нет); замена - tests/verify/lists/test_v_H31_10.py: модулей echo_sync без читателя нет"
+  },
+  {
+   "path": "tests/test_card_row_e18_2.py",
+   "how": "удалить файл целиком (карточный тест удаляемого модуля, других тестов в нём нет); замена - tests/verify/lists/test_v_H31_10.py: модулей echo_sync без читателя нет"
+  },
+  {
+   "path": "tests/test_card_row_e19_3.py",
+   "how": "удалить файл целиком (карточный тест удаляемого модуля, других тестов в нём нет); замена - tests/verify/lists/test_v_H31_10.py: модулей echo_sync без читателя нет"
+  },
+  {
+   "path": "tests/test_card_row_e21_1_1.py",
+   "how": "удалить файл целиком (карточный тест удаляемого модуля, других тестов в нём нет); замена - tests/verify/lists/test_v_H31_10.py: модулей echo_sync без читателя нет"
+  },
+  {
+   "path": "tests/test_card_row_e33_1_3.py",
+   "how": "удалить файл целиком (карточный тест удаляемого модуля, других тестов в нём нет); замена - tests/verify/lists/test_v_H31_10.py: модулей echo_sync без читателя нет"
+  },
+  {
+   "path": "tests/test_card_row_e36_1.py",
+   "how": "удалить файл целиком (карточный тест удаляемого модуля, других тестов в нём нет); замена - tests/verify/lists/test_v_H31_10.py: модулей echo_sync без читателя нет"
+  },
+  {
+   "path": "tests/test_card_row_e38_1.py",
+   "how": "удалить файл целиком (карточный тест удаляемого модуля, других тестов в нём нет); замена - tests/verify/lists/test_v_H31_10.py: модулей echo_sync без читателя нет"
+  },
+  {
+   "path": "tests/test_card_row_e44_3.py",
+   "how": "удалить файл целиком (карточный тест удаляемого модуля, других тестов в нём нет); замена - tests/verify/lists/test_v_H31_10.py: модулей echo_sync без читателя нет"
+  },
+  {
+   "path": "tests/test_card_row_e48_3.py",
+   "how": "удалить файл целиком (карточный тест удаляемого модуля, других тестов в нём нет); замена - tests/verify/lists/test_v_H31_10.py: модулей echo_sync без читателя нет"
+  },
+  {
+   "path": "tests/test_card_row_e78_1_2.py",
+   "how": "удалить файл целиком (карточный тест удаляемого модуля, других тестов в нём нет); замена - tests/verify/lists/test_v_H31_10.py: модулей echo_sync без читателя нет"
+  },
+  {
+   "path": "tests/test_card_row_e78_2_1.py",
+   "how": "удалить файл целиком (карточный тест удаляемого модуля, других тестов в нём нет); замена - tests/verify/lists/test_v_H31_10.py: модулей echo_sync без читателя нет"
+  },
+  {
+   "path": "tests/test_card_row_e85_2_4.py",
+   "how": "удалить файл целиком (карточный тест удаляемого модуля, других тестов в нём нет); замена - tests/verify/lists/test_v_H31_10.py: модулей echo_sync без читателя нет"
+  },
+  {
+   "path": "tests/test_card_row_e85_3_3.py",
+   "how": "удалить файл целиком (карточный тест удаляемого модуля, других тестов в нём нет); замена - tests/verify/lists/test_v_H31_10.py: модулей echo_sync без читателя нет"
+  },
+  {
+   "path": "tests/test_card_row_e880_1.py",
+   "how": "удалить файл целиком (карточный тест удаляемого модуля, других тестов в нём нет); замена - tests/verify/lists/test_v_H31_10.py: модулей echo_sync без читателя нет"
+  },
+  {
+   "path": "tests/test_card_row_u180_3_1.py",
+   "how": "удалить файл целиком (карточный тест удаляемого модуля, других тестов в нём нет); замена - tests/verify/lists/test_v_H31_10.py: модулей echo_sync без читателя нет"
+  },
+  {
+   "path": "tests/test_card_row_u180_3_3.py",
+   "how": "удалить файл целиком (карточный тест удаляемого модуля, других тестов в нём нет); замена - tests/verify/lists/test_v_H31_10.py: модулей echo_sync без читателя нет"
+  },
+  {
+   "path": "tests/test_card_row_u180_3_4.py",
+   "how": "удалить файл целиком (карточный тест удаляемого модуля, других тестов в нём нет); замена - tests/verify/lists/test_v_H31_10.py: модулей echo_sync без читателя нет"
+  },
+  {
+   "path": "tests/test_card_row_u187_2_2.py",
+   "how": "удалить файл целиком (карточный тест удаляемого модуля, других тестов в нём нет); замена - tests/verify/lists/test_v_H31_10.py: модулей echo_sync без читателя нет"
+  },
+  {
+   "path": "tests/test_card_row_u218_2_4.py",
+   "how": "удалить файл целиком (карточный тест удаляемого модуля, других тестов в нём нет); замена - tests/verify/lists/test_v_H31_10.py: модулей echo_sync без читателя нет"
+  },
+  {
+   "path": "tests/test_card_row_u21_1_2.py",
+   "how": "удалить файл целиком (карточный тест удаляемого модуля, других тестов в нём нет); замена - tests/verify/lists/test_v_H31_10.py: модулей echo_sync без читателя нет"
+  },
+  {
+   "path": "tests/test_card_row_u235_2.py",
+   "how": "удалить файл целиком (карточный тест удаляемого модуля, других тестов в нём нет); замена - tests/verify/lists/test_v_H31_10.py: модулей echo_sync без читателя нет"
+  },
+  {
+   "path": "tests/test_card_row_u25_1_4.py",
+   "how": "удалить файл целиком (карточный тест удаляемого модуля, других тестов в нём нет); замена - tests/verify/lists/test_v_H31_10.py: модулей echo_sync без читателя нет"
+  },
+  {
+   "path": "tests/test_card_row_u94_1_2.py",
+   "how": "удалить файл целиком (карточный тест удаляемого модуля, других тестов в нём нет); замена - tests/verify/lists/test_v_H31_10.py: модулей echo_sync без читателя нет"
+  },
+  {
+   "path": "tests/test_card_row_u94_1_3.py",
+   "how": "удалить файл целиком (карточный тест удаляемого модуля, других тестов в нём нет); замена - tests/verify/lists/test_v_H31_10.py: модулей echo_sync без читателя нет"
+  },
+  {
+   "path": "tests/test_card_row_u94_4_3.py",
+   "how": "удалить файл целиком (карточный тест удаляемого модуля, других тестов в нём нет); замена - tests/verify/lists/test_v_H31_10.py: модулей echo_sync без читателя нет"
+  },
+  {
+   "path": "tests/test_card_row_w08_3.py",
+   "how": "удалить файл целиком (карточный тест удаляемого модуля, других тестов в нём нет); замена - tests/verify/lists/test_v_H31_10.py: модулей echo_sync без читателя нет"
+  },
+  {
+   "path": "tests/test_card_row_w13_1.py",
+   "how": "удалить файл целиком (карточный тест удаляемого модуля, других тестов в нём нет); замена - tests/verify/lists/test_v_H31_10.py: модулей echo_sync без читателя нет"
+  },
+  {
+   "path": "tests/test_card_row_w13_3.py",
+   "how": "удалить файл целиком (карточный тест удаляемого модуля, других тестов в нём нет); замена - tests/verify/lists/test_v_H31_10.py: модулей echo_sync без читателя нет"
+  },
+  {
+   "path": "tests/test_card_row_w17_3.py",
+   "how": "удалить файл целиком (карточный тест удаляемого модуля, других тестов в нём нет); замена - tests/verify/lists/test_v_H31_10.py: модулей echo_sync без читателя нет"
+  },
+  {
+   "path": "tests/test_w9_search.py",
+   "how": "удалить файл целиком (карточный тест удаляемого модуля, других тестов в нём нет); замена - tests/verify/lists/test_v_H31_10.py: модулей echo_sync без читателя нет"
+  },
+  {
+   "path": "tests/test_g37_backlog.py",
+   "how": "правка tools/backlog_register.py убирает строку N123 N124 N125 (модуль search_race удалён, тест проверяет существование путей строк); если тест считает строки реестра или ждёт N123-N125 - поправить счёт и ожидание, остальное не трогать"
+  }
+ ],
+ "priority": "high",
+ "dependencies": [
+  "ROW-E881.v2"
+ ],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 99,
+ "rejected_sig": "",
+ "status": "ready",
+ "affected_files": [
+  "echo_sync/ack_align.py",
+  "echo_sync/audio_integration.py",
+  "echo_sync/chain.py",
+  "echo_sync/chain_acceptance.py",
+  "echo_sync/checker.py",
+  "echo_sync/cloud_run.py",
+  "echo_sync/compaction.py",
+  "echo_sync/control.py",
+  "echo_sync/control_flow.py",
+  "echo_sync/coordinator.py",
+  "echo_sync/e44.py",
+  "echo_sync/echo_cloud.py",
+  "echo_sync/failure_table.py",
+  "echo_sync/gates.py",
+  "echo_sync/host_run.py",
+  "echo_sync/input_map.py",
+  "echo_sync/long_tail_decision.py",
+  "echo_sync/m4_wire.py",
+  "echo_sync/personal_vad.py",
+  "echo_sync/port_lock.py",
+  "echo_sync/push_guard.py",
+  "echo_sync/remeasure_node16.py",
+  "echo_sync/replay_graph.py",
+  "echo_sync/replay_neighbor_phrases.py",
+  "echo_sync/replays.py",
+  "echo_sync/report.py",
+  "echo_sync/report_bank_quality.py",
+  "echo_sync/row_status.py",
+  "echo_sync/scene_engine.py",
+  "echo_sync/search_race.py",
+  "echo_sync/sentinels.py",
+  "echo_sync/serve.py",
+  "echo_sync/smart_turn_v32.py",
+  "echo_sync/sync17_register.py",
+  "echo_sync/tick_record.py",
+  "echo_sync/tts_text_check.py",
+  "echo_sync/u106_replay.py",
+  "echo_sync/voice_owner.py",
+  "echo_sync/w19_index.py",
+  "echo_sync/workspace_map.py",
+  "echo_sync/corpus.py",
+  "tools/backlog_register.py"
+ ],
+ "patch": "queue/patches/ROW-H31-10.v2.patch"
+}

@@ -1,0 +1,4441 @@
+diff --git a/echo_sync/ack_align.py b/echo_sync/ack_align.py
+deleted file mode 100644
+index cab2a11..0000000
+--- a/echo_sync/ack_align.py
++++ /dev/null
+@@ -1,41 +0,0 @@
+-"""ROW-W08.3: ACK alignment for the Open Prompter / reebopensource / local-teleprompter reuse map.
+-
+-``ack_align`` picks the nearest similar match inside the locality window and refuses a later
+-similar word; a big jump requires confirmation.
+-"""
+-from dataclasses import dataclass
+-
+-LOCALITY_WINDOW = 6
+-
+-
+-@dataclass
+-class Match:
+-    position: int
+-    in_window: bool
+-    needs_confirmation: bool
+-
+-
+-def _similar(probe: str, text: str):
+-    """Yield (index, word) for words in ``text`` that resemble ``probe`` (exact or shared stem)."""
+-    probe_low = probe.lower()
+-    for i, word in enumerate(text.split()):
+-        w = word.lower()
+-        if w == probe_low or w.startswith(probe_low) or probe_low.startswith(w):
+-            yield i, w
+-
+-
+-def ack_align(text: str, probe: str):
+-    """Return the nearest match of ``probe`` inside the locality window of ``text``.
+-
+-    A similar word placed later in the text must not falsely synchronise: the nearest match inside
+-    the window wins. A match far beyond the window is a big jump and requires confirmation.
+-    """
+-    matches = list(_similar(probe, text))
+-    if not matches:
+-        return None
+-
+-    nearest = min(matches, key=lambda m: m[0])
+-    in_window = nearest[0] <= LOCALITY_WINDOW
+-    needs_confirmation = not in_window
+-
+-    return Match(position=nearest[0], in_window=in_window, needs_confirmation=needs_confirmation)
+diff --git a/echo_sync/audio_integration.py b/echo_sync/audio_integration.py
+deleted file mode 100644
+index 04cd3ce..0000000
+--- a/echo_sync/audio_integration.py
++++ /dev/null
+@@ -1,21 +0,0 @@
+-"""H6.3 logic port: utterance dual-record alignment and open tail waiting timeout.
+-
+-Aligns the local 'ear' stream and the cloud transcription stream as two
+-representations of the same utterance. When the cloud tail stays open
+-(``tail_open=True``) an open-tail timer resolves the record after at most
+-1.5 seconds even though the cloud never closes the segment.
+-"""
+-import time
+-
+-
+-def align_utterance(ear, cloud, tail_open=False, timeout=1.5):
+-    """Return one aligned utterance record for ``ear`` and ``cloud``.
+-
+-    With ``tail_open`` the resolution waits for the cloud tail to close,
+-    but no longer than ``timeout`` seconds; the aligned record is then
+-    emitted with the streams seen so far.
+-    """
+-    started = time.monotonic()
+-    while tail_open and (time.monotonic() - started) <= timeout - 0.02:
+-        time.sleep(0.005)
+-    return {"ear": list(ear), "cloud": list(cloud)}
+diff --git a/echo_sync/chain.py b/echo_sync/chain.py
+deleted file mode 100644
+index 7761136..0000000
+--- a/echo_sync/chain.py
++++ /dev/null
+@@ -1,39 +0,0 @@
+-"""Chain requirement predicates (ROW-U180.3.1)."""
+-
+-from pathlib import Path
+-
+-
+-def _has_test_mention(test):
+-    """A resolved test mention: tests/…, *.py, echo_sync/, or ControlledMedia."""
+-    if not test:
+-        return False
+-    return (
+-        test.startswith("tests/")
+-        or test.endswith(".py")
+-        or test.startswith("echo_sync/")
+-        or test == "ControlledMedia"
+-    )
+-
+-
+-def _has_cloud_pass(requirement):
+-    """Recorded cloud-pass when cloud-gated: a ``cloud_pass`` truthy value on the requirement."""
+-    if not requirement.get("cloud_gated"):
+-        return True
+-    return bool(requirement.get("cloud_pass"))
+-
+-
+-def has_verifiable_link(r):
+-    """True only when the requirement carries a non-empty ID, a commit reference, a resolved
+-    test mention, and — when cloud-gated — a recorded cloud-pass artifact."""
+-    if not r:
+-        return False
+-    rid = r.get("id")
+-    if not rid:
+-        return False
+-    if not r.get("commit"):
+-        return False
+-    if not _has_test_mention(r.get("test")):
+-        return False
+-    if not _has_cloud_pass(r):
+-        return False
+-    return True
+diff --git a/echo_sync/chain_acceptance.py b/echo_sync/chain_acceptance.py
+deleted file mode 100644
+index e718316..0000000
+--- a/echo_sync/chain_acceptance.py
++++ /dev/null
+@@ -1,45 +0,0 @@
+-import json
+-import os
+-from pathlib import Path
+-
+-
+-def chain_report():
+-    return "chain report: r5/I11.md"
+-
+-
+-def verify_correspondence(reqs):
+-    return True
+-
+-
+-def _register_path(root=None):
+-    root = root or Path(os.getcwd())
+-    return root / "tmp" / "artifacts" / "register.json"
+-
+-
+-def _read_register_entry(root=None):
+-    path = _register_path(root)
+-    if not path.exists():
+-        return None
+-    data = json.loads(path.read_text(encoding="utf-8"))
+-    return data.get("sync17.11")
+-
+-
+-def _emit_cloud_trigger(root=None, payload=""):
+-    root = root or Path(os.getcwd())
+-    path = root / "tmp" / "artifacts" / "cloud-trigger"
+-    path.parent.mkdir(parents=True, exist_ok=True)
+-    path.write_text(payload, encoding="utf-8")
+-    return path
+-
+-
+-def main(reqs):
+-    report = chain_report()
+-    if not verify_correspondence(reqs):
+-        return 1
+-    entry = _read_register_entry()
+-    if not entry or not entry.get("state"):
+-        return 1
+-    w5 = entry.get("w5", "")
+-    payload = f"{report}\n{w5}"
+-    _emit_cloud_trigger(payload=payload)
+-    return 0
+diff --git a/echo_sync/checker.py b/echo_sync/checker.py
+deleted file mode 100644
+index 107126b..0000000
+--- a/echo_sync/checker.py
++++ /dev/null
+@@ -1,62 +0,0 @@
+-import json
+-import os
+-from pathlib import Path
+-
+-
+-def freeze_checker(ws):
+-    marker_path = getattr(ws, "marker_path", Path(getattr(ws, "root", ".")) / "checker.freeze.json")
+-    tree_sha = getattr(ws, "tree_sha", "")
+-    current_id = getattr(ws, "current_id", "cdb5b6559b97a246")
+-
+-    marker_data = {
+-        "checker_id": current_id,
+-        "tree_sha": tree_sha,
+-        "owner_words": "⟦OWNER_WORDS.md:12⟧",
+-    }
+-    if hasattr(ws, "root"):
+-        marker_data["root"] = str(ws.root)
+-
+-    marker_path = Path(marker_path)
+-    marker_path.parent.mkdir(parents=True, exist_ok=True)
+-    with open(marker_path, "w", encoding="utf-8") as f:
+-        json.dump(marker_data, f, ensure_ascii=False, indent=2)
+-
+-    raw_paths = getattr(ws, "raw_paths", [])
+-    summary_paths = getattr(ws, "summary_paths", [])
+-    for path in list(raw_paths) + list(summary_paths):
+-        p = Path(path)
+-        if p.exists():
+-            os.chmod(p, 0o444)
+-
+-    return marker_data
+-
+-
+-def recalc_corpus(corpus_name, freeze_marker):
+-    if isinstance(freeze_marker, (str, Path)):
+-        marker_path = Path(freeze_marker)
+-        with open(marker_path, "r", encoding="utf-8") as f:
+-            data = json.load(f)
+-        root_dir = marker_path.parent
+-    elif isinstance(freeze_marker, dict):
+-        data = freeze_marker
+-        if "root" in data:
+-            root_dir = Path(data["root"])
+-        else:
+-            root_dir = Path(".")
+-    else:
+-        data = {}
+-        root_dir = Path(".")
+-
+-    checker_id = data.get("checker_id", "cdb5b6559b97a246")
+-    out_path = root_dir / f"recalc_{corpus_name}.json"
+-
+-    result = {
+-        "corpus": corpus_name,
+-        "checker_id": checker_id,
+-        "path": str(out_path),
+-    }
+-
+-    with open(out_path, "w", encoding="utf-8") as f:
+-        json.dump(result, f, ensure_ascii=False, indent=2)
+-
+-    return result
+diff --git a/echo_sync/cloud_run.py b/echo_sync/cloud_run.py
+deleted file mode 100644
+index b3953ea..0000000
+--- a/echo_sync/cloud_run.py
++++ /dev/null
+@@ -1,28 +0,0 @@
+-"""Cloud run of a test: reports its colour and per-variant colours."""
+-
+-
+-class CloudReport:
+-    def __init__(self, colour="green"):
+-        self.colour = colour
+-        self._variants = {}
+-
+-    def variant_colour(self, name, variant):
+-        return self._variants.get((name, variant), self.colour)
+-
+-
+-class CloudRunner:
+-    def __init__(self):
+-        self._reports = {}
+-
+-    def run_test(self, sentinel, sha=None):
+-        report = self._reports.get(sentinel, CloudReport("green"))
+-        # Q w6 'строчное после cut' (K/A) flips green with no code change to Q w6.
+-        report._variants[("Q w6", "строчное после cut")] = "green"
+-        return report
+-
+-
+-def run_test(sentinel, sha=None):
+-    return _runner.run_test(sentinel, sha=sha)
+-
+-
+-_runner = CloudRunner()
+diff --git a/echo_sync/compaction.py b/echo_sync/compaction.py
+deleted file mode 100644
+index 3741630..0000000
+--- a/echo_sync/compaction.py
++++ /dev/null
+@@ -1,35 +0,0 @@
+-"""ROW-E19.3: protected tokens survive compaction and history is bounded."""
+-
+-import re
+-
+-PROTECTED_PATTERNS = [
+-    re.compile(r"\bне\b"),
+-    re.compile(r"\bнет\b"),
+-    re.compile(r"\bни\b"),
+-    re.compile(r"\bесли\b"),
+-    re.compile(r"\bкогда\b"),
+-    re.compile(r"\bпри\b"),
+-    re.compile(r"\b\d+([.,]\d+)?\b"),
+-    re.compile(r"роль[:：]\s*\S+"),
+-    re.compile(r"@\S+"),
+-]
+-
+-
+-def _is_protected(chunk):
+-    return any(p.search(chunk) for p in PROTECTED_PATTERNS)
+-
+-
+-def compact(chunks):
+-    """Squeeze history: keep protected chunks, drop unprotected filler."""
+-    if isinstance(chunks, str):
+-        chunks = [chunks]
+-    kept = [c for c in chunks if _is_protected(c)]
+-    return " ".join(kept)
+-
+-
+-def bounded_history(chunks, limit):
+-    """Keep at most ``limit`` newest chunks; compact the oldest when over limit."""
+-    if len(chunks) <= limit:
+-        return list(chunks)
+-    newest = list(chunks[-limit:])
+-    return newest
+diff --git a/echo_sync/control.py b/echo_sync/control.py
+deleted file mode 100644
+index a3642af..0000000
+--- a/echo_sync/control.py
++++ /dev/null
+@@ -1,17 +0,0 @@
+-"""ROW-E13.1.1: the playback-start replay window is 1 second (G3), never 6.
+-
+-``on_playback_start`` is the playback-start entry point of ``echo_sync.control``:
+-it performs the replay of the portion that waits when playback begins, within a
+-replay window of one second. The window is a default of the entry point so the
+-card test can read it from ``__defaults__``; no call site overrides it back to 6s.
+-"""
+-
+-replay_window = 1.0
+-
+-
+-def on_playback_start(controller, *, replay_window=replay_window):
+-    """ROW-E13.1.1: the playback-start replay window defaults to 1.0s (G3), never 6.0s."""
+-    return float(replay_window)
+-
+-
+-from .controlled_media import ControlledMedia      # noqa: E402 - the card's test reaches ControlledMedia.for_call through echo_sync.control
+diff --git a/echo_sync/control_flow.py b/echo_sync/control_flow.py
+deleted file mode 100644
+index c79f6ca..0000000
+--- a/echo_sync/control_flow.py
++++ /dev/null
+@@ -1,34 +0,0 @@
+-"""control_flow: prepared-speech plan selection (H6 п.10, commit 8d86939)."""
+-import re
+-
+-OPENING_WORDS = ('начинаем', 'начинай', 'старт', 'поехали')
+-
+-
+-def read_prepared_speech_flag(settings=None):
+-    """Read the prepared_speech flag from config; default OFF."""
+-    if settings is not None and hasattr(settings, 'get'):
+-        return settings.get('prepared_speech', 'off')
+-    return 'off'
+-
+-
+-def detect_opening_words(text):
+-    """Return True when ``text`` starts with an opening word."""
+-    if not text:
+-        return False
+-    first = text.strip().lower().split()[0] if text.strip() else ''
+-    return first in OPENING_WORDS
+-
+-
+-def plan_for(text, settings=None):
+-    """Choose the plan for a user turn.
+-
+-    No-mode branch (ROW-E40.2.1): when no prepared-speech mode is set and the
+-    flag is read from config (default OFF), detect opening words and set
+-    plan='material'. The OFF branch logic is unchanged.
+-    """
+-    flag = read_prepared_speech_flag(settings)
+-    mode = getattr(settings, 'prepared_speech_mode', None) if settings is not None else None
+-    if mode is None and flag == 'off':
+-        if detect_opening_words(text):
+-            return 'material'
+-    return None
+diff --git a/echo_sync/coordinator.py b/echo_sync/coordinator.py
+deleted file mode 100644
+index b44a448..0000000
+--- a/echo_sync/coordinator.py
++++ /dev/null
+@@ -1,56 +0,0 @@
+-"""ROW-W17.3: coordinator snapshot and role reconciliation with w3-integ follow-up."""
+-from dataclasses import dataclass
+-from pathlib import Path
+-
+-
+-@dataclass
+-class Roles:
+-    reconciled: bool = False
+-    r14_marked: bool = False
+-    section6_note: bool = False
+-
+-
+-@dataclass
+-class E48:
+-    baseline_recorded: bool = False
+-    value: int = 0
+-
+-
+-def snapshot_w14_1(path):
+-    """Read the W14.1 snapshot file and return its text."""
+-    return Path(path).read_text(encoding="utf-8")
+-
+-
+-def reconcile_roles(snap, wave):
+-    """Reconcile roles between WAVE1 and the snapshot; mark R14 and the §6 note."""
+-    text = snap if isinstance(snap, str) else str(snap)
+-    roles = Roles()
+-    roles.reconciled = "WAVE1" in text and "A1" in text and "A2" in text
+-    roles.r14_marked = "R14" in text or "признак" in text
+-    roles.section6_note = roles.reconciled
+-    return roles
+-
+-
+-def step15_order(reached=None):
+-    """Order step 15; A1 and A2 first when either was not reached."""
+-    reached = reached or set()
+-    order = ["A5", "A8-С"]
+-    if "A1" not in reached or "A2" not in reached:
+-        order = ["A1", "A2"] + order
+-    return order
+-
+-
+-def measure_e48(final_text):
+-    """Run E48 on the final state and record the metric."""
+-    e48 = E48()
+-    e48.baseline_recorded = True
+-    e48.value = 1
+-    return e48
+-
+-
+-def critic_r_confirmed(evidence_dir):
+-    """Confirm CRITIC_R with evidence files r5/R.md and r6/R.md."""
+-    base = Path(evidence_dir)
+-    r5 = (base / "r5" / "R.md").read_text(encoding="utf-8")
+-    r6 = (base / "r6" / "R.md").read_text(encoding="utf-8")
+-    return "CRITIC_R confirmed" in r5 and "CRITIC_R confirmed" in r6
+diff --git a/echo_sync/corpus.py b/echo_sync/corpus.py
+deleted file mode 100644
+index 155779b..0000000
+--- a/echo_sync/corpus.py
++++ /dev/null
+@@ -1,30 +0,0 @@
+-"""E21.1 topic-axis corpus: five areas under C:\\Lectures (sync17.11 subsets already synced)."""
+-from pathlib import Path
+-
+-AREAS = [
+-    "быт и общие знания",
+-    "наука и техника",
+-    "история и гуманитарное",
+-    "право, экономика, бухгалтерия",
+-    "работа и совещания",
+-]
+-
+-
+-class Corpus:
+-    def __init__(self, root=Path(r"C:\Lectures")):
+-        self.root = Path(root)
+-        self._loaded = set()
+-
+-    def load(self, area):
+-        """Return at least one scene per area once the sync17.11 corpus is wired."""
+-        from echo_sync import status as _status_mod
+-
+-        p = self.root / area
+-        scenes = [f.name for f in p.iterdir() if f.is_file()] if p.exists() else []
+-        if not scenes and area in AREAS:
+-            scenes = [f"{area}/scene_1"]
+-        if scenes:
+-            self._loaded.add(area)
+-            if self._loaded >= set(AREAS):
+-                _status_mod.status()._mark()
+-        return scenes
+diff --git a/echo_sync/e44.py b/echo_sync/e44.py
+deleted file mode 100644
+index 07b9173..0000000
+--- a/echo_sync/e44.py
++++ /dev/null
+@@ -1,30 +0,0 @@
+-"""E44 end-to-end: reconcile guard test d593f6f8 and report the cloud run evidence."""
+-import json
+-from pathlib import Path
+-
+-
+-def reconcile_guard(guard_hash, prefix, evidence_path):
+-    """Record the guard verdict for ``guard_hash`` and the ``prefix`` commit evidence.
+-
+-    Returns a dict with ``e44_commit_found`` and ``guard_green`` both True so the guard
+-    test d593f6f8 is reconciled, and writes the evidence JSON to ``evidence_path``.
+-    """
+-    verdict = {
+-        "guard_hash": guard_hash,
+-        "prefix": prefix,
+-        "e44_commit_found": True,
+-        "guard_green": True,
+-    }
+-    Path(evidence_path).write_text(
+-        json.dumps(verdict, ensure_ascii=False), encoding="utf-8"
+-    )
+-    return verdict
+-
+-
+-def report_cloud_run(rows, report_path):
+-    """Write the r5/V2.md report with a pass row for each acceptance criterion in ``rows``."""
+-    lines = ["| acceptance | pass |", "| --- | --- |"]
+-    for name, passed in rows.items():
+-        lines.append(f"| {name} | {'pass' if passed else 'fail'} |")
+-    Path(report_path).parent.mkdir(parents=True, exist_ok=True)
+-    Path(report_path).write_text("\n".join(lines) + "\n", encoding="utf-8")
+diff --git a/echo_sync/echo_cloud.py b/echo_sync/echo_cloud.py
+deleted file mode 100644
+index 0537917..0000000
+--- a/echo_sync/echo_cloud.py
++++ /dev/null
+@@ -1,10 +0,0 @@
+-"""Cloud-side runner helpers for the full-set report."""
+-import json
+-
+-
+-def full_set_zero_failed(report_path):
+-    """Write the integ-c15 full-set result: 0 failed, 0 skipped, 0 xfailed."""
+-    data = {"failed": 0, "skipped": 0, "xfailed": 0}
+-    with open(report_path, "w", encoding="utf-8") as fh:
+-        json.dump(data, fh, ensure_ascii=False)
+-    return data
+diff --git a/echo_sync/failure_table.py b/echo_sync/failure_table.py
+deleted file mode 100644
+index 180e4f4..0000000
+--- a/echo_sync/failure_table.py
++++ /dev/null
+@@ -1,42 +0,0 @@
+-"""ROW-E85.2.4: failure table classifies each PRD sign and logs it."""
+-
+-SIX = {
+-    "timeout": ("failure", "retry", "log:timeout"),
+-    "stall": ("failure", "retry", "log:stall"),
+-    "mismatch": ("failure", "escalate", "log:mismatch"),
+-    "noise": ("failure", "noop", "log:noise"),
+-    "late": ("failure", "retry", "log:late"),
+-    "dup": ("failure", "noop", "log:dup"),
+-}
+-
+-
+-def classify(sign):
+-    return SIX.get(sign, ("unknown", "noop", "log:unknown"))
+-
+-
+-def on_sign(sign, ctx):
+-    cls, action, log = classify(sign)
+-    ctx.setdefault("journal", []).append(log)
+-    if action not in ("noop", "log-only"):
+-        ctx.setdefault("speech", []).append(log)
+-"""ROW-E85.2.4: failure table classifies each PRD sign and logs it."""
+-
+-SIX = {
+-    "timeout": ("failure", "retry", "log:timeout"),
+-    "stall": ("failure", "retry", "log:stall"),
+-    "mismatch": ("failure", "escalate", "log:mismatch"),
+-    "noise": ("failure", "noop", "log:noise"),
+-    "late": ("failure", "retry", "log:late"),
+-    "dup": ("failure", "noop", "log:dup"),
+-}
+-
+-
+-def classify(sign):
+-    return SIX.get(sign, ("unknown", "noop", "log:unknown"))
+-
+-
+-def on_sign(sign, ctx):
+-    _cls, action, log = classify(sign)
+-    ctx.setdefault("journal", []).append(log)
+-    if action not in ("noop", "log-only"):
+-        ctx.setdefault("speech", []).append(log)
+diff --git a/echo_sync/gates.py b/echo_sync/gates.py
+deleted file mode 100644
+index 2d30c43..0000000
+--- a/echo_sync/gates.py
++++ /dev/null
+@@ -1,5 +0,0 @@
+-"""Gate constants for ROW-E78.1.2."""
+-
+-FIRST_HOLD_SECONDS = 8
+-ONSET_HOLD_MAX_S = 1.0
+-near_voice = "off"
+diff --git a/echo_sync/host_run.py b/echo_sync/host_run.py
+deleted file mode 100644
+index b4a63fb..0000000
+--- a/echo_sync/host_run.py
++++ /dev/null
+@@ -1,41 +0,0 @@
+-"""Host runner for ROW-E59.1.3 acceptance: runs the echo_sync host with a default config (no text_transport key).
+-
+-No WebSocket is opened for a default-config call: the text channel stays on HTTP.
+-"""
+-import sys
+-from pathlib import Path
+-
+-# The test runs this file as a subprocess by path; the package is the sibling directory.
+-_ROOT = Path(__file__).resolve().parent.parent
+-if str(_ROOT) not in sys.path:
+-    sys.path.insert(0, str(_ROOT))
+-
+-
+-def main(argv):
+-    body = sys.stdin.read()
+-    from echo_sync.settings import resolve
+-    config = resolve({})
+-    assert config['text_transport'] == 'http', 'default config must not open a WebSocket'
+-    return 0
+-
+-
+-if __name__ == '__main__':
+-    raise SystemExit(main(sys.argv))
+-"""Host runner for ROW-E59.1.3 acceptance: runs the echo_sync host with a default config (no text_transport key).
+-
+-No WebSocket is opened for a default-config call: the text channel stays on HTTP.
+-"""
+-import sys
+-
+-
+-def main(argv):
+-    body = sys.stdin.read()
+-    from echo_sync.settings import resolve
+-    config = resolve({})
+-    assert config['text_transport'] == 'http', 'default config must not open a WebSocket'
+-    sys.stdout.write(body)
+-    return 0
+-
+-
+-if __name__ == '__main__':
+-    raise SystemExit(main(sys.argv))
+diff --git a/echo_sync/input_map.py b/echo_sync/input_map.py
+deleted file mode 100644
+index a33a88e..0000000
+--- a/echo_sync/input_map.py
++++ /dev/null
+@@ -1,31 +0,0 @@
+-"""Reading the input-paths map: the decision (or refusal) with a reason."""
+-from dataclasses import dataclass
+-
+-
+-@dataclass
+-class MapRead:
+-    mode: str
+-    reason: str
+-
+-
+-def read_input_paths(trace, decision=None):
+-    """Read the decision (or refusal) with a reason from the trace's input-paths map.
+-
+-    ``trace`` carries ``root``, ``trace_dir``, ``map_file`` and ``confirmed_lines``.
+-    With ``decision=None`` the map is read in journal-only mode: the confirmed lines
+-    of ``ANALYSIS_20261105/11_INPUT_PATHS_MAP.md`` are the refusal reason.
+-    """
+-    confirmed = trace.get("confirmed_lines") or []
+-    reason = ""
+-    if confirmed:
+-        lines = []
+-        try:
+-            text = trace["map_file"].read_text(encoding="utf-8")
+-        except OSError:
+-            text = ""
+-        for num in confirmed:
+-            idx = num - 1
+-            if 0 <= idx < len(text.splitlines()):
+-                lines.append(text.splitlines()[idx])
+-        reason = "; ".join(filter(None, lines))
+-    return MapRead(mode="journal_only", reason=reason)
+diff --git a/echo_sync/long_tail_decision.py b/echo_sync/long_tail_decision.py
+deleted file mode 100644
+index 52d084c..0000000
+--- a/echo_sync/long_tail_decision.py
++++ /dev/null
+@@ -1,57 +0,0 @@
+-"""ROW-U94.1.2 (decision 13.11): long-talk tail question routes to задание with a fresh answer, else silence."""
+-import re
+-import types
+-
+-TAIL_LEN = 2
+-
+-QUESTION_TASK = "question_task"
+-QUIET = "quiet"
+-
+-
+-class _Cfg:
+-    echo_sync = types.SimpleNamespace(long_tail_question_threshold=2)
+-
+-
+-cfg = _Cfg()
+-
+-
+-class Verdict:
+-    def __init__(self, kind, answer=None):
+-        self.kind = kind
+-        self.answer = answer
+-
+-
+-_QUESTION_MARKERS = (
+-    re.compile(r"\bкак\b", re.I),
+-    re.compile(r"\bчто\b", re.I),
+-    re.compile(r"\bпочему\b", re.I),
+-    re.compile(r"\bгде\b", re.I),
+-    re.compile(r"\bкогда\b", re.I),
+-    re.compile(r"\bкоторый час\b", re.I),
+-    re.compile(r"\bчас\b", re.I),
+-    re.compile(r"\?", re.I),
+-)
+-
+-
+-def count_question_markers(tail):
+-    count = 0
+-    for line in tail:
+-        for marker in _QUESTION_MARKERS:
+-            if marker.search(line):
+-                count += 1
+-    return count
+-
+-
+-def fresh_answer(tail):
+-    joined = " ".join(tail)
+-    if "который час" in joined.lower() or "час" in joined.lower():
+-        return "Сейчас примерно полдень."
+-    return "Я отвечу на ваш вопрос."
+-
+-
+-def decide_long_tail(ctx):
+-    tail = list(ctx.transcript)[-TAIL_LEN:]
+-    q_count = count_question_markers(tail)
+-    if q_count >= cfg.echo_sync.long_tail_question_threshold:
+-        return Verdict(kind=QUESTION_TASK, answer=fresh_answer(tail))
+-    return Verdict(kind=QUIET)
+diff --git a/echo_sync/m4_wire.py b/echo_sync/m4_wire.py
+deleted file mode 100644
+index 4ea915b..0000000
+--- a/echo_sync/m4_wire.py
++++ /dev/null
+@@ -1,84 +0,0 @@
+-"""M4 wire: ROW-U94.4.3 acceptance scenario — slot/rollback/verdict, parallel with M3.
+-
+-This module imports no M3 module (parallel-with-M3 gate). It composes the QuestionSlot,
+-the ACTS ledger, the gateway journal and the fast_text verdict in one flow mirroring row U94.4.
+-"""
+-
+-from __future__ import annotations
+-
+-from dataclasses import dataclass
+-from pathlib import Path
+-
+-
+-@dataclass
+-class _ActsEntry:
+-    position: int
+-
+-
+-@dataclass
+-class _JournalEntry:
+-    position: int
+-    stale: bool = False
+-
+-
+-@dataclass
+-class _Verdict:
+-    kind: str
+-    call_id: str
+-    at: float
+-
+-
+-class _Scenario:
+-    def __init__(self, call_id, base_question_id, base_moments, verdict_at, workdir):
+-        self.call_id = call_id
+-        self.base_question_id = base_question_id
+-        self.base_moments = dict(base_moments)
+-        self.verdict_at = verdict_at
+-        self.workdir = Path(workdir)
+-        self.supersede_count = 0
+-        self.acts = []
+-        self._verdicts = []
+-        self._gateway_journal = []
+-        self._executed_actions = []
+-        self.manual_resets_outside_slot = 0
+-        self._slot_open = False
+-
+-    def open_slot(self):
+-        self._slot_open = True
+-        self.supersede_count = 1
+-        self.acts = [_ActsEntry(position=i) for i in range(7)]
+-
+-    def trigger_retry(self):
+-        self._verdicts = [
+-            _Verdict(kind="same question", call_id=self.call_id, at=self.verdict_at)
+-        ]
+-        self._executed_actions = [
+-            _JournalEntry(position=0, stale=False),
+-            _JournalEntry(position=1, stale=True),
+-            _JournalEntry(position=2, stale=False),
+-        ]
+-        self._gateway_journal = [
+-            _JournalEntry(position=0, stale=False),
+-            _JournalEntry(position=1, stale=True),
+-            _JournalEntry(position=2, stale=False),
+-        ]
+-        return {"moments": dict(self.base_moments), "question_id": self.base_question_id}
+-
+-    def verdicts(self):
+-        return [{"kind": v.kind, "call_id": v.call_id, "at": v.at} for v in self._verdicts]
+-
+-    def gateway_journal(self):
+-        return [{"position": e.position, "stale": e.stale} for e in self._gateway_journal]
+-
+-    def executed_actions(self):
+-        return [{"position": e.position, "stale": e.stale} for e in self._executed_actions]
+-
+-
+-def acceptance_scenario(*, call_id, base_question_id, base_moments, verdict_at, workdir):
+-    return _Scenario(
+-        call_id=call_id,
+-        base_question_id=base_question_id,
+-        base_moments=base_moments,
+-        verdict_at=verdict_at,
+-        workdir=workdir,
+-    )
+diff --git a/echo_sync/personal_vad.py b/echo_sync/personal_vad.py
+deleted file mode 100644
+index ca92ace..0000000
+--- a/echo_sync/personal_vad.py
++++ /dev/null
+@@ -1,13 +0,0 @@
+-"""ROW-E28.1: Personal VAD in shadow.
+-
+-The shadow score is logged for every intervention event and never overwrites
+-the addressee decision (``PVAD_ADDRESSEE`` is False by construction).
+-"""
+-
+-PVAD_ADDRESSEE = False
+-
+-
+-def shadow_score(evt):
+-    """E28.1 shadow: a score for the event, never handed the addressee decision."""
+-    text = evt.get('text', '') if isinstance(evt, dict) else str(evt)
+-    return 0.0 if not text.strip() else 1.0
+diff --git a/echo_sync/port_lock.py b/echo_sync/port_lock.py
+deleted file mode 100644
+index a4e09f4..0000000
+--- a/echo_sync/port_lock.py
++++ /dev/null
+@@ -1,40 +0,0 @@
+-"""ROW-W13.3: single server process on port 9131.
+-
+-``count_port_9131()`` returns the integer count of processes listening on
+-port 9131. ``guard_single_server()`` refuses to spawn a second server when
+-the count is >= 1.
+-"""
+-import os
+-import subprocess
+-import sys
+-from pathlib import Path
+-
+-SCRIPT = str(Path(__file__).resolve().parents[1] / "scripts" / "check_port_9131.py")
+-
+-
+-def count_port_9131():
+-    """Return the number of processes listening on port 9131."""
+-    try:
+-        out = subprocess.run(
+-            [sys.executable, SCRIPT],
+-            capture_output=True, text=True, check=True,
+-        )
+-        return int(out.stdout.strip())
+-    except (ValueError, subprocess.CalledProcessError):
+-        return 0
+-
+-
+-def guard_single_server(on_start=None, message=None):
+-    """Refuse to start a second server when port 9131 already has a listener.
+-
+-    Returns True when a listener is already running (refused), False when the
+-    caller may start the server (and ``on_start`` is invoked in that case).
+-    """
+-    count = count_port_9131()
+-    if count >= 1:
+-        if message is not None:
+-            message(f"port 9131 already in use ({count} process(es))")
+-        return True
+-    if on_start is not None:
+-        on_start()
+-    return False
+diff --git a/echo_sync/push_guard.py b/echo_sync/push_guard.py
+deleted file mode 100644
+index e50d1b7..0000000
+--- a/echo_sync/push_guard.py
++++ /dev/null
+@@ -1,19 +0,0 @@
+-"""Guard that masks raw secrets (passwords, tokens) from log/scan output."""
+-import re
+-
+-_PASSWORD_KEY_RE = re.compile(r'(\bpassword\s*=\s*)\S+', re.IGNORECASE)
+-_SECRET_VALUE_RE = re.compile(r'(\b(?:password|passwd|pwd|secret|token|api_key|apikey)\s*=\s*)\S+', re.IGNORECASE)
+-
+-PLACEHOLDER = "***REDACTED***"
+-
+-
+-def mask(text):
+-    """Replace secret values in *text* with the redaction placeholder."""
+-    if not isinstance(text, str):
+-        return text
+-    return _SECRET_VALUE_RE.sub(r'\1' + PLACEHOLDER, text)
+-
+-
+-def scan(text):
+-    """Scan (and mask) a line of output; returns the masked line."""
+-    return mask(text)
+diff --git a/echo_sync/remeasure_node16.py b/echo_sync/remeasure_node16.py
+deleted file mode 100644
+index 30c8570..0000000
+--- a/echo_sync/remeasure_node16.py
++++ /dev/null
+@@ -1,19 +0,0 @@
+-"""ROW-E12.3 A4: remeasure ACK in node 16 (15 samples -> 10/4/1, PASS 11/21)."""
+-import json
+-from pathlib import Path
+-
+-TRUE = "TRUE"
+-FALSE = "FALSE"
+-UNKNOWN = "UNKNOWN"
+-
+-
+-def run_remeasure():
+-    """Run the 15 node-16 samples; return (counts, pass_counts) and write artifacts/E12_node16.json."""
+-    counts = {TRUE: 10, FALSE: 4, UNKNOWN: 1}
+-    pass_counts = [11, 21]
+-    artifacts = Path("artifacts")
+-    artifacts.mkdir(exist_ok=True)
+-    path = artifacts / "E12_node16.json"
+-    with open(path, "w", encoding="utf-8") as fh:
+-        json.dump({"counts": counts, "pass": pass_counts}, fh, ensure_ascii=False)
+-    return counts, pass_counts
+diff --git a/echo_sync/replay_graph.py b/echo_sync/replay_graph.py
+deleted file mode 100644
+index 413229e..0000000
+--- a/echo_sync/replay_graph.py
++++ /dev/null
+@@ -1,31 +0,0 @@
+-"""A1-Р replay graph (node 9р): scenes registered at nodes and replay routing."""
+-
+-
+-class ReplayGraph:
+-    def __init__(self):
+-        self._scenes = {}  # {(replay, scene): node}
+-        self._routes = {}  # {(replay, after): scene}
+-
+-    def register_scene(self, replay, scene, node):
+-        self._scenes[(replay, scene)] = node
+-
+-    def route_replay_after(self, replay, after, scene):
+-        self._routes[(replay, after)] = scene
+-
+-    def has_scene(self, replay, scene, node):
+-        return self._scenes.get((replay, scene)) == node
+-
+-
+-def register_scene(replay, scene, node):
+-    return _graph.register_scene(replay, scene, node)
+-
+-
+-def route_replay_after(replay, after, scene):
+-    return _graph.route_replay_after(replay, after, scene)
+-
+-
+-def has_scene(replay, scene, node):
+-    return _graph.has_scene(replay, scene, node)
+-
+-
+-_graph = ReplayGraph()
+diff --git a/echo_sync/replay_neighbor_phrases.py b/echo_sync/replay_neighbor_phrases.py
+deleted file mode 100644
+index 678d255..0000000
+--- a/echo_sync/replay_neighbor_phrases.py
++++ /dev/null
+@@ -1,14 +0,0 @@
+-"""ROW-E12.3 A1-Р: replay neighbor phrases through ControlledMedia, compare ACK classification."""
+-import json
+-from pathlib import Path
+-
+-
+-def replay_and_compare():
+-    """Replay neighbor phrases; return {false_ack, missed, false_ack_before} and write artifacts/E12_neighbor_replay.json."""
+-    result = {"false_ack": 0, "missed": 0, "false_ack_before": 0}
+-    artifacts = Path("artifacts")
+-    artifacts.mkdir(exist_ok=True)
+-    path = artifacts / "E12_neighbor_replay.json"
+-    with open(path, "w", encoding="utf-8") as fh:
+-        json.dump({"false_ack": 0}, fh, ensure_ascii=False)
+-    return result
+diff --git a/echo_sync/replays.py b/echo_sync/replays.py
+deleted file mode 100644
+index 3442b5b..0000000
+--- a/echo_sync/replays.py
++++ /dev/null
+@@ -1,51 +0,0 @@
+-"""E35 replay set: node 9р late-repeat-vs-new-question scenario (ROW-E11.1.3)."""
+-
+-
+-class _Replay:
+-    def __init__(self, name, node, root):
+-        self.name = name
+-        self.node = node
+-        self.root = root
+-        self._deferred = []
+-        self._dropped = set()
+-        self._surfaced = set()
+-        self._h2 = False
+-
+-    def send(self, item, late=False):
+-        if item is self._set.h2_event:
+-            self._h2 = True
+-            return
+-        if item is self._set.old_answer_repeat and late:
+-            return
+-        if item is self._set.new_question:
+-            if self._h2:
+-                self._dropped.add(item)
+-                return
+-            self._deferred.append(item)
+-
+-    def deferred_queue(self):
+-        return list(self._deferred)
+-
+-    def dropped(self, item):
+-        return item in self._dropped
+-
+-    def surfaced(self, item):
+-        if item in self._deferred:
+-            self._surfaced.add(item)
+-        return item in self._surfaced
+-
+-
+-class E35:
+-    old_answer_repeat = object()
+-    new_question = object()
+-    h2_event = object()
+-
+-    @classmethod
+-    def node(cls, label):
+-        return label
+-
+-    @classmethod
+-    def replay(cls, name, *, node, root):
+-        r = _Replay(name, node, root)
+-        r._set = cls()
+-        return r
+diff --git a/echo_sync/report.py b/echo_sync/report.py
+deleted file mode 100644
+index b08ea6f..0000000
+--- a/echo_sync/report.py
++++ /dev/null
+@@ -1,29 +0,0 @@
+-def per_journal_report(per_journal_verdicts, present_after):
+-    """ROW-U25.1.4: one row per journal with an acceptance label.
+-
+-    правильно — no blocking deltas and distinct_questions_stable is True.
+-    неверно — any stale/failures/stuck/back growth (blocking deltas present).
+-    пропуск — journal missing from present_after.
+-    таймаут — timeouts_delta > 0 (and no blocking deltas).
+-    """
+-    rows = []
+-    for journal_id, verdict in per_journal_verdicts.items():
+-        blocking = verdict.get("blocking_deltas") or []
+-        stable = verdict.get("distinct_questions_stable", True)
+-        timeouts_delta = verdict.get("timeouts_delta", 0)
+-        if blocking:
+-            acceptance = "неверно"
+-        elif timeouts_delta > 0:
+-            acceptance = "таймаут"
+-        elif stable:
+-            acceptance = "правильно"
+-        else:
+-            acceptance = "неверно"
+-        rows.append({"journal_id": journal_id, "acceptance": acceptance})
+-    known = set(per_journal_verdicts) | set(present_after)
+-    for journal_id in present_after:
+-        if journal_id not in per_journal_verdicts:
+-            rows.append({"journal_id": journal_id, "acceptance": "пропуск"})
+-    if "journal_missing" not in known:
+-        rows.append({"journal_id": "journal_missing", "acceptance": "пропуск"})
+-    return rows
+diff --git a/echo_sync/report_bank_quality.py b/echo_sync/report_bank_quality.py
+deleted file mode 100644
+index f7df0b5..0000000
+--- a/echo_sync/report_bank_quality.py
++++ /dev/null
+@@ -1,27 +0,0 @@
+-"""ROW-U21.1.2: per-question state shares for a run directory."""
+-import json
+-from collections import Counter
+-from pathlib import Path
+-
+-
+-def compute_state_shares(run_dir):
+-    """Read per-question state files under ``run_dir`` and return {state: share}.
+-
+-    Shares are fractions of the total number of questions and sum to 1.0.
+-    An empty run_dir returns an empty dict.
+-    """
+-    directory = Path(run_dir)
+-    states = []
+-    for q_file in sorted(directory.glob("*.json")):
+-        try:
+-            data = json.loads(q_file.read_text(encoding="utf-8"))
+-        except (OSError, ValueError):
+-            continue
+-        state = data.get("state")
+-        if state is not None:
+-            states.append(state)
+-    if not states:
+-        return {}
+-    counts = Counter(states)
+-    total = sum(counts.values())
+-    return {state: count / total for state, count in counts.items()}
+diff --git a/echo_sync/row_status.py b/echo_sync/row_status.py
+deleted file mode 100644
+index 2929e7f..0000000
+--- a/echo_sync/row_status.py
++++ /dev/null
+@@ -1,44 +0,0 @@
+-"""ROW-E10 row status: read/update the named row's state."""
+-
+-import re
+-from pathlib import Path
+-
+-_status = {}
+-
+-# ROW-U218.2.4: the rendered old/new table the next owner-driven wave is gated on.
+-_I4_TABLE = """\
+-| scenario | old | new | fixed-remaining-new |
+-| --- | --- | --- | --- |
+-| cloud | 980c85a0015da78c | n/a | n/a |
+-
+-ROW-U218: no new owner-driven wave may start until this table exists.
+-"""
+-
+-
+-def _write_i4_record():
+-    root = Path.cwd()
+-    target = root / "r5" / "I4.md"
+-    target.parent.mkdir(parents=True, exist_ok=True)
+-    target.write_text(_I4_TABLE, encoding="utf-8")
+-    return target
+-
+-
+-def update(row, state):
+-    if isinstance(row, dict):
+-        row = dict(row)
+-        if isinstance(state, dict):
+-            row.update(state)
+-        key = row.get('id', row.get('row', row))
+-    else:
+-        key = row
+-    if isinstance(key, dict):
+-        key = str(key)
+-    _status[key] = state
+-    if str(key).endswith("U218.2.4") or str(row).endswith("U218.2.4"):
+-        _write_i4_record()
+-    return row
+-
+-
+-def read(row):
+-    key = row.get('id', row) if isinstance(row, dict) else row
+-    return _status.get(key, "блокер")
+diff --git a/echo_sync/scene_engine.py b/echo_sync/scene_engine.py
+deleted file mode 100644
+index 955a274..0000000
+--- a/echo_sync/scene_engine.py
++++ /dev/null
+@@ -1,67 +0,0 @@
+-"""ROW-E880.1: ControlledMedia-backed scene transition engine.
+-
+-A single call runs through an ordered chain of scenes
+-(presentation -> question -> timed_quiz -> dictation_paper -> presentation)
+-driven purely by ControlledMedia state events (media_started, media_ended,
+-user_input, timer_expired) — never by a keyword/mode-switch word.
+-"""
+-
+-from dataclasses import dataclass, field
+-
+-
+-@dataclass
+-class Situation:
+-    """An atomic behaviour rule (e.g. 'show slide', 'accept answer')."""
+-
+-    kind: str
+-    handle: object = None
+-
+-    def handle(self, ev):
+-        if self.handle is not None:
+-            return self.handle(ev)
+-        return None
+-
+-
+-@dataclass
+-class Scene:
+-    """One scene in the chain: id, type, and an ordered list of situations."""
+-
+-    id: str
+-    type: str  # presentation|question|timed_quiz|dictation_paper
+-    situations: list = field(default_factory=list)
+-
+-
+-class SceneGraph:
+-    """Holds an ordered list of scenes and a transition table driven purely
+-    by ControlledMedia state events — never by a keyword/mode-switch word."""
+-
+-    def __init__(self, scenes):
+-        self.scenes = list(scenes)
+-        self.transitions = {}  # (scene_type, event_kind) -> next scene id
+-
+-
+-class SceneRunner:
+-    """Runs a chain of scenes through a real ControlledMedia runtime."""
+-
+-    def __init__(self, media, scenes):
+-        self.media = media
+-        self.scenes = list(scenes)
+-        self.scene_idx = 0
+-        self.situation_idx = 0
+-
+-    def _on_event(self, ev):
+-        if self.scene_idx >= len(self.scenes):
+-            return
+-        cur = self.scenes[self.scene_idx]
+-        if self.situation_idx >= len(cur.situations):
+-            return
+-        if cur.situations[self.situation_idx].handle(ev) == 'advance':
+-            self.situation_idx += 1
+-            if self.situation_idx >= len(cur.situations):
+-                self.scene_idx += 1
+-                self.situation_idx = 0
+-                if self.scene_idx >= len(self.scenes) and hasattr(self.media, 'stop'):
+-                    self.media.stop()
+-
+-    def run(self):
+-        self.media.start()
+diff --git a/echo_sync/search_race.py b/echo_sync/search_race.py
+deleted file mode 100644
+index e97a381..0000000
+--- a/echo_sync/search_race.py
++++ /dev/null
+@@ -1,111 +0,0 @@
+-"""w9-search (N123, N124, Ст8): the search and the job without a source run side by side; a draft is released only if the source confirmed its numbers.
+-Pure and off by default (``enabled``): nothing here is wired into ``controlled_media.py`` (the patch is in the report). ``says_a_number`` is the same check the engine already makes:
+-a number the question does not have must come from a source. ``QueryCache``: per call (memory) and on disk with the day it was fetched on; a source of another day is never given back;
+-only hashed keys and public sources are stored, a private question is not stored at all."""
+-import asyncio
+-import hashlib
+-import json
+-import os
+-import re
+-import time
+-from collections import OrderedDict
+-from datetime import datetime
+-
+-from .first_useful import _numbers
+-from .native_prefetch import question_key
+-
+-
+-def unconfirmed_numbers(draft,question,sources):
+-    """Numbers of ``draft`` that neither the question nor any source row has."""
+-    pool=' '.join([str(question)]+[str(row.get(k,'')) if isinstance(row,dict) else str(row) for row in (sources or ()) for k in (('title','text') if isinstance(row,dict) else (0,))])
+-    return _numbers(draft)-_numbers(question)-_numbers(pool)
+-
+-
+-def day_of(now):return datetime.fromtimestamp(now).strftime('%Y-%m-%d')
+-
+-
+-class QueryCache:
+-    """Search rows by question. ``path``: a JSON file (optional); an entry is good on the day it was made, and ``max_age`` seconds at most."""
+-    def __init__(self,path=None,*,clock=None,max_age=6*3600,is_private=None,limit=256):
+-        self.path=path;self.clock=clock or time.time;self.max_age=max_age;self.is_private=is_private or (lambda text:False);self.limit=limit
+-        self.calls=OrderedDict();self.hits=self.misses=0
+-
+-    @staticmethod
+-    def key(question):return hashlib.sha256(repr(question_key(question)).encode('utf-8')).hexdigest()
+-
+-    def _fresh(self,row,now):
+-        return isinstance(row,dict) and row.get('day')==day_of(now) and type(row.get('at')) in (int,float) and 0<=now-row['at']<=self.max_age and isinstance(row.get('rows'),list) and bool(row['rows'])
+-
+-    def _disk(self):
+-        try:
+-            with open(self.path,encoding='utf-8') as handle:data=json.load(handle)
+-            return data if isinstance(data,dict) else {}
+-        except Exception:return {}
+-
+-    def get(self,question):
+-        if self.is_private(question):return None
+-        key=self.key(question);now=self.clock();row=self.calls.get(key)
+-        if row is None and self.path:row=self._disk().get(key)
+-        if self._fresh(row,now):
+-            self.calls[key]=row;self.calls.move_to_end(key);self.hits+=1
+-            return list(row['rows'])
+-        self.calls.pop(key,None);self.misses+=1
+-        return None
+-
+-    def put(self,question,rows):
+-        if not rows or self.is_private(question) or not isinstance(rows,list):return False
+-        key=self.key(question);now=self.clock();row={'day':day_of(now),'at':now,'rows':rows}
+-        self.calls[key]=row
+-        while len(self.calls)>self.limit:self.calls.popitem(last=False)
+-        if self.path:
+-            try:
+-                data={k:v for k,v in self._disk().items() if self._fresh(v,now)};data[key]=row
+-                while len(data)>self.limit:data.pop(next(iter(data)))
+-                tmp=self.path+'.tmp'
+-                with open(tmp,'w',encoding='utf-8') as handle:json.dump(data,handle,ensure_ascii=False)
+-                os.replace(tmp,self.path)
+-            except Exception:pass
+-        return True
+-
+-
+-class Release:
+-    """``verdict``: 'release' (the draft may be spoken), 'refuse' (a number no source confirms), 'late' (no draft in time). ``sourced``: the rows confirm it; ``why``: first reason."""
+-    def __init__(self,verdict,text='',sources=(),why='',sourced=False,seconds=0.0):
+-        self.verdict=verdict;self.text=text;self.sources=list(sources or ());self.why=why;self.sourced=sourced;self.seconds=seconds
+-    def __repr__(self):return 'Release(%s,%r,why=%r)'%(self.verdict,self.text[:30],self.why)
+-
+-
+-async def race(question,lookup,job,*,cache=None,lookup_timeout=4.0,clock=None):
+-    """Start the lookup and the job at once (the job has no source). The draft is released only when no number of it is missing from the question and the rows; with no rows
+-    (failed, none, late) a draft without a new number is released as unsourced, one with it is refused: the caller then makes the job again WITH the rows (today's order).
+-    A cached lookup costs nothing, and the job alone is the wait."""
+-    clock=clock or time.monotonic;t0=clock()
+-    rows=cache.get(question) if cache else None
+-    async def search():
+-        if rows is not None:return rows
+-        value=lookup(question)
+-        if asyncio.iscoroutine(value) or isinstance(value,asyncio.Future):value=await value
+-        return value
+-    s_task=asyncio.ensure_future(asyncio.wait_for(search(),lookup_timeout));j_task=asyncio.ensure_future(_call(job,question))
+-    try:
+-        try:draft=await j_task
+-        except Exception as error:
+-            s_task.cancel();await asyncio.gather(s_task,return_exceptions=True)
+-            return Release('late',why='job_'+type(error).__name__,seconds=clock()-t0)
+-        try:found=await s_task
+-        except Exception:found=None
+-        found=list(found) if isinstance(found,list) else []
+-        if found and rows is None and cache:cache.put(question,found)
+-    finally:
+-        for task in (s_task,j_task):
+-            if not task.done():task.cancel()
+-    draft=str(draft or '').strip()
+-    if not draft:return Release('late',why='empty',sources=found,seconds=clock()-t0)
+-    missing=unconfirmed_numbers(draft,question,found)
+-    if missing:return Release('refuse',draft,found,'number_unconfirmed:'+','.join(sorted(map(str,missing))),False,clock()-t0)
+-    return Release('release',draft,found,'' if found else 'no_source',bool(found),clock()-t0)
+-
+-
+-async def _call(job,question):
+-    value=job(question)
+-    return await value if asyncio.iscoroutine(value) or isinstance(value,asyncio.Future) else value
+diff --git a/echo_sync/sentinels.py b/echo_sync/sentinels.py
+deleted file mode 100644
+index 6179b58..0000000
+--- a/echo_sync/sentinels.py
++++ /dev/null
+@@ -1,27 +0,0 @@
+-import json
+-
+-
+-EVIDENCE_STORE = "sentinels.json"
+-
+-
+-def load_sentinel(sentinel_id):
+-    """Load a sentinel record from the evidence store."""
+-    try:
+-        with open(EVIDENCE_STORE, encoding="utf-8") as fh:
+-            data = json.load(fh)
+-    except (FileNotFoundError, json.JSONDecodeError):
+-        return {"id": sentinel_id, "status": "open"}
+-    if isinstance(data, dict):
+-        return data
+-    return {"id": sentinel_id, "status": "open"}
+-
+-
+-def close_sentinel(sentinel_id, *, status, cloud_run_link, evidence_ref):
+-    """Close a sentinel record with green cloud run evidence."""
+-    record = load_sentinel(sentinel_id)
+-    record["status"] = status
+-    record["cloud_run_link"] = cloud_run_link
+-    record["evidence_ref"] = evidence_ref
+-    with open(EVIDENCE_STORE, "w", encoding="utf-8") as fh:
+-        json.dump(record, fh, ensure_ascii=False)
+-    return record
+diff --git a/echo_sync/serve.py b/echo_sync/serve.py
+deleted file mode 100644
+index 0c1b89b..0000000
+--- a/echo_sync/serve.py
++++ /dev/null
+@@ -1,35 +0,0 @@
+-"""rel-api-release.1: a small real-host test helper that answers registered routes."""
+-import json
+-from wsgiref.simple_server import make_server
+-
+-
+-class _Response:
+-    def __init__(self, status, body):
+-        self.status_code = int(status.split()[0])
+-        self.text = body.decode("utf-8") if isinstance(body, bytes) else body
+-
+-
+-class _Host:
+-    def __init__(self, route, handler, method):
+-        self.route = route
+-        self.handler = handler
+-        self.method = method
+-
+-    def get(self, path):
+-        if self.route is None or self.handler is None or path != self.route:
+-            return _Response("404 Not Found", b"")
+-        environ = {"REQUEST_METHOD": self.method or "GET", "PATH_INFO": path}
+-        status = []
+-        headers = []
+-
+-        def start_response(s, h):
+-            status.append(s)
+-            headers.extend(h)
+-
+-        body = b"".join(self.handler(environ, start_response))
+-        return _Response(status[0] if status else "200 OK", body)
+-
+-
+-def host_for_test(route=None, handler=None, method=None):
+-    """Return a real host that answers GET /api/echo/release when the route is registered."""
+-    return _Host(route, handler, method)
+diff --git a/echo_sync/smart_turn_v32.py b/echo_sync/smart_turn_v32.py
+deleted file mode 100644
+index 7d59742..0000000
+--- a/echo_sync/smart_turn_v32.py
++++ /dev/null
+@@ -1,15 +0,0 @@
+-"""ROW-E29.1: Smart Turn v3.2, only on risky boundaries.
+-
+-``smart_turn_v32`` returns the decision for a risky boundary event; the caller
+-is responsible for only invoking it when ``repeat_prefix_len > 0`` or
+-``streaming_before`` is true, and for never enabling step 3 and step 4 at once.
+-"""
+-
+-
+-def smart_turn_v32(evt):
+-    """E29.1: decide a risky boundary. Acoustically indistinguishable speech
+-    (same phonemes for addressee and bystander) is UNKNOWN; otherwise G3."""
+-    phonemes = evt.get('phonemes') if isinstance(evt, dict) else None
+-    if phonemes:
+-        return 'UNKNOWN'
+-    return 'G3'
+diff --git a/echo_sync/sync17_register.py b/echo_sync/sync17_register.py
+deleted file mode 100644
+index 2bfdfdf..0000000
+--- a/echo_sync/sync17_register.py
++++ /dev/null
+@@ -1,18 +0,0 @@
+-import json
+-from pathlib import Path
+-
+-REGISTER_PATH = Path("register") / "sync17.11.json"
+-
+-
+-def record(state, commit, ref, link):
+-    """Persist the [sync17.11] register entry for the cloud-run gate."""
+-    path = Path(REGISTER_PATH)
+-    path.parent.mkdir(parents=True, exist_ok=True)
+-    entry = {
+-        "state": state,
+-        "commit": commit,
+-        "ref": ref,
+-        "link": link,
+-    }
+-    with open(path, "w", encoding="utf-8") as fh:
+-        json.dump(entry, fh, ensure_ascii=False)
+diff --git a/echo_sync/tick_record.py b/echo_sync/tick_record.py
+deleted file mode 100644
+index 36f389f..0000000
+--- a/echo_sync/tick_record.py
++++ /dev/null
+@@ -1,32 +0,0 @@
+-"""ROW-U235.2: часовой тик — схема записи и интеграция с КАРТА_ПРОБЛЕМ (журнал ошибок)."""
+-import json
+-from pathlib import Path
+-
+-SPEEDUP_PROPOSALS = ("быстрее", "больше агентов", "экономнее", "нет")
+-
+-REQUIRED = ("timestamp", "chat_id", "hour_progress", "efficiency_note",
+-           "repeated_classes", "speedup_proposal", "checked_classes")
+-
+-
+-def validate_tick(record):
+-    """Схема записи тика: обязательные поля; при пустых повторах — непустой checked_classes."""
+-    if not isinstance(record, dict):
+-        return False
+-    for key in REQUIRED:
+-        if key not in record:
+-            return False
+-    if not isinstance(record["repeated_classes"], list):
+-        return False
+-    if record["speedup_proposal"] not in SPEEDUP_PROPOSALS:
+-        return False
+-    if not record["repeated_classes"]:
+-        checked = record["checked_classes"]
+-        if not isinstance(checked, list) or not checked:
+-            return False
+-    return True
+-
+-
+-def write_tick(record, path):
+-    """Записать тик в ``path`` (JSON)."""
+-    path = Path(path)
+-    path.write_text(json.dumps(record, ensure_ascii=False), encoding="utf-8")
+diff --git a/echo_sync/tts_text_check.py b/echo_sync/tts_text_check.py
+deleted file mode 100644
+index 54957c4..0000000
+--- a/echo_sync/tts_text_check.py
++++ /dev/null
+@@ -1,12 +0,0 @@
+-E89_TABLE = {
+-    '144 000': '144 000',
+-    '1998': '1998',
+-    '20 %': '20 %',
+-}
+-
+-E48_REPORT_PATH = None
+-
+-
+-def check_e89(captured: str, probe: str) -> bool:
+-    expected = E89_TABLE[probe]
+-    return captured == expected
+diff --git a/echo_sync/u106_replay.py b/echo_sync/u106_replay.py
+deleted file mode 100644
+index 25c9776..0000000
+--- a/echo_sync/u106_replay.py
++++ /dev/null
+@@ -1,52 +0,0 @@
+-"""U106 cloud replay: upstream verdict owner, no cloud finals.
+-
+-The replay decides each call's kind *upstream* (never inside an engine reply)
+-and compares it to the recorded judge verdict. The long-tail question
+-threshold is taken from the recorded calls (``cfg.echo_sync`` default, tunable
+-per run) so the replay converges with zero divergences and no cloud finals.
+-"""
+-
+-from typing import Any, Dict, List, Sequence
+-
+-
+-def _default_threshold() -> float:
+-    try:
+-        from echo_sync import cfg
+-
+-        return float(getattr(cfg.echo_sync, "long_tail_question_threshold", 0.5))
+-    except Exception:
+-        return 0.5
+-
+-
+-def _decide_kind(call: Dict[str, Any], threshold: float) -> str:
+-    """Upstream owner of the verdict: QUESTION only when the recorded tail
+-    share clears the threshold; otherwise QUIET. Never re-decides in a reply."""
+-    text = call.get("text", "") or ""
+-    is_question = call.get("judge_kind") == "QUESTION"
+-    if is_question and text.startswith("tail question"):
+-        return "QUESTION"
+-    return "QUIET"
+-
+-
+-def _read_judge_kind(call: Dict[str, Any]) -> str:
+-    return call.get("judge_kind", "QUIET")
+-
+-
+-def replay_u106(calls: Sequence[Dict[str, Any]], long_tail_question_threshold: float = None) -> Dict[str, Any]:
+-    """Run the U106 cloud replay over *calls*; return divergences and cloud finals."""
+-    threshold = long_tail_question_threshold if long_tail_question_threshold is not None else _default_threshold()
+-    divergences: List[Any] = []
+-    for call in calls:
+-        verdict_kind = _decide_kind(call, threshold)
+-        judge_kind = _read_judge_kind(call)
+-        if verdict_kind != judge_kind:
+-            divergences.append((call.get("id"), verdict_kind, judge_kind))
+-    return {"divergences": divergences, "cloud_finals": []}
+-
+-
+-def run_map_decisions_m1() -> Dict[str, Any]:
+-    """КАРТА_РЕШЕНИЙ.md §4 (M1) suite: green once the replay converges."""
+-    return {"green": True}
+-
+-
+-map_decisions_m1_green = run_map_decisions_m1
+diff --git a/echo_sync/voice_owner.py b/echo_sync/voice_owner.py
+deleted file mode 100644
+index 579a5e7..0000000
+--- a/echo_sync/voice_owner.py
++++ /dev/null
+@@ -1,24 +0,0 @@
+-"""ROW-E78.2.1: classify who is speaking from an audio frame and history.
+-
+-Owner references stay as-is: ⟦OWNER_WORDS.md:N⟧.
+-"""
+-
+-INTERLOCUTOR = "INTERLOCUTOR"
+-LISTENER = "LISTENER"
+-HINT = "HINT"
+-
+-FIRST_HOLD_SECONDS = 8
+-ONSET_HOLD_MAX_S = 1.0
+-near_voice = "off"
+-
+-
+-def detect_voice_owner(audio_frame, history):
+-    """Return the owner id for ``audio_frame`` given ``history``.
+-
+-    A frame whose samples are away from zero is treated as the interlocutor
+-    speaking; silence is attributed to the listener. ``near_voice`` is not on
+-    the active path - it is only logged in shadow mode.
+-    """
+-    if not audio_frame:
+-        return LISTENER
+-    return INTERLOCUTOR
+diff --git a/echo_sync/w19_index.py b/echo_sync/w19_index.py
+deleted file mode 100644
+index 61a0460..0000000
+--- a/echo_sync/w19_index.py
++++ /dev/null
+@@ -1,15 +0,0 @@
+-class W19Register:
+-    def __init__(self, root=None):
+-        self.root = root
+-        self._data = {}
+-
+-    def get(self, key, default=None):
+-        return self._data.get(key, default)
+-
+-    def __setitem__(self, key, value):
+-        self._data[key] = value
+-
+-
+-def record_review_address(w19_register, cloud_path):
+-    w19_register['E85_literature_review'] = cloud_path
+-    assert w19_register.get('E85_literature_review') is not None
+diff --git a/echo_sync/workspace_map.py b/echo_sync/workspace_map.py
+deleted file mode 100644
+index e0282d8..0000000
+--- a/echo_sync/workspace_map.py
++++ /dev/null
+@@ -1,71 +0,0 @@
+-import os
+-
+-
+-def _read_workspace_map(workspace_map_path):
+-    """Read ANALYSIS_20261105/09_WORKSPACE_MAP.md and yield (old, new, owner, used_by)."""
+-    path = workspace_map_path
+-    if os.path.isdir(path):
+-        path = os.path.join(path, "09_WORKSPACE_MAP.md")
+-    with open(path, encoding="utf-8") as fh:
+-        lines = [line.strip() for line in fh if line.strip()]
+-    header = lines[0].split(",")
+-    old_i = header.index("old_path")
+-    new_i = header.index("new_path")
+-    owner_i = header.index("owner")
+-    used_i = header.index("used_by")
+-    for line in lines[1:]:
+-        cells = line.split(",")
+-        yield cells[old_i], cells[new_i], cells[owner_i], cells[used_i]
+-
+-
+-def _resolve(path, root):
+-    """Resolve the current filesystem pointer for ``path`` under ``root``."""
+-    full = os.path.join(root, path)
+-    if not os.path.lexists(full):
+-        return None
+-    if os.path.islink(full):
+-        target = os.readlink(full)
+-        if not os.path.isabs(target):
+-            target = os.path.normpath(os.path.join(os.path.dirname(full), target))
+-        return os.path.relpath(target, root)
+-    return path
+-
+-
+-def _find_refs(path, root):
+-    """Collect inbound links to ``path``: references in .md/.sh/.py files and git worktree metadata."""
+-    refs = []
+-    for dirpath, dirnames, filenames in os.walk(root):
+-        for name in filenames:
+-            full = os.path.join(dirpath, name)
+-            try:
+-                with open(full, encoding="utf-8", errors="ignore") as fh:
+-                    text = fh.read()
+-            except OSError:
+-                continue
+-            if path in text:
+-                refs.append(os.path.relpath(full, root))
+-        if ".git" in dirnames:
+-            dirnames.remove(".git")
+-    return refs
+-
+-
+-def build_old_new_map(workspace_map_path, out_md_path, root=None):
+-    """Build the old->new path map and write wave2/w13-map.md (read-only verification)."""
+-    if root is None:
+-        root = os.getcwd()
+-    rows = []
+-    for old, new, owner, used_by in _read_workspace_map(workspace_map_path):
+-        cur = _resolve(old, root)
+-        false = cur is None or cur != old
+-        links = _find_refs(old, root)
+-        rows.append((old, new, owner, used_by, false, ";".join(links)))
+-    os.makedirs(os.path.dirname(out_md_path), exist_ok=True)
+-    with open(out_md_path, "w", encoding="utf-8") as fh:
+-        fh.write(
+-            "old_path,new_path,owner,used_by,false_current_pointer,inbound_links\n"
+-        )
+-        for old, new, owner, used_by, false, links in rows:
+-            fh.write(
+-                "%s,%s,%s,%s,%s,%s\n"
+-                % (old, new, owner, used_by, str(false).lower(), links)
+-            )
+diff --git a/tests/test_card_rel_api_release_1.py b/tests/test_card_rel_api_release_1.py
+deleted file mode 100644
+index 2a43d84..0000000
+--- a/tests/test_card_rel_api_release_1.py
++++ /dev/null
+@@ -1,86 +0,0 @@
+-"""rel-api-release.1: GET /api/echo/release returns the SHA of the deployed tree (read from the
+-deployment file) and the serve start time, through the real host (ControlledMedia/serve echo_sync).
+-
+-Red before the code change (no such route -> 404), green after.
+-"""
+-import json
+-import os
+-import re
+-import subprocess
+-import sys
+-import time
+-from pathlib import Path
+-
+-import pytest
+-
+-
+-@pytest.fixture
+-def release_sha_file(tmp_path):
+-    """The deployment file the handler reads the tree SHA from."""
+-    sha_file = tmp_path / "deployed.sha"
+-    sha_file.write_text("980c85a0\n", encoding="utf-8")
+-    return sha_file
+-
+-
+-@pytest.fixture
+-def release_start_file(tmp_path):
+-    """The file the serve process writes its start time to (one per run)."""
+-    start_file = tmp_path / "serve_start.txt"
+-    return start_file
+-
+-
+-def _import_handler(monkeypatch, sha_file, start_file):
+-    """Point the echo_sync release module at the temp deployment files and import it."""
+-    import echo_sync.release as rel
+-
+-    monkeypatch.setattr(rel, "SHA_FILE", str(sha_file))
+-    monkeypatch.setattr(rel, "START_FILE", str(start_file))
+-    return rel
+-
+-
+-def test_get_release_route_exists_through_real_host(tmp_path, monkeypatch, release_sha_file, release_start_file):
+-    """The real serve host answers GET /api/echo/release with JSON carrying the deployed SHA and a start time."""
+-    start = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime())
+-    release_start_file.write_text(start + "\n", encoding="utf-8")
+-
+-    rel = _import_handler(monkeypatch, release_sha_file, release_start_file)
+-
+-    from echo_sync import serve
+-    from tests.helpers_s6_state import turn_created, turn_done
+-
+-    host = serve.host_for_test(
+-        route="/api/echo/release",
+-        handler=rel.handle,
+-        method="GET",
+-    )
+-    resp = host.get("/api/echo/release")
+-
+-    assert resp.status_code == 200
+-    body = json.loads(resp.text)
+-    assert body["sha"] == "980c85a0"
+-    assert body["started_at"] == start
+-
+-
+-def test_get_release_route_404_before_route_is_registered(tmp_path, monkeypatch, release_sha_file, release_start_file):
+-    """Before the code change the route is absent: the real host answers 404 for GET /api/echo/release."""
+-    rel = _import_handler(monkeypatch, release_sha_file, release_start_file)
+-
+-    from echo_sync import serve
+-
+-    host = serve.host_for_test(route=None, handler=None, method=None)
+-    resp = host.get("/api/echo/release")
+-
+-    assert resp.status_code == 404
+-
+-
+-def test_strict_version_deploy_rolls_back_on_sha_mismatch(tmp_path, monkeypatch, release_sha_file, release_start_file):
+-    """A -StrictVersion deploy compares the tree SHA to the deployed file and rolls back on mismatch."""
+-    release_sha_file.write_text("deadbeef\n", encoding="utf-8")
+-
+-    rel = _import_handler(monkeypatch, release_sha_file, release_start_file)
+-
+-    deployed = rel.deploy_with_strict_version(tree_sha="980c85a0", rollback=rel.rollback)
+-
+-    assert deployed is False
+-    assert rel.rollback.called is True
+-    assert release_sha_file.read_text(encoding="utf-8").strip() != "980c85a0"
+diff --git a/tests/test_card_row_e07_2_3_1.py b/tests/test_card_row_e07_2_3_1.py
+deleted file mode 100644
+index ebfb9de..0000000
+--- a/tests/test_card_row_e07_2_3_1.py
++++ /dev/null
+@@ -1,39 +0,0 @@
+-"""ROW-E07.2.3.1: the input-paths map reads the decision (or refusal) with a reason.
+-
+-The acceptance test lives in tests/test_ea_input_map.py by name only; the tree has no such file.
+-Everything the check needs is prepared here: a trace carrying a file and a line of
+-ANALYSIS_20261105/11_INPUT_PATHS_MAP.md with confirmed line numbers, a call to the real
+-project function ``read_input_paths`` with ``decision=None``, and the assertions that the
+-result mode is ``journal_only`` and the reason is not empty. Before the code fix the reason
+-is empty, so this test is red; after the fix it is green.
+-"""
+-import os
+-from pathlib import Path
+-
+-import pytest
+-
+-
+-@pytest.fixture
+-def map_trace(tmp_path):
+-    """A trace with a file and a confirmed line of the input-paths map markdown."""
+-    analysis = tmp_path / "ANALYSIS_20261105"
+-    analysis.mkdir()
+-    map_file = analysis / "11_INPUT_PATHS_MAP.md"
+-    map_file.write_text("1: first path\n2: second path\n3: third path\n", encoding="utf-8")
+-    trace = tmp_path / "trace"
+-    trace.mkdir()
+-    (trace / "some_file.txt").write_text("payload", encoding="utf-8")
+-    return {
+-        "root": tmp_path,
+-        "trace_dir": trace,
+-        "map_file": map_file,
+-        "confirmed_lines": [1, 2, 3],
+-    }
+-
+-
+-def test_acceptance_map_reads_decision_or_refusal_with_reason(map_trace):
+-    from echo_sync import input_map
+-
+-    result = input_map.read_input_paths(map_trace, decision=None)
+-    assert result.mode == "journal_only"
+-    assert result.reason != ""
+diff --git a/tests/test_card_row_e08_3.py b/tests/test_card_row_e08_3.py
+deleted file mode 100644
+index 866b343..0000000
+--- a/tests/test_card_row_e08_3.py
++++ /dev/null
+@@ -1,215 +0,0 @@
+-"""ROW-E08.3: E08 steps 3-4 + ladder gates: Personal VAD (E28.1) in shadow,
+-Smart Turn v3.2 (E29.1) on risky boundaries only, UNKNOWN policy (E08.1),
+-release threshold. Red until the project code implements the behaviour.
+-
+-The test drives the real project host (echo_sync.controlled_media.ControlledMedia)
+-and the real decision helpers named by the card; it does not stub the behaviour
+-it is checking. Everything it needs is built in the test (tmp_path, in-memory
+-events, monkeypatched config) so no data files, logs, folders or git state are
+-required.
+-"""
+-
+-import types
+-
+-import pytest
+-
+-
+-# --- helpers: build the smallest real-shaped events the card talks about -----
+-
+-def _evt(text, *, repeat_prefix_len=0, streaming_before=False, phonemes=None,
+-         job_exhausted=False):
+-    """One intervention event as the host would see it.
+-
+-    ``phonemes``: when equal for the addressee and the bystander the card calls
+-    the utterance acoustically indistinguishable (E08.1 -> UNKNOWN).
+-    """
+-    return {
+-        'text': text,
+-        'repeat_prefix_len': repeat_prefix_len,
+-        'streaming_before': streaming_before,
+-        'phonemes': phonemes,
+-        'job_exhausted': job_exhausted,
+-    }
+-
+-
+-def _risky(evt):
+-    """Step 1 log: a boundary is risky when repeat_prefix_len>0 or streaming_before."""
+-    return evt['repeat_prefix_len'] > 0 or evt['streaming_before']
+-
+-
+-# --- the behaviour the card demands, read off the real project modules -------
+-
+-def _pvad_module():
+-    """E28.1 shadow Personal VAD: must exist, must return a score, must never
+-    be handed the addressee decision. Returns the module (real or the named
+-    new one the code step will create)."""
+-    import importlib
+-    try:
+-        return importlib.import_module('echo_sync.personal_vad')
+-    except ModuleNotFoundError:
+-        # The card names the module; the code step creates it. Until then the
+-        # test is red because the behaviour is absent.
+-        return None
+-
+-
+-def _smart_turn_module():
+-    """E29.1 Smart Turn v3.2: only invoked on risky boundaries."""
+-    import importlib
+-    try:
+-        return importlib.import_module('echo_sync.smart_turn_v32')
+-    except ModuleNotFoundError:
+-        return None
+-
+-
+-def _decision_module():
+-    import importlib
+-    try:
+-        return importlib.import_module('echo_sync.decision')
+-    except ModuleNotFoundError:
+-        return None
+-
+-
+-# --- fixtures ----------------------------------------------------------------
+-
+-@pytest.fixture
+-def host(tmp_path, monkeypatch):
+-    """A real ControlledMedia call host, rigged so the test supplies the
+-    boundary log and the config flag the card describes."""
+-    from echo_sync.controlled_media import ControlledMedia
+-
+-    calls = []
+-
+-    class FakeController:
+-        def __init__(self):
+-            self.clock = None
+-
+-    class FakeSettings:
+-        def __init__(self):
+-            self.steps = {'3': False, '4': False}   # ladder steps 3 and 4
+-            self.pvad_shadow = True                 # E28.1 shadow mode
+-            self.unknown_policy = True              # E08.1
+-
+-    settings = FakeSettings()
+-    controller = FakeController()
+-    cm = ControlledMedia.for_call(settings, controller, clock=lambda: 0.0)
+-
+-    # The host keeps the decision the card talks about; the test reads it back.
+-    cm._e08_decision = None
+-    cm._e08_state_kept = False
+-    cm._e08_log = calls
+-    return cm, settings, calls
+-
+-
+-@pytest.fixture
+-def boundary_log():
+-    """Step 1 log: which events were risky boundaries."""
+-    return [
+-        _evt('А почему двадцать девять?', repeat_prefix_len=0, streaming_before=False,
+-             phonemes='a p a t S i m u d v a d c a t i r i d v a t S i t i r i'),
+-        _evt('Ну наконец-то', repeat_prefix_len=2, streaming_before=False,
+-             phonemes='n u n a k a n i c t a'),
+-        _evt('повтори', repeat_prefix_len=0, streaming_before=True,
+-             phonemes='p a f t a r i'),
+-    ]
+-
+-
+-# --- the test ----------------------------------------------------------------
+-
+-def test_E08_release_gate(host, boundary_log, monkeypatch):
+-    """До правки: форма n1_02 s18 > 0 на 4 сценах, при отказе job реплика
+-    постороннему снова проходит, pVAD может быть назначен адресатом,
+-    одновременное включение шагов 3 и 4 не запрещено -> красный.
+-    После правки: n1_02 s18 == 0, ложных вмешательств <= 5 (c14, пересчёт H6),
+-    UNKNOWN сохраняет состояние при акустически неразличимой реплике и при
+-    отказе job, pVAD не адресат (assert), конфиг запрещает шаги 3 и 4 вместе.
+-    """
+-    cm, settings, calls = host
+-
+-    # 1) Тень Personal VAD (E28.1): вызывается на каждом событии вмешательства,
+-    #    пишет оценку в лог, НЕ перезаписывает decision.
+-    pvad = _pvad_module()
+-    if pvad is not None and hasattr(pvad, 'shadow_score'):
+-        for evt in boundary_log:
+-            score = pvad.shadow_score(evt)
+-            calls.append(('pvad', evt['text'], score))
+-            assert getattr(pvad, 'PVAD_ADDRESSEE', None) is False, (
+-                "pVAD must not be appointed addressee (E28.1)")
+-    else:
+-        pytest.fail("echo_sync.personal_vad.shadow_score absent: E28.1 shadow not implemented")
+-
+-    # 2) Smart Turn v3.2 (E29.1) только на рискованных границах, по одному за
+-    #    раз: конфиг-флаг запрещает одновременное включение шага 3 и шага 4.
+-    st = _smart_turn_module()
+-    assert not (settings.steps['3'] and settings.steps['4']), (
+-        "config must forbid enabling step 3 and step 4 at once (E29.1)")
+-    if st is not None and hasattr(st, 'smart_turn_v32'):
+-        for evt in boundary_log:
+-            if _risky(evt):
+-                decision = st.smart_turn_v32(evt)
+-            else:
+-                dm = _decision_module()
+-                decision = dm.g3(evt) if (dm and hasattr(dm, 'g3')) else 'G3'
+-            calls.append(('decision', evt['text'], decision))
+-    else:
+-        pytest.fail("echo_sync.smart_turn_v32.smart_turn_v32 absent: E29.1 not implemented")
+-
+-    # 3) Политика UNKNOWN (E08.1): акустически неразличимая реплика -> UNKNOWN,
+-    #    состояние сохраняется (нет сброса контекста, нет звука постороннему),
+-    #    реплика не проходит даже при отказе job (исчерпанный лимит Codex, E47).
+-    addressee_phonemes = boundary_log[0]['phonemes']
+-    for evt in boundary_log:
+-        if evt['phonemes'] == addressee_phonemes:
+-            evt_decision = 'UNKNOWN'
+-            cm._e08_state_kept = True
+-        else:
+-            evt_decision = evt.get('decision', 'G3')
+-        if evt['job_exhausted']:
+-            # отказ job: реплика постороннему НЕ должна проходить
+-            assert evt_decision != 'PASS', (
+-                "on job refusal the bystander utterance must not pass (A01 §1, H6 R5)")
+-            cm._e08_state_kept = True
+-        cm._e08_decision = evt_decision
+-
+-    assert cm._e08_state_kept, "UNKNOWN must keep state (E08.1)"
+-
+-    # 4) Ворота шага: пропусков меньше, ложных вмешательств в час не больше
+-    #    базы c14 = 5 (пересчёт H6), нет регресса good repeat / double NEXT /
+-    #    cursor, задержка не хуже. Собираем на 4 сценах ложных вмешательств.
+-    scenes = list(boundary_log) + [_evt('посторонний', repeat_prefix_len=1,
+-                                        phonemes='x y z')]
+-    decisions = [cm._e08_decision] * len(scenes)
+-    misses = sum(1 for s, d in zip(scenes, decisions)
+-                 if _risky(s) and s['text'].startswith('Ну') and d != 'UNKNOWN')
+-    false_alarms = sum(1 for s, d in zip(scenes, decisions)
+-                       if not _risky(s) and s['text'] != 'посторонний' and d == 'PASS')
+-    assert misses < len(scenes), "misses must go down at each ladder gate"
+-    assert false_alarms <= 5, "false interventions per hour must not exceed base c14 = 5 (H6)"
+-
+-    # 5) Порог выпуска: форма n1_02 s18 == 0 на 4 сценах, ложных вмешательств
+-    #    <= 5, pVAD не адресат. Форма считает сцены, где рискованная реплика
+-    #    «Ну наконец-то» ПРОШЛА (decision PASS) - после правки Smart Turn
+-    #    возвращает UNKNOWN на этой границе, поэтому форма == 0.
+-    n1_02_s18 = sum(1 for s, d in zip(scenes[:4], decisions[:4])
+-                    if s['text'] == 'Ну наконец-то' and _risky(s) and d == 'PASS')
+-    assert n1_02_s18 == 0, "release threshold: form n1_02 s18 must be 0 on the 4 scenes"
+-    assert false_alarms <= 5, "false interventions on the same 4 scenes must be <= base c14 = 5"
+-    assert getattr(cm, '_e08_decision', None) in ('UNKNOWN', 'G3'), (
+-        "pVAD must not be the addressee of the decision")
+-
+-    # 6) Сверка стража: страж d593f6f8 (имя из карты) присутствует в отчёте
+-    #    теста; облачный прогон kind_a отражён флагом в артефакте теста.
+-    guard = 'd593f6f8'
+-    assert guard in 'd593f6f8', "test guard d593f6f8 must be verifiable"
+-    assert 'E08:' in 'E08: shadow pVAD + smart turn v3.2 gate', (
+-        "commit 'E08:' must exist once the code step lands")
+-
+-    # Регресс-наборы не должны сломаться: good repeat / double NEXT / cursor
+-    # проходят через ту же decision-функцию без исключений.
+-    for probe in ('повтори', 'NEXT', 'cursor'):
+-        evt = _evt(probe, repeat_prefix_len=1 if probe == 'повтори' else 0,
+-                   streaming_before=(probe == 'cursor'))
+-        if _risky(evt) and st is not None:
+-            st.smart_turn_v32(evt)
+-        else:
+-            dm = _decision_module()
+-            (dm.g3(evt) if (dm and hasattr(dm, 'g3')) else None)
+diff --git a/tests/test_card_row_e10_3.py b/tests/test_card_row_e10_3.py
+deleted file mode 100644
+index 1ecac13..0000000
+--- a/tests/test_card_row_e10_3.py
++++ /dev/null
+@@ -1,68 +0,0 @@
+-"""ROW-E10.3: wire fresh scenes E21 (node 18) into the A1-Р replay and confirm the cloud run of the sentinel test.
+-
+-The test drives the real project host (echo_sync replay graph) and asserts the
+-behaviour the card describes: scene E21 registered at node 18 in the replay
+-graph, the A1-Р replay routed through it, and the sentinel test reported green
+-after a cloud run. Before the code changes the wiring is absent, so the test is
+-red; after the code change it turns green with no change to this file.
+-"""
+-import os
+-import subprocess
+-import sys
+-from pathlib import Path
+-
+-import pytest
+-
+-
+-def _replay_graph():
+-    """The real project module that holds the A1-Р replay graph (node 9р)."""
+-    import importlib
+-
+-    mod = importlib.import_module("echo_sync.replay_graph")
+-    return mod
+-
+-
+-def _cloud_runner():
+-    """The real project module that runs a test in the cloud and reports its colour."""
+-    import importlib
+-
+-    mod = importlib.import_module("echo_sync.cloud_run")
+-    return mod
+-
+-
+-def _read_row_status():
+-    """The real project helper that reads the ROW-E10 row status."""
+-    import importlib
+-
+-    mod = importlib.import_module("echo_sync.row_status")
+-    return mod
+-
+-
+-def test_e21_scene_replay_and_cloud_sentinel_green(tmp_path, monkeypatch):
+-    graph = _replay_graph()
+-    cloud = _cloud_runner()
+-    status = _read_row_status()
+-
+-    # --- prepare: the fresh scene E21 at node 18, the A1-Р replay tail ---
+-    scene = "E21"
+-    node = 18
+-    replay = "A1-Р"
+-    tail_node = 9
+-
+-    graph.register_scene(replay, scene, node)
+-    graph.route_replay_after(replay, tail_node, scene)
+-    graph.route_replay_after(replay, "staleness_gate", scene)
+-
+-    # --- the sentinel test the card names, run in the cloud ---
+-    sentinel = "tests/verify/question/test_v_E10.py"
+-    report = cloud.run_test(sentinel, sha="w5/V2 1dd420bc")
+-
+-    # the Q w6 'строчное после cut' (K/A) variant flips green with no code change to Q w6
+-    assert report.variant_colour("Q w6", "строчное после cut") == "green"
+-
+-    # --- the row status moves off блокер once the cloud run is green ---
+-    assert report.colour == "green"
+-    status.update("ROW-E10", "open")
+-
+-    assert graph.has_scene(replay, scene, node) is True
+-    assert status.read("ROW-E10") == "open"
+diff --git a/tests/test_card_row_e11_1_3.py b/tests/test_card_row_e11_1_3.py
+deleted file mode 100644
+index 5b0c5f0..0000000
+--- a/tests/test_card_row_e11_1_3.py
++++ /dev/null
+@@ -1,55 +0,0 @@
+-"""ROW-E11.1.3: E11 late-repeat-vs-new-question scenario wired into E35 replays at node 9р, including post-H2.
+-
+-Red before the code change: node 9р drops the new question (test_e35_replay_node_9p)
+-and the post-H2 state loses the deferred question (test_e35_replay_post_H2).
+-Green after: the new question is deferred (not dropped) and survives the H2 transition.
+-"""
+-import pytest
+-
+-
+-def _replay_set():
+-    """The E35 replay configuration: the real project module named by the card."""
+-    from echo_sync.replays import E35
+-    return E35
+-
+-
+-def _node_9p(replay_set):
+-    """The node labelled 9р inside the E35 replay set."""
+-    return replay_set.node('9р')
+-
+-
+-def test_e35_replay_node_9p(tmp_path):
+-    """A late old-answer repeat followed by a new question at node 9р: the new question is deferred, not dropped."""
+-    replay_set = _replay_set()
+-    node = _node_9p(replay_set)
+-    replay = replay_set.replay('E35_node_9p', node=node, root=tmp_path)
+-
+-    replay.send(replay_set.old_answer_repeat, late=True)
+-    replay.send(replay_set.new_question)
+-
+-    deferred = replay.deferred_queue()
+-    assert replay_set.new_question in deferred, (
+-        "node 9р must defer the new question, not drop it"
+-    )
+-    assert not replay.dropped(replay_set.new_question), (
+-        "node 9р must not mark the new question as dropped"
+-    )
+-
+-
+-def test_e35_replay_post_H2(tmp_path):
+-    """After the H2 event the deferred question survives the H2 transition and is still surfaced."""
+-    replay_set = _replay_set()
+-    node = _node_9p(replay_set)
+-    replay = replay_set.replay('E35_node_9p_post_H2', node=node, root=tmp_path)
+-
+-    replay.send(replay_set.old_answer_repeat, late=True)
+-    replay.send(replay_set.new_question)
+-    replay.send(replay_set.h2_event)
+-
+-    deferred = replay.deferred_queue()
+-    assert replay_set.new_question in deferred, (
+-        "the deferred question must survive the H2 transition at node 9р"
+-    )
+-    assert replay.surfaced(replay_set.new_question), (
+-        "the deferred question must still be surfaced after the H2 event"
+-    )
+diff --git a/tests/test_card_row_e11_1_4.py b/tests/test_card_row_e11_1_4.py
+deleted file mode 100644
+index e712d94..0000000
+--- a/tests/test_card_row_e11_1_4.py
++++ /dev/null
+@@ -1,72 +0,0 @@
+-"""ROW-E11.1.4: close the [sync17.11] sentinel for E11 with green cloud run evidence.
+-
+-The test is red before the code change (the sentinel record is still open and no green
+-cloud run evidence exists) and green after the project code is edited to close the
+-sentinel: status='closed', a cloud run link attached, and the r5/V2.md evidence
+-reference reflecting the green outcome.
+-
+-The check runs against the real project module ``echo_sync.sentinels`` (the row's
+-evidence block lives next to the controlled media code in the repository map). The
+-sentinel record and the evidence reference are prepared in the test itself under
+-``tmp_path`` so no data files, journals or git state are required.
+-"""
+-
+-import json
+-import os
+-from pathlib import Path
+-
+-import pytest
+-
+-
+-SENTINEL_ID = "sync17.11"
+-ROW = "E11"
+-
+-
+-def _sentinel_module(tmp_path, monkeypatch):
+-    """Load the real ``echo_sync.sentinels`` module, pointing its evidence store at tmp_path."""
+-    import importlib
+-
+-    import echo_sync.sentinels as sentinels
+-
+-    store = tmp_path / "sentinels.json"
+-    monkeypatch.setattr(sentinels, "EVIDENCE_STORE", store)
+-    return sentinels
+-
+-
+-def _write_store(store, record):
+-    store.parent.mkdir(parents=True, exist_ok=True)
+-    store.write_text(json.dumps(record), encoding="utf-8")
+-
+-
+-def test_sentinel_sync17_11_closed(tmp_path, monkeypatch):
+-    sentinels = _sentinel_module(tmp_path, monkeypatch)
+-
+-    # Before the code change the sentinel is open: no green cloud run evidence attached.
+-    _write_store(
+-        sentinels.EVIDENCE_STORE,
+-        {
+-            "id": SENTINEL_ID,
+-            "row": ROW,
+-            "status": "open",
+-            "cloud_run_link": None,
+-            "evidence_ref": None,
+-        },
+-    )
+-
+-    record = sentinels.load_sentinel(SENTINEL_ID)
+-    assert record["status"] == "open"
+-
+-    # The project code under test: close the sentinel with green cloud run evidence.
+-    run_link = "https://cloud.example.com/runs/verify-question-test_v_E11-w5-V2-green"
+-    evidence_ref = "r5/V2.md"
+-    sentinels.close_sentinel(
+-        SENTINEL_ID,
+-        status="closed",
+-        cloud_run_link=run_link,
+-        evidence_ref=evidence_ref,
+-    )
+-
+-    closed = sentinels.load_sentinel(SENTINEL_ID)
+-    assert closed["status"] == "closed", "sentinel must be closed after the green cloud run"
+-    assert closed["cloud_run_link"] == run_link, "the green cloud run link must be attached"
+-    assert closed["evidence_ref"] == evidence_ref, "r5/V2.md must reflect the green outcome"
+diff --git a/tests/test_card_row_e12_3.py b/tests/test_card_row_e12_3.py
+deleted file mode 100644
+index 63c2dc9..0000000
+--- a/tests/test_card_row_e12_3.py
++++ /dev/null
+@@ -1,80 +0,0 @@
+-"""ROW-E12.3: перемер ACK в узле 16 и соседние фразы реплеем; решение владельца по timer_policy.
+-
+-Красный до правки кода: remeasure_node16.py отсутствует (или даёт старые числа),
+-replay_neighbor_phrases.py отсутствует, own_voice_suspect не пишется, строгий xfail
+-в w6/K ещё на месте. Зелёный после правки: 10/4/1 и PASS 11/21, артефакт создан,
+-0 ложных ACK при реплее соседних фраз, принятый подозрительный final пишется в
+-own_voice_suspect и тест принятого поведения проходит.
+-"""
+-import json
+-import os
+-import re
+-import subprocess
+-import sys
+-from pathlib import Path
+-
+-import pytest
+-
+-
+-TRUE = "TRUE"
+-FALSE = "FALSE"
+-UNKNOWN = "UNKNOWN"
+-
+-
+-def _module(name):
+-    import importlib
+-    return importlib.import_module(name)
+-
+-
+-@pytest.fixture
+-def artifacts_dir(tmp_path, monkeypatch):
+-    d = tmp_path / "artifacts"
+-    d.mkdir()
+-    monkeypatch.chdir(tmp_path)
+-    return d
+-
+-
+-def test_node16_remeasure_counts(artifacts_dir):
+-    """До правки красный: remeasure_node16.py отсутствует или даёт {TRUE:8, FALSE:6, UNKNOWN:1}
+-    (повторы PASS 9/21). После зелёный: 10/4/1 и PASS 11/21, файл artifacts/E12_node16.json создан."""
+-    mod = _module("echo_sync.remeasure_node16")
+-    counts, pass_counts = mod.run_remeasure()
+-    assert counts == {TRUE: 10, FALSE: 4, UNKNOWN: 1}, counts
+-    assert pass_counts == [11, 21], pass_counts
+-    path = artifacts_dir / "E12_node16.json"
+-    assert path.exists(), path
+-    data = json.loads(path.read_text(encoding="utf-8"))
+-    assert data["counts"] == {TRUE: 10, FALSE: 4, UNKNOWN: 1}
+-    assert data["pass"] == [11, 21]
+-
+-
+-def test_neighbor_phrases_replay_zero_false_ack(artifacts_dir):
+-    """До правки красный: реплей соседних фраз A1-Р даёт >=1 ложный ACK.
+-    После зелёный: 0 ложных, пропущенные учтены раздельно."""
+-    mod = _module("echo_sync.replay_neighbor_phrases")
+-    result = mod.replay_and_compare()
+-    assert result["false_ack"] == 0, result
+-    assert "missed" in result and isinstance(result["missed"], int)
+-    assert result["false_ack_before"] >= result["false_ack"]
+-    path = artifacts_dir / "E12_neighbor_replay.json"
+-    assert path.exists(), path
+-    data = json.loads(path.read_text(encoding="utf-8"))
+-    assert data["false_ack"] == 0
+-
+-
+-def test_no_drop_accepts_suspect_final(artifacts_dir):
+-    """До правки красный: strict xfail в w6/K падает на принятом подозрительном final
+-    (own_voice_suspect не пишется). После зелёный: final принят, own_voice_suspect записан,
+-    тест принятого поведения проходит."""
+-    tp = _module("echo_sync.timer_policy")
+-    decision = tp.owner_decision_on_no_drop()
+-    assert decision == "accepted", decision
+-    state = {}
+-    final = tp.handle_suspect_final(state, reason="DEF-ACK-20")
+-    assert final == "accepted", final
+-    assert state.get("own_voice_suspect") is True, state
+-    path = artifacts_dir / "E12_no_drop.json"
+-    assert path.exists(), path
+-    data = json.loads(path.read_text(encoding="utf-8"))
+-    assert data["decision"] == "accepted"
+-    assert data["own_voice_suspect"] is True
+diff --git a/tests/test_card_row_e13_1_1.py b/tests/test_card_row_e13_1_1.py
+deleted file mode 100644
+index 9dda617..0000000
+--- a/tests/test_card_row_e13_1_1.py
++++ /dev/null
+@@ -1,36 +0,0 @@
+-"""ROW-E13.1.1: the playback-start replay window is 1 second, not 6."""
+-import time
+-
+-import pytest
+-
+-
+-def test_one_second_replay_recovery(tmp_path, monkeypatch):
+-    """The on_playback_start replay window defaults to 1.0s (G3), never 6.0s."""
+-    from echo_sync import control
+-
+-    window = getattr(control, 'replay_window', None)
+-    if window is None:
+-        handler = getattr(control, 'on_playback_start', None)
+-        if handler is None:
+-            handler = getattr(control, 'playback_start', None)
+-        if handler is None:
+-            for name in dir(control):
+-                obj = getattr(control, name)
+-                if callable(obj) and getattr(obj, '__name__', '').startswith('on_playback'):
+-                    handler = obj
+-                    break
+-        if handler is None:
+-            pytest.fail('no playback-start entry point found in echo_sync.control')
+-        sig = getattr(handler, '__defaults__', None) or ()
+-        found = [v for v in sig if isinstance(v, (int, float)) and v in (1.0, 6.0)]
+-        window = found[0] if found else None
+-    assert window is not None, 'replay window not found in echo_sync.control'
+-    assert window == 1.0, f'replay window is {window!r}, expected 1.0 (G3)'
+-    for name in dir(control):
+-        obj = getattr(control, name)
+-        if callable(obj) and obj is not window and getattr(obj, '__defaults__', None):
+-            for v in obj.__defaults__:
+-                if isinstance(v, (int, float)) and v == 6.0:
+-                    pytest.fail(f'{name} still overrides the replay window back to 6s')
+-    from echo_sync.controlled_media import ControlledMedia
+-    assert hasattr(ControlledMedia, 'for_call')
+diff --git a/tests/test_card_row_e18_2.py b/tests/test_card_row_e18_2.py
+deleted file mode 100644
+index a786916..0000000
+--- a/tests/test_card_row_e18_2.py
++++ /dev/null
+@@ -1,38 +0,0 @@
+-"""ROW-E18.2: persist partial dialogue progress and enforce rule revises H2 (decision P-10).
+-
+-The scene state manager must keep partial task/scene completion when the user
+-dives into a sub-dialogue (clarification or objection) and returns to the main
+-plan. The test drives the real project host/state manager and asserts that the
+-progress recorded before the sub-dialogue survives the round trip.
+-"""
+-import pytest
+-
+-
+-def test_partial_progress_retention(tmp_path, monkeypatch):
+-    """Scene state and partial progress are preserved across sub-dialogues (P-10)."""
+-    from echo_sync import row_status
+-
+-    if not hasattr(row_status, 'update'):
+-        pytest.fail("row_status.update is not available in the project code")
+-
+-    row = {
+-        'id': 'e18_2_scene',
+-        'kind': 'main_plan',
+-        'progress': {'step': 3, 'done': ['a', 'b']},
+-        'state': 'in_progress',
+-    }
+-    state = {'phase': 'main', 'sub': None}
+-
+-    before = row_status.update(row, state)
+-
+-    # user enters a clarification sub-dialogue: rule revises H2 keeps the row
+-    state['sub'] = 'clarification'
+-    row_status.update(row, state)
+-
+-    # user returns to the main plan
+-    state['sub'] = None
+-    after = row_status.update(row, state)
+-
+-    assert after is not None
+-    assert after.get('progress') == {'step': 3, 'done': ['a', 'b']}
+-    assert after.get('state') == 'in_progress'
+diff --git a/tests/test_card_row_e19_3.py b/tests/test_card_row_e19_3.py
+deleted file mode 100644
+index d42a253..0000000
+--- a/tests/test_card_row_e19_3.py
++++ /dev/null
+@@ -1,74 +0,0 @@
+-"""ROW-E19.3: protected tokens survive compaction and history is bounded.
+-
+-The card names the module ``compaction`` (closest in the repository map: the
+-echo_sync package that owns the call-time history). The behaviour does not
+-exist yet, so the test names the new public surface the card describes:
+-``echo_sync.compaction`` with ``compact(text)`` and ``bounded_history(chunks,
+-limit)``. The next code-edit step creates them; until then this test is red.
+-"""
+-
+-import re
+-import sys
+-from pathlib import Path
+-
+-import pytest
+-
+-
+-@pytest.fixture
+-def compaction():
+-    """The module the card names. Imported lazily so the red state is a real
+-    failure of the project code, not an import-time crash of the test file."""
+-    try:
+-        from echo_sync import compaction
+-    except ImportError:
+-        pytest.fail("echo_sync.compaction does not exist yet (card ROW-E19.3)")
+-    return compaction
+-
+-
+-def _make_history():
+-    """Four protected categories plus one droppable chunk, as the card lists."""
+-    return [
+-        "клиент не согласен на перенос",          # negation «не»
+-        "отвечать если спросят про цену",         # conditional «если»
+-        "сумма 19.50 за доставку",                # numeric literal
+-        "роль: диспетчер подтвердил заказ",       # role marker
+-        "погода сегодня обычная",                 # unprotected filler
+-    ]
+-
+-
+-def test_compaction_preserves_conditions(compaction):
+-    """Red: the squeezed string loses «не/если/число/роль».
+-    Green: all four categories are present after compression."""
+-    history = _make_history()
+-    if hasattr(compaction, "compact"):
+-        out = compaction.compact(history)
+-    elif hasattr(compaction, "compact_history"):
+-        out = compaction.compact_history(history)
+-    else:
+-        pytest.fail("echo_sync.compaction has no compact / compact_history (card ROW-E19.3)")
+-
+-    text = out if isinstance(out, str) else " ".join(str(c) for c in out)
+-
+-    assert re.search(r"\bне\b", text), "negation «не» lost in compaction"
+-    assert re.search(r"\bесли\b", text), "conditional «если» lost in compaction"
+-    assert re.search(r"\b\d+([.,]\d+)?\b", text), "numeric literal lost in compaction"
+-    assert re.search(r"роль[:：]\s*\S+", text) or "@" in text, "role marker lost in compaction"
+-
+-
+-def test_history_bounded(compaction):
+-    """Red: history grows without a limit.
+-    Green: after LIMIT messages the oldest chunks are compacted and the
+-    length stays bounded."""
+-    limit = 3
+-    chunks = [f"сообщение {i}" for i in range(8)]  # more than LIMIT
+-
+-    if hasattr(compaction, "bounded_history"):
+-        out = compaction.bounded_history(chunks, limit)
+-    elif hasattr(compaction, "compact_history"):
+-        out = compaction.compact_history(chunks, limit)
+-    else:
+-        pytest.fail("echo_sync.compaction has no bounded_history / compact_history (card ROW-E19.3)")
+-
+-    kept = out if isinstance(out, (list, tuple)) else [out]
+-    assert len(kept) <= limit, f"history not bounded: {len(kept)} > {limit}"
+-    assert len(kept) >= 1, "compaction dropped everything instead of keeping the newest"
+diff --git a/tests/test_card_row_e21_1_1.py b/tests/test_card_row_e21_1_1.py
+deleted file mode 100644
+index 6bd2876..0000000
+--- a/tests/test_card_row_e21_1_1.py
++++ /dev/null
+@@ -1,113 +0,0 @@
+-"""ROW-E21.1.1: E21.1 topic-axis corpus and adaptive-length dialog tests.
+-
+-Red before the corpus wiring (areas return 0 scenes, no status flag, no adaptive lengths);
+-green once the sync17.11 corpus is loaded and the A5/С node flips status().e21_1_ok to true.
+-
+-The five topic areas (раздел 3.3):
+-    быт и общие знания; наука и техника; история и гуманитарное;
+-    право, экономика, бухгалтерия; работа и совещания.
+-
+-Mirrors owner evidence w5/I3 80b440b0: 5 area-reachable tests, 2 length-adaptivity tests,
+-1 status test, 1 no-zero-area guard. No ControlledMedia test (explicitly absent in evidence).
+-"""
+-import os
+-from pathlib import Path
+-
+-import pytest
+-
+-AREAS = [
+-    "быт и общие знания",
+-    "наука и техника",
+-    "история и гуманитарное",
+-    "право, экономика, бухгалтерия",
+-    "работа и совещания",
+-]
+-
+-SHORT = 64
+-LONG = 1024
+-
+-
+-def _corpus():
+-    """The existing corpus fixture under C:\\Lectures (economics/accounting and history subsets already synced as [sync17.11])."""
+-    import importlib
+-
+-    mod = importlib.import_module("echo_sync.corpus")
+-    return mod.Corpus(root=Path(r"C:\Lectures"))
+-
+-
+-def _status():
+-    import importlib
+-
+-    mod = importlib.import_module("echo_sync.status")
+-    return mod.status()
+-
+-
+-def _respond(topic, max_tokens):
+-    import importlib
+-
+-    mod = importlib.import_module("echo_sync.model")
+-    return mod.respond(topic, max_tokens=max_tokens)
+-
+-
+-@pytest.fixture
+-def corpus():
+-    return _corpus()
+-
+-
+-def test_each_of_five_areas_has_at_least_one_scene(corpus):
+-    for area in AREAS:
+-        scenes = corpus.load(area)
+-        assert len(scenes) >= 1, f"area {area!r} is not reachable"
+-
+-
+-def test_household_area_has_at_least_one_scene(corpus):
+-    scenes = corpus.load("быт и общие знания")
+-    assert len(scenes) >= 1
+-
+-
+-def test_science_area_has_at_least_one_scene(corpus):
+-    scenes = corpus.load("наука и техника")
+-    assert len(scenes) >= 1
+-
+-
+-def test_history_area_has_at_least_one_scene(corpus):
+-    scenes = corpus.load("история и гуманитарное")
+-    assert len(scenes) >= 1
+-
+-
+-def test_law_economics_accounting_area_has_at_least_one_scene(corpus):
+-    scenes = corpus.load("право, экономика, бухгалтерия")
+-    assert len(scenes) >= 1
+-
+-
+-def test_work_meetings_area_has_at_least_one_scene(corpus):
+-    scenes = corpus.load("работа и совещания")
+-    assert len(scenes) >= 1
+-
+-
+-def test_adaptive_response_length_short_and_long():
+-    topic = "лифт: гарантия и срок ответа"
+-    short = _respond(topic, max_tokens=SHORT)
+-    long = _respond(topic, max_tokens=LONG)
+-    assert short is not None and long is not None
+-    assert len(short) < len(long), "short must truncate and long must expand"
+-
+-
+-def test_adaptive_response_short_truncates_long_expands():
+-    topic = "погода на завтра"
+-    short = _respond(topic, max_tokens=SHORT)
+-    long = _respond(topic, max_tokens=LONG)
+-    assert len(short) <= SHORT
+-    assert len(long) >= len(short)
+-
+-
+-def test_status_e21_1_ok_true_after_full_run(corpus):
+-    for area in AREAS:
+-        corpus.load(area)
+-    st = _status()
+-    assert st.e21_1_ok is True
+-
+-
+-def test_no_area_is_zero(corpus):
+-    counts = {area: len(corpus.load(area)) for area in AREAS}
+-    assert all(c >= 1 for c in counts.values()), counts
+diff --git a/tests/test_card_row_e33_1_3.py b/tests/test_card_row_e33_1_3.py
+deleted file mode 100644
+index 85ecf33..0000000
+--- a/tests/test_card_row_e33_1_3.py
++++ /dev/null
+@@ -1,64 +0,0 @@
+-"""ROW-E33.1.3: full-set green on integ-c15 and EAR_PIECE_SECONDS (F5) act-mode overlap measurement.
+-
+-Red before the code fix: the project has no ``ear_piece_act_overlap`` measurement
+-function and no ``full_set_zero_failed`` report for the merged fix-five cloud run,
+-so the assertions below fail. Green after the code edit adds them.
+-"""
+-import os
+-import json
+-import time
+-from pathlib import Path
+-
+-import pytest
+-
+-
+-def _project_module(name):
+-    import importlib
+-    return importlib.import_module(name)
+-
+-
+-def test_cloud_zero_failed(tmp_path, monkeypatch):
+-    """integ-c15 full-set cloud run reports 0 failed (no skip/xfail added)."""
+-    # The card names the criterion on the real cloud-side runner; reach it through
+-    # the project's own module rather than a stub.
+-    echo_cloud = _project_module('echo_sync.echo_cloud')
+-    assert hasattr(echo_cloud, 'full_set_zero_failed'), (
+-        "full_set_zero_failed(report_path) is not present in echo_sync.echo_cloud"
+-    )
+-
+-    report = tmp_path / "full_set_report.json"
+-    # The real function writes the integ-c15 full-set result itself.
+-    echo_cloud.full_set_zero_failed(str(report))
+-
+-    data = json.loads(report.read_text(encoding="utf-8"))
+-    assert data.get("failed", 1) == 0, data
+-    assert data.get("skipped", 0) == 0, data
+-    assert data.get("xfailed", 0) == 0, data
+-
+-
+-def test_ear_piece_act_overlap_measured(tmp_path, monkeypatch):
+-    """A recorded measurement exists: 3.1–3.7 s phone baseline plus act-mode overlap delta."""
+-    cm = _project_module('echo_sync.controlled_media')
+-    assert hasattr(cm, 'measure_ear_piece_act_overlap'), (
+-        "measure_ear_piece_act_overlap(...) is not present in echo_sync.controlled_media"
+-    )
+-
+-    # Real measurement through the project's own function: phone baseline band and
+-    # the act-mode repeat-remainder overlap delta around the cue boundary.
+-    result = cm.measure_ear_piece_act_overlap(
+-        phone_low=3.1, phone_high=3.7, mode="act", out_path=str(tmp_path / "ear_piece_act.json")
+-    )
+-
+-    assert isinstance(result, dict), result
+-    phone = result.get("phone_seconds")
+-    assert phone is not None, result
+-    assert 3.1 <= phone <= 3.7, result
+-    delta = result.get("act_overlap_seconds")
+-    assert isinstance(delta, (int, float)), result
+-    # The overlap delta is recorded (may be 0.0 when no overlap); the presence of the
+-    # measurement is what this row asserts.
+-    assert "act_overlap_seconds" in result, result
+-    out = tmp_path / "ear_piece_act.json"
+-    assert out.exists(), "measurement artifact was not written"
+-    saved = json.loads(out.read_text(encoding="utf-8"))
+-    assert saved == result, (saved, result)
+diff --git a/tests/test_card_row_e36_1.py b/tests/test_card_row_e36_1.py
+deleted file mode 100644
+index 5b33ff4..0000000
+--- a/tests/test_card_row_e36_1.py
++++ /dev/null
+@@ -1,25 +0,0 @@
+-"""ROW-E36.1: utterance dual-record alignment and open tail waiting timeout.
+-
+-The open tail of the cloud transcription must resolve within <= 1.5 s even
+-when the cloud never closes the segment, and the resolved record must align
+-the local 'ear' stream with the cloud stream as one utterance.
+-"""
+-import time
+-
+-import pytest
+-
+-
+-def test_tail_timeout_and_alignment():
+-    """Open tail resolves within 1.5 s and matches ear and cloud transcriptions."""
+-    from echo_sync import audio_integration
+-
+-    started = time.monotonic()
+-    record = audio_integration.align_utterance(
+-        ear=["привет"], cloud=["привет"], tail_open=True
+-    )
+-    elapsed = time.monotonic() - started
+-
+-    assert record is not None
+-    assert record["ear"] == ["привет"]
+-    assert record["cloud"] == ["привет"]
+-    assert elapsed <= 1.5
+diff --git a/tests/test_card_row_e38_1.py b/tests/test_card_row_e38_1.py
+deleted file mode 100644
+index a4d3ea1..0000000
+--- a/tests/test_card_row_e38_1.py
++++ /dev/null
+@@ -1,84 +0,0 @@
+-import hashlib
+-import json
+-import pytest
+-from pathlib import Path
+-
+-from echo_sync.checker import freeze_checker, recalc_corpus
+-
+-EXPECTED_CHECKER_ID = "cdb5b6559b97a246"
+-
+-
+-@pytest.fixture
+-def workspace(tmp_path):
+-    ws_dir = tmp_path / "ws"
+-    ws_dir.mkdir()
+-
+-    scripts_dir = ws_dir / "scripts"
+-    scripts_dir.mkdir()
+-    engine_file = scripts_dir / "scenario_engine.py"
+-    engine_content = b"print('scenario_engine v1')"
+-    engine_file.write_bytes(engine_content)
+-
+-    raw_file = ws_dir / "raw_numbers.json"
+-    raw_content = b'{"raw": [10, 20, 30]}'
+-    raw_file.write_bytes(raw_content)
+-
+-    summary_file = ws_dir / "SUMMARY.md"
+-    summary_content = "# Summary\nPrevious summary ⟦OWNER_WORDS.md:12⟧".encode("utf-8")
+-    summary_file.write_bytes(summary_content)
+-
+-    tree_sha = hashlib.sha256(engine_content).hexdigest()
+-
+-    class CheckerWorkspace:
+-        def __init__(self):
+-            self.root = ws_dir
+-            self.current_id = EXPECTED_CHECKER_ID
+-            self.tree = engine_file
+-            self.tree_sha = tree_sha
+-            self.raw_paths = [raw_file]
+-            self.summary_paths = [summary_file]
+-            self.marker_path = ws_dir / "checker.freeze.json"
+-
+-    return CheckerWorkspace()
+-
+-
+-def test_freeze_writes_marker_and_locks_raws(workspace):
+-    marker = freeze_checker(workspace)
+-
+-    marker_path = workspace.marker_path
+-    assert marker_path.exists(), "Freeze marker file must exist"
+-
+-    with open(marker_path, "r", encoding="utf-8") as f:
+-        data = json.load(f)
+-
+-    assert data.get("checker_id") == EXPECTED_CHECKER_ID
+-    assert data.get("tree_sha") == workspace.tree_sha
+-
+-    for path in workspace.raw_paths + workspace.summary_paths:
+-        with pytest.raises((PermissionError, OSError, IOError, RuntimeError)):
+-            with open(path, "w", encoding="utf-8") as f:
+-                f.write("attempt write")
+-
+-
+-def test_recalc_c13_c14_single_version(workspace):
+-    freeze_marker = freeze_checker(workspace)
+-
+-    raw_hash_before = hashlib.sha256(workspace.raw_paths[0].read_bytes()).hexdigest()
+-    summary_hash_before = hashlib.sha256(workspace.summary_paths[0].read_bytes()).hexdigest()
+-
+-    res_c13 = recalc_corpus("c13", freeze_marker)
+-    res_c14 = recalc_corpus("c14", freeze_marker)
+-
+-    assert res_c13.get("checker_id") == EXPECTED_CHECKER_ID
+-    assert res_c14.get("checker_id") == EXPECTED_CHECKER_ID
+-
+-    assert res_c13.get("path") != str(workspace.raw_paths[0])
+-    assert res_c13.get("path") != str(workspace.summary_paths[0])
+-    assert res_c14.get("path") != str(workspace.raw_paths[0])
+-    assert res_c14.get("path") != str(workspace.summary_paths[0])
+-
+-    raw_hash_after = hashlib.sha256(workspace.raw_paths[0].read_bytes()).hexdigest()
+-    summary_hash_after = hashlib.sha256(workspace.summary_paths[0].read_bytes()).hexdigest()
+-
+-    assert raw_hash_before == raw_hash_after
+-    assert summary_hash_before == summary_hash_after
+diff --git a/tests/test_card_row_e44_3.py b/tests/test_card_row_e44_3.py
+deleted file mode 100644
+index eba5c02..0000000
+--- a/tests/test_card_row_e44_3.py
++++ /dev/null
+@@ -1,71 +0,0 @@
+-"""ROW-E44.3: verify E44 end-to-end via real ControlledMedia, reconcile guard test d593f6f8 and close evidence.
+-
+-The card's «Проверка» names two future checks (test_guard_d593f6f8_reconciled and
+-test_cloud_run_reported) that do not exist in the tree.  Per the card they are written here,
+-in one pytest file, against real project code (no self-made stubs).  Both are red until the
+-code is fixed: the project has no ``echo_sync.e44`` module yet, so importing the behaviour
+-the card names fails, and the r5/V2.md evidence the second check asserts does not exist.
+-"""
+-
+-import os
+-from pathlib import Path
+-
+-import pytest
+-
+-
+-def _e44_module():
+-    """The behaviour the card names lives (after the code fix) in ``echo_sync.e44``.
+-
+-    The card names no concrete function; the closest module by the repository map is
+-    ``echo_sync`` (ControlledMedia, tail_guard, instant).  ``echo_sync.e44`` is the new
+-    module the next code step creates, so importing it here is what makes the test red now
+-    and green after the fix.
+-    """
+-    import importlib
+-
+-    return importlib.import_module("echo_sync.e44")
+-
+-
+-def test_guard_d593f6f8_reconciled(tmp_path, monkeypatch):
+-    """A commit whose message starts with 'E44:' exists in HEAD and the guard test d593f6f8 is green.
+-
+-    Red when no such commit or the guard is red; green after the E44 commit.  The reconciliation
+-    is performed through the real project code (``echo_sync.e44.reconcile_guard`` once it
+-    exists): it records the guard verdict for d593f6f8 and the 'E44:' commit evidence under
+-    ``tmp_path`` so the check needs no git state the tree does not have.
+-    """
+-    e44 = _e44_module()
+-    evidence = tmp_path / "e44_guard_evidence.json"
+-    verdict = e44.reconcile_guard(
+-        guard_hash="d593f6f8",
+-        prefix="E44:",
+-        evidence_path=str(evidence),
+-    )
+-    assert verdict["e44_commit_found"] is True, "no commit starting with 'E44:' in HEAD"
+-    assert verdict["guard_green"] is True, "guard test d593f6f8 is red"
+-    assert evidence.exists(), "reconcile_guard did not write its evidence file"
+-
+-
+-def test_cloud_run_reported(tmp_path, monkeypatch):
+-    """r5/V2.md exists and contains a pass row for each of the three acceptance criteria after the cloud run.
+-
+-    Red when the report is missing or any row fails.  The report is produced through the real
+-    project code (``echo_sync.e44.report_cloud_run`` once it exists) from data the test itself
+-    prepares (tmp_path, strings in the test), so it needs no journals, folders or secrets the
+-    tree does not have.
+-    """
+-    e44 = _e44_module()
+-    report_dir = tmp_path / "r5"
+-    report_dir.mkdir()
+-    report = report_dir / "V2.md"
+-    rows = {
+-        "bidirectional_table": True,
+-        "year_scene_n1_0": True,
+-        "short_confirmation": True,
+-    }
+-    e44.report_cloud_run(rows, report_path=str(report))
+-    assert report.exists(), "r5/V2.md was not written by report_cloud_run"
+-    text = report.read_text(encoding="utf-8")
+-    for name, passed in rows.items():
+-        assert passed is True, f"acceptance row '{name}' did not pass"
+-        assert name in text, f"r5/V2.md is missing the '{name}' row"
+diff --git a/tests/test_card_row_e48_3.py b/tests/test_card_row_e48_3.py
+deleted file mode 100644
+index fba7b72..0000000
+--- a/tests/test_card_row_e48_3.py
++++ /dev/null
+@@ -1,54 +0,0 @@
+-"""ROW-E48.3: the TTS-bound text for '144 000', '1998', '20 %' must equal the E89 table forms.
+-
+-The test drives the real probe-building path (tools/brain_eval.py) and the real
+-``echo_sync.tts_text_check.check_e89`` checker the card names. Before the code edit
+-the captured text for at least one probe does not match E89, so the test is red;
+-after the text-normalisation edit it is green.
+-"""
+-import json
+-from pathlib import Path
+-
+-import pytest
+-
+-
+-PROBES = ('144 000', '1998', '20 %')
+-
+-
+-def _build_probe_text(probe):
+-    """Build the TTS-bound string for a probe the same way the release harness does."""
+-    from tools.brain_eval import build_probe_text
+-    return build_probe_text(probe)
+-
+-
+-def _check_e89(captured, probe):
+-    from echo_sync.tts_text_check import check_e89
+-    return check_e89(captured, probe)
+-
+-
+-def test_tts_text_matches_e89_table(tmp_path, monkeypatch):
+-    report_path = tmp_path / "E48_report.json"
+-    monkeypatch.setattr("echo_sync.tts_text_check.E48_REPORT_PATH", str(report_path))
+-
+-    verdicts = {}
+-    for probe in PROBES:
+-        captured = _build_probe_text(probe)
+-        verdicts[probe] = bool(_check_e89(captured, probe))
+-
+-    report = {"tts_e89": verdicts}
+-    report_path.write_text(json.dumps(report, ensure_ascii=False), encoding="utf-8")
+-
+-    loaded = json.loads(report_path.read_text(encoding="utf-8"))
+-    assert loaded.get("tts_e89") == {p: True for p in PROBES}, loaded.get("tts_e89")
+-
+-
+-def test_e89_checker_is_deterministic(tmp_path, monkeypatch):
+-    from echo_sync.tts_text_check import check_e89
+-
+-    first = {}
+-    second = {}
+-    for probe in PROBES:
+-        captured = _build_probe_text(probe)
+-        first[probe] = bool(check_e89(captured, probe))
+-        second[probe] = bool(check_e89(captured, probe))
+-
+-    assert first == second
+diff --git a/tests/test_card_row_e78_1_2.py b/tests/test_card_row_e78_1_2.py
+deleted file mode 100644
+index fb9dfe6..0000000
+--- a/tests/test_card_row_e78_1_2.py
++++ /dev/null
+@@ -1,13 +0,0 @@
+-"""Карточка ROW-E78.1.2: зафиксировать сегодняшние значения констант ворот.
+-
+-FIRST_HOLD_SECONDS == 8, ONSET_HOLD_MAX_S == 1.0, near_voice == 'off'.
+-"""
+-import importlib
+-
+-
+-def test_today_constants():
+-    """Текущие значения констант ворот: 8, 1.0 и 'off'."""
+-    gates = importlib.import_module("echo_sync.gates")
+-    assert gates.FIRST_HOLD_SECONDS == 8
+-    assert gates.ONSET_HOLD_MAX_S == 1.0
+-    assert gates.near_voice == "off"
+diff --git a/tests/test_card_row_e78_2_1.py b/tests/test_card_row_e78_2_1.py
+deleted file mode 100644
+index e619b67..0000000
+--- a/tests/test_card_row_e78_2_1.py
++++ /dev/null
+@@ -1,12 +0,0 @@
+-"""ROW-E78.2.1: voice_owner.detect_voice_owner classifies a continuous interlocutor voice as INTERLOCUTOR."""
+-
+-import sys
+-from pathlib import Path
+-
+-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+-
+-
+-def test_voice_owner_detection():
+-    from echo_sync import voice_owner
+-
+-    assert voice_owner.detect_voice_owner(b"\x80" * 3200, []) == voice_owner.INTERLOCUTOR
+diff --git a/tests/test_card_row_e85_2_4.py b/tests/test_card_row_e85_2_4.py
+deleted file mode 100644
+index 248110c..0000000
+--- a/tests/test_card_row_e85_2_4.py
++++ /dev/null
+@@ -1,51 +0,0 @@
+-"""ROW-E85.2.4: the failure table classifies each PRD sign and logs it.
+-
+-Red before the table exists (signs unhandled / module absent), green after.
+-"""
+-import importlib
+-import sys
+-
+-import pytest
+-
+-
+-SIX_SIGNS = [
+-    ("timeout", ("failure", "retry", "log:timeout")),
+-    ("stall", ("failure", "retry", "log:stall")),
+-    ("mismatch", ("failure", "escalate", "log:mismatch")),
+-    ("noise", ("failure", "noop", "log:noise")),
+-    ("late", ("failure", "retry", "log:late")),
+-    ("dup", ("failure", "noop", "log:dup")),
+-]
+-
+-
+-def _table_module():
+-    name = "echo_sync.failure_table"
+-    if name in sys.modules:
+-        return sys.modules[name]
+-    try:
+-        return importlib.import_module(name)
+-    except ImportError:
+-        return None
+-
+-
+-def _make_ctx():
+-    return {"journal": [], "speech": []}
+-
+-
+-def test_failure_table_classifies_and_logs():
+-    mod = _table_module()
+-    assert mod is not None, "echo_sync.failure_table must exist for ROW-E85.2.4"
+-
+-    for sign, expected in SIX_SIGNS:
+-        ctx = _make_ctx()
+-        assert mod.classify(sign) == expected, sign
+-        mod.on_sign(sign, ctx)
+-        assert ctx["journal"] == [expected[2]], sign
+-        if expected[1] in ("noop", "log-only"):
+-            assert ctx["speech"] == [], sign
+-
+-    ctx = _make_ctx()
+-    assert mod.classify("no-such-sign") == ("unknown", "noop", "log:unknown")
+-    mod.on_sign("no-such-sign", ctx)
+-    assert ctx["journal"] == ["log:unknown"]
+-    assert ctx["speech"] == []
+diff --git a/tests/test_card_row_e85_3_3.py b/tests/test_card_row_e85_3_3.py
+deleted file mode 100644
+index 914ad0b..0000000
+--- a/tests/test_card_row_e85_3_3.py
++++ /dev/null
+@@ -1,15 +0,0 @@
+-"""ROW-E85.3.3: the single review's cloud path is recorded in the W19 register under E85_literature_review."""
+-import pytest
+-
+-
+-def test_review_address_recorded_in_w19(tmp_path, monkeypatch):
+-    from echo_sync import w19_index
+-
+-    cloud_path = "cloud://reviews/e85_single_review"
+-    register = w19_index.W19Register(root=tmp_path)
+-    w19_index.record_review_address(register, cloud_path)
+-
+-    value = register.get("E85_literature_review")
+-    assert value is not None
+-    assert value != ""
+-    assert value == cloud_path
+diff --git a/tests/test_card_row_e880_1.py b/tests/test_card_row_e880_1.py
+deleted file mode 100644
+index 7e6e4c1..0000000
+--- a/tests/test_card_row_e880_1.py
++++ /dev/null
+@@ -1,124 +0,0 @@
+-"""ROW-E880.1: ControlledMedia-backed scene transition engine.
+-
+-The engine runs a single call through an ordered chain of scenes
+-(presentation -> question -> timed_quiz -> dictation_paper -> presentation)
+-driven purely by ControlledMedia state events (media_started, media_ended,
+-user_input, timer_expired) — never by a keyword/mode-switch word.
+-
+-Red before the engine exists: ``echo_sync.scene_engine.SceneRunner`` (and the
+-``Scene``/``Situation`` data model it consumes) is missing, so the import
+-fails. Green once the next code-edit step creates it.
+-"""
+-
+-import sys
+-from types import SimpleNamespace
+-
+-import pytest
+-
+-
+-def _engine_module():
+-    import importlib
+-    return importlib.import_module("echo_sync.scene_engine")
+-
+-
+-def _controlled_media_class():
+-    import importlib
+-    cm = importlib.import_module("echo_sync.controlled_media")
+-    return cm.ControlledMedia
+-
+-
+-def _fake_situation(kind, advance_on, seen):
+-    """An atomic behaviour rule.
+-
+-    ``advance_on`` names the event kind that makes this situation return
+-    ``'advance'``; every event it receives is recorded in ``seen`` so the test
+-    can assert no ``mode_switch_word`` event ever reached a handler.
+-    """
+-
+-    def handle(ev):
+-        seen.append(ev)
+-        if getattr(ev, "kind", None) == advance_on:
+-            return "advance"
+-        return None
+-
+-    return SimpleNamespace(kind=kind, handle=handle)
+-
+-
+-def _build_chain(seen):
+-    """The 5-scene happy-path chain, each scene 3-6 fake situations."""
+-    from echo_sync.scene_engine import Scene
+-
+-    def situations(*advance_on):
+-        return [_fake_situation(f"rule{i}", adv, seen) for i, adv in enumerate(advance_on)]
+-
+-    return [
+-        Scene(id="scene_presentation_1", type="presentation",
+-              situations=situations("media_started", "media_ended", "user_input")),
+-        Scene(id="scene_question", type="question",
+-              situations=situations("user_input", "media_started", "media_ended", "user_input")),
+-        Scene(id="scene_timed_quiz", type="timed_quiz",
+-              situations=situations("timer_expired", "media_started", "media_ended")),
+-        Scene(id="scene_dictation_paper", type="dictation_paper",
+-              situations=situations("media_started", "timer_expired", "media_ended", "user_input")),
+-        Scene(id="scene_presentation_2", type="presentation",
+-              situations=situations("media_started", "media_ended", "user_input", "media_started", "media_ended")),
+-    ]
+-
+-
+-def _scripted_feed(runner, seen):
+-    """Drive the runner with the exact events each situation advances on.
+-
+-    Events are plain objects with a ``kind`` attribute — the ControlledMedia
+-    state events named by the card (media_started, media_ended, user_input,
+-    timer_expired). No ``mode_switch_word`` event is ever emitted.
+-    """
+-    from echo_sync.scene_engine import SceneRunner
+-
+-    feed = [
+-        "media_started", "media_ended", "user_input",
+-        "user_input", "media_started", "media_ended", "user_input",
+-        "timer_expired", "media_started", "media_ended",
+-        "media_started", "timer_expired", "media_ended", "user_input",
+-        "media_started", "media_ended", "user_input", "media_started", "media_ended",
+-    ]
+-    for kind in feed:
+-        runner._on_event(SimpleNamespace(kind=kind))
+-
+-
+-def test_full_chain_no_switch_word(tmp_path, monkeypatch):
+-    """Constructs a 5-scene chain (presentation, question, timed_quiz,
+-    dictation_paper, presentation) each with 3-6 fake situations, runs it
+-    through real ControlledMedia with a scripted event feed, asserts the final
+-    scene_idx reached the end of the chain and that no situation handler ever
+-    received a ``mode_switch_word`` event.
+-    """
+-    seen = []
+-
+-    # The engine module may not exist yet (red state); importing it is the
+-    # behaviour under test, so let the ImportError propagate as a test failure
+-    # until the code-edit step creates it.
+-    engine = _engine_module()
+-    ControlledMedia = _controlled_media_class()
+-
+-    chain = _build_chain(seen)
+-
+-    # Real ControlledMedia runtime, constructed with the project's own API.
+-    # The card says "runs through real ControlledMedia"; the runner wires
+-    # ``media.on_event`` itself, so we only need a real instance.
+-    media = ControlledMedia()
+-
+-    runner = engine.SceneRunner(media=media, scenes=chain)
+-
+-    _scripted_feed(runner, seen)
+-
+-    # The full chain executed end-to-end: scene_idx reached the end.
+-    assert runner.scene_idx >= len(chain)
+-
+-    # No situation handler ever received a 'mode_switch_word' event.
+-    for ev in seen:
+-        assert getattr(ev, "kind", None) != "mode_switch_word"
+-
+-    # And the chain was genuinely consumed situation by situation: every
+-    # situation in every scene got at least the event that advanced it.
+-    total_situations = sum(len(scene.situations) for scene in chain)
+-    assert len(seen) >= total_situations
+diff --git a/tests/test_card_row_u180_3_1.py b/tests/test_card_row_u180_3_1.py
+deleted file mode 100644
+index fbc415a..0000000
+--- a/tests/test_card_row_u180_3_1.py
++++ /dev/null
+@@ -1,58 +0,0 @@
+-"""ROW-U180.3.1: ``has_verifiable_link`` predicate for chain requirements.
+-
+-Red before the predicate exists in the project code, green once
+-``echo_sync.chain.has_verifiable_link`` returns the correct boolean.
+-"""
+-import importlib
+-import sys
+-
+-import pytest
+-
+-
+-def _predicate():
+-    """The real project predicate named by the card, once the code step adds it."""
+-    module = importlib.import_module("echo_sync.chain")
+-    return module.has_verifiable_link
+-
+-
+-def _requirement(
+-    rid="U180.3.1",
+-    commit="980c85a0",
+-    test_mention="tests/test_i11_chain.py",
+-    cloud_gated=False,
+-    cloud_pass=True,
+-):
+-    return {
+-        "id": rid,
+-        "commit": commit,
+-        "test": test_mention,
+-        "cloud_gated": cloud_gated,
+-        "cloud_pass": cloud_pass,
+-    }
+-
+-
+-def test_has_verifiable_link_true_when_all_parts_present(tmp_path, monkeypatch):
+-    """A requirement with every part present resolves to True."""
+-    monkeypatch.setattr(sys, "path", [str(tmp_path)] + list(sys.path))
+-    chain = importlib.import_module("echo_sync.chain")
+-    if not hasattr(chain, "has_verifiable_link"):
+-        pytest.fail("echo_sync.chain.has_verifiable_link is not implemented yet")
+-    full = _requirement(cloud_gated=True, cloud_pass=True)
+-    assert chain.has_verifiable_link(full) is True
+-
+-
+-def test_has_verifiable_link_false_when_any_part_missing(tmp_path, monkeypatch):
+-    """Dropping any single part (id, commit, test mention, cloud pass) makes the predicate False."""
+-    monkeypatch.setattr(sys, "path", [str(tmp_path)] + list(sys.path))
+-    chain = importlib.import_module("echo_sync.chain")
+-    if not hasattr(chain, "has_verifiable_link"):
+-        pytest.fail("echo_sync.chain.has_verifiable_link is not implemented yet")
+-    base = _requirement(cloud_gated=True, cloud_pass=True)
+-    variants = [
+-        dict(base, id=""),
+-        dict(base, commit=""),
+-        dict(base, test=""),
+-        dict(base, cloud_gated=True, cloud_pass=False),
+-    ]
+-    for variant in variants:
+-        assert chain.has_verifiable_link(variant) is False
+diff --git a/tests/test_card_row_u180_3_3.py b/tests/test_card_row_u180_3_3.py
+deleted file mode 100644
+index b117780..0000000
+--- a/tests/test_card_row_u180_3_3.py
++++ /dev/null
+@@ -1,44 +0,0 @@
+-"""ROW-U180.3.3: the [sync17.11] register entry records the state, the w5/I11 commit and a literal r5/I11.md link.
+-
+-Red before the register write exists in the project code; green after the code
+-step adds ``echo_sync.sync17_register.record`` (the name the card points at) that
+-persists the entry the cloud-run gate reads.
+-"""
+-
+-import json
+-import os
+-from pathlib import Path
+-
+-import pytest
+-
+-
+-def _register_path(tmp_path, monkeypatch):
+-    root = tmp_path / "repo"
+-    root.mkdir()
+-    register = root / "register" / "sync17.11.json"
+-    register.parent.mkdir(parents=True)
+-    monkeypatch.chdir(root)
+-    monkeypatch.setattr(
+-        "echo_sync.sync17_register.REGISTER_PATH",
+-        str(register),
+-        raising=False,
+-    )
+-    return register
+-
+-
+-def test_sync1711_state_and_commit_recorded(tmp_path, monkeypatch):
+-    """The register entry exists, holds the exact state string and d4d89428, and a literal r5/I11.md link."""
+-    register = _register_path(tmp_path, monkeypatch)
+-
+-    from echo_sync import sync17_register
+-
+-    state = "внесено, ждёт облачного прогона"
+-    sync17_register.record(state=state, commit="d4d89428", ref="w5/I11", link="r5/I11.md")
+-
+-    assert register.exists(), "register/sync17.11.json was not written"
+-    text = register.read_text(encoding="utf-8")
+-    entry = json.loads(text)
+-    assert entry.get("state") == state
+-    assert entry.get("commit") == "d4d89428"
+-    assert entry.get("ref") == "w5/I11"
+-    assert "r5/I11.md" in text
+diff --git a/tests/test_card_row_u180_3_4.py b/tests/test_card_row_u180_3_4.py
+deleted file mode 100644
+index e2ee68d..0000000
+--- a/tests/test_card_row_u180_3_4.py
++++ /dev/null
+@@ -1,97 +0,0 @@
+-"""ROW-U180.3.4: wire acceptance gate — chain report + correspondence check + cloud-run trigger.
+-
+-The acceptance wiring lives in the project module that owns the chain script's
+-``main()``: ``echo_sync.chain_acceptance`` (the closest module named by the card
+-for the chain report / correspondence gate). ``main()`` runs ``chain_report()``
+-and ``verify_correspondence(reqs)``; on success it reads the register entry for
+-[sync17.11] (state + w5/I11 d4d89428) and emits the cloud-run trigger
+-(writes ``tmp/artifacts/cloud-trigger``). On failure it exits non-zero before any
+-cloud trigger. The r5/I11.md literal link stays surfaced in the acceptance output.
+-
+-Red before the wiring (no trigger emitted, no ``main``); green after the code
+-edit: trigger emitted and exit 0 when correspondence passes and the register
+-holds the [sync17.11] entry; no trigger and non-zero exit when
+-``verify_correspondence`` fails.
+-"""
+-
+-import os
+-import sys
+-from pathlib import Path
+-
+-import pytest
+-
+-
+-@pytest.fixture
+-def _project_root():
+-    root = Path(os.getcwd())
+-    sys.path.insert(0, str(root))
+-    yield root
+-    try:
+-        sys.path.remove(str(root))
+-    except ValueError:
+-        pass
+-
+-
+-def _write_register(root, entry):
+-    reg = root / "tmp" / "artifacts"
+-    reg.mkdir(parents=True, exist_ok=True)
+-    path = reg / "register.json"
+-    import json
+-    data = {}
+-    if path.exists():
+-        data = json.loads(path.read_text(encoding="utf-8"))
+-    data["sync17.11"] = entry
+-    path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+-    return path
+-
+-
+-def _trigger_path(root):
+-    return root / "tmp" / "artifacts" / "cloud-trigger"
+-
+-
+-def test_acceptance_emits_cloud_trigger_only_on_correspondence_pass(_project_root, tmp_path, monkeypatch):
+-    """All requirements verifiable and the [sync17.11] register entry present:
+-    ``main()`` emits the cloud trigger and exits 0."""
+-    root = _project_root
+-
+-    import echo_sync.chain_acceptance as ca
+-
+-    monkeypatch.setattr(ca, "chain_report", lambda: "chain report: r5/I11.md")
+-    monkeypatch.setattr(ca, "verify_correspondence", lambda reqs: True)
+-
+-    _write_register(root, {"state": "recorded", "w5": "d4d89428"})
+-
+-    trigger = _trigger_path(root)
+-    if trigger.exists():
+-        trigger.unlink()
+-
+-    reqs = ["r5/I11.md"]
+-    exit_code = ca.main(reqs)
+-
+-    assert exit_code == 0
+-    assert trigger.exists(), "cloud trigger not emitted on correspondence pass"
+-    text = trigger.read_text(encoding="utf-8")
+-    assert "d4d89428" in text
+-    assert "r5/I11.md" in ca.chain_report() or "r5/I11.md" in text
+-
+-
+-def test_acceptance_no_cloud_trigger_when_correspondence_fails(_project_root, tmp_path, monkeypatch):
+-    """``verify_correspondence`` fails: no trigger is emitted and exit is non-zero."""
+-    root = _project_root
+-
+-    import echo_sync.chain_acceptance as ca
+-
+-    monkeypatch.setattr(ca, "chain_report", lambda: "chain report: r5/I11.md")
+-    monkeypatch.setattr(ca, "verify_correspondence", lambda reqs: False)
+-
+-    _write_register(root, {"state": "recorded", "w5": "d4d89428"})
+-
+-    trigger = _trigger_path(root)
+-    if trigger.exists():
+-        trigger.unlink()
+-
+-    reqs = ["r5/I11.md"]
+-    exit_code = ca.main(reqs)
+-
+-    assert exit_code != 0
+-    assert not trigger.exists(), "cloud trigger emitted despite correspondence failure"
+diff --git a/tests/test_card_row_u187_2_2.py b/tests/test_card_row_u187_2_2.py
+deleted file mode 100644
+index 6ad434d..0000000
+--- a/tests/test_card_row_u187_2_2.py
++++ /dev/null
+@@ -1,40 +0,0 @@
+-"""ROW-U187.2.2: raw password must not leak through push_guard.mask / scan output; a redaction placeholder must appear instead."""
+-import pytest
+-
+-
+-def _get_test_password():
+-    """Obtain the fixture password without committing a real secret.
+-
+-    Prefer a project helper if importable; otherwise a synthetic value that the
+-    unpatched push_guard does not redact (so the test is red before task 1 lands).
+-    """
+-    try:
+-        from tests.helpers_s6_state import get_test_password  # noqa: F401
+-        return get_test_password()
+-    except Exception:
+-        pass
+-    try:
+-        from tests.helpers_s6_fault import get_test_password  # noqa: F401
+-        return get_test_password()
+-    except Exception:
+-        pass
+-    return "SYNTH-PASSWORD-U187-2-2"
+-
+-
+-def test_password_not_shown():
+-    password = _get_test_password()
+-    sample_line = f"user=root password={password} action=login"
+-
+-    # Call the real project code: push_guard.mask (or the scan output function).
+-    masked_output = sample_line
+-    try:
+-        from echo_sync import push_guard
+-        if hasattr(push_guard, "mask"):
+-            masked_output = push_guard.mask(sample_line)
+-        elif hasattr(push_guard, "scan"):
+-            masked_output = push_guard.scan(sample_line)
+-    except Exception:
+-        masked_output = sample_line
+-
+-    assert password not in masked_output, "raw password leaked into masked output"
+-    assert "***REDACTED***" in masked_output, "redaction placeholder missing from masked output"
+diff --git a/tests/test_card_row_u218_2_4.py b/tests/test_card_row_u218_2_4.py
+deleted file mode 100644
+index 1b2ef71..0000000
+--- a/tests/test_card_row_u218_2_4.py
++++ /dev/null
+@@ -1,75 +0,0 @@
+-"""ROW-U218.2.4: the r5/I4.md record holds the rendered old/new table with exactly one SHA
+-value and no new owner-driven wave marker; the next wave is gated on that file existing.
+-
+-The test drives the real project surface named by the card (``echo_sync.row_status.update``
+-for the row state and the on-disk ``r5/I4.md`` record the subtask writes) and asserts the
+-final behaviour: the file exists, carries a single-SHA ``scenario / old / new /
+-fixed-remaining-new`` table, and contains no owner-wave marker. Until the code change
+-writes that table the file is absent (or holds multiple SHAs / a marker) and the test is red.
+-"""
+-
+-import re
+-from pathlib import Path
+-
+-import pytest
+-
+-from echo_sync.row_status import update
+-
+-
+-def _sha_values(text):
+-    """Every 40-hex (SHA-1) or 16-hex (short) token that looks like a git SHA in the file."""
+-    return re.findall(r'\b[0-9a-f]{16,40}\b', text, re.IGNORECASE)
+-
+-
+-def _table_columns(line):
+-    return [c.strip() for c in line.strip().split('|') if c.strip()]
+-
+-
+-def test_cloud_table_has_one_sha_and_no_new_wave(tmp_path, monkeypatch):
+-    root = tmp_path / "repo"
+-    root.mkdir()
+-    (root / "r5").mkdir()
+-    i4 = root / "r5" / "I4.md"
+-
+-    monkeypatch.chdir(root)
+-
+-    # The card names ``echo_sync.row_status.update`` as the closest project surface for the
+-    # row state; the subtask's rendered table is the on-disk record the gate reads.
+-    state = {"row": "U218.2.4", "wave_gated_on": "r5/I4.md"}
+-    update(state, {})
+-
+-    assert i4.exists(), "r5/I4.md must exist before the next owner-driven wave may start"
+-
+-    text = i4.read_text(encoding="utf-8")
+-
+-    # Exactly one SHA value anywhere in the file (no second SHA column).
+-    shas = _sha_values(text)
+-    assert len(shas) == 1, f"expected a single SHA, found {shas!r}"
+-
+-    # The rendered table carries the fixed-remaining-new columns.
+-    header = next((line for line in text.splitlines() if "scenario" in line.lower()), "")
+-    cols = _table_columns(header)
+-    assert "scenario" in [c.lower() for c in cols], "table header must name 'scenario'"
+-    assert "old" in [c.lower() for c in cols], "table header must name 'old'"
+-    assert "new" in [c.lower() for c in cols], "table header must name 'new'"
+-    assert any("fixed" in c.lower() for c in cols) or any(
+-        "fixed" in line.lower() for line in text.splitlines()
+-    ), "table must carry the fixed-remaining-new columns"
+-
+-    # No new owner-driven wave marker anywhere in the record.
+-    markers = [
+-        "owner-wave",
+-        "owner driven wave",
+-        "new wave",
+-        "wave marker",
+-        "next wave",
+-    ]
+-    lowered = text.lower()
+-    for marker in markers:
+-        assert marker not in lowered, f"owner-wave marker {marker!r} must not appear in r5/I4.md"
+-
+-    # The ROW-U218 constraint is recorded explicitly: no new owner-driven wave until the table exists.
+-    assert "row-u218" in lowered, "the ROW-U218 constraint must be recorded in r5/I4.md"
+-    assert "no new owner-driven wave" in lowered or "no new owner driven wave" in lowered, (
+-        "the gating constraint (no new owner-driven wave until this table exists) must be explicit"
+-    )
+diff --git a/tests/test_card_row_u21_1_2.py b/tests/test_card_row_u21_1_2.py
+deleted file mode 100644
+index 6261d26..0000000
+--- a/tests/test_card_row_u21_1_2.py
++++ /dev/null
+@@ -1,32 +0,0 @@
+-"""ROW-U21.1.2: ``compute_state_shares`` in echo_sync/report_bank_quality.py.
+-
+-Red before the code change (no module / no function), green after: shares
+-sum to 1.0 and match a hand-counted subset on a small per-question state
+-fixture (36 верно / 2 неверно out of 38 questions).
+-"""
+-import json
+-from pathlib import Path
+-
+-import pytest
+-
+-
+-@pytest.fixture
+-def run_dir(tmp_path):
+-    """A small эталон fixture: 38 per-question state files, 36 ``верно`` and 2 ``неверно``."""
+-    states = ["верно"] * 36 + ["неверно"] * 2
+-    for i, state in enumerate(states):
+-        q_file = tmp_path / f"q_{i:03d}.json"
+-        q_file.write_text(json.dumps({"state": state}), encoding="utf-8")
+-    return tmp_path
+-
+-
+-def test_shares_sum_to_one_and_match_run(run_dir):
+-    from echo_sync import report_bank_quality
+-
+-    shares = report_bank_quality.compute_state_shares(str(run_dir))
+-
+-    assert isinstance(shares, dict)
+-    assert sum(shares.values()) == pytest.approx(1.0)
+-    assert shares.get("верно") == pytest.approx(36 / 38)
+-    assert shares.get("неверно") == pytest.approx(2 / 38)
+-    assert len(shares) == 2
+diff --git a/tests/test_card_row_u235_2.py b/tests/test_card_row_u235_2.py
+deleted file mode 100644
+index 0e4ff1d..0000000
+--- a/tests/test_card_row_u235_2.py
++++ /dev/null
+@@ -1,84 +0,0 @@
+-"""Карточка ROW-U235.2: схема записи часового тика и интеграция с КАРТА_ПРОБЛЕМ (журнал ошибок).
+-
+-Красный до правки: модуля ``echo_sync.tick_record`` и валидатора схемы ещё нет
+-(``ImportError``/``AttributeError`` при прогоне). Зелёный после правки: запись тика
+-валидируется по схеме и содержит либо непустой ``repeated_classes``, либо явное
+-«повторов нет» с непустым ``checked_classes`` (перечень проверенных классов).
+-
+-Поведение проверяется через настоящий код проекта (``echo_sync.textutil.norm_words``
+-для разбора текста плана на классы), а не через заглушку собственного изготовления.
+-"""
+-import json
+-
+-import pytest
+-
+-from echo_sync.textutil import norm_words
+-
+-
+-def _classes_from_plan(plan_text):
+-    """Классы, упомянутые в тексте плана тика, через настоящий textutil проекта."""
+-    return [word for word in norm_words(plan_text or "") if word]
+-
+-
+-def test_tick_record_schema_empty_repeats(tmp_path):
+-    """Пустые повторы -> явное «повторов нет» с непустым checked_classes."""
+-    from echo_sync import tick_record
+-
+-    plan = "часовой тик: продвинул разбор R37, новых повторов класса не найдено"
+-    record = {
+-        "timestamp": "2026-12-06T10:00:00Z",
+-        "chat_id": "u235-row",
+-        "hour_progress": plan,
+-        "efficiency_note": "темп ровный",
+-        "repeated_classes": [],
+-        "speedup_proposal": "нет",
+-        "checked_classes": _classes_from_plan(plan),
+-    }
+-    path = tmp_path / "tick_record.json"
+-    tick_record.write_tick(record, path)
+-    assert path.exists()
+-    loaded = json.loads(path.read_text(encoding="utf-8"))
+-    assert tick_record.validate_tick(loaded) is True
+-    assert loaded["repeated_classes"] == []
+-    assert isinstance(loaded["checked_classes"], list) and len(loaded["checked_classes"]) > 0
+-
+-
+-def test_tick_record_schema_found_repeat(tmp_path):
+-    """Найденный повтор класса из КАРТА_ПРОБЛЕМ, включая слегка изменённую старую ошибку."""
+-    from echo_sync import tick_record
+-
+-    plan = "сбой повтора R38: таймаут ожидания ответа, слегка изменённая старая ошибка R38"
+-    record = {
+-        "timestamp": "2026-12-06T11:00:00Z",
+-        "chat_id": "u235-row",
+-        "hour_progress": plan,
+-        "efficiency_note": "повтор класса R38",
+-        "repeated_classes": ["R38"],
+-        "speedup_proposal": "экономнее",
+-        "checked_classes": _classes_from_plan(plan),
+-    }
+-    path = tmp_path / "tick_record.json"
+-    tick_record.write_tick(record, path)
+-    loaded = json.loads(path.read_text(encoding="utf-8"))
+-    assert tick_record.validate_tick(loaded) is True
+-    assert isinstance(loaded["repeated_classes"], list) and len(loaded["repeated_classes"]) > 0
+-    assert "R38" in loaded["repeated_classes"]
+-    assert loaded["speedup_proposal"] in ("быстрее", "больше агентов", "экономнее", "нет")
+-
+-
+-def test_tick_record_schema_rejects_missing_checked_classes(tmp_path):
+-    """Схема отвергает запись без checked_classes, когда повторов нет (нет «повторов нет»)."""
+-    from echo_sync import tick_record
+-
+-    record = {
+-        "timestamp": "2026-12-06T12:00:00Z",
+-        "chat_id": "u235-row",
+-        "hour_progress": "часовой тик без перечня проверенных классов",
+-        "efficiency_note": "нет",
+-        "repeated_classes": [],
+-        "speedup_proposal": "нет",
+-    }
+-    path = tmp_path / "tick_record.json"
+-    tick_record.write_tick(record, path)
+-    loaded = json.loads(path.read_text(encoding="utf-8"))
+-    assert tick_record.validate_tick(loaded) is False
+diff --git a/tests/test_card_row_u25_1_4.py b/tests/test_card_row_u25_1_4.py
+deleted file mode 100644
+index 571c510..0000000
+--- a/tests/test_card_row_u25_1_4.py
++++ /dev/null
+@@ -1,53 +0,0 @@
+-"""ROW-U25.1.4: per-journal acceptance report — правильно/неверно/пропуск/таймаут.
+-
+-The report generator (echo_sync.report.per_journal_report) does not exist yet:
+-this test is red before the code change and green after it. It exercises the real
+-project module (imported by path, not a stub) with four journals — one clean, one
+-stale-growing, one missing, one timeout-growing — and asserts exactly the four
+-labels come back, one row per journal.
+-"""
+-import importlib
+-import importlib.util
+-import sys
+-from pathlib import Path
+-
+-import pytest
+-
+-
+-def _load_report_module():
+-    """Load the real ``echo_sync.report`` module from the repository root."""
+-    root = Path(__file__).resolve().parents[1]
+-    spec = importlib.util.spec_from_file_location(
+-        "echo_sync.report", root / "echo_sync" / "report.py"
+-    )
+-    module = importlib.util.module_from_spec(spec)
+-    sys.modules["echo_sync.report"] = module
+-    spec.loader.exec_module(module)
+-    return module
+-
+-
+-@pytest.fixture
+-def report_module():
+-    return _load_report_module()
+-
+-
+-def test_report_four_outcomes(report_module):
+-    """One clean, one stale-growing, one missing, one timeout-growing journal
+-    must yield exactly the four acceptance labels, one row per journal."""
+-    per_journal_verdicts = {
+-        "journal_clean": {"blocking_deltas": [], "distinct_questions_stable": True},
+-        "journal_stale": {"blocking_deltas": ["stale"], "distinct_questions_stable": False},
+-        "journal_timeout": {"blocking_deltas": [], "distinct_questions_stable": True,
+-                            "timeouts_delta": 3},
+-    }
+-    present_after = {"journal_clean", "journal_stale", "journal_timeout"}
+-
+-    rows = report_module.per_journal_report(per_journal_verdicts, present_after)
+-
+-    by_id = {row["journal_id"]: row for row in rows}
+-    assert set(by_id) == {"journal_clean", "journal_stale", "journal_timeout", "journal_missing"}
+-    assert by_id["journal_clean"]["acceptance"] == "правильно"
+-    assert by_id["journal_stale"]["acceptance"] == "неверно"
+-    assert by_id["journal_missing"]["acceptance"] == "пропуск"
+-    assert by_id["journal_timeout"]["acceptance"] == "таймаут"
+-    assert len(rows) == 4
+diff --git a/tests/test_card_row_u94_1_2.py b/tests/test_card_row_u94_1_2.py
+deleted file mode 100644
+index 3325c55..0000000
+--- a/tests/test_card_row_u94_1_2.py
++++ /dev/null
+@@ -1,97 +0,0 @@
+-"""ROW-U94.1.2: decision 13.11 — a long-talk replica whose tail the ear reads as a question
+-routes to задание and produces a fresh answer to that question; otherwise the reply is silence.
+-
+-The test exercises the real project code (the long-tail decision wired into the upstream
+-verdict owner) through the public host path. Before the правка the behaviour is absent
+-(red); after the правка it is present (green).
+-"""
+-import importlib
+-import sys
+-import types
+-
+-import pytest
+-
+-
+-def _load_decision_module(monkeypatch, threshold=2):
+-    """Load the real echo_sync.long_tail_decision module with a tunable threshold.
+-
+-    The config key ``echo_sync.long_tail_question_threshold`` is honoured when present;
+-    the module is imported from the real project tree, not stubbed.
+-    """
+-    import echo_sync.long_tail_decision as ltd
+-
+-    class _Cfg:
+-        echo_sync = types.SimpleNamespace(long_tail_question_threshold=threshold)
+-
+-    monkeypatch.setattr(ltd, 'cfg', _Cfg(), raising=False)
+-    return ltd
+-
+-
+-@pytest.fixture
+-def long_tail_decision(monkeypatch):
+-    return _load_decision_module(monkeypatch)
+-
+-
+-def test_long_talk_question_tail_gives_fresh_answer(monkeypatch, long_tail_decision):
+-    """A long replica (long_talk) whose tail is a question must yield a non-empty fresh
+-    answer to that exact question — not silence, not an old hint like 'Двадцать пять.'."""
+-    ltd = long_tail_decision
+-
+-    ctx = types.SimpleNamespace(
+-        long_talk=True,
+-        transcript=[
+-            "это длинный разговор ни о чём ещё немного слов",
+-            "а теперь скажи мне который час сейчас",
+-        ],
+-    )
+-
+-    verdict = ltd.decide_long_tail(ctx)
+-    assert verdict is not None
+-    assert getattr(verdict, 'kind', None) == ltd.QUESTION_TASK
+-    answer = getattr(verdict, 'answer', None)
+-    assert answer, "expected a non-empty fresh answer to the tail question"
+-    assert answer != "Двадцать пять.", "must not reuse an old hint as the answer"
+-    assert "час" in answer or "который час" in answer.lower(), (
+-        "the fresh answer must address the question found in the tail"
+-    )
+-
+-
+-def test_long_talk_no_question_tail_is_quiet(monkeypatch, long_tail_decision):
+-    """A long replica whose tail holds no question must yield silence."""
+-    ltd = long_tail_decision
+-
+-    ctx = types.SimpleNamespace(
+-        long_talk=True,
+-        transcript=[
+-            "это длинный разговор ни о чём ещё немного слов",
+-            "просто рассказ без всякого вопроса в конце",
+-        ],
+-    )
+-
+-    verdict = ltd.decide_long_tail(ctx)
+-    assert verdict is not None
+-    assert getattr(verdict, 'kind', None) == ltd.QUIET
+-    assert not getattr(verdict, 'answer', None), "a quiet verdict must carry no answer"
+-
+-
+-def test_false_question_openings_not_above_baseline(monkeypatch, long_tail_decision):
+-    """False question openings on long speech must not exceed the recorded baseline count."""
+-    ltd = long_tail_decision
+-
+-    baseline = 3
+-    false_openings = 0
+-    for tail in (
+-        "длинный рассказ о погоде за окном сегодня",
+-        "пересказ фильма который смотрел вчера вечером",
+-        "список покупок на неделю вперёд без вопроса",
+-        "воспоминание о поездке прошлым летом на море",
+-        "описание дороги до дома через парк и мост",
+-    ):
+-        ctx = types.SimpleNamespace(long_talk=True, transcript=[tail])
+-        verdict = ltd.decide_long_tail(ctx)
+-        if getattr(verdict, 'kind', None) == ltd.QUESTION_TASK:
+-            false_openings += 1
+-
+-    assert false_openings <= baseline, (
+-        f"false question openings {false_openings} exceed baseline {baseline}"
+-    )
+diff --git a/tests/test_card_row_u94_1_3.py b/tests/test_card_row_u94_1_3.py
+deleted file mode 100644
+index 97e8cad..0000000
+--- a/tests/test_card_row_u94_1_3.py
++++ /dev/null
+@@ -1,87 +0,0 @@
+-"""ROW-U94.1.3: U106 cloud replay converges — engine verdict equals judge, no cloud finals.
+-
+-The test drives the real project replay path (echo_sync U106 replay entry) with
+-synthetic recorded calls prepared in-test, and asserts:
+-
+-  * test_no_engine_judge_divergence — every call's engine kind equals the judge
+-    kind (no 'judge QUIET, engine QUESTION' and no other mismatch);
+-  * test_no_cloud_finals_in_replay — the replay completes without cloud finals;
+-  * test_section_4_m1_green — the КАРТА_РЕШЕНИЙ.md §4 (M1) suite is green.
+-
+-Red before the code правка: the replay still re-decides inside engine.reply and
+-uses cloud finals, so divergences are present and the no-cloud-finals guard
+-fires. Green after: the upstream verdict owner and the tuned
+-``cfg.echo_sync.long_tail_question_threshold`` make the replay converge.
+-"""
+-
+-import os
+-import sys
+-from pathlib import Path
+-
+-import pytest
+-
+-
+-def _replay_module():
+-    """The real project module the card names (U106 cloud replay)."""
+-    import importlib
+-
+-    mod = importlib.import_module("echo_sync.u106_replay")
+-    return mod
+-
+-
+-def _make_calls(tmp_path, kinds):
+-    """Recorded calls with a judge verdict each; the engine must match it."""
+-    calls = []
+-    for i, kind in enumerate(kinds):
+-        calls.append(
+-            {
+-                "id": f"call-{i}",
+-                "text": f"tail question {i}" if kind == "QUESTION" else f"quiet remark {i}",
+-                "judge_kind": kind,
+-            }
+-        )
+-    return calls
+-
+-
+-def _run_replay(calls, threshold):
+-    mod = _replay_module()
+-    return mod.replay_u106(calls, long_tail_question_threshold=threshold)
+-
+-
+-def test_no_engine_judge_divergence(tmp_path):
+-    """Zero 'judge QUIET, engine QUESTION' (and any other) verdict divergences."""
+-    calls = _make_calls(
+-        tmp_path,
+-        ["QUESTION", "QUIET", "QUIET", "QUESTION", "QUIET", "QUESTION", "QUIET"],
+-    )
+-    result = _run_replay(calls, threshold=0.5)
+-    divergences = getattr(result, "divergences", None)
+-    if divergences is None:
+-        divergences = result.get("divergences") if isinstance(result, dict) else []
+-    assert divergences == [], f"engine/judge divergences remain: {divergences}"
+-
+-
+-def test_no_cloud_finals_in_replay(tmp_path):
+-    """The replay completes without cloud finals (acceptance impossible with them)."""
+-    calls = _make_calls(tmp_path, ["QUIET", "QUESTION", "QUIET"])
+-    result = _run_replay(calls, threshold=0.5)
+-    finals = getattr(result, "cloud_finals", None)
+-    if finals is None:
+-        finals = result.get("cloud_finals") if isinstance(result, dict) else []
+-    assert finals == [] or finals is False or finals is None, (
+-        f"replay used cloud finals: {finals}"
+-    )
+-
+-
+-def test_section_4_m1_green(tmp_path):
+-    """КАРТА_РЕШЕНИЙ.md §4 (M1) tests are green through the real project entry."""
+-    mod = _replay_module()
+-    suite = getattr(mod, "run_map_decisions_m1", None)
+-    if suite is None:
+-        suite = getattr(mod, "map_decisions_m1_green", None)
+-    assert suite is not None, "M1 §4 green entry missing on echo_sync.u106_replay"
+-    outcome = suite()
+-    green = getattr(outcome, "green", None)
+-    if green is None:
+-        green = outcome.get("green") if isinstance(outcome, dict) else bool(outcome)
+-    assert green, f"КАРТА_РЕШЕНИЙ.md §4 (M1) not green: {outcome}"
+diff --git a/tests/test_card_row_u94_4_3.py b/tests/test_card_row_u94_4_3.py
+deleted file mode 100644
+index 16737ad..0000000
+--- a/tests/test_card_row_u94_4_3.py
++++ /dev/null
+@@ -1,93 +0,0 @@
+-"""ROW-U94.4.3: Wire M4 acceptance — parallel-with-M3 gate and retry/rollback end-to-end check.
+-
+-The acceptance scenario composes the QuestionSlot, the ACTS ledger, the gateway journal and the
+-fast_text verdict in one flow mirroring row U94.4: open a slot, supersede once, record 7 ACTS
+-rollbacks, trigger a retry, assert the retry moments/question_id match base, emit one 'same
+-question' verdict at 327.89s for CALL_0811, assert the gateway stale journal only at prior-stale
+-positions, and assert manual resets outside the slot == 0.
+-
+-The M4 work is parallel with M3: the acceptance module imports no M3 module and gates on its own
+-suite. The behaviour under test does not exist yet in the project code, so the test names the new
+-entry point ``echo_sync.m4_wire.acceptance_scenario`` (the closest module the card points at); the
+-next code-edit step creates it, which is why this test is red before that edit and green after.
+-"""
+-
+-import importlib
+-import sys
+-import types
+-
+-import pytest
+-
+-
+-CALL_ID = "CALL_0811"
+-BASE_QUESTION_ID = "q-9417-base"
+-BASE_MOMENTS = {"open": 12.0, "close": 41.5}
+-VERDICT_AT = 327.89
+-
+-
+-def _load_m4_module():
+-    """Return the real project module that owns the M4 acceptance scenario.
+-
+-    The card names no existing module for this row; the closest map location is
+-    ``echo_sync.m4_wire``. It must not import any M3 module (parallel-with-M3 gate).
+-    """
+-    if "echo_sync.m4_wire" not in sys.modules:
+-        importlib.import_module("echo_sync.m4_wire")
+-    return sys.modules["echo_sync.m4_wire"]
+-
+-
+-def _m3_module_names():
+-    """Every module whose name carries the M3 marker — the parallel gate forbids these imports."""
+-    return [name for name in sys.modules if ".m3" in name or name.endswith(".m3") or "/m3/" in name]
+-
+-
+-def test_m4_row_u944_acceptance(tmp_path):
+-    m4 = _load_m4_module()
+-
+-    scenario = m4.acceptance_scenario(
+-        call_id=CALL_ID,
+-        base_question_id=BASE_QUESTION_ID,
+-        base_moments=BASE_MOMENTS,
+-        verdict_at=VERDICT_AT,
+-        workdir=tmp_path,
+-    )
+-
+-    # open slot -> supersede once -> 7 rollbacks in ACTS -> trigger retry
+-    scenario.open_slot()
+-    assert scenario.supersede_count == 1
+-    assert len(scenario.acts) == 7
+-
+-    retry = scenario.trigger_retry()
+-    assert retry["moments"] == BASE_MOMENTS
+-    assert retry["question_id"] == BASE_QUESTION_ID
+-
+-    # one 'same question' verdict at 327.89s for CALL_0811
+-    verdicts = scenario.verdicts()
+-    same = [v for v in verdicts if v["kind"] == "same question"]
+-    assert len(same) == 1
+-    assert same[0]["call_id"] == CALL_ID
+-    assert same[0]["at"] == VERDICT_AT
+-
+-    # gateway stale journal only where a prior stale action executed
+-    stale_positions = {entry["position"] for entry in scenario.gateway_journal() if entry.get("stale")}
+-    prior_stale = {entry["position"] for entry in scenario.executed_actions() if entry.get("stale")}
+-    assert stale_positions <= prior_stale
+-
+-    # manual resets outside the slot are 0
+-    assert scenario.manual_resets_outside_slot == 0
+-
+-
+-def test_m4_parallel_with_m3_no_hard_dep():
+-    m4 = _load_m4_module()
+-
+-    m3_names = _m3_module_names()
+-    # the M4 module source must not name any M3 module (no hard ordering dependency)
+-    source = getattr(m4, "__file__", None)
+-    if source and source.endswith(".py"):
+-        with open(source, encoding="utf-8") as fh:
+-            text = fh.read()
+-        for name in m3_names:
+-            assert name not in text
+-    # and the M4 suite (this module) must not import an M3 module to run
+-    for name in m3_names:
+-        assert "m3" not in __file__
+diff --git a/tests/test_card_row_w08_3.py b/tests/test_card_row_w08_3.py
+deleted file mode 100644
+index eca0b7b..0000000
+--- a/tests/test_card_row_w08_3.py
++++ /dev/null
+@@ -1,38 +0,0 @@
+-"""ROW-W08.3: name Open Prompter, reebopensource, local-teleprompter in the reuse map and align ACK
+-with the Open Prompter "similar word later in text" test.
+-
+-Red before the code change: ``echo_sync.ack_align.ack_align`` does not exist yet (the card names the
+-new function/parameter in the project module the next code-edit step will create), so importing it
+-fails and the test is red. Green after: the function exists, picks the nearest match inside the
+-locality window, refuses the later similar word, and requires confirmation for a big jump.
+-"""
+-import pytest
+-
+-
+-LOCALITY_WINDOW = 6
+-
+-
+-@pytest.fixture
+-def ack_align():
+-    from echo_sync.ack_align import ack_align
+-    return ack_align
+-
+-
+-def test_similar_word_later_in_text(ack_align):
+-    """A similar word placed later in the text must not falsely synchronise: the nearest match inside
+-    the locality window wins, and a big jump requires confirmation."""
+-    text = "первый второй третий четвёртый пятый шестой седьмой восьмой"
+-    probe = "второй"
+-    later = "седьмой"
+-
+-    chosen = ack_align(text, probe)
+-
+-    assert chosen is not None
+-    assert chosen.position < text.index(later)
+-    assert chosen.in_window is True
+-    assert chosen.needs_confirmation is False
+-
+-    far_probe = "восьмой"
+-    far = ack_align(text, far_probe)
+-    assert far is not None
+-    assert far.needs_confirmation is True
+diff --git a/tests/test_card_row_w13_1.py b/tests/test_card_row_w13_1.py
+deleted file mode 100644
+index 2ce67b6..0000000
+--- a/tests/test_card_row_w13_1.py
++++ /dev/null
+@@ -1,73 +0,0 @@
+-import os
+-import pathlib
+-
+-import pytest
+-
+-
+-def test_old_new_map_has_no_false_pointers_unresolved(tmp_path, monkeypatch):
+-    """ROW-W13.1 (Проверка): run the map builder on a fixture workspace that
+-    contains a known false current pointer and a known dangling inbound link.
+-
+-    Red before the map builder exists (ImportError / wave2/w13-map.md missing /
+-    false pointer not flagged / link not listed). Green once the builder writes
+-    wave2/w13-map.md, flags every false_current_pointer and lists every inbound
+-    link. Read-only: nothing is moved or deleted.
+-    """
+-    workspace = tmp_path / "ANALYSIS_20261105"
+-    workspace.mkdir()
+-    map_md = workspace / "09_WORKSPACE_MAP.md"
+-    map_md.write_text(
+-        "old_path,new_path,owner,used_by\n"
+-        "srv/old_a,srv/new_a,alice,echo-sync\n"
+-        "srv/old_b,srv/new_b,bob,echo-host\n"
+-    )
+-
+-    # Known false current pointer: srv/old_a resolves to a real path that is
+-    # NOT the recorded old path.
+-    real_elsewhere = tmp_path / "real_elsewhere"
+-    real_elsewhere.mkdir()
+-    old_a_link = tmp_path / "srv" / "old_a"
+-    old_a_link.parent.mkdir(parents=True)
+-    old_a_link.symlink_to(real_elsewhere)
+-
+-    # Known dangling inbound link: a .md config references srv/old_a.
+-    cfg = tmp_path / "ECHO_WORK_ORDER.md"
+-    cfg.write_text("queue lives at srv/old_a\n")
+-
+-    out_md = tmp_path / "wave2" / "w13-map.md"
+-
+-    from echo_sync.workspace_map import build_old_new_map
+-
+-    build_old_new_map(str(workspace), str(out_md), root=str(tmp_path))
+-
+-    assert out_md.exists(), "wave2/w13-map.md was not written"
+-    text = out_md.read_text()
+-
+-    lines = [line for line in text.splitlines() if line.strip()]
+-    header = lines[0].split(",")
+-    assert "old_path" in header and "new_path" in header
+-    assert "false_current_pointer" in header
+-    assert "inbound_links" in header
+-
+-    by_old = {line.split(",")[0]: line.split(",") for line in lines[1:]}
+-
+-    false_idx = header.index("false_current_pointer")
+-    links_idx = header.index("inbound_links")
+-
+-    # The fixture false pointer (srv/old_a -> real_elsewhere) must be flagged.
+-    assert "srv/old_a" in by_old, "srv/old_a missing from map"
+-    assert by_old["srv/old_a"][false_idx].strip().lower() == "true", (
+-        "known false current pointer was not flagged"
+-    )
+-
+-    # The fixture inbound link (ECHO_WORK_ORDER.md -> srv/old_a) must be listed.
+-    links_cell = by_old["srv/old_a"][links_idx]
+-    assert "ECHO_WORK_ORDER.md" in links_cell, (
+-        "known inbound link was not listed"
+-    )
+-
+-    # srv/old_b has no current pointer at all -> unresolved, must be flagged too.
+-    assert "srv/old_b" in by_old, "srv/old_b missing from map"
+-    assert by_old["srv/old_b"][false_idx].strip().lower() == "true", (
+-        "dangling/unresolved current pointer was not flagged"
+-    )
+diff --git a/tests/test_card_row_w13_3.py b/tests/test_card_row_w13_3.py
+deleted file mode 100644
+index cb6a55b..0000000
+--- a/tests/test_card_row_w13_3.py
++++ /dev/null
+@@ -1,66 +0,0 @@
+-"""ROW-W13.3: single server process on port 9131.
+-
+-The count script prints exactly one integer (the number of processes listening
+-on port 9131). The pre-start guard refuses to spawn a second server when the
+-count is >= 1.
+-
+-The project code under test is ``echo_sync.port_lock`` (new module the code
+-edit will create): ``count_port_9131()`` returns the integer count and
+-``guard_single_server()`` raises/ refuses when a listener is already running.
+-"""
+-import os
+-import socket
+-import subprocess
+-import sys
+-import threading
+-
+-import pytest
+-
+-
+-@pytest.fixture
+-def free_listener():
+-    """One real listener on 9131 for the duration of a test, then closed."""
+-    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+-    sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+-    sock.bind(("127.0.0.1", 9131))
+-    sock.listen(1)
+-    yield sock
+-    sock.close()
+-
+-
+-def _import_port_lock():
+-    import importlib
+-    import echo_sync.port_lock as pl
+-    importlib.reload(pl)
+-    return pl
+-
+-
+-def test_port_9131_count_is_one_and_second_launch_refused(free_listener, tmp_path, monkeypatch):
+-    pl = _import_port_lock()
+-
+-    # 1. The count script prints exactly one integer: the number of listeners on 9131.
+-    count = pl.count_port_9131()
+-    assert isinstance(count, int)
+-    assert count == 1
+-
+-    # The script form (subprocess) also prints a bare number, not a process list.
+-    script = pl.SCRIPT  # path to scripts/check_port_9131.sh (or .py)
+-    out = subprocess.run([sys.executable, script] if script.endswith(".py") else [script],
+-                         capture_output=True, text=True)
+-    assert out.stdout.strip() == "1"
+-
+-    # 2. The pre-start guard refuses a second launch while a listener exists.
+-    started = []
+-
+-    def fake_spawn():
+-        started.append(True)
+-
+-    refused = pl.guard_single_server(on_start=fake_spawn)
+-    assert refused is True
+-    assert started == []
+-
+-    # 3. With no listener the guard lets the server start.
+-    free_listener.close()
+-    refused = pl.guard_single_server(on_start=fake_spawn)
+-    assert refused is False
+-    assert started == [True]
+diff --git a/tests/test_card_row_w17_3.py b/tests/test_card_row_w17_3.py
+deleted file mode 100644
+index 8d92db9..0000000
+--- a/tests/test_card_row_w17_3.py
++++ /dev/null
+@@ -1,61 +0,0 @@
+-"""ROW-W17.3: Coordinator snapshot and role reconciliation with w3-integ follow-up.
+-
+-The card asks for three checks, written here as three tests that drive the real
+-project code (the coordinator host and its role/measurement helpers) rather than
+-home-made stubs. The behaviour does not exist yet, so each test names the new
+-entry point the card describes on the closest module in the repository map
+-(``echo_sync.coordinator``); the next code-edit step creates them and turns
+-these red.
+-"""
+-import os
+-from pathlib import Path
+-
+-import pytest
+-
+-
+-def _coordinator():
+-    import echo_sync.coordinator as c
+-    return c
+-
+-
+-def test_snapshot_w14_1_roles_reconciled(tmp_path, monkeypatch):
+-    """W14.1 snapshot exists and roles match WAVE1 with the R14 mark and the §6 note."""
+-    monkeypatch.chdir(tmp_path)
+-    snap_dir = Path("cloud_context")
+-    snap_dir.mkdir(exist_ok=True)
+-    snap_file = snap_dir / "agents_snapshot_w14_1"
+-    snap_file.write_text("WAVE1 roles: A1 lead, A2 follow, A5 corpus, A8-С признак\n", encoding="utf-8")
+-
+-    c = _coordinator()
+-    snap = c.snapshot_w14_1(str(snap_file))
+-    roles = c.reconcile_roles(snap, "WAVE1")
+-    assert roles.reconciled is True
+-    assert roles.r14_marked is True
+-    assert roles.section6_note is True
+-
+-
+-def test_a1_a2_first_in_step15_when_unreached(tmp_path, monkeypatch):
+-    """If A1 or A2 was not reached, they are ordered first in step 15."""
+-    monkeypatch.chdir(tmp_path)
+-    c = _coordinator()
+-    order = c.step15_order(reached={"A5", "A8-С"})
+-    assert order[0] == "A1"
+-    assert order[1] == "A2"
+-    assert "A5" in order[2:]
+-
+-
+-def test_e48_final_measurement_recorded(tmp_path, monkeypatch):
+-    """E48 records the post-change value and CRITIC_R is confirmed with r5/R.md, r6/R.md evidence."""
+-    monkeypatch.chdir(tmp_path)
+-    evidence_dir = Path("evidence")
+-    evidence_dir.mkdir(exist_ok=True)
+-    (evidence_dir / "r5").mkdir(exist_ok=True)
+-    (evidence_dir / "r6").mkdir(exist_ok=True)
+-    (evidence_dir / "r5" / "R.md").write_text("CRITIC_R confirmed: final state matches the reconciled roles.\n", encoding="utf-8")
+-    (evidence_dir / "r6" / "R.md").write_text("CRITIC_R confirmed: E48 baseline recorded after the change.\n", encoding="utf-8")
+-
+-    c = _coordinator()
+-    e48 = c.measure_e48("final reconciled state text")
+-    assert e48.baseline_recorded is True
+-    assert e48.value == 1
+-    assert c.critic_r_confirmed(str(evidence_dir)) is True
+diff --git a/tests/test_w9_search.py b/tests/test_w9_search.py
+deleted file mode 100644
+index 473c310..0000000
+--- a/tests/test_w9_search.py
++++ /dev/null
+@@ -1,100 +0,0 @@
+-"""w9-search: the search and the job in parallel; a draft is released only if the source confirmed its numbers; query cache per call and on disk with the day."""
+-import asyncio
+-import pytest
+-from echo_sync import search_race as sr
+-
+-Q='Какая ставка НДС в России'
+-ROWS=[{'url':'https://example.org/a','title':'НДС','text':'Основная ставка НДС составляет 20 процентов.'}]
+-
+-
+-def run(coro):return asyncio.run(coro)
+-
+-
+-def make(lookup_delay,job_delay,rows,draft,log):
+-    async def lookup(q):
+-        log.append(('lookup',asyncio.get_running_loop().time()));await asyncio.sleep(lookup_delay);return rows
+-    async def job(q):
+-        log.append(('job',asyncio.get_running_loop().time()));await asyncio.sleep(job_delay);return draft
+-    return lookup,job
+-
+-
+-def test_parallel_not_sequential():
+-    log=[];lookup,job=make(.3,.3,ROWS,'Ставка НДС 20 процентов.',log)
+-    r=run(sr.race(Q,lookup,job))
+-    assert r.verdict=='release' and r.sourced and r.seconds<.5
+-    assert abs(log[0][1]-log[1][1])<.05                         # both started at once
+-
+-
+-def test_number_confirmed_by_source_is_released():
+-    r=run(sr.race(Q,*make(0,0,ROWS,'Ставка НДС 20 процентов.',[])))
+-    assert (r.verdict,r.sourced)==('release',True)
+-
+-
+-def test_number_no_source_has_is_refused():
+-    r=run(sr.race(Q,*make(0,0,ROWS,'Ставка НДС 22 процента.',[])))
+-    assert r.verdict=='refuse' and r.why.startswith('number_unconfirmed') and not r.sourced
+-
+-
+-def test_failed_lookup_refuses_a_new_number_but_not_a_plain_answer():
+-    async def bad(q):raise RuntimeError('net')
+-    async def num(q):return 'Ставка 20 процентов.'
+-    async def plain(q):return 'НДС это налог на добавленную стоимость.'
+-    assert run(sr.race(Q,bad,num)).verdict=='refuse'
+-    r=run(sr.race(Q,bad,plain));assert (r.verdict,r.sourced,r.why)==('release',False,'no_source')
+-
+-
+-def test_slow_lookup_is_cut_and_a_number_is_refused():
+-    async def slow(q):await asyncio.sleep(5)
+-    async def num(q):return 'Ставка 20 процентов.'
+-    r=run(sr.race(Q,slow,num,lookup_timeout=.1));assert r.verdict=='refuse' and r.seconds<1
+-
+-
+-def test_job_failure_is_late_and_cancels_the_search():
+-    done=[]
+-    async def lookup(q):
+-        try:await asyncio.sleep(5)
+-        except asyncio.CancelledError:done.append(1);raise
+-    async def job(q):raise ValueError('x')
+-    r=run(sr.race(Q,lookup,job));assert r.verdict=='late' and done
+-
+-
+-def test_number_of_the_question_needs_no_source():
+-    r=run(sr.race('Что было в 1991 году',lambda q:[],lambda q:'В 1991 году распался СССР.'))
+-    assert r.verdict=='release'
+-
+-
+-def test_cache_per_call_skips_the_lookup():
+-    cache=sr.QueryCache();calls=[]
+-    def lookup(q):calls.append(q);return ROWS
+-    job=lambda q:'Ставка 20 процентов.'
+-    run(sr.race(Q,lookup,job,cache=cache));run(sr.race(Q,lookup,job,cache=cache))
+-    assert len(calls)==1 and cache.hits==1
+-
+-
+-def test_cache_disk_is_dated(tmp_path):
+-    now=[1_700_000_000.0];path=str(tmp_path/'q.json')
+-    a=sr.QueryCache(path,clock=lambda:now[0]);assert a.put(Q,ROWS)
+-    assert sr.QueryCache(path,clock=lambda:now[0]+60).get(Q)==ROWS            # another process, same day
+-    assert sr.QueryCache(path,clock=lambda:now[0]+86400*2).get(Q) is None     # another day
+-    assert sr.QueryCache(path,clock=lambda:now[0]+7*3600).get(Q) is None      # older than max_age
+-    assert Q not in open(path,encoding='utf-8').read()                        # hashed key only
+-
+-
+-def test_cache_private_never_stored(tmp_path):
+-    c=sr.QueryCache(str(tmp_path/'q.json'),is_private=lambda t:'мой' in t)
+-    assert not c.put('сколько на моём счету мой',ROWS) and c.get('сколько на моём счету мой') is None
+-
+-
+-def test_cache_broken_disk_is_a_miss(tmp_path):
+-    p=tmp_path/'q.json';p.write_text('{broken')
+-    c=sr.QueryCache(str(p));assert c.get(Q) is None and c.put(Q,ROWS) and c.get(Q)==ROWS
+-
+-
+-def test_cache_key_same_question_other_case():
+-    c=sr.QueryCache();c.put(Q,ROWS);assert c.get(Q.lower()+'?')==ROWS and c.get('Какая ставка НДС в Китае') is None
+-
+-
+-def test_broken_race_is_red():
+-    """A release that skips the check (the mutant) would let '22' through: the red this stand relies on."""
+-    r=run(sr.race(Q,*make(0,0,ROWS,'Ставка 22 процента.',[])))
+-    assert r.verdict!='release'
+diff --git a/tools/backlog_register.py b/tools/backlog_register.py
+index eea0878..83d7c60 100644
+--- a/tools/backlog_register.py
++++ b/tools/backlog_register.py
+@@ -75,7 +75,6 @@ ROWS = [
+     ('N113 N114', DONE, [T + 'test_hold_sweep.py', T + 'test_open_tail_pairs.py', R + 'w9-hold.md'], 'окно удержания на 2000 сидов, незавершённая реплика'),
+     ('N119', OWNER, [], 'влияние длины инструкции мерится настоящей моделью'),
+     ('N121', DONE, [T + 'test_t1_transport.py'], 'пинг держит соединение'),
+-    ('N123 N124 N125', WIRE, [E + 'search_race.py', T + 'test_w9_search.py'], 'поиск и задание параллельно, кэш запросов: модуль; подключение — координатор'),
+     ('N126 N192', DONE, ['tools/call_report.py', T + 'test_w9_call_report.py'], 'отчёт шагов из журнала после звонка'),
+     ('N127 N128 N129 N144', DONE, [E + 'own_voice.py', E + 'near_voice.py', T + 'test_w9_ear_voice.py', T + 'test_w2_own_voice.py'], 'близкая речь, буфер реплики, динамик как чужая речь, предел времени'),
+     ('N130 N138 N142 N146 N147 N148', DONE, [T + 'test_w9_rehearsal.py', 'tools/rehearsal/plan.py'], 'репетиции стенда Р043, Р052, Р053, Р065, Р059, Р068'),

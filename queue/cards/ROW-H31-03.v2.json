@@ -1,0 +1,28 @@
+{
+ "card_id": "ROW-H31-03.v2",
+ "source_row": "H31-03",
+ "title": "H31-03: на «Что такое инфляция?» первой звучит вся первая порция с головой.",
+ "description": "H31-03: на «Что такое инфляция?» первой звучит вся первая порция с головой.",
+ "details": "Тест строки tests/verify/lists/test_v_H31_03.py. На claude/one 1fa0169a красные [plain-0.0] и [plain-0.8]: первым звучит «устойчивый рост общего уровня цен.» вместо «Инфляция это устойчивый рост общего уровня цен.». Причина та же, что у ROW-E10.v2 (срез definition_body, его убирает та карточка). Нужно после неё: проверить, что first_useful.elide_restated_head (~72-91, голова от 2 слов: «Инфляция это» - 2 слова) и нарезка (portioner, cm_portion) не срезают и не отделяют голову; первая порция совпадает с portions[0] целиком (R.flat равен). Остальные формы файла (4 разных вопроса подряд) остаются зелёными. Правь код продукта и только перечисленные старые тесты и только так, как написано в old_tests.how; тест строки и помощники tests/verify не меняй; любой другой красный старый тест - остановись и опиши его.",
+ "testStrategy": "pytest tests/verify/lists/test_v_H31_03.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/lists/test_v_H31_03.py"
+ ],
+ "old_tests": [],
+ "priority": "high",
+ "dependencies": [
+  "ROW-E10.v2"
+ ],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 15,
+ "rejected_sig": "",
+ "status": "ready",
+ "affected_files": [
+  "echo_sync/first_useful.py",
+  "echo_sync/cm_route.py",
+  "echo_sync/portioner.py"
+ ]
+}

@@ -1,0 +1,57 @@
+{
+ "card_id": "ROW-Ф9.v2",
+ "source_row": "Ф9",
+ "title": "Ф9: при диктовке тишина возвращает ту же порцию через ~1 с, цикл ограничен.",
+ "description": "Ф9: при диктовке тишина возвращает ту же порцию через ~1 с, цикл ограничен.",
+ "details": "Тест строки tests/verify/portion/test_v_F9.py. На claude/one 1fa0169a: красные test_silence_while_dictating_brings_the_same_portion_again_in_about_a_second (ни одного повтора за 2,5 с) и test_the_cycle_is_bounded (2 вместо 4). Тест включает dictation=on и repeat_rule, ключа dictation_cycle не задаёт. Место: echo_sync/cm_portion.py, _cycling (около строки 282) читает settings dictation_cycle==\"on\". Нужно: цикл повтора идёт, когда включена диктовка (dictation on или сказана командой), без ключа dictation_cycle; шаг cycle_wait, потолок cycle_max_repeats как сейчас. Сам ключ из settings.py пока не удаляй (его убирает следующая карточка). Правь код продукта и только перечисленные старые тесты и только так, как написано в old_tests.how; тест строки и помощники tests/verify не меняй; любой другой красный старый тест - остановись и опиши его.",
+ "testStrategy": "pytest tests/verify/portion/test_v_F9.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/portion/test_v_F9.py"
+ ],
+ "old_tests": [
+  {
+   "path": "tests/test_c22_repeat_wiring.py",
+   "how": "тесты, где dictation=on и ждут паузу-по-письму (шаг DictationPace, повтор не чаще 6 с, потолок max_auto_repeats): новые ожидания по циклу диктовки - тот же текст порции через ~1 с тишины, потолок cycle_max_repeats; тест не удалять, менять только ожидаемые времена и числа"
+  },
+  {
+   "path": "tests/test_c22_repeat_scenes.py",
+   "how": "тесты, где dictation=on и ждут паузу-по-письму (шаг DictationPace, повтор не чаще 6 с, потолок max_auto_repeats): новые ожидания по циклу диктовки - тот же текст порции через ~1 с тишины, потолок cycle_max_repeats; тест не удалять, менять только ожидаемые времена и числа"
+  },
+  {
+   "path": "tests/test_c24_landmark_wiring.py",
+   "how": "тесты, где dictation=on и ждут паузу-по-письму (шаг DictationPace, повтор не чаще 6 с, потолок max_auto_repeats): новые ожидания по циклу диктовки - тот же текст порции через ~1 с тишины, потолок cycle_max_repeats; тест не удалять, менять только ожидаемые времена и числа"
+  },
+  {
+   "path": "tests/test_c24_lecture.py",
+   "how": "тесты, где dictation=on и ждут паузу-по-письму (шаг DictationPace, повтор не чаще 6 с, потолок max_auto_repeats): новые ожидания по циклу диктовки - тот же текст порции через ~1 с тишины, потолок cycle_max_repeats; тест не удалять, менять только ожидаемые времена и числа"
+  },
+  {
+   "path": "tests/test_c24_question_again.py",
+   "how": "тесты, где dictation=on и ждут паузу-по-письму (шаг DictationPace, повтор не чаще 6 с, потолок max_auto_repeats): новые ожидания по циклу диктовки - тот же текст порции через ~1 с тишины, потолок cycle_max_repeats; тест не удалять, менять только ожидаемые времена и числа"
+  },
+  {
+   "path": "tests/test_card_port_r31_6_1_r31_6_last_words.py",
+   "how": "тесты, где dictation=on и ждут паузу-по-письму (шаг DictationPace, повтор не чаще 6 с, потолок max_auto_repeats): новые ожидания по циклу диктовки - тот же текст порции через ~1 с тишины, потолок cycle_max_repeats; тест не удалять, менять только ожидаемые времена и числа"
+  },
+  {
+   "path": "tests/test_u18_record_wiring.py",
+   "how": "тесты, где dictation=on и ждут паузу-по-письму (шаг DictationPace, повтор не чаще 6 с, потолок max_auto_repeats): новые ожидания по циклу диктовки - тот же текст порции через ~1 с тишины, потолок cycle_max_repeats; тест не удалять, менять только ожидаемые времена и числа"
+  },
+  {
+   "path": "tests/registry/test_fn_5_05b.py",
+   "how": "тесты, где dictation=on и ждут паузу-по-письму (шаг DictationPace, повтор не чаще 6 с, потолок max_auto_repeats): новые ожидания по циклу диктовки - тот же текст порции через ~1 с тишины, потолок cycle_max_repeats; тест не удалять, менять только ожидаемые времена и числа"
+  }
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 1,
+ "rejected_sig": "",
+ "status": "ready",
+ "affected_files": [
+  "echo_sync/cm_portion.py"
+ ]
+}

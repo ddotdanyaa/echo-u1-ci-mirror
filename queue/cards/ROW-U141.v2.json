@@ -1,0 +1,138 @@
+{
+ "card_id": "ROW-U141.v2",
+ "source_row": "U141",
+ "title": "U141: письменный режим читается по речи, ключа dictation_cycle нет.",
+ "description": "U141: письменный режим читается по речи, ключа dictation_cycle нет.",
+ "details": "Тест строки tests/verify/portion/test_v_U141.py (22 теста, красные 2). На claude/one 1fa0169a: ключ dictation_cycle остался в settings.DEFAULTS (settings.py ~120), в CONTROLLER_KEYS (~258) и в resolve (~443); при письме порция приходит 2 раза вместо ≥3 за 9 с. Нужно: ключа dictation_cycle нет нигде в echo_sync и tools; цикл повтора по тишине идёт, пока слушатель пишет, то есть пока он молчит после порции и не говорит ничего другого; режим читается по его речи без команды: речь с последним словом порции двигает дальше, вопрос или посторонняя речь шагом не считается (20 вопросов теста без ложных шагов). Без нового ключа и без ключа окружения. Правь код продукта и только перечисленные старые тесты и только так, как написано в old_tests.how; тест строки и помощники tests/verify не меняй; любой другой красный старый тест - остановись и опиши его.",
+ "testStrategy": "pytest tests/verify/portion/test_v_U141.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/portion/test_v_U141.py"
+ ],
+ "old_tests": [
+  {
+   "path": "tests/registry/_h3.py",
+   "how": "убрать ключ dictation_cycle из словарей профиля и аргументов call/with_settings; где тест проверяет значение ключа (resolve(...)[\"dictation_cycle\"], head[\"dictation_cycle\"] в журнале звонка) - убрать эту часть проверки, остальное оставить; где тест сравнивал dictation_cycle=off (простое поведение) с on - заменить off-сторону на звонок без письма (нет речи слушателя), on-сторону оставить; удалять тест целиком нельзя, замена - tests/verify/portion/test_v_U141.py"
+  },
+  {
+   "path": "tests/registry/_h4.py",
+   "how": "убрать ключ dictation_cycle из словарей профиля и аргументов call/with_settings; где тест проверяет значение ключа (resolve(...)[\"dictation_cycle\"], head[\"dictation_cycle\"] в журнале звонка) - убрать эту часть проверки, остальное оставить; где тест сравнивал dictation_cycle=off (простое поведение) с on - заменить off-сторону на звонок без письма (нет речи слушателя), on-сторону оставить; удалять тест целиком нельзя, замена - tests/verify/portion/test_v_U141.py"
+  },
+  {
+   "path": "tests/registry/test_fn_1_02.py",
+   "how": "убрать ключ dictation_cycle из словарей профиля и аргументов call/with_settings; где тест проверяет значение ключа (resolve(...)[\"dictation_cycle\"], head[\"dictation_cycle\"] в журнале звонка) - убрать эту часть проверки, остальное оставить; где тест сравнивал dictation_cycle=off (простое поведение) с on - заменить off-сторону на звонок без письма (нет речи слушателя), on-сторону оставить; удалять тест целиком нельзя, замена - tests/verify/portion/test_v_U141.py"
+  },
+  {
+   "path": "tests/registry/test_fn_1_03.py",
+   "how": "убрать ключ dictation_cycle из словарей профиля и аргументов call/with_settings; где тест проверяет значение ключа (resolve(...)[\"dictation_cycle\"], head[\"dictation_cycle\"] в журнале звонка) - убрать эту часть проверки, остальное оставить; где тест сравнивал dictation_cycle=off (простое поведение) с on - заменить off-сторону на звонок без письма (нет речи слушателя), on-сторону оставить; удалять тест целиком нельзя, замена - tests/verify/portion/test_v_U141.py"
+  },
+  {
+   "path": "tests/registry/test_fn_1_04.py",
+   "how": "убрать ключ dictation_cycle из словарей профиля и аргументов call/with_settings; где тест проверяет значение ключа (resolve(...)[\"dictation_cycle\"], head[\"dictation_cycle\"] в журнале звонка) - убрать эту часть проверки, остальное оставить; где тест сравнивал dictation_cycle=off (простое поведение) с on - заменить off-сторону на звонок без письма (нет речи слушателя), on-сторону оставить; удалять тест целиком нельзя, замена - tests/verify/portion/test_v_U141.py"
+  },
+  {
+   "path": "tests/registry/test_fn_2_01.py",
+   "how": "убрать ключ dictation_cycle из словарей профиля и аргументов call/with_settings; где тест проверяет значение ключа (resolve(...)[\"dictation_cycle\"], head[\"dictation_cycle\"] в журнале звонка) - убрать эту часть проверки, остальное оставить; где тест сравнивал dictation_cycle=off (простое поведение) с on - заменить off-сторону на звонок без письма (нет речи слушателя), on-сторону оставить; удалять тест целиком нельзя, замена - tests/verify/portion/test_v_U141.py"
+  },
+  {
+   "path": "tests/registry/test_fn_2_02.py",
+   "how": "убрать ключ dictation_cycle из словарей профиля и аргументов call/with_settings; где тест проверяет значение ключа (resolve(...)[\"dictation_cycle\"], head[\"dictation_cycle\"] в журнале звонка) - убрать эту часть проверки, остальное оставить; где тест сравнивал dictation_cycle=off (простое поведение) с on - заменить off-сторону на звонок без письма (нет речи слушателя), on-сторону оставить; удалять тест целиком нельзя, замена - tests/verify/portion/test_v_U141.py"
+  },
+  {
+   "path": "tests/registry/test_fn_2_03.py",
+   "how": "убрать ключ dictation_cycle из словарей профиля и аргументов call/with_settings; где тест проверяет значение ключа (resolve(...)[\"dictation_cycle\"], head[\"dictation_cycle\"] в журнале звонка) - убрать эту часть проверки, остальное оставить; где тест сравнивал dictation_cycle=off (простое поведение) с on - заменить off-сторону на звонок без письма (нет речи слушателя), on-сторону оставить; удалять тест целиком нельзя, замена - tests/verify/portion/test_v_U141.py"
+  },
+  {
+   "path": "tests/registry/test_fn_2_04.py",
+   "how": "убрать ключ dictation_cycle из словарей профиля и аргументов call/with_settings; где тест проверяет значение ключа (resolve(...)[\"dictation_cycle\"], head[\"dictation_cycle\"] в журнале звонка) - убрать эту часть проверки, остальное оставить; где тест сравнивал dictation_cycle=off (простое поведение) с on - заменить off-сторону на звонок без письма (нет речи слушателя), on-сторону оставить; удалять тест целиком нельзя, замена - tests/verify/portion/test_v_U141.py"
+  },
+  {
+   "path": "tests/registry/test_fn_2_05.py",
+   "how": "убрать ключ dictation_cycle из словарей профиля и аргументов call/with_settings; где тест проверяет значение ключа (resolve(...)[\"dictation_cycle\"], head[\"dictation_cycle\"] в журнале звонка) - убрать эту часть проверки, остальное оставить; где тест сравнивал dictation_cycle=off (простое поведение) с on - заменить off-сторону на звонок без письма (нет речи слушателя), on-сторону оставить; удалять тест целиком нельзя, замена - tests/verify/portion/test_v_U141.py"
+  },
+  {
+   "path": "tests/registry/test_fn_2_06.py",
+   "how": "убрать ключ dictation_cycle из словарей профиля и аргументов call/with_settings; где тест проверяет значение ключа (resolve(...)[\"dictation_cycle\"], head[\"dictation_cycle\"] в журнале звонка) - убрать эту часть проверки, остальное оставить; где тест сравнивал dictation_cycle=off (простое поведение) с on - заменить off-сторону на звонок без письма (нет речи слушателя), on-сторону оставить; удалять тест целиком нельзя, замена - tests/verify/portion/test_v_U141.py"
+  },
+  {
+   "path": "tests/registry/test_fn_2_07.py",
+   "how": "убрать ключ dictation_cycle из словарей профиля и аргументов call/with_settings; где тест проверяет значение ключа (resolve(...)[\"dictation_cycle\"], head[\"dictation_cycle\"] в журнале звонка) - убрать эту часть проверки, остальное оставить; где тест сравнивал dictation_cycle=off (простое поведение) с on - заменить off-сторону на звонок без письма (нет речи слушателя), on-сторону оставить; удалять тест целиком нельзя, замена - tests/verify/portion/test_v_U141.py"
+  },
+  {
+   "path": "tests/registry/test_fn_2_08.py",
+   "how": "убрать ключ dictation_cycle из словарей профиля и аргументов call/with_settings; где тест проверяет значение ключа (resolve(...)[\"dictation_cycle\"], head[\"dictation_cycle\"] в журнале звонка) - убрать эту часть проверки, остальное оставить; где тест сравнивал dictation_cycle=off (простое поведение) с on - заменить off-сторону на звонок без письма (нет речи слушателя), on-сторону оставить; удалять тест целиком нельзя, замена - tests/verify/portion/test_v_U141.py"
+  },
+  {
+   "path": "tests/registry/test_fn_2_11.py",
+   "how": "убрать ключ dictation_cycle из словарей профиля и аргументов call/with_settings; где тест проверяет значение ключа (resolve(...)[\"dictation_cycle\"], head[\"dictation_cycle\"] в журнале звонка) - убрать эту часть проверки, остальное оставить; где тест сравнивал dictation_cycle=off (простое поведение) с on - заменить off-сторону на звонок без письма (нет речи слушателя), on-сторону оставить; удалять тест целиком нельзя, замена - tests/verify/portion/test_v_U141.py"
+  },
+  {
+   "path": "tests/registry/test_fn_2_12.py",
+   "how": "убрать ключ dictation_cycle из словарей профиля и аргументов call/with_settings; где тест проверяет значение ключа (resolve(...)[\"dictation_cycle\"], head[\"dictation_cycle\"] в журнале звонка) - убрать эту часть проверки, остальное оставить; где тест сравнивал dictation_cycle=off (простое поведение) с on - заменить off-сторону на звонок без письма (нет речи слушателя), on-сторону оставить; удалять тест целиком нельзя, замена - tests/verify/portion/test_v_U141.py"
+  },
+  {
+   "path": "tests/registry/test_fn_2_13.py",
+   "how": "убрать ключ dictation_cycle из словарей профиля и аргументов call/with_settings; где тест проверяет значение ключа (resolve(...)[\"dictation_cycle\"], head[\"dictation_cycle\"] в журнале звонка) - убрать эту часть проверки, остальное оставить; где тест сравнивал dictation_cycle=off (простое поведение) с on - заменить off-сторону на звонок без письма (нет речи слушателя), on-сторону оставить; удалять тест целиком нельзя, замена - tests/verify/portion/test_v_U141.py"
+  },
+  {
+   "path": "tests/registry/test_fn_4_04a.py",
+   "how": "убрать ключ dictation_cycle из словарей профиля и аргументов call/with_settings; где тест проверяет значение ключа (resolve(...)[\"dictation_cycle\"], head[\"dictation_cycle\"] в журнале звонка) - убрать эту часть проверки, остальное оставить; где тест сравнивал dictation_cycle=off (простое поведение) с on - заменить off-сторону на звонок без письма (нет речи слушателя), on-сторону оставить; удалять тест целиком нельзя, замена - tests/verify/portion/test_v_U141.py"
+  },
+  {
+   "path": "tests/registry/test_fn_5_05a.py",
+   "how": "убрать ключ dictation_cycle из словарей профиля и аргументов call/with_settings; где тест проверяет значение ключа (resolve(...)[\"dictation_cycle\"], head[\"dictation_cycle\"] в журнале звонка) - убрать эту часть проверки, остальное оставить; где тест сравнивал dictation_cycle=off (простое поведение) с on - заменить off-сторону на звонок без письма (нет речи слушателя), on-сторону оставить; удалять тест целиком нельзя, замена - tests/verify/portion/test_v_U141.py"
+  },
+  {
+   "path": "tests/test_cl2_settings.py",
+   "how": "убрать ключ dictation_cycle из словарей профиля и аргументов call/with_settings; где тест проверяет значение ключа (resolve(...)[\"dictation_cycle\"], head[\"dictation_cycle\"] в журнале звонка) - убрать эту часть проверки, остальное оставить; где тест сравнивал dictation_cycle=off (простое поведение) с on - заменить off-сторону на звонок без письма (нет речи слушателя), on-сторону оставить; удалять тест целиком нельзя, замена - tests/verify/portion/test_v_U141.py"
+  },
+  {
+   "path": "tests/test_d0811_a_asleep.py",
+   "how": "убрать ключ dictation_cycle из словарей профиля и аргументов call/with_settings; где тест проверяет значение ключа (resolve(...)[\"dictation_cycle\"], head[\"dictation_cycle\"] в журнале звонка) - убрать эту часть проверки, остальное оставить; где тест сравнивал dictation_cycle=off (простое поведение) с on - заменить off-сторону на звонок без письма (нет речи слушателя), on-сторону оставить; удалять тест целиком нельзя, замена - tests/verify/portion/test_v_U141.py"
+  },
+  {
+   "path": "tests/test_h25_paper.py",
+   "how": "убрать ключ dictation_cycle из словарей профиля и аргументов call/with_settings; где тест проверяет значение ключа (resolve(...)[\"dictation_cycle\"], head[\"dictation_cycle\"] в журнале звонка) - убрать эту часть проверки, остальное оставить; где тест сравнивал dictation_cycle=off (простое поведение) с on - заменить off-сторону на звонок без письма (нет речи слушателя), on-сторону оставить; удалять тест целиком нельзя, замена - tests/verify/portion/test_v_U141.py"
+  },
+  {
+   "path": "tests/test_h28_classes.py",
+   "how": "убрать ключ dictation_cycle из словарей профиля и аргументов call/with_settings; где тест проверяет значение ключа (resolve(...)[\"dictation_cycle\"], head[\"dictation_cycle\"] в журнале звонка) - убрать эту часть проверки, остальное оставить; где тест сравнивал dictation_cycle=off (простое поведение) с on - заменить off-сторону на звонок без письма (нет речи слушателя), on-сторону оставить; удалять тест целиком нельзя, замена - tests/verify/portion/test_v_U141.py"
+  },
+  {
+   "path": "tests/test_u17_policy.py",
+   "how": "убрать ключ dictation_cycle из словарей профиля и аргументов call/with_settings; где тест проверяет значение ключа (resolve(...)[\"dictation_cycle\"], head[\"dictation_cycle\"] в журнале звонка) - убрать эту часть проверки, остальное оставить; где тест сравнивал dictation_cycle=off (простое поведение) с on - заменить off-сторону на звонок без письма (нет речи слушателя), on-сторону оставить; удалять тест целиком нельзя, замена - tests/verify/portion/test_v_U141.py"
+  },
+  {
+   "path": "tests/test_u18_record_wiring.py",
+   "how": "убрать ключ dictation_cycle из словарей профиля и аргументов call/with_settings; где тест проверяет значение ключа (resolve(...)[\"dictation_cycle\"], head[\"dictation_cycle\"] в журнале звонка) - убрать эту часть проверки, остальное оставить; где тест сравнивал dictation_cycle=off (простое поведение) с on - заменить off-сторону на звонок без письма (нет речи слушателя), on-сторону оставить; удалять тест целиком нельзя, замена - tests/verify/portion/test_v_U141.py"
+  },
+  {
+   "path": "tests/test_u20_timer_policy.py",
+   "how": "убрать ключ dictation_cycle из словарей профиля и аргументов call/with_settings; где тест проверяет значение ключа (resolve(...)[\"dictation_cycle\"], head[\"dictation_cycle\"] в журнале звонка) - убрать эту часть проверки, остальное оставить; где тест сравнивал dictation_cycle=off (простое поведение) с on - заменить off-сторону на звонок без письма (нет речи слушателя), on-сторону оставить; удалять тест целиком нельзя, замена - tests/verify/portion/test_v_U141.py"
+  },
+  {
+   "path": "tests/test_x_cap_wiring.py",
+   "how": "убрать ключ dictation_cycle из словарей профиля и аргументов call/with_settings; где тест проверяет значение ключа (resolve(...)[\"dictation_cycle\"], head[\"dictation_cycle\"] в журнале звонка) - убрать эту часть проверки, остальное оставить; где тест сравнивал dictation_cycle=off (простое поведение) с on - заменить off-сторону на звонок без письма (нет речи слушателя), on-сторону оставить; удалять тест целиком нельзя, замена - tests/verify/portion/test_v_U141.py"
+  },
+  {
+   "path": "tests/test_c22_repeat_wiring.py",
+   "how": "test_silence_says_the_portion_again_from_its_start_and_is_bounded: ожидание [P1, P1] заменить на результат цикла по тишине (порция целиком снова, ≥3 раза за 9 с, ограничено cycle_max_repeats)"
+  }
+ ],
+ "priority": "high",
+ "dependencies": [
+  "ROW-Ф9.v2"
+ ],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 2,
+ "rejected_sig": "",
+ "status": "ready",
+ "affected_files": [
+  "echo_sync/cm_portion.py",
+  "echo_sync/settings.py",
+  "echo_sync/controlled_host.py",
+  "tools/replay/quantity.py"
+ ]
+}
