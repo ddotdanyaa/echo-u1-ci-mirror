@@ -2496,10 +2496,18 @@ class KindMixin:
         if not self.published and self.held_source is None and not self.refused_attempt:actions+=self._fast_declined(turn)
         return False,actions
     def _fast_declined(self,turn):
-        """Rule 3: the job's verdict on the open question is that nothing is asked: it is dropped and the plan gives back, once the listener is quiet (``_plan_after_decline``)."""
+        """Rule 3: the job's verdict on the open question is that nothing is asked: it is dropped and the plan gives back, once the listener is quiet (``_plan_after_decline``).
+        A refusal on the route of the sources (or with no source) is not a verdict that nothing was asked: the question was routed because it WAS asked, so when there is no
+        plan to give back the question is not lost without a sound - the honest phrase goes out (``unanswered``) as well, as the watchdog would say it."""
+        route = (self.fast_route[0] if isinstance(self.fast_route, tuple) else None)
+        routed = route in ('sources', 'unsourced') or self.source_missing
         self._fast_out(turn);self.fast_declined=self.question_id;self.lookup_topic=self.fast_topic;self._fast_told(self.question_id);self._keep_unanswered(self.question_text)
         logger.info('echo-sync decision kind=silent reason=fast_text_declined revision=%s',(self.state() or {}).get('revision'))
-        return self._fast_no_search(self.question_id)+self._plan_after_decline(self.clock())
+        plan = self._fast_no_search(self.question_id)+self._plan_after_decline(self.clock())
+        if routed and not plan:
+            logger.info('echo-sync decision kind=answer reason=fast_text_declined_on_route revision=%s',(self.state() or {}).get('revision'))
+            plan = [{'type':'unanswered','epoch':self.epoch,'reason':'fast_text_declined_on_route',**({'code':'controlled_sources_unavailable'} if self.source_missing else {})}]
+        return plan
     def _fast_judged(self,turn,kind,text):
         """The job of a candidate (``_take_candidate``): its text is the verdict, nothing stands open meanwhile. A failure hands the candidate to the cloud's evidence as of now."""
         candidate=self.candidate
