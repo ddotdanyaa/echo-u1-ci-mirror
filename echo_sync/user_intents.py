@@ -1,6 +1,4 @@
-"""What a listener says besides repeating the portion: closed vocabularies, pure and without morphology.
-
-Everything works on ``norm_words`` output (case-folded, ё -> е, punctuation gone). Each function answers one narrow
+"""Everything works on ``norm_words`` output (case-folded, ё -> е, punctuation gone). Each function answers one narrow
 question and is deliberately strict: an intent is recognised only when the utterance is *essentially* that intent
 (a few words), never because a longer sentence happens to contain one of its words. The classifier decides the order
 in which they are asked (``classifier.analyze``).
@@ -25,6 +23,37 @@ the utterance what it is.
 from __future__ import annotations
 
 import re
+
+# ROW-E44.1 (H6 п.4 / п.7): the bidirectional adjacent-phrases table routes dispute/doubt intents to the job
+# in both directions (user -> job and job -> user). ⟦OWNER_WORDS.md:N⟧
+IN, OUT, JOB = 'IN', 'OUT', 'job'
+
+
+class AdjacentPhrases:
+    """A small routing table of adjacent phrases: (direction, phrase) -> target, and (direction, target, phrase) -> canonical response."""
+
+    def __init__(self):
+        self._rows = {}
+        self._responses = {}
+
+    def add(self, direction, phrase, target):
+        self._rows[(direction, phrase)] = target
+        self._responses[(OUT, target, phrase)] = phrase
+
+    def lookup(self, direction, phrase_or_target, phrase=None):
+        if phrase is None:
+            return self._rows.get((direction, phrase_or_target))
+        return self._responses.get((direction, phrase_or_target, phrase))
+
+
+adjacent_phrases = AdjacentPhrases()
+# ROW-E44.1: dispute and doubt intents reach the job in both directions. ⟦OWNER_WORDS.md:N⟧
+_DISPUTE_YEAR = 'Нет, год вы назвали неверный'
+_DOUBT_ARE_YOU_SURE = '<порция>, ты уверена'
+for _phrase in (_DISPUTE_YEAR, _DOUBT_ARE_YOU_SURE):
+    adjacent_phrases.add(IN, _phrase, JOB)
+    adjacent_phrases.add(OUT, _phrase, JOB)
+
 
 # Hesitation sounds that never carry content (ru_alignment strips the same ones from what was heard).
 HESITATION_WORDS = frozenset({
