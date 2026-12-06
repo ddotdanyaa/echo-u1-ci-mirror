@@ -61,9 +61,9 @@ def test_e87_1_the_flag_adopts_another_wording_of_the_same_question():
     assert _adopted(meaning=True) == 1
 
 
-def test_e87_1_the_flag_is_a_setting_off_by_default():
-    from echo_sync.settings import resolve
-    assert resolve({})['prefetch_same_meaning'] == 'off' and resolve({'prefetch_same_meaning': 'on'})['prefetch_same_meaning'] == 'on'
+def test_e87_1_there_is_no_setting_for_it():
+    from echo_sync.settings import DEFAULTS, resolve
+    assert 'prefetch_same_meaning' not in DEFAULTS and 'prefetch_same_meaning' not in resolve({})
 
 
 # ---- E89: numbers aloud. The voice reads «40 000» as «сорок ноль ноль ноль» (WAV checked on the laptop 17:15): the path render_cue_pcm gives the synthesizer the number whole; ACK takes «сорок тысяч» for it -----

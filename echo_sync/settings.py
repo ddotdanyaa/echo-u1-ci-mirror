@@ -108,8 +108,6 @@ DEFAULTS = {
     # through the SAPI worker, sapi_worker.END_STYLES), so the voice falls where the answer ends and nowhere else. Nobody has listened to it yet: off.
     'end_intonation': 'off',          # "off" | "fall"
     # --- only the controlled route (W2): prepared answers without the model (prepared_answers.py): the owner's list of question-answer pairs (prepared_answers_file) and the long cache of settled answers. Always on; with no file the long cache alone.
-    # --- only the controlled route (E87.1): the lookup prepared on the partial is adopted by another wording of the same question (search_identity.same_meaning). Off: only the exact key adopts it.
-    'prefetch_same_meaning': 'off',  # "off" | "on"
     'prepared_answers_file': '',     # path of the pairs file (JSON or В:/О: blocks); empty: the cache only
     # --- only the controlled route (W5): the instant path (instant.py): every partial text of the ear is looked up in one index (bank, laws, chart of accounts, material); a unique hit releases the sound at once
     'instant': 'off',                # "off" | "on"
@@ -432,7 +430,6 @@ def resolve(raw=None):
     pick('material_pick', _choice(raw.get('material_pick', d['material_pick']), d['material_pick'], ('off', 'on')))
     pick('end_intonation', _choice(raw.get('end_intonation', d['end_intonation']), d['end_intonation'], ('off', 'fall')))
     pick('prepared_speech', _choice(raw.get('prepared_speech', d['prepared_speech']), d['prepared_speech'], ('off', 'on')))
-    pick('prefetch_same_meaning', _choice(raw.get('prefetch_same_meaning', d['prefetch_same_meaning']), d['prefetch_same_meaning'], ('off', 'on')))
     pick('instant', _choice(raw.get('instant', d['instant']), d['instant'], ('off', 'on')))
     if out['fast_text'] != 'on' or out['local_ear'] != 'act':
         out['instant'] = 'off'
