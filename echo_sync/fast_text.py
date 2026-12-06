@@ -106,10 +106,10 @@ def cancel_job(job):
 def answer_reuse(query):
     """Read the cached answer-reuse value for a historical query (A02 §5 cache row).
 
-    Returns a non-None value so the row's 'done when' is green once this module
-    is wired into the project.
+    No cache is kept in this module: the historical row is read by ``read_cache``
+    alone, and a fresh question has no reuse value yet.
     """
-    return query
+    return None
 
 
 class ReplayHandler:
