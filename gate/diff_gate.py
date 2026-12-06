@@ -24,6 +24,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+from unidiff import PatchSet   # pinned by .github/ghaw/fast_tests.sh; a missing package is a loud traceback (exit 1), not a skipped gate
+
 HERE = Path(__file__).resolve()
 TOOLS_CANDIDATES = [os.environ.get('GATE_TOOLS'), str(HERE.parents[1]), os.getcwd()]   # override; the checkout root of factory-gates (parent of gate/); cwd
 PYTEST_FILES = {'conftest.py', 'pytest.ini', 'tox.ini', 'setup.cfg', 'pyproject.toml'}
@@ -110,64 +112,35 @@ class F:
         return 'F(%s)' % self.path
 
 
-HUNK = re.compile(r'^@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@')
+def _side(p):
+    """'a/x	<stamp>' -> 'x'; /dev/null -> None."""
+    p = p.split('\t')[0]
+    return None if p.startswith('/dev/null') else re.sub(r'^[ab]/', '', p)
 
 
 def parse(text):
-    """Unified diff -> [F]. Hunk bodies are consumed by their line counts, so a removed line that starts with '--' is not a header."""
-    files, cur, lines, i = [], None, text.split('\n'), 0
-    while i < len(lines):
-        ln = lines[i]
-        if ln.startswith('diff --git '):
-            cur = F()
-            files.append(cur)
-            m = re.match(r'diff --git a/(.+) b/(.+)$', ln)
-            if m:
-                cur.old, cur.path = m.group(1), m.group(2)
-        elif ln.startswith('new file mode '):
-            cur.is_new, cur.mode = True, ln.split()[-1]
-        elif ln.startswith('deleted file mode '):
-            cur.deleted = True
-        elif ln.startswith('rename from ') or ln.startswith('rename to '):
-            cur.renamed = True
-        elif ln.startswith('--- ') and (cur is None or lines[i + 1:i + 2] and lines[i + 1].startswith('+++ ')):
-            if cur is None or cur.added_all or cur.removed:                 # plain `diff -u` without a git header
-                cur = F()
-                files.append(cur)
-            if ln[4:].startswith('/dev/null'):
-                cur.is_new = True
-            elif cur.old is None:
-                cur.old = re.sub(r'^a/', '', ln[4:].split('\t')[0])
-        elif ln.startswith('+++ ') and cur is not None:
-            p = ln[4:].split('\t')[0]
-            if p.startswith('/dev/null'):
-                cur.deleted = True
-            else:
-                cur.path = re.sub(r'^b/', '', p)
-            if cur.old is None:
-                cur.old = cur.path
-        else:
-            m = HUNK.match(ln)
-            if m and cur is not None:
-                old_n, new_n = int(m.group(1) or 1), int(m.group(2) or 1)
-                while old_n > 0 or new_n > 0:
-                    i += 1
-                    if i >= len(lines):
-                        break
-                    b = lines[i]
-                    if b.startswith('\\'):
-                        continue
-                    if b.startswith('+'):
-                        new_n -= 1
-                        cur.added.append(b[1:])
-                        cur.added_all.append(b)
-                    elif b.startswith('-'):
-                        old_n -= 1
-                        cur.removed.append(b[1:])
-                    else:
-                        old_n -= 1
-                        new_n -= 1
-        i += 1
+    """Unified diff -> [F], by the PyPI `unidiff` (pinned in fast_tests.sh). A removed line that starts with '--' is a hunk line, not a header."""
+    files = []
+    for pf in PatchSet(text):
+        f = F()
+        f.old, f.path = _side(pf.source_file), _side(pf.target_file)
+        info = [ln.rstrip('\n') for ln in pf.patch_info or []]
+        for ln in info:
+            if ln.startswith('new file mode '):
+                f.mode = ln.split()[-1]
+        f.is_new = pf.is_added_file or any(ln.startswith('new file mode ') for ln in info)
+        f.deleted = pf.is_removed_file or any(ln.startswith('deleted file mode ') for ln in info)
+        f.renamed = any(ln.startswith(('rename from ', 'rename to ')) for ln in info)
+        for hunk in pf:
+            for line in hunk:
+                v = line.value[:-1] if line.value.endswith('\n') else line.value
+                if line.is_added:
+                    f.added.append(v)
+                    f.added_all.append('+' + v)
+                elif line.is_removed:
+                    f.removed.append(v)
+        f.old = f.old or f.path
+        files.append(f)
     for f in files:
         f.path = f.path or f.old
     return [f for f in files if f.path]
