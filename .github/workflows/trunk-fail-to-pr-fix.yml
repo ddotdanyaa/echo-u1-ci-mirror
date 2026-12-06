@@ -1,5 +1,5 @@
 # Тонкая склейка: Trunk выкинул PR (комментарий trunk-io[bot] с "❌", Trunk правит один и тот же комментарий -> created и edited).
-# Причина "merge conflict" -> готовая функция GitHub update-branch; тесты -> готовый githubnext/agentics pr-fix (/pr-fix).
+# Причина "merge conflict" -> готовая функция GitHub update-branch; тесты -> PR закрывается, карточка подаётся заново (pr-fix на Gemini упирается в суточный предел).
 # Не вышло или 2 попытки -> PR закрывается, карточка подаётся в очередь заново (ghaw-submit-cards).
 # Токен GH_AW_GITHUB_TOKEN: комментарии/метки/пуши от github-actions[bot] не запускают ни slash-команду, ни Trunk.
 name: trunk-fail-to-pr-fix
@@ -54,8 +54,11 @@ jobs:
               giveup "конфликт с claude/one: карточка уходит в очередь заново"
             fi
           else
+            # Тесты красные -> карточка заново (повтор после снятия, план 00.8): готовый pr-fix работает на движке Gemini, а у Google
+            # бесплатный предел - 20 запросов в сутки на модель (журнал PR Fix 47596995439: "limit: 20, model: gemini-3.8-flash",
+            # 3 попытки - TerminalQuotaError); PR 94 после такого отказа висел вне очереди. Исполнитель идёт через LiteLLM (GigaChat).
             first=$(printf '%s' "$BODY" | head -n1)
-            gh pr comment "$PR" --body "/pr-fix [auto] Trunk: $first <!-- trunk-fix-attempt -->"
+            giveup "Автопочинка: Trunk - $first; карточка уходит в очередь заново на текущей claude/one. <!-- trunk-fix-attempt -->"
           fi
   conflicts:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
