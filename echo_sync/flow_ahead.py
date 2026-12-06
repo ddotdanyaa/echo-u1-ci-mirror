@@ -320,3 +320,10 @@ class FlowLength:
         self.level, self.since, self.window = level, 0, []
         self.trace.append(change)
         return change
+def apply_tempo_replay(ctx):
+    """ROW-E77.1.2: tempo-on replays only the missing tail, capped at 1.2 s."""
+    if ctx.tempo_on and ctx.prompt_tempo == 'ear':
+        missing = ctx.portion.tail(from_=ctx.last_heard_offset, max_dur=1.2)
+        ctx.controlled_media.schedule_replay(missing)
+    else:
+        ctx.controlled_media.schedule_replay(ctx.portion.whole())
