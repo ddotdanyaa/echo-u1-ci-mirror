@@ -79,6 +79,13 @@ pre-agent-steps:
     uses: actions/setup-python@v5
     with:
       python-version: '3.12'
+  - name: данные готового pytest-testmon по claude/one (пишет testmon-base.yml) - для отбора соседей правки
+    if: steps.stage0.outputs.need_aider == '1'
+    uses: actions/cache/restore@v4
+    with:
+      path: /home/runner/testmon
+      key: testmon-latest
+      restore-keys: testmon-
   - name: Stage 1 - готовые LiteLLM proxy + Aider (только когда ступень 0 не применила патч)
     id: aider
     if: steps.stage0.outputs.need_aider == '1'
@@ -100,10 +107,13 @@ pre-agent-steps:
       python3 -m venv "$T/vl"; python3 -m venv "$T/va"
       "$T/vl/bin/pip" install -q --disable-pip-version-check "litellm[proxy]==1.112.2" & p1=$!
       "$T/va/bin/pip" install -q --disable-pip-version-check "aider-chat==0.86.2" "pytest==9.1.1" "ruff==0.12.12" & p2=$!
+      python3 -m venv "$T/vt"
+      "$T/vt/bin/pip" install -q --disable-pip-version-check -r .echo/requirements.txt pytest-xdist==3.8.0 pytest-testmon==2.4.1 & p3=$!
       wait $p1 && wait $p2 || fail "pip install failed"
+      wait $p3 || echo "::warning::окружение соседей vt не поставилось - соседи по tests/registry"
       [ -f .echo/requirements.txt ] && "$T/va/bin/pip" install -q --disable-pip-version-check -r .echo/requirements.txt
       export LITELLM_MASTER_KEY="sk-$(openssl rand -hex 16)"; echo "::add-mask::$LITELLM_MASTER_KEY"
-      nohup "$T/vl/bin/litellm" --config "$W/litellm.yaml" --host 127.0.0.1 --port 4000 > "$T/litellm.log" 2>&1 &
+      LITELLM_LOG=INFO nohup "$T/vl/bin/litellm" --config "$W/litellm.yaml" --host 127.0.0.1 --port 4000 > "$T/litellm.log" 2>&1 &
       for i in $(seq 1 60); do curl -fsS -m 2 http://127.0.0.1:4000/health/liveliness >/dev/null 2>&1 && { echo "litellm готов за $i c"; break; }; sleep 1; done
       export PYTHONDONTWRITEBYTECODE=1
       export PATH="$T/va/bin:$PATH" OPENAI_API_KEY="$LITELLM_MASTER_KEY" OPENAI_API_BASE=http://127.0.0.1:4000/v1
@@ -180,13 +190,28 @@ pre-agent-steps:
           # тесты поведения (tests/registry: 523 теста, 1,6 мин по .echo/test_durations): правка не должна делать их красными.
           # 05.12 19:30-20:00 UTC пачку Trunk (PR 71/74/75/78) сделали красной tests/registry/test_fn_2_*, деление заняло 12 из 20 машин.
           REG=(python -m pytest -q -p no:cacheprovider --timeout=120 -o timeout_func_only=true tests/registry)
+          # Соседи правки - готовый pytest-testmon (данные testmon-base.yml по claude/one): тесты, которые задевает дифф.
+          # Замер 06.12: 5 из 5 красных пачек Trunk сломаны самими PR в тестах вне tests/registry (test_w5_flow, test_w14_package,
+          # test_h31_tail, test_card_row_e88_3), каждая пачка - деление на 19 машин. Без данных, при «задето всё» (другой набор пакетов,
+          # новая база) или без окружения vt - прежний tests/registry. Новые файлы тестов (их нет в HEAD) не берутся: на базе их нет.
+          pick_nb() {
+            local d=${TMD:-/home/runner/testmon}
+            [ -s "$d/testmondata" ] && [ -x "$T/vt/bin/python" ] || { echo "testmon: нет данных или vt - соседи tests/registry"; return; }
+            mkdir -p "$W/tm"; cp "$d"/testmondata* "$W/tm/"   # с файлами -wal/-shm sqlite, если остались
+            TESTMON_DATAFILE="$W/tm/testmondata" timeout 300 "$T/vt/bin/python" -m pytest --testmon --testmon-nocollect --collect-only -q -p no:cacheprovider               tests --ignore=tests/test_roads_lock.py --ignore=tests/test_g3_matrix.py > "$W/tm.txt" 2>&1
+            if grep -qE "packages installed in your Python environment have been changed|new DB" "$W/tm.txt"; then
+              echo "testmon: $(grep -m1 -oE 'packages installed[^.]*|new DB' "$W/tm.txt") - соседи tests/registry"; return; fi
+            mapfile -t TMF < <(grep -oE '^tests/[^:]+\.py' "$W/tm.txt" | sort -u | while read -r f; do git cat-file -e "HEAD:$f" 2>/dev/null && echo "$f"; done)
+            echo "testmon: $(grep -m1 -oE 'changed files: .{0,160}' "$W/tm.txt"); тестов $(grep -cE '^tests/' "$W/tm.txt"), файлов ${#TMF[@]}"
+            [ ${#TMF[@]} -gt 0 ] && REG=(timeout 480 "$T/vt/bin/python" -m pytest -q -p no:cacheprovider -n auto --timeout=120 -o timeout_func_only=true "${TMF[@]}")
+          }
           # База для сравнения (сбор всех тестов и tests/registry) считается только когда тест карточки уже зелёный и после правки
           # есть ошибки: замер 06.12 - базовый прогон шёл до Aider в каждой карточке (2,7 из ~6,5 мин шага), а 16 из 18 карточек
           # до сравнения не доходили, 20 машин заняты. База = дерево до правки через готовый git stash (машина раннера одноразовая).
           on_base() { if [ -z "$(git status --porcelain)" ]; then "$@"; return; fi
             git stash push -q -u || { echo "card:stash_failed"; return 1; }; "$@"; git stash pop -q || echo "card:stash_pop_failed"; }
           col_run() { python -m pytest --collect-only -q -p no:cacheprovider tests > "$1" 2>&1; }
-          reg_run() { "${REG[@]}" > "$1" 2>&1; grep -oE '^(FAILED|ERROR) [^ ]+' "$1" | sort -u > "$2"; }
+          reg_run() { "${REG[@]}" > "$1" 2>&1; RR=$?; grep -oE '^(FAILED|ERROR) [^ ]+' "$1" | sort -u > "$2"; }
           : > "$W/reg0f.txt"
           timeout 1200 aider "${AOPT[@]}" "${EXTRA[@]}" --auto-test --test-cmd "python -m pytest -x -q ${TF[*]}" \
             --auto-lint --lint-cmd "python: ruff check --select F821,F822,F823" --message-file "$W/task_code.txt" "${RO[@]}" "${CODE[@]}" || echo "aider rc=$?"
@@ -211,8 +236,12 @@ pre-agent-steps:
           fi
           # правка не должна ломать соседнее поведение: новые красные в tests/registry против базы - один ход Aider на починку, иначе отказ
           if [ $rc -eq 0 ]; then
-            reg_run "$W/reg1.txt" "$W/reg1f.txt"
-            [ -s "$W/reg1f.txt" ] && on_base reg_run "$W/reg0.txt" "$W/reg0f.txt"
+            pick_nb; t_nb=$(date +%s)
+            reg_run "$W/reg1.txt" "$W/reg1f.txt"; echo "соседи после правки: $(tail -n 1 "$W/reg1.txt" | cut -c1-120) за $(( $(date +%s) - t_nb )) c"
+            # предел 480 c на прогон (срок задания 30 мин): соседи не досчитаны - их проверит Trunk, как до testmon
+            [ "$RR" = 124 ] && { echo "card:neighbors_timeout"; : > "$W/reg1f.txt"; }
+            if [ -s "$W/reg1f.txt" ]; then on_base reg_run "$W/reg0.txt" "$W/reg0f.txt"
+              [ "$RR" = 124 ] && { echo "card:neighbors_base_timeout"; cp "$W/reg1f.txt" "$W/reg0f.txt"; }; fi
             NEWR=$(comm -13 "$W/reg0f.txt" "$W/reg1f.txt")
             if [ -n "$NEWR" ]; then
               echo "card:breaks_neighbors $(echo "$NEWR" | wc -l)"; echo "$NEWR" | head -10
@@ -223,7 +252,7 @@ pre-agent-steps:
               timeout 600 aider "${AOPT[@]}" "${EXTRA[@]}" --auto-test --test-cmd "python -m pytest -x -q ${TF[*]}" --message-file "$W/fixreg.txt" "${RO[@]}" "${CODE[@]}" "${ED[@]}" || echo "aider rc=$?"
               rm -rf .aider* 2>/dev/null
               python -m pytest -x -q -p no:cacheprovider "${TF[@]}" > "$W/after.txt" 2>&1; rc=$?; tail -n 5 "$W/after.txt"
-              reg_run "$W/reg1.txt" "$W/reg1f.txt"
+              reg_run "$W/reg1.txt" "$W/reg1f.txt"; [ "$RR" = 124 ] && { echo "card:neighbors_timeout"; : > "$W/reg1f.txt"; }
               [ -n "$(comm -13 "$W/reg0f.txt" "$W/reg1f.txt")" ] && { echo "card:breaks_neighbors_after_fix"; rc=9; }
             fi
           fi
