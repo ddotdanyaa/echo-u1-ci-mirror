@@ -459,6 +459,22 @@ def _trigger(asked, asked_words, cfg, lead=()):
         if word in QUESTION_WORDS and not (word == 'как' and scan[i + 1:i + 2] == ['бы']):
             if word in MODAL_WORDS or i == that:
                 continue          # E3a-rest ruling 5: «нужно», «можно», «правда» … ask with «?», with «ли» or as a request (below), never as a statement
+            # ROW-U47.v2: a question word leads a question only if its clause segment (up to a comma, period, «а»/«но») has at least one content word.
+            if word == 'что':
+                # find the clause of the raw text that holds this question word, split on punctuation
+                clauses = re.split(r'([,;:—–]+|[.!?…]+)', str(asked))
+                # locate the clause containing the i-th word
+                before = ' '.join(scan[:i])
+                target = None
+                for clause in clauses:
+                    if not WORDS.search(clause):
+                        continue
+                    cwords = fold_words(norm_words(clause), QUESTION_WORDS)
+                    if word in cwords:
+                        target = cwords
+                        break
+                if target is not None and not _content_words(target[1:], frozenset(cfg.get('fillers', [])) | HESITATION_WORDS):
+                    continue
             return 'question_word'
     if _late_question_word(asked):
         return 'question_word_end'
@@ -517,8 +533,8 @@ from .user_intents import indirect_request, is_rhetorical, is_small_talk  # noqa
 
 
 def _content_words(words, fillers):
-    """The words that carry a topic: no fillers, pronouns or function words, no 1-2 letter words (numbers count)."""
-    return [w for w in words if (len(w) >= 3 or w.isdigit()) and w not in STOPWORDS and w not in fillers]
+    """The words that carry a topic: no fillers, pronouns or function words, no 1-2 letter words (numbers count); particles and hesitations («ж», «же», «ну») never count."""
+    return [w for w in words if (len(w) >= 3 or w.isdigit()) and w not in STOPWORDS and w not in fillers and w not in HESITATION_WORDS]
 
 
 def _indirect_request_evidence(asked, asked_words, cfg):
