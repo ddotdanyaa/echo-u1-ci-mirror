@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-С9.v1",
+ "source_row": "С9",
+ "title": "С9: строка по готовому охранному тесту test_v_S9.py",
+ "description": "Строка С9 целиком.",
+ "details": "Тест строки - готовый tests/verify/lists/test_v_S9.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one d3721b33d2de: прошло 0, упало 1 (AttributeError @ tests/verify/lists/test_v_S9.py:37). Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+ "testStrategy": "pytest tests/verify/lists/test_v_S9.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/lists/test_v_S9.py"
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 6,
+ "rejected_sig": "",
+ "status": "ready"
+}
