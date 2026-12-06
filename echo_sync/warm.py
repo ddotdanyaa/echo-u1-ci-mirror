@@ -20,9 +20,12 @@ logger = logging.getLogger('echo-sync')
 
 
 class Step:
-    """``lane``: steps of one lane run in turn (the question path needs the tables before the classifier); lanes run beside each other (g9-boot)."""
-    def __init__(self, name, fn, *, budget_s=10.0, lane=None):
+    """``lane``: steps of one lane run in turn (the question path needs the tables before the classifier); lanes run beside each other (g9-boot).
+    U31/U127 (a part of the call that may be dead at its start is a step with its own verdict): ``alive`` says after the step whether what it warmed lives (a step that ran and left a dead part is not ok), ``fallback``
+    is what is done when it does not (a second source, a later retry), ``phrase_key`` is the key of ``diagnostics.PHRASES`` the call says when the part is dead in the end (never silence)."""
+    def __init__(self, name, fn, *, budget_s=10.0, lane=None, alive=None, fallback=None, phrase_key=None):
         self.name, self.fn, self.budget_s, self.lane = name, fn, budget_s, lane or name
+        self.alive, self.fallback, self.phrase_key = alive, fallback, phrase_key
 
 
 def run_plan(steps, *, clock=time.perf_counter, report=None):
@@ -55,8 +58,23 @@ def _run_step(step, clock, report):
         step.fn()
     except Exception as error:                           # noqa: BLE001 - one cold part must not stop the others, or the server
         ok, reason = False, type(error).__name__
+    extra = {}
+    if step.alive is not None or step.fallback is not None or step.phrase_key is not None:
+        alive = ok and _lives(step.alive)
+        if not alive and step.fallback is not None:
+            try:
+                step.fallback()
+                extra['fallback'] = 'ok'
+                alive = _lives(step.alive)
+            except Exception as error:                   # noqa: BLE001 - the fallback may fail too: the part is dead, the phrase says so
+                extra['fallback'] = type(error).__name__
+        if not alive and ok:
+            ok, reason = False, 'dead'
+        extra['alive'] = alive
+        if not alive and step.phrase_key is not None:
+            extra['phrase_key'] = step.phrase_key
     ms = round((clock() - began) * 1000)
-    record = {'name': step.name, 'ok': ok, 'ms': ms, 'reason': reason, 'over_budget': ms > step.budget_s * 1000}
+    record = {'name': step.name, 'ok': ok, 'ms': ms, 'reason': reason, 'over_budget': ms > step.budget_s * 1000, **extra}
     if report:
         try:
             report(record)
@@ -65,6 +83,16 @@ def _run_step(step, clock, report):
     if not ok:
         logger.warning('echo-sync warm step=%s failed reason=%s', step.name, reason)
     return record
+
+
+def _lives(check):
+    """The verdict of a step's ``alive`` (None: nothing to ask, alive); a check that raises says dead."""
+    if check is None:
+        return True
+    try:
+        return bool(check())
+    except Exception:                                    # noqa: BLE001
+        return False
 
 
 def start_plan(steps, *, report=None, on_done=None):
@@ -222,9 +250,10 @@ class IdleGuard:
             await asyncio.to_thread(self.check)
 
 
-def default_steps(home, *, settings=None, material_cache=None, vad_pool=None, voice=None, ear=None):
+def default_steps(home, *, settings=None, material_cache=None, vad_pool=None, voice=None, ear=None, roads=None):
     """The real steps, in the order of what the first call needs first (the question path before the voice before the ear). Imports are inside the
-    steps, so building the plan costs nothing. ``voice``: the profile's SAPI manager (``keep_resident``); ``ear``: ``ear_shadow.shared_worker``-like."""
+    steps, so building the plan costs nothing. ``voice``: the profile's SAPI manager (``keep_resident``); ``ear``: ``ear_shadow.shared_worker``-like; ``roads``: a callable giving the call's ``reserve_text.Roads`` (the model source is a row of it): the step 'model_road' is
+    ok while some road does not rest, else the call says the phrase 'channel' (U31: a cold start with no way to a model is told, not found out by the first question)."""
     def kb():
         from .reference_kb import preload                # noqa: PLC0415
         if not preload():
@@ -256,12 +285,16 @@ def default_steps(home, *, settings=None, material_cache=None, vad_pool=None, vo
             if vad_pool.failed:
                 raise RuntimeError(vad_pool.failed)
 
+    def model_road():
+        if roads is not None and not roads().alive():
+            raise RuntimeError('no_road')
+
     # g9-boot: four lanes beside each other. The question path (tables, then the classifier that uses them, then the material) is one lane; the voice,
     # the VAD and the ear's 30 s model each have their own, so none waits for another (before, the VAD stood behind the voice and the tables).
     return [Step('reference_kb', kb, budget_s=1, lane='question'), Step('classifier', classifier, budget_s=1, lane='question'),
             Step('material', material, budget_s=1, lane='question'), Step('instant', bank, budget_s=20, lane='question'),
             Step('voice', voice_step, budget_s=2), Step('vad', vad, budget_s=1),
-            Step('ear_model', ear_step, budget_s=30)]
+            Step('ear_model', ear_step, budget_s=30)] + ([Step('model_road', model_road, budget_s=2, alive=lambda: roads().alive(), phrase_key='channel')] if roads is not None else [])
 
 
 # --- the process's singletons (the host uses these; nothing is built until a step or a call touches them) ------------------------------------
@@ -282,6 +315,11 @@ vad_pool = ModelPool(_silero)
 guard = IdleGuard()
 
 
+def _roads():
+    from .reserve_text import for_stream                # noqa: PLC0415 - the reserve of this process, read from the key file as a call reads it
+    return for_stream(None)
+
+
 def start_server_warm(home, *, settings=None, voice=None, ear=None, report=None, guard_period=5.0, voice_idle_s=60.0, ear_idle_s=120.0):
     """The plugin's one call at start (``plugin.register``), only with the profile's ``warm_start`` = "on". Returns the thread.
     g9-boot: the server lives for days, so after the plan the guard keeps the parts alive: an idle voice worker is re-armed (``keep_resident`` is
@@ -289,7 +327,7 @@ def start_server_warm(home, *, settings=None, voice=None, ear=None, report=None,
     find them warm; none of this touches a running call."""
     if settings is not None and settings.get('warm_start') != 'on':
         return None
-    thread = start_plan(default_steps(home, settings=settings, material_cache=material_cache, vad_pool=vad_pool, voice=voice, ear=ear), report=report)
+    thread = start_plan(default_steps(home, settings=settings, material_cache=material_cache, vad_pool=vad_pool, voice=voice, ear=ear, roads=_roads), report=report)
     guard.stop()
     guard.items.clear()
     if voice is not None:
