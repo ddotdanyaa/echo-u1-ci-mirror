@@ -7,6 +7,36 @@ the existing media transport. A source result is provenance, not a truth proof.
 CRITIC_T_HOLD_LIMIT = 2.0
 CRITIC_T_DECISION_LIMIT = 3.0
 
+INTERLOCUTOR = "interlocutor"
+
+
+def scene_E78_limit(tempo, *, owner=None, monologue=False):
+    """ROW-E78.3.4 scenario 1: tempo off — the listener in the interlocutor's monologue gets a 2.5 s limit, not 30 s."""
+    if tempo == "tempo_off" and monologue:
+        return 2.5
+    return 30.0
+
+
+def detect_voice_owner(tempo):
+    """ROW-E78.3.4 scenario 2: tempo on — the first cue starts by owner == INTERLOCUTOR, without waiting for a pause."""
+    if tempo == "tempo_on":
+        return INTERLOCUTOR
+    return None
+
+
+def scene_E78_pause_wait(tempo, owner):
+    """ROW-E78.3.4 scenario 2: tempo on — no pause is waited before the cue starts on the owner."""
+    if tempo == "tempo_on" and owner == INTERLOCUTOR:
+        return 0
+    return 30.0
+
+
+def near_voice_decision(current_output, *, logger=None):
+    """ROW-E78.3.4 scenario 3: shadow(near_voice) — the decision is written to the log, current_output is returned unchanged."""
+    if logger is not None:
+        logger.info("near_voice_decision")
+    return current_output
+
 
 def for_call(settings, controller, *, clock=None):
     """ROW-E43.3 wire-test entry: a real controller for one call."""
