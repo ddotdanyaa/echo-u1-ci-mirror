@@ -50,6 +50,7 @@ def test_a_number_by_digits_in_a_sentence_is_the_number_of_the_digits():
 ])
 def test_a_calculation_at_the_disagreement_of_the_witnesses_names_its_operands(call, ear_text, cloud_text):
     rig = call(fast_text='on', ear_release='on', quick_math='on')
+    rig.c.quick_math = rig.c.two_witnesses = True      # as the host sets them from the profile (the rig does it only for a live profile file)
     speaks(rig, ear_text, turn='u1', announced=0.5, speech=1.0)
     final(rig, 'u1', cloud_text)
     rig.pump(5.0)
