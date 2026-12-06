@@ -459,6 +459,9 @@ def _trigger(asked, asked_words, cfg, lead=()):
         if word in QUESTION_WORDS and not (word == 'как' and scan[i + 1:i + 2] == ['бы']):
             if word in MODAL_WORDS or i == that:
                 continue          # E3a-rest ruling 5: «нужно», «можно», «правда» … ask with «?», with «ли» or as a request (below), never as a statement
+            # U47: «что ж» / «что же» — discourse marker, not a question word
+            if word == 'что' and i + 1 < len(scan) and scan[i + 1] in ('ж', 'же'):
+                continue
             return 'question_word'
     if _late_question_word(asked):
         return 'question_word_end'
