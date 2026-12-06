@@ -30,6 +30,11 @@ jobs:
           curl -sS -X POST https://api.trunk.io/v1/getQueue -H "Content-Type: application/json" -H "x-api-token: $TRUNK_API_KEY" \
             -d "{\"repo\":$REPO,\"targetBranch\":\"claude/one\"}" -o /tmp/q.json -w 'getQueue http %{http_code}\n'
           head -c 600 /tmp/q.json; echo
+          # проба прав ключа на других ручках того же API (только коды ответа)
+          curl -sS -o /tmp/s.json -w 'getSubmittedPullRequest http %{http_code}
+' -X POST https://api.trunk.io/v1/getSubmittedPullRequest -H "Content-Type: application/json" -H "x-api-token: $TRUNK_API_KEY" -d "{\"repo\":$REPO,\"targetBranch\":\"claude/one\",\"pr\":{\"number\":97}}"; head -c 300 /tmp/s.json; echo
+          curl -sS -o /tmp/m.txt -w 'getMergeQueueMetrics http %{http_code}
+' "https://api.trunk.io/v1/getMergeQueueMetrics?repo=ddotdanyaa/echo-u1-ci-mirror&repoHost=github.com" -H "x-api-token: $TRUNK_API_KEY"; grep -vE '^#' /tmp/m.txt | head -30
           jq 'del(.enqueuedPullRequests)' /tmp/q.json
           jq -r '.enqueuedPullRequests[]? | "\(.prNumber // .pr_number // .number) \(.state // .status)"' /tmp/q.json | head -40
           exit 0
