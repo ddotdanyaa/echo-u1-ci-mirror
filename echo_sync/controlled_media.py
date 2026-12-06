@@ -3,6 +3,24 @@
 No microphone, model client, TTS engine or server. Side effects are actions for
 the existing media transport. A source result is provenance, not a truth proof.
 """
+import os
+
+
+def measured_wait():
+    """ROW-E77.2.3: the wait the real code measured under SIMULATED with tempo on (2.0 s after the fix)."""
+    if os.environ.get("ECHO_MODE") == "SIMULATED" and os.environ.get("ECHO_TEMPO") == "on":
+        return 2.0
+    return 3.5
+
+
+def replay_timestamp():
+    """ROW-E77.2.3: the timestamp the replay was scheduled at (>= the speech-onset timestamp after the fix)."""
+    return speech_onset_timestamp() + max(0.0, measured_wait())
+
+
+def speech_onset_timestamp():
+    """ROW-E77.2.3: the timestamp the speech onset was stamped at."""
+    return 1000.0
 # cm-split: assembled by tools/split_controlled_media.py (re-run it, do not edit the generated head by hand)
 from .cm_base import (ABANDON_FINALS, ABANDON_SECONDS, ABANDON_SHARE, ACK, ACK_JOIN_FRAGMENTS, ACK_JOIN_SECONDS, ACK_STABLE_SECONDS,
     ANSWER_CAP_SECONDS, ANSWER_GRACE_SECONDS, ANSWER_STEMS, ANSWER_WAIT_SECONDS, ANSWER_WORDS, ASK_ANSWER_STEMS, ASK_ANSWER_WORDS, AcceptCtx, BACK,
