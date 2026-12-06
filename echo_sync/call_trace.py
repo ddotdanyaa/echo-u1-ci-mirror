@@ -105,6 +105,41 @@ _TOKEN = re.compile(r'(\w{1,32})=(\S*)')
 _INT = re.compile(r'-?\d{1,15}')
 _FLOAT = re.compile(r'-?\d{1,15}\.\d{1,12}')
 
+# E07.2 (R22): the map of the paths of the input, as DATA beside the meter that counts it, held by tests/test_ea_input_map.py (every ``owner`` is a real
+# ``module:Symbol``, every ``proof`` is a real test file): a path nobody can name here is not a path; a new reader of the phone's PCM is one more row.
+# One stream - the phone's PCM16 mono 24 kHz, packets of about 100 ms, NO sequence number on the wire (the server stamps its own, ``mic_facts``) - and several
+# readers of the SAME packets (a second reader is not a second source: what the phone did not send no reader brings back).
+# Columns: id, what it is for, what switches it, owners (module:Symbol), format and clock, keep, proof (a test file), cost (U71: a measured figure, or what is NOT measured).
+INPUT_PATHS = (
+    ('wire', "the phone's microphone to the laptop", 'always after ready', ('native_media_socket:NativeMediaSocket.client', 'controlled_host:serve'),
+     'input_audio_buffer.append, base64 PCM16 mono 24 kHz, <= 96000 B; no seq on the wire', 'nowhere (the trace counts them)', 'test_native_media_socket.py', 'not measured'),
+    ('cloud', "the cloud's recognition (GPT-Live): the questions and the answers; the only reader of every utterance", 'always (no key)',
+     ('helper_bridge:BoundedWriter', 'native_media_socket:NativeMediaSocket.client'),
+     'helper frame P + PCM, resampled to 48 kHz inside the helper process, queue <= 2 s', 'user_final text in the trace', 'test_native_media_socket.py', 'in the helper process, not in the server thread; not measured'),
+    ('clock', 'input_ms: the milliseconds of sound forwarded, the clock of the ear and of the controller', 'always', ('native_media_socket:NativeMediaSocket.input_ms',),
+     'bytes / 48000', 'none', 'test_native_media_socket.py', 'no cost'),
+    ('onset', 'detector 1: «the owner began to speak» (stops the auto-repeat, holds a new cue)', 'local_onset off | shadow | on; local_onset_engine silero | energy',
+     ('native_media_socket:NativeMediaSocket._listen', 'local_ear:SpeechOnset', 'vad_silero:SileroOnset', 'local_ear:make_onset'),
+     'Silero window of 512 samples at 16 kHz, or the energy rule on 20 ms frames', 'numbers in the log, no sound', 'test_s0_local_onset.py',
+     'Silero is shared with the ear (loop_guard.SharedOnset): one inference per packet; its cost on a call is not measured'),
+    ('ear', 'the local ear: sherpa-onnx text of an utterance for the acknowledge / repeat / stop / continue commands and the text channel', 'local_ear off | shadow | act (default off)',
+     ('ear_shadow:ShadowEar', 'ear_shadow:EarWorker', 'ear_shadow:for_call'),
+     'ring of 4 packets before the start, queue <= 3 s, one utterance <= 15 s per stream, ONE worker thread with one model thread', 'ear_final text in the trace', 'test_s5_ear_part.py',
+     'RTF 0.11-0.13 of CPU time on one thread, N95, 05.11 (ANALYSIS_20261105/14_EAR_N2.md, loaded machine: CPU time counts, wall time does not); on a call not measured'),
+    ('trace', 'the trace and its counters: what came, when, the gaps, «did the phone keep sending while a cue played»', 'always on a phone call (no key)',
+     ('call_trace:CallTrace.mic', 'call_trace:DuplexMeter'), 'per second n / bytes / first_ms / last_ms; mic_gap, mic_back, mic_facts, ready_verdict', 'the newest files of logs/echo_calls',
+     'test_v5_step0_facts.py', 'written by a thread off the loop; not measured'),
+    ('record', "the sound of the call (the phone's microphone and the cues): the one file of the owner's voice", 'always on a phone call (the standing rule, no key); a probe: echo_pcm_record=1',
+     ('call_audio:CallAudio', 'call_audio:prune'), 'WAV PCM16 mono 24 kHz per channel + timeline.jsonl, a bounded queue and a cap per call', 'pcm_record_calls newest calls, pcm_record_mb in all',
+     'test_u07_call_audio.py', 'a writer thread, disk only; not measured'),
+    ('state', "the state of the listener's input in one window after a cue (dead input, quiet speech, no text)", 'always', ('input_state:InputMeter', 'input_state:InputMeter.repeat_action'),
+     'packets with their level, VAD speech, ear text', 'none (memory)', 'test_u17_input_state.py', 'counters only'),
+)
+# U71, what recognizes the speech of one call: TWO readers - the cloud (every utterance) and the local ear (only with local_ear shadow or act). There is no third: no Smart Turn
+# in the code (a backlog idea, E29.1), and the synthesis of a cue is an OUTPUT path (the sapi worker), not an input one.
+RECOGNIZERS = ('cloud', 'ear')
+
+
 # The trace of the call whose tasks are running right now. The ``echo-sync decision`` lines carry no call id, and a probe (or a second
 # call) may share the process and the logger: a line belongs to the trace whose call it was logged in, found through the context that
 # every task of a call inherits (the trace is opened before the call's tasks are created).
