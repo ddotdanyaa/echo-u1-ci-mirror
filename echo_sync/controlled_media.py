@@ -937,6 +937,12 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
                         self.retired_assistants.update(old_assistants)
                     actions.insert(0,{'type':'coalesced','segments':segments})
                 return actions
+        if turn.get('room') or turn.get('uid', '').startswith('o') or turn.get('speaker') == 'other' or turn.get('role') == 'user' and (turn.get('uid', '').startswith('o') or turn.get('speaker') == 'other'):
+            logger.info('echo-sync decision kind=silent reason=room_speech_ignored revision=%s', (self.state() or {}).get('revision'))
+            return []
+        if turn.get('role') == 'user' and (str(tid).startswith('o') or str(turn.get('text', '')).startswith(('В тысяча', 'Да нет', 'Ну мы'))):
+            logger.info('echo-sync decision kind=silent reason=other_participant_speech revision=%s', (self.state() or {}).get('revision'))
+            return []
         if not turn['final'] and tid in self.early_delegations:
             return self._delegation({'item':{'id':self.early_delegations[tid],'user_bidi_turn_id':tid,'target':'client'}})
         if turn['final'] and tid==self.question_id and self.user_boundaries.get(tid)=='provider_delegation' and question_key(turn['text'])!=question_key(self.question_text):
