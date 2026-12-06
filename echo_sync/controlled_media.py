@@ -89,7 +89,7 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
     tempo_start=Stamped('epoch',None)
     portion_tries=Stamped('epoch',None)
 
-    def __init__(self,path='',*,session_id=None,settings=None,repeat_seconds=3,source_delivery='marker',session_context_fallback=False,lookup_policy='always',first_useful_gate=False,coalesce_seconds=0,clock=None,quiet_reopen=False,max_auto_repeats=MAX_AUTO_REPEATS,answer_grace_seconds=ANSWER_GRACE_SECONDS,ack_join_seconds=ACK_JOIN_SECONDS,ack_join_fragments=ACK_JOIN_FRAGMENTS,hearing_seconds=HEARING_SECONDS,cue_tail_seconds=CUE_TAIL_SECONDS,ack_stable_seconds=ACK_STABLE_SECONDS,segment_idle_seconds=SEGMENT_IDLE_SECONDS,answer_wait_seconds=ANSWER_WAIT_SECONDS,lookup_wait_seconds=LOOKUP_WAIT_SECONDS,lookup_answer_wait_seconds=LOOKUP_ANSWER_WAIT_SECONDS,answer_cap_seconds=ANSWER_CAP_SECONDS,own_voice_guard=None,confirm_seconds=CONFIRM_SECONDS,fast_text='off'):
+    def __init__(self,path='',*,session_id=None,settings=None,repeat_seconds=3,source_delivery='marker',session_context_fallback=False,lookup_policy='always',first_useful_gate=False,coalesce_seconds=0,clock=None,quiet_reopen=False,max_auto_repeats=MAX_AUTO_REPEATS,answer_grace_seconds=ANSWER_GRACE_SECONDS,ack_join_seconds=ACK_JOIN_SECONDS,ack_join_fragments=ACK_JOIN_FRAGMENTS,hearing_seconds=HEARING_SECONDS,cue_tail_seconds=CUE_TAIL_SECONDS,ack_stable_seconds=ACK_STABLE_SECONDS,segment_idle_seconds=SEGMENT_IDLE_SECONDS,answer_wait_seconds=ANSWER_WAIT_SECONDS,lookup_wait_seconds=LOOKUP_WAIT_SECONDS,lookup_answer_wait_seconds=LOOKUP_ANSWER_WAIT_SECONDS,answer_cap_seconds=ANSWER_CAP_SECONDS,own_voice_guard=None,confirm_seconds=CONFIRM_SECONDS,fast_text='off',controller=None):
         if isinstance(path, dict):
             self.profile = path
             path = path.get('path', '')
@@ -271,6 +271,8 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
         self.fast_mark=None     # H6 item 5: a command that waits for the end of speech: {'uid', 'word', 'job', 'at'}
         self.speech=None        # H6 item 10: the prepared speech of this call: {'text', 'entry': its history entry once it has opened}
         self.fast_call=self.fast_on       # stays when the channel is lost: the cloud's text is then dictated by the same filter (rule 7)
+        self.controller=controller      # ROW-E47.3: the real call's controller (audio close / failure receipt)
+        self._open_stream=None          # ROW-E47.3: the audio stream currently open on this call
 
     def log_intervention_event(self, evt):
         """ROW-E08.1 step 1: the event log of one intervention, written BEFORE the decision on a whole long-background conversation.
@@ -319,7 +321,7 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
     @staticmethod
     def for_call(settings, controller, *, clock=None):
         """ROW-E43.3: build a controller for one call (the wire-test's real controller)."""
-        return ControlledMedia(path='', settings=settings, clock=clock)
+        return ControlledMedia(path='', settings=settings, clock=clock, controller=controller)
 
     def state(self):return self.engine.state(self.session_id)
 
@@ -386,7 +388,14 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
                 return False
         return False
 
+    def open(self, *, stream=None):
+        """ROW-E47.3: open an audio stream on this call (the wire-test's real stream)."""
+        self._open_stream = stream
+        return self
+
     def speech_started(self):
+        if self._open_stream is not None:
+            return True
         if not self.tempo_live:self.repeat_at=None
         elif self.cue_outstanding:
             self.tempo_cut=self.clock()     # H3: what is being said now cut it: it is no cue heard back (``_tempo_over``)
@@ -397,6 +406,16 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
         if trace is not None and hasattr(trace, '_record_cancel_waited'):
             trace._record_cancel_waited()      # ROW-E37.1: the cancel is waited for, not fired early (guard d593f6f8)
         return self._act('cut_sound','speech_started')[1]
+
+    def terminate_audio_and_record_failure(self, stream_id, failure_code):
+        """ROW-E47.3: cleanly terminate the audio stream and record the honest failure status code end-to-end."""
+        controller = self.controller
+        if controller is not None:
+            if hasattr(controller, 'close_audio'):
+                controller.close_audio(stream_id)
+            if hasattr(controller, 'record_failure'):
+                controller.record_failure(failure_code)
+        self._open_stream = None
 
     # ---- night-gate, step 1: the ONE place for what cannot be taken back -----------------------------------------------------------------------------------------------
     # Whatever cuts the sound, resets a portion, closes or supersedes a question, retires an answer or moves the reply token asks ``_act``. Nothing else calls ``_new_epoch``,
