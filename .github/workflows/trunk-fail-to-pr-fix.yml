@@ -6,6 +6,11 @@ name: trunk-fail-to-pr-fix
 on:
   issue_comment:
     types: [created, edited]
+  # после каждой проверки Trunk: PR из очереди, попавшие в конфликт после чужих слияний, Trunk не берёт и сам не снимает
+  # (06.12: PR 75 простоял с меткой 4 ч в CONFLICTING) - закрыть и подать карточку заново
+  workflow_run:
+    workflows: [trunk-ci]
+    types: [completed]
 permissions:
   contents: read
   pull-requests: write
@@ -50,3 +55,26 @@ jobs:
             first=$(printf '%s' "$BODY" | head -n1)
             gh pr comment "$PR" --body "/pr-fix [auto] Trunk: $first <!-- trunk-fix-attempt -->"
           fi
+  conflicts:
+    if: github.event_name == 'workflow_run'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency: {group: trunk-conflicts, cancel-in-progress: false}
+    env:
+      GH_TOKEN: ${{ secrets.GH_AW_GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      ACTIONS_TOKEN: ${{ github.token }}
+    steps:
+      - run: |
+          set +e   # шелл раннера bash -e: пустой список и отказ gh не должны ронять шаг
+          n=0
+          for pr in $(gh pr list --label trunk-merge-queue-submit --state open --limit 200 --json number --jq '.[].number'); do
+            m=$(gh pr view "$pr" --json mergeable --jq .mergeable)   # UNKNOWN = GitHub ещё считает: не трогаем
+            if [ "$m" = CONFLICTING ]; then
+              gh pr close "$pr" --comment "Автопочинка: конфликт с claude/one после слияний, Trunk такой PR не берёт; карточка уходит в очередь заново."
+              n=$((n+1))
+            fi
+          done
+          echo "закрыто конфликтных PR: $n"
+          if [ $n -gt 0 ]; then GH_TOKEN="$ACTIONS_TOKEN" gh workflow run ghaw-submit-cards.yml --ref main -R "$GH_REPO"; fi
+          exit 0
