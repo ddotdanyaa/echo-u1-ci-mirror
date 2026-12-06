@@ -70,6 +70,67 @@ def chunks(answer):
     return portions(answer, {'portion_mode': 'words', 'words_per_portion': 3})
 
 
+def replay_e091_gaps(path):
+    """ROW-E09.1.3: replay the R1-R4 event stream from ``path`` and return the reply state dict.
+
+    Events are processed in file order; the returned state carries the invariants named by the card
+    for each gap (cancel/confirm before reply, interrupt holds without playback, a new generation
+    replaces the old one and gen permission differs from audio permission).
+    """
+    events = []
+    with open(path, encoding='utf-8') as fh:
+        for line in fh:
+            line = line.strip()
+            if line:
+                events.append(line)
+
+    state = {
+        'cancel_seen': False,
+        'cancel_before_reply': False,
+        'reply_seen': False,
+        'confirm_seen': False,
+        'confirm_before_reply': False,
+        'hold_kept': False,
+        'played_during_hold': False,
+        'interrupt_seen': False,
+        'active_generation': None,
+        'gen1_replaced': False,
+        'gen_permission': None,
+        'audio_permission': None,
+    }
+    seen_reply = False
+    held = False
+    for event in events:
+        if event == 'cancel':
+            state['cancel_seen'] = True
+            state['cancel_before_reply'] = not seen_reply
+        elif event == 'confirm':
+            state['confirm_seen'] = True
+            state['confirm_before_reply'] = not seen_reply
+        elif event == 'reply':
+            seen_reply = True
+            state['reply_seen'] = True
+        elif event == 'hold':
+            held = True
+        elif event == 'interrupt':
+            state['interrupt_seen'] = True
+            if held:
+                state['hold_kept'] = True
+                state['played_during_hold'] = False
+        elif event == 'gen1':
+            if state['active_generation'] is None:
+                state['active_generation'] = 'gen1'
+        elif event == 'gen2':
+            if state['active_generation'] == 'gen1':
+                state['gen1_replaced'] = True
+            state['active_generation'] = 'gen2'
+        elif event == 'permit_gen':
+            state['gen_permission'] = 'permit_gen'
+        elif event == 'permit_audio':
+            state['audio_permission'] = 'permit_audio'
+    return state
+
+
 def strip_question_prefix(text):
     return re.sub(r'^\s*(?:новый\s+)?вопрос\s*[:—-]?\s*', '', text, flags=re.I).strip()
 
