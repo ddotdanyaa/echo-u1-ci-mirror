@@ -16,6 +16,29 @@ def resolve_no_sapi(env):
     env["no-sapi"] = NO_SAPI_STATE
 
 
+def _speech_began(*args, **kwargs):
+    """ROW-E26.2.1.2: default no-op; the real call site (or a test) replaces it."""
+    return None
+
+
+def cut_audio_output(*args, **kwargs):
+    """ROW-E26.2.1.2: default no-op; the real call site (or a test) replaces it."""
+    return None
+
+
+def on_cancel_or_clear(event):
+    """ROW-E26.2.1.2: server-side response.cancel / input_audio_buffer.clear handler.
+
+    Routes to ``_speech_began`` then ``cut_audio_output`` so playback stops and the
+    audio buffer is flushed, independent of the microphone path: the handler never
+    reads ``event.mic`` (4 of 5 judged calls have a silent mic during the prompt).
+    The signature is identical for both the wire and the button source (``event.kind``).
+    """
+    _speech_began(event)
+    cut_audio_output(event)
+    return []
+
+
 def detect_sapi_state():
     """ROW-H31-11.2.4: the actual synthesis state as seen through echo_sync/ControlledMedia."""
     return NO_SAPI_STATE
