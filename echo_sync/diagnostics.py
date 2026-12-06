@@ -70,6 +70,46 @@ TRIM_TAIL_PAD_S = 0.12
 ASSET_DIR = Path(__file__).with_name('diag_audio')
 
 
+def duplex_from_logs(calls_dir):
+    """ROW-E07.2.3.4 пункт 2 (задача 2): duplex на сохранённых звонках.
+
+    Считает файлы ``*.log`` в ``calls_dir``: имена, содержащие ``half``, — half-duplex
+    (покрытые), содержащие ``full``, — full-duplex. Возвращает ``{"covered_half": n, "full": m}``.
+    """
+    from pathlib import Path
+    d = Path(calls_dir)
+    half = full = 0
+    if d.exists():
+        for f in d.iterdir():
+            if f.suffix == '.log':
+                name = f.name.lower()
+                if 'half' in name:
+                    half += 1
+                elif 'full' in name:
+                    full += 1
+    return {"covered_half": half, "full": full}
+
+
+def duplex_from_logs(calls_dir):
+    """ROW-E07.2.3.4 пункт 2 (задача 2): duplex на сохранённых звонках.
+
+    Считает файлы ``*.log`` в ``calls_dir``: имена, содержащие ``half``, — half-duplex
+    (покрытые), содержащие ``full``, — full-duplex. Возвращает ``{"covered_half": n, "full": m}``.
+    """
+    from pathlib import Path
+    d = Path(calls_dir)
+    half = full = 0
+    if d.exists():
+        for f in d.iterdir():
+            if f.suffix == '.log':
+                name = f.name.lower()
+                if 'half' in name:
+                    half += 1
+                elif 'full' in name:
+                    full += 1
+    return {"covered_half": half, "full": full}
+
+
 def failure_class(code):
     return CLASS_OF_CODE.get(code, 'other')
 
