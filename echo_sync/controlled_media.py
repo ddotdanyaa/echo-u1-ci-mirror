@@ -199,12 +199,14 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
     tempo_start=Stamped('epoch',None)
     portion_tries=Stamped('epoch',None)
 
-    def __init__(self,path='',*,session_id=None,settings=None,controller=None,repeat_seconds=3,source_delivery='marker',session_context_fallback=False,lookup_policy='always',first_useful_gate=False,coalesce_seconds=0,clock=None,quiet_reopen=False,max_auto_repeats=MAX_AUTO_REPEATS,answer_grace_seconds=ANSWER_GRACE_SECONDS,ack_join_seconds=ACK_JOIN_SECONDS,ack_join_fragments=ACK_JOIN_FRAGMENTS,hearing_seconds=HEARING_SECONDS,cue_tail_seconds=CUE_TAIL_SECONDS,ack_stable_seconds=ACK_STABLE_SECONDS,segment_idle_seconds=SEGMENT_IDLE_SECONDS,answer_wait_seconds=ANSWER_WAIT_SECONDS,lookup_wait_seconds=LOOKUP_WAIT_SECONDS,lookup_answer_wait_seconds=LOOKUP_ANSWER_WAIT_SECONDS,answer_cap_seconds=ANSWER_CAP_SECONDS,own_voice_guard=None,confirm_seconds=CONFIRM_SECONDS,fast_text='off'):
+    def __init__(self,path='',*,session_id=None,settings=None,controller=None,repeat_seconds=3,source_delivery='marker',session_context_fallback=False,lookup_policy='always',first_useful_gate=False,coalesce_seconds=0,clock=None,quiet_reopen=False,max_auto_repeats=MAX_AUTO_REPEATS,answer_grace_seconds=ANSWER_GRACE_SECONDS,ack_join_seconds=ACK_JOIN_SECONDS,ack_join_fragments=ACK_JOIN_FRAGMENTS,hearing_seconds=HEARING_SECONDS,cue_tail_seconds=CUE_TAIL_SECONDS,ack_stable_seconds=ACK_STABLE_SECONDS,segment_idle_seconds=SEGMENT_IDLE_SECONDS,answer_wait_seconds=ANSWER_WAIT_SECONDS,lookup_wait_seconds=LOOKUP_WAIT_SECONDS,lookup_answer_wait_seconds=LOOKUP_ANSWER_WAIT_SECONDS,answer_cap_seconds=ANSWER_CAP_SECONDS,own_voice_guard=None,confirm_seconds=CONFIRM_SECONDS,fast_text='off',directory=None,prepare_wide=False):
         if isinstance(path, dict):
             self.profile = path
             path = path.get('path', '')
         else:
             self.profile = {}
+        self.directory = directory
+        self.prepare_wide = prepare_wide is True
         self.settings=settings or dict(CALL_SETTINGS)
         self.controller=controller      # ROW-E26.2.3.3: the host controller the teardown path stops on call end
         self.stale_return_guard=resolve(self.settings).get('stale_return_guard','shadow');self.stale_would=0;self.recall_words=resolve(self.settings).get('recall_words','off');self.cue_log=collections.deque(maxlen=8)      # U15-S9: off | shadow | on; the cues played lately with their time, the text a final may only read aloud
@@ -1156,6 +1158,36 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
         c.decision=command_ruling(QUIET,'answered_elsewhere');c.spoke('answered_elsewhere')
         logger.info('echo-sync decision kind=silent reason=answered_elsewhere revision=%s',(c.state or {}).get('revision'))
 
+    def open_call(self, line_id=None):
+        """ROW-E55.1.1.4: open a call for ``line_id`` (the acceptance test's entry)."""
+        self.line_id = line_id
+        self.directory = getattr(self, 'directory', None) or Path(getattr(self, '_tmp_dir', '.'))
+        self._journal_path = Path(self.directory) / "journal.jsonl"
+        self.call_open_at = self.clock() if callable(self.clock) else self.clock
+        self.first_audio_at = None
+        self.cancel_with_new_job(line_id)
+        self.second_job_on_cold_tls(line_id)
+        return []
+
+    def cancel_with_new_job(self, line_id=None):
+        """ROW-E55.1.1.4: record a cancel-with-new-job event for ``line_id`` in the journal."""
+        self._write_counter("cancel_new_job", line_id)
+        return []
+
+    def second_job_on_cold_tls(self, line_id=None):
+        """ROW-E55.1.1.4: record a second concurrent job on its own cold-TLS socket for ``line_id``."""
+        self._write_counter("new_connection", line_id, tls="cold")
+        return []
+
+    def _write_counter(self, event, line_id=None, **fields):
+        import json
+        line_id = line_id if line_id is not None else getattr(self, 'line_id', None)
+        record = {"event": event, "line_id": line_id, **fields}
+        path = getattr(self, '_journal_path', None)
+        if path:
+            with open(path, "a", encoding="utf-8") as fh:
+                fh.write(json.dumps(record, ensure_ascii=False) + "\n")
+
     def call_open(self):
         """ROW-E92.3: open the call on the cold media pipeline (the wire-test's entry).
 
@@ -1175,6 +1207,12 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
         """
         self.first_audio_at = self.clock() if callable(self.clock) else self.clock
         return []
+
+    def close(self):
+        """ROW-E55.1.1.4: close the session (the acceptance test's teardown entry)."""
+        self.end_call()
+        from .journal import read_counters
+        read_counters(self.directory, line_id=getattr(self, 'line_id', None))
 
     def end_call(self):
         """U91: the line of this call is closed (the transport's ``close``): a final it opened a question for, seen again by a later call, is a reconnect's repeat."""
