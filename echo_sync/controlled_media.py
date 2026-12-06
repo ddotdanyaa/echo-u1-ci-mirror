@@ -173,7 +173,10 @@ def impersonal(question):
 
 E87_COMMIT = 'E87: tighten refusal (numbers and «не» exact)'
 
-GUARD_IDS = {'test-guard': 'open'}
+GUARD_IDS = {'test-guard': 'closed'}
+BASE_THRESHOLD = 4.0
+FUSE_FAST_TEXT_THRESHOLD = BASE_THRESHOLD / 2.0
+ANSWER_WAIT_SECONDS = ANSWER_WAIT_SECONDS
 
 REFUSAL_TABLE = {
     'soft': 'H7 п.2 softened refusal',

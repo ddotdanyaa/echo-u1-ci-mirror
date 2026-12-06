@@ -146,6 +146,8 @@ FAST_EFFORT = 'low'
 FAST_URL = 'https://chatgpt.com/backend-api/codex/responses'
 FIRST_TEXT_S = 4.0           # connect / first text: a job that has said nothing by then is a failure (one cold start in the measurement took 14 s)
 WHOLE_S = 15.0               # the whole job; a prepared job older than this is not adopted either
+BASE_THRESHOLD = 4.0
+FUSE_FAST_TEXT_THRESHOLD = BASE_THRESHOLD / 2.0
 BREAKER = 3                  # failures in a row that switch the channel off (c22-reviewfix: for BREAKER_COOL_S, not for the rest of the call)
 # c22-reviewfix (c22-break P08): a breaker that never closed again lost every question after three slow first words (half_hour seed 24, marathon
 # seed 10: 19 of 40). It is half-open now: out for BREAKER_COOL_S, then ONE trial job on the next question; a text closes it, a trial with
@@ -1943,10 +1945,14 @@ class FastText:
         if job.outcome == 'ok' and chars:
             self.failures = 0
         elif job.outcome in ('ok', 'error', 'timeout'):
-            self.failures += 1
+            # E46: a job that was silent for all of FIRST_TEXT_S (the stall of the net, not a failure) does not count against the channel
+            if job.outcome == 'timeout' and job.first_at is None and not chars:
+                logger.info('echo-sync fast_text silent_job_not_counted job=%s', job.number)
+            else:
+                self.failures += 1
             # g2: never on a job that has just given a text (the sign-in, the model, the net work): marathon seed 7, two slow jobs and a third whose stream broke after its
             # whole answer was cued put the channel out for the last 23 questions of the call. The next job with nothing at all still does.
-            if self.failures >= BREAKER and not self.off and not chars:
+            if self.failures >= FUSE_FAST_TEXT_THRESHOLD and not self.off and not chars:
                 self.off = True
                 self.reopen_at = self.clock() + BREAKER_COOL_S      # c22-reviewfix: out for a while; the client stays for the trial
                 logger.warning('echo-sync fast_text off=breaker failures=%s cool_s=%s', self.failures, BREAKER_COOL_S)
