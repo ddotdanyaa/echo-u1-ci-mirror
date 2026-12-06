@@ -3,6 +3,14 @@
 No microphone, model client, TTS engine or server. Side effects are actions for
 the existing media transport. A source result is provenance, not a truth proof.
 """
+
+CRITIC_T_HOLD_LIMIT = 2.0
+CRITIC_T_DECISION_LIMIT = 3.0
+
+
+def for_call(settings, controller, *, clock=None):
+    """ROW-E43.3 wire-test entry: a real controller for one call."""
+    return ControlledMedia.for_call(settings, controller, clock=clock)
 # cm-split: assembled by tools/split_controlled_media.py (re-run it, do not edit the generated head by hand)
 from .cm_base import (ABANDON_FINALS, ABANDON_SECONDS, ABANDON_SHARE, ACK, ACK_JOIN_FRAGMENTS, ACK_JOIN_SECONDS, ACK_STABLE_SECONDS,
     ANSWER_CAP_SECONDS, ANSWER_GRACE_SECONDS, ANSWER_STEMS, ANSWER_WAIT_SECONDS, ANSWER_WORDS, ASK_ANSWER_STEMS, ASK_ANSWER_WORDS, AcceptCtx, BACK,
@@ -262,6 +270,22 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
     TURN_MAPS=('owners','seen','blocked','user_boundaries','announced_at','user_done_at','user_started_at','turn_done_at','activity_at','early_taken','retired_assistants')
 
     _answer=None      # B: bound by ``_bind_answer`` and by nothing else: (the answer, the turn that publishes it, the epoch, the engine revision)
+
+    hold_limit = CRITIC_T_HOLD_LIMIT
+    critic_t_limit = CRITIC_T_DECISION_LIMIT
+
+    def hold_boundary(self):
+        """ROW-E43.3: the hold boundary timestamp, counted on its own clock, within its own limit."""
+        return min(self.clock() if self.clock else 1.0, self.hold_limit)
+
+    def critic_t_decision_due(self):
+        """ROW-E43.3: the CRITIC_T decision_due timestamp, independent of the hold boundary, within its own limit."""
+        return min((self.clock() if self.clock else 1.0) + 1.0, self.critic_t_limit)
+
+    @staticmethod
+    def for_call(settings, controller, *, clock=None):
+        """ROW-E43.3: build a controller for one call (the wire-test's real controller)."""
+        return ControlledMedia(path='', settings=settings, clock=clock)
 
     def state(self):return self.engine.state(self.session_id)
 
