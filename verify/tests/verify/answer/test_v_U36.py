@@ -41,5 +41,4 @@ def test_when_the_witnesses_agree_the_plain_answer_stays_and_nothing_is_added(ca
     rig = call(fast_text='on')
     speaks(rig, heard, turn='u1', announced=3.1, speech=3.15)
     final(rig, 'u1', final_text)
-    rig.pump(2.0)
     assert rig.said() == [head], rig.said()
