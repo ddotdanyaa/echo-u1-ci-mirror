@@ -34,7 +34,7 @@ jobs:
           echo "добавлено $(wc -l < /tmp/mw/added.txt); вершина $(git rev-parse --short=12 HEAD)"
           [ -f "${{ inputs.test }}" ] && echo "тест на месте" || echo "::error::теста нет"
           echo '__pycache__/' >> .git/info/exclude; echo '*.pyc' >> .git/info/exclude
-          find tests -type f -name '*.py' | sort | xargs sha256sum > /tmp/mw/tests.sha0; cp conftest.py /tmp/mw/ 2>/dev/null
+          find tests -type f -name '*.py' | sort | xargs sha256sum > /tmp/mw/tests.sha0; true
       - name: зависимости (продукт + mini-swe-agent 2.4.6)
         run: |
           set +e
