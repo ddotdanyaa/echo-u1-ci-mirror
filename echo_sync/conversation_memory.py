@@ -16,7 +16,6 @@ class ConversationMemory:
                 "timestamp": evicted.get("timestamp", time.time())
             })
         self.verbatim.append(u)
-        self._prune()
 
     def set_question(self, q, opts):
         self.current_question = (q, opts)
@@ -28,9 +27,10 @@ class ConversationMemory:
         now = time.time()
         cutoff = now - 3600
         self.hourly = [item for item in self.hourly if item.get("timestamp", 0) >= cutoff]
-        kept = [u for u in self.verbatim if u.get("timestamp", 0) >= cutoff]
-        if len(kept) < len(self.verbatim):
-            self.verbatim = deque(kept, maxlen=15)
+        pruned = [item for item in self.verbatim if item.get("timestamp", 0) >= cutoff]
+        if len(self.verbatim) >= 15 and len(pruned) < 15:
+            pruned = list(self.verbatim)[-15:]
+        self.verbatim = deque(pruned, maxlen=15)
 
     def get_context(self):
         self._prune()
