@@ -38,6 +38,12 @@ class SpareHelper:
             self._starting=None
             if self.bridge is not None:self._watch()
 
+    def ensure_later(self):
+        """E92: ask for a started helper as the call arrives (the end of the last call asked for the next one). The start runs beside the opening; the open joins it (``join_spare_start``)."""
+        if self._fresh() or self._starting is not None:return
+        self._starting=asyncio.ensure_future(self._start())
+        self._starting.add_done_callback(lambda f:setattr(self,'_starting',None))
+
     async def _start(self):
         bridge=self.factory()
         try:await bridge.start()
