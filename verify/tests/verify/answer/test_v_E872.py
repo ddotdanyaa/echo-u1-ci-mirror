@@ -2,7 +2,7 @@
 
 Backlog row: «search_identity.same_meaning не различает роли слов (у меня / у него): заготовка чужого вопроса выдаётся за ответ». Acceptance: «учесть роль слов, тест через ControlledMedia: заготовка чужого вопроса не выдаётся за ответ».
 
-The ear prepares a job on what it heard; the cloud's final then says the same words in other roles (whose, who to whom, who of two). The kept job is NOT the answer to it: its text is never said, the final gets its own job.
+The ear prepares a job on what it heard; the cloud's final then says the same words in other roles (from where to where, who to whom, who of two; a question about «me» is no job of the ear at all: the personal one is never prepared). The kept job is NOT the answer to it: its text is never said, the final gets its own job.
 The counter-examples (the same question in other writing, the SAME role) are served by the one prepared job: a rule that refuses every wording would hide the class, not close it (the rule is in the count of roles, not in a list of phrases).
 Real ControlledMedia and wire (rig ``call`` with ``prepare_wide`` on), as test_v_E57. Not run on the laptop.
 """
@@ -13,7 +13,7 @@ from answer_kit import TICK, WIDE, call, job_answers, texts      # noqa: F401 - 
 
 # (heard by the ear, the cloud's final): the same words, the roles of them swapped; the answers differ with the person
 OTHER_ROLE = [
-    ('сколько налога у меня получилось за год', 'Сколько налога у него получилось за год'),
+    ('сколько стоит билет из москвы в казань', 'Сколько стоит билет из Казани в Москву'),
     ('сколько я должен ему за аренду', 'Сколько он должен мне за аренду'),
     ('сколько компания заплатила поставщику', 'Сколько поставщик заплатил компании'),
     ('что мне положено по закону при увольнении', 'Что ему положено по закону при увольнении'),
@@ -21,7 +21,7 @@ OTHER_ROLE = [
 # the same question in other writing and the SAME roles: the prepared job answers it
 SAME_ROLE = [
     ('кто написал войну и мир', 'Кто написал «Войну и мир»?'),
-    ('сколько налога у меня получилось за год', 'Сколько налога у меня получилось за год?'),
+    ('сколько стоит билет из москвы в казань', 'Сколько стоит билет из Москвы в Казань?'),
     ('сколько я должен ему за аренду', 'Сколько я ему должен за аренду'),
 ]
 STALE = 'Заготовка чужого вопроса: ответ другому человеку.'
