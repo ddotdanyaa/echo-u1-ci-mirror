@@ -780,3 +780,13 @@ def fast_text_replaces_refusal(message):
             pass
         return text
     return None
+
+
+def resync_tail(state, tail):
+    """ROW-E13.1.2: re-sync the tail fetched from real ControlledMedia onto ``state``."""
+    state.tail = list(tail)
+
+
+def restart_playback(state, boundary):
+    """ROW-E13.1.2: restart playback from the corrected boundary."""
+    state.restarted_at = boundary
