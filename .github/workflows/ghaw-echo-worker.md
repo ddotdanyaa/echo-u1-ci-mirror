@@ -231,7 +231,14 @@ pre-agent-steps:
           fi
           if [ $rc -eq 0 ] && [ -n "$(git status --porcelain)" ]; then
             find . -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null; find . -name "*.pyc" -delete 2>/dev/null
-            git checkout -q -b "ghaw/$ID" && git add -A && git -c user.name=ghaw-worker -c user.email=ghaw@users.noreply.github.com commit -q -m "$ID: aider" && STATUS=ready || STATUS=failed
+            # в коммит - только маски allowed-files: прогоны тестов создают .pyc и файлы вроде «None» уже после отката выше
+            # (06.12 00:00-00:25 UTC 16 из 16 готовых правок отклонены safe-outputs из-за них); после коммита дерево = коммит
+            git checkout -q -b "ghaw/$ID" && git add -A
+            DROP=(); while IFS= read -r f; do [ -n "$f" ] || continue; case "$f" in echo_sync/*|scripts/*|tools/*|nodes/*|artifacts/*|cloud_context/*|tests/test_card_*.py) ;; */*) DROP+=("$f");; *.py|*.md|*.json) ;; *) DROP+=("$f");; esac; done < <(git diff --cached --name-only)
+            [ ${#DROP[@]} -gt 0 ] && { echo "card:dropped_from_commit ${DROP[*]}"; git reset -q -- "${DROP[@]}"; }
+            if git diff --cached --quiet; then STATUS=failed; echo "sig=card:only_files_outside_allowed"
+            else git -c user.name=ghaw-worker -c user.email=ghaw@users.noreply.github.com commit -q -m "$ID: aider" && STATUS=ready || STATUS=failed; fi
+            git checkout -q -- . 2>/dev/null; git clean -fdq 2>/dev/null
           else STATUS=failed; echo "sig=card:tests_red_or_no_diff rc=$rc"; fi
         fi
       fi
