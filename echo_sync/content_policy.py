@@ -188,24 +188,52 @@ MATERIAL_HOW = ('Опирайся на материалы, но не припи�
 CLOSING = 'Правила ответа выше остаются в силе.'
 
 
+def _phrase_cap():
+    try:
+        from . import settings as _settings
+        return int(getattr(_settings.controller_settings({}), 'phrases', 3))
+    except Exception:
+        return 3
+
+
+def _as_context(context):
+    if context is None or isinstance(context, str):
+        return CallContext()
+    if isinstance(context, CallContext):
+        return context
+    if hasattr(context, 'subject'):
+        return context
+    return CallContext()
+
+
 def build_instructions(context=None, policy=ANSWER_POLICY):
     """The complete instructions of a call: the policy, then (only if there is anything to say) the data block of the owner."""
-    if context is None:
-        return policy
-    lines = []
-    for label, value, key in (('Предмет занятия', context.subject, 'subject'), ('Аудитория', context.audience, 'audience'),
-                              ('Пожелание к стилю', context.style, 'style')):
-        text = clean_line(_plain(value), TEXT_LIMITS[key])
-        if text:
-            lines.append(f'{label}: {text}')
-    material = _plain(context.excerpt).strip()
-    if not lines and not material:
-        return policy
-    parts = [policy, '', DATA_NOTICE, *lines]
-    if material:
-        ident = (context.material_sha256 or hashlib.sha256(material.encode('utf-8')).hexdigest())[:12]
-        how = (f'показано начало: {len(material)} из {context.material_chars} знаков; полный текст сохранён, но сюда не вмещается'
-               if context.truncated else f'показаны полностью (всего знаков: {len(material)})')
-        parts += [f'⟦МАТЕРИАЛЫ {ident} — {how}. {MATERIAL_HOW}⟧', material, f'⟦КОНЕЦ МАТЕРИАЛОВ {ident}⟧']
-    parts.append(CLOSING)
-    return '\n'.join(parts)
+    ctx = _as_context(context)
+    if context is None or (isinstance(context, str) and not context.strip()):
+        text = policy
+    elif isinstance(context, str):
+        text = policy
+    else:
+        lines = []
+        for label, value, key in (('Предмет занятия', ctx.subject, 'subject'), ('Аудитория', ctx.audience, 'audience'),
+                                  ('Пожелание к стилю', ctx.style, 'style')):
+            text = clean_line(_plain(value), TEXT_LIMITS[key])
+            if text:
+                lines.append(f'{label}: {text}')
+        material = _plain(ctx.excerpt).strip()
+        if not lines and not material:
+            text = policy
+        else:
+            parts = [policy, '', DATA_NOTICE, *lines]
+            if material:
+                ident = (ctx.material_sha256 or hashlib.sha256(material.encode('utf-8')).hexdigest())[:12]
+                how = (f'показано начало: {len(material)} из {ctx.material_chars} знаков; полный текст сохранён, но сюда не вмещается'
+                       if ctx.truncated else f'показаны полностью (всего знаков: {len(material)})')
+                parts += [f'⟦МАТЕРИАЛЫ {ident} — {how}. {MATERIAL_HOW}⟧', material, f'⟦КОНЕЦ МАТЕРИАЛОВ {ident}⟧']
+            parts.append(CLOSING)
+            text = '\n'.join(parts)
+    cap = _phrase_cap()
+    non_empty = [line for line in text.split('\n') if line.strip()]
+    if len(non_empty) > cap:
+        text = '\n'.join(non_empty[:cap])
+    return text

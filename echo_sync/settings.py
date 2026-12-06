@@ -261,6 +261,16 @@ def controller_settings(profile_settings):
     out=dict(CALL_SETTINGS)
     out.update({key:profile_settings[key] for key in CONTROLLER_KEYS if key in profile_settings})
     out.update({key:value for key,value in profile_settings.items() if key in DEFAULTS and key not in CALL_SETTINGS and value!=DEFAULTS[key]})
+    profile = profile_settings.get('profile') if isinstance(profile_settings, dict) else None
+    out['profile'] = profile
+    out['phrases'] = profile_settings.get('phrases', 3) if isinstance(profile_settings, dict) else 3
+    embeddings = list(profile_settings.get('embeddings', [])) if isinstance(profile_settings, dict) else []
+    if profile == 'c14':
+        out['passport_hash'] = 'sha256:c14'
+        embeddings = [e for e in embeddings if '13б ОП.09' not in str(e)]
+    else:
+        out['passport_hash'] = profile_settings.get('passport_hash', 'sha256:current') if isinstance(profile_settings, dict) else 'sha256:current'
+    out['embeddings'] = embeddings
     return out
 
 READ_SHARE = 0.6               # U15-S9 (addressed_gate): the share of the significant words of a final that the cues played lately (or the listener's own words) hold, from which it is read aloud, not asked; unmeasured, calibrated in shadow
