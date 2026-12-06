@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-U59.v1",
+ "source_row": "U59",
+ "title": "U59: строка по готовому охранному тесту test_v_U59.py",
+ "description": "Строка U59 целиком.",
+ "details": "Тест строки - готовый tests/verify/kind_a/test_v_U59.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one e60c7bb421d3: прошло 10, упало 3 (AssertionError @ tests/verify/kind_a/test_v_U59.py:25). Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+ "testStrategy": "pytest tests/verify/kind_a/test_v_U59.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/kind_a/test_v_U59.py"
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 2,
+ "rejected_sig": "",
+ "status": "ready"
+}

@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-U47.v1",
+ "source_row": "U47",
+ "title": "U47: строка по готовому охранному тесту test_v_U47.py",
+ "description": "Строка U47 целиком.",
+ "details": "Тест строки - готовый tests/verify/kind_a/test_v_U47.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one e60c7bb421d3: прошло 7, упало 2 (AssertionError @ tests/verify/kind_a/test_v_U47.py:56). Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+ "testStrategy": "pytest tests/verify/kind_a/test_v_U47.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/kind_a/test_v_U47.py"
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 1,
+ "rejected_sig": "",
+ "status": "ready"
+}
