@@ -1,0 +1,313 @@
+diff --git a/tests/test_card_port_u134_1_p10_route.py b/tests/test_card_port_u134_1_p10_route.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_card_port_u134_1_p10_route.py
+@@ -0,0 +1,28 @@
++# Перенос U134: тесты из tests/test_p10_route.py (коммит 33c55eba старой линии factory/night-20261119, 21.11); старые тесты файла не дублируются.
++"""P10 (family R, ``reserve_text.Roads``): the kept job (F2). Through the real ``FastText`` over ``Roads``."""
++from helpers_fast_fake import channel, open_question, until
++
++from echo_sync import fast_text as FT
++from echo_sync import reserve_text as RT
++
++
++def kinds(events):
++    return [e['kind'] for e in events]
++
++
++# ---- F2: the kept job stands as long as the roads let a job stand ----------------------------------------------------------------------------
++def test_a_kept_job_is_not_killed_at_first_text_s_and_is_let_go_at_the_give_up_of_the_roads():
++    fast, fake, clock = channel()
++    fast.wide = True
++    assert fast.prepare('Что такое инерция?') is True
++    assert fast.prepare('Сколько будет пять на пять?') is True
++    assert until(lambda: len(fake.runs) == 2)
++    clock.t += FT.FIRST_TEXT_S + 0.1
++    fast.poll()
++    assert fast.spare is not None and fast.spare.outcome is None
++    assert fast.release(qid='q1', turn='t1', epoch=1, question='Что такое инерция?') == 'adopted'
++    clock.t += RT.GIVE_UP_S
++    fast.poll()
++    assert fast.spare is None or fast.spare.outcome is not None
++
++
+diff --git a/tests/test_card_port_u134_2_roads_channel.py b/tests/test_card_port_u134_2_roads_channel.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_card_port_u134_2_roads_channel.py
+@@ -0,0 +1,235 @@
++# Перенос U134: тесты из tests/test_roads_channel.py (коммит 33c55eba старой линии factory/night-20261119, 21.11); старые тесты файла не дублируются.
++"""always-answer, step 2: ``fast_text.FastText`` over the real ``reserve_text.Roads`` with scripted roads and a clock the test drives. A refusal or a hang of the first road (Codex) is not heard:
++the next road is asked by itself, the honest sentence is said only when every road is dead, and a dead question never puts the channel out."""
++
++import threading
++
++import time
++
++import pytest
++
++from echo_sync import fast_text as FT
++
++from echo_sync import codex_road as CR
++
++from echo_sync import reserve_text
++
++from echo_sync.reserve_text import ALL_DEAD_S, NEXT_ROAD_S, PRIMARY, ReserveError, ReserveStream, Roads
++
++G120, G20, GEM, QWEN = ('GROQ_API_KEY', 'openai/gpt-oss-120b'), ('GROQ_API_KEY', 'openai/gpt-oss-20b'), ('GEMINI_API_KEY', 'gemini-3.5-flash-lite'), ('GROQ_API_KEY', 'qwen/qwen3.8-27b')
++
++KEYS = {'GROQ_API_KEY': 'one', 'GEMINI_API_KEY': 'k'}
++
++ANSWER = 'Инерция — это свойство тел.'
++
++T0 = 1000.0
++
++@pytest.fixture(autouse=True)
++def _fresh():
++    reserve_text._REST.clear()
++    reserve_text._PRIMARY['until'] = 0.0
++    yield
++    reserve_text._REST.clear()
++    reserve_text._PRIMARY['until'] = 0.0
++
++def until(condition, timeout=3.0):
++    end = time.monotonic() + timeout
++    while time.monotonic() < end:
++        if condition():
++            return True
++        time.sleep(0.002)
++    return False
++
++class Clock:
++    def __init__(self):
++        self.t = T0
++
++    def __call__(self):
++        return self.t
++
++def say(text=ANSWER):
++    return lambda scene, cancelled: iter([text])
++
++def fail(error):
++    def behave(scene, cancelled):
++        raise error
++        yield
++    return behave
++
++def empty(scene, cancelled):
++    return iter(())
++
++def hang(scene, cancelled):
++    while not scene.over.is_set() and not (cancelled is not None and cancelled.is_set()):
++        time.sleep(0.003)
++    return iter(())
++
++class Scene:
++    """The roads of a test: ``plan(road, *behaviors)`` is what each next ask of the road does (a road with no plan left hangs); ``asked`` is the order the roads were asked in."""
++
++    def __init__(self):
++        self.asked, self.plans, self.over, self.cancelled = [], {}, threading.Event(), []
++
++    def plan(self, road, *behaviors):
++        self.plans.setdefault(road, []).extend(behaviors)
++
++    def _behave(self, road, cancelled):
++        self.asked.append(road)
++        plans = self.plans.get(road)
++        return (plans.pop(0) if plans else hang)(self, cancelled)
++
++    def primary(self, request, cancelled):
++        self.cancelled.append(cancelled)
++        yield from self._behave(PRIMARY, cancelled)
++
++    def count(self, road):
++        return self.asked.count(road)
++
++def sse_of(scene):
++    """The reserve's ``post``: what a road says goes as the lines of a chat stream."""
++    import json
++
++    def post(url, headers, body, timeout):
++        road = ('GEMINI_API_KEY' if headers['Authorization'].endswith('k') else 'GROQ_API_KEY', body['model'])
++        for piece in scene._behave(road, None):
++            yield f'data: {json.dumps({"choices": [{"delta": {"content": piece}}]})}'
++        yield 'data: [DONE]'
++    return post
++
++def channel(scene, *, cloud=True, primary=True):      # cloud: the cloud has its own answer to the question (the roads give up at ALL_DEAD_S and say no sentence); False: it has none (GIVE_UP_S and the honest sentence)
++    clock = Clock()
++    roads = Roads(scene.primary if primary else None, ReserveStream(KEYS, post=sse_of(scene), clock=clock), clock=clock)
++    fast = FT.FastText(roads, instructions=lambda: 'POLICY', history=lambda: [], clock=clock, wake=lambda: None)
++    if cloud:
++        fast.cloud_answer = lambda: True
++    return fast, clock
++
++@pytest.fixture
++def scene():
++    scene = Scene()
++    yield scene
++    scene.over.set()
++
++def open_question(fast, qid='q1', text='Что такое инерция?'):
++    return fast.release(qid=qid, turn='t' + qid, epoch=1, question=text)
++
++def texts(events):
++    return ''.join(e['text'] for e in events if e['kind'] == 'text')
++
++def kinds(events):
++    return [e['kind'] for e in events]
++
++def flying(fast):
++    return [j for j in (fast.job, fast.twin) if j is not None and j.outcome is None]
++
++def over(fast):
++    return until(lambda: fast.job is None or fast.job.outcome is not None)
++
++def drain(fast, kind='done'):
++    """Polls until an event of ``kind`` comes; all the events that came."""
++    events = []
++    until(lambda: events.extend(fast.poll()) or kind in kinds(events))
++    return events
++
++def refusing_all(scene):
++    scene.plan(PRIMARY, fail(CR.FastTextError('http_503')))
++    for road in (G120, G20, GEM, QWEN):
++        scene.plan(road, fail(ReserveError('http_503')))
++
++def silent_loss(fast, scene, clock, qid, start):
++    """A question the first road leaves silent and the next road answers at two seconds."""
++    clock.t = start
++    asks = scene.count(PRIMARY)
++    assert open_question(fast, qid, f'Что такое {qid}?') == 'started' and until(lambda: scene.count(PRIMARY) == asks + 1)
++    clock.t = start + NEXT_ROAD_S
++    fast.poll()
++    assert until(lambda: fast.twin is not None and fast.twin.first_at is not None)
++    events = fast.poll()
++    assert texts(events) == ANSWER and 'done' in kinds(events + ([] if 'done' in kinds(events) else drain(fast)))
++
++def hanging_to(fast, clock, scene, until_s):
++    """Every road hangs; the loop ticks each second to ``until_s`` (exclusive) so the walkers are asked at 0, 2, 4, 6 s."""
++    for second in range(1, int(until_s)):
++        clock.t = T0 + second
++        fast.poll()
++        until(lambda: len(scene.asked) >= (2 if second < 6 else 3))
++
++def test_the_cloud_that_answers_a_tick_before_the_limit_wins_and_the_cloud_that_answers_after_the_sentence_wins_at_the_same_second(scene):      # replaces ..._and_the_cloud_that_answers_after_the_refusal_does_not
++    early, clock = channel(scene, cloud=False)
++    answered = {'at': 7.9}
++    early.cloud_answer = lambda: clock.t - T0 >= answered['at']
++    open_question(early)
++    hanging_to(early, clock, scene, 8)
++    clock.t = T0 + 7.9
++    assert early.poll() == []
++    clock.t = T0 + 8.0
++    assert kinds(early.poll()) == ['failed']      # 7.9 s: no refusal was due, 8 s: dead
++    scene2 = Scene()
++    late, clock2 = channel(scene2, cloud=False)
++    late.cloud_answer = lambda: clock2.t - T0 >= 8.1
++    open_question(late)
++    hanging_to(late, clock2, scene2, 8)
++    clock2.t = T0 + 8.0
++    assert [e['text'] for e in late.poll()] == [reserve_text.REFUSAL]
++    clock2.t = T0 + 8.1
++    said = late.poll()
++    clock2.t = T0 + 8.2
++    assert kinds(said + late.poll()) == ['done']      # U134/arrival order, replaces `late.poll() == []` at 8.1 (the answer of the cloud that came after the sentence did not end the job until 12 s): the question is dead at the same eight seconds as when the cloud's text came first (done: the sentence was said)
++    clock2.t = T0 + reserve_text.GIVE_UP_S
++    assert late.poll() == []
++    scene2.over.set()
++
++def tick(fast, clock, upto, dt=0.1):
++    """The loop ticks every ``dt`` virtual seconds to ``upto``; the events that came."""
++    events = []
++    while clock.t < upto - 1e-9:
++        clock.t = round(clock.t + dt, 6)
++        events += [dict(e, at=round(clock.t - T0, 1)) for e in fast.poll()]
++        time.sleep(0.004)
++    return events
++
++def at_time(clock, when, text=ANSWER):
++    """A road that is healthy but slow: its first word at the virtual moment ``when``."""
++    def behave(scene, cancelled):
++        while clock.t < when and not scene.over.is_set() and not (cancelled is not None and cancelled.is_set()):
++            time.sleep(0.002)
++        return iter([text]) if clock.t >= when and not (cancelled is not None and cancelled.is_set()) else iter(())
++    return behave
++
++def hang_then_fail(clock, when, error):
++    """A road that says nothing and ends in ``error`` at the virtual moment ``when`` (a ReadTimeout of a reserve road)."""
++    def behave(scene, cancelled):
++        while clock.t < when and not scene.over.is_set():
++            time.sleep(0.002)
++        raise error
++        yield
++    return behave
++
++def word_and_break(scene, cancelled):
++    yield 'Инерция '
++    raise ReserveError('RemoteProtocolError')
++
++def held_twin_scene(scene, clock):
++    """The first road refuses at once; the second walker hangs to a timeout at 6 s; the last road (asked from 2 s on, when the others refused at once) says a word and breaks."""
++    scene.plan(PRIMARY, fail(CR.FastTextError('http_429')))
++    scene.plan(G120, hang_then_fail(clock, T0 + 6.0, ReserveError('ReadTimeout')))
++    scene.plan(QWEN, word_and_break)
++    for road in (GEM, G20):
++        scene.plan(road, fail(ReserveError('http_429')))
++
++def gated(gate, piece, then=None):
++    """A road that waits for ``gate`` (an Event), says ``piece`` and then ends, or raises ``then``."""
++    def behave(scene, cancelled):
++        while not gate.is_set() and not scene.over.is_set():
++            time.sleep(0.002)
++        yield piece
++        if then is not None:
++            raise then
++    return behave
++
++def road_b_breaking(scene, gate):
++    """B says its word at once and breaks when ``gate`` opens."""
++    yield 'Слово дороги Б. '
++    while not gate.is_set() and not scene.over.is_set():
++        time.sleep(0.002)
++    raise ReserveError('http_503')
+diff --git a/echo_sync/fast_text.py b/echo_sync/fast_text.py
+index 177d0ee9..c5ee708b 100644
+--- a/echo_sync/fast_text.py
++++ b/echo_sync/fast_text.py
+@@ -571,7 +571,7 @@ def reads_out(heard, portion):
+ 
+ def most_said(heard, portion):
+     """The owner's call of 06.11 (a1fbfe4ba92e): a portion said back as people say it, a word lost («шестьдесят девять расчёты»), a number read in pairs («тридцать два десять»
+-    for 3210): all its numbers, by their digits, and three fifths of what it says. It was never taken, and the same cue went on for minutes. g17: every number of it said as it is and none of its own
++    for 3210): all its numbers, by their digits, and half of what it says (``said_share`` >= 0.5: 0.6 was tried by c23 and turned two scenes red, so the code is the truth and this line follows it). It was never taken, and the same cue went on for minutes. g17: every number of it said as it is and none of its own
+     («кредит 4» is not «кредит 02», «15 ноября» is not «5 ноября»), its «не» where it has them; a portion of function words only («то есть что есть») is said back word for word."""
+     share = said_share(heard, portion)
+     return share is not None and share >= 0.5
+@@ -637,7 +637,7 @@ def wide_refusal(heard, text, *, strip=None, whole=False):
+ def meaning_guard(left, right, *, strip=None):
+     """U15-S3, a pure verdict on two texts of one question: SAME, DIFFERS or UNKNOWN (``utterance_judge``). DIFFERS: each text has a number (by value, with its unit), «не» or question word the other lacks, the roles of the
+     numbers, «не» and cases are turned round, or each has content words the other lacks and they are not alike. UNKNOWN: one text only lacks an atom (a dropped number, «не» or content word: the ear's drop or the meaning).
+-    SAME: nothing but fillers and function words is not shared. No caller uses it yet."""
++    SAME: nothing but fillers and function words is not shared. A dropped «не» is UNKNOWN on purpose (the ear drops it rarely, the controller turns it into DIFFERS where the cloud has it and the ear lacks it, ``_late_correction``); an added one is UNKNOWN too, and the mutation 'not' of tools/replay/mutate.py reports it as the guard's gap (U43: the verdict is M1's, tests/test_u15_guard.py pins it)."""
+     from .utterance_judge import DIFFERS, SAME, UNKNOWN      # noqa: PLC0415
+     try:
+         if strip is not None:
+@@ -1248,7 +1248,7 @@ class FastText:
+                     self.roads.lost(twin.walk, twin.cancelled, now)
+                 self._drop_twin()
+             return
+-        has = False if (self._refuse or self._refused_said) else self._cloud_has()      # a sentence said already stays (done at reserve_text.GIVE_UP_S as before); an answer of the cloud that comes later is not a reason to end it sooner
++        has = self._cloud_has()      # U134/arrival order: the give-up time of a question is ONE value by whether the cloud has an answer, not by which came first, the sentence or the cloud's text (it was GIVE_UP_S after a sentence, ALL_DEAD_S before it)
+         # A word is shown to the owner only if it was heard: the job's (it is the one the controller gets), or of a walker still flying or ok (it wins). The word of a twin that broke (or was let go) went nowhere: for the owner
+         # that is a walker refused with no word, so the question goes on (the next road, or dead) and never waits on a failure nobody will tell. The job that spoke and broke keeps its word: its failure is its own, no road is asked twice.
+         seen = [Tried(j.number, j.cancelled, j.started, None if j is not job and j.outcome not in (None, 'ok') else j.first_at, j.outcome) for j in (job, twin) if j is not None]
+@@ -1343,7 +1343,7 @@ class FastText:
+         if spare is None:
+             return
+         now = self.clock()
+-        if spare.outcome is None and spare.first_at is None and now - spare.started >= FIRST_TEXT_S:
++        if spare.outcome is None and spare.first_at is None and now - spare.started >= reserve_text.GIVE_UP_S:      # F2: the roads own the silence of a job (``Roads.step``), the kept one stands as long as they let a job stand, not FIRST_TEXT_S
+             self._expire(spare, 'first_text')
+         elif now - spare.started >= WHOLE_S:
+             self._expire(spare, 'whole')

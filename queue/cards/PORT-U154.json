@@ -1,0 +1,18 @@
+{
+ "card_id": "PORT-U154",
+ "source_row": "ROW-U154",
+ "title": "U154: перенести готовую правку 21.11 на claude/one",
+ "description": "Строка U154: Сводный тест «механики не ломают друг друга»: попарное включение функций реестра. Правка уже сделана 21.11 на старой линии (коммит 41d0a0f6: commit closed the row (triage proof) · audit: as_asked — The commit 41d0a0f6 directly addresses the closing of the backlog row as requested.) с охранным тестом на настоящем ControlledMedia. Перенести то же поведение на текущую claude/one.",
+ "details": "Патч: queue/port/U154.patch (код echo_sync/tools/scripts из 41d0a0f6; тесты 21.11 перенесены в новые файлы tests/test_card_port_u154_1_mechanics_pairwise.py). Не перенесено (станок не пускает правку общих тестов и помощников): ничего.",
+ "patch": "queue/port/U154.patch",
+ "testStrategy": "Тесты tests/test_card_port_u154_1_mechanics_pairwise.py - перенесённые охранные тесты 21.11: зелёные после правки; тесты не ослаблять.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "port",
+ "round": 0,
+ "target": "claude/one",
+ "order": 42,
+ "rejected_sig": "",
+ "status": "ready"
+}

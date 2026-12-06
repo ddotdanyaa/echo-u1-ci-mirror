@@ -1,0 +1,18 @@
+{
+ "card_id": "PORT-E97",
+ "source_row": "ROW-E97",
+ "title": "E97: перенести готовую правку 21.11 на claude/one",
+ "description": "Строка E97: Профиль выпуска: subject, style, материал. С 22:43:45 в echo_settings.json ключи subject «ОП.09…» и style «простыми словами, коротко», в materials 9078 знаков ОП.09, версия 531598590d96. Профиль читается при каждом открытии звонка (load_call_context) и идёт в инструкции BRAIN каждого job (controlled_host.py:231, build_instructions(context, fast_text.BRAIN_POLICY)). «Коротко» спорит с E75 (2–3 фразы, просьба владельца после 10:27); предмет и материал загрязняют E21.1, сцены n1, пары E39, E48; отп. Правка уже сделана 21.11 на старой линии (коммит b367f104: commit closed the row (triage proof) · audit: as_asked — The commit b367f104 directly closed the row as required.) с охранным тестом на настоящем ControlledMedia. Перенести то же поведение на текущую claude/one.",
+ "details": "Патч: queue/port/E97.patch (код echo_sync/tools/scripts из b367f104; тесты 21.11 перенесены в новые файлы tests/test_card_port_e97_1_w5_h_e97.py). Не перенесено (станок не пускает правку общих тестов и помощников): ничего.",
+ "patch": "queue/port/E97.patch",
+ "testStrategy": "Тесты tests/test_card_port_e97_1_w5_h_e97.py - перенесённые охранные тесты 21.11: зелёные после правки; тесты не ослаблять.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "port",
+ "round": 0,
+ "target": "claude/one",
+ "order": 31,
+ "rejected_sig": "",
+ "status": "ready"
+}

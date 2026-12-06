@@ -1,0 +1,77 @@
+diff --git a/tests/test_card_port_u94_8_1_p12_modes_host.py b/tests/test_card_port_u94_8_1_p12_modes_host.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_card_port_u94_8_1_p12_modes_host.py
+@@ -0,0 +1,63 @@
++# Перенос U94.8: тесты из tests/test_p12_modes_host.py (коммит c76add15 старой линии factory/night-20261119, 21.11); старые тесты файла не дублируются.
++"""P12 modes/host: the real controlled_host.serve (HostRig) proves U34, U78, U120 and the websockets dependency (E59.1)."""
++import json
++import re
++import time
++from pathlib import Path
++
++from echo_sync import build_info, controlled_host, degradation, ws_transport
++from echo_sync.controlled_host import ControlledMedia
++from helpers_spoken_diagnostics import run_host
++from tools import deploy as dp
++
++ROOT = Path(__file__).resolve().parents[1]
++
++
++def profile(host, **values):
++    folder = Path(host.home) / 'materials'
++    folder.mkdir(parents=True, exist_ok=True)
++    (folder / 'echo_settings.json').write_text(json.dumps(values), encoding='utf-8')
++
++
++def spy_controller(monkeypatch):
++    """The real ControlledMedia, recording what it held the moment it was built (before serve touches the object)."""
++    built = []
++
++    class Spy(ControlledMedia):
++        def __init__(self, *a, **k):
++            super().__init__(*a, **k)
++            built.append({'kwargs': k, 'stale': self.stale_return_guard, 'order': self.order_guard, 'self': self})
++    monkeypatch.setattr(controlled_host, 'ControlledMedia', Spy)
++    return built
++
++
++# --- E59.1 / harvest11 #5: the socket library is a dependency, and a host call with text_transport ws takes the socket
++def test_websockets_is_pinned_in_the_plugin_dependencies():
++    lines = (ROOT / 'echo_sync' / 'plugin.yaml').read_text(encoding='utf-8').splitlines()
++    assert '  - websockets==15.0.1' in lines
++    assert all(re.fullmatch(r'  - [\w.\-]+==[\w.\-]+', line) for line in lines[lines.index('python_dependencies:') + 1:] if line.strip())
++
++
++def test_the_host_takes_the_websocket_transport_when_the_profile_asks_and_the_library_is_there(tmp_path, monkeypatch):
++    import importlib.util
++    assert importlib.util.find_spec('websockets.sync.client') is not None, 'the library plugin.yaml pins must be importable'
++    made = []
++    real = ws_transport.ws_stream
++
++    def refused(url, headers):
++        raise ConnectionRefusedError('no network in a test')
++
++    def spy(credentials, **kwargs):
++        stream = real(credentials, connect=refused, **kwargs)
++        made.append(stream)
++        return stream
++    monkeypatch.setattr(ws_transport, 'ws_stream', spy)
++
++    async def body(host):
++        host.api._codex_credentials = lambda: {'access_token': 'x', 'account_id': 'y'}
++        profile(host, fast_text='on', text_transport='ws')
++        await host.handshake()
++        assert made and isinstance(made[0], ws_transport.WsTransport), 'text_transport ws did not reach the socket transport'
++        for stream in made:
++            stream.close()
++    run_host(tmp_path, monkeypatch, body, handshake=False)
+diff --git a/echo_sync/plugin.yaml b/echo_sync/plugin.yaml
+index 55064c06..78f59c32 100644
+--- a/echo_sync/plugin.yaml
++++ b/echo_sync/plugin.yaml
+@@ -14,3 +14,4 @@ python_dependencies:
+   - DAWG2-Python==0.9.0
+   - setuptools==84.2.1
+   - diskcache==5.6.3
++  - websockets==15.0.1

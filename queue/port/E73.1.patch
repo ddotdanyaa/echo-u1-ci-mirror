@@ -1,0 +1,143 @@
+diff --git a/tests/test_card_port_e73_1_1_v_E73_1.py b/tests/test_card_port_e73_1_1_v_E73_1.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_card_port_e73_1_1_v_E73_1.py
+@@ -0,0 +1,51 @@
++# Перенос E73.1: тесты из tests/verify/question/test_v_E73_1.py (коммит a7066354 старой линии factory/night-20261119, 21.11); старые тесты файла не дублируются.
++import os as _os, sys as _sys
++_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'verify', 'question'))
++"""V2 E73.1: ``question_part`` is a form rule. «Нынешний закон о бухучёте, какой год принятия» read as «какой год принятия» and the route went to memory; the history held the PART, not the utterance, and the follow-up saw less.
++The backlog's check: a table of pairs where the preface IS the subject (it stays with the question), and the follow-up's context is not lost.
++
++A table on the pure ``classifier.question_part`` and the whole order through the real ControlledMedia (rig ``call``). Not run on the laptop: the verdict is the cloud's.
++"""
++
++import logging
++
++import pytest
++
++from echo_sync.classifier import question_part
++
++from question_kit import CALL_1027, SAID_15, TICK, answered, call, entry_of, job_input, user_turn      # noqa: F401 - call is the fixture
++
++SUBJECT_IN_PREFACE = [
++    ('Нынешний закон о бухгалтерском учёте, какой год принятия', 'бухгалтер'),
++    ('Налоговый кодекс, какая там статья про вычеты', 'налогов'),
++    ('Закон о персональных данных, какой там штраф за нарушение', 'персональн'),
++    ('Трудовой кодекс, сколько длится испытательный срок', 'трудов'),
++]
++
++ASIDE_IN_PREFACE = [
++    (SAID_15, 'третья минута'),
++    ('Так, секунду, я сейчас микрофон поправлю, что такое амортизация', 'микрофон'),
++]
++
++def test_the_preface_that_names_a_document_opens_one_job_at_the_final(call, caplog):
++    """The ear writes no «?» and the question word stands past the scan window: the judge reads the form (its own reason, not the ear's strong «question_word») and the job is asked ONCE, not cancelled and asked again."""
++    caplog.set_level(logging.INFO, 'echo-sync')
++    rig = call(**CALL_1027)
++    user_turn(rig, 'u1', 'Нынешний закон о бухгалтерском учёте, какой год принятия')
++    rig.pump(3.0)
++    assert 'reason=question_form' in caplog.text, 'the form was not read'
++    assert len(rig.fake.runs) == 1, f'{len(rig.fake.runs)} jobs were asked'
++
++def test_a_preface_that_names_a_document_and_asks_nothing_stays_no_question(call, caplog):
++    caplog.set_level(logging.INFO, 'echo-sync')
++    rig = call(**CALL_1027)
++    user_turn(rig, 'u1', 'Нынешний закон о бухгалтерском учёте принят давно')
++    rig.pump(3.0)
++    judged = [line for line in caplog.text.splitlines() if ' judge ' in line]
++    assert judged and not any('reason=question_form' in line for line in judged), judged
++
++def test_the_form_reason_is_no_strong_ear_form_and_no_remark_reason():
++    """E73.1 decision: «question_form» opens at the final only (as «question_word_end» and «question_tail» do): the ear does not open a job on it before the final, a remark form does not rewrite it."""
++    from echo_sync.cm_base import EAR_STRONG_FORMS
++    from echo_sync.utterance_judge import REMARK_REASONS
++    assert 'question_form' not in EAR_STRONG_FORMS and 'question_form' not in REMARK_REASONS
+diff --git a/echo_sync/classifier.py b/echo_sync/classifier.py
+index 1c09f6ee..f7e3f971 100644
+--- a/echo_sync/classifier.py
++++ b/echo_sync/classifier.py
+@@ -156,8 +156,8 @@ def open_tail(text):
+     words = norm_words(text)
+     if not words:
+         return False
+-    if words[-1] == 'так' and question_complete(text):
+-        return False
++    if words[-1] == 'так' and question_complete(text):
++        return False
+     if (words[-1] in PREPOSITIONS | CONJUNCTIONS and words[-1] not in QUESTION_WORDS) or ' '.join(words[-2:]) in _OPEN_ENDS or ' '.join(words[-3:]) in _OPEN_ENDS:
+         return True
+     if words[-1] in _OPERATORS or (words[-1] == 'номер' and len(words) > 1 and words[-2] in _NUMBERED) or (len(words) > 1 and words[-2] in PREPOSITIONS and words[-1] in _WHICH):
+@@ -169,10 +169,10 @@ def open_tail(text):
+ 
+ 
+ def question_complete(text):
+-    """A question that carries «?» or is only an interrogative word (а/и/так/же/именно allowed: «Почему?», «Как?», «А если?», «Почему так», «Почему именно») is complete as asked: there is nothing to wait for. An unfinished head («…сразу в») never carries «?» in the field logs.
++    """A question that carries «?» or is only an interrogative word (а/и/так/же/именно allowed: «Почему?», «Как?», «А если?», «Почему так», «Почему именно») is complete as asked: there is nothing to wait for. An unfinished head («…сразу в») never carries «?» in the field logs.
+     The one reading of it: the continuation rule (``ControlledMedia._goes_on``, the wait ``_holding``) asks it of the question's text."""
+     words = norm_words(text)
+-    return '?' in text or (bool(words) and set(words) <= QUESTION_WORDS | {'а', 'и', 'так', 'же', 'именно'} and bool(QUESTION_WORDS.intersection(words)))
++    return '?' in text or (bool(words) and set(words) <= QUESTION_WORDS | {'а', 'и', 'так', 'же', 'именно'} and bool(QUESTION_WORDS.intersection(words)))
+ 
+ 
+ # one-research (EOT-RU, research/OPEN_REPOS_FUNCTIONS.md): the end of a turn by its text in three values, the probe the release wait reads (livekit/agents
+@@ -317,8 +317,8 @@ def not_this_but(text):
+ def question_by_form(text):
+     """c24-a1, the ONE reading of a question by its form with no «?» (the ear writes none): a question part (``question_part.extract``: «… сколько денег осталось») or «не X, а Y»."""
+     try:
+-        from .question_part import extract
+-        if extract(str(text or '')).kind == 'question':
++        from .question_part import asks_by_form
++        if asks_by_form(text):
+             return True
+     except Exception:          # noqa: BLE001 - not sure: the form below
+         pass
+@@ -564,6 +564,11 @@ def contrast_not_but(words, fillers=frozenset()):
+     return False
+ 
+ 
++def _subject_asks(asked):
++    from .question_part import asks_by_form      # the same owner as ``question_by_form``
++    return asks_by_form(asked, subject=True)
++
++
+ def _trigger(asked, asked_words, cfg, lead=()):
+     if clarification_request(asked_words, lead):
+         return 'clarification_request'
+@@ -583,6 +588,8 @@ def _trigger(asked, asked_words, cfg, lead=()):
+             return 'question_word'
+     if _late_question_word(asked):
+         return 'question_word_end'
++    if _subject_asks(asked):
++        return 'question_form'      # E73.1: no question word in the window, a preface that names the subject and a question after it («Нынешний закон о бухучёте, какой год принятия»): its own reason, not the ear's strong «question_word»
+     if modal_request(asked_words):
+         return 'modal_request'
+     if IMPERATIVE.search(asked):
+@@ -1967,7 +1974,7 @@ def _decide(text, state, bank, settings=None, diagnose=False):
+                           and any(portion_lemmas[i:i + SAID_BACK_TAIL] == [_lemma_of(word) for word in words[-SAID_BACK_TAIL:]] for i in range(len(portion) - SAID_BACK_TAIL + 1))
+                           and _own_meaning(words, portion, fillers, asking) <= SAID_BACK_OWN)
+     own_words = lambda found: ((said_back_choice and found.reason == 'question_alternative')      # noqa: E731
+-                               or (said_back_tail and found.reason == 'question_word'))
++                               or (said_back_tail and found.reason in ('question_word', 'question_form')))
+     if evidence is not None and own_words(evidence):
+         evidence = None
+     # Wave F (F2): an indirect question, a remark to the prompter, the chat before a question, a topic phrase while nothing waits.
+diff --git a/echo_sync/question_part.py b/echo_sync/question_part.py
+index 155d5188..adb88340 100644
+--- a/echo_sync/question_part.py
++++ b/echo_sync/question_part.py
+@@ -197,6 +197,13 @@ def _scope(question, titles):
+     return ('material', named) if named else ('public', '')
+ 
+ 
++def asks_by_form(text, *, subject=False):
++    """The ONE reading of a question by its form with no «?» (the ear writes none), for ``classifier.question_by_form`` and ``classifier._trigger``: ``extract`` found a question. ``subject``: and its preface NAMES what
++    it is about (E73.1: «Нынешний закон о бухучёте, какой год принятия», the question word stands past the scan window): the positive evidence the judge by words takes."""
++    found = extract(str(text or ''))
++    return found.kind == 'question' and (bool(found.subject) or not subject)
++
++
+ def extract(text, *, titles=()):
+     """The ``Part`` of ``text``. ``titles``: the names of the listener's materials (a question that names one asks about it)."""
+     text = ' '.join(str(text or '').split())

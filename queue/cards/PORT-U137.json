@@ -1,0 +1,18 @@
+{
+ "card_id": "PORT-U137",
+ "source_row": "ROW-U137",
+ "title": "U137: перенести готовую правку 21.11 на claude/one",
+ "description": "Строка U137: Набор реальных диалогов: опросы, семинары, вопрос-ответ из открытых источников вместе с записями звонков. Правка уже сделана 21.11 на старой линии (коммит 80b440b0: commit closed the row (triage proof)) с охранным тестом на настоящем ControlledMedia. Перенести то же поведение на текущую claude/one.",
+ "details": "Патч: queue/port/U137.patch (код echo_sync/tools/scripts из 80b440b0; тесты 21.11 перенесены в новые файлы tests/test_card_port_u137_1_dialogs_corpus.py). Не перенесено (станок не пускает правку общих тестов и помощников): tests/corpus/dialogs/MANIFEST.json; tests/corpus/dialogs/SOURCES.md; tests/corpus/dialogs/dev/everyday-boil.json; tests/corpus/dialogs/dev/everyday-bread.json; tests/corpus/dialogs/dev/everyday-units.json; tests/corpus/dialogs/dev/humanities-onegin.json; tests/corpus/dialogs/dev/humanities-rus.json; tests/corpus/dialogs/dev/humanities-war.json; tests/corpus/dialogs/dev/law_econ-age.json; tests/corpus/dialogs/dev/law_econ-amort.json; tests/corpus/dialogs/dev/law_econ-infl.json; tests/corpus/dialogs/dev/science_tech-chem.json; tests/corpus/dialogs/dev/science_tech-light.json; tests/corpus/dialogs/dev/science_tech-memory.json; tests/corpus/dialogs/dev/tangled-t1.json; tests/corpus/dialogs/dev/tangled-t2.json; tests/corpus/dialogs/dev/tangled-t3.json; tests/corpus/dialogs/dev/tangled-t4.json; tests/corpus/dialogs/dev/work-after_talk.json; tests/corpus/dialogs/dev/work-agenda.json; tests/corpus/dialogs/dev/work-refuse.json; tests/corpus/dialogs/dialogs_corpus.py; tests/corpus/dialogs/holdout/everyday-eggs.json; tests/corpus/dialogs/holdout/humanities-peter.json; tests/corpus/dialogs/holdout/law_econ-vat.json; tests/corpus/dialogs/holdout/science_tech-planets.json; tests/corpus/dialogs/holdout/work-retro.json.",
+ "patch": "queue/port/U137.patch",
+ "testStrategy": "Тесты tests/test_card_port_u137_1_dialogs_corpus.py - перенесённые охранные тесты 21.11: зелёные после правки; тесты не ослаблять.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "port",
+ "round": 0,
+ "target": "claude/one",
+ "order": 22,
+ "rejected_sig": "",
+ "status": "ready"
+}

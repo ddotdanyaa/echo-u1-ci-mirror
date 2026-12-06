@@ -1,0 +1,480 @@
+diff --git a/tests/test_card_port_u94_9_1_m1_memory.py b/tests/test_card_port_u94_9_1_m1_memory.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_card_port_u94_9_1_m1_memory.py
+@@ -0,0 +1,65 @@
++# Перенос U94.9: тесты из tests/test_m1_memory.py (коммит c39cfe8e старой линии factory/night-20261119, 21.11); старые тесты файла не дублируются.
++"""M1 (night 13.11): the conversation memory reaches the model's request. The first causes of night-bench / night-memory, each locked by a count, through the real controller where
++the cause lives in it. No network, no stand."""
++
++import pytest
++
++from echo_sync import v6_memory as V
++
++from echo_sync.controlled_media import ControlledMedia
++
++from echo_sync.conversation_ledger import ConversationLedger
++
++def turn(tid, role, text):
++    return {'type': 'turn.done', 'turn': {'id': tid, 'role': role, 'transcript': text}}
++
++def answered(c, tid, question, answer):
++    c.provider(turn(tid, 'user', question))
++    c.grounding(c.epoch, [{'url': 'https://example.org', 'text': 'source'}])
++    acts = c.provider(turn('a' + tid, 'assistant', getattr(c, 'answer_marker', '') + answer))
++    cue = next(x for x in acts if isinstance(x, dict) and x.get('text'))
++    c._cue_event('began', cue, c.clock())
++    c._cue_event('done', cue, c.clock() + 1.0)
++
++def test_b_memory_is_always_on_the_older_exchanges_come_as_the_topic_recap_and_every_answer_stays_live(tmp_path):
++    """M9: no flag stands between the ledger and the request (the old test of the live profile with the recap off is gone with the key): after 8 exchanges the two that left the window of 6 are in the recap."""
++    c = ControlledMedia(tmp_path / 's.db', session_id='s', settings={'conversation_ledger': 'memory'})
++    c.begin_call()
++    for n in range(1, 9):
++        answered(c, 'u%d' % n, 'Почему вопрос номер %d важен?' % n, 'Потому что ответ номер %d.' % n)
++    assert c.fast_recap().startswith('Ранее в этом разговоре:') and 'номер 1' in c.fast_recap()
++    assert sum(1 for r in c.convo.records() if r.kind == 'answer' and not r.superseded) == 8
++
++def a_ledger_with_our_answer_long_ago():
++    """Minute 22: a question of the room, our answer, the owner says it back; then 20 other exchanges."""
++    led = ConversationLedger()
++    led.user_final('q', 'Какой у вас гарантийный срок на оборудование?', final_rev=1, at=22 * 60.0)
++    led.answer('r1', 'Гарантия 24 месяца с даты поставки.', tid='q', at=22 * 60.0 + 2)
++    led.user_final('b', 'гарантия 24 месяца с даты поставки', final_rev=1, at=22 * 60.0 + 6, who='back')
++    for n in range(20):
++        at = 30 * 60.0 + n * 60.0
++        led.user_final('u%d' % n, 'Какой срок поставки у партии %d?' % n, final_rev=1, at=at)
++        led.answer('r%d' % (n + 2), 'Срок поставки партии %d - %d дней.' % (n, 10 + n % 7), tid='u%d' % n, at=at + 2)
++        led.user_final('b%d' % n, 'срок поставки партии %d %d дней' % (n, 10 + n % 7), final_rev=1, at=at + 6, who='back')
++    return led
++
++MEMORY = {'conversation_ledger': 'memory', 'topic_recap': 'on'}
++
++COND = 'условие такое скидка пять процентов только если заказ больше трёхсот единиц'
++
++class Fast:
++    carry = recap = None
++
++    def _played(self):
++        return None
++
++class Owner:
++    def __init__(self, led):
++        self.convo, self.call_began = led, None
++
++def notes_of(mode, n=3):
++    led, seen = ConversationLedger(), []
++    led.user_final('u0', 'условие такое скидка пять процентов от трёхсот единиц', final_rev=1, at=1.0)
++    memory = V.Memory({}, Owner(led), note=lambda ev, **f: seen.append((ev, f)))
++    out = [memory.apply(Fast(), 'какая скидка', 'POLICY', []) for _ in range(n)]
++    return [f for ev, f in seen if ev == 'v6_memory'], out
+diff --git a/tests/test_card_port_u94_9_2_m9_ledger.py b/tests/test_card_port_u94_9_2_m9_ledger.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_card_port_u94_9_2_m9_ledger.py
+@@ -0,0 +1,106 @@
++# Перенос U94.9: тесты из tests/test_m9_ledger.py (коммит c39cfe8e старой линии factory/night-20261119, 21.11); старые тесты файла не дублируются.
++"""M9 (slot S4): what the call HOLDS is a kind of the conversation ledger: one row of ``KINDS`` (a TTL of timer_policy, what it binds to, why it ends), written by ``hold``, read by ``held``, ended by the tick.
++Everything here goes through the real ControlledMedia: the controller learns no name of a kind."""
++import ast
++import re
++from pathlib import Path
++
++import pytest
++
++from echo_sync import conversation_ledger as CL
++from echo_sync import timer_policy
++from echo_sync.controlled_media import ControlledMedia
++
++
++class Box:
++    """The engine's clock of a test: one number that the test moves."""
++
++    def __init__(self):
++        self.t = 1000.0
++
++    def __call__(self):
++        return self.t
++
++
++def controller(tmp_path, box=None):
++    box = box or Box()
++    c = ControlledMedia(tmp_path / 's.db', session_id='s', clock=box)
++    c.engine.clock = box
++    return c, box
++
++
++@pytest.fixture
++def toy(monkeypatch):
++    """A new thing to hold, added the way the architecture says: a TTL in the clock table, one row in KINDS. cm_memory is not edited."""
++    monkeypatch.setattr(CL, 'TOY_HOLD_S', 5.0, raising=False)
++    monkeypatch.setitem(timer_policy.TIMERS, 'conversation_ledger.TOY_HOLD_S', 's')
++    monkeypatch.setitem(CL.KINDS, 'toy', CL.Kind('conversation_ledger.TOY_HOLD_S', 'epoch', ('expired', 'epoch')))
++    return 'toy'
++
++
++def test_a_toy_kind_is_held_and_expires_by_its_ttl_through_the_real_controller(tmp_path, toy):
++    c, box = controller(tmp_path)
++    c.begin_call()
++    c.convo.hold(toy, 'k', None, 'пообещали вернуться к смете', box())
++    assert c.convo.held(toy, 'k', box()) == 'пообещали вернуться к смете'
++    box.t += 4.0
++    c.note_actions()                                   # the transport's tick
++    assert c.convo.held(toy, 'k') == 'пообещали вернуться к смете'
++    box.t += 2.0                                       # 6 s > TOY_HOLD_S
++    c.note_actions()
++    assert c.convo.held(toy, 'k') is None
++
++
++def test_a_toy_kind_bound_to_the_epoch_ends_when_the_epoch_moves(tmp_path, toy):
++    c, box = controller(tmp_path)
++    c.begin_call()
++    c.note_actions()                                   # the controller's epoch is seen
++    c.convo.hold(toy, 'k', None, 'x', box())
++    c.epoch += 1
++    c.note_actions()
++    assert c.convo.held(toy, 'k') is None
++
++
++def test_a_held_item_without_a_registry_row_fails(tmp_path):
++    c, box = controller(tmp_path)
++    with pytest.raises(KeyError):
++        c.convo.hold('no-such-kind', 'k', None, 'x', box())
++    with pytest.raises(KeyError):
++        c.convo.held('no-such-kind', 'k')
++
++
++def test_a_kind_ends_only_for_the_reasons_of_its_row(toy):
++    led = CL.ConversationLedger()
++    led.hold(toy, 'k', None, 'x', 0.0)
++    with pytest.raises(ValueError):
++        led.end(toy, 'k', 'call')                      # not among the toy's reasons
++    assert led.end(toy, 'k', 'epoch') is True
++
++
++def test_a_kind_without_a_clock_row_cannot_be_held(monkeypatch):
++    monkeypatch.setitem(CL.KINDS, 'orphan', CL.Kind('conversation_ledger.NOT_A_TIMER', 'tid', ('expired',)))
++    assert any('orphan' in p for p in CL.kind_problems())
++    with pytest.raises(KeyError):
++        CL.ConversationLedger().hold('orphan', 'k', None, 'x', 0.0)
++
++
++def test_every_row_of_kinds_is_valid_and_every_hold_in_the_engine_names_a_row():
++    assert CL.kind_problems() == []
++    used = set()
++    for path in Path(CL.__file__).parent.glob('*.py'):
++        for node in ast.walk(ast.parse(path.read_text(encoding='utf-8'))):
++            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in ('hold', 'held') and node.args \
++                    and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str):
++                used.add(node.args[0].value)
++    assert used and used <= set(CL.KINDS), used - set(CL.KINDS)
++
++
++# -- A4: lookup-topic is a kind: a new call starts without the topic of the call before; a redial inside the window keeps it ---------------------------------------
++
++def test_a4_the_lookup_topic_is_held_by_the_ledger_and_a_new_call_does_not_inherit_it(tmp_path):
++    c, box = controller(tmp_path)
++    c.lookup_topic = 'Почему меняются времена года?'
++    assert c.convo.held('topic', 'lookup') == 'Почему меняются времена года?'
++    assert c.lookup_topic == 'Почему меняются времена года?'
++    c.call_began = box()                               # a new call began (``_begin_call``)
++    assert c.lookup_topic == '' and c.convo.held('topic', 'lookup') is None
+diff --git a/tests/test_card_port_u94_9_3_u14_wire.py b/tests/test_card_port_u94_9_3_u14_wire.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_card_port_u94_9_3_u14_wire.py
+@@ -0,0 +1,34 @@
++# Перенос U94.9: тесты из tests/test_u14_wire.py (коммит c39cfe8e старой линии factory/night-20261119, 21.11); старые тесты файла не дублируются.
++"""U14-S4: the ledger is wired to the controller: the FramelessTurns sink and the X-CUE subscription. Off: nothing is constructed."""
++
++import asyncio
++
++import json
++
++import pathlib
++
++from echo_sync.controlled_media import ControlledMedia
++
++from echo_sync.native_media_socket import NativeMediaSocket
++
++FIXTURE = pathlib.Path(__file__).parent / 'fixtures' / 'harvest' / '20261107-202918-5fa76eaa002d.json'
++
++class Source:
++    async def send(self, kind, payload=b''): pass
++    async def close(self): pass
++
++def _turn(tid, role, text):
++    return {'type': 'turn.done', 'turn': {'id': tid, 'role': role, 'transcript': text}}
++
++def _cue(c):
++    c.provider(_turn('u', 'user', 'Почему меняются времена года?'))
++    c.grounding(c.epoch, [{'url': 'https://example.org', 'text': 'source'}])
++    return c.provider(_turn('a', 'assistant', getattr(c, 'answer_marker', '') + 'Наклон земной оси меняет освещение.'))[0]
++
++def test_the_ledger_is_always_there_beside_the_state_file(tmp_path):
++    """M9: memory is not a switch (the old test of ``conversation_ledger=off`` constructing nothing is gone with the key): the ledger stands, on disk in a folder of its own for this state file and session."""
++    c = ControlledMedia(tmp_path / 's.db', session_id='s')
++    assert c.convo is not None
++    c.begin_call()
++    _cue(c)
++    assert [p.name for p in (tmp_path / 'conversation').iterdir()] == ['s.db-s']
+diff --git a/echo_sync/cm_memory.py b/echo_sync/cm_memory.py
+index 3e778fa7..7e3cb2ab 100644
+--- a/echo_sync/cm_memory.py
++++ b/echo_sync/cm_memory.py
+@@ -1,4 +1,5 @@
+ """The memory methods of ``ControlledMedia`` (cut from controlled_media.py by tools/split_controlled_media.py). Imports from cm_base, never from controlled_media."""
++import re
+ from .cm_base import (ACK, BACK, ConversationLedger, DICTATION_KEEP_SESSIONS, HISTORY_EXCHANGES, LEDGERS_KEPT, NEXT, Path, REPEAT, RESUME, STOP,
+     TURN_MAP_KEEP, _DICTATION_KEPT, _LEDGERS, asked_of, complete_followup, is_followup, logger, progress_note, resolve, unfinished)
+ 
+@@ -25,18 +26,33 @@ class MemoryMixin:
+         """
+         return {tid for tid in (self.question_id,self.source_segment_id,self.source_id,self.held_source,getattr(self,'fast_turn',None)) if tid}      # c16: and the job's turn, before its first segment says so
+     def _convo_open(self,path):
+-        """U14-S4: the call's ledger (``conversation_ledger`` memory|disk) and its ear on the X-CUE source. Off: nothing is constructed."""
+-        mode=resolve(self.settings).get('conversation_ledger','off')
+-        if mode=='off':return
++        """U14-S4 / M9: the call's ledger and its ear on the X-CUE source. Always: memory is not a switch. It is kept on disk beside the state file (the ledger turns the disk off by itself when it cannot write and goes on in memory)."""
+         wall=lambda:self.engine.clock()      # noqa: E731 - M1-a: one clock: ``call_began`` and the ledger's wall stamps are the engine's
+-        key=(str(path),self.session_id,mode)
+-        kept=_LEDGERS.get(key) if mode=='memory' else None      # M1-e: a memory ledger lives as long as the process, not the connection: a redial of the session goes on with it
++        key=(str(path),self.session_id)
++        kept=_LEDGERS.get(key)      # M1-e: a ledger lives as long as the process, not the connection: a redial of the session goes on with it
+         if kept is not None:kept.use_wall(wall);self.convo=kept;_LEDGERS.move_to_end(key)
+-        else:self.convo=ConversationLedger(directory=Path(path).parent/'conversation' if mode=='disk' else None,wall=wall,since_on_wall=True)
+-        if mode=='memory':
+-            _LEDGERS[key]=self.convo
+-            while len(_LEDGERS)>LEDGERS_KEPT:_LEDGERS.popitem(last=False)
++        else:self.convo=ConversationLedger(directory=Path(path).parent/'conversation'/re.sub(r'[^\w.-]','_','%s-%s'%(Path(path).name,self.session_id)),wall=wall,since_on_wall=True)
++        _LEDGERS[key]=self.convo
++        while len(_LEDGERS)>LEDGERS_KEPT:_LEDGERS.popitem(last=False)
++        pending=self.__dict__.pop('_topic_pending',None)      # what was said of the topic before the ledger stood (``__init__`` reads it from the stored state)
++        if pending is not None:self.lookup_topic=pending
+         self.subscribe_cue(self._ledger_cue)
++    @property
++    def lookup_topic(self):
++        """M9 kind ``topic``: what a follow-up («а почему?») is about, held by the ledger (it ends with a new call, ``call_began``, A4)."""
++        if self.convo is None:return self.__dict__.get('_topic_pending','')
++        return self.convo.held('topic','lookup') or ''
++    @lookup_topic.setter
++    def lookup_topic(self,value):
++        if getattr(self,'convo',None) is None:self.__dict__['_topic_pending']=value;return
++        self.convo.hold('topic','lookup',getattr(self,'question_id',None),value,self.engine.clock())
++    @property
++    def call_began(self):return self.__dict__.get('_call_began')
++    @call_began.setter
++    def call_began(self,value):
++        """A call that begins ends what the ledger holds for the call (kinds that end for 'call': the topic). ``None`` is the controller being built, not a call."""
++        self.__dict__['_call_began']=value
++        if value is not None and getattr(self,'convo',None) is not None:self.convo.end_all('call')
+     def _ledger_turn(self,tid,text=None,revisions=0):
+         """U14-S4: a final of the listener's words goes to the ledger with the ``final_rev`` the turn record (``Resolutions``) holds; before the judge has
+         looked at it the provider's own count of refinements stands in. The ledger drops an exact (tid, final_rev) repeat."""
+@@ -114,6 +130,7 @@ class MemoryMixin:
+     def note_actions(self):
+         """The note action to send now, if one is due and it is safe (the transport asks on every tick): ``[]`` or ``[{'type': 'note',
+         'kind': 'progress', 'epoch', 'text'}]``. Ruling 5c: never more than one note per epoch, and never the same text twice in a row."""
++        if self.convo is not None:self.convo.expire(self.engine.clock(),epoch=self.epoch)      # M9: what the call holds ends by its kind's rules, the tick is the clock
+         text=self.note_due
+         if text is None or not self._note_safe():return []
+         self.note_due=None
+@@ -130,15 +147,15 @@ class MemoryMixin:
+         _DICTATION_KEPT[key]=(self.dictation_said,self.dictation_pace.per_word,self.dictation_pace.seen,self.clock())
+         while len(_DICTATION_KEPT)>DICTATION_KEEP_SESSIONS:_DICTATION_KEPT.pop(next(iter(_DICTATION_KEPT)))
+     def fast_carry(self):
+-        """U14-S8: the recap of earlier calls for the model's prompt: built once per call, so the prompt stays the same and its cache holds. '' with the flag off or no disk ledger."""
+-        if self.convo is None or resolve(self.settings).get('ledger_carry')!='on':return ''
++        """U14-S8: the recap of earlier calls for the model's prompt: built once per call, so the prompt stays the same and its cache holds. '' when no earlier call is in the ledger."""
++        if self.convo is None:return ''
+         if self._carry is None:
+             try:self._carry=self.convo.recap_calls()
+             except Exception:logger.debug('echo-sync ledger recap failed',exc_info=True);self._carry=''    # noqa: BLE001 - the ledger never costs the call
+         return self._carry
+     def fast_recap(self):
+-        """U14-S10: the topic recap of this call («Ранее в этом разговоре») of what left the window of the last exchanges. '' with the flag off or no ledger."""
+-        if self.convo is None or resolve(self.settings).get('topic_recap')!='on':return ''
++        """U14-S10: the topic recap of this call («Ранее в этом разговоре») of what left the window of the last exchanges. '' when nothing left the window."""
++        if self.convo is None:return ''
+         try:return self.convo.recap(since=self.memory_began,exclude_last_exchanges=HISTORY_EXCHANGES)      # M1-e2: the conversation, a redial included
+         except Exception:logger.debug('echo-sync ledger topic recap failed',exc_info=True);return ''    # noqa: BLE001 - the ledger never costs the call
+     def _plan_said(self):
+@@ -146,10 +163,20 @@ class MemoryMixin:
+         state=self.state() or {}
+         chunks=[chunk for chunk in state.get('chunks') or () if isinstance(chunk,str)]
+         return [' '.join(chunks)] if chunks and state.get('question') else []
++    def _asked_here(self,state=None):
++        """The questions a follow-up may attach to: those of the state's history of THIS call (A4: a call that began after an answer was given does not inherit it: «а почему?» is no follow-up to yesterday's question).
++        A call that was not begun anew (``call_began`` None, a redial inside the window) sees the whole history."""
++        state=self.state() if state is None else state
++        began=self.call_began
++        if began is None or not isinstance(state,dict):return asked_of(state)
++        old=lambda at:type(at) in (int,float) and at<began      # noqa: E731
++        out=dict(state,history=[e for e in state.get('history') or () if isinstance(e,dict) and not old(e.get('at'))])
++        if old(state.get('issued_at')):out.pop('question',None)
++        return asked_of(out)
+     def _context_followup(self,text):
+-        """A bare follow-up over the questions of the state (``followup.is_followup``)."""
+-        return is_followup(text,asked_of(self.state()))
++        """A bare follow-up over the questions of this call (``followup.is_followup``)."""
++        return is_followup(text,self._asked_here())
+     def _followup_of(self,text,history=None):
+-        """g31: ``text`` completed with the questions asked before it (``followup.complete``; ``history``: those questions, the state's by default), or None.
++        """g31: ``text`` completed with the questions asked before it (``followup.complete``; ``history``: those questions, this call's by default), or None.
+         «а пассивный» after «Что учитывает активный счёт?» is «Что учитывает пассивный счёт?» for the bank, the search and the model; «а пример» is that example of the question before."""
+-        return complete_followup(text,asked_of(self.state()) if history is None else history)
++        return complete_followup(text,self._asked_here() if history is None else history)
+diff --git a/echo_sync/conversation_ledger.py b/echo_sync/conversation_ledger.py
+index c60459f5..e082c3f0 100644
+--- a/echo_sync/conversation_ledger.py
++++ b/echo_sync/conversation_ledger.py
+@@ -3,6 +3,7 @@ Who writes what: the provider writes the listener's final words (``user_final``,
+ (``play_began`` / ``play_done`` / ``play_cut``). The ledger has no identity rules of its own: it drops only an exact (tid, final_rev) duplicate; a newer final_rev of the same tid replaces the older text.
+ What was heard of a cut portion: ``heard_s = clamp(cut - began - PLAY_LAG_S, 0, voiced_s)``, turned into words by syllables."""
+ import datetime
++import importlib
+ import json
+ import logging
+ import re
+@@ -11,6 +12,7 @@ from collections import deque, namedtuple
+ from pathlib import Path
+ 
+ from .textutil import WORDS, syllables
++from . import timer_policy
+ 
+ LEDGER_HOT = 6000            # records kept in memory
+ PLAY_LAG_S = 0.35            # estimate: from the cue's start to the first sound at the listener's ear (to be replaced by SAPI marks)
+@@ -30,6 +32,41 @@ BACK = 'back'      # M1-g: ``who`` of a listener's final that is the prompt said
+ _SENTENCE_END = '.!?…'
+ 
+ 
++# M9 / slot S4: what the call HOLDS beside its conversation rows (a topic, a promise, a carry) is a kind of the ledger. ONE table, one writer (``hold``), one reader (``held``), one end (``end``).
++#   ttl_key      ``module.NAME`` of a time constant that ``timer_policy.TIMERS`` holds: how long the item lives (a kind with no row of the clock does not exist)
++#   binds_to     'tid': the item belongs to a question (it ends when ``expire`` is told that turn is no longer live); 'epoch': it belongs to the epoch of the controller (a new epoch ends it)
++#   end_reasons  why it may end (``END_REASONS``): ``end(kind, key, reason)`` with another reason is refused; ``expired`` must be there (the TTL is a reason)
++# A new thing to hold is one row here; ``ControlledMedia`` expires it on its tick (``cm_memory``) and never learns its name.
++END_REASONS = frozenset({'expired', 'epoch', 'superseded', 'call', 'answered', 'dropped'})
++Kind = namedtuple('Kind', 'ttl_key binds_to end_reasons')
++KINDS = {
++    'topic': Kind('conversation_ledger.LEDGER_CARRY_S', 'tid', ('expired', 'call', 'superseded')),      # lookup-topic: what a follow-up («а почему?») is about; a new call starts without it (A4)
++}
++
++
++def kind_problems(kinds=None):
++    """The rows of ``KINDS`` (or of ``kinds``) that break the rules: a TTL that ``timer_policy`` does not hold, no ``expired`` reason, a reason or a binding the ledger does not know. Must be []."""
++    out = []
++    for name, k in (KINDS if kinds is None else kinds).items():
++        if k.ttl_key not in timer_policy.TIMERS:
++            out.append('%s: ttl_key %s is not in timer_policy.TIMERS' % (name, k.ttl_key))
++        if k.binds_to not in ('tid', 'epoch'):
++            out.append('%s: binds_to %r' % (name, k.binds_to))
++        if 'expired' not in k.end_reasons or not set(k.end_reasons) <= END_REASONS:
++            out.append('%s: end_reasons %r' % (name, k.end_reasons))
++    return out
++
++
++def kind_ttl(name):
++    """Seconds a held item of kind ``name`` lives: the constant ``ttl_key`` names, read when asked (a test or the owner's profile may move it)."""
++    key = KINDS[name].ttl_key
++    if key not in timer_policy.TIMERS:
++        raise KeyError('kind %r: %s is not a timer of timer_policy' % (name, key))
++    module, const = key.split('.', 1)
++    value = float(getattr(importlib.import_module('.' + module, __package__), const))
++    return value / 1000.0 if timer_policy.TIMERS[key] == 'ms' else value
++
++
+ def _words(text):
+     return [m.group() for m in WORDS.finditer(str(text or ''))]
+ 
+@@ -72,6 +109,8 @@ class ConversationLedger:
+         self._evicted = 0            # records that fell off the left end (absolute position = index + this)
+         self._latest = {}            # (kind, key) -> absolute position of the newest record: a revision finds its predecessor without a scan
+         self._seen = set()           # (tid, final_rev) already written
++        self._held = {}              # M9: (kind, key) -> [tid, text, at, epoch] of what the call holds (``hold``)
++        self._epoch = None           # the epoch ``expire`` saw last
+         self.version = 0             # counts every change of the records (a reader that saw this number has seen everything: ``v6_memory.Projection`` does not scan the ledger for nothing)
+         self._plays = {}             # cue -> dict(words, began, voiced_s, end, heard_n)
+         self._lag = lag_s
+@@ -198,6 +237,7 @@ class ConversationLedger:
+             self._last_before = self._last_wall()
+             self._open_w = self._wall()
+             self._opened = (at, self._open_w)
++            self.end_all('call')
+         self._write({'k': 'call', 'at': at})
+ 
+     def _last_wall(self):
+@@ -215,6 +255,53 @@ class ConversationLedger:
+             self._began = began
+         return self._began
+ 
++    # --- M9: what is held (kinds) ---
++    def hold(self, kind, key, tid, text, now):
++        """Hold ``text`` under (``kind``, ``key``) for the ``tid`` it belongs to; a newer hold of the same key replaces the older. A kind with no row in ``KINDS`` is refused: nothing is held that no rule ends."""
++        if kind not in KINDS:
++            raise KeyError('ledger kind %r has no row in KINDS' % (kind,))
++        kind_ttl(kind)
++        self._held[(kind, key)] = [tid, str(text or ''), now, self._epoch]
++
++    def held(self, kind, key, now=None):
++        """The text held under (``kind``, ``key``), or ``None`` (nothing, or its time ran out when ``now`` is given)."""
++        if kind not in KINDS:
++            raise KeyError('ledger kind %r has no row in KINDS' % (kind,))
++        item = self._held.get((kind, key))
++        if item is None or (now is not None and now - item[2] > kind_ttl(kind)):
++            return None
++        return item[1]
++
++    def held_for(self, kind, key):
++        """The ``tid`` an item is held for, or None."""
++        item = self._held.get((kind, key))
++        return item[0] if item else None
++
++    def end(self, kind, key, reason):
++        """The item ends for ``reason`` (one of the kind's ``end_reasons``; another is a defect). Returns True when something ended."""
++        if reason not in KINDS[kind].end_reasons:
++            raise ValueError('kind %r does not end for %r' % (kind, reason))
++        return self._held.pop((kind, key), None) is not None
++
++    def end_all(self, reason):
++        """Every held item whose kind ends for ``reason`` ends (a call begins: ``reason`` 'call')."""
++        for kind, key in [k for k in self._held if reason in KINDS[k[0]].end_reasons]:
++            self._held.pop((kind, key), None)
++
++    def expire(self, now, epoch=None, live=None):
++        """The tick: items older than their TTL end ('expired'); a new ``epoch`` ends the items bound to the epoch; items bound to a ``tid`` that is not in ``live`` (when given) end ('superseded')."""
++        new_epoch = epoch is not None and self._epoch is not None and epoch != self._epoch
++        for (kind, key), (tid, _, at, ep) in list(self._held.items()):
++            spec = KINDS[kind]
++            if now - at > kind_ttl(kind):
++                self.end(kind, key, 'expired')
++            elif spec.binds_to == 'epoch' and new_epoch and ep != epoch and 'epoch' in spec.end_reasons:
++                self.end(kind, key, 'epoch')
++            elif spec.binds_to == 'tid' and live is not None and tid is not None and tid not in live and 'superseded' in spec.end_reasons:
++                self.end(kind, key, 'superseded')
++        if epoch is not None:
++            self._epoch = epoch
++
+     def use_wall(self, wall):
+         """M1-e: a new owner of the ledger (the controller of a redial) gives its wall clock; the records already in it keep their stamps."""
+         self._wall = wall
+diff --git a/echo_sync/v6_memory.py b/echo_sync/v6_memory.py
+index a096bb8a..ab094cc4 100644
+--- a/echo_sync/v6_memory.py
++++ b/echo_sync/v6_memory.py
+@@ -28,7 +28,6 @@ from .first_useful import _dated, _numbers
+ from .textutil import norm_words, normalize, stems
+ 
+ logger = logging.getLogger('echo-sync')
+-MODES = ('off', 'shadow', 'on')
+ SPEAKER = 'в комнате'
+ OURS = 'мы'           # M1-g: the speaker of our answers (what the prompter gave and the owner said aloud)
+ PARTS = ('pinned', 'exchanges', 'retrieved', 'exact', 'window', 'brief', 'outline', 'carry')
+@@ -709,8 +708,6 @@ class Memory:
+     def prepare(self):
+         """The controller calls it when it has written to the ledger (a final, an answer): the projection follows the ledger THEN, so that the request of a question only reads it (a rebuild of a revised or superseded record is paid
+         here, not in the hook). Never raises."""
+-        if self.mode not in ('shadow', 'on'):
+-            return
+         try:
+             ledger = getattr(self._c, 'convo', None)
+             if ledger is not None:

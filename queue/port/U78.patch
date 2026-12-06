@@ -1,0 +1,126 @@
+diff --git a/tests/test_card_port_u78_1_p12_modes_host.py b/tests/test_card_port_u78_1_p12_modes_host.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_card_port_u78_1_p12_modes_host.py
+@@ -0,0 +1,65 @@
++# Перенос U78: тесты из tests/test_p12_modes_host.py (коммит 18f15a88 старой линии factory/night-20261119, 21.11); старые тесты файла не дублируются.
++"""P12 modes/host: the real controlled_host.serve (HostRig) proves U34, U78, U120 and the websockets dependency (E59.1)."""
++
++import json
++
++import re
++
++import time
++
++from pathlib import Path
++
++from echo_sync import build_info, controlled_host, degradation, ws_transport
++
++from echo_sync.controlled_host import ControlledMedia
++
++from helpers_spoken_diagnostics import run_host
++
++from tools import deploy as dp
++
++ROOT = Path(__file__).resolve().parents[1]
++
++def profile(host, **values):
++    folder = Path(host.home) / 'materials'
++    folder.mkdir(parents=True, exist_ok=True)
++    (folder / 'echo_settings.json').write_text(json.dumps(values), encoding='utf-8')
++
++def spy_controller(monkeypatch):
++    """The real ControlledMedia, recording what it held the moment it was built (before serve touches the object)."""
++    built = []
++
++    class Spy(ControlledMedia):
++        def __init__(self, *a, **k):
++            super().__init__(*a, **k)
++            built.append({'kwargs': k, 'stale': self.stale_return_guard, 'order': self.order_guard, 'self': self})
++    monkeypatch.setattr(controlled_host, 'ControlledMedia', Spy)
++    return built
++
++def test_u78_swallowed_start_failures_are_listed_before_the_call(tmp_path, monkeypatch):
++    degradation.reset()
++
++    def broken(*a, **k):
++        raise RuntimeError('token=SECRET listener words')
++    monkeypatch.setattr(build_info, 'fingerprint', broken)
++
++    async def body(host):
++        await host.handshake()
++        text = host.logger.text()
++        assert 'недоступно: host.fingerprint — RuntimeError' in text
++        assert 'SECRET' not in text and 'listener words' not in text, 'the type only, never the message'
++        assert any(row['component'] == 'host.fingerprint' for row in degradation.snapshot())
++    run_host(tmp_path, monkeypatch, body, handshake=False)
++    degradation.reset()
++
++def test_u78_an_unreadable_profile_file_is_listed_not_only_defaulted(tmp_path, monkeypatch):
++    degradation.reset()
++
++    def broken(path):
++        raise OSError('disk')
++    monkeypatch.setattr(controlled_host, 'load_settings', broken)
++
++    async def body(host):
++        await host.handshake()
++        assert 'недоступно: host.profile_settings — OSError' in host.logger.text()
++    run_host(tmp_path, monkeypatch, body, handshake=False)
++    degradation.reset()
+diff --git a/echo_sync/controlled_host.py b/echo_sync/controlled_host.py
+index 0fff5584..da059466 100644
+--- a/echo_sync/controlled_host.py
++++ b/echo_sync/controlled_host.py
+@@ -21,7 +21,7 @@ import uuid
+ from .content_policy import ANSWER_POLICY, POLICY_VERSION, CallContext, build_instructions, load_call_context
+ from .settings import CALL_SETTINGS, DEFAULTS as SETTING_DEFAULTS, SETTINGS_FILE, load as load_settings, resolve as resolve_settings, timer_policy_check
+ from . import speech_text
+-from . import degradation
++from . import build_info, degradation
+ from .speech_text import speak
+ from .call_trace import CallTrace
+ from . import call_audio
+@@ -53,7 +53,7 @@ def keep_worker_resident(worker):
+     pin=getattr(worker,'keep_resident',None)
+     if callable(pin):
+         try:pin()
+-        except Exception:pass
++        except Exception as error:degradation.note('host.sapi_worker',error,what='голос не закреплён: первая подсказка стартует его сама')      # U78
+ 
+ # E89: SAPI reads a grouped number digit group by digit group: «40 000» is «сорок ноль ноль ноль» (WAV checked on the laptop, 5 Nov 17:15); «40000» is «сорок тысяч». The groups of one number
+ # (1-3 digits, then groups of exactly three after a space, a no-break or a thin space, as the portioner keeps them together) go to the synthesizer whole. The portion and its ACK keep the text as it was.
+@@ -147,7 +147,9 @@ async def read_profile_settings(home):
+     that has not returned within PROFILE_SETTINGS_TIMEOUT_S (a locked file, a dead drive) - means the defaults: the owner's settings
+     are an addition and must never hold a phone call. ``load_settings`` itself never raises; the rest is for a broken disk."""
+     try:return await asyncio.wait_for(asyncio.to_thread(load_settings,Path(home)/'materials'/SETTINGS_FILE),PROFILE_SETTINGS_TIMEOUT_S)
+-    except Exception:return resolve_settings(None)
++    except Exception as error:
++        degradation.note('host.profile_settings',error,what='файл настроек не прочитан: настройки по умолчанию')      # U78
++        return resolve_settings(None)
+ 
+ # The text the cloud model is given lives in content_policy.py (answer policy v2 + the owner's subject and materials). The old name
+ # stays for whoever still imports it: it is the policy alone, as before.
+@@ -279,10 +281,11 @@ async def serve(ws,*,api,profile,home):
+     # UX-trace: the calm silence auto-repeat (and the call trace switch) of this call come from the profile; read before anything is held.
+     profile_settings=await read_profile_settings(home)
+     loaded={}
++    if build_info.build_id()=='unknown':degradation.note('host.build','unknown',what='нет файла BUILD и git: откат не к чему привязать')      # U120: a build with no name cannot be rolled back to
+     try:
+         from .build_info import fingerprint
+         loaded=fingerprint(profile_settings);__import__('logging').getLogger('echo-sync').info('echo-sync loaded build=%s code=%s prompt=%s flags=%s',loaded['build'],loaded['digest'],loaded['prompt'],loaded['flags'])      # W03: what this call runs, from the process
+-    except Exception:pass      # noqa: BLE001 - a fingerprint never costs a call
++    except Exception as error:degradation.note('host.fingerprint',error,what='сборка не названа в журнале')      # U78: a fingerprint never costs a call
+     worker=profile_sapi_worker(home)
+     # Start and prime the shared worker now, long before the first cue; it then stays for the server's life.
+     keep_worker_resident(worker)
+@@ -339,7 +342,8 @@ async def serve(ws,*,api,profile,home):
+     pcm_root=home/'logs'/'echo_pcm';rec=None
+     try:
+         if (trace and ws.query_params.get('echo_pcm_record')=='1') or (not trace and profile_settings['pcm_record']=='on'):rec=call_audio.CallAudio(pcm_root,call_id,cap_mb=profile_settings['pcm_record_call_mb'])
+-    except Exception:rec=None
++    except Exception as error:
++        rec=None;degradation.note('host.pcm_record',error,what='запись звука звонка не открыта')      # U78
+     def rec_pcm(channel,b64):
+         if rec is None or not isinstance(b64,str) or not b64:return
+         try:rec.write(channel,base64.b64decode(b64))

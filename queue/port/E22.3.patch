@@ -1,0 +1,138 @@
+diff --git a/tests/test_card_port_e22_3_1_r_e22_3_cloud_for_late_job.py b/tests/test_card_port_e22_3_1_r_e22_3_cloud_for_late_job.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_card_port_e22_3_1_r_e22_3_cloud_for_late_job.py
+@@ -0,0 +1,50 @@
++# Перенос E22.3: тесты из tests/test_r_e22_3_cloud_for_late_job.py (коммит 2ed6aeaa старой линии factory/night-20261119, 21.11); старые тесты файла не дублируются.
++"""E22.3 (the owner, 14.11 L31710: «чтобы вот всегда быстрый ответ… двойные системы, тройные системы»; D-8): the job of the open question has said nothing for ``reserve_text.NEXT_ROAD_S`` and
++the cloud has a text for it: the cloud's text is weighed at once by the SAME judges as after a failure of the job (numbers, «не», privacy), and said if they pass. The job that comes later is nobody's
++answer (it is let go as a failed one: ``cm_route._cloud_for_late_job``). A job that speaks within the bound is the answer, as before. Real ControlledMedia and wire (rig ``call``); the clock is the
++world's. Written, not run on the laptop (cloud only)."""
++
++from test_h3_tempo import TICK, call                                          # noqa: F401 - call is the fixture
++
++from test_h5_live import BAPTISM, LIVE, RIGHT, WRONG_YEAR, asked, cloud
++
++from echo_sync.reserve_text import NEXT_ROAD_S
++
++CAPITAL = 'Какая столица Австралии вообще'
++
++CLOUD_RIGHT = 'Столица Австралии — Канберра.'
++
++JOB_RIGHT = 'Столица Австралии — Канберра, город на юго-востоке страны.'
++
++def test_a_refused_cloud_text_leaves_the_job_alive_and_it_answers(call):
++    """Critic R 2: the judges' refusal of the cloud's text does not kill the job: what the listener hears is the job's answer."""
++    rig = call(**LIVE)
++    asked(rig, BAPTISM, uid='u1')
++    rig.pump(NEXT_ROAD_S + 0.5)
++    cloud(rig, 'a1', WRONG_YEAR)
++    rig.pump(TICK * 5)
++    assert not any('восьмой' in t for t in rig.said()), 'the judges of the failure path hold here too'
++    assert not rig.fake.run(0).ended.is_set(), 'the job is still at work'
++    rig.job_says(0, RIGHT)
++    rig.job_ends(0)
++    rig.pump(TICK * 3)
++    assert any('988' in t for t in rig.said()), rig.said()
++
++def test_a_cloud_that_ended_before_the_bound_is_weighed_on_the_tick(call):
++    """Critic R 3: the cloud's text came at once (1-1.5 s), the job is silent: no event of the cloud comes later, the tick weighs it when the job is NEXT_ROAD_S late."""
++    rig = call(**LIVE)
++    asked(rig, CAPITAL, uid='u1')
++    cloud(rig, 'a1', CLOUD_RIGHT)
++    assert rig.said() == [], 'precondition: set aside while the job has its time'
++    rig.pump(NEXT_ROAD_S + 0.5)
++    assert any('Канберра' in t for t in rig.said()), rig.said()
++
++def test_a_lead_already_said_does_not_hold_the_cloud_forever(call):
++    """Critic R 1: the lead (``lead_said``) is published before the cloud text: a late job is not let go for it, and the cloud's text after the lead is said."""
++    rig = call(**LIVE)
++    asked(rig, 'Что такое инфляция', uid='u1')
++    rig.pump(0.5)
++    assert any('Инфляция' in t for t in rig.said()), 'precondition: the lead was said'
++    rig.pump(NEXT_ROAD_S + 0.5)
++    cloud(rig, 'a1', 'Инфляция — рост цен на товары и услуги.')
++    assert any('рост цен' in t.lower() for t in rig.said()), rig.said()
+diff --git a/echo_sync/cm_portion.py b/echo_sync/cm_portion.py
+index 4d01fcff..552b39e4 100644
+--- a/echo_sync/cm_portion.py
++++ b/echo_sync/cm_portion.py
+@@ -325,7 +325,7 @@ class PortionMixin:
+         if stable:return stable
+         released=self._release_held(now)
+         if released:return released
+-        settled=self._settle(now) or self._candidate_due(now) or self._plan_after_decline(now) or self._fast_tail_due(now) or self._fast_ask() or self._fast_mark_due(now) or self._tempo_safely(self._ear_final_due,now,default=[])
++        settled=self._settle(now) or self._candidate_due(now) or self._plan_after_decline(now) or self._fast_tail_due(now) or self._late_cloud_due(now) or self._fast_ask() or self._fast_mark_due(now) or self._tempo_safely(self._ear_final_due,now,default=[])
+         if settled:return settled
+         idle=self._flush_idle(now)
+         if idle:return idle
+diff --git a/echo_sync/cm_route.py b/echo_sync/cm_route.py
+index fb49cc05..3040df0a 100644
+--- a/echo_sync/cm_route.py
++++ b/echo_sync/cm_route.py
+@@ -85,17 +85,6 @@ class RouteMixin:
+             return []
+         self.direct_content=True;self.search_refused=True
+         return self._fast_release('model')+self._no_search_result()
+-    def _job_is_late(self,turn):
+-        """E22.3 (D-8, the owner: «двойные системы, тройные системы», one fast answer always): the job of the open question has said nothing for ``NEXT_ROAD_S`` (the very number at which the next road of the
+-        model is asked too: the cloud is one more road of the same race, not a second clock) and the cloud has text for it. Not once a job text is the answer (``fast_turn``) and not while the job's verdict is a decline."""
+-        if self.fast_turn or self.fast_declined==self.question_id or not self._fast_running() or not (turn.get('text') or '').strip():return False
+-        return self.question_clock is not None and self.clock()-self.question_clock>=NEXT_ROAD_S
+-    def _cloud_for_late_job(self):
+-        """E22.3: the late job is let go the way a failed one is (``fast_feed`` 'failed', no second ask: ``fast_retried``): what it says later is nobody's answer (``fast_done``), the cloud's turns of the question are weighed
+-        as of now by the SAME judges as after a failure (``_fast_hand_back`` -> ``_source``: numbers, «не», privacy, the lookup rule). A text they refuse is not said. Said once a portion, the job never breaks in."""
+-        self.fast_retried=self.question_id
+-        logger.info('echo-sync decision kind=answer reason=fast_text_late_cloud_stands_in revision=%s',(self.state() or {}).get('revision'))
+-        return self.fast_feed(self.fast_asked[1],self.fast_asked[0],'failed')[1]
+     def _wire_predecessor(self,tid):
+         """The assistant turn right before ``tid`` on the wire (the ledger's order of arrival), or None."""
+         turns=self._wire_turns();ids=[t['id'] for t in turns]
+@@ -104,14 +93,44 @@ class RouteMixin:
+         """The cloud's assistant turns: a job's turn is in the ledger, it was never on the wire."""
+         return [t for t in self.ledger.history() if t['role']=='assistant' and not t['id'].startswith(FAST_TURN)]
+     def _source(self,turn,settled=False,stalled=False):
++        """E22.3 (D-8, the owner: «двойные системы, тройные системы», one fast answer always): the job of the open question has said nothing for ``NEXT_ROAD_S`` (the very number at which the next road of the model is
++        asked too: the cloud is one more road of the same race, not a second clock) and the cloud has text for it: the cloud's turn is weighed by the SAME judges as after a failure of the job (``_source_of``). A text they
++        refuse is not said and the job is NOT touched (it may still answer; the watchdog's refusal stands behind it). Once a portion of the cloud's text has been published the job is let go the way a failed one is
++        (``fast_feed`` 'failed', handed back), so that it never speaks over it and the rest of the cloud's answer is not held. A lead already said (``lead_said``) is not a portion of the cloud's text."""
++        late=self._job_is_late(turn)
++        before=self.published
++        actions=self._source_of(turn,settled,stalled,release=late)
++        if late and self.published!=before and self._fast_running():actions+=self._let_late_job_go()
++        return actions
++    def _job_is_late(self,turn):
++        """E22.3: the job holds the cloud's turn (``_fast_holds``), has said nothing (no ``fast_turn``), and has been silent ``NEXT_ROAD_S`` since the question opened; the turn has text."""
++        if self.fast_turn or not self._fast_running() or self.fast_declined==self.question_id or not (turn.get('text') or '').strip():return False
++        if self.question_clock is None or self.clock()-self.question_clock<NEXT_ROAD_S:return False
++        return self._fast_holds(turn['id'])
++    def _let_late_job_go(self):
++        self.fast_retried=self.question_id
++        logger.info('echo-sync decision kind=answer reason=fast_text_late_cloud_stands_in revision=%s',(self.state() or {}).get('revision'))
++        actions=self.fast_feed(self.fast_asked[1],self.fast_asked[0],'failed')[1]
++        self.fast_handed=self.question_id;self.fast_handed_at=self.clock()
++        return actions
++    def _late_cloud_due(self,now):
++        """E22.3, on the tick (the ONE place that weighs again, no timer of its own): a cloud turn that ended before the job was late waited (``_fast_holds``); once the job is ``NEXT_ROAD_S`` silent it is weighed here. A turn is weighed again
++        only when its text has grown (``_late_weighed``): a refused text is not tried on every tick."""
++        if self.fast_turn or not self._fast_running() or self.question_id is None:return []
++        for turn in self.ledger.history():
++            if turn['role']!='assistant' or not turn.get('valid') or turn['id'].startswith(FAST_TURN) or turn['id'] in self.retired_assistants or self.owners.get(turn['id'])!=self.question_id:continue
++            mark=(self.question_id,turn['id'],len(turn.get('text') or ''))
++            if mark in self.__dict__.setdefault('_late_weighed',set()) or not self._job_is_late(turn):continue
++            self._late_weighed.add(mark)
++            return self._source(turn,settled=bool(turn.get('final')))
++        return []
++    def _source_of(self,turn,settled=False,stalled=False,release=False):
+         """``settled``: the grace window after this provider-final turn passed with no continuation (see ``_settle``). ``stalled``: the
+         producer fell silent before this segment gave a first cue (``_rescue_first_cue``): the cue is chosen as when its turn is over."""
+         tid=turn['id']
+         if tid in self.retired_assistants or self.local_answer:return []
+         if (not self.grounded and not self.direct_content) or self.owners.get(tid)!=self.question_id:return []
+-        if self._fast_holds(tid):      # H2, rule 1: a job runs for this question or owns its answer: the cloud's turns are set aside
+-            if not self._job_is_late(turn):return []
+-            return self._cloud_for_late_job()
++        if self._fast_holds(tid) and not release:return []     # H2, rule 1: a job runs for this question or owns its answer: the cloud's turns are set aside (``release``: E22.3, the job is late)
+         if self.source_id and self.source_id!=tid and self.source_delivery!='delegation':return []
+         text=turn['text'].lstrip();raw=turn['text']
+         spoken=False   # ``text`` begins with spoken text already (the portions a restart continues): no opening is stripped from it

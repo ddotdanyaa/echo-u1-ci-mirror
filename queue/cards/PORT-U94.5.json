@@ -1,0 +1,18 @@
+{
+ "card_id": "PORT-U94.5",
+ "source_row": "ROW-U94.5",
+ "title": "U94.5: перенести готовую правку 21.11 на claude/one",
+ "description": "Строка U94.5: М5: один писатель таймеров. _arm единственный писатель 22 записей repeat_at; одни ворота повтора; потолок повторов один раз. Сбой звонка 13.11: группа Г, часть (2 петли ≈ 87 с). Правка уже сделана 21.11 на старой линии (коммит 6ae05d22: commit closed the row (triage proof)) с охранным тестом на настоящем ControlledMedia. Перенести то же поведение на текущую claude/one.",
+ "details": "Патч: queue/port/U94.5.patch (код echo_sync/tools/scripts из 6ae05d22; тесты 21.11 перенесены в новые файлы tests/test_card_port_u94_5_1_m5_repeat_arm.py). Не перенесено (станок не пускает правку общих тестов и помощников): ничего.",
+ "patch": "queue/port/U94.5.patch",
+ "testStrategy": "Тесты tests/test_card_port_u94_5_1_m5_repeat_arm.py - перенесённые охранные тесты 21.11: зелёные после правки; тесты не ослаблять.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "port",
+ "round": 0,
+ "target": "claude/one",
+ "order": 36,
+ "rejected_sig": "",
+ "status": "ready"
+}

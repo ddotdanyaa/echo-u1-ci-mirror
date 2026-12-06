@@ -1,0 +1,141 @@
+diff --git a/tests/test_card_port_e32_1_u107_codex_spend.py b/tests/test_card_port_e32_1_u107_codex_spend.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_card_port_e32_1_u107_codex_spend.py
+@@ -0,0 +1,61 @@
++# Перенос E32: тесты из tests/test_u107_codex_spend.py (коммит b3b4b813 старой линии factory/night-20261119, 21.11); старые тесты файла не дублируются.
++"""U107, what a call spends of the Codex quota (the owner, 13.11: ten minutes of talk are about 6 % of the five-hour window; the reasoning tokens were not counted): per call, ``Roads`` counts the requests of
++the first road and the tokens its answers tell (input, output, reasoning, cached) and of the reserve alike, the channel hands the numbers (``FastText.spend``) to the host, the host writes them to the
++call trace at the close (``spend`` of ``call_close``): numbers only, no word of the dialogue. And the rule near the quota: the first road rests ``PRIMARY_QUOTA_REST_S`` after a 429 or a usage limit,
++whether it comes as the status of the answer or as an event of the stream (U44, U89)."""
++
++import json
++
++import threading
++
++import pytest
++
++from echo_sync import codex_road as CR
++
++from echo_sync import fast_text as FT
++
++from echo_sync import reserve_text
++
++from echo_sync.reserve_text import PRIMARY, ReserveStream, Roads
++
++from test_h1_fast_text import SECRET, FakeHttp, FakeResponse, sse
++
++KEYS = {'GROQ_API_KEY': 'one'}
++
++@pytest.fixture(autouse=True)
++def _fresh():
++    for table in (reserve_text._REST, reserve_text._BUDGET):
++        table.clear()
++    reserve_text._PRIMARY['until'] = 0.0
++    yield
++    for table in (reserve_text._REST, reserve_text._BUDGET):
++        table.clear()
++    reserve_text._PRIMARY['until'] = 0.0
++
++def codex_says(text, **usage):
++    def road(request, cancelled):
++        yield text
++        if usage:
++            yield {'usage': usage}
++    return road
++
++def reserve_post(url, headers, body, timeout):
++    yield 'data: ' + json.dumps({'choices': [{'delta': {'content': 'Ответ запаса.'}}]})
++    yield 'data: ' + json.dumps({'choices': [], 'usage': {'prompt_tokens': 700, 'completion_tokens': 30, 'total_tokens': 730}})
++    yield 'data: [DONE]'
++
++def walk(roads, request):
++    return ''.join(piece for piece in roads(request, threading.Event()) if isinstance(piece, str))
++
++REQUEST = FT.build_request('Что такое инерция?', instructions='Ты суфлёр.')
++
++NOTHING = {'requests': 0, 'answered': 0, 'cancelled': 0, 'errors': 0, 'input_tokens': 0, 'output_tokens': 0, 'reasoning_tokens': 0, 'cached_tokens': 0}
++
++def test_a_request_of_the_first_road_that_failed_is_counted_as_asked_and_as_an_error_and_has_no_tokens_to_tell():
++    def refuses(request, cancelled):
++        raise CR.FastTextError('http_503')
++        yield
++    roads = Roads(refuses, ReserveStream(KEYS, post=reserve_post))
++    assert walk(roads, REQUEST) == 'Ответ запаса.'
++    spent = roads.spend()
++    assert spent['codex'] == {**NOTHING, 'requests': 1, 'errors': 1} and spent['reserve']['requests'] == 1
+diff --git a/echo_sync/reserve_text.py b/echo_sync/reserve_text.py
+index 8945a0f5..ae7145bb 100644
+--- a/echo_sync/reserve_text.py
++++ b/echo_sync/reserve_text.py
+@@ -139,17 +139,20 @@ def _day_rest(road, now, headers):
+         logger.warning('echo-sync reserve_text road=%s model=%s day=spent back_s=%d', road[0], road[1], back)
+ 
+ 
+-SPEND = ('requests', 'answered', 'input_tokens', 'output_tokens', 'reasoning_tokens', 'cached_tokens')
++SPEND = ('requests', 'answered', 'cancelled', 'errors', 'input_tokens', 'output_tokens', 'reasoning_tokens', 'cached_tokens')
++TOKENS = SPEND[4:]
+ 
+ 
+-def _spend(table, *, requests=0, cost=None):
+-    """U107: ``table`` (a call's count for one kind of road) takes ``requests`` asked and, of an answer that told its usage (``cost``: ``fast_text._usage``, ``_cost``), one answered and its tokens. Numbers only."""
++def _spend(table, *, requests=0, cost=None, cancelled=0, errors=0):
++    """U107, E32: ``table`` (a call's count for one kind of road) takes ``requests`` asked, of those the ``cancelled`` ones (let go before their end) and the ones that failed (``errors``), and, of an answer that told its usage
++    (``cost``: ``fast_text._usage``, ``_cost``), one answered and its tokens. Numbers only."""
+     with _LOCK:
+-        if requests:
+-            table['requests'] = table.get('requests', 0) + requests
++        for key, count in (('requests', requests), ('cancelled', cancelled), ('errors', errors)):
++            if count:
++                table[key] = table.get(key, 0) + count
+         if isinstance(cost, dict) and cost:
+             table['answered'] = table.get('answered', 0) + 1
+-            for key in SPEND[2:]:
++            for key in TOKENS:
+                 table[key] = table.get(key, 0) + (cost[key] if type(cost.get(key)) is int else 0)
+ 
+ 
+@@ -516,8 +519,8 @@ class Roads:
+         return self.primary is not None or bool(self.backup)
+ 
+     def spend(self):
+-        """U107: what this call has spent, by numbers: ``{'codex': {...}, 'reserve': {...}}`` with ``SPEND`` in each (requests asked, answers that told their usage, input, output, reasoning and cached tokens). Whatever a
+-        request of the first road was let go for is counted as asked; its tokens are known only when its answer ended."""
++        """U107: what this call has spent, by numbers: ``{'codex': {...}, 'reserve': {...}}`` with ``SPEND`` in each (requests asked, answers that told their usage, E32: requests of the first road that were cancelled and that failed - so the share of use, answered of asked, can be told from
++        the trace - input, output, reasoning and cached tokens). A request of the first road that was let go is counted as asked and as cancelled; its tokens are known only when its answer ended."""
+         with _LOCK:
+             return {kind: {key: int(table.get(key, 0)) for key in SPEND} for kind, table in (('codex', self._spent), ('reserve', self.backup.spent if self.backup is not None else {}))}
+ 
+@@ -568,12 +571,14 @@ class Roads:
+                 break
+             if cancelled.is_set():
+                 return
+-            said, held = False, ''
++            said, held, mine = False, '', (self._spent if road == PRIMARY else None)      # E32: the table of the first road, whose request ends as an answer, a cancel or an error (one of them, once)
+             try:
+-                if road == PRIMARY:
+-                    _spend(self._spent, requests=1)
++                if mine is not None:
++                    _spend(mine, requests=1)
+                 for delta in self._ask(road, request, cancelled, walk):
+                     if cancelled.is_set():
++                        if mine is not None:
++                            _spend(mine, cancelled=1)
+                         return
+                     if isinstance(delta, dict) and road == PRIMARY:
+                         _spend(self._spent, cost=delta.get('usage'))
+@@ -588,10 +593,14 @@ class Roads:
+                     yield delta
+                 if said:
+                     return
++                if mine is not None:
++                    _spend(mine, cancelled=int(cancelled.is_set()), errors=int(not cancelled.is_set()))
+                 if cancelled.is_set():
+                     return
+                 failure = ReserveError('empty')      # a road that ends with no word and no error
+             except Exception as error:      # noqa: BLE001 - a road that fails is the turn of the next road; after its first word the failure is the job's
++                if mine is not None:
++                    _spend(mine, cancelled=int(cancelled.is_set()), errors=int(not cancelled.is_set()))
+                 if cancelled.is_set():
+                     return
+                 if said:

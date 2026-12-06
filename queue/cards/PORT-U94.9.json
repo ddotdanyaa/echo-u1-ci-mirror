@@ -1,0 +1,18 @@
+{
+ "card_id": "PORT-U94.9",
+ "source_row": "ROW-U94.9",
+ "title": "U94.9: перенести готовую правку 21.11 на claude/one",
+ "description": "Строка U94.9: М9: память разговора. Журнал разговора (ledger) единственное хранилище, один список сброса в движке; дубли памяти удалить. Связано: U88 (ветка v6-m1-memory). Правка уже сделана 21.11 на старой линии (коммит c39cfe8e: commit closed the row (triage proof)) с охранным тестом на настоящем ControlledMedia. Перенести то же поведение на текущую claude/one.",
+ "details": "Патч: queue/port/U94.9.patch (код echo_sync/tools/scripts из c39cfe8e; тесты 21.11 перенесены в новые файлы tests/test_card_port_u94_9_1_m1_memory.py tests/test_card_port_u94_9_2_m9_ledger.py tests/test_card_port_u94_9_3_u14_wire.py). Не перенесено (станок не пускает правку общих тестов и помощников): tests/test_audit_g10.py (только правки старых тестов).",
+ "patch": "queue/port/U94.9.patch",
+ "testStrategy": "Тесты tests/test_card_port_u94_9_1_m1_memory.py tests/test_card_port_u94_9_2_m9_ledger.py tests/test_card_port_u94_9_3_u14_wire.py - перенесённые охранные тесты 21.11: зелёные после правки; тесты не ослаблять.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "port",
+ "round": 0,
+ "target": "claude/one",
+ "order": 98,
+ "rejected_sig": "",
+ "status": "ready"
+}

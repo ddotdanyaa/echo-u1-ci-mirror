@@ -1,0 +1,48 @@
+diff --git a/tests/test_card_port_u94_11_1_u94_11_try_counted.py b/tests/test_card_port_u94_11_1_u94_11_try_counted.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_card_port_u94_11_1_u94_11_try_counted.py
+@@ -0,0 +1,23 @@
++# Перенос U94.11: тесты из tests/test_u94_11_try_counted.py (коммит c2503180 старой линии factory/night-20261119, 21.11); старые тесты файла не дублируются.
++"""U94.11 (group G): the owner's repeat of the waiting portion, heard by the ear with no final, is a try (counted), and no new repeat is armed over it. The decision of ``ControlledMedia._try_counted`` on the real controller of the h31 rig;
++the scene of the call of 13.11 (two loops of 87 s) goes through the replay in the cloud. Not a measurement of a call."""
++import pytest
++
++from tools.replay import quantity as Q
++
++
++@pytest.fixture
++def rig():
++    rig = Q.rig_of()
++    yield rig
++    rig.close()
++    rig._mp.undo()
++
++
++def test_the_words_of_the_portion_are_a_try_and_other_words_are_not(rig):
++    Q.ear_only(rig, 'Что такое инфляция?')
++    rig.pump(1.0)
++    state = rig.c.state()
++    portion = rig.c.engine.current(state)
++    assert portion and rig.c._try_counted(portion, state), 'the portion said back whole'
++    assert not rig.c._try_counted('рост цен это вообще про другое было вчера у них в городе', state)
+diff --git a/echo_sync/cm_kind.py b/echo_sync/cm_kind.py
+index 904801c9..973716b3 100644
+--- a/echo_sync/cm_kind.py
++++ b/echo_sync/cm_kind.py
+@@ -2392,9 +2392,14 @@ class KindMixin:
+             return []
+         if self._at_the_answer(text,self.state()):
+             logger.info('echo-sync decision kind=silent reason=no_final_a_try_at_the_answer revision=%s',(self.state() or {}).get('revision'))
+-            self._tempo_arm(now+self._silence().wait)
++            if self._try_counted(text,self.state()):self.go_on=self._position(self.state())      # U94.11: the owner's repeat of the portion is a try: counted as ``_rule_tempo_help`` counts it, no new repeat is armed over it (call 13.11: two loops, 87 s)
++            else:self._tempo_arm(now+self._silence().wait)
+             return []
+         return self._ear_stands_in(text,ended)
++    def _try_counted(self,text,state):
++        """U94.11: do these words say back the portion that waits (``most_said``: all its numbers and half of what it says: the one threshold of the owner's repeat)? Then they are a try at it, whatever the final is to come."""
++        portion=probe('waiting_portion',state=state).value
++        return bool(portion) and most_said(probe('strip_fillers',text,settings=self.settings).value,portion)
+     def _at_the_answer(self,text,state):
+         """h28 (the call of 16:15: «нет потому что государством» while «Шесть видов: между государством…» was on: a job, and its reply took the answer away from under the owner): words of the answer on, with no word
+         that asks («потому что» asks nothing), are the owner at the answer, whatever the ear's classifier made of them. The base's own question is another matter (``_bank_asks``)."""

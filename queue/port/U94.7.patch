@@ -1,0 +1,326 @@
+diff --git a/tests/test_card_port_u94_7_1_cm_probes.py b/tests/test_card_port_u94_7_1_cm_probes.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_card_port_u94_7_1_cm_probes.py
+@@ -0,0 +1,45 @@
++# Перенос U94.7: тесты из tests/test_cm_probes.py (коммит 9ea8096d старой линии factory/night-20261119, 21.11); старые тесты файла не дублируются.
++"""M7/S1: ``cm_probes.probe(name, text, ctx)`` is the one door of the controller to the pure language functions (classifier, user_intents, question_part, lang_hint).
++It returns a ``Feature(value, confidence, origin)``; it decides nothing."""
++
++import pytest
++
++from cm_patch import patch_controller
++
++from echo_sync import classifier, cm_probes, lang_hint, question_part, user_intents
++
++from echo_sync.cm_probes import PROBES, UNKNOWN, Feature, probe
++
++STATE = {'chunks': ['первая часть ответа'], 'chunk_index': 0}
++
++SAMPLE = {   # one honest call of each row: (text, ctx)
++    'analyze': ('что такое налог', {'state': {}, 'settings': {}}),
++    'portion_share': ('первая часть', {'state': STATE}),
++    'waiting_portion': ('', {'state': STATE}),
++    'known_word': ('налог', {}), 'readings': ('налог', {}),
++    'ear_foreign': ('hello there', {'known': set()}), 'ear_unknown': ('hello there', {'known': set()}),
++    'cross_equal': ('мак', {'other': 'mac'}),
++}
++
++def test_every_row_returns_a_feature():
++    for name in PROBES:
++        text, ctx = SAMPLE.get(name, ('так, что такое налог?', {}))
++        found = probe(name, text, ctx)
++        assert isinstance(found, Feature) and found.origin.startswith('cm_probes.'), name
++        assert 0.0 <= found.confidence <= 1.0, name
++
++def test_the_rows_cover_every_classifier_function_the_controller_calls():
++    needed = {'analyze', 'strip_fillers', 'question_part', 'open_tail', 'turn_end', 'waiting_portion', 'self_corrected', 'portion_share', 'known_word', 'readings',
++              'fold_asr', 'hearing_repair', 'is_confirmation_tag', 'is_repeat_request', 'pause_split', 'question_extract', 'ear_foreign', 'lang_counts', 'turn_lang'}
++    assert needed <= set(PROBES)
++
++def test_no_evidence_is_unknown_not_a_verdict():
++    assert probe('word_lang', 'B2').value == UNKNOWN and probe('word_lang', 'B2').confidence == 0.0
++    assert probe('portion_share', 'что-то', state={}).value == UNKNOWN
++    assert probe('pause_split', 'что такое налог').value == UNKNOWN
++
++def test_a_toy_row_needs_only_this_module(monkeypatch):
++    monkeypatch.setitem(PROBES, 'toy_length', lambda text, **_: len(text))
++    assert probe('toy_length', 'abcd') == Feature(4, 1.0, 'cm_probes.lambda'.replace('lambda', '<lambda>'))
++    monkeypatch.setitem(PROBES, 'toy_known', lambda text, **_: Feature('yes', 0.5, 'toy'))
++    assert probe('toy_known', 'x') == Feature('yes', 0.5, 'toy')
+diff --git a/echo_sync/cm_kind.py b/echo_sync/cm_kind.py
+index d545132b..f1b603be 100644
+--- a/echo_sync/cm_kind.py
++++ b/echo_sync/cm_kind.py
+@@ -550,7 +550,7 @@ class KindMixin:
+     def _analyze(self,c,text,state):
+         """U15-S1: every ``analyze`` the judge makes goes through here, so the number of them per final is known (``AcceptCtx.analyses``)."""
+         c.analyses+=1
+-        return probe('analyze',text,state=state,settings=self.settings)
++        return probe('analyze',text,state=state,settings=self.settings).value
+     def _ruled(self,c,kind,reason,question,spoke):
+         """The one place where a rule of the judge writes its verdict (kind, reason, the question it carries) and tells what it did: a rule is a row, not a new way to set the kind."""
+         c.decision=command_ruling(kind,reason,question);c.spoke(spoke)      # command_ruling: the one builder of a verdict
+@@ -611,13 +611,13 @@ class KindMixin:
+             if plan is not None:c.going=(plan,target)
+     def _rule_cloud_admitted(self,c):
+         if (c.utterance or c.admitted) and self.fast_on and c.decision.kind==QUIET and c.decision.reason!='long_talk' and not self._said_back(c.text,grown=c.utterance):
+-            c.decision=Decision(QUESTION,'cloud_admitted',probe('strip_fillers',c.text,settings=self.settings) or c.text,None);c.spoke('cloud_admitted')      # c16 ``admitted``: the job prepared on these words has answered them (``_ear_first_ready``), as ``_fast_verdict`` is told after a final
++            c.decision=Decision(QUESTION,'cloud_admitted',probe('strip_fillers',c.text,settings=self.settings).value or c.text,None);c.spoke('cloud_admitted')      # c16 ``admitted``: the job prepared on these words has answered them (``_ear_first_ready``), as ``_fast_verdict`` is told after a final
+     def _rule_dispute_read(self,c):
+         c.disputed=not (c.tail or c.utterance) and c.decision.kind in (ACK,QUIET) and self._disputes(c.text,c.state)      # H6 item 4 (N6)
+     def _rule_tempo_help(self,c):
+         decision,state,text,disputed=c.decision,c.state,c.text,c.disputed
+         if self.tempo_live and decision.kind in (QUIET,REPLAY) and not disputed and waiting_portion(state) is not None and not state.get('paused'):      # the final says what the ear lost: the same rule
+-            said=probe('strip_fillers',text,settings=self.settings)
++            said=probe('strip_fillers',text,settings=self.settings).value
+             before=self.tempo_began is not None and self.cue_window and self.tempo_began<self.cue_window[0] and self.tempo_began_at!=self._position(state)      # c23 (P03): speech begun before this cue was said: its late final is no try at it (fuzz seed 286); c24: unless that cue is this very portion again (the ear's help or replay for this speech: half_hour seed 4 @1667)
+             over=self.tempo_began is None or self._tempo_over(self.tempo_began)
+             if before or ((self.dictation or self._rule_on()) and landmark_command(said)):pass      # c24-c: a landmark is the ear's to place (``_tempo_verdict``), its final is no try
+diff --git a/echo_sync/cm_probes.py b/echo_sync/cm_probes.py
+index d3ff1b5c..1f929665 100644
+--- a/echo_sync/cm_probes.py
++++ b/echo_sync/cm_probes.py
+@@ -1,14 +1,199 @@
+-"""M7: the probes of the kind/question owners (``ControlledMedia._judge``, ``_open_question``): the pure classifier functions the controller calls directly, behind one door
+-``probe(name, text, **ctx)``. A probe only calls through (no logic, no state); the functions are read from this module's globals at the call, so ``cm_patch.patch_controller`` reaches them."""
+-from .classifier import analyze, open_tail, question_part, strip_fillers
+-
+-PROBES = {
+-    'analyze': lambda text, state=None, settings=None, **_: analyze(text, state, [], settings),
+-    'strip_fillers': lambda text, settings=None, **_: strip_fillers(text, settings),
+-    'question_part': lambda text, **_: question_part(text),
+-    'open_tail': lambda text, **_: open_tail(text),
+-}
+-
+-
+-def probe(name, text, **ctx):
+-    return PROBES[name](text, **ctx)
++"""M7, slot S1: the probes of the kind/question owners (``ControlledMedia._judge``, ``_open_question``) and every other reader of the pure language functions
++(classifier, user_intents, question_part, lang_hint). ``probe(name, text, ctx)`` reports a ``Feature(value, confidence, origin)`` of the situation; it decides nothing:
++the owner of the family reads the feature and rules. ``value`` may be ``UNKNOWN`` («no evidence either way»), which is never a verdict and never a veto.
++A new feature of the situation is one row of ``PROBES`` here, and no other file: ``{name: fn(text, **ctx)}``; a row returns the value, or a ``Feature`` when it knows its own confidence.
++The functions are read from this module's globals at the call, so ``cm_patch.patch_controller`` reaches them."""
++from typing import Any, NamedTuple
++
++from .classifier import _known as known_word, _readings as word_readings
++from .classifier import analyze, open_tail, portion_share, question_part, self_corrected, strip_fillers, turn_end, waiting_portion
++from .lang_hint import TurnLang, counts as lang_counts, cross_equal, ear_foreign, ear_unknown, lang_hint, lang_spans, word_lang
++from .question_part import extract as question_extract
++from .user_intents import HESITATION_WORDS, fold_asr, going_on, hearing_repair, is_confirmation_tag, is_repeat_request, is_stop, pause_split, return_topic
++from .settings import resolve
++from .textutil import norm_words
++
++UNKNOWN = 'unknown'
++
++
++class Feature(NamedTuple):
++    value: Any                # what the probe read; ``UNKNOWN`` when the text gives no evidence
++    confidence: float         # 0.0 (unknown) .. 1.0 (a structural reading with no doubt)
++    origin: str               # the function that read it: ``module.function``
++
++    @property
++    def known(self):
++        return self.value is not UNKNOWN and self.value != UNKNOWN
++
++
++def _words(text, ctx):
++    words = ctx.get('words')
++    return list(words) if words is not None else norm_words(text)
++
++
++def _fillers(ctx):
++    fillers = ctx.get('fillers')
++    return frozenset(fillers) if fillers is not None else frozenset(resolve(ctx.get('settings'))['fillers']) | HESITATION_WORDS
++
++
++def _word(text, ctx):
++    return ctx['word'] if 'word' in ctx else text
++
++
++# -- classifier: pure readings of one utterance (no verdict: ``analyze`` is the reading the kind judge weighs, not the judge) --
++def _analyze(text, state=None, settings=None, qa=(), **_):
++    return analyze(text, state, list(qa), settings)
++
++
++def _strip_fillers(text, settings=None, **_):
++    return strip_fillers(text, settings)
++
++
++def _question_part(text, **_):
++    return question_part(text)
++
++
++def _open_tail(text, **_):
++    return open_tail(text)
++
++
++def _turn_end(text, **_):
++    return turn_end(text)
++
++
++def _waiting_portion(text='', state=None, **_):
++    return waiting_portion(state)
++
++
++def _self_corrected(text, **_):
++    return self_corrected(text)
++
++
++def _portion_share(text, state=None, settings=None, loose_numbers=False, **_):
++    share = portion_share(text, state, settings, loose_numbers=loose_numbers)
++    return UNKNOWN if share is None else share
++
++
++def _known(text, **ctx):
++    return known_word(_word(text, ctx))
++
++
++def _readings(text, **ctx):
++    return word_readings(_word(text, ctx))
++
++
++# -- user_intents: the shape of a short turn, read on the words --
++def _fold_asr(text, **ctx):
++    return fold_asr(_words(text, ctx))
++
++
++def _is_stop(text, **ctx):
++    return is_stop(_words(text, ctx), _fillers(ctx))
++
++
++def _pause_split(text, **ctx):
++    found = pause_split(_words(text, ctx), _fillers(ctx))
++    return UNKNOWN if found is None else found
++
++
++def _is_repeat_request(text, **ctx):
++    return is_repeat_request(_words(text, ctx), _fillers(ctx))
++
++
++def _hearing_repair(text, **ctx):
++    found = hearing_repair(_words(text, ctx), _fillers(ctx))
++    return UNKNOWN if found is None else found
++
++
++def _is_confirmation_tag(text, **ctx):
++    return is_confirmation_tag(_words(text, ctx), _fillers(ctx))
++
++
++def _going_on(text, **ctx):
++    return going_on(_words(text, ctx), _fillers(ctx))
++
++
++def _return_topic(text, **ctx):
++    found = return_topic(_words(text, ctx))
++    return UNKNOWN if found is None else found
++
++
++# -- question_part: the part of a turn that asks --
++def _question_extract(text, titles=(), **_):
++    return question_extract(str(text or ''), titles=titles)
++
++
++# -- lang_hint: the language of a word, a text, a turn --
++def _lang_hint(text, **_):
++    return lang_hint(text)
++
++
++def _word_lang(text, **ctx):
++    found = word_lang(_word(text, ctx))
++    return UNKNOWN if found is None else found
++
++
++def _lang_counts(text, **_):
++    return lang_counts(text)
++
++
++def _lang_spans(text, **_):
++    return lang_spans(text)
++
++
++def _turn_lang(text, turn_lang=None, **_):
++    """The language of this turn as the call's ``TurnLang`` reads it (a fresh one when the call has none)."""
++    return (turn_lang or TurnLang()).observe(text)
++
++
++def _ear_foreign(text, known=(), **_):
++    return ear_foreign(text, known)
++
++
++def _ear_unknown(text, known=(), **_):
++    return ear_unknown(text, known)
++
++
++def _cross_equal(text, other='', **_):
++    return cross_equal(text, other)
++
++
++PROBES = {
++    'analyze': _analyze,
++    'strip_fillers': _strip_fillers,
++    'question_part': _question_part,
++    'open_tail': _open_tail,
++    'turn_end': _turn_end,
++    'waiting_portion': _waiting_portion,
++    'self_corrected': _self_corrected,
++    'portion_share': _portion_share,
++    'known_word': _known,
++    'readings': _readings,
++    'fold_asr': _fold_asr,
++    'is_stop': _is_stop,
++    'pause_split': _pause_split,
++    'is_repeat_request': _is_repeat_request,
++    'hearing_repair': _hearing_repair,
++    'is_confirmation_tag': _is_confirmation_tag,
++    'going_on': _going_on,
++    'return_topic': _return_topic,
++    'question_extract': _question_extract,
++    'lang_hint': _lang_hint,
++    'word_lang': _word_lang,
++    'lang_counts': _lang_counts,
++    'lang_spans': _lang_spans,
++    'turn_lang': _turn_lang,
++    'ear_foreign': _ear_foreign,
++    'ear_unknown': _ear_unknown,
++    'cross_equal': _cross_equal,
++}
++
++
++def probe(name, text='', ctx=None, **more):
++    """``Feature`` of ``text`` read by the row ``name``; the context (``state``, ``settings``, ``words``, ``fillers`` …) is a dict, keywords, or both. An unknown name is an error, not a silent miss."""
++    found = PROBES[name](text, **{**(ctx or {}), **more})
++    if isinstance(found, Feature):
++        return found
++    origin = getattr(PROBES[name], '__name__', name).lstrip('_')
++    unknown = isinstance(found, str) and found == UNKNOWN
++    return Feature(found, 0.0 if unknown else 1.0, f'cm_probes.{origin}')
+diff --git a/echo_sync/cm_question.py b/echo_sync/cm_question.py
+index 5b93fa6f..8aef8e29 100644
+--- a/echo_sync/cm_question.py
++++ b/echo_sync/cm_question.py
+@@ -122,7 +122,7 @@ class QuestionMixin:
+         if voided:logger.info('echo-sync resolution void tid=%s epoch=%s void=%s',tid,self.epoch,','.join(map(str,voided)))
+     def _rule_bank_question(self,c):
+         if (c.decision.kind==QUIET or c.decision.reason=='attempt_ru_alignment') and not (c.tail or c.utterance) and not self._said_back(c.text) and self._bank_asks(c.text,c.state):
+-            c.decision=Decision(QUESTION,'bank_question',probe('strip_fillers',c.text,settings=self.settings) or c.text,None);c.spoke('bank_question')      # g1-ladder
++            c.decision=Decision(QUESTION,'bank_question',probe('strip_fillers',c.text,settings=self.settings).value or c.text,None);c.spoke('bank_question')      # g1-ladder
+     def _rule_asked_again_unheard(self,c):
+         if c.decision.kind==QUESTION and not (c.tail or c.utterance) and self._asked_again_unheard(c.turn,c.text,c.state):
+             logger.info('echo-sync decision kind=silent reason=asked_again_before_its_answer revision=%s',(c.state or {}).get('revision'))
+diff --git a/echo_sync/controlled_media.py b/echo_sync/controlled_media.py
+index e576f479..c72e4c0f 100644
+--- a/echo_sync/controlled_media.py
++++ b/echo_sync/controlled_media.py
+@@ -889,9 +889,9 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
+         if self._final_again(turn):return []      # U91: one final, one answer
+         self.fast_topic=self.lookup_topic
+         asked=decision.question or turn['text']        # what the classifier made of the text it was given (the tail, for an early tail)
+-        everything=probe('strip_fillers',whole,settings=self.settings) if tail and whole else ''
++        everything=probe('strip_fillers',whole,settings=self.settings).value if tail and whole else ''
+         next_question=everything or asked
+-        part=probe('question_part',next_question) if self.fast_call else next_question      # H7 item 0: the route and the search read what is asked, the job all that was said
++        part=probe('question_part',next_question).value if self.fast_call else next_question      # H7 item 0: the route and the search read what is asked, the job all that was said
+         previous_topic=self.lookup_topic or self.question_text
+         lookup_question=part
+         context=self._followup_of(asked) if turn.get('final',True) and not everything else None      # g31: «а пассивный» after «Что учитывает активный счёт?» is «Что учитывает пассивный счёт?» for the search and the model

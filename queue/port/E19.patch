@@ -1,0 +1,145 @@
+diff --git a/tests/test_card_port_e19_1_w5_m_e19.py b/tests/test_card_port_e19_1_w5_m_e19.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_card_port_e19_1_w5_m_e19.py
+@@ -0,0 +1,67 @@
++# Перенос E19: тесты из tests/test_w5_m_e19.py (коммит cbee1d3e старой линии factory/night-20261119, 21.11); старые тесты файла не дублируются.
++"""W5 package M, E19: what a speaker said under a condition or a negation survives the clipping of its line to the room of the card (MST T04: the conditions survive the compression): «только если акт приёмки
++подписан», «а не просто по факту» stand together, not cut right behind the «если». Before: a line was cut around the stopwords of the question («мы», «за») and lost the clause."""
++import helpers_night_memory as M
++from echo_sync import v6_memory as V
++from echo_sync.conversation_ledger import ConversationLedger
++from echo_sync.textutil import norm_words, stems
++
++COND_LONG = ('Значит так, по поставке оборудования для склада в Казани мы договорились о следующем: партию мы принимаем по частям, первая часть приходит в понедельник на основной склад, '
++             'вторая часть приходит позже на запасной склад, и при этом оплату мы делаем только если акт приёмки подписан обеими сторонами, а не просто по факту отгрузки.')
++CONDITION = 'только если акт приёмки подписан обеими сторонами'
++NEGATION = 'а не просто по факту отгрузки'
++Q_HOW = 'На каких условиях мы делаем оплату?'
++
++
++def tag(n):
++    return 'метка' + ''.join(chr(ord('а') + int(d)) for d in '%02d' % n)
++
++
++def filler(n):
++    return '%s %s' % (tag(n), ' '.join(M.VOCAB[(n * 7 + k * 3) % len(M.VOCAB)] for k in range(14)))
++
++
++def test_e19_a_clipped_line_keeps_the_condition_and_the_negation_together():
++    keys = frozenset(stems(norm_words(Q_HOW)))
++    body = V.window(COND_LONG, 217, keys)
++    assert body.startswith('…') and CONDITION in body and NEGATION in body, body
++
++
++def test_e19_the_numerals_of_a_clipped_line_stay_with_what_they_count():
++    text = ('мы долго обсуждали разные вещи про склад и про машины и про людей, и про то, как всё будет идти дальше, и в конце сошлись на том, что скидка составит пять процентов, '
++            'а заказ должен быть больше трёхсот единиц, и ещё немного слов про погоду и дорогу домой')
++    body = V.window(text, 120, frozenset())
++    assert 'пять процентов' in body or 'трёхсот единиц' in body, body
++
++
++def test_e19_a_whole_line_is_told_whole():
++    assert V.window('нет, не пятьсот', 80, frozenset(['цен'])) == 'нет, не пятьсот'
++
++
++def test_e19_the_card_tells_the_condition_of_a_long_utterance_in_one_piece():
++    led = ConversationLedger()
++    led.user_final('c', COND_LONG, final_rev=1, at=60.0)
++    for n in range(120):
++        led.user_final('t%d' % n, filler(n), final_rev=1, at=90.0 + 30.0 * n)
++    card = V.build_card(led, Q_HOW)
++    told = [line for part in ('retrieved', 'exact') for line in card.lines.get(part, ()) if 'оплату' in line]
++    assert told and CONDITION in told[0] and NEGATION in told[0], told
++
++
++def test_e19_through_the_controller_the_condition_said_at_minute_5_stands_whole_in_the_request_at_minute_40(tmp_path):
++    call = M.Call(tmp_path, mind=M.mind)
++    try:
++        call.go(1.0)
++        call.say(M.OPENING)
++        call.go(5.0)
++        call.say(COND_LONG)
++        call.traffic(40.0)
++        call.say(Q_HOW)
++        call.pump(2.0)
++        request = call.request_for(Q_HOW, after=39.0)
++    finally:
++        call.close()
++    text = M.whole(request)
++    assert CONDITION in text and NEGATION in text, M.memory_of(request)[:900]
++    line = M.lines_with(request, CONDITION)[0]
++    assert line.startswith('- 5 мин, '), line
+diff --git a/echo_sync/v6_memory.py b/echo_sync/v6_memory.py
+index 9f3332a1..a44a309e 100644
+--- a/echo_sync/v6_memory.py
++++ b/echo_sync/v6_memory.py
+@@ -25,10 +25,14 @@ from collections import Counter, namedtuple
+ 
+ from .conversation_ledger import ANSWER, USER
+ from .first_useful import _dated, _numbers
+-from .textutil import norm_words, normalize, stems
++from .textutil import NEGATION_WORDS, NUMBER_WORDS, norm_words, normalize, stems
+ 
+ logger = logging.getLogger('echo-sync')
+ SPEAKER = 'в комнате'
++# E19 (the conditions survive the compaction of a line): the words that carry a condition, a negation or a number are a CLOSED grammatical class (negations of textutil, the conditional and restrictive particles, the numerals
++# of textutil): a line cut to the room keeps the run that holds them beside the clues of the question. No phrase list: a class, as ``first_useful._numbers``.
++_HOLD = NEGATION_WORDS | frozenset(normalize('если только кроме без пока').split())
++_COUNTS = _HOLD | NUMBER_WORDS
+ OURS = 'мы'           # M1-g: the speaker of our answers (what the prompter gave and the owner said aloud)
+ PARTS = ('pinned', 'exchanges', 'retrieved', 'exact', 'window', 'brief', 'outline', 'carry')
+ HEAD = {'pinned': 'Опора этого звонка:',
+@@ -86,12 +90,14 @@ def fit(text, n):
+ 
+ 
+ def window(text, n, keys=()):
+-    """``text`` in at most ``n`` characters: whole; else the run of whole words (with «…» where it is cut) that holds the most clues (a word whose stem is in ``keys`` counts 2, a word with a digit 1; none: the head)."""
++    """``text`` in at most ``n`` characters: whole; else the run of whole words (with «…» where it is cut) that holds the most clues (a word whose stem is in ``keys`` counts 2; a word with a digit, a numeral, a negation or a
++    condition word 1: E19, what a speaker said under a condition («только если акт подписан», «а не по факту») stays with it; none: the head)."""
+     text = ' '.join(str(text or '').split())
+     if len(text) <= n:
+         return text
+     words = text.split(' ')
+-    w = [2 if keys and set(stems(norm_words(x))) & keys else 1 if any(c.isdigit() for c in x) else 0 for x in words]
++    keys = frozenset(k for k in keys if len(k) >= 3)      # a stem of one or two letters is a function word of the question («мы», «за», «не»): no clue
++    w = [2 if keys and set(stems(norm_words(x))) & keys else 1 if any(c.isdigit() for c in x) or set(norm_words(x)) & _COUNTS else 0 for x in words]
+     if not any(w):
+         return fit(text, n)
+     off, o = [], 0
+@@ -101,16 +107,18 @@ def window(text, n, keys=()):
+     pre = [0]
+     for x in w:
+         pre.append(pre[-1] + x)
+-    room, best, j = max(0, n - 2), (0, 0, 0), 0
++    room, top, runs, j = max(0, n - 2), 0, [], 0
+     for i in range(len(words)):
+         j = max(j, i)
+         while j < len(words) and off[j] + len(words[j]) - off[i] <= room:
+             j += 1
+-        if pre[j] - pre[i] > best[0]:
+-            best = (pre[j] - pre[i], i, j)
+-    _, i, j = best
+-    if j <= i:
++        if pre[j] - pre[i] > top:
++            top, runs = pre[j] - pre[i], [(i, j)]
++        elif pre[j] - pre[i] == top and top > 0:
++            runs.append((i, j))
++    if not runs:
+         return fit(text, n)
++    i, j = runs[len(runs) // 2]      # E19: of the runs that hold the same clues the middle one: a condition is told with the words before it AND the clause after it, not cut right behind its «если»
+     return ('… ' if i else '') + ' '.join(words[i:j]) + (' …' if j < len(words) else '')
+ 
+ 
+@@ -461,10 +469,10 @@ def _assemble(proj, start, question, budget, step, n_lines, line_chars, pinned,
+ 
+     # 3 retrieved, 4 exact: one query, one scoring, the words of the question and of the last turns
+     qtoks, ttoks = _query([r for i, r in enumerate(rows) if i not in qrows and r.who is None] or rows, question)
+-    keys = frozenset(qtoks) | frozenset(ttoks)
+     n_rows = len(rows)
+     common_of = {}      # one answer per word for the whole request (the stems of a call are a few dozens, its rows are thousands)
+     common = lambda t: common_of[t] if t in common_of else common_of.setdefault(t, n_rows >= START['common_from'] and proj.df(t) > START['common_df'] * n_rows)      # noqa: E731 - rarity in THIS call, no word list
++    keys = frozenset(t for t in qtoks + ttoks if not common(t))      # E19: the clues a clipped line is cut around are the rare words of the question, as for retrieval (a word of every second utterance clips nothing)
+     by_question = proj.scores(tuple(t for t in qtoks if not common(t)))
+     by_turns = proj.scores(tuple(t for t in ttoks if not common(t)))
+     ranked = []

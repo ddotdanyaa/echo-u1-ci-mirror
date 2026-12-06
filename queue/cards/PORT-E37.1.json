@@ -1,0 +1,18 @@
+{
+ "card_id": "PORT-E37.1",
+ "source_row": "ROW-E37.1",
+ "title": "E37.1: перенести готовую правку 21.11 на claude/one",
+ "description": "Строка E37.1: F5: стоп услышан ухом, но ответ звучит. Сид 14: «Стоп.» услышано в 81,84, act=no reason=changed_since_onset: пока его говорили, был принят ответ; ответ звучит в 82,24, остановит его только финал облака 84,22. E37 «стоп доказан» этого пути не закрывает. Правка уже сделана 21.11 на старой линии (коммит 2a7c9648: commit closed the row (triage proof)) с охранным тестом на настоящем ControlledMedia. Перенести то же поведение на текущую claude/one.",
+ "details": "Патч: queue/port/E37.1.patch (код echo_sync/tools/scripts из 2a7c9648; тесты 21.11 перенесены в новые файлы tests/test_card_port_e37_1_1_v_E37_1.py). Не перенесено (станок не пускает правку общих тестов и помощников): ничего.",
+ "patch": "queue/port/E37.1.patch",
+ "testStrategy": "Тесты tests/test_card_port_e37_1_1_v_E37_1.py - перенесённые охранные тесты 21.11: зелёные после правки; тесты не ослаблять.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "port",
+ "round": 0,
+ "target": "claude/one",
+ "order": 16,
+ "rejected_sig": "",
+ "status": "ready"
+}

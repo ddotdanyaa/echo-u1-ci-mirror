@@ -1,0 +1,154 @@
+diff --git a/tests/test_card_port_u80_1_u80_answer_conditions.py b/tests/test_card_port_u80_1_u80_answer_conditions.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_card_port_u80_1_u80_answer_conditions.py
+@@ -0,0 +1,53 @@
++# Перенос U80: тесты из tests/test_u80_answer_conditions.py (коммит 4ae6a151 старой линии factory/night-20261119, 21.11); старые тесты файла не дублируются.
++"""U80 (audit points 52, 56, 60): the answer is held against the conditions of its question before it is released. The probe only REPORTS (answer_conditions.broken); the owner of the answer
++(``ControlledMedia._bind_answer``) writes the feature to the log and the call trace and the answer is still released: a rule with no model cannot know the right one, it can tell the broken condition.
++Words are invented. REAL: ControlledMedia, EchoEngine, the classifier. EMULATED: the cloud (the wire events)."""
++
++import logging
++
++import pytest
++
++from helpers_w1f import Wire
++
++@pytest.fixture(autouse=True)
++def info_log(caplog):
++    caplog.set_level(logging.INFO)
++
++def noted(caplog):
++    return [r.getMessage() for r in caplog.records if 'answer_condition' in r.getMessage()]
++
++def ask(tmp_path, question, answer):
++    w = Wire(tmp_path)
++    w.user('u1', question, 0.0, 2.0)
++    w.assistant('a1', answer, 2.05, 2.8)
++    w.until(3.5)
++    return w
++
++@pytest.mark.parametrize('question, answer, names', [
++    ('Какую долю составляет четверть, в процентах?', 'Двадцать пять.', ['unit']),
++    ('Какую долю составляет четверть, в процентах?', 'Двадцать пять процентов.', []),
++    ('Какую долю составляет четверть, в процентах?', '25%', []),
++    ('Сколько это в рублях?', '25 руб.', []),
++    ('Сколько это в рублях?', 'Двести рублей.', []),
++    ('Сколько это в рублях?', 'Двести.', ['unit']),
++    ('Сколько это в рублях?', 'Точно не знаю.', []),                 # no number: no unit is missing
++    ('В каких единицах измеряют давление?', 'Паскаль.', []),
++    ('В каких единицах измеряют длину?', 'Сто.', ['unit']),
++    ('Назови планеты кроме Земли', 'Марс и Венера.', []),
++    ('Назови планеты кроме Земли', 'Марс, Венера и Земля.', ['except']),
++    ('Назови планеты кроме Земли', 'Марс, Земля не входит.', []),
++    ('Сколько жителей было в 2019 году?', 'В 2021 году сто сорок миллионов, 2021.', ['period']),
++    ('Сколько жителей было в 2019 году?', 'В 2019 году 140 миллионов.', []),
++    ('Когда в 2019 году прошёл матч?', 'В 2021 году.', []),         # «когда»: another year is the answer
++    ('', 'Двадцать.', []),
++])
++def test_the_probe_names_only_a_plainly_broken_condition(question, answer, names):
++    from echo_sync.answer_conditions import broken
++    assert broken(question, answer) == names
++
++def test_the_report_goes_to_the_trace_and_never_raises():
++    from echo_sync.answer_conditions import report
++    seen = []
++    assert report('Сколько это в рублях?', 'Двести.', lambda line, **kw: seen.append((line, kw))) == ['unit']
++    assert seen == [('answer_condition', {'broken': 'unit'})]
++    assert report('Сколько это в рублях?', 'Двести.', lambda *a, **kw: 1 / 0) == ['unit']      # a failing trace is no failure of the call
+diff --git a/echo_sync/answer_conditions.py b/echo_sync/answer_conditions.py
+new file mode 100644
+index 00000000..206e60c5
+--- /dev/null
++++ b/echo_sync/answer_conditions.py
+@@ -0,0 +1,70 @@
++"""U80 (audit points 52, 56, 60): the probe of the answer against the conditions of its question (S1: it only REPORTS a feature, it decides nothing; the owner of the answer, ``ControlledMedia._bind_answer``, writes it down).
++Narrow on purpose, no model: a rule that cannot tell the right answer tells only a condition that is plainly broken. Cases, each one conservative (a doubt is no flag):
++* ``unit``: the question names the unit («в процентах», «в рублях», «в каких единицах») and the answer has a number but not that unit (nor any, for «в каких единицах»);
++* ``except``: «кроме X» and the answer names X with no «кроме» / «не» of its own;
++* ``period``: «сколько / какой … в 2019 году» (not «когда») and the answer has years, none of them that one.
++A false premise («почему Эйнштейн получил премию за теорию относительности») and a negation of the fact need the facts: not here, they are measured on the trick set (``tools/trick_score.py``).
++Nothing here changes what is said: the answer is released as it stands, the feature is a line of the log and of the call trace (no words of the dialogue)."""
++import logging
++import re
++
++from .textutil import NUMBER_WORDS, UNIT_EXACT, UNIT_PREFIXES, norm_words
++
++logger = logging.getLogger('echo-sync')
++_SYMBOLS = {'процент': '%', 'рубл': '₽', 'доллар': '$', 'евро': '€', 'градус': '°'}
++_SHORT = {'процент': ('проц',), 'рубл': ('руб',), 'градус': ('град',), 'километр': ('км',), 'килограмм': ('кг',), 'грамм': ('г', 'гр'), 'метр': ('м',), 'литр': ('л',), 'секунд': ('сек', 'с'), 'минут': ('мин',), 'тысяч': ('тыс',), 'миллион': ('млн',), 'миллиард': ('млрд',), 'сантиметр': ('см',), 'миллиметр': ('мм',)}
++_YEAR = re.compile(r'(?<!\d)(1[0-9]{3}|20[0-9]{2})(?!\d)')
++_QUANTITY = re.compile(r'\b(?:сколько|какой|какая|какое|каков|какова|какие)\b', re.I)
++_PERIOD = re.compile(r'\b(?:в|за|на)\s+(1[0-9]{3}|20[0-9]{2})\s*(?:-?м)?\s*(?:году|год|г\b)', re.I)
++
++
++def _has_number(text):
++    return bool(re.search(r'\d', text)) or any(w in NUMBER_WORDS for w in norm_words(text))
++
++
++def _prefix(word):
++    return next((p for p in UNIT_PREFIXES if word.startswith(p)), None)
++
++
++def _unit(question, answer):
++    q, a = norm_words(question), norm_words(answer)
++    if not _has_number(answer):return False
++    asked = [_prefix(w) for i, w in enumerate(q[1:], 1) if q[i - 1] == 'в' and _prefix(w)]
++    if asked:return not any(any(w.startswith(p) or w in _SHORT.get(p, ()) for w in a) or _SYMBOLS.get(p, '\0') in answer for p in asked)
++    text = ' '.join(q)
++    if 'в каких единицах' in text or 'в чем измеря' in text:
++        return not any(w in UNIT_EXACT or _prefix(w) for w in a) and not any(s in answer for s in '%₽$€°')
++    return False
++
++
++def _except(question, answer):
++    q, a = norm_words(question), norm_words(answer)
++    if 'кроме' in a or 'не' in a or 'нет' in a:return False
++    return any(w == 'кроме' and len(q[i + 1]) >= 4 and any(x.startswith(q[i + 1][:4]) for x in a) for i, w in enumerate(q[:-1]))
++
++
++def _period(question, answer):
++    year = _PERIOD.search(question)
++    if not year or 'когда' in norm_words(question) or not _QUANTITY.search(question):return False
++    years = set(_YEAR.findall(answer))
++    return bool(years) and year.group(1) not in years
++
++
++def broken(question, answer):
++    """The names of the conditions of ``question`` that ``answer`` plainly breaks (``[]``: none seen, which is not «all kept»)."""
++    question, answer = str(question or ''), str(answer or '')
++    if not question or not answer:return []
++    return [name for name, probe in (('unit', _unit), ('except', _except), ('period', _period)) if probe(question, answer)]
++
++
++def report(question, answer, note=None):
++    """The owner's use: the feature to the log and, when the call has one, to the trace (``note``: ``FastText.note``). Never raises, never touches the answer."""
++    names = []
++    try:
++        names = broken(question, answer)
++        if not names:return names
++        logger.info('echo-sync answer_condition broken=%s', ','.join(names))
++        if note:note('answer_condition', broken=','.join(names))
++    except Exception as error:
++        logger.warning('echo-sync answer_condition failed type=%s', type(error).__name__)
++    return names
+diff --git a/echo_sync/controlled_media.py b/echo_sync/controlled_media.py
+index 723be16c..7bc5f829 100644
+--- a/echo_sync/controlled_media.py
++++ b/echo_sync/controlled_media.py
+@@ -56,6 +56,7 @@ from .diagnostics import reason_of
+ from . import privacy_gate
+ from . import two_witnesses
+ from . import answer_witness as witness_rule
++from . import answer_conditions
+ from .ear_command import early_command
+ from .engine import conversation_map,going_on,resume_window,unfinished
+ from .progress_notes import MAP_ROWS,progress_note,reconnect_note
+@@ -1313,6 +1314,7 @@ class ControlledMedia:
+     def _bind_answer(self,answer,tid):
+         """B: the ONE writer of ``_answer``. The answer is bound to the turn that publishes it (``tid``), the epoch and the revision of the plan it replaces; None unbinds. It lives for one call of the engine
+         (``_reply``), so an answer is never the answer of another question: what is left unbound or bound to another turn is refused by ``_generate`` (no number of seconds is kept)."""
++        if answer is not None:answer_conditions.report(self.question_text,answer,self.witness_note)      # U80: the broken condition of the question is a line of the trace; the answer is released as it stands
+         self._answer=None if answer is None else (answer,tid,self.epoch,(self.state() or {}).get('revision',0))
+ 
+     def _generate(self,*args):

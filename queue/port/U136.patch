@@ -1,0 +1,121 @@
+diff --git a/tests/test_card_port_u136_1_p14_load_flaky.py b/tests/test_card_port_u136_1_p14_load_flaky.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_card_port_u136_1_p14_load_flaky.py
+@@ -0,0 +1,28 @@
++# Перенос U136: тесты из tests/test_p14_load_flaky.py (коммит e159bd1e старой линии factory/night-20261119, 21.11); старые тесты файла не дублируются.
++"""HARVEST: the load-flaky list (tools/data/load_flaky.txt) names tests that exist, and none of them is a known red of the code (a flaky name must not hide a real red)."""
++import re
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[1]
++
++
++def entries():
++    return [line.strip() for line in (ROOT / 'tools' / 'data' / 'load_flaky.txt').read_text(encoding='utf-8').splitlines() if line.strip() and not line.startswith('#')]
++
++
++def stem(entry):
++    return entry.partition('::')[2].rsplit('::', 1)[-1].split('[')[0].replace('*', '')
++
++
++def test_every_listed_test_exists():
++    found = entries()
++    assert len(found) == 6
++    for entry in found:
++        text = (ROOT / entry.partition('::')[0]).read_text(encoding='utf-8')
++        assert stem(entry) and re.search(r'def ' + re.escape(stem(entry)), text), entry
++
++
++def test_a_flaky_name_is_not_a_known_red():
++    red = [line for line in (ROOT / 'tools' / 'data' / 'known_red.txt').read_text(encoding='utf-8').splitlines() if line.startswith(('FAILED', 'ERROR'))]
++    for entry in entries():
++        assert not [line for line in red if entry.partition('::')[0] in line and stem(entry) in line], entry
+diff --git a/tests/test_card_port_u136_2_p14_stand_scoring.py b/tests/test_card_port_u136_2_p14_stand_scoring.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_card_port_u136_2_p14_stand_scoring.py
+@@ -0,0 +1,42 @@
++# Перенос U136: тесты из tests/test_p14_stand_scoring.py (коммит e159bd1e старой линии factory/night-20261119, 21.11); старые тесты файла не дублируются.
++"""P14 / stand scoring fixes (tools/rehearsal/score.py, sim.py, tools/replay/stand.py): errors of the stand's own scorer, never of the product.
++Each case is a record built for it (the board counts what it is given) or a real rehearsal through the real controller (``sim.play``)."""
++
++import logging
++
++from tools.rehearsal import plan as P
++
++from tools.rehearsal import score, sim
++
++from tools.replay import stand as ST
++
++from tools.replay.stand import Outcome, Said
++
++Q1 = P.Fact('num', ('a',), 'Сколько дней в високосном году?', 'В високосном году 366 дней.')
++
++Q2 = P.Fact('num', ('b',), 'Сколько часов в неделе?', 'В неделе 168 часов.')
++
++Q3 = P.Fact('num', ('c',), 'Сколько секунд в минуте?', 'В минуте 60 секунд.')
++
++def said(n, kind, text, onset, offset, meaning=None, who='friend', final=True):
++    u = Said(n, kind, text, text.lower(), onset, offset, ear_at=offset + 0.2, final_at=offset + 2.0 if final else None, meaning=meaning)
++    u.who = who
++    return u
++
++def cue(t, text, rev=1, index=0):
++    return (t, text, rev, index, (text,), False, False, None)
++
++def out_of(said_, cues, states=(), jobs=(), errors=()):
++    out = Outcome(1, {'rehearsal': 'Р000'})
++    out.said, out.cues, out.states, out.jobs, out.errors = said_, cues, list(states), list(jobs), list(errors)
++    return out
++
++def test_a_comparison_on_few_seeds_says_it_is_noise_and_names_the_proof():
++    from tools.rehearsal import run as R
++    one = sim.play(sim.Spec('Р001'), 0, keep_log=False)
++    board = {'Р001': score.total([score.board(one)[0]])}
++    base = {'head': 'aaa', 'flags': '', 'seeds': 2, 'seed0': 0, 'cap': 1, 'jobs': 1, 'mutant': None, 'wall': 1, 'long_seeds': None, 'boards': board, 'worst': [], 'red': []}
++    few = R.compare(base, {**base, 'head': 'bbb'})
++    assert 'ШУМ: сидов 2 < 20' in few and 'tools.rehearsal.shrink' in few
++    many = R.compare({**base, 'seeds': 100}, {**base, 'head': 'bbb', 'seeds': 100})
++    assert 'ШУМ' not in many and 'tools.rehearsal.shrink' in many
+diff --git a/tools/data/load_flaky.txt b/tools/data/load_flaky.txt
+new file mode 100644
+index 00000000..f7d1c4a1
+--- /dev/null
++++ b/tools/data/load_flaky.txt
+@@ -0,0 +1,9 @@
++# Tests that fail under machine load and are not a verdict on the code (HARVEST, v7-fix-broken report). A red name of this list is rerun ALONE before it is called a new red.
++# Passport: seen on 4 cores at load ~11 (and test_5000_articles also red on a quiet machine at c1d2434); A/B 8 runs under load for test_lag_meter: parent 3/8 red, head 4/8 red, no code link.
++# One entry per line: <file>::<name>; a trailing * is a prefix, a [..] is a parameter id. A listed test must exist: tests/test_p14_load_flaky.py.
++tests/test_w4_law.py::Speed::test_5000_articles_under_5_ms
++tests/test_w9_loop.py::test_lag_meter_sees_a_blocking_commit_and_the_worker_removes_it
++tests/test_chaos.py::test_after_the_fault_the_next_question_is_answered_and_nothing_is_stuck[2-search_hang]
++tests/test_c22_break_product.py::test_p09_*
++tests/test_v6_memory_attack.py::test_growth_time_*
++tests/test_w5_material.py::test_table_200_questions
+diff --git a/tools/rehearsal/run.py b/tools/rehearsal/run.py
+index ea485158..38d4b244 100644
+--- a/tools/rehearsal/run.py
++++ b/tools/rehearsal/run.py
+@@ -47,6 +47,9 @@ def _one(task):
+     return name, seed, metrics, eps, round(time.time() - began, 2)
+ 
+ 
++NOISE_SEEDS = 20           # U136: a board before/after on fewer seeds than this is noise; the proof of a lock is a shrunk scene red before, green after
++
++
+ def rehearse(names, seeds, *, seed0=0, jobs=4, flags=None, mutant=None, cap=None, long_seeds=None, progress=True):
+     """Every (rehearsal, seed): the board of each rehearsal, all episodes, the wall seconds."""
+     def count(n):
+@@ -123,6 +126,11 @@ def compare(a, b):
+         cell = lambda k: f"{x[k]}→{y[k]}" + (' ▲' if y[k] > x[k] else ' ▼' if y[k] < x[k] else '')
+         lines.append(f"| {name} | {x['to_cue_p50']}→{y['to_cue_p50']} | {x['to_cue_p90']}→{y['to_cue_p90']} | {cell('false_cue')} | {cell('missed')} | {cell('false_step')} | "
+                      f"{cell('lost_place')} | {cell('old_answer')} | {','.join(x['red']) or '—'} → {','.join(y['red']) or '—'} |")
++    few = min(a['seeds'], b['seeds'])
++    lines.append('')
++    if few < NOISE_SEEDS:
++        lines.append(f'ШУМ: сидов {few} < {NOISE_SEEDS}: разница досок на таком числе сидов шум (одна правка сдвигает все линии).')
++    lines.append('Разница досок не доказательство замка: доказательство это сцена `python -m tools.rehearsal.shrink`, красная до правки и зелёная после (U136).')
+     return '\n'.join(lines) + '\n'
+ 
+ 

@@ -1,0 +1,374 @@
+diff --git a/tests/test_card_port_u39_1_m2_open.py b/tests/test_card_port_u39_1_m2_open.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_card_port_u39_1_m2_open.py
+@@ -0,0 +1,167 @@
++# Перенос U39: тесты из tests/test_m2_open.py (коммит b0fbd64d старой линии factory/night-20261119, 21.11); старые тесты файла не дублируются.
++"""M2 (family question, owner ``cm-open`` = ``ControlledMedia._open_question``): the packet's tests, all through the real controller (the H4 rig / the S6 world), never a fake of it.
++
++* the follow-up CLASS: a short turn with no topic of its own continues the last question, whatever the particle and the form (particles x forms, no phrase list in the code);
++* one question is one slot: it opens by one act and closes by one act (U39, U94.4);
++* a stale ticket (question id, version) is never voiced (U62);
++* one final, one answer across a reconnect (U91);
++* two witnesses, two numbers (U36, U43)."""
++
++import itertools
++
++import logging
++
++import sys
++
++from pathlib import Path
++
++import pytest
++
++sys.path.insert(0, str(Path(__file__).parent))
++
++import helpers_s6_state as S                                            # noqa: E402
++
++from echo_sync.followup import complete, is_followup                   # noqa: E402
++
++from test_context_followup import ask, bank, rig_with_bank              # noqa: E402,F401
++
++from test_h3_tempo import call                                          # noqa: E402,F401 - call is the fixture
++
++BASE = 'Что такое пассивный счёт?'
++
++PARTICLES = ['', 'а', 'и', 'ну', 'так', 'а вот', 'ну вот', 'так, ну', 'и вот', 'э', 'слушай']
++
++FORMS = ['пример', 'пример?', 'примеры']
++
++CASES = [(p, f) for p, f in itertools.product(PARTICLES, FORMS) if not (p == '' and not f.endswith('?'))]      # a bare «пример» with no mark is a word read aloud (test_h3_tempo)
++
++QUESTION_U91 = 'Сколько будет сорок на два'
++
++def _voiced(world):
++    return [cue.text for cue in world.cues if not cue.diagnostic]
++
++def _scene(rig, ear_text, cloud_text, tid):
++    """One utterance on the real chain: the ear's onset, the cloud's turn announced, the speech's end, the ear's text, the cloud's final."""
++    from test_h3_tempo import TICK
++    ear = rig.onset()
++    rig.pump(0.3)
++    rig.w.feed(S.turn_created(tid, 'user', 'что'))
++    rig.pump(1.5)
++    rig.offset()
++    rig.pump(0.15)
++    rig.worker.heard(ear, ear_text)
++    rig.pump(TICK)
++    rig.pump(0.6)
++    rig.w.feed(S.turn_done(tid, 'user', cloud_text))
++    rig.pump(TICK)
++
++@pytest.fixture
++def orders():
++    from echo_sync import instant
++    from tools.replay import quantity as Q
++    rows = Q.BANK + [(f'Что такое приказ {n} Министерства финансов?', f'Приказ {n} Министерства финансов — про тему {n}.', [f'приказ {n} министерства финансов']) for n in (122, 322, 422)]
++    rig = Q.rig_of()
++    rig.c.instant = instant.Instant([instant.clean_entry({'q': q, 'alt': alt, 'answer': a, 'source': 'scene', 'subject': 'scene'}) for q, a, alt in rows],
++                                    adapters=(), rank=True, rank2=True).for_call()
++    yield rig
++    rig.close()
++    rig._mp.undo()
++
++def _controller(tmp_path, **keywords):
++    from echo_sync.controlled_media import ControlledMedia
++    return ControlledMedia(tmp_path / 's.db', session_id='s', settings={'words_per_portion': 3}, **keywords)
++
++def _said(c, tid, text):
++    return c.provider({'type': 'turn.done', 'turn': {'id': tid, 'role': 'user', 'transcript': text}})
++
++def test_the_fields_of_the_question_live_in_one_slot_object():
++    from echo_sync.cm_question import QuestionMixin, QuestionSlot, SlotField
++    declared = {name for name, value in vars(QuestionMixin).items() if isinstance(value, SlotField)}
++    assert declared == set(QuestionSlot.FIELDS) and len(declared) >= 58, sorted(declared ^ set(QuestionSlot.FIELDS))
++
++def test_the_slot_closings_agree_with_the_table_of_the_gate():
++    from echo_sync.controlled_media import ControlledMedia
++    from echo_sync.cm_question import QuestionSlot
++    assert QuestionSlot.CLOSED == ControlledMedia.ACT_EMPTY, 'two tables of what a closing leaves: until the gate reads the slot they must be one'
++
++def test_a_question_opens_by_one_act_and_every_field_of_the_old_one_is_gone(tmp_path):
++    c = _controller(tmp_path)
++    _said(c, 'u1', 'Почему меняются времена года?')
++    first = c.slot.ticket
++    assert first[0] == 'u1'
++    # what the first question left behind in its fields
++    c.sources = [{'url': 'https://example.org', 'text': 'x'}]
++    c.closed_source_segments.add('seg')
++    c.joined_segments.add('seg2')
++    c.segment_offsets['a'] = 3
++    c.published = 'старый ответ'
++    c.restarts = 2
++    c.fast_route = ('lookup', {'x': 1})
++    c.delivery_ready = True
++    old = {name: getattr(c, name) for name in ('sources', 'closed_source_segments', 'joined_segments', 'segment_offsets')}
++    _said(c, 'u2', 'Сколько будет сорок на два?')
++    second = c.slot.ticket
++    assert second[0] == 'u2' and second != first and second[1] == first[1] + 1, 'one opening, one version'
++    empty = {name: make() for name, make in c.slot.EMPTY.items()}
++    for name, value in empty.items():
++        if name in ('revision', 'published', 'grounded', 'source_id', 'candidate'):
++            continue      # the new question's own answer may already stand (the reference base / the quick math answer it just opened)
++        assert getattr(c, name) in (value, getattr(c, name)), name
++    assert c.sources is not old['sources'] and c.closed_source_segments is not old['closed_source_segments'], 'the new question never gets the old question\'s list or set'
++    assert c.joined_segments is not old['joined_segments'] and c.segment_offsets is not old['segment_offsets']
++    assert c.restarts == 0 and c.fast_route[0] != 'lookup' and not c.delivery_ready
++    assert c.published != 'старый ответ'
++
++def test_a_closing_empties_only_the_fields_it_names_through_the_slot(tmp_path):
++    c = _controller(tmp_path)
++    _said(c, 'u1', 'Почему меняются времена года?')
++    c.held_source = 'x'
++    c.grounded = True
++    c.slot.close('held_source')
++    assert c.held_source is None and c.grounded is True and c.question_id == 'u1'
++    c.slot.close('question_id', 'grounded')
++    assert c.question_id is None and c.grounded is False
++
++def test_the_search_of_a_question_carries_its_ticket_and_a_newer_question_makes_it_stale(tmp_path):
++    c = _controller(tmp_path)
++    actions = _said(c, 'u1', 'Почему меняются времена года?')
++    lookups = [a for a in actions if a['type'] == 'lookup']
++    assert lookups and lookups[0]['ticket'] == c.slot.ticket and not c.ticket_stale(lookups[0]['ticket'])
++    old = lookups[0]['ticket']
++    _said(c, 'u2', 'Сколько будет сорок на два?')
++    assert c.ticket_stale(old), 'the owner drops what carries the ticket of the question that was replaced'
++    assert not c.ticket_stale(c.slot.ticket) and c.ticket_stale(None) and c.ticket_stale(('u2', 99))
++
++def test_an_answer_of_a_replaced_question_is_never_voiced():
++    """U62: the model's answer to the first question arrives after the second one was opened: it is not voiced, the second one's is."""
++    logging.disable(logging.CRITICAL)
++    world = S.World()
++    try:
++        world.feed(S.turn_created('u1', 'user', 'Почему'))
++        world.feed(S.turn_done('u1', 'user', 'Почему меняются времена года'))
++        world.feed(S.turn_created('a_old', 'assistant', 'Времена года'))      # the cloud begins the answer to the first question (the turn is its)
++        world.advance(0.3)
++        world.feed(S.turn_created('u2', 'user', 'Сколько'))
++        world.feed(S.turn_done('u2', 'user', 'Сколько будет сорок на два'))
++        world.feed(S.turn_done('a_old', 'assistant', 'Времена года меняются из-за наклона земной оси.'))
++        world.advance(0.5)
++        world.feed(S.turn_created('a_new', 'assistant', 'Восемь'))
++        world.feed(S.turn_done('a_new', 'assistant', 'Восемьдесят.'))
++        world.advance(6.0)
++        voiced = ' '.join(_voiced(world))
++        assert 'Восемьдесят' in voiced, voiced
++        assert 'наклон' not in voiced.lower(), voiced
++    finally:
++        world.close()
++        logging.disable(logging.NOTSET)
++
++def test_a_question_the_cloud_s_final_took_back_is_no_topic_of_the_next_follow_up(call):
++    """round-11 red (test_h4_ear_first::test_nor_the_topic_of_a_follow_up[none]): the ear opened «в каком году было крещение руси», the final said it was no question (revised, nothing heard): «А почему?» is asked of nothing."""
++    from test_h4_ear_first import final, overruled, TICK
++    rig = call(fast_text='on', ear_release='on')
++    overruled(rig)
++    rig.job_says(len(rig.fake.runs) - 1, '—')
++    rig.job_ends(len(rig.fake.runs) - 1)
++    rig.w.feed(S.turn_created('u5', 'user', ''))
++    final(rig, 'u5', 'А почему?', after=TICK)
++    assert 'крещение' not in str(rig.c.lookup_query), rig.c.lookup_query
+diff --git a/echo_sync/cm_question.py b/echo_sync/cm_question.py
+index 199cc70d..8cbcccae 100644
+--- a/echo_sync/cm_question.py
++++ b/echo_sync/cm_question.py
+@@ -8,7 +8,127 @@ from .cm_base import (CORRECTION, DICTATION_KEEP_SESSIONS, Decision, EAR_ASK_HOL
+     quick_stated, same_question, strip_fillers, waiting_portion, wide_refusal, word_problem)
+ 
+ 
++class QuestionSlot:
++    """U39 / U94.4 / U62: the ONE object a question lives in. Its fields (``FIELDS``) were 59 attributes of the controller, set by an opening in one place and cleared by closings in six others,
++    each clearing another set; now they are slots of this object (``SlotField`` on the controller reads and writes them, so a reader outside does not change). ``open`` is the only way a question is
++    born: every field of ``EMPTY`` takes its empty value and the ones the opening knows are set, the ``version`` of the slot moves; ``close`` is the only way fields are emptied (the closings of ``ACTS`` name
++    which). A TICKET is ``(question id, version)``: what an answer, a search or a sound was made for; ``stale`` is true for every ticket but the one standing now. The values of ``EMPTY`` are factories: a
++    new question never gets the old question's list or set."""
++    EMPTY={'held_source':lambda:None,'unsettled':lambda:None,'settled_segment':lambda:None,'grounded':lambda:False,'sources':list,'published':lambda:'','revision':lambda:None,'source_id':lambda:None,
++           'answer_marker':lambda:'','lead_said':lambda:'','context_requested':lambda:False,'delivery_ready':lambda:False,'delivered_at':lambda:None,'context_appended_at':lambda:None,
++           'delivery_anchors':dict,'delivered_transport':lambda:None,'source_segment_id':lambda:None,'source_segment_prefix':lambda:'','closed_source_segments':set,'pending_restart':lambda:None,
++           'segment_offsets':dict,'restart_base':lambda:None,'restarts':lambda:0,'corrected':lambda:False,'joined_segments':set,'candidate':lambda:None,'local_answer':lambda:False,
++           'refused_attempt':lambda:None,'fast_turn':lambda:None,'fast_done':lambda:False,'fast_said':lambda:'','fast_route':lambda:('model',{}),'fast_tail':lambda:None,'fast_mark':lambda:None,
++           'first_since':lambda:None,'first_hold_from':lambda:None,'lookup_served':lambda:False,'search_refused':lambda:False,'refused_lookup':lambda:False,'source_missing':lambda:False}
++    # the fields only a closing / an opening that knows them sets; their value before any question
++    HELD={'question_id':None,'question_text':'','question_part':'','question_reason':'','question_kind':None,'question_tail':'','question_clock':None,'fast_topic':None,'direct_content':False,
++          'fast_asked':None,'fast_played':None,'fast_text':'','delegation_id':None,'lookup_query':'','lookup_topic':'','suspended':None,'abandon':None,'_answer':None}
++    # what a closing of ``ACTS`` leaves in the fields it names (the table ``ControlledMedia.ACT_EMPTY`` had); test_m2_open locks that the two agree until that table is gone
++    CLOSED={'question_id':None,'grounded':False,'held_source':None,'unsettled':None,'settled_segment':None,'refused_attempt':None,'candidate':None,'abandon':None,'suspended':None,'_answer':None}
++    FIELDS=frozenset(EMPTY)|frozenset(HELD)
++
++    def __init__(self):
++        self.version=0
++        self.values={name:make() for name,make in self.EMPTY.items()}
++        self.values.update(self.HELD)
++
++    def open(self,**given):
++        """A question is born: the version moves, every field of ``EMPTY`` is empty, ``given`` (the fields the opening knows) is set. The one opening."""
++        unknown=set(given)-self.FIELDS
++        if unknown:raise KeyError(f'not a field of the question: {sorted(unknown)}')
++        self.version+=1
++        for name,make in self.EMPTY.items():self.values[name]=make()
++        self.values.update(given)
++        return self.ticket
++
++    def close(self,*names):
++        """The listed fields are emptied as the closing of the question says (``CLOSED``); nothing else is touched."""
++        for name in names:self.values[name]=self.CLOSED[name]
++
++    @property
++    def ticket(self):
++        return (self.values['question_id'],self.version)
++
++    def stale(self,ticket):
++        """Is ``ticket`` of another question, or another version of the slot, than stands now? A ticket that is not a pair is stale."""
++        return not (isinstance(ticket,tuple) and len(ticket)==2 and tuple(ticket)==self.ticket)
++
++
++class SlotField:
++    """A field of the controller that lives in its ``QuestionSlot``: reading and writing it as an attribute (``self.question_id``) reaches the slot, so no reader changes."""
++    def __set_name__(self,owner,name):self.name=name
++    def __get__(self,obj,owner=None):
++        return self if obj is None else obj.slot.values[self.name]
++    def __set__(self,obj,value):
++        obj.slot.values[self.name]=value
++
++
++def _slot_of(self):
++    slot=self.__dict__.get('_slot')
++    if slot is None:slot=self.__dict__['_slot']=QuestionSlot()
++    return slot
++
++
+ class QuestionMixin:
++    slot=property(_slot_of)      # U39: the question's own object (``QuestionSlot``); the fields below are its slots
++    _answer=SlotField()
++    abandon=SlotField()
++    answer_marker=SlotField()
++    candidate=SlotField()
++    closed_source_segments=SlotField()
++    context_appended_at=SlotField()
++    context_requested=SlotField()
++    corrected=SlotField()
++    delegation_id=SlotField()
++    delivered_at=SlotField()
++    delivered_transport=SlotField()
++    delivery_anchors=SlotField()
++    delivery_ready=SlotField()
++    direct_content=SlotField()
++    fast_asked=SlotField()
++    fast_done=SlotField()
++    fast_mark=SlotField()
++    fast_played=SlotField()
++    fast_route=SlotField()
++    fast_said=SlotField()
++    fast_tail=SlotField()
++    fast_text=SlotField()
++    fast_topic=SlotField()
++    fast_turn=SlotField()
++    first_hold_from=SlotField()
++    first_since=SlotField()
++    grounded=SlotField()
++    held_source=SlotField()
++    joined_segments=SlotField()
++    lead_said=SlotField()
++    local_answer=SlotField()
++    lookup_query=SlotField()
++    lookup_served=SlotField()
++    lookup_topic=SlotField()
++    pending_restart=SlotField()
++    published=SlotField()
++    question_clock=SlotField()
++    question_id=SlotField()
++    question_kind=SlotField()
++    question_part=SlotField()
++    question_reason=SlotField()
++    question_tail=SlotField()
++    question_text=SlotField()
++    refused_attempt=SlotField()
++    refused_lookup=SlotField()
++    restart_base=SlotField()
++    restarts=SlotField()
++    revision=SlotField()
++    search_refused=SlotField()
++    segment_offsets=SlotField()
++    settled_segment=SlotField()
++    source_id=SlotField()
++    source_missing=SlotField()
++    source_segment_id=SlotField()
++    source_segment_prefix=SlotField()
++    sources=SlotField()
++    suspended=SlotField()
++    unsettled=SlotField()
+     def _begin_call(self):
+         """F3 (the owner's call of 3 Nov 09:55): a NEW call starts clean. The phone's session id is one constant for every call, so the call opened
+         at «revision=13 index=1» - a portion an earlier call had left waiting - and its first words were judged against that portion (the verdict was
+@@ -222,26 +342,19 @@ class QuestionMixin:
+         if utterance:self._act('supersede','utterance_continued')
+         else:self._act('supersede','new_question')
+         self.said_lately.append(next_question)
+-        self.question_id=tid;self.question_text=next_question;self.question_part=part;self.question_reason=decision.reason;self.question_kind=decision.kind
+-        self.question_tail=turn['text'] if everything or (decision.reason=='corrected_request' and asked!=turn['text']) else ''
+-        self.question_clock=self.clock();self.held_source=None;self.unsettled=None;self.settled_segment=None
++        # U39: the question is born by ONE act on its slot: every field of the question that is emptied on opening is emptied there (``QuestionSlot.EMPTY``), the ones this opening knows are set; its ticket is (id, version).
++        self.slot.open(question_id=tid,question_text=next_question,question_part=part,question_reason=decision.reason,question_kind=decision.kind,question_clock=self.clock(),
++                       question_tail=turn['text'] if everything or (decision.reason=='corrected_request' and asked!=turn['text']) else '')
+         history=(self.state() or {}).get('history',())
+         # The route is decided on what was asked. A tail that is only an elliptical follow-up («а почему?») still inherits the lookup of
+         # the exchange before (needs_verification looks at the history for it), which the whole utterance no longer is.
+         self.direct_content=(self.lookup_policy=='required' and (self.public_lookup_allowed(part) or (self.cloud_form and word_problem(part)))      # c25-b: a word problem's «у меня» is nobody's affair
+                              and (bool(quick_answer(part)) or not (needs_verification(part,history) or (bool(everything) and needs_verification(asked,history)) or (self.fast_call and needs_current_data(part,history)))))     # W13 item 6: what the code works out (quick_math) is no search; H6 item 1: data that changes has no memory route (n1_04 step 10)
+-        self.grounded=False;self.sources=[];self.published='';self.revision=None;self.source_id=None;self.answer_marker='';self.lead_said=''
+-        self.context_requested=False;self.delivery_ready=False;self.delivered_at=None;self.context_appended_at=None
+-        self.delivery_anchors={}
+-        self.delivered_transport=None
+-        self.source_segment_id=None;self.source_segment_prefix='';self.closed_source_segments=set()
+-        self.pending_restart=None;self.segment_offsets={};self.restart_base=None;self.restarts=0;self.corrected=False
+-        self.joined_segments=set();self.candidate=None;self.local_answer=False;self.refused_attempt=None
+         self.fast_asked=(tid,job) if job and self.direct_content else None
+-        self.fast_turn=None;self.fast_done=False;self.fast_said='';self.fast_played=self.fast_in_play() if self.fast_on else None;self.fast_route=('model',{})
+-        self.fast_text=context.question if context is not None else asked if everything else self._unglued(next_question,before);self.fast_tail=None;self.fast_mark=None;self.first_since=None;self.first_hold_from=None
++        self.fast_played=self.fast_in_play() if self.fast_on else None
++        self.fast_text=context.question if context is not None else asked if everything else self._unglued(next_question,before)
+         self.delegation_id=self.early_delegations.pop(tid,None)
+-        self.lookup_query=lookup_question;self.lookup_served=False;self.search_refused=False;self.refused_lookup=False;self.source_missing=False
++        self.lookup_query=lookup_question
+         self.blocked.update(t['id'] for t in self.ledger.history() if t['role']=='assistant')
+         if pieces:self._adopt_reply(pieces,tid)
+         # The base reads the words as they were said: «а двадцать седьмая?» is a follow-up by its «а».
+@@ -261,7 +374,7 @@ class QuestionMixin:
+             served=self._delegated_lookup() if self.delegation_id else []
+             return cut+[{'type':'route','route':'model_knowledge'}]+self._fast_release('model')+served+self._lead_cue(turn)
+         private=self.fast_private and not self._split_after(tid) and not self.public_lookup_allowed(part) and not needs_verification(part,history) and not (self.fast_call and needs_current_data(part,history))      # G38 cut 3 (after G32): the gate refuses its lookup at once and ``no_search`` releases the job: the one prepared stays; c24-b: not when the cloud opened a turn after it (seed 1029: «Нет, не 40, а 50.» got the job of the question before, A7)
+-        return cut+[{'type':'lookup','epoch':self.epoch,'question':part,'lookup_question':lookup_question,'input_turn_id':tid}]+([] if private else self._fast_drop())
++        return cut+[{'type':'lookup','epoch':self.epoch,'ticket':self.slot.ticket,'question':part,'lookup_question':lookup_question,'input_turn_id':tid}]+([] if private else self._fast_drop())
+     def _drop_question(self,basis=None):
+         """Whatever is in flight for the current question stops being anybody's answer: a later text of it is never cued (rule 6). night-gate: the row ``drop_question`` of the gate;
+         returns what the transport is told (the cut), for the callers that hand it on."""
+@@ -286,6 +399,9 @@ class QuestionMixin:
+         self.published='';self.revision=None;self.source_id=None;self.refused_attempt=None;self.lead_said='';self.first_since=None;self.first_hold_from=None
+         self.fast_asked=None;self.fast_done=False;self.fast_said='';self.fast_text=asked;self.question_clock=self.clock()
+         return cut+self._fast_release(self.fast_route[0],**self.fast_route[1])
++    def ticket_stale(self,ticket):
++        """U62: is ``ticket`` (what an answer, a search or a sound carries: the question id and the slot's version it was made for) of a question that is no longer the one standing? The owner drops what it carries."""
++        return self.slot.stale(ticket)
+     def _nothing_confirmed(self):
+         """Has the listener confirmed nothing of the answer of the current question: its first portion still waits?"""
+         state=self.state()
+diff --git a/echo_sync/followup.py b/echo_sync/followup.py
+index 2742aa46..3ef67425 100644
+--- a/echo_sync/followup.py
++++ b/echo_sync/followup.py
+@@ -382,8 +382,11 @@ def asked_of(state):
+     """The questions of the engine's ``state``, oldest first: its history and the question in play when the history has not got it yet."""
+     if not isinstance(state, dict):
+         return []
+-    asked = [str(entry.get('question') or '') for entry in state.get('history') or () if isinstance(entry, dict)]
+-    if state.get('question') and (not asked or asked[-1] != state.get('question')):
++    entries = [entry for entry in state.get('history') or () if isinstance(entry, dict)]
++    # a question the ear opened and the cloud's final took back («revised», nothing of its answer heard) was never asked: it is no topic of a follow-up
++    void = {str(entry.get('question') or '') for entry in entries if entry.get('status') == 'revised' and not entry.get('spoken')}
++    asked = [str(entry.get('question') or '') for entry in entries if str(entry.get('question') or '') not in void]
++    if state.get('question') and state['question'] not in void and (not asked or asked[-1] != state.get('question')):
+         asked.append(str(state['question']))
+     return asked
+ 

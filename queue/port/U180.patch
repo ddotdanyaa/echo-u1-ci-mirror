@@ -1,0 +1,315 @@
+diff --git a/tests/test_card_port_u180_1_i11_chain.py b/tests/test_card_port_u180_1_i11_chain.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_card_port_u180_1_i11_chain.py
+@@ -0,0 +1,78 @@
++# Перенос U180: тесты из tests/test_i11_chain.py (коммит d4d89428 старой линии factory/night-20261119, 21.11); старые тесты файла не дублируются.
++"""I11 (U180, U182, U131, U69, W21, W02): the chain requirement -> ID -> commit -> test -> SHA and the owner's words -> ID, on a small git repo built in tmp_path.
++A tool test, not a call: it has no ControlledMedia (the tool reads files and git, it does not decide a reply)."""
++import subprocess
++from pathlib import Path
++
++from tools import backlog_register, id_query
++
++BACKLOG = """| ID | кто | задача | пр. | состояние |
++|---|---|---|---|---|
++| U10 | ж | **задача один** | P0 | сделано: коммит и тест | **Как сказал владелец:** [16.11 07:09] «сделай»
++| U11 | ж | **задача два** | P1 | открыто |
++| U12 | ж | **задача три** | P1 | открыто |
++| U13 | ж | **задача четыре** | P2 | закрыто | 
++"""
++WORDS = """# Слова
++## ⟦владелец⟧ 2026-11-16 07:09:10 · сессия x
++
++сделай задачу один, длинный текст сообщения владельца без номера
++
++## ⟦владелец⟧ 2026-11-16 08:00:00 · сессия x
++
++как там U12 и когда будет готово, скажи пожалуйста подробно
++
++## ⟦владелец⟧ 2026-11-16 09:00:00 · сессия x
++
++длинное сообщение без единого номера задачи, которое нигде не связано с очередью
++"""
++
++
++def _git(root, *args):
++    subprocess.run(['git', '-C', str(root), '-c', 'user.name=t', '-c', 'user.email=t@t', *args], check=True, capture_output=True)
++
++
++def _repo(tmp_path):
++    (tmp_path / 'tests').mkdir()
++    (tmp_path / 'tests' / 'test_u10.py').write_text('# U10 green through the controller\n', encoding='utf-8')
++    (tmp_path / 'notes.md').write_text('U11 is only mentioned here\n', encoding='utf-8')
++    (tmp_path / 'BACKLOG_ECHO.md').write_text(BACKLOG, encoding='utf-8')
++    (tmp_path / 'OWNER_WORDS.md').write_text(WORDS, encoding='utf-8')
++    _git(tmp_path, 'init', '-q')
++    _git(tmp_path, 'add', '-A')
++    _git(tmp_path, 'commit', '-q', '-m', 'U10, U13: first thing')
++    _git(tmp_path, 'commit', '-q', '--allow-empty', '-m', 'wave: look at U11 later')
++    return tmp_path
++
++
++def test_index_and_commits_split_close_from_mention(tmp_path):
++    root = _repo(tmp_path)
++    idx = id_query.index(root)
++    assert idx['U10']['tests'] == ['tests/test_u10.py']
++    assert 'notes.md' in idx['U11']['files']
++    log = id_query.commits(root)
++    closing = {i for c in log for i in c['closes']}
++    assert closing == {'U10', 'U13'}
++    assert any('U11' in c['mentions'] and not c['closes'] for c in log)
++
++
++def test_chain_names_the_first_missing_link_and_links_words(tmp_path):
++    root = _repo(tmp_path)
++    ch = backlog_register.chain(root=root, backlog=root / 'BACKLOG_ECHO.md', owner_words=root / 'OWNER_WORDS.md')
++    by = {r['id']: r for r in ch['ids']}
++    assert by['U10']['broken'] is None and by['U10']['commits'] and by['U10']['tests'] and by['U10']['words'] == ['16.11 07:09']
++    assert by['U11']['broken'] == 'words'
++    assert by['U12']['words'] == ['16.11 08:00']          # named in the text of the message
++    assert by['U12']['broken'] == 'commit'
++    assert by['U11']['mentions']                          # a mention in a commit is not a closing commit
++    assert by['U13']['closed'] and by['U13']['closed_without_proof']      # closed by the row, a commit but no test
++    assert ch['owner_words'] == {'messages': 3, 'long_without_id': 1}
++
++
++def test_unknown_words_file_is_not_no(tmp_path):
++    root = _repo(tmp_path)
++    (root / 'OWNER_WORDS.md').unlink()
++    ch = backlog_register.chain(root=root, backlog=root / 'BACKLOG_ECHO.md', owner_words=root / 'missing.md')
++    assert ch['owner_words'] is None
++    assert all(r['stages']['words'] is None for r in ch['ids'])
++    assert 'неизвестна' in backlog_register.render_chain(ch)
+diff --git a/tools/backlog_register.py b/tools/backlog_register.py
+index 4daa5671..4969c637 100644
+--- a/tools/backlog_register.py
++++ b/tools/backlog_register.py
+@@ -399,6 +399,118 @@ def render_reconcile(rc):
+     return '\n'.join(out) + '\n'
+ 
+ 
++# ---- I11 (U180, U182, U131, U69, W21, W02): requirement -> ID -> commit -> test -> SHA, and the owner's words -> ID ----
++CHAIN_CLOSED = ('сделано', 'выполнено', 'закрыто', 'заменено', 'дубль', 'отклонено', 'отложено')
++ROW_ID = re.compile(r'^\|\s*([A-ZА-Я]{1,2}\d+(?:[.-]\d+)*)\s*\|')
++OWNER_HEAD = re.compile(r'^## ⟦владелец⟧ (\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d):\d\d')
++QUOTE_TIME = re.compile(r'\[(\d{1,2})\.(\d{2})\s+(\d{1,2}):(\d{2})')
++OWNER_WORDS_CANDIDATES = (ROOT / 'OWNER_WORDS.md', ROOT.parent / 'U1' / '05_WORK' / 'OWNER_WORDS.md', Path('C:/УСТРОЙСТВО 1/U1/05_WORK/OWNER_WORDS.md'))
++
++
++def chain_backlog(path):
++    """{id: {'line', 'closed', 'priority', 'quotes': {'dd.mm hh:mm'}}} from the rows `| ID | ...` of BACKLOG_ECHO.md. First row of an ID is its main row; later rows (stubs of other tables) only add quotes.
++    closed = a cell after the second one starts with a closing word (the count_open.py rule): a heuristic, not a verdict."""
++    rows = {}
++    for n, line in enumerate(Path(path).read_text(encoding='utf-8', errors='replace').splitlines(), 1):
++        m = ROW_ID.match(line)
++        if not m:
++            continue
++        cells = _cells(line)
++        quotes = {'%02d.%s %02d:%s' % (int(d), mo, int(h), mi) for d, mo, h, mi in QUOTE_TIME.findall(line)}
++        row = rows.get(m.group(1))
++        if row is None:
++            closed = any(c.lower().lstrip('*_ ').startswith(CHAIN_CLOSED) for c in cells[2:])
++            prio = next((c for c in cells[2:6] if re.fullmatch(r'P[0-3]', c)), '')
++            rows[m.group(1)] = {'line': n, 'closed': closed, 'priority': prio, 'quotes': quotes}
++        else:
++            row['quotes'] |= quotes
++    return rows
++
++
++def chain_owner_words(path):
++    """[{'at': 'dd.mm hh:mm', 'len': chars, 'ids': set}] for every message of the owner's words file (a header `## ⟦владелец⟧ date time`)."""
++    from tools import id_query
++    msgs, cur, body = [], None, []
++
++    def flush():
++        if cur is not None:
++            text = '\n'.join(body)
++            cur['len'], cur['ids'] = len(text.strip()), set(id_query.ids_in(text))
++            msgs.append(cur)
++    for line in Path(path).read_text(encoding='utf-8', errors='replace').splitlines():
++        h = OWNER_HEAD.match(line)
++        if h:
++            flush()
++            cur, body = {'at': '%s.%s %s:%s' % (h.group(3), h.group(2), h.group(4), h.group(5))}, []
++        elif cur is not None:
++            body.append(line)
++    flush()
++    return msgs
++
++
++def chain(root=None, backlog=None, owner_words=None, only=None):
++    """The chain per ID. Stages: row (the requirement has a row), words (an owner's message names it, or the row quotes a message minute that exists), commit (a commit of the log closes it by the subject prefix `<ID>: `),
++    test (a file of tests/ mentions it: a mention, not a pass; a pass is only a cloud run), sha. `broken` = the first stage that is missing. words = None when the words file is not found: unknown, not «no»."""
++    from tools import id_query
++    root = Path(root or ROOT)
++    rows = chain_backlog(backlog or root / 'BACKLOG_ECHO.md')
++    ow_path = Path(owner_words) if owner_words else next((p for p in OWNER_WORDS_CANDIDATES if p.exists()), None)
++    msgs = chain_owner_words(ow_path) if ow_path and Path(ow_path).exists() else None
++    ids = sorted(rows) if only is None else list(only)
++    idx = id_query.index(root, set(ids))
++    log = id_query.commits(root)
++    by_commit, by_mention = {}, {}
++    for c in log:
++        for i in c['closes']:
++            by_commit.setdefault(i, []).append(c['sha'][:10])
++        for i in c['mentions']:
++            by_mention.setdefault(i, []).append(c['sha'][:10])
++    words_of, loose = {}, 0
++    if msgs is not None:
++        for m in msgs:
++            linked = {i for i in m['ids'] if i in rows} | {i for i, r in rows.items() if m['at'] in r['quotes']}
++            for i in linked:
++                words_of.setdefault(i, []).append(m['at'])
++            if not linked and m['len'] >= 40:
++                loose += 1
++    res = []
++    for i in ids:
++        r = rows.get(i)
++        tests = sorted(idx.get(i, {}).get('tests', []))
++        cm = by_commit.get(i, [])
++        words = None if msgs is None else sorted(set(words_of.get(i, [])))
++        st = {'row': r is not None, 'words': None if words is None else bool(words), 'commit': bool(cm), 'test': bool(tests)}
++        broken = next((k for k in ('row', 'words', 'commit', 'test') if st[k] is False), None)
++        res.append({'id': i, 'row_line': r['line'] if r else None, 'closed': bool(r and r['closed']), 'priority': r['priority'] if r else '', 'stages': st, 'broken': broken,
++                    'words': words or [], 'commits': cm, 'mentions': [s for s in by_mention.get(i, []) if s not in cm], 'tests': tests,
++                    'closed_without_proof': bool(r and r['closed'] and not (cm and tests))})
++    return {'head': next(iter(log), {}).get('sha', ''), 'ids': res, 'owner_words': None if msgs is None else {'messages': len(msgs), 'long_without_id': loose}, 'owner_words_path': str(ow_path) if ow_path else None}
++
++
++def render_chain(ch, show=None):
++    ids = ch['ids']
++    rows = [r for r in ids if r['row_line'] is not None]
++    lines = ['# Цепочка требование → ID → коммит → тест → SHA (U180, I11)', '',
++             'Голова: %s. Звено «тест» = файл `tests/` называет ID (упоминание, не проход: проход даёт только облачный прогон). Закрытость строки — по эвристике `count_open.py` [предположительно].' % (ch['head'][:10] or 'нет git'), '']
++    brk = {}
++    for r in rows:
++        brk[r['broken'] or 'цепочка цела'] = brk.get(r['broken'] or 'цепочка цела', 0) + 1
++    lines.append('ID со строкой в бэклоге: %d; закрыто по строке: %d; закрыто без коммита и теста: %d.' % (len(rows), sum(r['closed'] for r in rows), sum(r['closed_without_proof'] for r in rows)))
++    lines.append('Где обрывается цепочка (первое отсутствующее звено): ' + ', '.join('%s %d' % kv for kv in sorted(brk.items())) + '.')
++    ow = ch['owner_words']
++    lines.append('Слова владельца: %s.' % ('файл не найден: связь слов с ID неизвестна (не «нет»)' if ow is None else '%d сообщений, из них длиннее 40 знаков и без единого ID %d (ID нет ни в тексте, ни по времени цитаты бэклога)' % (ow['messages'], ow['long_without_id'])))
++    lines += ['', '| ID | пр. | закрыт | слова | коммит | тест | обрыв | SHA |', '|---|---|---|---|---|---|---|---|']
++    pick = [r for r in ids if (show is None or r['id'] in show)] if show else [r for r in rows if r['closed_without_proof']]
++    yn = {True: 'да', False: 'нет', None: 'н/д'}
++    for r in pick:
++        st = r['stages']
++        lines.append('| %s | %s | %s | %s | %s | %s | %s | %s |' % (r['id'], r['priority'] or '-', yn[r['closed']], yn[st['words']] + (' %d' % len(r['words']) if r['words'] else ''), yn[st['commit']],
++                                                                  yn[st['test']] + (' %d' % len(r['tests']) if r['tests'] else ''), r['broken'] or '-', ','.join(r['commits'][:3]) or '-'))
++    lines.append('')
++    lines.append('Показаны: %s.' % ('заданные ID' if show else 'закрытые строки без коммита или теста; полный список — `--chain-json`'))
++    return '\n'.join(lines) + '\n'
++
++
+ def main(argv=None):
+     ap = argparse.ArgumentParser()
+     ap.add_argument('--md')
+@@ -406,7 +518,21 @@ def main(argv=None):
+     ap.add_argument('--run-tests', metavar='PATH')
+     ap.add_argument('--reconcile', metavar='PATH')
+     ap.add_argument('--only', help='with --run-tests: only these test files, k,k; the rest of the table is kept')
++    ap.add_argument('--chain', nargs='?', const='-', metavar='PATH', help='I11/U180: requirement -> ID -> commit -> test -> SHA and the owner words -> ID; the table to PATH (- = stdout)')
++    ap.add_argument('--chain-json', metavar='PATH', help='the whole chain, every ID, as json')
++    ap.add_argument('--ids', help='with --chain: only these IDs, k,k')
++    ap.add_argument('--backlog', help='with --chain: path of BACKLOG_ECHO.md (default: the one of the checkout)')
++    ap.add_argument('--owner-words', help='with --chain: path of OWNER_WORDS.md (default: the first one found)')
+     a = ap.parse_args(argv)
++    if a.chain or a.chain_json:
++        only = [x for x in re.split(r'[,\s]+', a.ids) if x] if a.ids else None
++        ch = chain(backlog=a.backlog, owner_words=a.owner_words, only=only)
++        if a.chain_json:
++            Path(a.chain_json).write_text(json.dumps(ch, ensure_ascii=False, indent=1), encoding='utf-8', newline=chr(10))
++        if a.chain:
++            text = render_chain(ch, show=set(only) if only else None)
++            (sys.stdout.reconfigure(encoding='utf-8'), sys.stdout.write(text)) if a.chain == '-' else Path(a.chain).write_text(text, encoding='utf-8', newline=chr(10))
++        return
+     if a.run_tests:
+         run_tests(a.run_tests, only=a.only.split(',') if a.only else None)
+     if a.reconcile:
+diff --git a/tools/id_query.py b/tools/id_query.py
+index 2fe48310..f40678cb 100644
+--- a/tools/id_query.py
++++ b/tools/id_query.py
+@@ -1,11 +1,13 @@
+ """U24: a query by a backlog ID (U78, N158, E33, W03, R31-4, E05.1) gives the files that mention it and the tests among them: ``python tools/id_query.py U78 [U29 ...] [--json]``.
+ The ID is a whole token: not glued to a word char, a dash or a dot before it, and not followed by a word char, a dash or ``.digit`` (``E05`` misses ``E05.1``, ``R31`` misses ``R31-4``; ``E05.`` at a sentence end still hits).
+-Tests are the matching paths under ``tests/``, files are the other matching text files. Scans git-tracked files (``git ls-files``), os.walk when root is not a git repo. Standard library only."""
++Tests are the matching paths under ``tests/``, files are the other matching text files. Scans git-tracked files (``git ls-files``), os.walk when root is not a git repo. Standard library only.
++I11 (U180, U131): ``index(root)`` is the same answer for every ID in ONE pass over the files; ``commits(root)`` reads ``git log`` and says which commits name an ID in the subject prefix (``U15, U38: ...`` closes U15 and U38) and which only mention it; ``--commits`` prints them. A mention is a link, not a proof that a test passes: only a cloud run proves that."""
+ import argparse
+ import json
+ import os
+ import re
+ import subprocess
++import sys
+ from pathlib import Path
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+@@ -35,6 +37,42 @@ def _text(path):
+     return None if b'\0' in data[:8192] else data.decode('utf-8', 'replace')
+ 
+ 
++TOKEN = re.compile(r'(?<![\w.-])([A-ZА-Я]{1,2}\d+(?:[.-]\d+)*)(?![\w-]|\.\w)')
++
++
++def ids_in(text):
++    """Every ID token of a text, with the same whole-token rule as pattern()."""
++    return TOKEN.findall(text)
++
++
++def index(root, only=None):
++    """{id: {'files': [...], 'tests': [...]}} for every ID token (or only the ones in `only`), one pass over the tracked files."""
++    root, out = Path(root), {}
++    for rel in _paths(root):
++        text = _text(root / rel)
++        if text is None:
++            continue
++        key = 'tests' if rel.startswith('tests/') else 'files'
++        for i in set(TOKEN.findall(text)):
++            if only is None or i in only:
++                out.setdefault(i, {'files': [], 'tests': []})[key].append(rel)
++    return out
++
++
++def commits(root):
++    """[{sha, subject, closes, mentions}]: `closes` = IDs in the subject prefix before the first colon, `mentions` = IDs anywhere in the subject. [] when root is not a git repo."""
++    try:
++        raw = subprocess.run(['git', '-C', str(root), 'log', '--format=%H%x1f%s'], capture_output=True, check=True).stdout.decode('utf-8', 'replace')
++    except (OSError, subprocess.CalledProcessError):
++        return []
++    res = []
++    for line in raw.splitlines():
++        sha, _, subj = line.partition('\x1f')
++        prefix = subj.split(':', 1)[0] if ':' in subj else ''
++        res.append({'sha': sha, 'subject': subj, 'closes': sorted(set(TOKEN.findall(prefix))), 'mentions': sorted(set(TOKEN.findall(subj)))})
++    return res
++
++
+ def query(root, id):
+     root, rx = Path(root), pattern(id)
+     files, tests = [], []
+@@ -50,8 +88,15 @@ def main(argv=None):
+     ap = argparse.ArgumentParser(description='U24: files and tests that mention backlog IDs')
+     ap.add_argument('ids', nargs='+')
+     ap.add_argument('--json', action='store_true')
++    ap.add_argument('--commits', action='store_true', help='add the commits that name the ID in the subject')
+     a = ap.parse_args(argv)
++    if hasattr(sys.stdout, 'reconfigure'):
++        sys.stdout.reconfigure(encoding='utf-8')
+     res = [query(ROOT, i) for i in a.ids]
++    if a.commits:
++        log = commits(ROOT)
++        for r in res:
++            r['commits'] = [{'sha': c['sha'][:10], 'subject': c['subject'], 'closes': r['id'] in c['closes']} for c in log if r['id'] in c['mentions']]
+     if a.json:
+         print(json.dumps(res, ensure_ascii=False, indent=1))
+         return 0
+@@ -61,6 +106,8 @@ def main(argv=None):
+             print('  ' + p)
+         for p in r['tests']:
+             print('  [тест] ' + p)
++        for c in r.get('commits', []):
++            print('  [коммит%s] %s %s' % (' закрывает' if c['closes'] else '', c['sha'], c['subject']))
+     return 0
+ 
+ 

@@ -1,0 +1,18 @@
+{
+ "card_id": "PORT-U141",
+ "source_row": "ROW-U141",
+ "title": "U141: перенести готовую правку 21.11 на claude/one",
+ "description": "Строка U141: Письменный режим: цикл повтора порции, пока владелец пишет; различать «пишу» и «говорю» по речи, без команд. Правка уже сделана 21.11 на старой линии (коммит 66b5c308: commit closed the row (triage proof)) с охранным тестом на настоящем ControlledMedia. Перенести то же поведение на текущую claude/one.",
+ "details": "Патч: queue/port/U141.patch (код echo_sync/tools/scripts из 66b5c308; тесты 21.11 перенесены в новые файлы tests/test_card_port_u141_1_fn_4_04a.py tests/test_card_port_u141_2_fn_5_05a.py tests/test_card_port_u141_3_h25_paper.py tests/test_card_port_u141_4_u18_record_wiring.py). Не перенесено (станок не пускает правку общих тестов и помощников): tests/registry/_h3.py; tests/registry/_h4.py; tests/registry/test_fn_1_02.py (только правки старых тестов); tests/registry/test_fn_1_03.py (только правки старых тестов); tests/registry/test_fn_1_04.py (только правки старых тестов); tests/registry/test_fn_2_01.py (только правки старых тестов); tests/registry/test_fn_2_02.py (только правки старых тестов); tests/registry/test_fn_2_03.py (только правки старых тестов); tests/registry/test_fn_2_04.py (только правки старых тестов); tests/registry/test_fn_2_05.py (только правки старых тестов); tests/registry/test_fn_2_06.py (только правки старых тестов); tests/registry/test_fn_2_07.py (только правки старых тестов); tests/registry/test_fn_2_08.py (только правки старых тестов); tests/registry/test_fn_2_11.py (только правки старых тестов); tests/registry/test_fn_2_12.py (только правки старых тестов); tests/registry/test_fn_2_13.py (только правки старых тестов); tests/test_cl2_settings.py (только правки старых тестов); tests/test_d0811_a_asleep.py (только правки старых тестов); tests/test_h28_classes.py (только правки старых тестов); tests/test_u141_writing_cycle.py (только правки старых тестов); tests/test_u17_policy.py (только правки старых тестов); tests/test_u20_timer_policy.py (только правки старых тестов); tests/test_x_cap_wiring.py (только правки старых тестов); tests/verify/portion/test_v_F9.py (только правки старых тестов).",
+ "patch": "queue/port/U141.patch",
+ "testStrategy": "Тесты tests/test_card_port_u141_1_fn_4_04a.py tests/test_card_port_u141_2_fn_5_05a.py tests/test_card_port_u141_3_h25_paper.py tests/test_card_port_u141_4_u18_record_wiring.py - перенесённые охранные тесты 21.11: зелёные после правки; тесты не ослаблять.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "port",
+ "round": 0,
+ "target": "claude/one",
+ "order": 25,
+ "rejected_sig": "",
+ "status": "ready"
+}

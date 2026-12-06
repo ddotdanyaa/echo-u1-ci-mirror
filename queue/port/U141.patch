@@ -1,0 +1,381 @@
+diff --git a/tests/test_card_port_u141_1_fn_4_04a.py b/tests/test_card_port_u141_1_fn_4_04a.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_card_port_u141_1_fn_4_04a.py
+@@ -0,0 +1,47 @@
++# Перенос U141: тесты из tests/registry/test_fn_4_04a.py (коммит 66b5c308 старой линии factory/night-20261119, 21.11); старые тесты файла не дублируются.
++import os as _os, sys as _sys
++_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'registry'))
++"""Реестр 4.04a «Ответ с уха до финала облака» (prompt_tempo=ear, ear_release=on под живым профилем): вопрос в сильной форме открывается на тексте уха, не дожидаясь финала облака;
++паузу повтора ведёт ухо (2 с вместо 6: цикл письма берётся из речи владельца (U141), пока он молчит, паузу ведёт ухо; ~1,1 с). Граница стенда: локальное ухо с заготовленным текстом (play(ear=...)), громкий звук микрофона (host.voice).
++Облако: открытый ход с частью слов (H.hears), финал приходит позже (H.final). Судим по подсказкам и журналу звонка."""
++
++import _h4 as H
++
++QUESTION = 'Какая столица у Австралии?'
++
++FIRST = 'Столица Австралии — город Канберра.'
++
++ANSWERS = {'австрал': FIRST + ' Она стоит между Сиднеем и Мельбурном.', 'австри': 'Столица Австрии — Вена. Она стоит на Дунае.'}
++
++def call(tmp_path, monkeypatch, ear_text, final, wait=8.0, partial='Какая столица', **own):
++    """Человек говорит 1 с, ухо слышит ear_text, облако держит открытый ход «Какая столица» и присылает финал final через wait секунд после конца речи."""
++    model = H.Model(ANSWERS)
++
++    async def body(host):
++        host.voice('loud')
++        await host.advance(0.3)
++        tid = await H.hears(host, partial)
++        await host.advance(1.0)
++        host.voice('quiet')
++        await host.advance(2.0)
++        before = list(host.spoken())                     # финала облака ещё нет
++        await host.advance(wait - 2.0)
++        await H.final(host, tid, final)
++        await host.advance(3)
++        return before, list(host.spoken()), H.journal(host)
++    return model, H.play(tmp_path, monkeypatch, body, model=model, ear=[ear_text], **own)
++
++def first_cue_after_ear(rows):
++    ear = next(r['t'] for r in rows if r['ev'] == 'ear_final')
++    return (next(r['t'] for r in rows if r['ev'] == 'cue') - ear) / 1000.0
++
++def repeat_gap(rows):
++    """Секунды между первым звучанием подсказки и её первым повтором по молчанию (по меткам cue в журнале)."""
++    cues = [r['t'] for r in rows if r['ev'] == 'cue']
++    assert len(cues) >= 2, 'the cue was not repeated at all: %s' % cues
++    return (cues[1] - cues[0]) / 1000.0
++
++def test_under_the_live_profile_the_repeat_comes_after_about_two_seconds(tmp_path, monkeypatch):
++    """Живой профиль как есть: пока владелец молчит и не шёл по порциям, цикла письма нет (U141: он берётся из речи, не из ключа), паузу повтора ведёт ухо: ~2 с, не 6 и не 1,1."""
++    model, (before, spoken, rows) = call(tmp_path, monkeypatch, 'Какая столица у Австралии', QUESTION, wait=12.0, prompt_tempo='ear')
++    assert 1.5 <= repeat_gap(rows) <= 2.5, repeat_gap(rows)
+diff --git a/tests/test_card_port_u141_2_fn_5_05a.py b/tests/test_card_port_u141_2_fn_5_05a.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_card_port_u141_2_fn_5_05a.py
+@@ -0,0 +1,70 @@
++# Перенос U141: тесты из tests/registry/test_fn_5_05a.py (коммит 66b5c308 старой линии factory/night-20261119, 21.11); старые тесты файла не дублируются.
++import os as _os, sys as _sys
++_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'registry'))
++"""Registry 5.05a: «Цикл повторов без команд, пока человек пишет» (the dictation cycle: silence repeats the portion on its own).
++
++Registry state: РАБОТАЕТ НА СЕРВЕРЕ. Proved here, through the real ControlledMedia + NativeMediaSocket (tests/helpers_s6_state.World; fakes only at the boundary):
++the cloud answers a question, the phone streams live (quiet, non-zero) microphone packets and the person says nothing, because they are writing. Then the same
++portion is voiced again and again on its own, with no voice command, at a pace that stretches from about 1 s to 8 s, and the cycle is not cut at max_auto_repeats
++(3): 14 repeats in a minute. With the record state off (or before the person goes on) the same silence gives the plain behaviour (about 2.2 s apart, three repeats and quiet).
++U141: no key, the cycle is told from the person's speech. Live profile: cycle_max_repeats=15, repeat_rule=on, input_state=on, repeat_seconds=2.0 (code default 6.0), max_auto_repeats=3.
++Live record_mode=earned: pure silence on the first portion stops at 3 repeats at the plain pace (test 2), but once the person has gone on 2 places (3.07) the silence repeats the portion up to the
++cycle ceiling 15, with no command (test 4, the live path). Dummy check: record_mode=off."""
++
++import base64
++
++import struct
++
++from contextlib import contextmanager
++
++import helpers_night_memory as M      # the stand's own controller_settings and resolve: the test survives a move of that code
++
++import helpers_s6_fault as F
++
++import helpers_s6_state as S
++
++MIC = {'type': 'input_audio_buffer.append', 'audio': base64.b64encode(struct.pack('<480h', *[(i % 7 - 3) * 40 for i in range(480)])).decode()}      # quiet, not digital zero
++
++@contextmanager
++def call(**flags):
++    """A World whose controller gets the live profile (as tests/helpers_night_memory.Call does); the substitution is undone and the stand closed."""
++    profile = M.resolve({'repeat_rule': 'on', 'input_state': 'on', 'repeat_seconds': 2.0, 'max_auto_repeats': 3, 'cycle_max_repeats': 15, **flags})
++    original = S.host_kwargs
++    host = {'settings': M.controller_settings(profile), 'repeat_seconds': profile['repeat_seconds'], 'max_auto_repeats': profile['max_auto_repeats']}
++    S.host_kwargs = lambda: {**original(), **host}
++    world = S.World()
++    try:
++        yield world
++    finally:
++        world.close()
++        S.host_kwargs = original
++
++ANSWER = ('Инерция — это свойство тела сохранять покой или равномерное движение. Оно проявляется, когда на тело не действуют другие силы. '
++          'Масса тела служит мерой его инертности. Поэтому тяжёлую тележку труднее раскачать.')      # four short portions
++
++def silence(w, seconds, goes_on=0):
++    """The person writes and says nothing; the phone keeps sending microphone packets. goes_on: how many portions they first say aloud, one after another (the record state, 3.07).
++    Returns (the cue of the portion they are on, the repeats of it, the cloud frames sent meanwhile)."""
++    w.feed(S.turn_done('u1', 'user', F.DIRECT_QUESTION))
++    w.feed(S.turn_done('a1', 'assistant', ANSWER if goes_on else F.DIRECT_ANSWER))
++    for i in range(goes_on):
++        w.advance(3.0)
++        w.feed(S.turn_done(f'u{i + 2}', 'user', w.cues[-1].text))      # the portion said back: the cloud's final of it moves the plan on
++        w.advance(1.0)
++    first, sent, base = w.cues[-1], len(w.source.frames), len(w.cues)
++    for _ in range(int(seconds / 0.5)):
++        for _ in range(3):
++            w.client(MIC)
++        w.advance(0.5)
++    assert not w.errors and not w.violations, (w.errors, w.violations)
++    return first, [c for c in w.cues[base:] if not c.diagnostic], w.source.frames[sent:]
++
++def gaps(first, repeats):
++    times = [first.t] + [c.t for c in repeats]
++    return [round(b - a, 1) for a, b in zip(times, times[1:])]
++
++def test_the_live_profile_before_the_person_goes_on_repeats_at_the_plain_pace_and_stops_at_three():
++    with call(record_mode='earned') as w:      # the live pair: U141, no cycle until the person's speech shows they write
++        first, repeats, _ = silence(w, 40)
++        gap = gaps(first, repeats)
++        assert len(repeats) == 3 and min(gap[1:]) >= 2.0, gap      # the plain pace (2.2 s), then the plain cap of 3
+diff --git a/tests/test_card_port_u141_3_h25_paper.py b/tests/test_card_port_u141_3_h25_paper.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_card_port_u141_3_h25_paper.py
+@@ -0,0 +1,15 @@
++# Перенос U141: тесты из tests/test_h25_paper.py (коммит 66b5c308 старой линии factory/night-20261119, 21.11); старые тесты файла не дублируются.
++"""h25: questions read off a sheet, the owner's dictation cycle."""
++
++import pytest
++
++from echo_sync.instant import paper_form
++
++from echo_sync.stumble_place import place
++
++from echo_sync.settings import resolve
++
++def test_the_cycle_has_no_key_in_the_profile():
++    assert 'dictation_cycle' not in resolve({}) and 'dictation_cycle' not in resolve({'dictation_cycle': 'on'}), 'U141: the key is gone'
++
++PORTION_12_59 = 'Функции денег — мера стоимости, средство обращения, средство платежа,'
+diff --git a/tests/test_card_port_u141_4_u18_record_wiring.py b/tests/test_card_port_u141_4_u18_record_wiring.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_card_port_u141_4_u18_record_wiring.py
+@@ -0,0 +1,59 @@
++# Перенос U141: тесты из tests/test_u18_record_wiring.py (коммит 66b5c308 старой линии factory/night-20261119, 21.11); старые тесты файла не дублируются.
++"""u18-s3: the record progress state of the controller (``record_seen``, ``_record_progress``, ``_recording``) feeds ``repeat_cap``. With ``record_mode`` off it is only computed and logged
++(``record_shadow=``). The rig of ``test_h3_tempo`` on the injected clock; nothing here is a measurement of a call."""
++
++import logging
++
++import sys
++
++from pathlib import Path
++
++import pytest
++
++sys.path.insert(0, str(Path(__file__).parent))
++
++from test_h3_tempo import call       # noqa: E402,F401 - call is the fixture
++
++from test_repeat_cases import ASK, P1, P2, P3, rig_of, utter      # noqa: E402,F401
++
++from test_x_cap_wiring import with_settings      # noqa: E402
++
++from cm_patch import patch_controller      # noqa: E402
++
++def answered(rig):
++    rig.asks('u1', ASK, 0, f'{P1} {P2} {P3}')
++    return rig, rig.c.state()['revision']
++
++def test_off_the_cap_stays_plain_and_the_shadow_is_logged(call, caplog):
++    rig, r = answered(with_settings(rig_of(call, max_auto_repeats=3), cycle_max_repeats=15))
++    with caplog.at_level(logging.INFO):
++        rig.c._record_progress((r, 0))
++        rig.c._record_progress((r, 1))
++    assert rig.c._silence()[1:3] == (3, 'plain'), 'U141: with the record state off the speech never brings the cycle'
++    assert 'record_shadow=True' in caplog.text and 'record_shadow=False' in caplog.text
++
++def _run(call, **flags):
++    rig = with_settings(rig_of(call, max_auto_repeats=3), **flags)
++    rig.asks('u1', ASK, 0, f'{P1} {P2} {P3}')
++    rig.pump(30.0)
++    return rig
++
++LONG = 'Свет попадает на хлорофилл в листьях растений и запускает реакцию.'
++
++def run_of(portion):
++    """The words of the portion after its first, short of its end (not a start of it): what the owner says they wrote last."""
++    words = portion.rstrip('.').split()
++    return ' '.join(words[1:len(words) - 1])
++
++def _waiting(call, **flags):
++    rig = with_settings(rig_of(call, max_auto_repeats=3, dictation='on'), **flags)
++    rig.asks('u1', ASK, 0, f'{LONG} {P2}')
++    rig.pump(1.0)
++    state = rig.c.state()
++    return rig, state, state and __import__('echo_sync.controlled_media', fromlist=['x']).waiting_portion(state)
++
++def _earn(rig):
++    r = rig.c.state()['revision']
++    rig.c._record_progress((r, 0))
++    rig.c._record_progress((r, 1))
++    assert rig.c._recording()
+diff --git a/echo_sync/cm_portion.py b/echo_sync/cm_portion.py
+index 2f527207..4d01fcff 100644
+--- a/echo_sync/cm_portion.py
++++ b/echo_sync/cm_portion.py
+@@ -461,11 +461,11 @@ class PortionMixin:
+         self.record_seen[1].add(index)
+         if not record_on(resolve(self.settings)['record_mode']):logger.info('echo-sync decision kind=silent reason=record_progress record_shadow=%s revision=%s index=%s advances=%s',self._recording(),revision,index,len(self.record_seen[1]))
+     def _writing_cycle(self):
+-        """U141: is the owner's cycle of repeats the rule now: the owner is WRITING, told from their speech with no command (``_recording``: they went on from ``record_engage_k`` places of this answer, the pen is what the silence waits for), or the
+-        profile still says so (``dictation_cycle``, its key goes to H with the others: a rule of the owner, not a switch)."""
+-        return bool((record_on(resolve(self.settings)['record_mode']) and self._recording()) or (getattr(self,'settings',None) or {}).get('dictation_cycle')=='on')
++        """U141: is the owner's cycle of repeats the rule now: the owner is WRITING, told from their speech with no command (``_recording``: they went on from ``record_engage_k`` places of this answer, the pen is what the silence waits for), the one
++        decision, with no key: a rule of the owner, not a switch."""
++        return bool(record_on(resolve(self.settings)['record_mode']) and self._recording())
+     def _silence(self):
+-        """The facts of the silence timer handed to the ONE place of the silent repeat (``repeat_rule.silence``): ``(count, cap, why, wait, cycling)``. h25/h28: ``dictation_cycle`` on is the owner's cycle, no mode and no command; x-cap: the cap counts this
++        """The facts of the silence timer handed to the ONE place of the silent repeat (``repeat_rule.silence``): ``(count, cap, why, wait, cycling)``. h25/h28/U141: the owner's cycle is told from their speech (``_writing_cycle``), no key and no command; x-cap: the cap counts this
+         portion's repeats; H3 rule 2: TEMPO_STEP_SECONDS more for each repeat while the ear keeps the tempo; c22: while writing, the owner's pace is the wait's floor."""
+         cfg=resolve(self.settings);state=self.state() or {};tools=self._record_tools()
+         return silence(repeats=self.auto_repeats,unconfirmed=self.unconfirmed_repeats,same=self.auto_repeat_of==(state.get('revision'),state.get('chunk_index')),
+diff --git a/echo_sync/controlled_host.py b/echo_sync/controlled_host.py
+index 4bdb6253..96ab33fa 100644
+--- a/echo_sync/controlled_host.py
++++ b/echo_sync/controlled_host.py
+@@ -525,7 +525,7 @@ async def serve(ws,*,api,profile,home):
+         wire.fast.card=v6_memory.attach(profile_settings,controller,note=calltrace.note,pinned=lambda:call_text.get('pinned',())).apply
+     # Open the trace BEFORE the ticker task exists: a task inherits the context of its creator, and the context says whose decisions
+     # (the controller's log lines) belong to this trace - the repeat timer's decisions are made in the ticker.
+-    calltrace.open(source='probe' if trace else 'phone',policy=POLICY_VERSION,build=loaded.get('build'),code=loaded.get('digest'),flags=loaded.get('flags'),repeat_seconds=controller.repeat_seconds,max_auto_repeats=controller.max_auto_repeats,repeat_cap=controller._silence().cap,dictation_cycle=profile_settings.get('dictation_cycle'),record_mode=profile_settings.get('record_mode'),timer_violations=timer_policy_check(profile_settings),**({'live_first':'on'} if calltrace.live_watch else {}))
++    calltrace.open(source='probe' if trace else 'phone',policy=POLICY_VERSION,build=loaded.get('build'),code=loaded.get('digest'),flags=loaded.get('flags'),repeat_seconds=controller.repeat_seconds,max_auto_repeats=controller.max_auto_repeats,repeat_cap=controller._silence().cap,record_mode=profile_settings.get('record_mode'),timer_violations=timer_policy_check(profile_settings),**({'live_first':'on'} if calltrace.live_watch else {}))
+     if unavailable:calltrace.note('degradation',lines=unavailable)      # U78: the same lines as one record of the call trace
+     wake_context['value']=contextvars.copy_context()
+     stages={'seen':set()}      # U07-S1 (U09): the stages of the opening, so that a call that closes before ready can be read; labels and milliseconds only
+diff --git a/echo_sync/settings.py b/echo_sync/settings.py
+index 35de188a..5670278e 100644
+--- a/echo_sync/settings.py
++++ b/echo_sync/settings.py
+@@ -95,7 +95,6 @@ DEFAULTS = {
+     # --- only the controlled route (c22-repeat, repeat_rule.py): the owner's rule of repeats: the last word of the portion or most of it said -> the next portion at once; a stumble -> on from its word; silence -> the portion again
+     'repeat_rule': 'off',            # "off" | "on"
+     # --- c22-repeat: dictation: the question said, the answer written by hand, the last words of each portion said; the silence timer waits for the hand (repeat_rule.DictationPace). It is said: «диктуй медленно» / «хватит диктовать» (``cm_base.CallDictation``), no profile key
+-    'dictation_cycle': 'off',        # "off" | "on": h25: while dictating silence repeats the portion every DICTATION_CYCLE_SECONDS up to DICTATION_CYCLE_REPEATS (off: once after the learned time of the hand)
+     'instant_rank': 'off',           # "off" | "on": W11/F5 the ranked path of the instant bank (instant.Ranker) besides the full match; off: the full match only
+     'instant_rank2': 'off',          # "off" | "on": C24 the ranked path reads a spoken question kindly (chatter off, why-words one kind, «кто»/«кому» apart, a definition never answers «почему»); needs instant_rank "on"; off: the W11/F5 path as it was
+     # --- only the controlled route (E86, w10 item 4): the ear's question opens on the cloud's open turn only when its STABLE piece (two_witnesses.py) agrees with the ear on every number, «не» and role; a disagreement cuts. Needs fast_text on and local_ear "act".
+@@ -356,7 +355,6 @@ def resolve(raw=None, probe=None):
+     if out['fast_text'] != 'on' or out['local_ear'] != 'act':
+         out['instant'] = 'off'
+     pick('repeat_rule', _choice(raw.get('repeat_rule', d['repeat_rule']), d['repeat_rule'], ('off', 'on')))
+-    pick('dictation_cycle', _choice(raw.get('dictation_cycle', d['dictation_cycle']), d['dictation_cycle'], ('off', 'on')))
+     pick('instant_rank', _choice(raw.get('instant_rank', d['instant_rank']), d['instant_rank'], ('off', 'on')))
+     pick('instant_rank2', _choice(raw.get('instant_rank2', d['instant_rank2']), d['instant_rank2'], ('off', 'on')))
+     pick('bank_rival_weight', _number(raw.get('bank_rival_weight', d['bank_rival_weight']), d['bank_rival_weight'], 0.0, 1.0, integer=False))
+diff --git a/echo_sync/timer_policy.py b/echo_sync/timer_policy.py
+index da42649e..6bf94f8f 100644
+--- a/echo_sync/timer_policy.py
++++ b/echo_sync/timer_policy.py
+@@ -205,7 +205,7 @@ DICTATION_WORD_SECONDS = 1.5       # the first guess of the seconds one word tak
+ DICTATION_EXTRA_SECONDS = 2.0      # the wait is the owner's own writing time times DICTATION_SPARE, and this much more
+ DICTATION_MIN_SECONDS = 6.0        # the pen's wait is never shorter than this
+ DICTATION_MAX_SECONDS = 30.0       # nor longer than this: the portion comes again
+-DICTATION_CYCLE_SECONDS = 1.0      # h25 ``dictation_cycle``: silence while dictating, the same portion (or the rest of it) again this long after it ended
++DICTATION_CYCLE_SECONDS = 1.0      # h25/U141 the cycle of the writing owner: silence while dictating, the same portion (or the rest of it) again this long after it ended
+ DICTATION_CYCLE_MAX_SECONDS = 8.0  # h28: one second more for each repeat past the easy ones, up to this
+ DICTATION_SPARE = 1.5              # the wait is this many times the owner's own writing time
+ DICTATION_CYCLE_EASY = 5           # h28: this many repeats at the cycle's pace, then one second more each: about a minute in all
+diff --git a/tools/owner_census_owners.json b/tools/owner_census_owners.json
+index 06091bcc..a0736070 100644
+--- a/tools/owner_census_owners.json
++++ b/tools/owner_census_owners.json
+@@ -413,7 +413,6 @@
+     "local_ear",
+     "repeat_rule",
+     "dictation",
+-    "dictation_cycle",
+     "prompt_pace",
+     "stumble_place",
+     "record_mode"
+@@ -1071,8 +1070,7 @@
+    "acts": "_abandon -> _act('close_question','abandon') плюс _accept_user(cause='redo').",
+    "relation": "Внутри _accept_user, но со своими правилами времени и счётчика. Перебивает текущий вопрос и ответ раньше вердикта судьи.",
+    "flags": [
+-    "abandon_seconds",
+-    "dictation_cycle"
++    "abandon_seconds"
+    ],
+    "evidence": [
+     "echo_sync/controlled_media.py:2866",
+@@ -2474,7 +2472,6 @@
+     "repeat_scope",
+     "record_mode",
+     "dictation",
+-    "dictation_cycle",
+     "cycle_max_repeats",
+     "timer_guard",
+     "prompt_tempo (TEMPO_STEP)"
+@@ -2967,7 +2964,6 @@
+    "relation": "перебивает длительность cm-tick внутри _repeat_wait",
+    "flags": [
+     "dictation",
+-    "dictation_cycle",
+     "record_mode",
+     "repeat_rule"
+    ],
+@@ -4525,7 +4521,6 @@
+     "ack_garble",
+     "repeat_rule",
+     "dictation",
+-    "dictation_cycle",
+     "record_mode",
+     "input_state",
+     "stumble_place",
+diff --git a/tools/owner_census_sites.ndjson b/tools/owner_census_sites.ndjson
+index 761e4ed4..722fb128 100644
+--- a/tools/owner_census_sites.ndjson
++++ b/tools/owner_census_sites.ndjson
+@@ -389,7 +389,6 @@
+ {"family": "kind", "owner": "cm-judge", "role": "gateway", "file": "echo_sync/controlled_media.py", "func": "ControlledMedia._stuck", "anchor": "def _stuck(self,text,state,tried):", "decides": "Слушатель застрял на начале порции (то же дважды или то же начало): подсказывается недостающее.", "src": "sweep", "n": 1}
+ {"family": "kind", "owner": "cm-judge", "role": "gateway", "file": "echo_sync/controlled_media.py", "func": "ControlledMedia._take_back", "anchor": "def _take_back(self,turn,state,boundary,resume=False):", "decides": "часть хозяина «Правила _accept_user до и после судьи» по независимому проходу; обход это место для семейства не отметил", "src": "opus-blind"}
+ {"family": "kind", "owner": "cm-judge", "role": "gateway", "file": "echo_sync/controlled_media.py", "func": "ControlledMedia._tries", "anchor": "def _tries(decision,reason):", "decides": "Работает ли слушатель над ждущей порцией: подтверждение, команда, попытка, уточнение.", "src": "sweep", "n": 1}
+-{"family": "kind", "owner": "cm-judge", "role": "flag", "file": "echo_sync/settings.py", "func": "<module>", "anchor": "'dictation_cycle':", "decides": "ключ настроек dictation_cycle: переключает хозяина «Правила _accept_user до и после судьи»", "src": "catalogue-flag"}
+ {"family": "kind", "owner": "cm-judge", "role": "gateway", "file": "echo_sync/controlled_media.py", "func": "<module>", "anchor": "ACK_JOIN_FRAGMENTS=4", "decides": "Сколько кусков речи склеивается в одно подтверждение порции.", "src": "sweep+triage", "n": 1}
+ {"family": "kind", "owner": "cm-judge", "role": "gateway", "file": "echo_sync/controlled_media.py", "func": "<module>", "anchor": "LONG_TALK_WORDS=25      # h29 (the call of 20:29): a breath this long is talk: a form counts at its end only (``EAR_TAIL", "decides": "Дыхание длиннее 25 слов -- рассказ, форма вопроса считается только в конце.", "src": "sweep+triage", "n": 1}
+ {"family": "kind", "owner": "cm-judge", "role": "gateway", "file": "echo_sync/controlled_media.py", "func": "<module>", "anchor": "NO_AFTER_CUE_SECONDS=1.5", "decides": "Отказ от порции («нет») или обычная речь разговора по времени относительно реплики.", "src": "sweep+triage", "n": 1}
+@@ -965,7 +964,6 @@
+ {"family": "question", "owner": "classifier-followup", "role": "dup", "file": "echo_sync/followup.py", "func": "complete", "anchor": "def complete(text, history) -> Optional[Followup]:", "decides": "Публичная точка: дополнить ли реплику вопросом из истории; нет базы -- не дополнять.", "src": "sweep", "n": 1}
+ {"family": "question", "owner": "classifier-followup", "role": "dup", "file": "echo_sync/followup.py", "func": "soft", "anchor": "def soft(text):", "decides": "Мягкое уточнение считается вопросом, только когда ничего не ждёт.", "src": "sweep", "n": 1}
+ {"family": "question", "owner": "classifier-followup", "role": "dup", "file": "echo_sync/user_intents.py", "func": "clarification_request", "anchor": "def clarification_request(words, lead=()):", "decides": "Уточнение — продолжение того же вопроса (follow-up), а не новый вопрос.", "src": "sweep+triage", "n": 1}
+-{"family": "question", "owner": "cm-abandon", "role": "flag", "file": "echo_sync/settings.py", "func": "<module>", "anchor": "'dictation_cycle':", "decides": "ключ настроек dictation_cycle: переключает хозяина «Брошенная порция закрывает вопрос»", "src": "catalogue-flag"}
+ {"family": "question", "owner": "cm-breath-head", "role": "shadow", "file": "echo_sync/controlled_media.py", "func": "ControlledMedia._fast_breath", "anchor": "def _fast_breath(self):", "decides": "часть хозяина «Голова выдоха: отклонённый финал приклеивается к следующему» по независимому проходу; обход это место для семейства не отметил", "src": "opus-blind"}
+ {"family": "question", "owner": "cm-candidate", "role": "dup", "file": "echo_sync/controlled_media.py", "func": "ControlledMedia._admit", "anchor": "def _admit(self,evidence,*,reply=None,local=None,job=None):", "decides": "Кандидат становится вопросом, или молча отбрасывается как пересказ/болтовня. ; Старый финал после нового вопроса отбрасывается (G23).", "src": "sweep", "n": 3}
+ {"family": "question", "owner": "cm-candidate", "role": "dup", "file": "echo_sync/controlled_media.py", "func": "ControlledMedia._candidate_evidence", "anchor": "def _candidate_evidence(self,tid):", "decides": "Допускает ли делегирование или уже пришедший ответ кандидата в вопросы.", "src": "sweep", "n": 1}
+@@ -2065,7 +2063,6 @@
+ {"family": "portion", "owner": "auto-repeat", "role": "dup", "file": "echo_sync/repeat_rule.py", "func": "DictationPace.wait", "anchor": "def wait(self, portion, base=0.0):", "decides": "часть хозяина «Автоповтор порции по тишине (tick)» по независимому проходу; обход это место для семейства не отметил", "src": "opus-blind"}
+ {"family": "portion", "owner": "auto-repeat", "role": "dup", "file": "echo_sync/repeat_rule.py", "func": "repeat_cap", "anchor": "def repeat_cap(*, cycling, recording, unplaced, record_mode, cycle_max_repeats, max_auto_repeats):", "decides": "Максимум молчаливых автоповторов порции подряд по таблице из пяти строк.", "src": "sweep", "n": 1}
+ {"family": "portion", "owner": "auto-repeat", "role": "flag", "file": "echo_sync/settings.py", "func": "<module>", "anchor": "'cycle_max_repeats':", "decides": "ключ настроек cycle_max_repeats: переключает хозяина «Автоповтор порции по тишине (tick)»", "src": "catalogue-flag"}
+-{"family": "portion", "owner": "auto-repeat", "role": "flag", "file": "echo_sync/settings.py", "func": "<module>", "anchor": "'dictation_cycle':", "decides": "ключ настроек dictation_cycle: переключает хозяина «Автоповтор порции по тишине (tick)»", "src": "catalogue-flag"}
+ {"family": "portion", "owner": "auto-repeat", "role": "flag", "file": "echo_sync/settings.py", "func": "<module>", "anchor": "'max_auto_repeats':", "decides": "ключ настроек max_auto_repeats: переключает хозяина «Автоповтор порции по тишине (tick)»", "src": "catalogue-flag"}
+ {"family": "portion", "owner": "auto-repeat", "role": "flag", "file": "echo_sync/settings.py", "func": "<module>", "anchor": "'prompt_tempo':", "decides": "ключ настроек prompt_tempo: переключает хозяина «Автоповтор порции по тишине (tick)»", "src": "catalogue-flag"}
+ {"family": "portion", "owner": "auto-repeat", "role": "flag", "file": "echo_sync/settings.py", "func": "<module>", "anchor": "'record_mode':", "decides": "ключ настроек record_mode: переключает хозяина «Автоповтор порции по тишине (tick)»", "src": "catalogue-flag"}
+@@ -2683,8 +2680,6 @@
+ {"family": "timers", "owner": "dictation-wait", "role": "override", "file": "echo_sync/repeat_rule.py", "func": "<module>", "anchor": "DICTATION_WORD_SECONDS = 1.5       # the first guess of the seconds one word takes to write, before the owner's own", "decides": "Начальная оценка секунд на запись слова.", "src": "sweep+triage", "n": 1}
+ {"family": "timers", "owner": "dictation-wait", "role": "override", "file": "echo_sync/repeat_rule.py", "func": "DictationPace.observe", "anchor": "def observe(self, portion, seconds):", "decides": "Обучение темпа письма владельца: какое время на слово запомнить (отсев нечисловых/<=0, потолок MAX).", "src": "sweep", "n": 1}
+ {"family": "timers", "owner": "dictation-wait", "role": "override", "file": "echo_sync/repeat_rule.py", "func": "DictationPace.wait", "anchor": "def wait(self, portion, base=0.0):", "decides": "Сколько тишина после реплики порции считается письмом, а не тишиной (таймер молчания при диктовке).", "src": "sweep", "n": 1}
+-{"family": "timers", "owner": "dictation-wait", "role": "flag", "file": "echo_sync/settings.py", "func": "<module>", "anchor": "'dictation_cycle':", "decides": "ключ настроек dictation_cycle: переключает хозяина «Ожидание руки при диктовке (repeat_rule)»", "src": "catalogue-flag"}
+-{"family": "timers", "owner": "dictation-wait", "role": "override", "file": "echo_sync/settings.py", "func": "<module>", "anchor": "'dictation_cycle': 'off',        # \"off\" | \"on\": h25: while dictating silence repeats the portion every DICTATION_CYCLE_", "decides": "При диктовке повторять ли порцию каждые DICTATION_CYCLE_SECONDS до DICTATION_CYCLE_REPEATS или один раз после времени руки.", "src": "sweep+triage", "n": 1}
+ {"family": "timers", "owner": "dictation-wait", "role": "flag", "file": "echo_sync/settings.py", "func": "<module>", "anchor": "'record_mode':", "decides": "ключ настроек record_mode: переключает хозяина «Ожидание руки при диктовке (repeat_rule)»", "src": "catalogue-flag"}
+ {"family": "timers", "owner": "dictation-wait", "role": "flag", "file": "echo_sync/settings.py", "func": "<module>", "anchor": "'repeat_rule':", "decides": "ключ настроек repeat_rule: переключает хозяина «Ожидание руки при диктовке (repeat_rule)»", "src": "catalogue-flag"}
+ {"family": "timers", "owner": "ear-bind", "role": "shadow", "file": "echo_sync/controlled_media.py", "func": "<module>", "anchor": "EAR_ANNOUNCE_MAX_SECONDS=2.5", "decides": "Окно после начала речи уха, в котором ход облака считается её высказыванием (для числового вето).", "src": "sweep+triage", "n": 1}
+@@ -3615,7 +3610,6 @@
+ {"family": "modes", "owner": "host-call-settings", "role": "override", "file": "echo_sync/controlled_host.py", "func": "controller_settings", "anchor": "def controller_settings(profile_settings):", "decides": "Какие настройки профиля получает контроллер: CALL_SETTINGS, перечисленные ключи, и все ключи, изменённые от умолчания. ; Любой изменённый от умолчания ключ профиля, кроме CALL_SETTINGS, попадает в контроллер (второй, общий путь рядом со списком CONTROLLER_KEYS).", "src": "sweep", "n": 2}
+ {"family": "modes", "owner": "host-call-settings", "role": "override", "file": "echo_sync/controlled_host.py", "func": "read_profile_settings", "anchor": "async def read_profile_settings(home):", "decides": "Берутся ли настройки профиля из файла или умолчания resolve(None) при сбое. ; Молчаливый откат на настройки по умолчанию при любой ошибке чтения.", "src": "sweep", "n": 2}
+ {"family": "modes", "owner": "host-call-settings", "role": "flag", "file": "echo_sync/settings.py", "func": "<module>", "anchor": "'ack_match':", "decides": "ключ настроек ack_match: переключает хозяина «Словарь настроек контроллера звонка (CALL_SETTINGS поверх профиля)»", "src": "catalogue-flag"}
+-{"family": "modes", "owner": "host-call-settings", "role": "flag", "file": "echo_sync/settings.py", "func": "<module>", "anchor": "'dictation_cycle':", "decides": "ключ настроек dictation_cycle: переключает хозяина «Словарь настроек контроллера звонка (CALL_SETTINGS поверх профиля)»", "src": "catalogue-flag"}
+ {"family": "modes", "owner": "host-call-settings", "role": "flag", "file": "echo_sync/settings.py", "func": "<module>", "anchor": "'on_mismatch':", "decides": "ключ настроек on_mismatch: переключает хозяина «Словарь настроек контроллера звонка (CALL_SETTINGS поверх профиля)»", "src": "catalogue-flag"}
+ {"family": "modes", "owner": "host-call-settings", "role": "flag", "file": "echo_sync/settings.py", "func": "<module>", "anchor": "'record_mode':", "decides": "ключ настроек record_mode: переключает хозяина «Словарь настроек контроллера звонка (CALL_SETTINGS поверх профиля)»", "src": "catalogue-flag"}
+ {"family": "modes", "owner": "host-call-settings", "role": "override", "file": "echo_sync/settings.py", "func": "<module>", "anchor": "CALL_SETTINGS = {'preset': 'meaning', 'ack_match': 'ru_aligned', 'on_mismatch': 'silent'}", "decides": "Профиль телефонного звонка: порции по смыслу, русское выравнивание повтора, молчание при несовпадении; старый дефолт ControlledMedia другой.", "src": "sweep", "n": 1}
+diff --git a/tools/replay/quantity.py b/tools/replay/quantity.py
+index d5e2e17d..405835b0 100644
+--- a/tools/replay/quantity.py
++++ b/tools/replay/quantity.py
+@@ -14,7 +14,7 @@ for _path in (str(ROOT / 'tests'), str(ROOT)):
+ from tools.replay import repeat_scenes as R      # noqa: E402
+ from echo_sync import instant                    # noqa: E402
+ 
+-LIVE = dict(instant_rank='on', instant_rank2='on', ear_job='on', ear_lookup='on', cloud_form='on', repeat_rule='on', stumble_place='on', dictation_cycle='on')
++LIVE = dict(instant_rank='on', instant_rank2='on', ear_job='on', ear_lookup='on', cloud_form='on', repeat_rule='on', stumble_place='on')
+ BANK = [
+     ('Что такое инфляция?', 'Устойчивый рост общего уровня цен. Деньги при этом обесцениваются.', []),
+     ('Какие бывают виды финансовых отношений?', 'Шесть видов: между государством и населением, хозяйствующими субъектами, банками.', ['виды финансовых отношений', 'перечисли виды финансовых отношений']),

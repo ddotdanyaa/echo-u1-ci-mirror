@@ -1,0 +1,18 @@
+{
+ "card_id": "PORT-U106",
+ "source_row": "ROW-U106",
+ "title": "U106: перенести готовую правку 21.11 на claude/one",
+ "description": "Строка U106: Измерительные инструменты (факты 10 и 13 координатора): (а) S8-A — инструмент повтора звонка с облаком scripts\\cloud_replay.py: в повтор подаются записанные финалы облака и опубликованные ответы, без этого путь «В» повтором не проверить (повтор без облака: upstream_open_failed, 53 из 69 заданий без ответа) [доказано: КАРТА_РЕШЕНИЙ.md §6]; (б) S8-B — полный набор тестов в GitHub Actions без модели; (в) E1 — исправление счётчиков звонка (call_class_meter.py, echo_call_report.py). Правка уже сделана 21.11 на старой линии (коммит c0af0cf7: commit closed the row (triage proof)) с охранным тестом на настоящем ControlledMedia. Перенести то же поведение на текущую claude/one.",
+ "details": "Патч: queue/port/U106.patch (код echo_sync/tools/scripts из c0af0cf7; тесты 21.11 перенесены в новые файлы tests/test_card_port_u106_1_i1b_lecture_scenes.py). Не перенесено (станок не пускает правку общих тестов и помощников): ничего.",
+ "patch": "queue/port/U106.patch",
+ "testStrategy": "Тесты tests/test_card_port_u106_1_i1b_lecture_scenes.py - перенесённые охранные тесты 21.11: зелёные после правки; тесты не ослаблять.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "port",
+ "round": 0,
+ "target": "claude/one",
+ "order": 62,
+ "rejected_sig": "",
+ "status": "ready"
+}

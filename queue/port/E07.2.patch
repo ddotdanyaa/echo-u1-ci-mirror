@@ -1,0 +1,120 @@
+diff --git a/tests/test_card_port_e07_2_1_ea_input_map.py b/tests/test_card_port_e07_2_1_ea_input_map.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_card_port_e07_2_1_ea_input_map.py
+@@ -0,0 +1,69 @@
++# Перенос E07.2: тесты из tests/test_ea_input_map.py (коммит caeb3ccd старой линии factory/night-20261119, 21.11); старые тесты файла не дублируются.
++"""E07.2 / U71 (package EA): the map of the paths of the input is data (``call_trace.INPUT_PATHS``) and it is held to the code.
++
++  * every owner of a path is a real ``module:Symbol`` and every proof a real test file: a path that is not in the code, or a reader that is not in the map, fails here;
++  * the switches the map names are the profile's own keys;
++  * ONE phone stream through the real ControlledMedia + NativeMediaSocket stand reaches each reader of the map once (cloud, clock, trace, ear) - several readers of the same
++    packets are not several sources - and the recognizers of a call are the two the map lists (U71): the cloud and the local ear.
++"""
++import base64
++import importlib
++from pathlib import Path
++
++import pytest
++
++import helpers_night_memory as N
++from echo_sync import call_trace, settings as cfg
++from echo_sync.settings import resolve
++from test_ear_shadow import ScriptedDetector
++from test_s5_ear_part import LIVE, Toy, build, settle, tagged
++
++TESTS = Path(__file__).resolve().parent
++PACKETS = 6
++
++
++def _resolve(anchor):
++    module, symbol = anchor.split(':')
++    found = importlib.import_module('echo_sync.' + module)
++    for part in symbol.split('.'):
++        found = getattr(found, part)
++    return found
++
++
++def test_every_owner_in_the_map_is_in_the_code_and_every_proof_is_a_test():
++    ids = [row[0] for row in call_trace.INPUT_PATHS]
++    assert len(ids) == len(set(ids)) and {'wire', 'cloud', 'ear', 'trace', 'record'} <= set(ids)
++    for row in call_trace.INPUT_PATHS:
++        assert len(row) == 8 and all(isinstance(field, (str, tuple)) and field for field in row), row[0]
++        for anchor in row[3]:
++            assert _resolve(anchor) is not None, (row[0], anchor)
++        assert (TESTS / row[6]).is_file(), (row[0], row[6])
++
++
++def test_the_switches_the_map_names_are_keys_of_the_profile_and_the_ear_is_off_by_default():
++    named = {key for row in call_trace.INPUT_PATHS for key in cfg.DEFAULTS if key in row[2].replace('|', ' ').replace(';', ' ').replace(',', ' ').split()}
++    assert {'local_onset', 'local_onset_engine', 'local_ear'} <= named
++    assert resolve({})['local_ear'] == 'off'
++
++
++def test_one_phone_stream_reaches_each_reader_of_the_map_once_and_two_recognizers_hear_it(tmp_path, caplog):
++    toy = Toy()
++    call = build(tmp_path, caplog, ScriptedDetector(['onset'] + ['speech'] * (PACKETS - 2) + ['end']), toy)
++    try:
++        for i in range(PACKETS):
++            pcm = tagged(i)
++            event = {'type': 'input_audio_buffer.append', 'audio': base64.b64encode(pcm).decode('ascii')}
++            call.trace.mic(event)                        # the host's own order: the trace counts the packet, then the wire hands it on
++            call.w.client(event)
++            call.w.advance(0.1)
++        settle(call, 1)
++        sent = [payload for kind, payload in call.w.source.frames if kind == 'P']
++        assert len(sent) == PACKETS, 'the cloud reader: every packet once'
++        assert call.trace.meter.packets == PACKETS, 'the trace reader: every packet once'
++        assert call.w.wire.input_ms() == pytest.approx(PACKETS * 100, abs=1), 'the clock reader: the sound forwarded'
++        finals = call.finals()
++        assert finals and finals[0].get('text'), 'the ear reader: an utterance of text'
++        assert len(toy.started) >= 1
++    finally:
++        call.close()
++    assert call_trace.RECOGNIZERS == ('cloud', 'ear') and {row[0] for row in call_trace.INPUT_PATHS} >= set(call_trace.RECOGNIZERS)
+diff --git a/echo_sync/call_trace.py b/echo_sync/call_trace.py
+index 38213611..96e70f32 100644
+--- a/echo_sync/call_trace.py
++++ b/echo_sync/call_trace.py
+@@ -105,6 +105,41 @@ _TOKEN = re.compile(r'(\w{1,32})=(\S*)')
+ _INT = re.compile(r'-?\d{1,15}')
+ _FLOAT = re.compile(r'-?\d{1,15}\.\d{1,12}')
+ 
++# E07.2 (R22): the map of the paths of the input, as DATA beside the meter that counts it, held by tests/test_ea_input_map.py (every ``owner`` is a real
++# ``module:Symbol``, every ``proof`` is a real test file): a path nobody can name here is not a path; a new reader of the phone's PCM is one more row.
++# One stream - the phone's PCM16 mono 24 kHz, packets of about 100 ms, NO sequence number on the wire (the server stamps its own, ``mic_facts``) - and several
++# readers of the SAME packets (a second reader is not a second source: what the phone did not send no reader brings back).
++# Columns: id, what it is for, what switches it, owners (module:Symbol), format and clock, keep, proof (a test file), cost (U71: a measured figure, or what is NOT measured).
++INPUT_PATHS = (
++    ('wire', "the phone's microphone to the laptop", 'always after ready', ('native_media_socket:NativeMediaSocket.client', 'controlled_host:serve'),
++     'input_audio_buffer.append, base64 PCM16 mono 24 kHz, <= 96000 B; no seq on the wire', 'nowhere (the trace counts them)', 'test_native_media_socket.py', 'not measured'),
++    ('cloud', "the cloud's recognition (GPT-Live): the questions and the answers; the only reader of every utterance", 'always (no key)',
++     ('helper_bridge:BoundedWriter', 'native_media_socket:NativeMediaSocket.client'),
++     'helper frame P + PCM, resampled to 48 kHz inside the helper process, queue <= 2 s', 'user_final text in the trace', 'test_native_media_socket.py', 'in the helper process, not in the server thread; not measured'),
++    ('clock', 'input_ms: the milliseconds of sound forwarded, the clock of the ear and of the controller', 'always', ('native_media_socket:NativeMediaSocket.input_ms',),
++     'bytes / 48000', 'none', 'test_native_media_socket.py', 'no cost'),
++    ('onset', 'detector 1: «the owner began to speak» (stops the auto-repeat, holds a new cue)', 'local_onset off | shadow | on; local_onset_engine silero | energy',
++     ('native_media_socket:NativeMediaSocket._listen', 'local_ear:SpeechOnset', 'vad_silero:SileroOnset', 'local_ear:make_onset'),
++     'Silero window of 512 samples at 16 kHz, or the energy rule on 20 ms frames', 'numbers in the log, no sound', 'test_s0_local_onset.py',
++     'Silero is shared with the ear (loop_guard.SharedOnset): one inference per packet; its cost on a call is not measured'),
++    ('ear', 'the local ear: sherpa-onnx text of an utterance for the acknowledge / repeat / stop / continue commands and the text channel', 'local_ear off | shadow | act (default off)',
++     ('ear_shadow:ShadowEar', 'ear_shadow:EarWorker', 'ear_shadow:for_call'),
++     'ring of 4 packets before the start, queue <= 3 s, one utterance <= 15 s per stream, ONE worker thread with one model thread', 'ear_final text in the trace', 'test_s5_ear_part.py',
++     'RTF 0.11-0.13 of CPU time on one thread, N95, 05.11 (ANALYSIS_20261105/14_EAR_N2.md, loaded machine: CPU time counts, wall time does not); on a call not measured'),
++    ('trace', 'the trace and its counters: what came, when, the gaps, «did the phone keep sending while a cue played»', 'always on a phone call (no key)',
++     ('call_trace:CallTrace.mic', 'call_trace:DuplexMeter'), 'per second n / bytes / first_ms / last_ms; mic_gap, mic_back, mic_facts, ready_verdict', 'the newest files of logs/echo_calls',
++     'test_v5_step0_facts.py', 'written by a thread off the loop; not measured'),
++    ('record', "the sound of the call (the phone's microphone and the cues): the one file of the owner's voice", 'always on a phone call (the standing rule, no key); a probe: echo_pcm_record=1',
++     ('call_audio:CallAudio', 'call_audio:prune'), 'WAV PCM16 mono 24 kHz per channel + timeline.jsonl, a bounded queue and a cap per call', 'pcm_record_calls newest calls, pcm_record_mb in all',
++     'test_u07_call_audio.py', 'a writer thread, disk only; not measured'),
++    ('state', "the state of the listener's input in one window after a cue (dead input, quiet speech, no text)", 'always', ('input_state:InputMeter', 'input_state:InputMeter.repeat_action'),
++     'packets with their level, VAD speech, ear text', 'none (memory)', 'test_u17_input_state.py', 'counters only'),
++)
++# U71, what recognizes the speech of one call: TWO readers - the cloud (every utterance) and the local ear (only with local_ear shadow or act). There is no third: no Smart Turn
++# in the code (a backlog idea, E29.1), and the synthesis of a cue is an OUTPUT path (the sapi worker), not an input one.
++RECOGNIZERS = ('cloud', 'ear')
++
++
+ # The trace of the call whose tasks are running right now. The ``echo-sync decision`` lines carry no call id, and a probe (or a second
+ # call) may share the process and the logger: a line belongs to the trace whose call it was logged in, found through the context that
+ # every task of a call inherits (the trace is opened before the call's tasks are created).

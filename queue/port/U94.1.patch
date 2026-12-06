@@ -1,0 +1,154 @@
+diff --git a/tests/test_card_port_u94_1_1_k_one_reading.py b/tests/test_card_port_u94_1_1_k_one_reading.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_card_port_u94_1_1_k_one_reading.py
+@@ -0,0 +1,54 @@
++# Перенос U94.1: тесты из tests/test_k_one_reading.py (коммит 5fda672a старой линии factory/night-20261119, 21.11); старые тесты файла не дублируются.
++"""K (M1, U94.1 / U15): the kind of an utterance is read by ONE reader per call and judged by ONE table. The old side doors are gone and the number of readers is a lock.
++
++Gone in this change (each one was a second road to the same verdict, or dead code that the census counted as a place of the family):
++  * ``classifier.classify``: a public ``(kind, reason)`` entrance beside the judge, called by tests only;
++  * ``ControlledMedia._tempo_across``: the ear's «behind / ahead» verdict, with no caller left;
++  * ``utterance_judge.diff_hash``: it froze the shadow diff of the judge's order, which was deleted with ``judge_order``.
++The lock counts the places that call ``analyze``: the call's own reading (``cm_probes``, which ``ControlledMedia._classify`` reaches), the host with no controller (``plain_ruling``), the ear's shadow
++(``ear_shadow``, a trace, not a verdict), the warm-up and the classifier's own rule for a friend's question over the owner's words. A new reader is a new row of the judge, not a new call."""
++import ast
++import logging
++import re
++from pathlib import Path
++
++from echo_sync import classifier, utterance_judge
++from echo_sync.controlled_media import ControlledMedia
++from helpers_w1f import Wire
++
++ECHO = Path(__file__).resolve().parents[1] / 'echo_sync'
++READERS = {'classifier.py': 1, 'cm_probes.py': 1, 'ear_shadow.py': 1, 'utterance_judge.py': 1, 'warm.py': 1}      # file -> calls of ``analyze(`` (the number is the lock)
++
++
++def _calls(name):
++    found = {}
++    for path in sorted(ECHO.glob('*.py')):
++        tree = ast.parse(path.read_text(encoding='utf-8'))
++        count = sum(isinstance(node, ast.Call) and ((isinstance(node.func, ast.Name) and node.func.id == name) or (isinstance(node.func, ast.Attribute) and node.func.attr == name))
++                    for node in ast.walk(tree))
++        if count:
++            found[path.name] = count
++    return found
++
++
++def test_the_side_doors_of_the_kind_are_gone():
++    assert not hasattr(classifier, 'classify')
++    assert not hasattr(utterance_judge, 'diff_hash')
++    assert not hasattr(ControlledMedia, '_tempo_across')
++    text = '\n'.join(path.read_text(encoding='utf-8') for path in ECHO.glob('*.py'))
++    assert not re.search(r'\bdef classify\(|_tempo_across|diff_hash', text)
++
++
++def test_the_readers_of_a_text_are_counted():
++    assert _calls('analyze') == READERS
++
++
++def test_the_real_controller_reads_a_final_once_and_names_the_row_that_judged_it(tmp_path, caplog):
++    caplog.set_level(logging.INFO, logger='echo-sync')
++    wire = Wire(tmp_path)
++    wire.user('u1', 'Что такое инерция?', 0.0, 2.0)
++    wire.until(6.0)
++    lines = [record.getMessage() for record in caplog.records if record.getMessage().startswith('echo-sync judge tid=u1')]
++    assert lines, 'a final has one judge line'
++    assert re.search(r'kind=question reason=\S+ rule=\S+ chain=\S+ analyses=\d+', lines[-1]), lines[-1]
++    assert not any(record.getMessage().startswith('echo-sync classify ') for record in caplog.records)      # the old side door wrote its own line for the same words
+diff --git a/echo_sync/classifier.py b/echo_sync/classifier.py
+index 7fc0ef5f..7f17acad 100644
+--- a/echo_sync/classifier.py
++++ b/echo_sync/classifier.py
+@@ -1,6 +1,6 @@
+ """Pure turn classifier: what did one heard utterance mean for the answer that is waiting?
+ 
+-``classify(text, state, bank, settings) -> (kind, reason)`` has no side effects. Kinds:
++``analyze(text, state, bank, settings) -> Decision`` has no side effects (its one reader for a call is ``ControlledMedia._classify``). Kinds:
+ 
+ * ``ack``       the user repeated the current portion (exactly, or by Russian word stems);
+ * ``repeat``    "повтори", "ещё раз пожалуйста", "можно ещё раз": speak the same portion again, no advance, no model;
+@@ -2036,17 +2036,6 @@ def _question_over_owner(words, portion, state, bank, cfg, fillers):
+     return None
+ 
+ 
+-def classify(text, state, bank, settings=None):
+-    """``(kind, reason)`` of one heard utterance given the session ``state``, the question bank and the settings.
+-
+-    The decision and its reason are logged (INFO, logger "echo-sync"). The engine calls ``analyze`` and
+-    logs the final decision of the turn itself, so a turn is never logged twice.
+-    """
+-    decision = analyze(text, state, bank, settings)
+-    logger.info('echo-sync classify kind=%s reason=%s', decision.kind, decision.reason)
+-    return decision.kind, decision.reason
+-
+-
+ # --- lane A (13.11): how much of what was said is the waiting answer's own ---------------------------------------------------
+ 
+ def portion_share(text, state, settings=None, loose_numbers=False):
+diff --git a/echo_sync/cm_kind.py b/echo_sync/cm_kind.py
+index b26962ea..527c1975 100644
+--- a/echo_sync/cm_kind.py
++++ b/echo_sync/cm_kind.py
+@@ -28,7 +28,7 @@ from .cm_base import (gate, ACK, ANSWER_STEMS, ANSWER_WAIT_SECONDS, ANSWER_WORDS
+     CHANGES, route_need, norm_words, normalize, not_addressed, of_the_answer, pause_split, probe, quick_answer, quick_asked,
+     re, reads_out, reads_text, reason_of, recall_parse, recall_resolve, record_on, reference_lookup, remark_ruling, resolve, resume_window,
+     rule_verdict, said_share, said_within, same_question, same_start, shares, stale_slots, stem, strip_process_prefix,
+-    stumble_place, stumble_tail_of, tail_progress, talks_about_itself, two_witnesses, whole_portions, why_journal, wide_refusal,
++    stumble_place, tail_progress, talks_about_itself, two_witnesses, whole_portions, why_journal, wide_refusal,
+     UNASKED, call_history, unfinished_at, without_repeats, word_problem, written_to)
+ 
+ 
+@@ -2595,34 +2595,6 @@ class KindMixin:
+             if not final:went[4]+=1      # its final is to come too
+             return True
+         return False
+-    def _tempo_across(self,text,joined,state,portion,where,offset):
+-        """G26: the ear heard no start of the waiting portion. The end of the portion before said again: the speaker is still there, the waiting portion is cued whole at the time of a start
+-        (never a question of its words, never silence). A start of the next portion, alone or after the whole waiting one: they skipped on, the waiting portion is confirmed and the rest of the next
+-        one is cued from its place. True when so."""
+-        chunks=list(state.get('chunks') or []);index=state.get('chunk_index')
+-        if type(index) is not int or not portion:return False
+-        words=norm_words(probe('strip_fillers',joined,settings=self.settings).value or '')
+-        if not words:return False
+-        if index>=1 and stumble_tail_of(words,chunks[index-1]) and not self._of_the_portion(' '.join(w for w in words if not _stems(w)&_stems(chunks[index-1])),portion):
+-            logger.info('echo-sync ear tempo=behind revision=%s index=%s',state.get('revision'),index)
+-            self._engaged(state);self.auto_repeats=0;self.tempo_hold=None
+-            self.tempo_start=(where,portion,self.clock());self._tempo_arm(offset+TEMPO_START_SECONDS)
+-            return True
+-        if index+1>=len(chunks) or (state.get('streaming') and index+2>len(chunks)):return False
+-        nxt=chunks[index+1];found=None
+-        for cut in range(len(words)):
+-            head,tail=words[:cut],words[cut:]
+-            if cut and match_current(' '.join(head),portion,lenient=False)!='ack':continue
+-            found=self._started(' '.join(tail),nxt)
+-            if found:break
+-        if not found:return False
+-        logger.info('echo-sync ear tempo=ahead revision=%s index=%s',state.get('revision'),index)
+-        self._engaged(state);self.auto_repeats=0;self.tempo_hold=None
+-        self._reply(portion,f'{self.nonce}:ahead:{where[0]}:{where[1]}',decided=command_ruling(ACK),basis=self._basis(state))
+-        after=self.state();there=self._position(after)
+-        if there is None or after.get('chunk_index')!=index+1:return False
+-        self.tempo_start=(there,found[0],self.clock());self._tempo_arm(offset+TEMPO_START_SECONDS)
+-        return True
+     def _next_said_whole(self,text,state,where):
+         """c23: ``(where, the next portion)`` when ``text`` ends in the whole next portion, word for word (strict: a «не», a word or a number of its own is no such portion; a start of it is G26's,
+         test_repeat_cases two_words_ahead), after words that go on from the waiting one; else None. As the early ACK's tail (g7, ``_early_tail``)."""
+diff --git a/echo_sync/utterance_judge.py b/echo_sync/utterance_judge.py
+index 3205a262..7f8f45bf 100644
+--- a/echo_sync/utterance_judge.py
++++ b/echo_sync/utterance_judge.py
+@@ -321,12 +321,6 @@ def first_match(ctx):
+     return None
+ 
+ 
+-def diff_hash(rows):
+-    """U15-S11: the hash that freezes a shadow diff list ``(id, before, after)``; the order of the rows does not matter."""
+-    import hashlib
+-    return hashlib.sha1(chr(10).join(sorted('|'.join(map(str, row)) for row in rows)).encode('utf-8')).hexdigest()[:16]
+-
+-
+ # X-TURN (U15 S5): ONE record per utterance (tid). U14 takes ``final_rev`` from it, U20's OrderLedger takes ``epoch``. It decides nothing by itself.
+ # The first decision stands: an untyped second one is refused and counted; a typed one is a new ``final_rev`` of the same record.
+ from .reasons import REVISE_CAUSES, is_revise_cause, known      # M1: the closed registry of names (a later look at the same words, named: exactly seven)

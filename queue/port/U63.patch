@@ -1,0 +1,718 @@
+diff --git a/tests/test_card_port_u63_1_fn_1_03.py b/tests/test_card_port_u63_1_fn_1_03.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_card_port_u63_1_fn_1_03.py
+@@ -0,0 +1,148 @@
++# Перенос U63: тесты из tests/registry/test_fn_1_03.py (коммит db4e24c6 старой линии factory/night-20261119, 21.11); старые тесты файла не дублируются.
++import os as _os, sys as _sys
++_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'registry'))
++"""Реестр 1.03 «Ухо на длинной речи и под нагрузкой»: ТОЛЬКО В ВЕТКЕ. В единой ветке код L3 слит (ear_shadow.py; ключи ear_window / ear_overflow УДАЛЕНЫ: carry и live единственный путь; в сборке сервера 671d2fe и в живом файле ключей нет.
++Стенд: helpers_night_memory.Call (настоящие ControlledMedia, NativeMediaSocket, fast_text, журнал звонка; controller_settings(resolve(LIVE)); подделана лишь текстовая модель по содержанию) и настоящее ухо ear_shadow.for_call(resolve(LIVE)) с EarWorker,
++как его строит controlled_host; подделаны детектор речи и распознаватель (слово целое, если все его пакеты в одном потоке, иначе «ск~»). Звук: input_audio_buffer.append по 100 мс, время виртуальное. Снаружи: запросы к модели и ответы, ear_final журнала, подсказки телефону, лог echo-sync.
++LIVE: весь живой файл сервера (65 ключей); отклонения: v6_memory и topic_recap = off (стенд Call включает их по умолчанию, на сервере они off). CALL_SETTINGS хоста (preset/ack_match/on_mismatch) ключи 1.03 не затрагивают. Не покрыто: акустическая модель, CPU ноутбука, путь «файл настроек -> хост -> ухо».
++"""
++
++import base64, collections, logging, re, threading, time  # noqa: E401
++
++import pytest
++
++import helpers_night_memory as N
++
++from echo_sync import ear_shadow
++
++from echo_sync.settings import resolve
++
++from test_ear_shadow import ScriptedDetector
++
++LIVE = {'preset': 'meaning', 'portion_sense': 'off', 'abbreviations': {}, 'ack_match': 'stem', 'on_mismatch': 'replay_if_attempt', 'local_ear': 'act', 'ear_early_ms': 0, 'ear_vocab': 'off', 'fast_text': 'on', 'text_transport': 'http', 'reserve_text': 'on', 'prompt_tempo': 'ear',
++        'ear_release': 'on', 'prepare_wide': 'off', 'ear_job': 'on', 'turn_mark': 'off', 'cloud_form': 'on', 'ear_lookup': 'on', 'tail_guard': 'on', 'material_pick': 'on', 'warm_start': 'on', 'quick_math': 'on', 'instant': 'on', 'repeat_rule': 'on', 'dictation': 'off',
++        'dictation_cycle': 'on', 'stumble_place': 'on', 'resume_word': 'on', 'instant_rank': 'on', 'instant_rank2': 'on', 'two_witnesses': 'on', 'fast_private': 'off', 'stop_in_flight': 'on', 'gate_text': 'off', 'personal_volatile': 'off', 'abbrev_once': 'off', 'question_parts': 'off',
++        'sources_differ': 'off', 'bank_rejoin': 'on', 'brain_short': 'off', 'ear_command_early': 'off', 'pcm_cache_mb': 800, 'pcm_record': 'on', 'pcm_record_calls': 200, 'pcm_record_mb': 8192, 'pcm_record_call_mb': 1200, 'facts_journal': 'on', 'v5_tap': 'shadow',
++        'v5_answer_gate': 'shadow', 'adopt_missing_words': 1, 'spare_helper': 'on', 'near_voice': 'off', 'voice_gain': 4.0, 'voice_presence': 3.0, 'open_overlap': 'on', 'echo_guard': False, 'inline_repeat': False, 'max_auto_repeats': 3, 'record_mode': 'earned', 'local_onset': 'on',
++        'local_fallback': 'on', 'conversation_ledger': 'memory', 'recall_words': 'on', 'input_state': 'on', 'lang_turn': 'shadow', 'v6_memory': 'off', 'topic_recap': 'off'}
++
++PER = 4                                             # пакетов на слово; граница окна 15 с = 150 пакетов = середина слова 37
++
++PRE = 'вчера мы с женой разбирали антресоль нашли там старые коробки с книгами и посудой потом решили отдать часть вещей соседям и заодно перебрали ящики в гараже а ещё нашли пару лыж и санки которые давно искали весной'.split()
++
++ASK = 'сколько стоит перевозка контейнера до порта Находка'.split()
++
++FILL = 'если учесть что мы возим коробки с книгами и посудой вместе с лыжами и санками из гаража антресоли а ещё ящики соседей которые просили помочь с отправкой весной и ещё мешки с зерном и бочки с краской'.split()
++
++LONG, TAIL = PRE[:37] + ASK, ' '.join(ASK[2:])       # 44 слова = 17,6 с: «сколько» (слово 37) лежит на границе окна (15 с); TAIL — хвост вопроса, по нему модель узнаёт вопрос
++
++LQ, SHORT = ASK[:2] + FILL + ASK[2:], ASK[:2] + FILL[:15] + ASK[2:]      # вопрос с вопросительного слова длиннее окна (44 слова = 17,6 с, граница в «бочки с краской») и он же короче окна
++
++FACT = 'Перевозка контейнера до порта Находка стоит 1830 долларов.'
++
++script = lambda packets: ['onset'] + ['speech'] * (packets - 2) + ['end']      # noqa: E731
++
++def mind(request):      # Текстовая модель по содержанию: о перевозке отвечает, только если вопрос дошёл целым; о гарантии лифта отвечает числом из номера; иначе просит уточнить.
++    asked = N.asked(request)
++    lift = re.search(r'лифт номер (\d+)', asked)
++    return FACT if TAIL in asked else f'Гарантия на лифт номер {lift[1]} — {10 + int(lift[1]) % 7} месяцев. Сервис раз в квартал.' if lift else 'Уточните вопрос.'
++
++class Rec:      # поток читает слово целым, если получил все его пакеты, иначе «ск~» (первые буквы и тильда); gate держит распознаватель (перегруз)
++    def __init__(self, words, gate): self.words, self.gate, self.streams, self.busy = words, gate, [], threading.Event()  # noqa: E704
++    def start(self, hotwords=None): return self.streams.append([]) or self.streams[-1]  # noqa: E704
++    def accept(self, stream, pcm): self.busy.set(), self.gate.wait(10), stream.extend(pcm[at] for at in range(0, len(pcm), 4800))  # noqa: E704
++    def peek(self, stream): return ' '.join(self.words[j] if n == PER else self.words[j][:2] + '~' for j, n in sorted(collections.Counter(tag // PER for tag in stream).items()))  # noqa: E704
++    finish = peek
++
++@pytest.fixture
++def make(tmp_path, caplog):
++    caplog.set_level(logging.INFO)
++    calls = []
++    def build(words, script, stall=False, **keys):
++        call = N.Call(tmp_path, mind, **{**LIVE, **keys})
++        call.gate, call.i, call.log, call.finals = threading.Event(), 0, caplog, lambda: [r for r in call.journal() if r['ev'] == 'ear_final']
++        call.rec = Rec(words, call.gate)
++        call.gate.set() if not stall else None
++        worker, detector = ear_shadow.EarWorker(lambda: call.rec), ScriptedDetector(script)
++        assert worker.wait_ready(5)
++        call.w.wire.ear = ear_shadow.for_call(resolve({**LIVE, **keys}), call.c, detector_factory=lambda: detector, worker=worker, report=call.trace.note, clock=call.w.clock.now)
++        calls.append(call)
++        return call
++    yield build
++    for call in calls:
++        call.gate.set()
++        call.close()
++
++def speak(call, count, wait=True):      # Пакеты по 100 мс; телефон шлёт не быстрее хода времени, поэтому распознавателю даётся принять каждый (иначе стенд сам перегрузит ухо). wait=False: пакеты летят, распознаватель стоит.
++    seen = lambda: sum(map(len, call.rec.streams))      # noqa: E731
++    base = seen()
++    for sent in range(1, count + 1):
++        call.w.client({'type': 'input_audio_buffer.append', 'audio': base64.b64encode(bytes([call.i % 251, 0]) * 2400).decode('ascii')})
++        call.w.advance(0.1), setattr(call, 'i', call.i + 1)
++        deadline = time.monotonic() + 0.3
++        while wait and seen() < base + sent and time.monotonic() < deadline:
++            time.sleep(0.0005)
++        wait = wait and seen() >= base + sent         # ухо отбросило звук (перегруз): дальше не ждём
++
++def finals(call, want, limit=2):      # Тишина, пока ухо не отдало want записей ear_final (не дольше limit с настоящего времени).
++    deadline = time.monotonic() + limit
++    while len(call.finals()) < want and time.monotonic() < deadline:
++        call.pump(0.1, 0.1), time.sleep(0.002)
++    call.pump(1.0)
++    return call.finals()
++
++def heard_by_model(call, words):      # Речь words без паузы: что спросили у модели и что она ответила.
++    speak(call, len(words) * PER)
++    finals(call, 2 if len(words) * PER > 150 else 1)
++    return [N.asked(r) for r in call.all_requests()], [r['first'] for r in call.journal() if r['ev'] == 'fast_job']
++
++def overload(call):      # Распознаватель встал: 4 с звука при очереди в 3 с; потом его отпускают, и человек говорит дальше (речь «сейчас»).
++    speak(call, 1, wait=False)
++    assert call.rec.busy.wait(5)
++    speak(call, 40, wait=False), call.gate.set()
++    while not sum(map(len, call.rec.streams)):
++        time.sleep(0.002)
++    call.w.advance(0.5)
++    speak(call, 30)
++    return finals(call, 2, 0.25)
++
++def waiting_portion(call, stall):      # Вопрос о гарантии лифта: подсказка отдана; человек молчит, потом 6 с говорит (ухо перегружено, если stall) и снова молчит 20 с. Возвращает подсказки телефону.
++    call.say('Какой срок гарантии на лифт номер 12?')
++    for _ in range(30):
++        call.pump(0.3) if not call.w.cues else None
++    call.pump(2.0)
++    speak(call, 60, wait=not stall)
++    call.gate.set()
++    speak(call, 200, wait=False), call.pump(1.0)
++    return call.cues()
++
++def test_the_window_bound_tears_no_word_and_the_journal_says_the_speech_goes_on(make):
++    """Речь 17,6 с идёт через границу окна в 15 с одним потоком: слово «сколько» целое, в журнале у первого окна more, у второго part=2, ни одного «~»."""
++    call = make(LONG, script(len(LONG) * PER))
++    heard_by_model(call, LONG)
++    first, second = call.finals()[:2]
++    assert first.get('more') is True and second.get('part') == 2 and not any('~' in (r.get('text') or '') for r in call.finals())
++    assert ' '.join(ASK) in first['text'] + ' ' + second['text'], 'граница окна не режет слово'
++
++def test_control_an_ear_that_keeps_up_loses_nothing(make):
++    """Контроль перегруза: без остановки распознавателя те же слова на месте и потери нет (ни lost_ms, ни cut)."""
++    whole = make(PRE, script(71))
++    speak(whole, 71)
++    first = finals(whole, 1)[0]
++    assert PRE[15] in first['text'] and not first.get('lost_ms') and not first.get('cut')
++
++def test_overload_leaves_the_portion_repeat_going(make):
++    """Живые значения (drop, input_state on, prompt_tempo ear): перегруз уха не мешает автоповтору подсказки (подсказка и 3 повтора); настройки дошли до контроллера."""
++    call = make(PRE, script(60), stall=True)
++    cues, said = waiting_portion(call, True), call.log.messages
++    assert len(cues) == 4 and all('15 месяцев' in c for c in cues) and any('ear state=overflow' in m for m in said)
++    assert any('input_state' in m and 'mode=on' in m for m in said) and any('reason=ear_tempo' in m for m in said)
++
++def test_overflow_with_input_state_on_keeps_the_portion_repeat(make):
++    call = make(PRE, script(60), stall=True)
++    cues = waiting_portion(call, True)
++    assert any(r.get('cut') == 'overflow' for r in call.finals()) and len(cues) == 4, 'перегруз назван в журнале, автоповтор не остановлен'
++
++def test_control_overflow_with_input_state_off_keeps_the_portion_repeat(make):
++    """Контроль xfail выше: тот же перегруз при ear_overflow=live, но input_state=off: потеря названа (cut=overflow), автоповтор идёт (подсказка и 3 повтора), то есть падение — про input_state=on."""
++    assert len(waiting_portion(call := make(PRE, script(60), stall=True, input_state='off'), True)) == 4 and any(r.get('cut') == 'overflow' for r in call.finals())
+diff --git a/tests/test_card_port_u63_2_ear_shadow.py b/tests/test_card_port_u63_2_ear_shadow.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_card_port_u63_2_ear_shadow.py
+@@ -0,0 +1,123 @@
++# Перенос U63: тесты из tests/test_ear_shadow.py (коммит db4e24c6 старой линии factory/night-20261119, 21.11); старые тесты файла не дублируются.
++"""Task S1: the local ear in SHADOW mode (scripts/DUAL_SYSTEM_DESIGN.md §3.2, §3.8 S1; bake-off: U1/05_WORK/scripts/local_ear_bakeoff.py).
++
++The ear listens to the phone's microphone next to the cloud, recognizes each utterance with a local model in a worker thread and
++writes down what the EXISTING classifier would decide on that text for the portion that waits - nothing else. It never changes the
++controller's state, never answers the phone, never holds the call (feed() does no decoding), and any failure only switches it off.
++Off unless the profile says ``"local_ear": "shadow"``.
++
++The recognizer and the speech detector are the two boundaries replaced here (a scripted detector with S0's ``SpeechOnset`` contract,
++a recognizer whose "heard" texts are given); the controller, its engine and the classifier are the production ones.
++"""
++
++import logging
++
++import threading
++
++import time
++
++import pytest
++
++import helpers_s6_ack as H
++
++from echo_sync import ear_shadow
++
++from echo_sync.settings import resolve
++
++ANSWER = 'Свойство тела сопротивляться изменению своего движения. Это называется инерцией. Чем больше масса, тем сильнее инерция.'
++
++PORTION = 'Свойство тела сопротивляться изменению своего движения.'
++
++FULL = 'свойство тела сопротивляться изменению своего движения'   # F1: a whole repeat of PORTION, as an ASR returns it
++
++def packet(tag):
++    """100 ms of PCM16LE 24 kHz whose bytes say which packet it is (the order the recognizer gets them in is checked)."""
++    return bytes([tag % 251, 0]) * 2400
++
++class ScriptedDetector:
++    """S0's ``SpeechOnset`` contract (task-s0 echo_sync/local_ear.py): ``feed(pcm)`` -> 'onset' | 'speech' | None, and ``speaking``.
++    The script says what each packet is: 'quiet', 'onset', 'speech' or 'end' (the speech stopped: None and not speaking)."""
++
++    def __init__(self, script):
++        self.script = list(script)
++        self.speaking = False
++        self.level = self.floor = -40.0
++
++    def feed(self, pcm):
++        step = self.script.pop(0) if self.script else 'quiet'
++        if step == 'onset':
++            self.speaking = True
++            return 'onset'
++        if step == 'speech':
++            return 'speech'
++        if step == 'end':
++            self.speaking = False
++        return None
++
++class FakeRecognizer:
++    """The recognizer boundary: every stream keeps the audio it was given; ``finish`` returns the next scripted text (or raises)."""
++
++    def __init__(self, texts, *, gate=None):
++        self.texts = list(texts)
++        self.streams = []
++        self.gate = gate
++
++    def start(self, hotwords=None):
++        stream = {'pcm': bytearray(), 'hotwords': hotwords, 'finished': False}
++        self.streams.append(stream)
++        return stream
++
++    def accept(self, stream, pcm):
++        if self.gate is not None:
++            self.gate.wait(10)
++        stream['pcm'] += pcm
++
++    def finish(self, stream):
++        stream['finished'] = True
++        text = self.texts.pop(0)
++        if isinstance(text, Exception):
++            raise text
++        return text
++
++def drain(ear, want, timeout=10.0):
++    """Poll the ear (the transport's tick) until ``want`` records came back."""
++    records, deadline = [], time.monotonic() + timeout
++    while len(records) < want and time.monotonic() < deadline:
++        records += ear.poll()
++        time.sleep(0.01)
++    return records
++
++def run(ear, count, start=0):
++    for i in range(start, start + count):
++        ear.feed(packet(i), input_ms=100 * (i + 1))
++
++@pytest.fixture
++def dictation(tmp_path):
++    d = H.Dictation(tmp_path / 'ear', ANSWER)
++    assert d.current == PORTION
++    return d
++
++def make_ear(d, script, texts, *, report=None, gate=None):
++    recognizer = FakeRecognizer(texts, gate=gate)
++    worker = ear_shadow.EarWorker(lambda: recognizer)
++    assert worker.wait_ready(5)
++    ear = ear_shadow.ShadowEar(worker, ear_shadow.controller_decider(d.controller), detector=ScriptedDetector(script),
++                               report=report, clock=d.clock)
++    return ear, recognizer
++
++def test_too_much_audio_waiting_costs_a_record_and_says_so_once(dictation):
++    gate = threading.Event()
++    notes = []
++    script = ['onset'] + ['speech'] * 45 + ['end'] + ['onset', 'speech', 'end']
++    ear, _ = make_ear(dictation, script, [FULL, FULL], gate=gate,
++                      report=lambda ev, **fields: notes.append((ev, fields)))
++    run(ear, 47)                              # 4.7 s of one utterance while the recognizer is stuck: more than MAX_PENDING_S
++    gate.set()
++    time.sleep(0.5)                           # the recognizer catches up (what waited of the dropped utterance is skipped)
++    run(ear, 3, start=47)
++    records = drain(ear, 2)
++    time.sleep(0.2)
++    records += ear.poll()
++    assert [(r['kind'], r['reason'], r.get('cut')) for r in records[:1]] == [('error', 'overflow', 'overflow')] and len(records) == 2 and records[1]['lost_ms'] == 0, \
++        'the utterance that did not fit has a record that says so (no verdict on its text), the next one is judged'
++    assert [fields.get('state') for ev, fields in notes if ev == 'ear_state'] == ['overflow']
+diff --git a/tests/test_card_port_u63_3_l3_ear_load.py b/tests/test_card_port_u63_3_l3_ear_load.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_card_port_u63_3_l3_ear_load.py
+@@ -0,0 +1,32 @@
++# Перенос U63: тесты из tests/test_l3_ear_load.py (коммит db4e24c6 старой линии factory/night-20261119, 21.11); старые тесты файла не дублируются.
++"""L3 (the night of 12-13 Nov): the local ear under LOAD - the recognizer cannot keep up. The only way (a dropped utterance was silent loss):
++
++The ear falls behind by at most ``MAX_PENDING_S`` and SAYS what it lost. The window that could not be recognized has
++what was recognized of it, marked ``cut = "overflow"``, and is deaf until the recognizer has caught up (the utterances before it that wait are
++recognized); then the speech goes on as a new window, heard again with the whole queue before it - one window with a hole per overflow. Every
++record says how much of its audio was not recognized (``lost_ms``) and how much audio waited for the recognizer (``behind_ms``).
++A window that lost audio is speech nobody knows for whoever acts on the record - no ``text``, ``kind = "error"``, ``reason = "overflow"``, as a
++dropped utterance was nobody's text - and the words recognized of it are written down as ``heard``.
++(Before, behind the setting ``ear_overflow``, deleted: the whole rest of the utterance was dropped, with no record, and the journal said so once per call.)
++
++The recognizer never runs twice at once, whatever the calls do: one thread owns it (pinned here; it was so before).
++
++The recognizer and the detector are the fakes of test_l3_ear_long.py.
++"""
++
++import threading
++
++import time
++
++import helpers_s6_ack as H
++
++import test_ear_shadow as T
++
++from echo_sync import ear_shadow
++
++from echo_sync.settings import resolve
++
++from test_l3_ear_long import WordsRecognizer, feed, make, rest, settle, spoken, window  # noqa: F401 - ``window`` is a fixture
++
++def test_there_is_no_setting_for_it_any_more():
++    assert 'ear_overflow' not in resolve({}) and 'ear_overflow' not in resolve({'ear_overflow': 'drop'})
+diff --git a/tests/test_card_port_u63_4_l3_ear_long.py b/tests/test_card_port_u63_4_l3_ear_long.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_card_port_u63_4_l3_ear_long.py
+@@ -0,0 +1,193 @@
++# Перенос U63: тесты из tests/test_l3_ear_long.py (коммит db4e24c6 старой линии factory/night-20261119, 21.11); старые тесты файла не дублируются.
++"""L3 (the night of 12-13 Nov): the local ear on LONG speech. The only way, no setting:
++
++L3: a stretch of speech longer than the window bound (``ear_shadow.MAX_UTTERANCE_S``) stays ONE recognizer stream. At the
++bound the ear gives the words the recognizer has so far as the final of that window - all but the last one, which may still be growing - and the
++stream goes on: no word is cut in two and none is heard by neither stream. (Before: the stream was finished at the bound and a new one began in the
++middle of a word.) A window with no words resets nothing: the word held back and the stream itself go on into the next one.
++
++The recognizer and the detector are fakes; the last tests run the real model where it is installed (the packaged SAPI phrases), skipped elsewhere.
++The ear under load (the recognizer cannot keep up): test_l3_ear_load.py.
++"""
++
++import collections
++
++import sys
++
++import threading
++
++import time
++
++import wave
++
++from pathlib import Path
++
++import pytest
++
++import helpers_s6_ack as H
++
++import test_ear_shadow as T
++
++from echo_sync import ear_shadow, ear_sherpa, timer_policy
++
++from echo_sync.settings import resolve
++
++PER = 3                                             # packets of audio (100 ms each) one spoken word takes
++
++WORDS = [f'слово{j:02d}' for j in range(80)]
++
++class WordsRecognizer:
++    """A streaming recognizer whose text follows the audio: ``WORDS[j]`` is spoken in the packets ``j*PER .. j*PER+PER-1`` (a packet says its number
++    in its first byte, ``test_ear_shadow.packet``). A stream reads a word whole when it got ALL its packets; a word it got a part of - the one being
++    said now, or one cut by the end of the stream - reads as its first letters and a tilde, never as the word. ``peek`` is the text so far."""
++
++    def __init__(self, *, gate=None, slow=0.0):
++        self.streams, self.gate, self.slow = [], gate, slow
++        self.active = self.overlaps = 0
++        self.lock = threading.Lock()
++
++    def start(self, hotwords=None):
++        stream = {'tags': [], 'hotwords': hotwords, 'finished': False, 'peeks': 0}
++        self.streams.append(stream)
++        return stream
++
++    def _enter(self):
++        with self.lock:
++            self.active += 1
++            self.overlaps += self.active > 1
++
++    def _leave(self):
++        with self.lock:
++            self.active -= 1
++
++    def accept(self, stream, pcm):
++        self._enter()
++        try:
++            if self.gate is not None:
++                self.gate.wait(10)
++            if self.slow:
++                time.sleep(self.slow)
++            stream['tags'] += [pcm[at] for at in range(0, len(pcm), 4800)]
++        finally:
++            self._leave()
++
++    def text(self, stream):
++        got = collections.Counter(tag // PER for tag in stream['tags'])
++        return ' '.join(WORDS[j] if got[j] == PER else WORDS[j][:2] + '~' for j in sorted(got))
++
++    def peek(self, stream):
++        self._enter()
++        try:
++            stream['peeks'] += 1
++            return self.text(stream)
++        finally:
++            self._leave()
++
++    def finish(self, stream):
++        self._enter()
++        try:
++            stream['finished'] = True
++            return self.text(stream)
++        finally:
++            self._leave()
++
++class NoPeek(WordsRecognizer):
++    """A recognizer that cannot say its text so far."""
++    peek = None
++
++class Clock:
++    def __init__(self):
++        self.now = 0.0
++
++    def __call__(self):
++        return self.now
++
++def make(script, *, recognizer=None, **kwargs):
++    recognizer = recognizer or WordsRecognizer()
++    worker = ear_shadow.EarWorker(lambda: recognizer)
++    assert worker.wait_ready(5)
++    notes, clock = [], Clock()
++    ear = ear_shadow.ShadowEar(worker, lambda text: ('silent', 'measure', None, None), detector=T.ScriptedDetector(script), clock=clock,
++                               report=lambda ev, **fields: notes.append((ev, fields)), **kwargs)
++    ear.test_clock, ear.test_notes = clock, notes
++    return ear, recognizer
++
++def settle(ear, timeout=5.0):
++    """The worker has taken everything queued so far (the packets of a call come 100 ms apart: the recognizer has its turn)."""
++    deadline = time.monotonic() + timeout
++    while ear.pending > 0 and time.monotonic() < deadline:
++        time.sleep(0.001)
++    assert ear.pending == 0, 'the worker did not take the audio'
++
++def feed(ear, count, start=0, *, wait=True):
++    records = []
++    for i in range(start, start + count):
++        ear.test_clock.now = 0.1 * (i + 1)
++        ear.feed(T.packet(i), input_ms=100 * (i + 1))
++        if wait:
++            settle(ear)
++            records += ear.poll()
++    return records
++
++def rest(ear, records, want=None, timeout=5.0):
++    """Poll (the transport's tick) until ``want`` records are there; None: until every window that began has given its record."""
++    deadline = time.monotonic() + timeout
++    while (len(records) < want if want is not None else bool(ear.spans)) and time.monotonic() < deadline:
++        records += ear.poll()
++        time.sleep(0.005)
++    return records + ear.poll()
++
++def spoken(first, last):
++    """The words whose packets are ``first .. last`` (whole words only)."""
++    return ' '.join(WORDS[j] for j in range(80) if first <= j * PER and j * PER + PER - 1 <= last)
++
++@pytest.fixture
++def window(monkeypatch):
++    """A window bound of 2 s (20 packets): the 7th word (packets 18, 19, 20) is being said when it comes."""
++    monkeypatch.setattr(ear_shadow, 'MAX_UTTERANCE_S', 2.0)
++    return 20
++
++def test_there_is_no_setting_for_it_any_more():
++    assert 'ear_window' not in resolve({}) and 'ear_window' not in resolve({'ear_window': 'cut'})
++
++def _model_ready():
++    try:
++        import sherpa_onnx  # noqa: F401
++    except ImportError:
++        return False
++    return all((Path(ear_sherpa.default_model_dir()) / name).is_file() for name in ear_sherpa.MODEL_FILES)
++
++needs_model = pytest.mark.skipif(not _model_ready(), reason='sherpa-onnx or the local ear model is not installed here')
++
++DIAG = Path(__file__).resolve().parents[1] / 'echo_sync' / 'diag_audio'
++
++PHRASES = ('channel', 'answer', 'synthesis', 'lookup_empty', 'other', 'lookup_degraded')
++
++def _long_speech():
++    """The packaged SAPI phrases one after another with nothing between them: 18 s of speech with no pause of the detector's size."""
++    pcm = b''
++    for name in PHRASES:
++        with wave.open(str(DIAG / (name + '.wav')), 'rb') as handle:
++            assert (handle.getframerate(), handle.getnchannels(), handle.getsampwidth()) == (24000, 1, 2)
++            pcm += handle.readframes(handle.getnframes())
++    return pcm[:len(pcm) - len(pcm) % 4800]
++
++def _through_the_ear(pcm, **kwargs):
++    engine = ear_sherpa.SherpaEngine()
++    worker = ear_shadow.EarWorker(lambda: engine)
++    assert worker.wait_ready(60)
++    count = len(pcm) // 4800
++    ear = ear_shadow.ShadowEar(worker, lambda text: ('silent', 'measure', None, None), detector=T.ScriptedDetector(['onset'] + ['speech'] * (count - 2) + ['end']),
++                               hotwords=lambda: ear_sherpa.hotwords_for(None), **kwargs)
++    records = []
++    for i in range(count):
++        ear.feed(pcm[i * 4800:(i + 1) * 4800], input_ms=100 * (i + 1))
++        deadline = time.monotonic() + 30
++        while ear.pending > 0 and time.monotonic() < deadline:
++            time.sleep(0.001)
++        records += ear.poll()
++    deadline = time.monotonic() + 30
++    while ear.spans and time.monotonic() < deadline:
++        records += ear.poll()
++        time.sleep(0.005)
++    return records
+diff --git a/echo_sync/ear_shadow.py b/echo_sync/ear_shadow.py
+index 6299277f..14646448 100644
+--- a/echo_sync/ear_shadow.py
++++ b/echo_sync/ear_shadow.py
+@@ -22,11 +22,11 @@ next to the cloud's own verdicts in the call trace, whether a local ear may late
+ * H4: with ``fast_text`` on, ``ear_heard`` also opens a plain reference the base answers from the ear's text, and with ``ear_release`` on a question the job prepared on it has answered (``ControlledMedia._ear_first``).
+ * H3: ``prompt_tempo = "ear"`` (shadow or act) tells the controller what the detector hears as it hears it (``on_speech``: ``ControlledMedia.ear_speech``, onset and offset of every
+   utterance, and that the ear is gone), and the transport hands it the records of ``poll`` (``ControlledMedia.tempo_heard``): the local ear keeps the tempo of the prompter.
+-* L3 (long speech; off by default = the ear as it was). ``ear_window = "carry"``: a stretch of speech longer than MAX_UTTERANCE_S stays ONE recognizer stream. At the bound the words
++* L3 (long speech; the only way: a cut word is lost speech). A stretch of speech longer than MAX_UTTERANCE_S stays ONE recognizer stream. At the bound the words
+   the recognizer has so far - all but the last, which may still be growing - are the final of that window (``more``), the next window is a new utterance for whoever listens (``part``)
+   and the stream goes on, at most MAX_STREAM_S: no word is cut in two at a bound, a window without words resets nothing. The bias of the stream is the one of its start.
+   One thread owns the recognizer: nothing of it ever runs twice at once.
+-* L3 (load; off by default = the ear as it was). ``ear_overflow = "live"``: a full queue (the recognizer is MAX_PENDING_S behind) costs what waits of the window, not the rest of the
++* L3 (load; the only way: a dropped utterance was silent loss). A full queue (the recognizer is MAX_PENDING_S behind) costs what waits of the window, not the rest of the
+   utterance: the window has what was recognized of it (``cut = "overflow"``), the speech goes on as a new window as soon as the recognizer has caught up, and every record says how
+   much of its audio was not recognized (``lost_ms``) and how much audio waited for the recognizer at its end or at the overflow (``behind_ms``). A window that lost audio is speech nobody knows
+   for whoever acts on the record, as a dropped utterance was (``kind = "error"``, ``reason = "overflow"``, no ``text``); the words recognized of it are in ``heard``.
+@@ -54,10 +54,10 @@ from . import near_voice
+ logger = logging.getLogger('echo-sync')
+ PREROLL_PACKETS = 3          # ~300 ms of the phone's ~100 ms packets before the detected start (it needs 60 ms of loud frames)
+ BYTES_PER_SECOND = 48000     # PCM16LE mono 24 kHz, what the phone sends
+-MAX_PENDING_S = 3.0          # audio of a call waiting for the worker; more = it cannot keep up: that utterance is dropped
++MAX_PENDING_S = 3.0          # audio of a call waiting for the worker; more = it cannot keep up: the window loses what waits (``_overflow``)
+ MAX_UTTERANCE_S = 15.0       # a recognizer stream this long is finished and the speech goes on as a new utterance
+ VOICE_BUFFER_S = 15.0        # w9-ear-voice: the newest audio of one utterance kept for near_voice (16 kHz s16 mono = 32000 bytes/s); older bytes of a longer one are dropped
+-MAX_STREAM_S = 300.0         # L3 ``ear_window = "carry"``: a stream carried over the window bounds is finished after this much speech all the same (its bias is the one of its start; its text grows; measured: a packet of a stream costs about 12 % more CPU with every minute of the stream's age - 1.4-1.9 times in the fifth minute, REVIEW_20261112/night/L3_ear.md)
++MAX_STREAM_S = 300.0         # L3: a stream carried over the window bounds is finished after this much speech all the same (its bias is the one of its start; its text grows; measured: a packet of a stream costs about 12 % more CPU with every minute of the stream's age - 1.4-1.9 times in the fifth minute, REVIEW_20261112/night/L3_ear.md)
+ CARRY_HOLD_WORDS = 1         # L3 carry: so many of the last words of the text so far are not given at a bound - the last one may still be growing (measured: REVIEW_20261112/night/L3_ear.md)
+ _tokens = itertools.count(1)
+ 
+@@ -136,7 +136,7 @@ class EarWorker:
+                 elif op == 'audio':
+                     if key in streams and sink._wants(uid):
+                         engine.accept(streams[key], payload)
+-                    else:                                    # not recognized: the ear counts it where it says what it lost (L3 ``ear_overflow = "live"``)
++                    else:                                    # not recognized: the ear counts it where it says what it lost (L3, ``_overflow``)
+                         skipped = getattr(sink, '_skipped', None)
+                         if skipped is not None:
+                             skipped(uid, len(payload))
+@@ -198,12 +198,10 @@ class ShadowEar:
+     controller notes where the call stood then). Neither changes what the ear itself does."""
+ 
+     def __init__(self, worker, decide, *, detector, report=None, clock=None, hotwords=None, on_onset=None, acting=False, on_speech=None,
+-                 early_ms=None, on_early=None, partial_ms=None, voice=None, portion=None, window='cut', overflow='drop'):
++                 early_ms=None, on_early=None, partial_ms=None, voice=None, portion=None):
+         self.worker, self.decide, self.detector, self.report, self.hotwords = worker, decide, detector, report, hotwords
+-        self.window = window                      # L3 (the profile's ``ear_window``): 'cut' - at the window bound the stream is finished, as it was; 'carry' - it goes on
+         self.revised = set()                      # carry: uids of the windows at whose end the recognizer had changed words it gave before (the worker thread adds)
+-        self.overflow = overflow                  # L3 (the profile's ``ear_overflow``): 'drop' - a full queue drops the utterance to its end, as it was; 'live' - see ``_overflow``
+-        self.skip = set()                         # live: the windows an overflow ended - what still waits of them is not recognized, and is counted
++        self.skip = set()                         # the windows an overflow ended - what still waits of them is not recognized, and is counted
+         self.lost = {}                            # live: uid -> bytes of its audio that were not recognized (both threads, under ``lock``)
+         self.feeding_ms = None                    # the input clock of the packet being fed
+         self.on_onset, self.acting, self.on_speech = on_onset, bool(acting), on_speech
+@@ -293,12 +291,13 @@ class ShadowEar:
+                 self._bound(input_ms)
+ 
+     def _bound(self, input_ms):
+-        """The window bound: the speech goes on as a new utterance. As it was, the recognizer stream is finished and a new one begins (the word
+-        being said is heard by neither). L3 ``carry``: the stream goes on, for MAX_STREAM_S at most - the window that ends gets the words so far
+-        without the last, the next window is told as a start of speech like any other and is that many windows into the stream (``part``)."""
++        """The window bound: the speech goes on as a new utterance, and so does the recognizer stream, for MAX_STREAM_S at most (L3) - the window that
++        ends gets the words so far without the last, the next window is told as a start of speech like any other and is that many windows into the
++        stream (``part``). Only a recognizer that cannot say its words so far (no ``peek``), a dropped window or the end of the stream cut it: the stream
++        is finished and a new one begins, the word being said is heard by neither."""
+         old = self.current
+         span = self.spans.get(old)
+-        if (self.window != 'carry' or not getattr(self.worker, 'can_carry', False) or span is None or old in self.dropped
++        if (not getattr(self.worker, 'can_carry', False) or span is None or old in self.dropped
+                 or span.get('part', 1) * MAX_UTTERANCE_S >= MAX_STREAM_S):
+             self._end(input_ms)                   # a recognizer stream is bounded
+             self._start(b'', input_ms)
+@@ -418,7 +417,7 @@ class ShadowEar:
+         uid = self.current
+         if uid in self.dropped:
+             return
+-        if uid in self.skip:                      # L3 live: the window an overflow ended (``_overflow``) is deaf until the recognizer has caught up
++        if uid in self.skip:                      # L3: the window an overflow ended (``_overflow``) is deaf until the recognizer has caught up
+             if self.pending > 0:
+                 return self._lose(uid, len(pcm))
+             self._end(self.feeding_ms)            # caught up: the speech goes on as a new window, heard from this packet on
+@@ -431,17 +430,12 @@ class ShadowEar:
+             if not full:
+                 self.pending += len(pcm)
+         if full:
+-            if self.overflow == 'live':
+-                return self._overflow(uid, pcm)
+-            self.dropped.add(uid)
+-            self.worker.submit(self, uid, 'drop')
+-            self._tell('overflow', uid=uid)
+-            return
++            return self._overflow(uid, pcm)
+         self.spans[uid]['bytes'] += len(pcm)
+         self.worker.submit(self, uid, 'audio', pcm)
+ 
+     def _overflow(self, uid, pcm):
+-        """L3 ``ear_overflow = "live"``: the recognizer is MAX_PENDING_S behind and ``pcm`` does not fit. What was recognized of the window so
++        """L3: the recognizer is MAX_PENDING_S behind and ``pcm`` does not fit. What was recognized of the window so
+         far is all there will be of it (``cut``): what still waits of it is given up and counted (``_skipped``), and so is what comes while
+         the recognizer works off what waits of the utterances before (``_audio``). When nothing waits any more the window ends and the speech
+         goes on as a new one with the whole queue before it - one window with a hole per overflow, not a row of scraps. The ear is never more
+@@ -509,11 +503,10 @@ class ShadowEar:
+             if span is None:                      # dropped meanwhile
+                 continue
+             self._confirm(span, text)
+-            lost, heard = 0, None
+-            if self.overflow == 'live':           # L3: how much of this window's audio was not recognized (``_lose``)
+-                with self.lock:
+-                    lost = self.lost.pop(uid, 0)
+-                self.skip.discard(uid)
++            heard = None
++            with self.lock:                       # L3: how much of this window's audio was not recognized (``_lose``)
++                lost = self.lost.pop(uid, 0)
++            self.skip.discard(uid)
+             if error:
+                 self.dropped.add(uid)             # what is still to come of it is not recognized any more
+                 kind, reason, revision, index = 'error', error, None, None
+@@ -534,13 +527,12 @@ class ShadowEar:
+             if uid in self.revised:               # ... and the recognizer had changed words given by the windows before
+                 self.revised.discard(uid)
+                 record['revised'] = True
+-            if self.overflow == 'live':           # L3: how much of this window was not recognized, how far behind the recognizer was when it ended, and why it ended
+-                record['lost_ms'] = lost * 1000 // BYTES_PER_SECOND
+-                record['behind_ms'] = span.get('behind', 0) * 1000 // BYTES_PER_SECOND
+-                if span.get('cut'):
+-                    record['cut'] = span['cut']
+-                if heard is not None:
+-                    record['heard'] = heard
++            record['lost_ms'] = lost * 1000 // BYTES_PER_SECOND      # L3: how much of this window was not recognized, how far behind the recognizer was when it ended, and why it ended
++            record['behind_ms'] = span.get('behind', 0) * 1000 // BYTES_PER_SECOND
++            if span.get('cut'):
++                record['cut'] = span['cut']
++            if heard is not None:
++                record['heard'] = heard
+             voice = self._voice_record(uid, span, text, error)
+             logger.info('echo-sync ear uid=%s kind=%s reason=%s revision=%s index=%s speech_ms=%s lag_ms=%s decode_ms=%s chars=%s',
+                         uid, kind, reason, revision, index, record['speech_ms'], record['lag_ms'], decode_ms, len(text) if text else 0)
+@@ -567,7 +559,7 @@ class ShadowEar:
+         return uid not in self.dropped and uid not in self.skip
+ 
+     def _skipped(self, uid, nbytes):
+-        """Audio of ``uid`` that waited and was not given to the recognizer: of a window an overflow ended (live), it is what that window lost."""
++        """Audio of ``uid`` that waited and was not given to the recognizer: of a window an overflow ended, it is what that window lost."""
+         if uid in self.skip:
+             self._lose(uid, nbytes)
+ 
+@@ -681,7 +673,7 @@ def for_call(settings, controller, *, detector_factory=None, worker=None, report
+                     clock=clock or getattr(controller, 'clock', None), hotwords=controller_hotwords(controller, resolved['ear_vocab'] == 'on'),
+                     on_onset=controller.ear_onset if acting else None, acting=acting, on_speech=controller.ear_speech if tempo else None,
+                     early_ms=resolved['ear_early_ms'] or None, partial_ms=FLOW_PARTIAL_MS if flow else instant_partial_ms() if resolved['instant'] == 'on' or resolved['ear_command_early'] == 'on' else None,
+-                    voice=voice, portion=lambda: waiting_portion(controller.state()), window=resolved['ear_window'], overflow=resolved['ear_overflow'])
++                    voice=voice, portion=lambda: waiting_portion(controller.state()))
+     controller.ear_command_early = resolved['ear_command_early'] == 'on'      # w10 item 11: a stop on the ear's text so far (ControlledMedia._ear_partial)
+     if voice is not None and voice.act:
+         controller.speaker_gate = voice      # w10 item 10 (w5-near act): somebody else's speech holds a cue only for the bounded times of near_voice.HoldPolicy (12 s first, 0.3 s next, 30 s unknown)
+diff --git a/echo_sync/settings.py b/echo_sync/settings.py
+index 2f938e46..366db8d2 100644
+--- a/echo_sync/settings.py
++++ b/echo_sync/settings.py
+@@ -64,10 +64,6 @@ DEFAULTS = {
+     'ear_early_ms': 0,
+     # ear-early (C6): "on" adds the plain words of the whole answer/material (no numbers, no «не») to the recognizer's bias; off until the laptop bake-off says so
+     'ear_vocab': 'off',              # "off" | "on"
+-    # L3: "carry" - speech longer than the ear's window (ear_shadow.MAX_UTTERANCE_S) stays one recognizer stream, no word is cut at the bound; "cut" - the ear as it was
+-    'ear_window': 'cut',             # "cut" | "carry"
+-    # L3: "live" - when the recognizer cannot keep up the ear gives up what waits (ear_shadow.MAX_PENDING_S at most), hears the speech of now and says in every record what it lost; "drop" - as it was
+-    'ear_overflow': 'drop',          # "drop" | "live"
+     # --- only the controlled route (H1): the fast text channel - the first words of an answer from the plain Codex text channel (fast_text.py)
+     'fast_text': 'off',              # "off" | "on"
+     # --- W12 (E59.1): how the text channel reaches the model: "http" (T1, CodexTransport) or "ws" (the Responses WebSocket, ws_transport.py; a refused or dropped socket puts the call on HTTP). Needs fast_text on.
+@@ -414,8 +410,6 @@ def resolve(raw=None):
+     early = _number(raw.get('ear_early_ms', d['ear_early_ms']), 0, 0, 400, integer=True)
+     pick('ear_early_ms', early if early >= 100 else 0)
+     pick('ear_vocab', _choice(raw.get('ear_vocab', d['ear_vocab']), d['ear_vocab'], ('off', 'on')))
+-    pick('ear_window', _choice(raw.get('ear_window', d['ear_window']), d['ear_window'], ('cut', 'carry')))
+-    pick('ear_overflow', _choice(raw.get('ear_overflow', d['ear_overflow']), d['ear_overflow'], ('drop', 'live')))
+     pick('game_mode', _choice(raw.get('game_mode', d['game_mode']), d['game_mode'], ('off', 'on')))
+     pick('fast_text', _choice(raw.get('fast_text', d['fast_text']), d['fast_text'], ('off', 'on')))
+     pick('text_transport', _choice(raw.get('text_transport', d['text_transport']), d['text_transport'], ('http', 'ws')))
+diff --git a/tools/ear_long_measure.py b/tools/ear_long_measure.py
+index 1d443f45..266b1235 100644
+--- a/tools/ear_long_measure.py
++++ b/tools/ear_long_measure.py
+@@ -29,7 +29,7 @@ the profile's files are never opened.
+   four times too slow): what the queue does when the recognizer cannot keep up. ``--slow MS``: every packet costs the recognizer MS more
+   (150: it can take about 60 % of the audio).
+ * ``score``: words lost against the written text (word alignment), words that differ from another run (``--against``: the same audio through
+-  one stream), empty finals, compute time per second of audio; with ``ear_overflow = "live"`` the load marks of the records too (how much
++  one stream), empty finals, compute time per second of audio; the load marks of the records too (how much
+   audio was not recognized, how far behind the recognizer was, the words written down for the windows with holes).
+ 
+ The process runs at BelowNormal priority. Numbers taken while the laptop is busy are LOADED: the CPU columns are the ones to compare.
+@@ -620,7 +620,7 @@ def score(args):
+                 print(f'    queue: peak {max(peaks)} ms (median of remarks {statistics.median(peaks)}), notes {states}, lag of a final ms: median '
+                       f'{lags[len(lags) // 2] if lags else None}, max {lags[-1] if lags else None}; records to the transport {sum(r.get("records", 0) for r in rows)}')
+             marked = [f for r in rows for f in r['finals'] if 'lost_ms' in f]
+-            if marked:                                   # ``ear_overflow = "live"``: what the records say about the load
++            if marked:                                   # what the records say about the load
+                 holes = [f for f in marked if f['lost_ms']]
+                 written = sum(align(words(manifest[r['id']]['text']), words(heard_text(r, written=True)))[0] for r in rows)
+                 print(f'    load marks: records {len(marked)}, with audio not recognized {len(holes)} (ended by an overflow {sum(1 for f in marked if f.get("cut"))}), '

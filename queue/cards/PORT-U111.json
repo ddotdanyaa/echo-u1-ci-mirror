@@ -1,0 +1,18 @@
+{
+ "card_id": "PORT-U111",
+ "source_row": "ROW-U111",
+ "title": "U111: перенести готовую правку 21.11 на claude/one",
+ "description": "Строка U111: Исполняемый реестр: тест на каждую из 96 функций. По каждой функции реестра один тест через настоящий контроллер: зелёный, если функция работает; строгая пометка xfail как цель, если не работает; проверка на пустышку (тест краснеет при выключенной функции); запись registry_proof/<номер>.json; независимый проверяющий. Облачные сессии по главам: 1–2 запущена 13.11 19:08 (ветка claude/v7-proof-12), главы 3–8 после первого результата. Правка уже сделана 21.11 на старой линии (коммит 61781bf9: commit closed the row (triage proof) · audit: differs — The owner explicitly stated that the current approach of adding 'crutches' would not work for the large repository, yet the commit closed the ro) с охранным тестом на настоящем ControlledMedia. Перенести то же поведение на текущую claude/one.",
+ "details": "Патч: queue/port/U111.patch (код echo_sync/tools/scripts из 61781bf9; тесты 21.11 перенесены в новые файлы tests/test_card_port_u111_1_registry_coverage.py). Не перенесено (станок не пускает правку общих тестов и помощников): ничего.",
+ "patch": "queue/port/U111.patch",
+ "testStrategy": "Тесты tests/test_card_port_u111_1_registry_coverage.py - перенесённые охранные тесты 21.11: зелёные после правки; тесты не ослаблять.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "port",
+ "round": 0,
+ "target": "claude/one",
+ "order": 72,
+ "rejected_sig": "",
+ "status": "ready"
+}

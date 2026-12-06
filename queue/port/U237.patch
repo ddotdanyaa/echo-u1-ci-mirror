@@ -1,0 +1,352 @@
+diff --git a/tests/test_card_port_u237_1_w_host_world.py b/tests/test_card_port_u237_1_w_host_world.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_card_port_u237_1_w_host_world.py
+@@ -0,0 +1,104 @@
++# Перенос U237: тесты из tests/break/world/test_w_host_world.py (коммит 9c663a04 старой линии factory/night-20261119, 21.11); старые тесты файла не дублируются.
++import os as _os, sys as _sys
++_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'break', 'world'))
++"""U237 breakD, class «the call lives long and the world around it breaks» (owner: «молчит», «ответ пришёл поздно», «озвучил старое»): a half-hour of silence, the helper pipe dying, the phone's line dropping in the middle of
++an answer, the owner breaking in while the cloud still streams the old answer. The REAL host (controlled_host.serve, ControlledMedia, NativeMediaSocket) with only its boundaries faked
++(tests/helpers_always_answer.py, tests/helpers_s6_fault.py). Existing break tests of answer_route take the roads; these take the call around them."""
++import logging
++
++import helpers_always_answer as AA
++import helpers_s6_fault as F
++from bk_common import ALIVE_BOUND_S, BStand, Heard, Q_INERTIA, Q_PHOTO, SYNTH_TICK_S, TOPIC, local_call, ok, run_stand
++from test_s6_fault_injection import run_wire
++
++Q, A = F.DIRECT_QUESTION, F.DIRECT_ANSWER
++Q2, A2 = F.OTHER_DIRECT_QUESTION, F.OTHER_DIRECT_ANSWER
++MARK, MARK2 = 'свойство тела', 'образования органических'
++
++
++def test_w19_half_an_hour_of_silence_before_the_first_question_says_nothing_and_the_question_is_answered(tmp_path):
++    stand = BStand({'codex': ok()})
++
++    async def body(host, stand):
++        updated, ready = await AA.open_local(host)
++        t0 = host.now()
++        await host.advance(1800.0)
++        quiet = Heard(host, t0)
++        q = await stand.ask(host, Q_INERTIA, cloud=False, uid='u1')
++        await host.advance(14.0)
++        return ready, quiet, Heard(host, q)
++    ready, quiet, saw = run_stand(tmp_path, stand, body, **local_call())
++    assert ready, 'the call did not become ready'
++    assert not quiet.items, f'the app spoke by itself in half an hour of silence: {quiet.text!r}'
++    first = saw.first_sound()
++    assert TOPIC[Q_INERTIA] in saw.text and first is not None and first <= ALIVE_BOUND_S + SYNTH_TICK_S, f'after the long silence: {saw.text!r} (first sound {first})'
++
++
++def test_w20_the_same_question_forty_minutes_after_its_answer_is_answered_again_and_the_quiet_between_is_quiet(tmp_path):
++    stand = BStand({'codex': ok()})
++
++    async def body(host, stand):
++        q1 = await stand.ask(host, Q_INERTIA, uid='u1', lag=0.0)
++        await host.advance(20.0)
++        mid = host.now()
++        await host.advance(2400.0)
++        quiet = Heard(host, mid)
++        q2 = await stand.ask(host, Q_INERTIA, uid='u2', lag=0.0)
++        await host.advance(16.0)
++        return Heard(host, q1), quiet, Heard(host, q2)
++    first, quiet, again = run_stand(tmp_path, stand, body)
++    assert TOPIC[Q_INERTIA] in first.text, f'precondition: the first answer {first.text!r}'
++    assert not quiet.items, f'something was said in forty minutes of quiet: {quiet.text!r}'
++    assert TOPIC[Q_INERTIA] in again.text, f'the same question after forty minutes got no answer: {again.text!r}'
++
++
++def test_w21_the_helper_pipe_dies_in_the_middle_of_the_call_the_next_question_is_not_met_with_silence(tmp_path):
++    """The cloud's link goes with the VPN: the pipe to the helper hits EOF. Either the call ends cleanly (the phone reconnects) or the owner still gets an answer or a phrase in time."""
++    stand = BStand({'codex': ok()})
++
++    async def body(host, stand):
++        await stand.ask(host, Q_INERTIA, uid='u1', lag=0.0)
++        await host.advance(20.0)
++        host.bridge.inbox.put_nowait(None)               # EOF of the helper pipe
++        await host.advance(1.0)
++        q = await stand.ask(host, Q_PHOTO, cloud=False, uid='u2')
++        await host.advance(ALIVE_BOUND_S + 2.0)
++        return q, Heard(host, q), host.finished, host.outcome
++    q, saw, finished, outcome = run_stand(tmp_path, stand, body)
++    assert not isinstance(outcome, BaseException), f'the host crashed on the death of the helper pipe: {outcome!r}'
++    first = saw.first_sound()
++    assert finished or (first is not None and first <= ALIVE_BOUND_S + SYNTH_TICK_S), f'the pipe died, the call stayed open and silent: {saw.text!r}'
++
++
++def test_w22_the_phone_line_drops_in_the_middle_of_the_answer_the_host_ends_cleanly_without_errors(tmp_path):
++    stand = BStand({'codex': ok()})
++
++    async def body(host, stand):
++        await stand.ask(host, Q_INERTIA, uid='u1', lag=0.0)
++        await host.advance(0.5)
++        host.ws.inbox.put_nowait(F.WSClosed('the tunnel dropped'))
++        await host.advance(10.0)
++        return host.finished, host.outcome, host.logger.text(logging.ERROR)
++    finished, outcome, errors = run_stand(tmp_path, stand, body)
++    assert finished, 'the host kept running with a dead phone line'
++    assert outcome == 'returned', f'the host ended with an exception: {outcome!r}'
++    assert not errors, f'errors were logged on an ordinary drop of the line: {errors}'
++
++
++def test_w23_the_owner_breaks_in_while_the_cloud_still_streams_the_old_answer_the_old_rest_is_never_voiced(tmp_path, monkeypatch):
++    async def body(rig):
++        await rig.ask(Q)
++        await rig.feed(F.created('a1', 'assistant', 'Инерция'))
++        await rig.feed(F.delta('a1', ' — это свойство', 1))
++        await rig.advance(0.05)
++        t_q2 = rig.now()
++        await rig.ask(Q2)                                # the owner asks the next question
++        await rig.feed(F.delta('a1', ' тела сохранять своё состояние покоя', 2))
++        await rig.feed(F.done('a1', 'assistant', A))     # the cloud finishes the OLD answer after the new question
++        await rig.advance(1.0)
++        await rig.answer(A2)
++        await rig.advance(10.0)
++        said = ' '.join(t for t in rig.spoken(t_q2) if t.strip())
++        assert MARK2 in said, f'the new question was not answered: {said!r}'
++        assert MARK not in said, f'the rest of the old answer was voiced after the new question: {said!r}'
++    run_wire(tmp_path, monkeypatch, body)
+diff --git a/tests/test_card_port_u237_2_w_noise.py b/tests/test_card_port_u237_2_w_noise.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_card_port_u237_2_w_noise.py
+@@ -0,0 +1,62 @@
++# Перенос U237: тесты из tests/break/world/test_w_noise.py (коммит 9c663a04 старой линии factory/night-20261119, 21.11); старые тесты файла не дублируются.
++import os as _os, sys as _sys
++_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'break', 'world'))
++"""U237 breakD, class «noise, a changed microphone, the app's own voice heard back» (К7, К26, owner 06.11: «собственная озвучка не засчитывается за повтор», «тишина не продвигает курсор»).
++The portion waits; the room makes sound that is not the owner's repeat. Through the real ControlledMedia (helpers_s6_ack.Dictation)."""
++import pytest
++
++import bps_common
++import helpers_s6_ack as H
++from bw_common import silence, speaks, waiting
++
++JUNK = ['', ' ', '.', '…', 'э', 'м-м', 'а', 'хм', 'угу', '​', 'а а а а а а а а а а а а', 'ммм ааа ыыы']
++
++
++@pytest.mark.parametrize('junk', JUNK)
++def test_w06_junk_over_a_waiting_portion_neither_moves_nor_kills_it(tmp_path, junk):
++    d = waiting(tmp_path)
++    index, plan = d.index, d.chunks
++    out = d.say(junk)
++    assert out.after == index and d.chunks == plan, f'{junk!r} moved the cursor or changed the plan'
++    assert not out.destroyed and out.model_calls == 0, f'{junk!r} was sent to the model or dropped the answer: {out.types}'
++    assert d.say(d.current).after == index + 1, f'after {junk!r} the correct repeat no longer counts'
++
++
++def test_w07_a_voice_detector_that_fires_thirty_times_with_no_words_leaves_the_portion_alone(tmp_path):
++    d = waiting(tmp_path)
++    index, plan = d.index, d.chunks
++    for _ in range(30):                                 # the microphone hums: speech starts, no turn ever ends
++        d.clock.advance(0.7)
++        d.controller.speech_started()
++        d.controller.tick(now=d.clock())
++    assert d.index == index and d.chunks == plan
++    assert d.say(d.current).after == index + 1, 'thirty empty starts of speech blocked the owner\'s repeat'
++
++
++def test_w08_two_hundred_words_of_babble_are_noise_not_a_question(tmp_path):
++    d = waiting(tmp_path)
++    index = d.index
++    out = d.say(' '.join(['ну вот и значит это самое'] * 40))
++    assert out.after == index and not out.destroyed and out.model_calls == 0, f'long babble without a question: {out.types}'
++
++
++def test_w09_a_turn_id_reused_after_the_microphone_restarted_is_a_new_turn(tmp_path):
++    """The audio input is re-opened (an earphone is plugged in): the provider numbers its turns from the start again. The same id with ANOTHER text is not a retransmit."""
++    d = waiting(tmp_path, confirmed=0)
++    before, plan = d.index, d.chunks
++    assert d.say(plan[before], tid='u-1').after == before + 1
++    again = d.say(plan[before + 1], tid='u-1')          # the same id, the next portion's words
++    assert again.after == before + 2, f'a new utterance with a reused turn id was swallowed as a duplicate (cursor {again.after})'
++
++
++@pytest.mark.parametrize('form', ['in_flight_whole', 'tail_whole', 'in_flight_half'])
++def test_w10_the_voice_of_the_app_heard_back_by_its_own_microphone_is_not_a_repeat(tmp_path, form):
++    d = bps_common.dictation(tmp_path, play_first=form.startswith('in_flight'))      # tail: the cue has ended, its echo is still in the room
++    index = d.index
++    said = d.current.split()
++    text = ' '.join(said[:len(said) // 2]) if form.endswith('half') else d.current
++    d.clock.advance(0.4)
++    d.deliver(H.created('echo-1', 'user', ''))          # no speech_started of the owner: the ear heard no near voice
++    out = d.deliver(H.done('echo-1', 'user', text))
++    assert d.index == index, f'{form}: the app\'s own cue heard back counted as the owner\'s repeat'
++    assert not out.destroyed and out.model_calls == 0, out.actions
+diff --git a/tests/test_card_port_u237_3_w_restart.py b/tests/test_card_port_u237_3_w_restart.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_card_port_u237_3_w_restart.py
+@@ -0,0 +1,74 @@
++# Перенос U237: тесты из tests/break/world/test_w_restart.py (коммит 9c663a04 старой линии factory/night-20261119, 21.11); старые тесты файла не дублируются.
++import os as _os, sys as _sys
++_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'break', 'world'))
++"""U237 breakD, class «the server restarts / the line flaps / the laptop sleeps on a call» (what the owner did again and again: the call drops on the tunnel, the helper is restarted, the clock jumps).
++The new connection is a NEW ControlledMedia over the same session database (Dictation.reconnect: built as the host builds it). Nothing may be said by itself, nothing may move by itself, and the owner's next word works.
++Existing tests (test_bad_network) take ONE drop with the portion waiting; here: a flap, a stale cue, a stop that must outlive the restart, a clock that jumps."""
++import pytest
++
++import helpers_s6_ack as H
++from bw_common import silence, speaks, waiting
++
++
++def test_w01_after_a_restart_the_waiting_portion_is_where_it_was_and_next_goes_exactly_one_on(tmp_path):
++    d = waiting(tmp_path)
++    index, plan = d.index, d.chunks
++    nd = d.reconnect()
++    assert nd.index == index and nd.chunks == plan, 'the restart lost or moved the portion'
++    out = nd.say('Дальше.')
++    assert out.after == index + 1 and out.speaks == [plan[index + 1]], out.actions
++    assert out.model_calls == 0 and not out.destroyed
++
++
++def test_w02_five_restarts_in_ten_seconds_then_two_minutes_of_silence_say_nothing_and_move_nothing(tmp_path):
++    d = waiting(tmp_path)
++    index, plan = d.index, d.chunks
++    nd = d
++    heard = []
++    for _ in range(5):
++        d.clock.advance(2.0)
++        nd = nd.reconnect()
++        heard += silence(nd, 1.0, step=0.5)
++    assert heard == [], f'a flapping line made the app talk by itself: {heard}'
++    later = silence(nd, 120, step=2.0)
++    assert (nd.index, nd.chunks) == (index, plan), 'a flap of the line moved the answer'
++    assert set(later) <= {plan[index]}, f'silence after the flap said something but the waiting portion: {later}'
++    assert nd.say(nd.current).after == index + 1, 'the owner\'s repeat after the flap does not count'
++
++
++def test_w03_the_end_of_a_cue_of_the_dead_connection_reported_to_the_new_one_arms_nothing(tmp_path):
++    d = waiting(tmp_path)
++    stale = d.cues[-1]                                  # the cue the old connection played
++    index = d.index
++    nd = d.reconnect()
++    nd.clock.advance(1.0)
++    nd.controller.playback_done(stale, now=nd.clock())  # the transport of the old line reports late
++    assert not nd.controller.authorized(stale), 'a cue of the dead connection is still authorized'
++    assert silence(nd, 20, step=2.0) == [], 'a stale end of cue made the new line speak at once'
++    later = silence(nd, 300, step=2.0)
++    assert nd.index == index and set(later) <= {nd.current}, f'a stale end of cue made the new line speak another portion: {later}'
++
++
++def test_w04_a_stop_given_before_the_restart_still_holds_after_it(tmp_path):
++    d = waiting(tmp_path)
++    assert d.say('Стоп.').types == ['cancel'] and d.state.get('paused')
++    index = d.index
++    nd = d.reconnect()
++    assert nd.state.get('paused'), 'the pause was forgotten by the restart'
++    assert silence(nd, 3600, step=60.0) == [], 'after a restart the app started reading again although the owner said stop'
++    assert nd.index == index
++
++
++def test_w05_the_laptop_sleeps_for_hours_one_tick_after_it_is_one_cue_at_most(tmp_path):
++    d = waiting(tmp_path)
++    index = d.index
++    total = []
++    for _ in range(3):
++        d.clock.advance(3 * 3600.0)                     # the clock jumps three hours between two ticks
++        actions = d.controller.tick(now=d.clock())
++        assert len(speaks(actions)) <= 1, f'one tick after a long sleep said {len(speaks(actions))} cues: a storm'
++        total += speaks(actions)
++        d.play(actions)
++    assert d.index == index, 'the sleep moved the cursor'
++    assert len(total) <= 3
++    assert d.say(d.current).after == index + 1
+diff --git a/tests/test_card_port_u237_4_w_speech_shape.py b/tests/test_card_port_u237_4_w_speech_shape.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_card_port_u237_4_w_speech_shape.py
+@@ -0,0 +1,92 @@
++# Перенос U237: тесты из tests/break/world/test_w_speech_shape.py (коммит 9c663a04 старой линии factory/night-20261119, 21.11); старые тесты файла не дублируются.
++import os as _os, sys as _sys
++_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'break', 'world'))
++"""U237 breakD, class «the shape of what the owner says»: an English remark (К28), a very long question, the same phrase twice in a row, a break-in over a cue that is being voiced, two voices at once.
++Through the real ControlledMedia (helpers_s6_ack.Dictation). Red = a defect found; the assertions stay."""
++import pytest
++
++import helpers_s6_ack as H
++from bw_common import SIDE_ANSWER, silence, speaks, waiting
++
++ENGLISH = ['Okay so the next thing we will see is friction', 'yeah yeah right thank you very much', 'Wait, is it really that simple?',
++           'окей сой зе некст синг ви вил си из фрикшн', 'сенк ю вери мач ай си', 'вот из зе фоурс']
++
++
++@pytest.mark.parametrize('remark', ENGLISH)
++def test_w11_an_english_remark_over_a_waiting_portion_does_not_reset_the_answer(tmp_path, remark):
++    """К28: the Russian ear hears English as Cyrillic noise («что наводит финансия») and the answer was dropped for it."""
++    d = waiting(tmp_path)
++    index, plan = d.index, d.chunks
++    out = d.say(remark)
++    assert out.after == index and d.chunks == plan, f'{remark!r} moved or replaced the answer'
++    assert not out.destroyed, f'{remark!r} cancelled the answer in play and started a new question: {out.types}'
++    assert d.say(d.current).after == index + 1, f'after {remark!r} the owner\'s repeat no longer counts'
++
++
++def test_w12_a_question_of_six_hundred_words_is_one_question_and_one_answer(tmp_path):
++    d = waiting(tmp_path)
++    long_question = 'Расскажи пожалуйста ' + ' '.join(['про трение и вес тела и массу и силу тяжести на Луне'] * 60) + ' что это такое?'
++    out = d.say(long_question)
++    assert out.types[:2] == ['cancel', 'route'], f'a long question was not taken as a question: {out.types}'
++    assert out.types.count('route') == 1, f'a long question made {out.types.count("route")} routes'
++    fresh = d.deliver(H.done('a-long', 'assistant', SIDE_ANSWER))
++    assert len(speaks(fresh.actions)) == 1, f'the answer to a long question was said {len(speaks(fresh.actions))} times'
++
++
++def test_w13_twenty_thousand_characters_without_a_stop_are_not_a_crash_and_leave_the_call_alive(tmp_path):
++    d = waiting(tmp_path)
++    index = d.index
++    out = d.say('слово ' * 3500)                        # the recognizer never closed the phrase
++    assert out.types.count('route') <= 1 and out.after in (index, index + 1)
++    assert d.controller.state() is not None
++    d.deliver(H.done('a-after', 'assistant', SIDE_ANSWER))
++    alive = d.say('Что такое вес тела')
++    assert alive.types[:2] == ['cancel', 'route'], f'the call is dead after a very long turn: {alive.types}'
++
++
++def test_w14_the_portion_said_twice_in_one_breath_moves_one_not_two(tmp_path):
++    d = waiting(tmp_path)
++    index = d.index
++    out = d.say(d.current + ' ' + d.current)
++    assert out.after == index + 1, f'the portion said twice in one turn moved the cursor to {out.after} (from {index})'
++
++
++def test_w15_the_old_portion_repeated_a_second_time_a_moment_later_is_no_progress(tmp_path):
++    d = waiting(tmp_path)
++    index, old = d.index, d.current
++    assert d.say(old).after == index + 1
++    out = d.say(old, gap=0.8)                           # the owner says it again, the portion is already behind
++    assert out.after == index + 1, f'the already confirmed portion was counted twice (cursor {out.after})'
++    assert not out.destroyed and out.model_calls == 0, out.types
++
++
++def test_w16_next_said_three_times_in_one_turn_is_one_command(tmp_path):
++    d = waiting(tmp_path, confirmed=0)
++    index = d.index
++    out = d.say('Дальше. Дальше. Дальше.')
++    assert out.after == index + 1, f'«дальше» three times in one breath moved the cursor to {out.after}'
++
++
++def test_w17_a_break_in_over_the_cue_that_is_being_voiced_then_silence_never_skips_ahead(tmp_path):
++    d = waiting(tmp_path)
++    index, plan = d.index, d.chunks
++    cue = d.say(d.current, play=False)                  # the next portion is being voiced (not yet reported finished)
++    assert cue.speaks, cue.actions
++    index = d.index
++    d.say('Подожди, а', gap=1.0)                        # the owner breaks in with half a phrase and says nothing more
++    d.clock.advance(1.0)
++    d.controller.playback_done(next(a for a in cue.actions if a['type'] == 'speak'), now=d.clock())     # the transport reports the end of the cue it cut, late
++    later = silence(d, 120, step=2.0)
++    assert d.index == index and d.chunks == plan, 'silence after a break-in moved the answer'
++    assert set(later) <= {plan[index]}, f'after the break-in the app said a portion that was not waiting: {later}'
++
++
++def test_w18_two_voices_at_once_the_foreign_turn_does_not_swallow_the_owners_repeat(tmp_path):
++    d = waiting(tmp_path)
++    index = d.index
++    d.clock.advance(4.0)
++    d.controller.speech_started()
++    outs = [d.deliver(H.created('own', 'user', '')), d.deliver(H.created('other', 'user', '')),
++            d.deliver(H.done('other', 'user', 'А ты вчера видел футбол')), d.deliver(H.done('own', 'user', d.current))]
++    assert not any(o.destroyed for o in outs), f'a foreign voice over the owner\'s repeat cancelled the answer: {[o.types for o in outs]}'
++    assert d.index == index + 1, f'the owner\'s repeat was lost under the second voice (cursor {d.index})'

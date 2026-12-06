@@ -1,0 +1,144 @@
+diff --git a/tests/test_card_port_r31_6_1_r31_6_last_words.py b/tests/test_card_port_r31_6_1_r31_6_last_words.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_card_port_r31_6_1_r31_6_last_words.py
+@@ -0,0 +1,62 @@
++# Перенос R31-6: тесты из tests/test_r31_6_last_words.py (коммит 85472470 старой линии factory/night-20261119, 21.11); старые тесты файла не дублируются.
++"""R31-6: «повтори последние N слов» is a command of the one landmark place (``repeat_rule.landmark_command``): the last N words of the portion that waits are said again, by code, with no model, and the request is no «Угу» and no repeat of the
++whole portion. Through the real chain of the h3 rig (``tools/replay/repeat_scenes``, the real ControlledMedia). Not a measurement of a call."""
++import logging
++import sys
++from pathlib import Path
++
++import pytest
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
++from echo_sync.repeat_rule import last_words_command, landmark_command      # noqa: E402
++from tools.replay import repeat_scenes as R      # noqa: E402
++
++ON = {'repeat_rule': 'on', 'dictation': 'on'}
++ASK, PORTIONS = R.ANSWERS[2]      # «Налоговый вычет уменьшает облагаемый доход гражданина.» …
++
++
++@pytest.fixture(autouse=True)
++def quiet():
++    logging.disable(logging.CRITICAL)
++    yield
++    logging.disable(logging.NOTSET)
++
++
++@pytest.fixture
++def rig():
++    rig = R.make_rig(ON)
++    rig.asks('q1', ASK, 0, ' '.join(PORTIONS))
++    rig.pump(0.5)
++    yield rig
++    rig.close()
++    rig._mp.undo()
++
++
++def said_after(rig, text, within=4.0):
++    mark = len(rig.cues())
++    R.utter(rig, text)
++    rig.pump(within)
++    return [c.text for c in rig.cues()[mark:]]
++
++
++def test_the_command_reads_digits_and_number_words_and_nothing_else():
++    assert last_words_command('повтори последние три слова') == 3
++    assert last_words_command('Повтори последние 20 слов') == 20
++    assert last_words_command('скажи мне последних двадцать пять слов') == 25
++    assert last_words_command('повтори последние слова') is None, 'no number'
++    assert last_words_command('повтори последнее слово') is None, 'no number: the other command of the place'
++    assert last_words_command('последнее слово налог') is None, 'no verb: the last word WRITTEN (``_AFTER``)'
++    assert last_words_command('повтори последние сто слов') is None, 'a number a mouth does not ask for'
++    assert landmark_command('повтори последние три слова') == ('last', ('3',))
++    assert landmark_command('повтори со слова облагаемый')[0] == 'from', 'the other commands of the place are as they were'
++
++
++def test_the_last_three_words_of_the_portion_are_said_again_not_the_whole_portion(rig):
++    got = said_after(rig, 'повтори последние три слова')
++    assert got == ['облагаемый доход гражданина.'], got
++    assert (rig.c.state() or {}).get('chunk_index') == 0, 'the cursor stays on the portion'
++
++
++def test_more_words_than_the_portion_has_say_the_portion_whole(rig):
++    got = said_after(rig, 'повтори последние пятьдесят слов')
++    assert got == [PORTIONS[0]], got
+diff --git a/echo_sync/repeat_rule.py b/echo_sync/repeat_rule.py
+index 78c51a08..3b451a35 100644
+--- a/echo_sync/repeat_rule.py
++++ b/echo_sync/repeat_rule.py
+@@ -240,8 +240,55 @@ _NOT_A_WORD = frozenset({'начала', 'начало', 'конца', 'коне
+ LANDMARK_WORDS = 3          # a landmark is one word, or a few that tell it from its twin
+ 
+ 
++_LAST_VERBS = (('повтори',), ('повторите',), ('скажи',), ('продиктуй',), ('диктуй',), ('прочитай',), ('читай',), ('давай',), ('еще', 'раз'), ('повтори', 'мне'), ('повторите', 'мне'), ('скажи', 'мне'))
++_LAST_NOUNS = frozenset({'слов', 'слова', 'слово'})
++_LAST_ADJ = frozenset({'последние', 'последних', 'последнее', 'последняя'})
++_ONE = {'одно': 1, 'одну': 1, 'одна': 1, 'одного': 1, 'две': 2, 'двух': 2, 'трех': 3, 'четырех': 4}
++LAST_WORDS_MAX = 99         # «повтори последние N слов»: a number of words a mouth can ask for; more is no command
++
++
++def _count_words(tokens):
++    """R31-6: the number the tokens say (digits, or number words: «пять», «двадцать пять», «две»), or None."""
++    if not tokens:
++        return None
++    if len(tokens) == 1 and tokens[0].isdigit():
++        return int(tokens[0])
++    from .ru_alignment import _NUMBERS
++    total, last = 0, None
++    for token in tokens:
++        value = _ONE.get(token, _NUMBERS.get(token))
++        if value is None or (last is not None and (last < 10 or value >= 10 or last % 10)):
++            return None
++        total, last = total + value, value
++    return total
++
++
++def last_words_command(text):
++    """R31-6: «повтори последние N слов» (a verb of saying, «последние», a number, «слов»; short, said first). N, or None. «последнее слово X» with no verb is the other command (``_AFTER``: the last word written)."""
++    words = _words(text)
++    while words and words[0] in _LEAD:
++        words = words[1:]
++    if not words or len(words) > COMMAND_WORDS:
++        return None
++    for verb in sorted(_LAST_VERBS, key=len, reverse=True):
++        if tuple(words[:len(verb)]) != verb:
++            continue
++        rest = words[len(verb):]
++        if rest and rest[0] == 'только':
++            rest = rest[1:]
++        if len(rest) < 3 or rest[0] not in _LAST_ADJ or rest[-1] not in _LAST_NOUNS:
++            continue
++        n = _count_words(rest[1:-1])
++        if n is not None and 1 <= n <= LAST_WORDS_MAX:
++            return n
++    return None
++
++
+ def landmark_command(text):
+-    """``(mode, words)``: 'after' (on after the words) or 'from' (on from them) and the words named, or None."""
++    """``(mode, words)``: 'after' (on after the words) or 'from' (on from them) and the words named; ``('last', (N,))``: the last N words of the portion (R31-6); or None."""
++    n = last_words_command(text)
++    if n is not None:
++        return 'last', (str(n),)
+     words = _words(text)
+     while words and words[0] in _LEAD:
+         words = words[1:]
+@@ -268,6 +315,15 @@ def landmark(text, portion, at=None):
+         mode, target = said
+         from .stumble_place import _offsets
+         written = list(_canonical(str(portion), (), True))
++        if mode == 'last':      # R31-6: the last N words of the portion that waits, said again; N past its length: the portion whole
++            starts = _offsets(str(portion), written)
++            if not written or starts is None:
++                return None
++            begin = starts[max(0, len(written) - int(target[0]))]
++            while begin and str(portion)[begin - 1] in '«"„“(\'':
++                begin -= 1
++            rest = str(portion)[begin:].strip()
++            return ('rest', rest) if rest else None
+         named = [_key(a) for a in _canonical(' '.join(target), (), True)]
+         own = [_key(a) for a in written]
+         if not written or not named:

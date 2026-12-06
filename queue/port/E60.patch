@@ -1,0 +1,207 @@
+diff --git a/tests/test_card_port_e60_1_ea_ear_base.py b/tests/test_card_port_e60_1_ea_ear_base.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_card_port_e60_1_ea_ear_base.py
+@@ -0,0 +1,67 @@
++# Перенос E60: тесты из tests/test_ea_ear_base.py (коммит 40a5016a старой линии factory/night-20261119, 21.11); старые тесты файла не дублируются.
++"""E60 (package EA): the ear's vocabulary comes from the material AND the base. The answer's own terms (C6) were there; the BASE - the owner's materials, ``materials/context.md`` -
++is the second source: its plain words (never a number, never «не»/«ни») are the bias of every utterance the real ear starts, after the waiting portion and the answer's terms, before the
++command words, inside the one length cap. Stand: the real ControlledMedia + NativeMediaSocket (helpers_night_memory.Call) with the real ear (``ear_shadow.for_call``); only the recognizer is a toy
++that keeps the bias it was started with. No key: ``base`` is a rule of the ear (the settings do not know it)."""
++import base64
++import logging
++
++import pytest
++
++import helpers_night_memory as N
++from echo_sync import ear_shadow, ear_sherpa, settings as cfg
++from echo_sync.settings import resolve
++from test_ear_shadow import ScriptedDetector
++from test_s5_ear_part import LIVE, Toy, mind, settle, tagged
++
++BASE = ('Сублимация это переход вещества из твёрдого состояния в газообразное. Сублимация идёт без плавления. Антресоль и контейнер. Статья 422 не допускает это.\n') * 3
++
++
++def phrases(bias):
++    return [p for p in str(bias or '').split('/') if p]
++
++
++def heard(tmp_path, caplog, base):
++    caplog.set_level(logging.INFO)
++    toy = Toy()
++    call = N.Call(tmp_path, mind, **LIVE)
++    worker = ear_shadow.EarWorker(lambda: toy)
++    assert worker.wait_ready(5)
++    call.worker = worker
++    if base is not None and base.thread is not None:
++        base.thread.join(5)
++    call.w.wire.ear = ear_shadow.for_call(resolve(LIVE), call.c, detector_factory=lambda: ScriptedDetector(['onset', 'speech', 'speech', 'end']), worker=worker, report=call.trace.note,
++                                         clock=call.w.clock.now, base=base)
++    call.finals = lambda: [r for r in call.journal() if r['ev'] == 'ear_final']
++    for i in range(4):
++        call.w.client({'type': 'input_audio_buffer.append', 'audio': base64.b64encode(tagged(i)).decode('ascii')})
++        call.w.advance(0.1)
++    settle(call, 1)
++    started = list(toy.started)
++    call.close()
++    return started
++
++
++def test_the_real_ear_starts_an_utterance_with_the_terms_of_the_base(tmp_path, caplog):
++    got = phrases(heard(tmp_path, caplog, ear_shadow.BaseTerms(text=BASE).prime())[0])
++    assert any(p.startswith('сублимаци') for p in got) and 'антресоль' in got, 'the base is in the bias of the first utterance'
++    assert all(not any(ch.isdigit() for ch in p) and p not in ('не', 'ни') for p in got), 'never a number or a negation'
++    assert got[-len(ear_sherpa.COMMAND_HOTWORDS):] == list(ear_sherpa.COMMAND_HOTWORDS), 'the command words stay last'
++
++
++def test_without_a_base_the_bias_is_what_it_was(tmp_path, caplog):
++    got = phrases(heard(tmp_path, caplog, ear_shadow.BaseTerms(text='').prime())[0])
++    assert got == list(ear_sherpa.COMMAND_HOTWORDS)
++
++
++def test_the_answers_terms_come_before_the_bases_and_the_cap_holds():
++    base = ear_sherpa.base_terms(BASE)
++    both = phrases(ear_sherpa.hotwords_for('Переход вещества', material=['Плавление металла требует нагрева.'], base=base))
++    assert both[0] == 'переход вещества'
++    assert both.index(next(p for p in both if p.startswith('плавлен'))) < both.index(next(p for p in both if p.startswith('сублимаци')))
++    big = ['слово%s' % ''.join(chr(1072 + (i // 33 ** k) % 32) for k in range(3)) * 2 for i in range(200)]
++    assert len('/'.join(phrases(ear_sherpa.hotwords_for(None, base=big)))) <= ear_sherpa.MATERIAL_CHARS + 60
++
++
++def test_the_base_has_no_key():
++    assert 'ear_base' not in resolve({'ear_base': 'on'}) and not any('base' in key and key.startswith('ear') for key in cfg.DEFAULTS)
+diff --git a/echo_sync/ear_shadow.py b/echo_sync/ear_shadow.py
+index 6270f449..1469fd69 100644
+--- a/echo_sync/ear_shadow.py
++++ b/echo_sync/ear_shadow.py
+@@ -49,8 +49,8 @@ import time
+ 
+ from .classifier import analyze, waiting_portion
+ from .diagnostics import reason_of
+-from .ear_sherpa import hotwords_for
+-from .settings import resolve
++from .ear_sherpa import base_terms, hotwords_for
++from .settings import environment, resolve
+ from . import near_voice, prosody
+ 
+ logger = logging.getLogger('echo-sync')
+@@ -634,11 +634,45 @@ def controller_decider(controller):
+     return decide
+ 
+ 
+-def controller_hotwords(controller):
+-    """The bias for the next utterance: the waiting portion and the plain words of the whole answer (no numbers, no negation: C6), and the command words (ear_sherpa)."""
++class BaseTerms:
++    """E60: the terms of the BASE for the recognizer's bias - the owner's materials (``<HERMES_HOME>/materials/context.md``, the text the call is given) as ``ear_sherpa.base_terms``.
++    Read ONCE per call, off the loop (``prime`` starts a daemon thread; the first utterance finds the list there, an earlier one the empty list: a bias without the base is the bias
++    it always was). Nothing usable (no home, no file, a placeholder, too large, unreadable) is the empty list, never a failure of the call. ``text`` replaces the reading (a test)."""
++
++    def __init__(self, home=None, *, text=None):
++        self.home, self.text, self.terms, self.thread = home, text, [], None
++
++    def read(self):
++        try:
++            text = self.text
++            if text is None:
++                home = self.home or environment('HERMES_HOME')
++                if not home:
++                    return []
++                from .material_pick import load_whole          # noqa: PLC0415
++                text = load_whole(home)
++            self.terms = base_terms(text)
++        except Exception as error:                             # noqa: BLE001 - a hint for the ear, never a failure (said once, by the error type)
++            self.terms = []
++            logger.warning('echo-sync ear base terms unavailable reason=%s', reason_of(error))
++        return self.terms
++
++    def prime(self):
++        if self.thread is None:
++            self.thread = threading.Thread(target=self.read, name='echo-ear-base', daemon=True)
++            self.thread.start()
++        return self
++
++    def __call__(self):
++        return self.terms
++
++
++def controller_hotwords(controller, base=None):
++    """The bias for the next utterance: the waiting portion and the plain words of the whole answer (no numbers, no negation: C6), the terms of the base (E60, ``base``: a callable
++    that gives a list of terms; ``BaseTerms``), and the command words (ear_sherpa)."""
+     def hotwords():
+         state = controller.state()
+-        return hotwords_for(waiting_portion(state), material=(state or {}).get('chunks'))      # C6: the whole answer is the material (a rule of the ear, no key)
++        return hotwords_for(waiting_portion(state), material=(state or {}).get('chunks'), base=base() if base else None)      # C6: the whole answer is the material (a rule of the ear, no key)
+     return hotwords
+ 
+ 
+@@ -662,7 +696,7 @@ def shared_worker():
+         return _shared
+ 
+ 
+-async def for_call_async(settings, controller, *, worker=None, report=None, clock=None, timeout=None):
++async def for_call_async(settings, controller, *, worker=None, report=None, clock=None, timeout=None, base=None):
+     """``for_call`` with the speech detector built off the event loop, bounded (R-VAD): the Silero model is loaded in a thread and, if that takes more
+     than ``timeout`` seconds (local_ear.ONSET_BUILD_TIMEOUT_S), the ear uses S0's energy rule. None when the profile's ``local_ear`` is off
+     (nothing is built then). The ear starts when its detector is there; the call does not wait for it."""
+@@ -671,7 +705,7 @@ async def for_call_async(settings, controller, *, worker=None, report=None, cloc
+         return None
+     from .local_ear import make_onset_async              # noqa: PLC0415
+     detector = await make_onset_async(resolved['local_onset_engine'], timeout=timeout)
+-    return for_call(settings, controller, detector_factory=lambda: detector, worker=worker, report=report, clock=clock)
++    return for_call(settings, controller, detector_factory=lambda: detector, worker=worker, report=report, clock=clock, base=base)
+ 
+ 
+ FLOW_PARTIAL_MS = 100             # f3-reaction: with ``flow_ahead`` the text so far every 100 ms of speech (w5-flow report: «каждые 100 мс»); it feeds ControlledMedia.ear_partial -> flow
+@@ -682,7 +716,7 @@ def instant_partial_ms():
+     return PARTIAL_MS
+ 
+ 
+-def for_call(settings, controller, *, detector_factory=None, worker=None, report=None, clock=None):
++def for_call(settings, controller, *, detector_factory=None, worker=None, report=None, clock=None, base=None):
+     """The ear of one call, or None: off unless the profile's ``local_ear`` is ``"shadow"`` or ``"act"``, and off when there is no speech
+     detector. R-EAR-ACT: in "act" the ear is ``acting`` (the transport hands its verdicts to ``controller.ear_heard``) and tells the
+     controller every start of speech (``controller.ear_onset``). Its clock is the controller's unless one is given. R-VAD: its speech
+@@ -703,7 +737,7 @@ def for_call(settings, controller, *, detector_factory=None, worker=None, report
+     if near_voice.enabled(settings):         # w9-ear-voice: the raw setting (``near_voice``: shadow | act), off by default; the journal gets the numbers, the gate acts only in ``act``
+         voice = near_voice.NearGate(speaking=lambda: ear.current is not None, clock=clock or getattr(controller, 'clock', None) or time.monotonic, act=near_voice.mode(settings) == 'act', log=logger.info)
+     ear = ShadowEar(worker or shared_worker(), controller_decider(controller), detector=detector, report=report,
+-                    clock=clock or getattr(controller, 'clock', None), hotwords=controller_hotwords(controller),
++                    clock=clock or getattr(controller, 'clock', None), hotwords=controller_hotwords(controller, base if base is not None else BaseTerms().prime()),
+                     on_onset=controller.ear_onset if acting else None, acting=acting, on_speech=controller.ear_speech if tempo else None,
+                     early_ms=resolved['ear_early_ms'] or None, partial_ms=FLOW_PARTIAL_MS if flow else instant_partial_ms() if acting or resolved['instant'] == 'on' else None,      # U54: an acting ear gives the text so far (the tail of the portion, ControlledMedia._ear_tail_note)
+                     voice=voice, portion=lambda: waiting_portion(controller.state()),
+diff --git a/echo_sync/ear_sherpa.py b/echo_sync/ear_sherpa.py
+index ace2680f..c2878b2e 100644
+--- a/echo_sync/ear_sherpa.py
++++ b/echo_sync/ear_sherpa.py
+@@ -203,17 +203,25 @@ def material_terms(material, limit=MATERIAL_TERMS):
+     return [word for _, word, _ in ranked[:limit]]
+ 
+ 
+-def hotwords_for(portion, material=None):
+-    """The bias for one utterance, '/'-separated: the waiting portion's runs of plain words, then the material's terms (C6, ``material_terms``,
+-    cut to fit MATERIAL_CHARS), then the command words. The portion and the command words always stay."""
++def hotwords_for(portion, material=None, base=None):
++    """The bias for one utterance, '/'-separated: the waiting portion's runs of plain words, then the answer's terms (C6, ``material_terms``), then the
++    terms of the BASE (E60: the owner's materials, ``materials/context.md``, a list from ``base_terms``), then the command words. Both kinds of terms
++    are cut to fit MATERIAL_CHARS, the answer's first. The portion and the command words always stay; a base term that is already in the bias is not
++    repeated."""
+     head = list(dict.fromkeys(' '.join(words) for words in _plain_words(portion) if sum(len(w) for w in words) >= 4))
+     room = MATERIAL_CHARS - sum(len(p) + 1 for p in head + list(COMMAND_HOTWORDS))
+     extra = []
+-    for term in material_terms(material) if material else ():
+-        if any(term in p.split() for p in head):
++    for term in [*(material_terms(material) if material else ()), *(base or ())]:
++        if any(term in p.split() for p in head) or term in extra:
+             continue
+         if room < len(term) + 1:
+             break
+         extra.append(term)
+         room -= len(term) + 1
+     return '/'.join(dict.fromkeys(head + extra + list(COMMAND_HOTWORDS)))
++
++
++def base_terms(text, limit=MATERIAL_TERMS):
++    """E60: the terms of the BASE (the whole text of the owner's materials, one string): ``material_terms`` of it - plain words by frequency, never a number or
++    «не»/«ни» - as a list for ``hotwords_for(base=...)``. Pure; the reading of the file and its cache are ``ear_shadow.base_reader``."""
++    return material_terms(text, limit=limit) if text else []

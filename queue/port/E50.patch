@@ -1,0 +1,137 @@
+diff --git a/tests/test_card_port_e50_1_w9_gate.py b/tests/test_card_port_e50_1_w9_gate.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_card_port_e50_1_w9_gate.py
+@@ -0,0 +1,69 @@
++# Перенос E50: тесты из tests/test_w9_gate.py (коммит 31d686fa старой линии factory/night-20261119, 21.11); старые тесты файла не дублируются.
++"""w9-gate (N181-N184, N186): build id, xfail/skip inventory, test-wrapper exit code, heavy-slot lock, registry integrity. Real code, no mocks of the checked logic."""
++
++import json
++
++import re
++
++import subprocess
++
++import sys
++
++import textwrap
++
++import time
++
++from pathlib import Path
++
++import pytest
++
++ROOT = Path(__file__).resolve().parent.parent
++
++sys.path.insert(0, str(ROOT))
++
++def test_e50_inventory_sees_marks_applied_through_a_name_or_the_whole_file(tmp_path):
++    """The suite declares most xfails as `BROKEN = pytest.mark.xfail(...)` + `@BROKEN`, and a few as `pytestmark`: the table must count them with their reason, and a mark nobody applies is not a skip."""
++    from tools.gate.inventory import inventory
++    (tmp_path / 'test_alias.py').write_text(textwrap.dedent('''
++        import pytest
++        BROKEN = pytest.mark.xfail(strict=True, reason="registry 1.04: broken")
++        LOOSE = pytest.mark.xfail(reason="registry 2.01: loose")
++        NEEDS = pytest.mark.skipif(True, reason="no model")
++        UNUSED = pytest.mark.skip(reason="nobody applies this")
++        @BROKEN
++        def test_1(): pass
++        @NEEDS
++        @LOOSE
++        def test_2(): pass
++        @BROKEN
++        class TestY:
++            def test_a(self): pass
++            def test_b(self): pass
++        def test_ok(): pass
++    '''))
++    (tmp_path / 'test_bare.py').write_text(textwrap.dedent('''
++        from unittest import skip, expectedFailure
++        @skip
++        def test_s(): pass
++        @expectedFailure
++        def test_x(): pass
++    '''))
++    (tmp_path / 'test_whole.py').write_text(textwrap.dedent('''
++        import pytest
++        pytestmark = [pytest.mark.skip(reason="whole file waits for the phone")]
++        def test_p(): pass
++        class TestZ:
++            def test_q(self): pass
++            def test_r(self): pass
++    '''))
++    inv = inventory(tmp_path)
++    assert (inv['skip'], inv['xfail']) == (1 + 3 + 1, 1 + 1 + 2 + 1)   # test_2 + 3 in the file + bare @skip; test_1, test_2, TestY(2) + bare @expectedFailure
++    assert inv['non_strict'] == 2                                    # LOOSE and bare @expectedFailure: their XPASS passes unseen
++    reasons = sorted(r['reason'] for r in inv['rows'])
++    assert 'nobody applies this' not in reasons and inv['no_reason'] == 2   # the two bare marks
++    assert reasons.count('registry 1.04: broken') == 2 and 'whole file waits for the phone' in reasons
++    whole = [r for r in inv['rows'] if r['file'] == 'test_whole.py']
++    assert [(r['kind'], r['count']) for r in whole] == [('skip', 3)]
++
++def _gate(*args, cwd=ROOT):
++    return subprocess.run([sys.executable, str(ROOT / 'tools/gate/run_gate.py'), *args], capture_output=True, text=True, cwd=cwd, timeout=120)
+diff --git a/tools/gate/inventory.py b/tools/gate/inventory.py
+index ae861c73..a97e9eb4 100644
+--- a/tools/gate/inventory.py
++++ b/tools/gate/inventory.py
+@@ -36,6 +36,30 @@ def _mark(dec):
+     return kind, str(reason or ''), strict
+ 
+ 
++def _aliases(tree):
++    """Module-level `BROKEN = pytest.mark.xfail(...)` -> {'BROKEN': mark}: the suite applies most of its marks by name."""
++    out = {}
++    for node in tree.body:
++        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name) and node.targets[0].id != 'pytestmark':
++            m = _mark(node.value)
++            if m:
++                out[node.targets[0].id] = m
++    return out
++
++
++def _marks(decorators, aliases):
++    return [m for m in ((aliases.get(d.id) if isinstance(d, ast.Name) else None) or _mark(d) for d in decorators) if m]
++
++
++def _file_marks(tree):
++    """`pytestmark = pytest.mark.skip(...)` (or a list of marks) at module level: every test of the file carries it."""
++    for node in tree.body:
++        if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'pytestmark' for t in node.targets):
++            vals = node.value.elts if isinstance(node.value, (ast.List, ast.Tuple)) else [node.value]
++            return [m for m in map(_mark, vals) if m]
++    return []
++
++
+ def _inline(fn):
+     for n in ast.walk(fn):
+         if isinstance(n, ast.Call) and ast.unparse(n.func) in ('pytest.skip', 'pytest.xfail', 'self.skipTest', 'pytest.importorskip'):
+@@ -52,12 +76,18 @@ def inventory(root):
+             rows.append({'file': str(path), 'test': '<unparsable>', 'kind': 'error', 'reason': str(e), 'strict': False, 'count': 0})
+             continue
+         rel = str(path.relative_to(root))
++        aliases = _aliases(tree)
++        whole = _file_marks(tree)
++        if whole:
++            n = sum(1 for node in tree.body for t in ([node] + (node.body if isinstance(node, ast.ClassDef) else []))
++                    if isinstance(t, (ast.FunctionDef, ast.AsyncFunctionDef)) and t.name.startswith('test'))
++            rows.extend({'file': rel, 'test': '<module>', 'kind': k, 'reason': r, 'strict': st, 'count': n} for k, r, st in whole)
+         for node in tree.body:
+             nodes = [(node, None)] + ([(m, node) for m in node.body if isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef))] if isinstance(node, ast.ClassDef) else [])
+             for fn, cls in nodes:
+                 if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                     continue
+-                marks = [m for m in map(_mark, fn.decorator_list) if m]
++                marks = _marks(fn.decorator_list, aliases)
+                 if isinstance(fn, ast.ClassDef):
+                     n = sum(isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef)) and m.name.startswith('test') for m in fn.body)
+                     cm = marks
+@@ -77,6 +107,7 @@ def inventory(root):
+                 if m:
+                     rows.append({'file': rel, 'test': ast.unparse(node.targets[0]), 'kind': m[0], 'reason': m[1], 'strict': m[2], 'count': 1})
+     out = {k: sum(r['count'] for r in rows if r['kind'] == k) for k in ('skip', 'xfail')}
++    out['non_strict'] = sum(r['count'] for r in rows if r['kind'] == 'xfail' and not r['strict'])   # their XPASS passes unseen
+     out['no_reason'] = sum(1 for r in rows if r['kind'] in ('skip', 'xfail') and not r['reason'].strip())
+     out['rows'] = rows
+     return out

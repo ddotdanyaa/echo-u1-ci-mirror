@@ -1,0 +1,74 @@
+diff --git a/tests/test_card_port_e87_1_1_q_ends.py b/tests/test_card_port_e87_1_1_q_ends.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_card_port_e87_1_1_q_ends.py
+@@ -0,0 +1,23 @@
++# Перенос E87.1: тесты из tests/test_q_ends.py (коммит b1bf5112 старой линии factory/night-20261119, 21.11); старые тесты файла не дублируются.
++"""E87.1 (family question, package Q): ``search_identity.same_meaning`` took «из Москвы в Питер» and «из Питера в Москву» for one question (the same words, one transposition: the last word of the check was «at most one word out of place»),
++so a search prepared on one reading could serve the other. The two ends of a road are now compared by the preposition each word stands after. The order of the call on the real ControlledMedia + NativeMediaSocket:
++``tests/verify/question/test_v_E87_1.py::test_a_prefetch_prepared_for_one_reading_is_not_taken_by_the_final_of_another[another_road]``. Needs the lemmatizer (the cloud). Not run on the laptop."""
++import pytest
++
++from echo_sync.search_identity import same_meaning
++
++ROADS = [
++    ('Сколько стоит билет из Москвы в Питер', 'Сколько стоит билет из Питера в Москву'),
++    ('Как доехать от вокзала до аэропорта', 'Как доехать от аэропорта до вокзала'),
++    ('Сколько ехать с Арбата на Таганку', 'Сколько ехать с Таганки на Арбат'),
++]
++
++
++@pytest.mark.parametrize('a, b', ROADS)
++def test_two_roads_over_the_same_places_are_not_one_question(a, b):
++    assert not same_meaning(a, b) and not same_meaning(b, a)
++
++
++@pytest.mark.parametrize('a, _b', ROADS)
++def test_the_same_road_said_twice_is_one_question(a, _b):
++    assert same_meaning(a, a) and same_meaning(a, a + '?')
+diff --git a/echo_sync/search_identity.py b/echo_sync/search_identity.py
+index 8bd5e48d..4295f4d6 100644
+--- a/echo_sync/search_identity.py
++++ b/echo_sync/search_identity.py
+@@ -27,6 +27,8 @@ _IGNORABLE = frozenset('говориться быть являться знач
+ _SYNONYMS = {'истратить': 'потратить', 'израсходовать': 'потратить', 'остаться': 'остаться', 'получиться': 'быть', 'стоить': 'стоимость', 'цена': 'стоимость', 'размер': 'ставка'}
+ _NEGATIONS = frozenset({'не', 'нет', 'ни'})
+ _REFERENCE_WORDS = frozenset({'статья', 'пункт', 'глава', 'счет', 'часть', 'раздел'})   # «статья 19» and «19-я статья» are one reference
++_FROM = frozenset({'из', 'от', 'с', 'со'})      # E87.1: the two ends of a road (the role a place has in the question): where from, where to
++_TO = frozenset({'в', 'во', 'до', 'на', 'к', 'ко'})
+ 
+ 
+ def _low(text):
+@@ -139,6 +141,22 @@ def _protected(atoms):
+     return key
+ 
+ 
++def _ends(text):
++    """E87.1: the role of each word that stands after «из / от / с» ('from') or «в / до / на / к» ('to'): «из Москвы в Питер» and «из Питера в Москву» have the same words and are two questions.
++    A word with no such preposition has no role (a paraphrase may drop it); only two roles that DIFFER for the same word refuse (``same_meaning``)."""
++    roles, pending = {}, None
++    for atom in _atoms(text)[0]:
++        if atom in _FROM:
++            pending = 'from'
++        elif atom in _TO:
++            pending = 'to'
++        elif atom.isalpha():
++            if pending:
++                roles.setdefault(atom, pending)
++            pending = None
++    return roles
++
++
+ def _lcs(a, b):
+     row = [0] * (len(b) + 1)
+     for x in a:
+@@ -174,6 +192,9 @@ def same_meaning(a, b):
+         wl, wr = words(left), words(right)
+         if sorted(wl) != sorted(wr):
+             return False
++        ends_a, ends_b = _ends(a), _ends(b)
++        if any(ends_a[w] != ends_b[w] for w in ends_a.keys() & ends_b.keys()):
++            return False
+         return wl == wr or _lcs(wl, wr) >= len(wl) - 1
+     except Exception:  # noqa: BLE001
+         return False

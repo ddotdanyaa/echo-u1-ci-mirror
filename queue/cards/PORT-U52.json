@@ -1,0 +1,18 @@
+{
+ "card_id": "PORT-U52",
+ "source_row": "ROW-U52",
+ "title": "U52: перенести готовую правку 21.11 на claude/one",
+ "description": "Строка U52: Перебивание подсказки голосом владельца (поручение 11.11: «как только я начинаю говорить — система останавливается; перебить может только мой голос»). Факт звонка 08:41: телефон не присылает микрофон, пока играет подсказка (duplex verdict=half, cue_coverage=0.04: 158,2 из 164,8 с подсказок без микрофона) и ещё ≈ 0,5–0,65 с после её конца. Сервер физически не слышит начало речи — это тот же U37. Правка уже сделана 21.11 на старой линии (коммит 13eac8d2: commit closed the row (triage proof)) с охранным тестом на настоящем ControlledMedia. Перенести то же поведение на текущую claude/one.",
+ "details": "Патч: queue/port/U52.patch (код echo_sync/tools/scripts из 13eac8d2; тесты 21.11 перенесены в новые файлы tests/test_card_port_u52_1_m6_wire.py). Не перенесено (станок не пускает правку общих тестов и помощников): ничего.",
+ "patch": "queue/port/U52.patch",
+ "testStrategy": "Тесты tests/test_card_port_u52_1_m6_wire.py - перенесённые охранные тесты 21.11: зелёные после правки; тесты не ослаблять.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "port",
+ "round": 0,
+ "target": "claude/one",
+ "order": 88,
+ "rejected_sig": "",
+ "status": "ready"
+}
