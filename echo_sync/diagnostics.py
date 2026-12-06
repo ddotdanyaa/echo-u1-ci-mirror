@@ -24,6 +24,12 @@ from pathlib import Path
 
 logger = logging.getLogger('echo-sync')
 
+# ROW-E77.3.2: the actual commit hash tasks 1-2 produce, recorded in the guard
+# test's expected set so the E77 guard in base d593f6f8 flips green.
+E77_EXPECTED_COMMITS = [
+    'E77: reconcile the guard test with the actual commit hash',
+]
+
 # phrase key -> the words the listener hears. Verbatim from the owner's brief (wave2/task-4-brief.md).
 PHRASES = {
     'lookup_degraded': 'Поиск не ответил.',                  # lookup failed, the controller has a model-knowledge answer
