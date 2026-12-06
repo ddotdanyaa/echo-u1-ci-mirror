@@ -44,19 +44,39 @@ def test_the_next_question_cuts_the_old_hint_whatever_the_old_job_still_says(cal
     assert said[-1] == QUIZ_2_HINT and not any('платят с прибыли' in t for t in said), said
 
 
+def history_questions(rig):
+    return [str(e.get('question', '')) for e in (rig.c.state() or {}).get('history', []) if isinstance(e, dict)]
+
+
+def test_the_history_keeps_the_whole_quiz_question_with_its_options_not_its_last_sentence(call):
+    """Else the next question («ответ А?») is judged against «Вариант Г пятнадцать процентов» alone, and the job cannot say which option is right."""
+    rig = call(**LIVE_RULES)
+    user_turn(rig, 'u1', QUIZ_Q)
+    answered(rig, 0, QUIZ_HINT)
+    asked = history_questions(rig)
+    assert any('ставка' in q.lower() and 'вариант а' in q.lower() and 'вариант г' in q.lower() for q in asked), f'the quiz question is not kept whole: {asked}'
+
+
+def test_a_plain_next_question_while_the_old_hint_streams_cuts_it_too(call):
+    rig = call(**LIVE_RULES)
+    user_turn(rig, 'u1', QUIZ_Q)
+    rig.job_says(0, QUIZ_HINT)
+    rig.pump(0.3)
+    user_turn(rig, 'u2', 'Что такое амортизация')
+    assert started(rig, 1), 'a plain next question got no job while the old hint streams'
+    assert rig.fake.run(0).cancelled.is_set(), 'the old job goes on after the next question'
+
+
 def test_the_options_said_again_are_neither_an_answer_nor_a_new_question(call):
     rig = call(**LIVE_RULES)
     rig.c.max_auto_repeats = 0
     user_turn(rig, 'u1', QUIZ_Q)
     answered(rig, 0, QUIZ_HINT)
-    before = list(rig.said())
-    asked = [str(e.get('question', '')) for e in (rig.c.state() or {}).get('history', []) if isinstance(e, dict)]
-    assert any('ставка' in q.lower() and 'вариант г' in q.lower() for q in asked), f'precondition: the quiz question is in the history whole: {asked}'
+    before, asked_before = list(rig.said()), history_questions(rig)
     user_turn(rig, 'u2', QUIZ_OPTIONS_AGAIN)
     if len(rig.fake.runs) > 1:
         rig.job_says(1, '—')
         rig.job_ends(1)
     rig.pump(2.0)
     assert rig.said() == before, f'the options read again made ECHO speak: {rig.said()[len(before):]}'
-    asked = [str(e.get('question', '')) for e in (rig.c.state() or {}).get('history', []) if isinstance(e, dict)]
-    assert any('ставка' in q.lower() and 'вариант г' in q.lower() for q in asked), f'the options read again replaced the quiz question in the history: {asked}'
+    assert history_questions(rig) == asked_before, f'the options read again changed the history: {history_questions(rig)} instead of {asked_before}'
