@@ -21,7 +21,7 @@ _PARTS = re.compile(r"[-’']")
 
 
 def normalize(text):
-    return ' '.join(WORDS.findall(unicodedata.normalize('NFKC', str(text or '')).casefold().replace('ё', 'е')))
+    return ' '.join(WORDS.findall(unicodedata.normalize('NFKC', str(text or '')).replace('ё', 'е')))
 
 
 def destutter(text):
