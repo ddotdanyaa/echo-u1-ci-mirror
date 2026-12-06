@@ -163,9 +163,20 @@ def _stands_alone(words):
     return words[at] in _NUMBERED or words[at] in _OPERATORS or (words[at] == 'на' and at > 0 and (number(words[at - 1]) or words[at - 1] in _OPERATORS))
 
 
+def _clause_has_verb(words):
+    """Do ``words`` (the words after «если»/«чтобы»/«хотя») carry a verb: a dictionary verb reading, or a word that is no function word and no known non-verb (a bare «он опоздает» has none before the verb is said)."""
+    for word in words:
+        if word in PREPOSITIONS | CONJUNCTIONS | PARTICLES | HESITATION_WORDS | STOPWORDS | {'то'}:
+            continue
+        readings = _readings(word)
+        if readings and any(pos in ('VERB', 'INFN') for pos, _, _ in readings):
+            return True
+    return False
+
+
 def open_tail(text):
     """Does ``text`` stop where an utterance goes on: on a conjunction or a preposition, on «а вот», «потому что», on a number with no unit, in a clause of «если» with nothing that goes on from it? A last question word is no
-    open tail («а почему это»), and a question after «если» closes it."""
+    open tail («а почему это»), and a question after «если» closes it. E29.1: a subordinate clause with its own main part before it and a verb after the conjunction is a finished phrase."""
     words = norm_words(text)
     if not words:
         return False
@@ -174,6 +185,13 @@ def open_tail(text):
     if words[-1] in _OPERATORS or (words[-1] == 'номер' and len(words) > 1 and words[-2] in _NUMBERED) or (len(words) > 1 and words[-2] in PREPOSITIONS and words[-1] in _WHICH):
         return True                       # w10 item 7: «семь плюс», «статья номер», «в каком»: the number or the noun is still to come
     opens = [at for at, word in enumerate(words) if word in _OPENS_A_CLAUSE]
+    # E29.1: a subordinate clause that has its own main part before it and a verb after the conjunction is a finished phrase, not an open tail
+    if opens:
+        at = opens[-1]
+        clause = words[at + 1:]
+        has_main = at > 0 and any(w not in PREPOSITIONS | CONJUNCTIONS | PARTICLES | HESITATION_WORDS and w not in QUESTION_WORDS for w in words[:at])
+        if has_main and _clause_has_verb(clause):
+            opens = []
     if opens and not (frozenset(words[opens[-1] + 1:]) & (QUESTION_WORDS | {'то'})):
         return True
     return (words[-1].isdigit() or words[-1] in NUMBER_WORDS) and not _stands_alone(words)
