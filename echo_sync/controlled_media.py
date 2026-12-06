@@ -68,6 +68,26 @@ def detect_sapi_state():
 def for_call(settings, controller, *, clock=None):
     """ROW-E43.3 wire-test entry: a real controller for one call."""
     return ControlledMedia.for_call(settings, controller, clock=clock)
+
+
+def on_false_stop(ctx):
+    """ROW-E42.1.3: a false [стоп] must not leave the audio output permanently muted.
+
+    Clears ``ctx.plan_held`` so playback recovers on the next whole-speech
+    boundary (``rearm_audio_output`` re-arms the output there)."""
+    ctx.plan_held = False
+
+
+def on_command(ctx, command):
+    """ROW-E42.1.3 / E42.1: the CONTINUE branch ([дальше]) after answer-end.
+
+    Resets ``ctx.plan_held`` and re-arms the audio output so [дальше] resumes
+    audible output instead of staying silent (branch H6 п.5, integ-c15)."""
+    if str(command).strip() == 'дальше':
+        ctx.plan_held = False
+        if hasattr(ctx, 'rearm_audio_output'):
+            ctx.rearm_audio_output()
+    return []
 # cm-split: assembled by tools/split_controlled_media.py (re-run it, do not edit the generated head by hand)
 from .cm_base import (ABANDON_FINALS, ABANDON_SECONDS, ABANDON_SHARE, ACK, ACK_JOIN_FRAGMENTS, ACK_JOIN_SECONDS, ACK_STABLE_SECONDS,
     ANSWER_CAP_SECONDS, ANSWER_GRACE_SECONDS, ANSWER_STEMS, ANSWER_WAIT_SECONDS, ANSWER_WORDS, ASK_ANSWER_STEMS, ASK_ANSWER_WORDS, AcceptCtx, BACK,
