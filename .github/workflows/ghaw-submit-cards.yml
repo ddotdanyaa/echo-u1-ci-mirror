@@ -61,6 +61,10 @@ jobs:
           cards = {}
           for w, c in wc.items(): cards.setdefault(c, []).append("done" if w in done else "canc" if w in canc else "live")
           rx, rd = os.environ.get("RX") == "true", os.environ.get("RD") == "true"
+          # число Work по карточке: повторная подача - новый узел (node-key card-rN) в том же графе echo:<id>;
+          # тот же (graph_id, node_key) gh-aw считает повтором и ничего не пишет (спецификация work-queue: replacement nodes)
+          with open("/tmp/nwork.txt", "w", encoding="utf-8") as nf:
+              for c, st in cards.items(): nf.write(c + " " + str(len(st)) + chr(10))
           for c, st in sorted(cards.items()):
               ps = prs.get(c, set())
               if ps & {"OPEN", "MERGED"}: print(c); continue
@@ -90,9 +94,10 @@ jobs:
             jq '{card: ., card_id: .card_id, title: .title, target: "claude/one",
                  effect_contract: {outputs: [{max: 1, min: 1, type: "create_pull_request"}], version: 1},
                  resource_scope: {resources: [{host: "github.com", repository: "ddotdanyaa/echo-u1-ci-mirror", repository_id: "1461611779"}], version: 1}}' "$f" > /tmp/w.json
+            nw=$(awk -v id="$id" '$1==id{print $2}' /tmp/nwork.txt); nk=card; [ "${nw:-0}" -gt 0 ] && nk="card-r$((nw+1))"
             if gh-aw work-queue --repo "$GH_REPO" submit-work --file /tmp/w.json --worker-profile ghaw-echo-worker \
-                 --pool echo --priority "$pr" --graph-id "echo:$id" --node-key card > /tmp/out.txt 2>&1; then
-              ok=$((ok+1)); echo "+ $id p$pr"
+                 --pool echo --priority "$pr" --graph-id "echo:$id" --node-key "$nk" > /tmp/out.txt 2>&1; then
+              ok=$((ok+1)); echo "+ $id p$pr $nk"
             else
               bad=$((bad+1)); echo "! $id: $(tail -c 300 /tmp/out.txt)"
             fi
