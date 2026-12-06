@@ -108,7 +108,9 @@ diff_gate_check() {
   if [ $ch = 1 ]; then timeout 900 python -m pytest -x -q -p no:cacheprovider "${TF[@]}" > "$W/after.txt" 2>&1 || { echo "card:verify_restore_red"; tail -n 5 "$W/after.txt"; rc=10; return 1; }; fi
   { git cat-file -e "$GATES_SHA^{commit}" 2>/dev/null || git fetch -q origin "+refs/heads/factory-gates:refs/remotes/origin/factory-gates"; } \
     && git archive "$GATES_SHA" gate tools | tar -x -C "$W/fg" || { echo "ворота правки: пропуск (factory-gates $GATES_SHA не получен)"; return 0; }
-  git add -A -N 2>/dev/null; git diff HEAD > "$W/card.diff"; git reset -q 2>/dev/null
+  # байткод прогона тестов (tests/__pycache__/*.pyc) - не правка модели, в дифф ворот не идёт (06.12 12:12 keep_path отбил PORT-U80, PORT-U180
+  # по tests/__pycache__/conftest.cpython-312-pytest-9.1.1.pyc - отбил бы и каждую карточку пути Aider)
+  git add -A -N -- . ':!*__pycache__*' ':!*.pyc' 2>/dev/null; git diff HEAD -- . ':!*__pycache__*' ':!*.pyc' > "$W/card.diff"; git reset -q 2>/dev/null
   GATE_TOOLS="$W/fg" python3 "$W/fg/gate/diff_gate.py" --diff "$W/card.diff" --base HEAD --require-ruff > "$W/gate.txt" 2>&1; local g=$?
   if [ $g -eq 1 ]; then echo "card:diff_gate $(head -c 400 "$W/gate.txt")"; rc=10; return 1; fi
   if [ $g -eq 0 ]; then echo "ворота правки: пройдены"; else echo "ворота правки: не запустились (код $g)"; tail -n 3 "$W/gate.txt"; fi
