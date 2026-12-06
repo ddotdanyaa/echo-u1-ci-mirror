@@ -13,6 +13,14 @@ import threading
 import time
 from pathlib import Path
 
+pcm_record = 'off'
+
+
+def stand_path_for(root, call_id):
+    """The stand path for one call's PCM: ``<root>/<call_id>/mic.wav``."""
+    return Path(root) / str(call_id) / 'mic.wav'
+
+
 RATE = 24000
 BYTES_PER_SAMPLE = 2
 DRIFT_MS = 40                   # a packet later than this after the written sound is a gap (silence fills it, a line says it)
@@ -130,6 +138,8 @@ class CallAudio:
         return rec
 
     def _pcm(self, name, data, t):
+        if pcm_record != 'on':
+            return
         rec = self._channel(name, t)
         f, written, t_first = rec
         per_ms = RATE * BYTES_PER_SAMPLE / 1000.0
