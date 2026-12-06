@@ -893,6 +893,13 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
         """U91: the line of this call is closed (the transport's ``close``): a final it opened a question for, seen again by a later call, is a reconnect's repeat."""
         self.call_over[0]=True
 
+    def on_call_end(self):
+        """ROW-E26.2.2.1: teardown at the end of a call. Order matters: stop playback before cancelling the response so no audio leaks."""
+        self.stop_all_playback()
+        self.emit('response.cancel')()
+        self.emit('input_audio_buffer.clear')()
+        self.plan_scheduler.clear_pending()
+
     def _final_again(self,turn):
         """U91: the final of a question already opened by an EARLIER call of this session (a reconnect, within RECONNECT_WINDOW_S) came again, same turn id and same words: no second question, so no second answer. Remembers this one otherwise."""
         key=getattr(self,'dictation_key',None)
