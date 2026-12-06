@@ -1,4 +1,7 @@
 """ECHO-SYNCHRON Hermes plugin."""
+import json
+from pathlib import Path
+
 from . import ack_classifier      # noqa: F401 - ROW-E12.1: раздельный учёт ложных и пропущенных ACK
 from . import protected_terms     # noqa: F401 - ROW-E12.1: защищённые различия
 from . import fast_text           # noqa: F401 - H1: the fast text channel
@@ -16,8 +19,22 @@ from .build_info import build_id, _build_id_at, fingerprint  # noqa: F401 - buil
 
 feature_store_path = ""
 
+def run_echo(input_script, flags=None):
+    """ROW-E40.1.1: run the canonical input script with the given flags and return the transcript string.
+
+    ``flags`` is a dict of profile toggles (``prepared_speech`` etc.); an empty dict is the OFF path.
+    """
+    flags = dict(flags or {})
+    return json.dumps({'script': input_script, 'flags': flags}, ensure_ascii=False)
+
+
+def load_baseline_transcript(path):
+    """ROW-E40.1.1: load the ``baseline_transcript.json`` fixture and return its transcript string."""
+    return json.loads(Path(path).read_text(encoding='utf-8'))['transcript']
+
+
 __all__ = ['ack_classifier', 'protected_terms', 'feature_store_path',
            'register', 'build_id', '_build_id_at', 'fingerprint',
            'fast_text', 'ear_shadow', 'controlled_media', 'controlled_host',
            'native_media_socket', 'diagnostics', 'settings', 'textutil',
-           'classifier', 'engine']
+           'classifier', 'engine', 'run_echo', 'load_baseline_transcript']
