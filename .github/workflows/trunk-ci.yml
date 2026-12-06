@@ -53,6 +53,66 @@ jobs:
           new=$(comm -13 /tmp/e_base.txt /tmp/e_head.txt)
           echo "ошибок сбора: база $(wc -l < /tmp/e_base.txt), ветка $(wc -l < /tmp/e_head.txt)"
           if [ -n "$new" ]; then echo "новые ошибки сбора:"; echo "$new"; tail -n 40 /tmp/head.txt; exit 1; fi
+      # Соседи пачки до 20 осколков (06.12 04:50 UTC): красная пачка из 8 правок стоила 20 машин по 2-5 мин, ждала машин за
+      # исполнителями, а деление пачки шло по одной (Trunk: Bisection Concurrency 1). Готовый pytest-testmon по данным testmon-base.yml
+      # отбирает тесты, задетые диффом пачки против claude/one (та же .github/ghaw/neighbors.sh из main, что у исполнителя, режим NB_FROM).
+      # Красный тут и не красный на claude/one - пачка красная за минуты на одной машине. Нет данных, vt или времени - пропуск, осколки как раньше.
+      - name: данные готового pytest-testmon (пишет testmon-base.yml на main)
+        id: tmc
+        if: ${{ github.event_name == 'push' }}
+        uses: actions/cache/restore@v4
+        with:
+          path: /home/runner/testmon
+          key: testmon-latest
+          restore-keys: testmon-
+      - name: соседи пачки по testmon до осколков
+        if: ${{ github.event_name == 'push' }}
+        shell: bash
+        env:
+          TMKEY: ${{ steps.tmc.outputs.cache-matched-key }}
+          REPO: ${{ github.repository }}
+        run: |
+          set +e; set -uo pipefail
+          T=/home/runner; W=/tmp/nbw; TMD=/home/runner/testmon; U="https://github.com/$REPO"; mkdir -p "$W"
+          [ -s "$TMD/testmondata" ] || { echo "соседи пачки: нет данных testmon - пропуск"; exit 0; }
+          ( python -m venv "$T/vt" && "$T/vt/bin/pip" install -q --disable-pip-version-check -r "$REQ_FILE" pytest-xdist==3.8.0 pytest-testmon==2.4.1 ) > "$W/vt.txt" 2>&1 &
+          VP=$!
+          git fetch -q --depth=1 "$U" main && git show FETCH_HEAD:.github/ghaw/neighbors.sh > "$W/neighbors.sh" || { echo "соседи пачки: neighbors.sh не получен - пропуск"; exit 0; }
+          git fetch -q --depth=1 "$U" claude/one || { echo "соседи пачки: claude/one не получена - пропуск"; exit 0; }
+          NB_FROM=$(git rev-parse FETCH_HEAD); B=${TMKEY#testmon-}
+          [ -n "$B" ] && git fetch -q --depth=1 "$U" "$B"
+          wait $VP || { echo "соседи пачки: vt не собран - пропуск"; tail -n 5 "$W/vt.txt"; exit 0; }
+          echo "соседи пачки: данные testmon ${B:0:8}, claude/one ${NB_FROM:0:8}, пачка $(git rev-parse --short HEAD)"
+          source "$W/neighbors.sh"; pick_nb
+          [ -s "$W/nb.txt" ] || { echo "соседи пачки: к прогону нет"; exit 0; }
+          # тем же python, что осколки, с теми же повторами
+          timeout -s INT -k 30 480 python -m pytest -q -p no:cacheprovider -n auto --timeout=120 -o timeout_func_only=true \
+            --reruns 2 --rerun-except 'from pytest-timeout' "@$W/nb.txt" > "$W/nb_out.txt" 2>&1
+          RR=$?; nb_f "$W/nb_out.txt" | sed -E 's/^[A-Z]+ //' | sort -u > "$W/red_ids.txt"
+          echo "соседи пачки: rc=$RR, красных $(wc -l < "$W/red_ids.txt") за $SECONDS с"; tail -n 2 "$W/nb_out.txt"
+          [ -s "$W/red_ids.txt" ] || exit 0
+          # красные и на claude/one - не вина пачки (их держит карантин Trunk); ошибки сбора базы - из шага выше
+          sed -E 's/^ERROR //' /tmp/e_base.txt 2>/dev/null | sort -u > "$W/red0.txt"
+          git worktree add -q --detach /tmp/nbbase "$NB_FROM" || { echo "соседи пачки: копия claude/one не создана - пропуск"; exit 0; }
+          cut -d: -f1 "$W/red_ids.txt" | sort -u | while read -r f; do [ -f "/tmp/nbbase/$f" ] && echo "$f"; done > "$W/red_files.txt"
+          if [ -s "$W/red_files.txt" ]; then
+            mapfile -t RF < "$W/red_files.txt"
+            (cd /tmp/nbbase && timeout 120 python -m pytest --collect-only -q -p no:cacheprovider "${RF[@]}") 2>/dev/null | grep -E '^tests/[^ ]+::' | sed -E 's/\[.*//' | sort -u > "$W/base_ids.txt"
+            mapfile -t BID < <(comm -12 "$W/red_ids.txt" "$W/base_ids.txt")
+            if [ ${#BID[@]} -gt 0 ]; then
+              (cd /tmp/nbbase && timeout -s INT -k 30 300 python -m pytest -q -p no:cacheprovider -n auto --timeout=120 -o timeout_func_only=true \
+                --reruns 2 --rerun-except 'from pytest-timeout' "${BID[@]}") > "$W/base_out.txt" 2>&1
+              nb_f "$W/base_out.txt" | sed -E 's/^[A-Z]+ //' >> "$W/red0.txt"
+            fi
+          fi
+          sort -u -o "$W/red0.txt" "$W/red0.txt"
+          new=$(comm -23 "$W/red_ids.txt" "$W/red0.txt")
+          if [ -n "$new" ]; then
+            echo "соседи пачки: красные только с пачкой - пачка красная до осколков:"; echo "$new"
+            grep -E '^(FAILED|ERROR) ' "$W/nb_out.txt" | cut -c1-300 | head -20; exit 1
+          fi
+          echo "соседи пачки: все $(wc -l < "$W/red_ids.txt") красных красные и на claude/one - дальше осколки"
+
   shard:
     name: shard ${{ matrix.shard }}
     needs: collect
