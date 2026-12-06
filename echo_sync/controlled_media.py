@@ -3,6 +3,7 @@
 No microphone, model client, TTS engine or server. Side effects are actions for
 the existing media transport. A source result is provenance, not a truth proof.
 """
+import os
 # cm-split: assembled by tools/split_controlled_media.py (re-run it, do not edit the generated head by hand)
 from .cm_base import (ABANDON_FINALS, ABANDON_SECONDS, ABANDON_SHARE, ACK, ACK_JOIN_FRAGMENTS, ACK_JOIN_SECONDS, ACK_STABLE_SECONDS,
     ANSWER_CAP_SECONDS, ANSWER_GRACE_SECONDS, ANSWER_STEMS, ANSWER_WAIT_SECONDS, ANSWER_WORDS, ASK_ANSWER_STEMS, ASK_ANSWER_WORDS, AcceptCtx, BACK,
@@ -889,6 +890,16 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
     def end_call(self):
         """U91: the line of this call is closed (the transport's ``close``): a final it opened a question for, seen again by a later call, is a reconnect's repeat."""
         self.call_over[0]=True
+
+    def log_ready_reason(self, reason=None):
+        """ROW-H31-02.1.3: the classified ready=False reason of a short call lands in agent.log in the ``ready=False reason=`` form."""
+        text = reason if reason is not None else getattr(self, 'ready_reason', '')
+        path = os.environ.get("ECHO_AGENT_LOG", "agent.log")
+        try:
+            with open(path, "a", encoding="utf-8") as fh:
+                fh.write(f"ready=False reason={text}\n")
+        except Exception:
+            logger.warning("echo-sync could not write ready=False reason to agent.log")
 
     def _final_again(self,turn):
         """U91: the final of a question already opened by an EARLIER call of this session (a reconnect, within RECONNECT_WINDOW_S) came again, same turn id and same words: no second question, so no second answer. Remembers this one otherwise."""
