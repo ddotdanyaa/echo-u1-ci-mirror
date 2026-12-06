@@ -1,8 +1,11 @@
 """V1 U152 (backlog 1809): the base of laws is wired into the answer: 30 questions about articles, 30 of 30 word for word, the first portion in 1 s. The base is built by ``law_base`` from a generated set of 150
 articles in five codes (tests/helpers_law.synthetic); each question goes to its own call of the real ControlledMedia (rig ``call``): the first portion said must be the beginning of the text of the base and
 come within 1 s of the end of the question, and no job of the model is asked. Not run on the laptop. A red test is a defect card for the family A (answer)."""
+import os
 import re
+import sys
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'portion'))      # the kit of the family P: the rig ``call``
 import helpers_law as HL
 import helpers_s6_state as S
 from echo_sync import law_base as lb

@@ -1,10 +1,13 @@
 """V1 E91 (backlog 1309): the law word for word through the controller. Acceptance of the row: a scene «an article word for word -> the next portion -> from which word» through the real ControlledMedia over
 a small base of articles built by ``law_base`` (the page markup of tests/helpers_law, the code of the product parses and stores it); the text said is the text of the base, no job of the model is asked. Real
 ControlledMedia, NativeMediaSocket and FastText (rig ``call``). Not run on the laptop. A red test is a defect card for the family A (answer)."""
+import os
 import re
+import sys
 
 import pytest
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'portion'))      # the kit of the family P: the rig ``call``
 import helpers_law as HL
 import helpers_s6_state as S
 from echo_sync import law_base as lb
