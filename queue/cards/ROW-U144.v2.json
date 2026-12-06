@@ -1,23 +1,24 @@
 {
- "card_id": "ROW-U144.v2",
- "source_row": "U144",
- "title": "U144: строка по готовому охранному тесту test_v_U144.py",
- "description": "Строка U144 целиком.",
- "details": "Тест строки - готовый tests/verify/portion/test_v_U144.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one 3509b3b7b513: прошло 1, упало 2 (AssertionError @ tests/verify/portion/test_v_U144.py:42). Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй. Прошлая попытка (PR #351) сломала соседние тесты: tests/test_r21_first_portion.py::test_the_first_portion_is_the_right_gist - AssertionError: первая порция после 9 из 9 слов, не хватает «не...до семи лет». Они зелёные на claude/one и должны остаться зелёными; правка не должна менять их поведение.",
- "testStrategy": "pytest tests/verify/portion/test_v_U144.py - все тесты файла зелёные, пропусков 0",
- "affected_tests": [
-  "tests/verify/portion/test_v_U144.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 8,
- "rejected_sig": "",
- "status": "ready",
- "keep_green": [
-  "tests/test_r21_first_portion.py::test_the_first_portion_is_the_right_gist"
- ]
+  "card_id": "ROW-U144.v2",
+  "source_row": "U144",
+  "title": "U144: строка по готовому охранному тесту test_v_U144.py",
+  "description": "Строка U144 целиком.",
+  "details": "Тест строки - готовый tests/verify/portion/test_v_U144.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one 3509b3b7b513: прошло 1, упало 2 (AssertionError @ tests/verify/portion/test_v_U144.py:42). Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй. Прошлая попытка (PR #351) сломала соседние тесты: tests/test_r21_first_portion.py::test_the_first_portion_is_the_right_gist - AssertionError: первая порция после 9 из 9 слов, не хватает «не...до семи лет». Они зелёные на claude/one и должны остаться зелёными; правка не должна менять их поведение.",
+  "testStrategy": "pytest tests/verify/portion/test_v_U144.py - все тесты файла зелёные, пропусков 0",
+  "affected_tests": [
+    "tests/verify/portion/test_v_U144.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 8,
+  "rejected_sig": "",
+  "status": "deferred",
+  "keep_green": [
+    "tests/test_r21_first_portion.py::test_the_first_portion_is_the_right_gist"
+  ],
+  "triage": "exhausted"
 }

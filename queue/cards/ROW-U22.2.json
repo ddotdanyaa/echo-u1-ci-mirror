@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-U22.2",
- "source_row": "U22",
- "row_priority": "",
- "order": 122,
- "title": "Keep tests green after the split (regression guard)",
- "description": "Ensure all existing tests pass after the mechanical split: no behavior change, only file reorganization. Fix import paths and any references that break due to the split.",
- "details": "1) Run the full suite after Task 1; collect failures. 2) Typical fixes: update imports that referenced echo_sync.controlled_media internals to the new submodule paths (echo_sync.controlled_media._session etc.), add any missing re-exports in __init__.py, keep relative imports inside the package consistent. 3) Do not change test logic; only make code reachable. 4) Re-run until green. Pseudo-code: failures = run_suite(); while failures: fix_import_or_reexport(failures); failures = run_suite().",
- "testStrategy": "tests/test_controlled_media_regression.py::test_controlled_media_suite_green_after_split — before the change: red (split not done / imports broken, suite errors); after the change: green, asserting pytest exit code 0 for the controlled_media-related test set and that ControlledMedia instantiates identically pre/post split.",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-U22.2",
+  "source_row": "U22",
+  "row_priority": "",
+  "order": 122,
+  "title": "Keep tests green after the split (regression guard)",
+  "description": "Ensure all existing tests pass after the mechanical split: no behavior change, only file reorganization. Fix import paths and any references that break due to the split.",
+  "details": "1) Run the full suite after Task 1; collect failures. 2) Typical fixes: update imports that referenced echo_sync.controlled_media internals to the new submodule paths (echo_sync.controlled_media._session etc.), add any missing re-exports in __init__.py, keep relative imports inside the package consistent. 3) Do not change test logic; only make code reachable. 4) Re-run until green. Pseudo-code: failures = run_suite(); while failures: fix_import_or_reexport(failures); failures = run_suite().",
+  "testStrategy": "tests/test_controlled_media_regression.py::test_controlled_media_suite_green_after_split — before the change: red (split not done / imports broken, suite errors); after the change: green, asserting pytest exit code 0 for the controlled_media-related test set and that ControlledMedia instantiates identically pre/post split.",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "deferred",
+  "triage": "no_test"
 }

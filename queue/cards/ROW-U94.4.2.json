@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-U94.4.2",
- "source_row": "U94.4",
- "row_priority": "",
- "order": 134,
- "title": "Add 'same question' verdict in fast_text.py for the 13.11 call failure",
- "description": "Implement the single 'тот же вопрос' (same question) verdict in fast_text.py addressing the 13.11 call failure: a false question detected at 327.89s in CALL_0811 §4 [предположительно]. The verdict must classify a repeated question as 'same question' and suppress the false question emission at that timestamp.",
- "details": "1) In fast_text.py add function verdict_same_question(text_a, text_b)->bool using normalized text comparison (lowercase, strip punctuation, collapse whitespace) plus question_id equality when available. 2) Hook into the call pipeline at the 327.89s marker for CALL_0811: when verdict_same_question returns True, suppress the false question emission and log the suppression with the call id and timestamp. 3) Keep the change minimal — one verdict function, one suppression branch, no new dependencies. 4) Ensure the verdict is deterministic and does not alter non-repeated questions. Pseudo-code: def verdict_same_question(a,b): norm=lambda s: re.sub(r'\\s+',' ',re.sub(r'[^\\w\\s]','',s.lower()).strip()); return norm(a)==norm(b) or getattr(a,'question_id',None)==getattr(b,'question_id',None); in process_call_frame(frame): if frame.ts==327.89 and verdict_same_question(frame.text, prior.text): emit_suppression(call_id='CALL_0811', ts=327.89); return.",
- "testStrategy": "tests/test_fast_text.py::test_verdict_same_question_detects_repeat — feed two normalized-equal question texts, assert verdict_same_question returns True and the false question at 327.89s is suppressed for CALL_0811; red before the verdict exists (false question emitted), green after. tests/test_fast_text.py::test_verdict_does_not_fire_on_distinct_questions — feed distinct texts, assert no suppression and normal emission.",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-U94.4.2",
+  "source_row": "U94.4",
+  "row_priority": "",
+  "order": 134,
+  "title": "Add 'same question' verdict in fast_text.py for the 13.11 call failure",
+  "description": "Implement the single 'тот же вопрос' (same question) verdict in fast_text.py addressing the 13.11 call failure: a false question detected at 327.89s in CALL_0811 §4 [предположительно]. The verdict must classify a repeated question as 'same question' and suppress the false question emission at that timestamp.",
+  "details": "1) In fast_text.py add function verdict_same_question(text_a, text_b)->bool using normalized text comparison (lowercase, strip punctuation, collapse whitespace) plus question_id equality when available. 2) Hook into the call pipeline at the 327.89s marker for CALL_0811: when verdict_same_question returns True, suppress the false question emission and log the suppression with the call id and timestamp. 3) Keep the change minimal — one verdict function, one suppression branch, no new dependencies. 4) Ensure the verdict is deterministic and does not alter non-repeated questions. Pseudo-code: def verdict_same_question(a,b): norm=lambda s: re.sub(r'\\s+',' ',re.sub(r'[^\\w\\s]','',s.lower()).strip()); return norm(a)==norm(b) or getattr(a,'question_id',None)==getattr(b,'question_id',None); in process_call_frame(frame): if frame.ts==327.89 and verdict_same_question(frame.text, prior.text): emit_suppression(call_id='CALL_0811', ts=327.89); return.",
+  "testStrategy": "tests/test_fast_text.py::test_verdict_same_question_detects_repeat — feed two normalized-equal question texts, assert verdict_same_question returns True and the false question at 327.89s is suppressed for CALL_0811; red before the verdict exists (false question emitted), green after. tests/test_fast_text.py::test_verdict_does_not_fire_on_distinct_questions — feed distinct texts, assert no suppression and normal emission.",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "deferred",
+  "triage": "no_test"
 }

@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-W11.2",
- "source_row": "W11",
- "row_priority": "P1",
- "order": 64,
- "title": "Implement 'НЕ СРАВНИМО' header when flags or load differ between two runs",
- "description": "When two runs are compared and their flags (set@hash/checker@hash/profile@hash/build) or load differ, summarize_scenarios.py must print the 'НЕ СРАВНИМО' warning in the header instead of a plain comparison table. This is the acceptance item 'тест на НЕ СРАВНИМО' and the unverified part of the state (шапка НЕ СРАВНИМО не проверена).",
- "details": "1. After Task 1, both passports are parsed. 2. Compare the tuple (set_hash, checker_id, profile_id, build, load) between run_a and run_b. 3. If any element differs, print 'НЕ СРАВНИМО' on the header line(s) and skip the numeric comparison table (print only headers + warning, exit code 1). 4. If all equal, print headers normally and proceed to the table. Pseudo-code:\nif passport_a != passport_b:\n    print('НЕ СРАВНИМО: flags or load differ')\n    sys.exit(1)\n5. Keep the comparison strict (exact string equality on hashes); no tolerance. 6. Do not add a CLI flag — behaviour is automatic on two-run mode.",
- "testStrategy": "tests/test_summarize_header.py::test_not_comparable_on_different_load — fixture run_a.json load=3.2s vs run_b.json load=4.0s, same hashes; assert stdout contains 'НЕ СРАВНИМО', exit code 1, no table rows. Red before: header printed without warning, test fails. Green after: warning present. Second test: test_comparable_when_identical_passports — same passport, assert no 'НЕ СРАВНИМО', exit 0.",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-W11.2",
+  "source_row": "W11",
+  "row_priority": "P1",
+  "order": 64,
+  "title": "Implement 'НЕ СРАВНИМО' header when flags or load differ between two runs",
+  "description": "When two runs are compared and their flags (set@hash/checker@hash/profile@hash/build) or load differ, summarize_scenarios.py must print the 'НЕ СРАВНИМО' warning in the header instead of a plain comparison table. This is the acceptance item 'тест на НЕ СРАВНИМО' and the unverified part of the state (шапка НЕ СРАВНИМО не проверена).",
+  "details": "1. After Task 1, both passports are parsed. 2. Compare the tuple (set_hash, checker_id, profile_id, build, load) between run_a and run_b. 3. If any element differs, print 'НЕ СРАВНИМО' on the header line(s) and skip the numeric comparison table (print only headers + warning, exit code 1). 4. If all equal, print headers normally and proceed to the table. Pseudo-code:\nif passport_a != passport_b:\n    print('НЕ СРАВНИМО: flags or load differ')\n    sys.exit(1)\n5. Keep the comparison strict (exact string equality on hashes); no tolerance. 6. Do not add a CLI flag — behaviour is automatic on two-run mode.",
+  "testStrategy": "tests/test_summarize_header.py::test_not_comparable_on_different_load — fixture run_a.json load=3.2s vs run_b.json load=4.0s, same hashes; assert stdout contains 'НЕ СРАВНИМО', exit code 1, no table rows. Red before: header printed without warning, test fails. Green after: warning present. Second test: test_comparable_when_identical_passports — same passport, assert no 'НЕ СРАВНИМО', exit 0.",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "deferred",
+  "triage": "no_test"
 }

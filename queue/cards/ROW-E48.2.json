@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-E48.2",
- "source_row": "E48",
- "row_priority": "P1",
- "order": 58,
- "title": "Run E48а/б/в experiments and produce the not_worse() report vs H5",
- "description": "Execute the three experiment runs (E48а --gold-only --limit 40 = 47 queries on fingerprint 2 after 02:33; E48б DECLINE/ASK/DOUBT groups = 60; E48в exp_brain_commands.py = 78) using tools/brain_eval.py, build the report, and apply the not_worse() threshold: not worse than H5 on gold standards, year question must be correct. Order per section 9.3; if BRAIN changed after node 10, re-run E48а (+47 queries) and append the row in 9.3.",
- "details": "1. Ensure task 1 is merged so the run sees branch BRAIN. 2. On the server, with a live sender available (coordinate with the owner per brief H7), run in order 9.3:\n   a) E48а: python exp_text_brain.py --gold-only --limit 40  (expect 47 queries, fingerprint 2, after 02:33)\n   b) E48б: same script filtered to groups DECLINE, ASK, DOUBT (expect 60)\n   c) E48в: python exp_brain_commands.py (expect 78)\n3. Use tools/brain_eval.py to build each request probe with the same functions as the release build (already w5/I5 99d9cbc2) and to evaluate with not_worse() already in code. 4. Emit a report file (e.g. results/E48_report.json) containing per-run query counts, the H5 baseline reference, the not_worse() verdict, and the year-question correctness flag. 5. If git log shows BRAIN changed after node 10, re-run E48а and append the +47 row to section 9.3 of the run doc. 6. Text destined for TTS is checked against table E89 in task 3 — this task only asserts the numeric/threshold part of acceptance.",
- "testStrategy": "tests/test_i5_brain_eval.py::test_e48_report_not_worse_h5 — before the run/report exists the test FAILS (red): no results/E48_report.json, or not_worse() returns False, or year-question flag is False. After the run the test PASSES (green): report exists, not_worse() is True vs H5 baseline, year answer is correct, and query counts equal 47/60/78. Also tests/test_i5_brain_eval.py::test_e48a_rerun_if_brain_changed — red when BRAIN changed after node 10 but no rerun row is in 9.3; green after the row is appended.",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-E48.2",
+  "source_row": "E48",
+  "row_priority": "P1",
+  "order": 58,
+  "title": "Run E48а/б/в experiments and produce the not_worse() report vs H5",
+  "description": "Execute the three experiment runs (E48а --gold-only --limit 40 = 47 queries on fingerprint 2 after 02:33; E48б DECLINE/ASK/DOUBT groups = 60; E48в exp_brain_commands.py = 78) using tools/brain_eval.py, build the report, and apply the not_worse() threshold: not worse than H5 on gold standards, year question must be correct. Order per section 9.3; if BRAIN changed after node 10, re-run E48а (+47 queries) and append the row in 9.3.",
+  "details": "1. Ensure task 1 is merged so the run sees branch BRAIN. 2. On the server, with a live sender available (coordinate with the owner per brief H7), run in order 9.3:\n   a) E48а: python exp_text_brain.py --gold-only --limit 40  (expect 47 queries, fingerprint 2, after 02:33)\n   b) E48б: same script filtered to groups DECLINE, ASK, DOUBT (expect 60)\n   c) E48в: python exp_brain_commands.py (expect 78)\n3. Use tools/brain_eval.py to build each request probe with the same functions as the release build (already w5/I5 99d9cbc2) and to evaluate with not_worse() already in code. 4. Emit a report file (e.g. results/E48_report.json) containing per-run query counts, the H5 baseline reference, the not_worse() verdict, and the year-question correctness flag. 5. If git log shows BRAIN changed after node 10, re-run E48а and append the +47 row to section 9.3 of the run doc. 6. Text destined for TTS is checked against table E89 in task 3 — this task only asserts the numeric/threshold part of acceptance.",
+  "testStrategy": "tests/test_i5_brain_eval.py::test_e48_report_not_worse_h5 — before the run/report exists the test FAILS (red): no results/E48_report.json, or not_worse() returns False, or year-question flag is False. After the run the test PASSES (green): report exists, not_worse() is True vs H5 baseline, year answer is correct, and query counts equal 47/60/78. Also tests/test_i5_brain_eval.py::test_e48a_rerun_if_brain_changed — red when BRAIN changed after node 10 but no rerun row is in 9.3; green after the row is appended.",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "deferred",
+  "triage": "no_test"
 }
