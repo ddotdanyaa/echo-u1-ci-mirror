@@ -88,7 +88,7 @@ class TailGuard:
                 self.winner = min(texted, key=lambda job: (job.first_at, job.twin)).number       # a tie: the first job
                 acts.append(('win', self.winner))
             for job in jobs:
-                if job.number != self.winner and job.outcome is None and job.number not in self.cut:
+                if job.number != self.winner and job.first_at is not None and job.number not in self.cut:
                     self.cut.add(job.number)
                     acts.append(('cancel', job.number))
             return acts
