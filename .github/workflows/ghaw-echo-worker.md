@@ -177,12 +177,17 @@ pre-agent-steps:
         else
           EXTRA=(--map-tokens 0); [ ${#CODE[@]} -eq 0 ] && EXTRA=(--map-tokens 2048)
           RO=(); for f in "${TF[@]}"; do RO+=(--read "$f"); done
-          # сбор всех тестов на базе (готовый pytest --collect-only): число ошибок сбора до правки
-          python -m pytest --collect-only -q -p no:cacheprovider tests > "$W/col0.txt" 2>&1; E0=$(grep -cE '^ERROR ' "$W/col0.txt")
-          # тесты поведения (tests/registry: 523 теста, 1,6 мин по .echo/test_durations) на базе: какие уже красные до правки.
+          # тесты поведения (tests/registry: 523 теста, 1,6 мин по .echo/test_durations): правка не должна делать их красными.
           # 05.12 19:30-20:00 UTC пачку Trunk (PR 71/74/75/78) сделали красной tests/registry/test_fn_2_*, деление заняло 12 из 20 машин.
           REG=(python -m pytest -q -p no:cacheprovider --timeout=120 -o timeout_func_only=true tests/registry)
-          "${REG[@]}" > "$W/reg0.txt" 2>&1; grep -oE '^(FAILED|ERROR) [^ ]+' "$W/reg0.txt" | sort -u > "$W/reg0f.txt"
+          # База для сравнения (сбор всех тестов и tests/registry) считается только когда тест карточки уже зелёный и после правки
+          # есть ошибки: замер 06.12 - базовый прогон шёл до Aider в каждой карточке (2,7 из ~6,5 мин шага), а 16 из 18 карточек
+          # до сравнения не доходили, 20 машин заняты. База = дерево до правки через готовый git stash (машина раннера одноразовая).
+          on_base() { if [ -z "$(git status --porcelain)" ]; then "$@"; return; fi
+            git stash push -q -u || { echo "card:stash_failed"; return 1; }; "$@"; git stash pop -q || echo "card:stash_pop_failed"; }
+          col_run() { python -m pytest --collect-only -q -p no:cacheprovider tests > "$1" 2>&1; }
+          reg_run() { "${REG[@]}" > "$1" 2>&1; grep -oE '^(FAILED|ERROR) [^ ]+' "$1" | sort -u > "$2"; }
+          : > "$W/reg0f.txt"
           timeout 1200 aider "${AOPT[@]}" "${EXTRA[@]}" --auto-test --test-cmd "python -m pytest -x -q ${TF[*]}" \
             --auto-lint --lint-cmd "python: ruff check --select F821,F822,F823" --message-file "$W/task_code.txt" "${RO[@]}" "${CODE[@]}" || echo "aider rc=$?"
           rm -rf .aider* 2>/dev/null; find . -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null
@@ -190,7 +195,8 @@ pre-agent-steps:
           # правка не должна ломать сбор чужих тестов (05.12: пачка Trunk с PR 71 упала в 17 частях из-за ImportError при сборе;
           # Trunk делил её тремя полными прогонами по 19 машин). Ошибок сбора стало больше - один ход Aider на починку, иначе отказ.
           if [ $rc -eq 0 ]; then
-            python -m pytest --collect-only -q -p no:cacheprovider tests > "$W/col1.txt" 2>&1; E1=$(grep -cE '^ERROR ' "$W/col1.txt")
+            col_run "$W/col1.txt"; E1=$(grep -cE '^ERROR ' "$W/col1.txt")
+            E0=0; if [ "$E1" -gt 0 ]; then on_base col_run "$W/col0.txt"; E0=$(grep -cE '^ERROR ' "$W/col0.txt" 2>/dev/null); E0=${E0:-0}; fi
             if [ "$E1" -gt "$E0" ]; then
               echo "card:breaks_collection $E0 -> $E1"
               { echo "Твоя правка ломает сбор других тестов (ошибок сбора было $E0, стало $E1):"; grep -E '^ERROR ' "$W/col1.txt" | head -20
@@ -199,13 +205,14 @@ pre-agent-steps:
               timeout 600 aider "${AOPT[@]}" "${EXTRA[@]}" --auto-test --test-cmd "python -m pytest -x -q ${TF[*]}" --message-file "$W/fixcol.txt" "${RO[@]}" "${CODE[@]}" "${ED[@]}" || echo "aider rc=$?"
               rm -rf .aider* 2>/dev/null
               python -m pytest -x -q -p no:cacheprovider "${TF[@]}" > "$W/after.txt" 2>&1; rc=$?; tail -n 5 "$W/after.txt"
-              python -m pytest --collect-only -q -p no:cacheprovider tests > "$W/col1.txt" 2>&1; E1=$(grep -cE '^ERROR ' "$W/col1.txt")
+              col_run "$W/col1.txt"; E1=$(grep -cE '^ERROR ' "$W/col1.txt")
               [ "$E1" -gt "$E0" ] && { echo "card:breaks_collection_after_fix $E0 -> $E1"; rc=9; }
             fi
           fi
           # правка не должна ломать соседнее поведение: новые красные в tests/registry против базы - один ход Aider на починку, иначе отказ
           if [ $rc -eq 0 ]; then
-            "${REG[@]}" > "$W/reg1.txt" 2>&1; grep -oE '^(FAILED|ERROR) [^ ]+' "$W/reg1.txt" | sort -u > "$W/reg1f.txt"
+            reg_run "$W/reg1.txt" "$W/reg1f.txt"
+            [ -s "$W/reg1f.txt" ] && on_base reg_run "$W/reg0.txt" "$W/reg0f.txt"
             NEWR=$(comm -13 "$W/reg0f.txt" "$W/reg1f.txt")
             if [ -n "$NEWR" ]; then
               echo "card:breaks_neighbors $(echo "$NEWR" | wc -l)"; echo "$NEWR" | head -10
@@ -216,7 +223,7 @@ pre-agent-steps:
               timeout 600 aider "${AOPT[@]}" "${EXTRA[@]}" --auto-test --test-cmd "python -m pytest -x -q ${TF[*]}" --message-file "$W/fixreg.txt" "${RO[@]}" "${CODE[@]}" "${ED[@]}" || echo "aider rc=$?"
               rm -rf .aider* 2>/dev/null
               python -m pytest -x -q -p no:cacheprovider "${TF[@]}" > "$W/after.txt" 2>&1; rc=$?; tail -n 5 "$W/after.txt"
-              "${REG[@]}" > "$W/reg1.txt" 2>&1; grep -oE '^(FAILED|ERROR) [^ ]+' "$W/reg1.txt" | sort -u > "$W/reg1f.txt"
+              reg_run "$W/reg1.txt" "$W/reg1f.txt"
               [ -n "$(comm -13 "$W/reg0f.txt" "$W/reg1f.txt")" ] && { echo "card:breaks_neighbors_after_fix"; rc=9; }
             fi
           fi
