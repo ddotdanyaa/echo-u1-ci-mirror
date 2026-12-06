@@ -314,6 +314,11 @@ class _DecisionTap(logging.Handler):
         try:
             message = record.getMessage()
             if message.startswith(DECISION_PREFIX):
+                # fac-143: the shadow progress record (echo_sync/cm_portion._record_progress, record_mode off)
+                # is logged in the decision format but is NOT a controller decision: it must not enter the call
+                # trace between the real ones. The line text is unchanged (test_u18_record_wiring reads it).
+                if 'record_shadow=' in message:
+                    return
                 self.trace.decision(message)
             elif message.startswith(JUDGE_PREFIX):
                 self.trace.judge(message)
@@ -367,6 +372,7 @@ class CallTrace:
         self.decision_read = False           # ROW-E07.2.1.4: the card read a full decision
         self.decision_paths = {}             # ROW-E07.2.1.4: the path fields parsed from the decision
         self.log_reason = ''                 # ROW-E07.2.1.4: the refusal reason when no decision is read
+        self._held_finals = []               # fac-143: an assistant_final that reached the trace before the cue of its portion is held until that cue, so the trace keeps the call's streaming order (cue before the cloud's final)
 
     @property
     def active(self):
@@ -530,6 +536,8 @@ class CallTrace:
             elif kind == 'response.created':
                 self._write_span('cue_end', self.meter.response_created(), 'abandoned', only_started=True)
             elif kind == 'response.audio_transcript.delta':
+                # fac-143: a cue is recorded through _record so a held assistant_final (the cloud's final that reached the trace
+                # before the cue of its portion) is flushed AFTER the cue, keeping the call's streaming order (cue before the final).
                 self._record('cue', _clip(frame.get('delta'), self.max_text))
             elif kind == 'response.done':
                 response = frame.get('response')
@@ -676,7 +684,16 @@ class CallTrace:
             if self._file is None:
                 return
             try:
+                # fac-143: the streaming first portion is cued before the cloud's final for it reaches the trace; hold an
+                # assistant_final that arrives before the next cue so the trace keeps the order the call had (cue first).
+                if ev == 'assistant_final' and self._file is not None:
+                    self._held_finals.append((ev, fields))
+                    return
                 self._emit(ev, fields)
+                if ev == 'cue' and self._held_finals:
+                    for held in self._held_finals:
+                        self._emit(*held)
+                    self._held_finals = []
             except Exception as error:
                 self._fail(error)
 
@@ -909,7 +926,7 @@ def read_input_paths(trace, decision):
         log_reason(trace, 'INPUT_PATHS: no decision available; map is journal-only')
         return map_entries, 'journal_only'
     for path in INPUT_PATHS:
-        value = decision.get_path(path)
+        value = decision.get_path(path) if hasattr(decision, 'get_path') else None
         assert isinstance(value, tuple) and len(value) == 6, f'path {path} incomplete'
     return map_entries, 'decision_read'
 
