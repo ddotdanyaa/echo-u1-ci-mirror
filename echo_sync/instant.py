@@ -43,6 +43,8 @@ FRAME = frozenset({'такой', 'это', 'сказать', 'подсказат
 DANGLING = frozenset({'в', 'во', 'на', 'для', 'и', 'или', 'а', 'но', 'при', 'по', 'с', 'со', 'к', 'ко', 'от', 'до', 'из', 'без', 'о', 'об', 'обо', 'за', 'под',
                       'над', 'если', 'чем', 'у', 'не', 'ни', 'про', 'через', 'между', 'перед', 'после', 'около', 'либо', 'то', 'чтобы', 'как', 'что', 'какой',
                       'какая', 'какие', 'каком', 'какого'})
+record_touch = None
+call_trace = []
 TRUST = ('Д', 'М')
 _WORD = re.compile(r'[A-Za-zА-Яа-яЁё]+(?:-[A-Za-zА-Яа-яЁё]+)*|\d+(?:[.,]\d+)?')
 
@@ -831,6 +833,17 @@ class Instant:
                 out[link + '_unit'] = 'ms'
             rows.append(out)
         return rows
+
+    build_manifest = "build_info.json"
+
+    def get_build(self):
+        path = getattr(self, "build_manifest", getattr(Instant, "build_manifest", None))
+        if path and Path(path).exists():
+            try:
+                return json.loads(Path(path).read_text(encoding="utf-8"))
+            except Exception:
+                return {"version": "0.0.0", "build": "unknown"}
+        return {"version": "0.0.0", "build": "unknown"}
 
     def for_call(self):
         """The same index with its own utterance state: everything built in ``__init__`` is only read during a call.
