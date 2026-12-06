@@ -80,6 +80,31 @@ pre-agent-steps:
     uses: actions/setup-python@v5
     with:
       python-version: '3.12'
+  - name: Stage 0b - проверка готового патча до PR (тесты карточки, сбор тестов не хуже базы)
+    id: port
+    if: steps.stage0.outputs.need_aider != '1'
+    run: |
+      set +e
+      # путь R (06.12 12:10 UTC): патч ступени 0 открывал PR без единой проверки - тесты PORT не собирались на claude/one
+      # (ERROR collecting tests/test_card_port_u106/u120/e90/r31_1), пачки Trunk из 8 падали и делились. Те же проверки, что
+      # у пути Aider: тесты патча зелёные, ошибок сбора тестов не больше, чем на базе (HEAD~1). Красное - карточка failed, PR нет.
+      fail() { echo "::warning::$1"; echo "ghaw-status port $1" | tee -a "$GITHUB_STEP_SUMMARY"; python3 -I -c 'import json;p="/tmp/gh-aw/agent/card.json";c=json.load(open(p));c["failed"]=True;json.dump(c,open(p,"w"))'; exit 0; }
+      pip install -q --disable-pip-version-check "pytest==9.1.1" "pytest-xdist==3.8.0" -r .echo/requirements.txt > /tmp/pip0b.txt 2>&1 || { tail -n 5 /tmp/pip0b.txt; fail "port:pip_failed"; }
+      export PYTHONDONTWRITEBYTECODE=1
+      mapfile -t TF < <(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- tests | grep -E '(^|/)test_[^/]*\.py$')
+      echo "тесты патча: ${TF[*]:-нет}"
+      [ ${#TF[@]} -gt 0 ] || fail "port:no_tests"
+      timeout 900 python -m pytest -q -p no:cacheprovider -n auto "${TF[@]}" > /tmp/port_t.txt 2>&1; rc=$?; tail -n 15 /tmp/port_t.txt
+      [ $rc -eq 0 ] || fail "port:card_tests_red rc=$rc"
+      python -m pytest --collect-only -q -p no:cacheprovider tests > /tmp/col1.txt 2>&1; E1=$(grep -cE '^ERROR ' /tmp/col1.txt)
+      E0=0
+      if [ "$E1" -gt 0 ]; then
+        git worktree add -q /tmp/base0 HEAD~1 && (cd /tmp/base0 && python -m pytest --collect-only -q -p no:cacheprovider tests > /tmp/col0.txt 2>&1)
+        E0=$(grep -cE '^ERROR ' /tmp/col0.txt 2>/dev/null); E0=${E0:-0}
+      fi
+      echo "ошибок сбора тестов: база $E0, с патчем $E1"
+      [ "$E1" -gt "$E0" ] && { grep -E '^ERROR ' /tmp/col1.txt | head -10; fail "port:breaks_collection $E0 -> $E1"; }
+      echo "ghaw-status port ok" | tee -a "$GITHUB_STEP_SUMMARY"
   - name: Stage 1 - готовые LiteLLM proxy + Aider (только когда ступень 0 не применила патч)
     id: aider
     if: steps.stage0.outputs.need_aider == '1'
