@@ -40,11 +40,12 @@ steps:
         const { INTENT_VERSION, stageIntent } = require(path.join(process.env.RUNNER_TEMP, "gh-aw/actions/work_queue_intents.cjs"));
         const file = path.join(process.env.RUNNER_TEMP, "gh-aw/safeoutputs/work-queue/work-queue.intents.jsonl");
         // Тянущая раздача (канбан): пул echo получает исполнителей, пока PR в очереди Trunk плюс исполнители в пути меньше двух
-        // полных волн проверки Trunk (пачка 8 x 2 пачки одновременно x 2). Сверх этого PR часами стоят в очереди, а исполнители
+        // полных волн проверки Trunk (пачка 8 x 3 пачки одновременно x 2; Testing Concurrency 3 с 06.12 08:00 UTC, пачка - 6 заданий
+        // вместо 10 после 3 осколков в trunk-ci). Сверх этого PR часами стоят в очереди, а исполнители
         // занимают машины, нужные проверке Trunk (20 мест аккаунта). 06.12 06:30: 70 PR в очереди, 41 исполнитель в пути,
         // проверки Trunk ждали машину 2-10 мин, слито 8 в час. Предел считается из настроек Trunk, а не подбирается руками.
         const { owner, repo } = context.repo;
-        const WIP = 8 * 2 * 2;
+        const WIP = 8 * 3 * 2;
         let echo = 20;
         try {
           const prs = await github.paginate(github.rest.pulls.list, { owner, repo, state: "open", base: "claude/one", per_page: 100 });
