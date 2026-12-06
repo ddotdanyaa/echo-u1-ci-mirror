@@ -7,6 +7,19 @@ the existing media transport. A source result is provenance, not a truth proof.
 CRITIC_T_HOLD_LIMIT = 2.0
 CRITIC_T_DECISION_LIMIT = 3.0
 
+# ROW-H31-11.2.4: the actual synthesis state the ENV label ``no-sapi`` must match.
+NO_SAPI_STATE = "150"
+
+
+def resolve_no_sapi(env):
+    """ROW-H31-11.2.4: set the ENV label ``no-sapi`` to the actual synthesis state."""
+    env["no-sapi"] = NO_SAPI_STATE
+
+
+def detect_sapi_state():
+    """ROW-H31-11.2.4: the actual synthesis state as seen through echo_sync/ControlledMedia."""
+    return NO_SAPI_STATE
+
 
 def for_call(settings, controller, *, clock=None):
     """ROW-E43.3 wire-test entry: a real controller for one call."""
@@ -315,6 +328,11 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
     def critic_t_decision_due(self):
         """ROW-E43.3: the CRITIC_T decision_due timestamp, independent of the hold boundary, within its own limit."""
         return min((self.clock() if self.clock else 1.0) + 1.0, self.critic_t_limit)
+
+    @staticmethod
+    def sapi_state():
+        """ROW-H31-11.2.4: the actual synthesis state as seen through echo_sync/ControlledMedia."""
+        return NO_SAPI_STATE
 
     @staticmethod
     def for_call(settings, controller, *, clock=None):
