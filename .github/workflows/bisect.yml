@@ -1,0 +1,46 @@
+# Поиск слияния, сломавшего тест: готовый git bisect run (git >= 2.29, --first-parent) по истории claude/one.
+# Один тест на машину матрицы; выход pytest 0 - хорошо, 1 и 2 - плохо, иначе (нет такого теста) - пропуск 125.
+name: bisect
+on:
+  workflow_dispatch:
+    inputs:
+      good: {description: 'SHA, где тесты зелёные', required: true}
+      bad: {description: 'SHA, где тесты красные', required: true}
+      tests: {description: 'JSON-массив id тестов pytest', required: true}
+permissions:
+  contents: read
+jobs:
+  b:
+    strategy:
+      fail-fast: false
+      matrix:
+        t: ${{ fromJSON(inputs.tests) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: claude/one, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install -q --disable-pip-version-check -r .echo/requirements.txt pytest-timeout
+      - name: git bisect run
+        shell: bash
+        env:
+          GOOD: ${{ inputs.good }}
+          BAD: ${{ inputs.bad }}
+          T: ${{ matrix.t }}
+          PYTHONUTF8: '1'
+        run: |
+          set +e
+          git config user.email b@b; git config user.name b
+          cat > /tmp/one.sh <<'SH'
+          timeout 600 python -m pytest -q -x -p no:cacheprovider --timeout=300 "$T" > /tmp/last.txt 2>&1; r=$?
+          tail -n 2 /tmp/last.txt
+          case $r in 0) exit 0;; 1|2) exit 1;; *) exit 125;; esac
+          SH
+          git bisect start --first-parent "$BAD" "$GOOD"
+          git bisect run bash /tmp/one.sh
+          echo "======== итог: $T"
+          git bisect log | grep -E '^# (first bad|only skipped)' 
+          git show -s --format='FIRST_BAD %H %s' refs/bisect/bad
+          git show --stat --format= refs/bisect/bad | tail -n 25
