@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-fac-143.v1",
+ "source_row": "fac-143",
+ "title": "fac-143: теневая запись прогресса не попадает в журнал звонка как решение (tests/test_ux_call_trace_host.py)",
+ "description": "Строка fac-143: журнал звонка показывает только настоящие решения контроллера, по порядку.",
+ "details": "Тест строки - готовый tests/test_ux_call_trace_host.py (16 тестов). На вершине claude/one красный 1: test_a_phone_call_leaves_the_chain_words_then_decision_then_cue, строка ~85: между решениями ('question','question_mark',1) и ('ack','ack_ru_canonical',1) в журнале звонка лишнее решение kind=silent reason=record_progress. Бисект (прогон bisect 47678271133): до коммита cb99bbe6 помощник run_host был async и тело теста не выполнялось (16 passed, 2 warnings - корутина без await), cb99bbe6 вернул обычный вызов и показал дефект; это не новая поломка, а скрытая. Причина: echo_sync/cm_portion.py, _record_progress (около строки 291): при выключенном record_mode пишется теневая строка журнала в формате решения («echo-sync decision kind=silent reason=record_progress record_shadow=...»), а echo_sync/call_trace.py (DECISION_PREFIX, обработчик строк решений, около строк 100 и 303-317) записывает каждую такую строку как решение контроллера. Нужно: теневая запись прогресса (строка с полем record_shadow) не попадает в журнал звонка как решение контроллера; настоящие решения записываются как раньше. Текст самой строки журнала не меняй: tests/test_u18_record_wiring.py проверяет теневую запись и должен остаться зелёным. Тесты и помощники тестов не меняй; остальные 15 тестов tests/test_ux_call_trace_host.py и tests/test_u18_*.py должны остаться зелёными.",
+ "testStrategy": "pytest tests/test_ux_call_trace_host.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/test_ux_call_trace_host.py"
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 1,
+ "rejected_sig": "",
+ "status": "ready"
+}
