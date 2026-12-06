@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: false
 permissions: {}
 env:
-  SPLITS: '18'                         # столько же осколков, как было в s0 (N_SHARDS)
+  SPLITS: '6'                          # 06.12: 18 осколков = 20 заданий на пачку при 20 местах аккаунта; пробы 47613342089 и 47614996269 - 6 осколков зелёные, 187-420 с, g3 238 с
   DURATIONS_PATH: '.echo/test_durations'
   REQ_FILE: .echo/requirements.txt
   ROADS_FILE: tests/test_roads_lock.py
@@ -53,105 +53,6 @@ jobs:
           new=$(comm -13 /tmp/e_base.txt /tmp/e_head.txt)
           echo "ошибок сбора: база $(wc -l < /tmp/e_base.txt), ветка $(wc -l < /tmp/e_head.txt)"
           if [ -n "$new" ]; then echo "новые ошибки сбора:"; echo "$new"; tail -n 40 /tmp/head.txt; exit 1; fi
-      # Соседи пачки до 20 осколков (06.12 04:50 UTC): красная пачка из 8 правок стоила 20 машин по 2-5 мин, ждала машин за
-      # исполнителями, а деление пачки шло по одной (Trunk: Bisection Concurrency 1). Готовый pytest-testmon по данным testmon-base.yml
-      # отбирает тесты, задетые диффом пачки против claude/one (та же .github/ghaw/neighbors.sh из main, что у исполнителя, режим NB_FROM).
-      # Красный тут и не красный на claude/one - пачка красная за минуты на одной машине. Нет данных, vt или времени - пропуск, осколки как раньше.
-      - name: данные готового pytest-testmon (пишет testmon-base.yml на main)
-        id: tmc
-        if: ${{ github.event_name == 'push' }}
-        uses: actions/cache/restore@v4
-        with:
-          path: /home/runner/testmon
-          key: testmon-latest
-          restore-keys: testmon-
-      - name: соседи пачки по testmon до осколков
-        if: ${{ github.event_name == 'push' }}
-        shell: bash
-        env:
-          TMKEY: ${{ steps.tmc.outputs.cache-matched-key }}
-          REPO: ${{ github.repository }}
-        run: |
-          set +e; set -uo pipefail
-          T=/home/runner; W=/tmp/nbw; TMD=/home/runner/testmon; U="https://github.com/$REPO"; mkdir -p "$W"
-          [ -s "$TMD/testmondata" ] || { echo "соседи пачки: нет данных testmon - пропуск"; exit 0; }
-          ( timeout 300 python -m venv "$T/vt" && timeout 300 "$T/vt/bin/pip" install -q --disable-pip-version-check -r "$REQ_FILE" pytest-xdist==3.8.0 pytest-testmon==2.4.1 ) > "$W/vt.txt" 2>&1 &
-          VP=$!
-          timeout 120 git fetch -q --depth=1 "$U" main && git show FETCH_HEAD:.github/ghaw/neighbors.sh > "$W/neighbors.sh" || { echo "соседи пачки: neighbors.sh не получен - пропуск"; exit 0; }
-          timeout 120 git fetch -q --depth=1 "$U" claude/one || { echo "соседи пачки: claude/one не получена - пропуск"; exit 0; }
-          NB_FROM=$(git rev-parse FETCH_HEAD); B=${TMKEY#testmon-}
-          [ -n "$B" ] && timeout 120 git fetch -q --depth=1 "$U" "$B"
-          wait $VP || { echo "соседи пачки: vt не собран - пропуск"; tail -n 5 "$W/vt.txt"; exit 0; }
-          echo "соседи пачки: данные testmon ${B:0:8}, claude/one ${NB_FROM:0:8}, пачка $(git rev-parse --short HEAD)"
-          source "$W/neighbors.sh"; pick_nb
-          [ -s "$W/nb.txt" ] || { echo "соседи пачки: к прогону нет"; exit 0; }
-          # прогон соседей окупается, только если он не дольше одного осколка (06.12 05:04: отбор 7198 тестов на старых данных - 480 с
-          # впустую до осколков). Оценка - по тому же файлу длительностей pytest-split, по которому делятся осколки.
-          EST=$(python3 - "$W/nb.txt" "$DURATIONS_PATH" "$SPLITS" <<'PY'
-          import bisect, json, sys
-          ids = [l.strip() for l in open(sys.argv[1], encoding="utf8") if l.strip()]
-          d = json.load(open(sys.argv[2], encoding="utf8")); keys = sorted(d)
-          mean = sum(d.values()) / max(len(d), 1)
-          def cost(i):
-              s, hit = 0.0, False
-              for k in keys[bisect.bisect_left(keys, i):]:
-                  if not k.startswith(i):
-                      break
-                  if k == i or k.startswith(i + "[") or k.startswith(i + "::"):
-                      s, hit = s + d[k], True
-              return s if hit else mean
-          print(round(sum(cost(i) for i in ids)), round(sum(d.values()) / int(sys.argv[3])))
-          PY
-          )
-          read -r ES ESH <<< "${EST:-}"
-          if [ -n "${ES:-}" ] && [ -n "${ESH:-}" ] && [ "$ES" -gt "$ESH" ]; then
-            echo "соседи пачки: $(wc -l < "$W/nb.txt") тестов, оценка ${ES} с дольше осколка (${ESH} с) - пропуск, пачку проверяют осколки"; exit 0
-          fi
-          echo "соседи пачки: $(wc -l < "$W/nb.txt") тестов, оценка ${ES:-?} с, осколок ${ESH:-?} с"
-          # тем же python, что осколки, с теми же повторами
-          timeout -s INT -k 30 480 python -m pytest -q -p no:cacheprovider -n auto --timeout=120 -o timeout_func_only=true \
-            --continue-on-collection-errors --reruns 2 --rerun-except 'from pytest-timeout' "@$W/nb.txt" > "$W/nb_out.txt" 2>&1
-          RR=$?; nb_f "$W/nb_out.txt" | sed -E 's/^[A-Z]+ //' | sort -u > "$W/red_ids.txt"
-          echo "соседи пачки: rc=$RR, красных $(wc -l < "$W/red_ids.txt") за $SECONDS с"; tail -n 2 "$W/nb_out.txt"
-          [ -s "$W/red_ids.txt" ] || exit 0
-          # Сверка: те же красные отдельно и одинаково - на claude/one и повтором на пачке (одна выборка в общем прогоне - не довод:
-          # нагрузка, порядок, нестабильные). Красный только с пачкой = красный в повторе на пачке и не красный на claude/one.
-          # Сверка не досчитана (срез, сбой, нет итога pytest) - пропуск, решают осколки (рецензия wf_816f5532-d4f, 06.12).
-          pyt_done() { grep -qE '^(=+ )?[0-9]+ (passed|failed|error|skipped|xfailed|xpassed|deselected)|no tests ran' "$1"; }
-          one_run() { (cd "$1" && timeout -s INT -k 30 300 python -m pytest -q -p no:cacheprovider -n auto --timeout=120 -o timeout_func_only=true \
-            --continue-on-collection-errors --reruns 2 --rerun-except 'from pytest-timeout' "${@:3}") > "$2" 2>&1; }
-          sed -E 's/^ERROR //' /tmp/e_base.txt 2>/dev/null | sort -u > "$W/red0.txt"
-          git worktree add -q --detach /tmp/nbbase "$NB_FROM" || { echo "соседи пачки: копия claude/one не создана - пропуск"; exit 0; }
-          cut -d: -f1 "$W/red_ids.txt" | sort -u | while read -r f; do [ -f "/tmp/nbbase/$f" ] && echo "$f"; done > "$W/red_files.txt"
-          if [ -s "$W/red_files.txt" ]; then
-            mapfile -t RF < "$W/red_files.txt"
-            (cd /tmp/nbbase && timeout 120 python -m pytest --collect-only -q -p no:cacheprovider --continue-on-collection-errors "${RF[@]}") > "$W/base_col.txt" 2>&1
-            BC=$?; grep -E '^tests/[^ ]+::' "$W/base_col.txt" | sed -E 's/\[.*//' | sort -u > "$W/base_ids.txt"
-            if [ $BC -eq 3 ] || [ $BC -eq 4 ] || [ $BC -ge 124 ] || ! [ -s "$W/base_ids.txt" ]; then
-              echo "соседи пачки: сбор на claude/one не удался (rc=$BC) - пропуск"; tail -n 3 "$W/base_col.txt"; exit 0
-            fi
-            mapfile -t BID < <(comm -12 "$W/red_ids.txt" "$W/base_ids.txt")
-            if [ ${#BID[@]} -gt 0 ]; then
-              one_run /tmp/nbbase "$W/base_out.txt" "${BID[@]}"; BR=$?
-              if [ $BR -gt 1 ] || ! pyt_done "$W/base_out.txt"; then
-                echo "соседи пачки: сверка на claude/one не досчитана (rc=$BR) - пропуск"; tail -n 3 "$W/base_out.txt"; exit 0
-              fi
-              nb_f "$W/base_out.txt" | sed -E 's/^[A-Z]+ //' >> "$W/red0.txt"
-            fi
-          fi
-          sort -u -o "$W/red0.txt" "$W/red0.txt"
-          mapfile -t NEW < <(comm -23 "$W/red_ids.txt" "$W/red0.txt")
-          [ ${#NEW[@]} -gt 0 ] || { echo "соседи пачки: все $(wc -l < "$W/red_ids.txt") красных красные и на claude/one - дальше осколки"; exit 0; }
-          one_run . "$W/head_out.txt" "${NEW[@]}"; HR=$?
-          if [ $HR -gt 1 ] || ! pyt_done "$W/head_out.txt"; then
-            echo "соседи пачки: повтор на пачке не досчитан (rc=$HR) - пропуск"; tail -n 3 "$W/head_out.txt"; exit 0
-          fi
-          new=$(nb_f "$W/head_out.txt" | sed -E 's/^[A-Z]+ //' | sort -u | comm -12 - <(printf '%s\n' "${NEW[@]}" | sort -u))
-          if [ -n "$new" ]; then
-            echo "соседи пачки: красные только с пачкой (и в повторе) - пачка красная до осколков:"; echo "$new"
-            grep -E '^(FAILED|ERROR) ' "$W/head_out.txt" | cut -c1-300 | head -20; exit 1
-          fi
-          echo "соседи пачки: ${#NEW[@]} красных не повторились на пачке - нестабильные, дальше осколки"
 
   shard:
     name: shard ${{ matrix.shard }}
@@ -164,7 +65,7 @@ jobs:
       fail-fast: ${{ github.event_name == 'push' }}
       max-parallel: 20
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, roads, g3]
+        shard: [1, 2, 3, 4, 5, 6, roads, g3]
     env:
       # загрузка в Trunk включается, только когда есть и секрет, и id коллекции (переменная репозитория TRUNK_COLLECTION_ID)
       TRUNK_ON: ${{ secrets.TRUNK_API_KEY != '' && vars.TRUNK_COLLECTION_ID != '' }}
@@ -187,7 +88,9 @@ jobs:
           mkdir -p out
           # --rerun-except (pytest-rerunfailures): упавший по pytest-timeout тест не повторяется - он и так стоит 120 с,
           # два повтора давали 360 с на машине (test_g3_matrix в самых долгих частях). Остальные падения повторяются как раньше.
-          args=(--reruns 2 --rerun-except 'from pytest-timeout' --timeout=120 -o timeout_func_only=true)
+          # Ошибки определения теста hypothesis (FlakyStrategyDefinition, Unsatisfiable) повтор не лечит: 06.12 05:42
+          # test_s6_state_machine (215 с) с двумя повторами растянул осколок до 587 с при остальных 188-325 с.
+          args=(--reruns 2 --rerun-except 'from pytest-timeout' --rerun-except '^(FlakyStrategyDefinition|Unsatisfiable): ' --timeout=120 -o timeout_func_only=true)
           if [ "$S" = roads ]; then
             args+=("$ROADS_FILE")
           elif [ "$S" = g3 ]; then
