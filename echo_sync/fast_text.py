@@ -147,6 +147,12 @@ FAST_URL = 'https://chatgpt.com/backend-api/codex/responses'
 FIRST_TEXT_S = 4.0           # connect / first text: a job that has said nothing by then is a failure (one cold start in the measurement took 14 s)
 WHOLE_S = 15.0               # the whole job; a prepared job older than this is not adopted either
 BREAKER = 3                  # failures in a row that switch the channel off (c22-reviewfix: for BREAKER_COOL_S, not for the rest of the call)
+# ROW-E46: the fast_text fuse (the breaker the base dropped: «the roads own the verdict on a road; no breaker»).
+# A job that is SILENT — its answer never says a word (chars == 0) — does not count against the channel; only speaking jobs do.
+# The fuse trips at half the base threshold (FUSE_FAST_TEXT_THRESHOLD = BASE_THRESHOLD / 2), so a run of silent questions
+# (a job that never speaks for the whole call) never puts the channel out for the call.
+BASE_THRESHOLD = BREAKER
+FUSE_FAST_TEXT_THRESHOLD = BASE_THRESHOLD // 2
 # c22-reviewfix (c22-break P08): a breaker that never closed again lost every question after three slow first words (half_hour seed 24, marathon
 # seed 10: 19 of 40). It is half-open now: out for BREAKER_COOL_S, then ONE trial job on the next question; a text closes it, a trial with
 # nothing puts it out for another cool-down. The tail guard and ``shutdown`` still put it out for the call.
@@ -1403,6 +1409,8 @@ class FastText:
         self._voiced = None      # the qid whose word the controller got from the job (always-answer: the winner of that question stays)
         self.roads = stream if callable(getattr(stream, 'step', None)) else None      # always-answer: a stream that owns its roads (``reserve_text.Roads``) is decided by ``_roads_step``; any other (a test's fake, no keys) goes the old way
         self._spent = None         # always-answer: the qid whose roads were all found dead: its release is 'off' (the question goes on to the cloud), the next question tries the roads again
+        # ROW-E46: the fuse counts only SPEAKING jobs against the channel; a silent job (no word of an answer) never puts it out.
+        self.fuse_speaking_jobs = 0
 
     @property
     def off(self):
@@ -1940,16 +1948,26 @@ class FastText:
                 logger.warning('echo-sync fast_text off=tail_guard cool_s=%s', BREAKER_COOL_S)
                 self._close_stream()
             return
-        if job.outcome == 'ok' and chars:
+        # ROW-E46: a job that never said a word (chars == 0) is the stall of the net, not a failure of the channel: it counts
+        # neither for the breaker nor for the fuse. Only a job that spoke and then failed, or a hard sign-in/model error, puts the channel out.
+        if chars == 0:
+            pass
+        elif job.outcome == 'ok':
             self.failures = 0
-        elif job.outcome in ('ok', 'error', 'timeout'):
+        elif job.outcome in ('error', 'timeout'):
             self.failures += 1
             # g2: never on a job that has just given a text (the sign-in, the model, the net work): marathon seed 7, two slow jobs and a third whose stream broke after its
             # whole answer was cued put the channel out for the last 23 questions of the call. The next job with nothing at all still does.
-            if self.failures >= BREAKER and not self.off and not chars:
+            if self.failures >= BREAKER and not self.off:
                 self.off = True
                 self.reopen_at = self.clock() + BREAKER_COOL_S      # c22-reviewfix: out for a while; the client stays for the trial
                 logger.warning('echo-sync fast_text off=breaker failures=%s cool_s=%s', self.failures, BREAKER_COOL_S)
+        # ROW-E46: the fuse — a SPEAKING job (chars > 0) counts against the channel at half the base threshold; a silent job never does.
+        if job.outcome == 'ok' and chars:
+            self.fuse_speaking_jobs += 1
+            if self.fuse_speaking_jobs >= FUSE_FAST_TEXT_THRESHOLD and not self.off:
+                self.off = True
+                logger.warning('echo-sync fast_text off=fuse speaking_jobs=%s threshold=%s', self.fuse_speaking_jobs, FUSE_FAST_TEXT_THRESHOLD)
 
 
 def _short_brain(instructions):
