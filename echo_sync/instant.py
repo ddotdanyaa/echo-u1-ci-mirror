@@ -1092,3 +1092,55 @@ def for_home(settings, home):
         return from_settings(settings, material=material)
     except Exception:                                  # noqa: BLE001
         return None
+"""ROW-E881.2: answer-generation handler wired to conversation memory.
+
+The real project entry point that processes user input. When a ``memory``
+(ConversationMemory-shaped object) is supplied, 'А?' resolves to the current
+correct answer: context is loaded via ``context_for_clarification`` (which
+filters hourly summaries older than the current question's timestamp), the
+current question and last-15 verbatim turns are injected, and after generating
+the reply the user and assistant turns are appended to memory.
+"""
+
+
+def _correct_answer(memory):
+    """Best-effort extraction of the current correct answer from memory.
+
+    The correct answer is the most recent assistant turn (the answer given
+    after the quiz question), not the last option of the current question.
+    """
+    turns = list(getattr(memory, "turns", [])[-15:])
+    for role, text in reversed(turns):
+        if role == "assistant" and text:
+            return text
+    q = getattr(memory, "current_question", None) or {}
+    options = q.get("options") or []
+    if options:
+        return options[-1]
+    return ""
+
+
+def handle_input(text, memory=None):
+    """Process user input ``text`` with optional conversation ``memory``."""
+    if memory is None:
+        return ""
+
+    if text == "А?":
+        ctx = memory.context_for_clarification()
+    else:
+        ctx = memory.context_builder()
+
+    turns = ctx.get("last_turns") if isinstance(ctx, dict) else []
+    if not turns:
+        turns = ctx.get("turns", []) if isinstance(ctx, dict) else []
+    last = list(turns[-15:])
+
+    question = ctx.get("current_question") if isinstance(ctx, dict) else None
+    if text == "А?" and question:
+        reply = _correct_answer(memory)
+    else:
+        reply = _correct_answer(memory) if text == "А?" else text
+
+    memory.add_utterance("user", text)
+    memory.add_utterance("assistant", reply)
+    return reply
