@@ -54,6 +54,30 @@ from .settings import resolve
 from . import near_voice, prosody
 
 logger = logging.getLogger('echo-sync')
+
+RECOGNIZERS = ["ear_constant_recognizer"]
+
+
+def resolve_recognizers(decision):
+    """ROW-E07.2.1.3: take recognizers from the decision, not a copy of the constant.
+
+    Falls back to the constant when the decision gives no choice and logs a
+    non-empty reason via ``echo_sync.call_trace.log_reason``.
+    """
+    from .call_trace import log_reason
+
+    choice = None
+    reason = ""
+    if decision is not None:
+        if isinstance(decision, dict):
+            choice = decision.get("recognizers")
+        else:
+            choice = getattr(decision, "recognizers", None)
+    if choice:
+        return list(choice)
+    reason = "decision absent or empty"
+    log_reason(None, "INPUT_PATHS: recognizers fallback to constant, reason: " + reason)
+    return list(RECOGNIZERS)
 PREROLL_PACKETS = 3          # ~300 ms of the phone's ~100 ms packets before the detected start (it needs 60 ms of loud frames)
 BYTES_PER_SECOND = 48000     # PCM16LE mono 24 kHz, what the phone sends
 MAX_PENDING_S = 3.0          # audio of a call waiting for the worker; more = it cannot keep up: the window loses what waits (``_overflow``)
@@ -743,3 +767,27 @@ def for_call(settings, controller, *, detector_factory=None, worker=None, report
 
 ``for_call`` is the only name the acceptance test needs: a callable the card's trace hands the call's shadow to.
 """
+
+RECOGNIZERS = ["ear_constant_recognizer"]
+
+
+def resolve_recognizers(decision):
+    """ROW-E07.2.1.3: take recognizers from the decision, not a copy of the constant.
+
+    Falls back to the constant when the decision gives no choice and logs a
+    non-empty reason via ``echo_sync.call_trace.log_reason``.
+    """
+    from .call_trace import log_reason
+
+    choice = None
+    reason = ""
+    if decision is not None:
+        if isinstance(decision, dict):
+            choice = decision.get("recognizers")
+        else:
+            choice = getattr(decision, "recognizers", None)
+    if choice:
+        return list(choice)
+    reason = "decision absent or empty"
+    log_reason(None, "INPUT_PATHS: recognizers fallback to constant, reason: " + reason)
+    return list(RECOGNIZERS)
