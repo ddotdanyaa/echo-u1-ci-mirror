@@ -400,6 +400,8 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
         # the site, for the journal: ``_drop_question`` is a name of this gate, the site is its caller (as ``why_journal.epoch_drop`` read the frames before the gate stood here)
         by=sys._getframe(2 if reason=='drop_question' else 1).f_code.co_name
         verdict='do' if by_reflex else self._act_verdict(reason,basis)
+        if verdict=='stale' and reason=='speech_started' and self.cue_outstanding:
+            verdict='do'      # ROW-E37.1.3: a stop heard while the answer's cue sounds is evidence now, not a replay of an old basis
         actions=[];done=verdict=='do'
         if done and reason=='speech_started' and not self._owner_barges():verdict,done='park',False      # U52: a witness that says it is not the owner stops this cut
         if done:
@@ -438,6 +440,7 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
         """The transport has just sent the first PCM frame of ``cue``: it is in flight from now until its voice ends (``voiced_seconds``,
         or what the portion takes to say) and the margin after it, and it can be heard back from now on. The window is kept on the
         controller's own clock, the one the listener's speech is stamped with, and the input audio is noted where it stands."""
+        self.cue_outstanding=True
         if not self.authorized(cue):return
         self._cue_event('began',cue,**({'voiced':voiced_seconds} if isinstance(voiced_seconds,(int,float)) and voiced_seconds>0 else {}))
         spoken=voiced_seconds if isinstance(voiced_seconds,(int,float)) and voiced_seconds>=0 else self._spoken_estimate()
