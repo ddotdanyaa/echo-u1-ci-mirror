@@ -151,6 +151,12 @@ pre-agent-steps:
       git show FETCH_HEAD:.github/ghaw/mswea_step.sh > "$W/mswea_step.sh"   # запасной исполнитель mini-swe-agent (mswea_code)
       git show FETCH_HEAD:.github/ghaw/aider_step.sh > "$W/aider_step.sh"   # шаг кода: code_step, aider_code (лестница моделей)
       git show FETCH_HEAD:.github/ghaw/fast_tests.sh > "$W/fast_tests.sh"
+      # ранний отказ карточки без готового теста: до установки aider/litellm/mini-swe-agent (замер 06.12, 110 логов worker_failed: card:no_tests - 31 % запусков,
+      # ~5 мин машины на каждый); тот же card2task.py и те же аргументы, что в вызове ниже, - решение совпадает
+      printf '%s' "$CARD_JSON" > "$W/card.json"; printf '%s' "$HINT_PATCH" > "$W/hint.patch"
+      if python3 -I "$W/card2task.py" --card "$W/card.json" --tree . --hint "$W/hint.patch" --task-test "$W/e_tt.txt" --task-code "$W/e_tc.txt" --meta "$W/e_meta.json" > "$W/e_out.txt" 2>&1 \n         && [ "$(python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1])).get("mode"))' "$W/e_meta.json")" = none ]; then
+        cat "$W/e_out.txt"; echo "sig=card:no_tests"; fail "card:no_tests до установки aider"
+      fi
       python3 -m venv "$T/vl"; python3 -m venv "$T/va"; python3 -m venv "$T/vm"
       "$T/vl/bin/pip" install -q --disable-pip-version-check "litellm[proxy]==1.112.2" & p1=$!
       "$T/va/bin/pip" install -q --disable-pip-version-check "aider-chat==0.86.2" "pytest==9.1.1" "ruff==0.12.12" "pytest-xdist==3.8.0" & p2=$!

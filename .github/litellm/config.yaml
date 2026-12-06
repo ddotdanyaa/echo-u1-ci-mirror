@@ -20,9 +20,9 @@ model_list:
   - model_name: coder
     litellm_params: {model: gemini/gemma-4-31b-it, api_key: os.environ/GEMINI_API_KEY_2, rpm: 3, cooldown_time: 60}
   - model_name: coder
-    litellm_params: {model: gemini/gemini-3.5-flash, api_key: os.environ/GEMINI_API_KEY, rpm: 1, cooldown_time: 300}
+    litellm_params: {model: gemini/gemini-3.5-flash, api_key: os.environ/GEMINI_API_KEY, rpm: 1, cooldown_time: 1800}
   - model_name: coder
-    litellm_params: {model: gemini/gemini-3.5-flash, api_key: os.environ/GEMINI_API_KEY_2, rpm: 1, cooldown_time: 300}
+    litellm_params: {model: gemini/gemini-3.5-flash, api_key: os.environ/GEMINI_API_KEY_2, rpm: 1, cooldown_time: 1800}
   - model_name: coder
     litellm_params:
       model: openai/GigaChat-4-708B-A41B
@@ -55,13 +55,13 @@ model_list:
 
   # Ступень сильнее (два прохода подряд без снижения красных у coder): Gemini 3.5 Flash, затем 2.5 Pro, по тем же двум ключам Google
   - model_name: strong
-    litellm_params: {model: gemini/gemini-3.5-flash, api_key: os.environ/GEMINI_API_KEY, rpm: 1, cooldown_time: 300}
+    litellm_params: {model: gemini/gemini-3.5-flash, api_key: os.environ/GEMINI_API_KEY, rpm: 1, cooldown_time: 1800}
   - model_name: strong
-    litellm_params: {model: gemini/gemini-3.5-flash, api_key: os.environ/GEMINI_API_KEY_2, rpm: 1, cooldown_time: 300}
+    litellm_params: {model: gemini/gemini-3.5-flash, api_key: os.environ/GEMINI_API_KEY_2, rpm: 1, cooldown_time: 1800}
   - model_name: strong-pro
-    litellm_params: {model: gemini/gemini-2.5-pro, api_key: os.environ/GEMINI_API_KEY, rpm: 1, cooldown_time: 300}
+    litellm_params: {model: gemini/gemini-2.5-pro, api_key: os.environ/GEMINI_API_KEY, rpm: 1, cooldown_time: 1800}
   - model_name: strong-pro
-    litellm_params: {model: gemini/gemini-2.5-pro, api_key: os.environ/GEMINI_API_KEY_2, rpm: 1, cooldown_time: 300}
+    litellm_params: {model: gemini/gemini-2.5-pro, api_key: os.environ/GEMINI_API_KEY_2, rpm: 1, cooldown_time: 1800}
 
   # Хвост: суточные лимиты (около 50 и около 30 запросов)
   - model_name: openrouter-free
@@ -86,6 +86,8 @@ litellm_settings:
   json_logs: true
   turn_off_message_logging: true   # тела запросов и ответов в журнал не пишем
   request_timeout: 120
+  cache: true                  # кэш ответов (штатный LiteLLM caching, in-memory на прокси задания): повтор того же запроса при 429-ретраях Aider не тратит квоту
+  cache_params: {type: local}
 
 router_settings:
   routing_strategy: usage-based-routing-v2

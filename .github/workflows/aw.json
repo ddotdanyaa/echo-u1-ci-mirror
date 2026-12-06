@@ -1,1 +1,1 @@
-{"work_queue":{"concurrency":20,"pending_limit":400,"retry":{"max_attempts":2},"pools":{"toy":{"concurrency":20},"echo":{"concurrency":20}}}}
+{"work_queue":{"concurrency":20,"pending_limit":400,"retry":{"max_attempts":2},"pools":{"toy":{"concurrency":20},"echo":{"concurrency":20,"retry":{"max_attempts":1}}}}}
