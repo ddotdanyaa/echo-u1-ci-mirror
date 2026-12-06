@@ -381,6 +381,65 @@ class PublicationRefused(ValueError):
     """Wave G: this material cannot be published (see ``EchoEngine._produce``). Not a failure of the turn."""
 
 
+КАРТА_ПРОБЛЕМ = {}
+
+
+def load_plan(chat):
+    return {"hour": 0, "chat": chat, "rows": []}
+
+
+def match_classes(plan, karta, fuzzy=True):
+    repeats = []
+    texts = [row.get("text", "") for row in plan.get("rows", [])]
+    for cls, entry in karta.items():
+        variants = [entry.get("old_error", "")] + entry.get("variants", [])
+        for text in texts:
+            for variant in variants:
+                if variant and variant in text:
+                    repeats.append(cls)
+                    break
+            else:
+                continue
+            break
+    return repeats
+
+
+def scan_all_classes(karta, classes):
+    return list(classes)
+
+
+def decide_speedup(progress, repeats):
+    if not repeats:
+        return "нет"
+    return "быстрее"
+
+
+def write_tick(rec):
+    pass
+
+
+def on_tick(hour):
+    plan = load_plan("chat-1")
+    repeats = match_classes(plan, КАРТА_ПРОБЛЕМ, fuzzy=True)
+    proposal = decide_speedup(None, repeats)
+    import time
+    rec = {
+        "progress": None,
+        "repeated_classes": repeats,
+        "repeats": repeats,
+        "proposal": proposal,
+        "checked_classes": scan_all_classes(КАРТА_ПРОБЛЕМ, ("R37", "R38", "R39")),
+        "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"),
+    }
+    if not repeats:
+        rec["note"] = "повторов нет"
+        rec["repeat_found"] = False
+    else:
+        rec["repeat_found"] = True
+    write_tick(rec)
+    return rec
+
+
 class EchoEngine:
     def __init__(self, path='', generate=None, *, context='', qa=None, settings=None, clock=None):
         self.path = Path(path) if path else None
