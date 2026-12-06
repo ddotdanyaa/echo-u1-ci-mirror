@@ -105,6 +105,7 @@ pre-agent-steps:
       git show FETCH_HEAD:.github/litellm/config.yaml > "$W/litellm.yaml"
       git show FETCH_HEAD:.github/ghaw/card2task.py > "$W/card2task.py"
       git show FETCH_HEAD:.github/ghaw/test_imports.py > "$W/test_imports.py"
+      git show FETCH_HEAD:.github/ghaw/neighbors.sh > "$W/neighbors.sh"
       python3 -m venv "$T/vl"; python3 -m venv "$T/va"
       "$T/vl/bin/pip" install -q --disable-pip-version-check "litellm[proxy]==1.112.2" & p1=$!
       "$T/va/bin/pip" install -q --disable-pip-version-check "aider-chat==0.86.2" "pytest==9.1.1" "ruff==0.12.12" & p2=$!
@@ -195,31 +196,12 @@ pre-agent-steps:
           mapfile -t TIMP < <(python3 -I "$W/test_imports.py" "${TF[@]}" 2>/dev/null)
           for f in "${TIMP[@]}"; do f=${f//[[:cntrl:]]/}; [ -n "$f" ] || continue; case " ${CODE[*]} " in *" $f "*) ;; *) CODE+=("$f");; esac; done
           echo "файлы правки: ${CODE[*]:-нет} (из импортов теста ${#TIMP[@]})"
-          # соседнее поведение по умолчанию - tests/registry (05.12: пачку Trunk красили tests/registry/test_fn_2_*)
-          REG=(python -m pytest -q -p no:cacheprovider --timeout=120 -o timeout_func_only=true tests/registry)
-          # соседи правки - готовый pytest-testmon по данным testmon-base.yml (06.12: 5 из 5 красных пачек Trunk - тесты вне registry); нет данных или «задето всё» - registry
-          pick_nb() {
-            local d=${TMD:-/home/runner/testmon}
-            [ -s "$d/testmondata" ] && [ -x "$T/vt/bin/python" ] || { echo "testmon: нет данных или vt - соседи tests/registry"; return; }
-            mkdir -p "$W/tm"; cp "$d"/testmondata* "$W/tm/"   # с файлами -wal/-shm sqlite, если остались
-            TESTMON_DATAFILE="$W/tm/testmondata" timeout 300 "$T/vt/bin/python" -m pytest --testmon --testmon-nocollect --collect-only -q -p no:cacheprovider               tests --ignore=tests/test_roads_lock.py --ignore=tests/test_g3_matrix.py > "$W/tm.txt" 2>&1
-            if grep -qE "packages installed in your Python environment have been changed|new DB" "$W/tm.txt"; then
-              echo "testmon: $(grep -m1 -oE 'packages installed[^.]*|new DB' "$W/tm.txt") - соседи tests/registry"; return; fi
-            mapfile -t TMF < <(grep -oE '^tests/[^:]+\.py' "$W/tm.txt" | sort -u | while read -r f; do git cat-file -e "HEAD:$f" 2>/dev/null && echo "$f"; done)
-            echo "testmon: $(grep -m1 -oE 'changed files: .{0,160}' "$W/tm.txt"); тестов $(grep -cE '^tests/' "$W/tm.txt"), файлов ${#TMF[@]}"
-            # новый модуль пакета testmon не видит (06.12: PR 118 voice_owner.py - пачка Trunk красная на test_u20_timer_policy)
-            git status --porcelain -- echo_sync | grep -qE '^(\?\?|A )' && mapfile -t -O ${#TMF[@]} TMF < <(git grep -lE 'unscanned_modules|walk_packages|iter_modules|rglob\(|os\.walk' -- 'tests/test_*.py')
-            [ ${#TMF[@]} -gt 0 ] && { NBPY="$T/vt/bin/python"; REG=(timeout -s INT -k 30 480 "$NBPY" -m pytest -q -p no:cacheprovider -n auto --timeout=120 -o timeout_func_only=true "${TMF[@]}"); }
-          }
-          NBPY=python
-          # база - только красные после правки (параметры [..] отброшены: в них пробелы), тем же python
-          reg_ids() { mapfile -t FID < <(sed -E 's/^[A-Z]+ //' "$W/reg1f.txt"); timeout -s INT -k 30 480 "$NBPY" -m pytest -q -p no:cacheprovider --timeout=120 -o timeout_func_only=true "${FID[@]}" > "$1" 2>&1; RR=$?; nb_f "$1" > "$2"; }
+          # соседи правки: testmon минус упавшие в базе, по именам тестов, срез 480 с; база - только по красным (.github/ghaw/neighbors.sh из main)
+          source "$W/neighbors.sh"
           # база сравнения - по требованию, через git stash (06.12: базовый прогон до Aider брал 2,7 из 6,5 мин шага)
           on_base() { if [ -z "$(git status --porcelain)" ]; then "$@"; return; fi
             git stash push -q -u || { echo "card:stash_failed"; return 1; }; "$@"; git stash pop -q || echo "card:stash_pop_failed"; }
           col_run() { python -m pytest --collect-only -q -p no:cacheprovider tests > "$1" 2>&1; }
-          nb_f() { grep -oE '^(FAILED|ERROR) [^ ]+' "$1" | sed -E 's/\[.*//' | sort -u; }
-          reg_run() { "${REG[@]}" > "$1" 2>&1; RR=$?; nb_f "$1" > "$2"; }
           : > "$W/reg0f.txt"
           timeout 1200 aider "${AOPT[@]}" "${EXTRA[@]}" --auto-test --test-cmd "python -m pytest -x -q ${TF[*]}" \
             --auto-lint --lint-cmd "python: ruff check --select F821,F822,F823" --message-file "$W/task_code.txt" "${RO[@]}" "${CODE[@]}" || echo "aider rc=$?"
