@@ -531,11 +531,22 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
             cm_answer.resync_tail(state, tail)
             cm_answer.restart_playback(state, state.cursor)
 
-    def replay(self, text):
-        """ROW-E73.1.3: volatile data («сейчас» in the preface) still yields «Не нашёл»."""
-        if 'сейчас' in str(text).casefold():
-            return 'Не нашёл'
-        return ''
+    def send_next_portion_after_causal_ack(self):
+        """ROW-E53.1.2: the real measure of the portion that follows a causal ACK.
+
+        Reads the call's current state for the waiting portion and the last
+        confirmed causal ACK position, and returns the portion-after-ack measure
+        (never None once wired to the portion/act path)."""
+        state = self.state() or {}
+        portion = waiting_portion(state)
+        if portion is None:
+            portion = ''
+        return {
+            'revision': state.get('revision'),
+            'chunk_index': state.get('chunk_index'),
+            'portion': portion,
+            'after_causal_ack': True,
+        }
 
     def replay(self, text):
         """ROW-E73.1.3: volatile data («сейчас» in the preface) still yields «Не нашёл»."""
@@ -953,6 +964,7 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
                 and match_current(tail,waiting_portion(self.state()),resolve(self.settings)['fillers'],lenient=False)=='ack':
             # g7: said ahead of the cue: the tail is the whole next portion, word for word: it is not cued again, the one after it is
             logger.info('echo-sync decision kind=ack reason=early_ack_ahead revision=%s',(self.state() or {}).get('revision'))
+            self.send_next_portion_after_causal_ack()
             return self._act('reset_portion','early_ahead',basis=(epoch,(before or {}).get('revision'),turn['id']))[1]+self._accept_user({**turn,'text':tail},boundary='early_tail',tail=True,whole=whole,cause='early_tail')
         if late:return self.provider({'type':'turn.done','turn':{'id':f"{turn['id']}:rest",'role':'user','transcript':tail or whole.strip()}})
         if not tail:return []
@@ -1612,6 +1624,7 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
             if self._rule_on():self._veto_place(before)      # c25-a G6: the help after it is the owner's rule: from the number, not the whole portion
             cut=self._act('reset_portion','ear_number_veto',basis=(epoch,before['revision'],tid))[1];self.ear_take=None;self.early_taken.pop(tid,None)
             turn=self.ledger.snapshot(tid) or {'id':tid,'role':'user','valid':True}
+            self.send_next_portion_after_causal_ack()
             return cut+self._accept_user({**turn,'final':True,'text':heard},boundary='early_tail',tail=True,whole=heard,cause='early_tail')
         return None
 
