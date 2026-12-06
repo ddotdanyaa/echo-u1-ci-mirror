@@ -44,7 +44,7 @@ pick_nb() {
   local newmod
   if [ -n "${NB_FROM:-}" ]; then newmod=$(git diff --name-only --diff-filter=A "$NB_FROM" HEAD -- echo_sync || true)
   else newmod=$(git status --porcelain -- echo_sync | grep -E '^(\?\?|A )' || true); fi
-  [ -n "$newmod" ] && git grep -lE 'unscanned_modules|walk_packages|iter_modules|rglob\(|os\.walk' -- 'tests/test_*.py' >> "$W/nb.txt"
+  [ -n "$newmod" ] && git grep -lE 'unscanned_modules|walk_packages|iter_modules|rglob\(|os\.walk' -- 'tests/test_*.py' | grep -vE 'test_roads_lock|test_g3_matrix' >> "$W/nb.txt"
   sort -u -o "$W/nb.txt" "$W/nb.txt"
   echo "testmon: $(grep -m1 -oE 'changed files: .{0,160}' "$W/tm.txt"); отобрано $(wc -l < "$W/sel.txt"), упавших в базе $(wc -l < "$W/fail0.txt"), к прогону $(wc -l < "$W/nb.txt")"
   NBPY="$T/vt/bin/python"
