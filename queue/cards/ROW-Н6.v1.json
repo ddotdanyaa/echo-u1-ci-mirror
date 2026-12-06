@@ -3,7 +3,7 @@
  "source_row": "Н6",
  "title": "Н6: строка по готовому охранному тесту test_v_N6.py",
  "description": "Строка Н6 целиком.",
- "details": "Тест строки - готовый tests/verify/answer/test_v_N6.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one d3721b33d2de он уже зелёный (прошло 2): правка кода не нужна, в PR уходит сам охранный тест с китом, чтобы строка закрылась коммитом с тестом.",
+ "details": "Тест строки - готовый tests/verify/answer/test_v_N6.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one 1fa0169ad98b он уже зелёный (прошло 2): правка кода не нужна, в PR уходит сам охранный тест с китом, чтобы строка закрылась коммитом с тестом.",
  "testStrategy": "pytest tests/verify/answer/test_v_N6.py - все тесты файла зелёные, пропусков 0",
  "affected_tests": [
   "tests/verify/answer/test_v_N6.py"
@@ -14,7 +14,7 @@
  "origin": "verify",
  "round": 0,
  "target": "claude/one",
- "order": 4,
+ "order": 2,
  "rejected_sig": "",
  "status": "ready"
 }
