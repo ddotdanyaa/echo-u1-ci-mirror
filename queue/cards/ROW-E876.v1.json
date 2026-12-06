@@ -9,7 +9,9 @@
   "tests/verify/scenario/test_v_E876.py"
  ],
  "priority": "high",
- "dependencies": [],
+ "dependencies": [
+  "ROW-E873.v1"
+ ],
  "parent_task": null,
  "origin": "verify",
  "round": 0,
