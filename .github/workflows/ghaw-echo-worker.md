@@ -99,9 +99,10 @@ pre-agent-steps:
       git show FETCH_HEAD:.github/litellm/config.yaml > "$W/litellm.yaml"
       git show FETCH_HEAD:.github/ghaw/card2task.py > "$W/card2task.py"
       git show FETCH_HEAD:.github/ghaw/test_imports.py > "$W/test_imports.py"
+      git show FETCH_HEAD:.github/ghaw/fast_tests.sh > "$W/fast_tests.sh"
       python3 -m venv "$T/vl"; python3 -m venv "$T/va"
       "$T/vl/bin/pip" install -q --disable-pip-version-check "litellm[proxy]==1.112.2" & p1=$!
-      "$T/va/bin/pip" install -q --disable-pip-version-check "aider-chat==0.86.2" "pytest==9.1.1" "ruff==0.12.12" & p2=$!
+      "$T/va/bin/pip" install -q --disable-pip-version-check "aider-chat==0.86.2" "pytest==9.1.1" "ruff==0.12.12" "pytest-xdist==3.8.0" & p2=$!
       wait $p1 && wait $p2 || fail "pip install failed"
       [ -f .echo/requirements.txt ] && "$T/va/bin/pip" install -q --disable-pip-version-check -r .echo/requirements.txt
       export LITELLM_MASTER_KEY="sk-$(openssl rand -hex 16)"; echo "::add-mask::$LITELLM_MASTER_KEY"
@@ -197,6 +198,8 @@ pre-agent-steps:
           on_base() { if [ -z "$(git status --porcelain)" ]; then "$@"; return; fi
             git stash push -q -u || { echo "card:stash_failed"; return 1; }; "$@"; git stash pop -q || echo "card:stash_pop_failed"; }
           col_run() { python -m pytest --collect-only -q -p no:cacheprovider tests > "$1" 2>&1; }
+          # быстрые тесты проекта (< 1 с): база фоном, пока Aider ждёт модель; логика - .github/ghaw/fast_tests.sh на main
+          source "$W/fast_tests.sh"; fast_start
           code_step
           # тест карточки невыполним правкой кода (разбор 06.12 04:33: 5 из 6 провалов) или ответ модели не в формате правки - второй вариант
           # теста с текстом падения и снова шаг кода (план 00.8: k > 1 по названной причине; срок задания 30 мин - по остатку времени шага)
@@ -226,6 +229,8 @@ pre-agent-steps:
               [ "$E1" -gt "$E0" ] && { echo "card:breaks_collection_after_fix $E0 -> $E1"; rc=9; }
             fi
           fi
+          # правка не должна ломать быстрые тесты проекта (8 из 34 PR выкинуты Trunk за тесты, замер 06.12 07:00 UTC)
+          [ $rc -eq 0 ] && fast_check
           # файлы вне allowed-files (safe-outputs отклоняет весь PR: аудит 06.12 - 3 из 9 готовых правок потеряны) - вернуть до коммита;
           # маски те же, что в safe-outputs.create-pull-request.allowed-files выше
           if [ $rc -eq 0 ]; then
