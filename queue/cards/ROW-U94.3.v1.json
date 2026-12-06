@@ -1,0 +1,44 @@
+{
+ "card_id": "ROW-U94.3.v1",
+ "source_row": "U94.3",
+ "title": "U94.3: ждущая порция не глушит новый вопрос (один решатель порции)",
+ "description": "Реплика владельца при ждущей порции, которая не является повтором порции по порядку слов и несёт слова вне порции, идёт как новый вопрос; старая порция поверх неё не звучит.",
+ "details": "РЕШЕНИЕ (координатор по П2: как уже работает ясный вопрос с вопросительным словом при ждущей порции — он отвечается, контрольный тест 3.05 зелёный; то же для вопроса без вопросительного слова). ПРОБЛЕМА (замер verify-rows): реплика на ту же тему при ждущей порции получает ('silent','attempt_shared_stem') либо ('silent','unrelated_speech'/'mismatch_policy_silent'): модель не спрошена, ответа нет, а прежняя порция звучит снова. МЕСТО: echo_sync/classifier.py _mismatch (стр. ~741-761) и его вызов при ждущей порции; вызовы в echo_sync/cm_kind.py (_rule_tempo_help ~617, _at_the_answer ~1853, режим on_mismatch='replay_if_attempt' ~163). ПРАВИЛО: реплика при ждущей порции — попытка повтора (REPLAY attempt_*) только если её слова идут по порядку как слова порции (готовые _tries_at / _near / _partial_of / ack_reason); иначе, если в реплике не меньше 3 знаменательных слов и хотя бы одно знаменательное слово вне порции, это Decision(QUESTION, 'new_question_over_waiting_portion', текст реплики): модель спрашивается, старая порция новому ответу не мешает. Решатель один: не добавлять новый флаг и второй путь возврата плана (stale_return_guard остаётся как есть). Попытка в духе h28 «потому что государством» (слова ответа без вопросительных слов) остаётся попыткой (tests/test_h31_rules.py). ТЕСТЫ: tests/verify/portion/test_v_U94_3.py (5 тестов, из них красных 4: два новых вопроса при ждущей порции и дельта реки с замком shadow/on; контрольный зелёный). После зелёного — снять strict xfail и закреплённые поломки в registry 3.04/3.05 (old_tests). Красный на claude/one 533d32419e5a: прогон verify-rows 47686125864.",
+ "testStrategy": "pytest tests/verify/portion/test_v_U94_3.py - все тесты этих файлов зелёные, пропусков 0; старые тесты из keep_green остаются зелёными",
+ "affected_tests": [
+  "tests/verify/portion/test_v_U94_3.py"
+ ],
+ "keep_green": [
+  "tests/test_h31_rules.py",
+  "tests/test_classifier.py",
+  "tests/test_stable_partial_ack.py",
+  "tests/registry/test_fn_3_05.py"
+ ],
+ "old_tests": [
+  {
+   "path": "tests/registry/test_fn_3_05.py",
+   "how": "у test_new_question_is_taken_while_a_portion_waits убрать xfail(strict=True); тесты test_PINNED_BREAKAGE_* (закрепляли поломку) удалить — они краснеют, когда поломку чинят"
+  },
+  {
+   "path": "tests/registry/test_fn_3_04.py",
+   "how": "у test_target_waiting_portion_does_not_sound_over_a_new_question и test_with_the_key_on_waiting_portion_does_not_sound_over_a_new_question убрать xfail BROKEN_PORTION; остальные тесты файла (в том числе про stale_return_guard=shadow) не трогать"
+  },
+  {
+   "path": "tests/registry/test_fn_3_08.py",
+   "how": "если закрепляет прежнее поведение ждущей порции и краснеет — подправить ожидание под правило «новый вопрос побеждает порцию»"
+  }
+ ],
+ "affected_files": [
+  "echo_sync/classifier.py",
+  "echo_sync/cm_kind.py"
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 8,
+ "rejected_sig": "",
+ "status": "ready"
+}

@@ -1,0 +1,30 @@
+{
+ "card_id": "ROW-U94.7.v2",
+ "source_row": "U94.7",
+ "title": "U94.7: controlled_media.py, cm_question.py, cm_route.py читают текст только через зонд",
+ "description": "11 прямых analyze(...) в controlled_media.py (9), cm_question.py (1), cm_route.py (1) заменить на probe('analyze', ...).",
+ "details": "МЕХАНИЧЕСКАЯ ЗАМЕНА: analyze(X, STATE, [], self.settings) -> probe('analyze', X, state=STATE, settings=self.settings) в echo_sync/controlled_media.py (стр. ~937, 978, 981, 995, 999, 1091, 1576, 1599, 1614), echo_sync/cm_question.py (~79), echo_sync/cm_route.py (~19). Импортировать probe из .cm_probes (если ещё нет), убрать ставшие ненужными импорты analyze. Аргументы и условия не менять. ТЕСТЫ: tests/verify/kind_a/test_v_U94_7_1.py. Соседние tests/test_*.py остаются зелёными. Красный на claude/one 533d32419e5a: прогон verify-rows 47686125864.",
+ "testStrategy": "pytest tests/verify/kind_a/test_v_U94_7_1.py - все тесты этих файлов зелёные, пропусков 0; старые тесты из keep_green остаются зелёными",
+ "affected_tests": [
+  "tests/verify/kind_a/test_v_U94_7_1.py"
+ ],
+ "keep_green": [
+  "tests/test_k_one_reading.py",
+  "tests/test_one_answer.py"
+ ],
+ "old_tests": [],
+ "affected_files": [
+  "echo_sync/controlled_media.py",
+  "echo_sync/cm_question.py",
+  "echo_sync/cm_route.py"
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 5,
+ "rejected_sig": "",
+ "status": "ready"
+}

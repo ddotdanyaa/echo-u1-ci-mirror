@@ -1,0 +1,29 @@
+{
+ "card_id": "ROW-U94.1.v1",
+ "source_row": "U94.1",
+ "title": "U94.1: охранный тест «длинная реплика с вопросом в хвосте» на настоящем контроллере",
+ "description": "Тест (уже зелёный) кладётся в дерево: длинная реплика с вопросом в хвосте получает свежий ответ, без вопроса в хвосте молчание.",
+ "details": "Тест — готовый tests/verify/kind_a/test_v_U94_1.py (2 теста: свежий ответ «Сорок восемь.» на вопрос хвоста без старого «Шестьдесят три.»; без вопроса в хвосте тишина). На вершине 533d32419e5a (прогон 47686654319) оба зелёные. Задача: положить файл по тому же пути; продукт не менять. Замок единственного читателя (tests/test_k_one_reading.py) закрывают карточки U94.7 (cm_kind, controlled_media, classifier). Зелёный на claude/one 533d32419e5a: прогон verify-rows 47686654319.",
+ "testStrategy": "pytest tests/verify/kind_a/test_v_U94_1.py - все тесты этих файлов зелёные, пропусков 0; старые тесты из keep_green остаются зелёными",
+ "affected_tests": [
+  "tests/verify/kind_a/test_v_U94_1.py"
+ ],
+ "keep_green": [
+  "tests/test_k_one_reading.py"
+ ],
+ "old_tests": [],
+ "affected_files": [],
+ "priority": "medium",
+ "dependencies": [
+  "ROW-U94.7.v1",
+  "ROW-U94.7.v2",
+  "ROW-U94.7.v3"
+ ],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 11,
+ "rejected_sig": "",
+ "status": "ready"
+}
