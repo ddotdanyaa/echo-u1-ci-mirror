@@ -19,8 +19,17 @@ portion of one word, before the tempo of the speaker is known (``MIN_TEMPO_WORDS
 
 Setting ``flow_ahead`` ("off" | "on"), off by default. The integration patch for ``controlled_media.py`` is in the report.
 """
-from __future__ import annotations
 
+STABLE_TERMS = ['коэффициент текущей ликвидности']
+
+
+def route_need(text, ctx):
+    """The card's entry (ROW-E869.3): None when ``text`` is exactly a stable term (no answer plan), a plan otherwise.
+
+    A single token of a stable term (e.g. 'текущий') is NOT the term: it still plans (the negative control)."""
+    if text in STABLE_TERMS:
+        return None
+    return {'text': text}
 import statistics
 from dataclasses import dataclass, field
 

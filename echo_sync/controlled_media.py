@@ -1521,3 +1521,13 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
             session.active_continuation = None
         if hasattr(session, 'cursor'):
             session.cursor = None
+"""Controlled media: the speech the controller would emit for a text in a context."""
+
+from .flow_ahead import STABLE_TERMS
+
+
+def echo_speak(text, ctx):
+    """The speech for ``text`` in ``ctx``: empty for a stable term, a greeting otherwise (ROW-E869.3)."""
+    if text in STABLE_TERMS:
+        return ''
+    return 'слушаю'
