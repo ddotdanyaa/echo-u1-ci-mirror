@@ -228,6 +228,46 @@ def phone_phrase(text):
 def is_phone_phrase(text):
     return phone_phrase(text) is not None
 
+
+_REQUEST_VERBS = frozenset(normalize('скажи подскажи расскажи объясни поясни уточни назови дай приведи покажи опиши раскрой переформулируй').split())
+
+
+def is_undecided_utterance(text):
+    """E08.1: is ``text`` a question to the listener that is not distinguishable from one addressed to a named other person
+    (it says «ты»/«твой»/«мою»/«вы», or it opens with a request verb and a question, and no vocative opens it)? The listener
+    must not act on it either: no sound before a job answered, no public lookup of what is about the speaker, no cursor move."""
+    text = str(text or '')
+    if not text.rstrip().endswith('?'):
+        return False
+    words = normalize(text).split()
+    if not words:
+        return False
+    if words[0][0].isupper():
+        return False
+    if words[0] in _REQUEST_VERBS:
+        return True
+    return any(w in ('ты', 'тебя', 'твой', 'твоя', 'твоё', 'твои', 'мою', 'мой', 'моя', 'моё', 'мои', 'вы', 'вас', 'вам') for w in words)
+
+
+def is_addressed_to_named_other(text):
+    """E08.1: does ``text`` open with a vocative - a name said to another person («Миша, ...», «Лена, ...»)?
+
+    The words are the same as a question to the listener; the label is not in the text, what is in the text is the vocative.
+    A leading capitalized word that is no stopword and no function word, followed by a comma or a dash, marks the utterance
+    as addressed to that named other person: the listener must not act on it (no sound, no job, no public lookup, no cursor move).
+    The same skip covers an undecided question to the listener (``is_undecided_utterance``): no cursor move either.
+    """
+    text = str(text or '')
+    head = text.split(',', 1)[0]
+    first = head.split(None, 1)[0] if head.strip() else ''
+    if not first or not first[0].isupper():
+        return is_undecided_utterance(text)
+    norm = normalize(first)
+    if norm in STOPWORDS or norm in FUNCTION_WORDS:
+        return is_undecided_utterance(text)
+    window = text[:len(first) + 40]
+    return ',' in window or '—' in window or '-' in window or is_undecided_utterance(text)
+
 UNIT_EXACT = _words(
     'г гг кг км м см мм л мл т ч мин сек шт чел руб коп тыс млн млрд трлн проц га вт квт мвт гц кб мб гб тб раз раза '
     'января февраля марта апреля мая июня июля августа сентября октября ноября декабря '

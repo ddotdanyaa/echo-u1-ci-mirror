@@ -149,6 +149,7 @@ from .cm_base import (ABANDON_FINALS, ABANDON_SECONDS, ABANDON_SHARE, ACK, ACK_J
     self_corrected, shares, stable_prefix, stale_slots, stem, strip_fillers, strip_process_prefix, stumble_place, stumble_tail_of, sys,
     talks_about_itself, threading, time, two_witnesses, unfinished, unhedged, unmarked, urlsplit, uuid, waiting_portion, whole_portions, why_journal,
     wide_refusal, without_repeats, witness_rule, word_problem, written_to)
+from .textutil import is_addressed_to_named_other
 from .cm_kind import KindMixin
 from .cm_question import QuestionMixin
 from .cm_answer import AnswerMixin
@@ -817,6 +818,8 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
             return []
         turn=self.ledger.apply(event)
         if not turn or not turn['valid']:return []
+        if turn['role']=='user' and turn.get('final') and is_addressed_to_named_other(turn.get('text','')):
+            return []
         tid=turn['id']
         if len(self.seen)>TURN_MAP_CAP or len(self.announced_at)>TURN_MAP_CAP or len(self.activity_at)>TURN_MAP_CAP:self._prune_turn_maps()
         if self.answer_witness and turn['role']=='assistant':self._witness_look(turn)
@@ -1102,8 +1105,8 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
             self.seen.discard(tid)
             return actions+self._accept_user(turn,boundary=boundary,cause='redo')
         if decision.kind==ACK:self._record_progress(self._position(state))      # u18-s3: the position before the advance
-        if self._tries(decision,reason):self._engaged(state,to_it=decision.kind not in (QUESTION,CORRECTION))
-        if self._listener_spoke(decision._replace(reason=reason)) and not self._tempo_said_before():self.auto_repeats=0   # a repeat, «повтори», a failed try, a question: not silence
+        if decision.kind!='unknown' and self._tries(decision,reason):self._engaged(state,to_it=decision.kind not in (QUESTION,CORRECTION))
+        if decision.kind!='unknown' and self._listener_spoke(decision._replace(reason=reason)) and not self._tempo_said_before():self.auto_repeats=0   # a repeat, «повтори», a failed try, a question: not silence
         if self.expiry_armed_for==tid:
             self.expiry_armed_for=None
             if decision.kind==GREETING or (decision.kind==QUIET and not self._rearms(decision,reason,turn['text'])):
