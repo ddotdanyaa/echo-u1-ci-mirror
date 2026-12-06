@@ -1,0 +1,122 @@
+# mswea-probe: проба готового mini-swe-agent (textbased) на красном охранном тесте строки (стык «Исполнитель» плана 00.8, запасной агент).
+# Дерево ref + тесты verify из factory-gates (как verify-rows) -> mini-swe-agent правит код продукта -> прогон теста -> git diff --stat.
+# model=deterministic: готовый DeterministicModel (контракт стыка без модели); model=live: тот же LiteLLM proxy и config.yaml, что в Stage 1 воркера.
+name: mswea-probe
+run-name: "mswea-probe ${{ inputs.model }} ${{ inputs.test }}"
+on:
+  workflow_dispatch:
+    inputs:
+      ref: {description: 'ветка или SHA продукта', default: 'claude/one', type: string}
+      test: {description: 'путь теста, напр. tests/verify/kind_a/test_v_E41.py', type: string, required: true}
+      model: {description: 'deterministic или live', default: 'deterministic', type: string}
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment: agents
+    env: {PYTHONUTF8: '1', PYTHONDONTWRITEBYTECODE: '1'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ inputs.ref }}', persist-credentials: false, fetch-depth: 1}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: охранные тесты из factory-gates поверх дерева (как verify-rows)
+        run: |
+          set +e
+          mkdir -p /tmp/fg /tmp/mw; : > /tmp/mw/added.txt
+          git fetch -q --depth=1 origin factory-gates 2>/dev/null || git fetch -q --depth=1 "https://github.com/${{ github.repository }}" factory-gates
+          git archive FETCH_HEAD verify gate/junitlib.py | tar -x -C /tmp/fg
+          (cd /tmp/fg/verify && find tests -type f -name '*.py' | sort) | while read -r f; do
+            if [ ! -e "$f" ]; then mkdir -p "$(dirname "$f")"; cp "/tmp/fg/verify/$f" "$f"; echo "$f" >> /tmp/mw/added.txt; fi
+          done
+          echo "добавлено $(wc -l < /tmp/mw/added.txt); вершина $(git rev-parse --short=12 HEAD)"
+          [ -f "${{ inputs.test }}" ] && echo "тест на месте" || echo "::error::теста нет"
+          echo '__pycache__/' >> .git/info/exclude; echo '*.pyc' >> .git/info/exclude
+          find tests -type f -name '*.py' | sort | xargs sha256sum > /tmp/mw/tests.sha0; cp conftest.py /tmp/mw/ 2>/dev/null
+      - name: зависимости (продукт + mini-swe-agent 2.4.6)
+        run: |
+          set +e
+          pip install -q --disable-pip-version-check -r .echo/requirements.txt pytest==9.1.1 "mini-swe-agent==2.4.6" "litellm[proxy]==1.112.2"
+          pip list 2>/dev/null | grep -iE '^(mini-swe-agent|litellm|pytest) '
+          python -c 'import minisweagent,os;from minisweagent.config import builtin_config_dir as d;print(sorted(os.listdir(d)))'
+          python -c 'import minisweagent.models.test_models as m;print(open(m.__file__).read()[:2500])'
+      - name: LiteLLM proxy (как Stage 1 воркера, только live)
+        if: inputs.model == 'live'
+        env:
+          GIGACHAT_API_KEY: ${{ secrets.GIGACHAT_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
+        run: |
+          set +e
+          git fetch -q origin main; git show FETCH_HEAD:.github/litellm/config.yaml > /tmp/mw/litellm.yaml
+          K="sk-$(openssl rand -hex 16)"; echo "::add-mask::$K"; echo "$K" > /tmp/mw/key
+          LITELLM_MASTER_KEY="$K" LITELLM_LOG=INFO nohup litellm --config /tmp/mw/litellm.yaml --host 127.0.0.1 --port 4000 > /tmp/mw/litellm.log 2>&1 &
+          for i in $(seq 1 60); do curl -fsS -m 2 http://127.0.0.1:4000/health/liveliness >/dev/null 2>&1 && { echo "litellm готов за $i c"; break; }; sleep 1; done
+      - name: mini-swe-agent
+        env:
+          TEST: ${{ inputs.test }}
+          MODEL: ${{ inputs.model }}
+        run: |
+          set +e; set -u
+          cat > /tmp/mw/task.txt <<TASK
+          В репозитории (текущая папка) красный тест: python -m pytest -x -q $TEST
+          Задача: правкой кода продукта (echo_sync/ и другие не-тестовые модули) сделай этот тест зелёным.
+          Правила: сначала прочти тест (cat) и найди нужные места в коде (grep -n, sed -n 'N,Mp'), файлы читай по частям, не целиком.
+          Тесты, conftest.py и всё в tests/verify не трогай и не создавай. Не запускай весь набор тестов, только этот тест.
+          Когда python -m pytest -x -q $TEST даёт зелёный результат, отправь итог командой echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT.
+          TASK
+          export MSWEA_CONFIGURED=true MSWEA_COST_TRACKING=ignore_errors PAGER=cat
+          ARGS=(-c mini_textbased.yaml -c agent.step_limit=45 -c agent.cost_limit=0 -c model.cost_tracking=ignore_errors -y --exit-immediately -o /tmp/mw/traj.json)
+          if [ "$MODEL" = deterministic ]; then
+            cat > /tmp/mw/det.yaml <<'DET'
+          model:
+            model_class: deterministic
+            model_name: deterministic
+            outputs:
+              - role: assistant
+                content: "Смотрю тест.\n```mswea_bash_command\ngit status --short | head -n 3\n```"
+                extra:
+                  actions:
+                    - command: "git status --short | head -n 3; echo det-step-1"
+              - role: assistant
+                content: "Готово.\n```mswea_bash_command\necho COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT\n```"
+                extra:
+                  actions:
+                    - command: "echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT"
+          DET
+            ARGS+=(-c /tmp/mw/det.yaml)
+          else
+            export OPENAI_API_KEY="$(cat /tmp/mw/key)"
+            ARGS+=(--model-class litellm_textbased -m openai/coder -c model.model_kwargs.custom_llm_provider=openai -c model.model_kwargs.api_base=http://127.0.0.1:4000/v1 -c model.model_kwargs.drop_params=true -c model.model_kwargs.timeout=300)
+          fi
+          timeout 1500 mini "${ARGS[@]}" -t "$(cat /tmp/mw/task.txt)" > /tmp/mw/mini.log 2>&1; echo "mini rc=$?"
+          tail -n 40 /tmp/mw/mini.log
+      - name: итог (тест, git diff --stat, запросы к модели)
+        run: |
+          set +e
+          python -m pytest -x -q -p no:cacheprovider "${{ inputs.test }}" > /tmp/mw/after.txt 2>&1; rc=$?
+          tail -n 12 /tmp/mw/after.txt
+          echo "== git diff --stat"; git diff --stat; echo "== untracked вне tests"; git ls-files --others --exclude-standard | grep -v '^tests/verify/' | head
+          find tests -type f -name '*.py' | sort | xargs sha256sum > /tmp/mw/tests.sha1
+          diff -q /tmp/mw/tests.sha0 /tmp/mw/tests.sha1 && T=не_тронуты || T=ТРОНУТЫ
+          git diff --quiet -- conftest.py && C=не_тронут || C=ТРОНУТ
+          python3 - <<'PY'
+          import json
+          try: j=json.load(open("/tmp/mw/traj.json"))
+          except Exception as e: j={}; print("traj нет:", e)
+          st=(j.get("info") or {}).get("model_stats") or {}
+          n=len([m for m in j.get("messages",[]) if m.get("role")=="assistant"])
+          print("запросов к модели: api_calls=%s, сообщений assistant=%s, exit_status=%s" % (st.get("api_calls"), n, (j.get("info") or {}).get("exit_status")))
+          PY
+          echo "тесты=$T conftest=$C pytest_rc=$rc"
+          [ -f /tmp/mw/litellm.log ] && grep -oE 'RateLimitError|ServiceUnavailableError|Timeout|acompletion\(model=[^)]+\)' /tmp/mw/litellm.log | sort | uniq -c | sort -rn | head -8 | sed 's/^/litellm-stat /'
+          grep -oE '(Tokens|tokens)[^"]{0,60}' /tmp/mw/mini.log | head -3
+          { echo "pytest_rc=$rc tests=$T conftest=$C"; git diff --stat | tail -n 8; } >> "$GITHUB_STEP_SUMMARY"
+          git diff > /tmp/mw/patch.diff
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: mswea-probe, path: /tmp/mw/}
