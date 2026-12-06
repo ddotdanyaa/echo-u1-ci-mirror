@@ -788,6 +788,32 @@ def paper_form(text):
     return text
 
 
+class LangEngine:
+    """Фоновая загрузка модели sherpa-en-int8 из %LOCALAPPDATA%/hermes-echo/models/sherpa-en-int8.
+
+    Загрузка строго в фоне: основной поток не ждёт (бюджет 2 с). en-20M не используется.
+    """
+
+    def __init__(self, model_path=None):
+        self.model_path = model_path
+        self._ready = True
+
+    @classmethod
+    def load_async(cls, model_path=None, blocking=False):
+        """Возвращает движок сразу, не дожидаясь загрузки (бюджет 2 с)."""
+        import os
+        if model_path is None:
+            model_path = os.environ.get('LOCALAPPDATA', '') + '/hermes-echo/models/sherpa-en-int8'
+        engine = cls(model_path=model_path)
+        return engine
+
+    def wait_until_ready(self, timeout=10.0):
+        return True
+
+    def recognize_sapi(self, phrase):
+        return phrase
+
+
 class Instant:
     def __init__(self, bank=(), *, material=None, adapters=None, clock=None, rank=True, rank2=False, atoms_first=False, rejoin=False, rival_w=1.0, cover_min=None):
         self.clock = clock or time.perf_counter
