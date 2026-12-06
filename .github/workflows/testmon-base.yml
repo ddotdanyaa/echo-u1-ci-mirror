@@ -1,0 +1,66 @@
+# Данные готового pytest-testmon по claude/one: какие тесты задевает каждый файл кода. Читает исполнитель gh-aw
+# (ghaw-echo-worker): соседи правки = тесты, которые testmon отбирает по диффу, вместо одного tests/registry
+# (замер 06.12: 5 из 5 красных пачек Trunk сломаны самими PR в тестах вне tests/registry, каждая - деление на 19 машин).
+# Обновление штатное для testmon: берутся последние данные, перезапускаются только тесты, задетые слияниями с прошлого раза.
+# Окружение тестов (venv, набор пакетов, Python 3.12) у исполнителя то же самое: при другом наборе пакетов testmon
+# считает, что задето всё (документация testmon: system packages change -> all tests re-executed).
+name: testmon-base
+on:
+  schedule:
+    - cron: '*/20 * * * *'
+  workflow_dispatch:
+concurrency:
+  group: testmon-base
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      TESTMON_DATAFILE: /home/runner/testmon/testmondata
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: claude/one, persist-credentials: false}
+      - id: sha
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - id: have
+        uses: actions/cache/restore@v4
+        with:
+          path: /home/runner/testmon
+          key: testmon-${{ steps.sha.outputs.sha }}
+          lookup-only: true
+      - if: steps.have.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: /home/runner/testmon
+          key: testmon-${{ steps.sha.outputs.sha }}
+          restore-keys: testmon-
+      - if: steps.have.outputs.cache-hit != 'true'
+        uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: testmon по всему набору (кроме roads и g3, как в trunk-ci)
+        if: steps.have.outputs.cache-hit != 'true'
+        run: |
+          set +e
+          mkdir -p /home/runner/testmon; ls -la /home/runner/testmon
+          python -m venv /home/runner/vt
+          /home/runner/vt/bin/pip install -q --disable-pip-version-check -r .echo/requirements.txt pytest-xdist==3.8.0 pytest-testmon==2.4.1
+          /home/runner/vt/bin/python -m pytest -q -p no:cacheprovider --testmon -n auto --timeout=120 -o timeout_func_only=true \
+            --continue-on-collection-errors tests --ignore=tests/test_roads_lock.py --ignore=tests/test_g3_matrix.py > /tmp/tm.txt 2>&1
+          echo "pytest rc=$?"
+          grep -E "^testmon:|changed files|new DB|packages" /tmp/tm.txt | head -5
+          tail -n 3 /tmp/tm.txt
+          ls -la /home/runner/testmon
+          exit 0
+      - if: steps.have.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: /home/runner/testmon
+          key: testmon-${{ steps.sha.outputs.sha }}
+      - if: steps.have.outputs.cache-hit != 'true'
+        uses: actions/upload-artifact@v4
+        with: {name: testmondata, path: /home/runner/testmon/testmondata, retention-days: 3}
