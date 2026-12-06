@@ -91,3 +91,50 @@ jobs:
           done
           echo "--- tools/affected_tests.py (граф graphify) на одном имени:"
           ls U1/05_WORK/graphify-out 2>/dev/null | head -5; python tools/affected_tests.py echo_sync/controlled_media.py 2>&1 | tail -n 3
+  e68-cyr:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/one
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: .echo/requirements.txt
+      - name: зависимости
+        run: python -m pip install --disable-pip-version-check -q -r .echo/requirements.txt pytest-timeout
+      - name: "fac-36 - 16 тестов группы a8982bb0..bfb1b297 на вершине claude/one (файлы целиком, с блоком _fast_judged)"
+        shell: bash
+        run: |
+          set +e
+          echo "tip: $(git rev-parse HEAD); pytest: $(python -m pytest --version 2>&1)"
+          grep -n "def _fast_judged\|self._fast_judged" echo_sync/cm_kind.py
+          python -m pytest -q -p no:cacheprovider --timeout=120 -rfE tests/break/kind_question/test_b_kq_foreign.py tests/registry/test_fn_3_09.py tests/test_h2_brain.py tests/test_h4_ear_first.py 2>&1 | tail -n 40
+          echo "--- только названные 16 (по ключам, без кириллицы в id):"
+          python -m pytest -q -p no:cacheprovider --timeout=120 -rfE tests/break/kind_question/test_b_kq_foreign.py -k "b12_a_remark_for_somebody_else or b13_the_clouds_chatter" tests/registry/test_fn_3_09.py::test_a_stopped_plan_does_not_come_back_by_itself 2>&1 | tail -n 5
+          python -m pytest -q -p no:cacheprovider --timeout=120 -rfE tests/test_h2_brain.py tests/test_h4_ear_first.py -k "declined or remarks_of_the_call or prepared_job_says_nothing or prepared_decline or decline_still_gives" 2>&1 | tail -n 8
+      - name: "fac-91 - тест с русским параметром: читаемый id, код выхода pytest, готовая опция"
+        shell: bash
+        run: |
+          set +e
+          O=disable_test_id_escaping_and_forfeit_all_rights_to_community_support
+          F=tests/test_h2_brain.py
+          echo "== id как печатает pytest по умолчанию (экранированные):"
+          python -m pytest --collect-only -q -p no:cacheprovider $F 2>/dev/null | grep 'whatever_the_cloud_replies\[' | head -2
+          echo "== id с опцией $O=true:"
+          python -m pytest --collect-only -q -p no:cacheprovider -o $O=true $F 2>/dev/null | grep 'whatever_the_cloud_replies\[' | head -2 > /tmp/readable.txt; cat /tmp/readable.txt
+          ID=$(head -n 1 /tmp/readable.txt)
+          echo "== запуск читаемого id БЕЗ опции:"
+          python -m pytest -q -p no:cacheprovider "$ID" 2>&1 | tail -n 4; echo "код выхода: ${PIPESTATUS[0]}"
+          echo "== запуск читаемого id С опцией:"
+          python -m pytest -q -p no:cacheprovider -o $O=true "$ID" 2>&1 | tail -n 4; echo "код выхода: ${PIPESTATUS[0]}"
+          echo "== запуск экранированного id БЕЗ опции:"
+          ESC=$(python -m pytest --collect-only -q -p no:cacheprovider $F 2>/dev/null | grep 'whatever_the_cloud_replies\[' | head -1)
+          python -m pytest -q -p no:cacheprovider "$ESC" 2>&1 | tail -n 4; echo "код выхода: ${PIPESTATUS[0]}"
+          echo "== запуск через @файл (как fast_tests.sh): читаемый id в файле, без опции / с опцией"
+          printf '%s\n' "$ID" > /tmp/ids.txt
+          python -m pytest -q -p no:cacheprovider @/tmp/ids.txt 2>&1 | tail -n 3; echo "код выхода: ${PIPESTATUS[0]}"
+          python -m pytest -q -p no:cacheprovider -o $O=true @/tmp/ids.txt 2>&1 | tail -n 3; echo "код выхода: ${PIPESTATUS[0]}"
