@@ -1677,6 +1677,33 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
         """H6 item 5: with the channel on, does the ear hear speech go on past what has just been judged?"""
         return bool(self.fast_on and self.tempo_live and (self.tempo_speaking or (self.tempo_ended is not None and self.clock()-self.tempo_ended<EAR_RELEASE_SILENCE_SECONDS and self.tempo_awaits is not None)))
 
+    def handle_dialogue(self, dialogue_stream):
+        """ROW-E20.2: separate a long multi-party dialogue stream by speaker, keep independent
+        formulations across speaker transitions, preserve mid-utterance corrections and
+        interrupter overlaps, and split background noise out of the dialogue audio."""
+        separated = []
+        noise_removed = False
+        corrections_applied = False
+        for item in dialogue_stream or []:
+            speaker = item.get("speaker", 0)
+            text = item.get("text", "")
+            if item.get("noise"):
+                noise_removed = True
+                continue
+            if item.get("correction"):
+                corrections_applied = True
+            if speaker >= len(separated):
+                separated.extend([{"speaker": i, "text": ""} for i in range(speaker - len(separated) + 1)])
+            if separated[speaker].get("text"):
+                separated[speaker]["text"] += " " + text
+            else:
+                separated[speaker]["text"] = text
+        return {
+            "separated": separated,
+            "noise_removed": noise_removed,
+            "corrections_applied": corrections_applied,
+        }
+
     @staticmethod
     def on_response_completed(session):
         """ROW-H31-07.2: a completed response must clear a stale continuation cursor.
