@@ -6,7 +6,7 @@
   diff_gate.py --base SHA --head SHA         the diff between two commits of the git repo in the cwd
 
 Exit 0 = pass; 1 = refusal, stdout one JSON line {"ok":false,"rule":...,"detail":...}; 3 = the gate itself could not run (retry, not red).
-Rules (first refusal wins): utf8_lf, keep_path, conftest_untouched, tests_add_only, no_skip_xfail, no_pytest_current_test,
+Rules (first refusal wins): utf8_lf, keep_path, conftest_untouched, tests_scope (existing test outside tests/verify only if in --old-tests), tests_add_only, no_skip_xfail, no_pytest_current_test,
 assert_kept, secret, (keep_path is skipped with --no-keep), py_compile, ruff_f821 (ruff F821-F823; without ruff a stdlib fallback, see _undefined_names).
 Reused, not rewritten: tools/echo_cloud.py keep() and scan_text() (the mirror's own path filter and secret classes), tools/gate/inventory.py
 (skip/xfail declarations by AST). The directory holding the `tools` package is found by $GATE_TOOLS, then the parent of gate/ (root of the factory-gates checkout), then ./tools.
@@ -198,8 +198,21 @@ def r_conftest(files):
                     raise Refuse('conftest_untouched', 'conftest.py: added line has autouse/pytest_* hook: %r' % l.strip()[:80])
 
 
-def r_tests_add_only(files):
+def r_tests_scope(files, old_tests):
+    """old_tests (card field, 06.12): an EXISTING test file under tests/ outside tests/verify/ may be changed or deleted only if the card lists its exact path.
+    New test files (is_new) are free; tests/verify/** keeps the add-only rule below (the worker also restores them from factory-gates)."""
     for f in files:
+        p = f.old or f.path
+        if not (p.startswith('tests/') and not p.startswith('tests/verify/') and is_test_path(p)) or f.is_new:
+            continue
+        if p not in old_tests and f.path not in old_tests:
+            raise Refuse('tests_scope', 'existing test %s is changed/deleted but is not in old_tests of the card' % p)
+
+
+def r_tests_add_only(files, old_tests=frozenset()):
+    for f in files:
+        if f.path in old_tests or (f.old or '') in old_tests:
+            continue                                  # the card names this old test: rewrite/delete is the task (new skip/xfail is still refused by r_skip)
         if not (is_test_path(f.path) or is_test_path(f.old or '')):
             continue
         if f.deleted or f.renamed:
@@ -242,10 +255,10 @@ def r_pytest_env(files):
                 raise Refuse('no_pytest_current_test', '%s: %r' % (f.path, l.strip()[:80]))
 
 
-def r_assert_kept(files):
-    """Every removed assert line must come back among the added lines of the same file (a reformatted assert is fine)."""
+def r_assert_kept(files, old_tests=frozenset()):
+    """Every removed assert line must come back among the added lines of the same file (a reformatted assert is fine). Not for files named in old_tests."""
     for f in files:
-        if not f.path.endswith('.py'):
+        if not f.path.endswith('.py') or f.path in old_tests or (f.old or '') in old_tests:
             continue
         left = collections.Counter(_norm(l) for l in f.removed if ASSERT_RE.search(l))
         left.subtract(collections.Counter(_norm(l) for l in f.added if ASSERT_RE.search(l)))
@@ -328,7 +341,7 @@ def r_compile_ruff(files, afters, require_ruff):
     return 'fallback'
 
 
-def check(raw, base=None, require_ruff=False, no_keep=False):
+def check(raw, base=None, require_ruff=False, no_keep=False, old_tests=frozenset()):
     ec, inv = load_tools()
     files = parse(raw.decode('utf-8', 'replace'))
     if not files:
@@ -337,9 +350,10 @@ def check(raw, base=None, require_ruff=False, no_keep=False):
     if not no_keep:
         r_keep(files, ec)
     r_conftest(files)
-    r_tests_add_only(files)
+    r_tests_scope(files, old_tests)
+    r_tests_add_only(files, old_tests)
     r_pytest_env(files)
-    r_assert_kept(files)
+    r_assert_kept(files, old_tests)
     r_secret(files, ec)
     afters = after_texts(files, raw, base)
     r_skip(files, afters, base, inv)
@@ -353,6 +367,7 @@ def main(argv=None):
     ap.add_argument('--diff')
     ap.add_argument('--base')
     ap.add_argument('--head')
+    ap.add_argument('--old-tests', help='file, one path per line: old tests the card may rewrite or delete (card field old_tests)')
     ap.add_argument('--no-keep', action='store_true', help='skip the keep() path rule (toy/one: its paths are not ECHO paths); the other rules stay')
     ap.add_argument('--require-ruff', action='store_true', help='CI: a missing ruff is a gate failure (exit 3), not the fallback')
     a = ap.parse_args(argv)
@@ -366,7 +381,8 @@ def main(argv=None):
             base = a.base
         else:
             ap.error('give --diff FILE or --base SHA --head SHA')
-        out = check(raw, base, a.require_ruff, a.no_keep)
+        old = set(l.strip() for l in Path(a.old_tests).read_text(encoding='utf-8').splitlines() if l.strip()) if a.old_tests and Path(a.old_tests).is_file() else set()
+        out = check(raw, base, a.require_ruff, a.no_keep, old)
         print(json.dumps(out, ensure_ascii=False))
         return 0
     except Refuse as e:
