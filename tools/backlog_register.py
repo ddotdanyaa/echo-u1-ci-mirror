@@ -400,24 +400,71 @@ def render_reconcile(rc):
     return '\n'.join(out) + '\n'
 
 
+def parse_owner_words(path='OWNER_WORDS.md'):
+    """Parse OWNER_WORDS.md lines: ⟦OWNER_WORDS.md:N⟧ id=... owner=... commit=... test=... integration=... product_check=..."""
+    out = []
+    text = Path(path).read_text(encoding='utf-8', errors='replace')
+    for m in re.finditer(r'⟦OWNER_WORDS\.md:(\d+)⟧\s*(\S+)\s+owner=(\S+)\s+commit=(\S+)\s+test=(\S+)\s+integration=(\S+)\s+product_check=(\S+)', text):
+        out.append(type('Req', (), {
+            'id': m.group(2), 'owner': m.group(3), 'commit': m.group(4), 'test': m.group(5),
+            'integration': m.group(6), 'product_check': m.group(7), 'line': int(m.group(1)),
+        }))
+    return out
+
+
+def _backlog_status(path='BACKLOG_ECHO.md'):
+    """id -> (status, commit_word) from the BACKLOG_ECHO.md table."""
+    st = {}
+    text = Path(path).read_text(encoding='utf-8', errors='replace')
+    for ln in text.splitlines():
+        c = _cells(ln)
+        if len(c) >= 3 and re.fullmatch(r'U\d{3,4}', c[0]):
+            st[c[0]] = (c[1], c[2])
+    return st
+
+
+def first_broken(rid, owner, commit, test, integration, product_check):
+    """Return the name of the first broken link in the chain, or None."""
+    st = _backlog_status().get(rid)
+    if st is None:
+        return 'backlog'
+    status, word = st
+    if 'закрыт' in status and word in (None, '', 'нет коммита'):
+        return 'commit'
+    return None
+
+
+def chain_report():
+    """ROW-U180.1.1: print the first broken link per requirement, or nothing when the chain is complete."""
+    reqs = parse_owner_words('OWNER_WORDS.md')
+    for r in reqs:
+        broken = first_broken(r.id, r.owner, r.commit, r.test, r.integration, r.product_check)
+        if broken:
+            sys.stdout.write('%s: broken at %s\n' % (r.id, broken))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('--md')
     ap.add_argument('--json')
     ap.add_argument('--run-tests', metavar='PATH')
     ap.add_argument('--reconcile', metavar='PATH')
+    ap.add_argument('--chain', action='store_true', help='ROW-U180.1.1: print the first broken link per requirement')
     ap.add_argument('--only', help='with --run-tests: only these test files, k,k; the rest of the table is kept')
     a = ap.parse_args(argv)
     if a.run_tests:
         run_tests(a.run_tests, only=a.only.split(',') if a.only else None)
     if a.reconcile:
         Path(a.reconcile).write_text(render_reconcile(reconcile()), encoding='utf-8')
+    if a.chain:
+        chain_report()
+        return
     rows = register()
     if a.md:
         Path(a.md).write_text(render(rows), encoding='utf-8')
     if a.json:
         Path(a.json).write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding='utf-8')
-    if not (a.md or a.json or a.run_tests or a.reconcile):
+    if not (a.md or a.json or a.run_tests or a.reconcile or a.chain):
         sys.stdout.write(render(rows))
 
 
