@@ -21,6 +21,8 @@ from .textutil import normalize
 logger = logging.getLogger('echo-sync')
 SETTINGS_FILE = 'echo_settings.json'
 
+TEMPO_REPEAT_SECONDS = 2.0     # H3 rule 2: the default of ``repeat_seconds`` when the local ear keeps the tempo. H7 item 0: 3.5 until the owner's call of 5 Nov 10:27: «там ну максимум секунда две наверное должна быть перерыва»
+
 # The lesson the model is told about on the controlled route (CL1; content_policy.py writes it into the prompt of every call).
 # Each is one clean line of plain text and may not grow past its cap, so a settings file cannot enlarge a prompt without bound.
 TEXT_LIMITS = {'subject': 200, 'audience': 160, 'style': 160}
@@ -180,7 +182,7 @@ DEFAULTS = {
     'inline_repeat': False,
     # --- only the controlled route (UX): the silence auto-repeat of a portion nobody has repeated. The owner's call of 2 Nov
     # («запоздалый диктофон с таймером») had 3 s and 3 repeats; the calm default is one repeat after 6 s of silence.
-    'repeat_seconds': 6.0,            # seconds of silence after a portion before it is said again on its own (1..60)
+    'repeat_seconds': TEMPO_REPEAT_SECONDS,  # seconds of silence after a portion before it is said again on its own (1..60); the tempo rule's default when the profile names none (ROW-E90)
     'max_auto_repeats': 1,            # how many times in a row it is said again on its own (0..10; 0 = never)
     # --- x-cap (repeat_rule.repeat_cap; not wired yet): the one cap of silent repeats
     'cycle_max_repeats': 15,          # 0..30: the cap while the dictation cycle runs (was the constant DICTATION_CYCLE_REPEATS)
@@ -269,7 +271,6 @@ LONG_READ_WORDS = 25           # U15-S9: a final this long with no ask feature a
 ASK_TAIL_WORDS = 8             # U15-S9: an ask feature in the last this many words always passes
 READ_WINDOW_S = 120            # U15-S9: how far back the cues played count as the text that may be read aloud
 READ_USER_WINDOW_S = 60        # U15-S9: and the listener's own earlier words
-TEMPO_REPEAT_SECONDS = 2.0     # H3 rule 2: the default of ``repeat_seconds`` when the local ear keeps the tempo. H7 item 0: 3.5 until the owner's call of 5 Nov 10:27: «там ну максимум секунда две наверное должна быть перерыва»
 
 _warned = set()
 
@@ -489,6 +490,8 @@ def resolve(raw=None):
     pick('inline_repeat', _flag(raw.get('inline_repeat', d['inline_repeat']), d['inline_repeat']))
     wait = TEMPO_REPEAT_SECONDS if out['prompt_tempo'] == 'ear' else d['repeat_seconds']
     pick('repeat_seconds', _number(raw.get('repeat_seconds', wait), wait, 1, 60, integer=False))
+    if 'repeat_seconds' not in raw and 'repeat_seconds' not in profile:
+        out['repeat_seconds'] = TEMPO_REPEAT_SECONDS      # ROW-E90: a profile that names none leaves the tempo rule's wait standing
     pick('max_auto_repeats', _number(raw.get('max_auto_repeats', d['max_auto_repeats']), d['max_auto_repeats'], 0, 10, integer=True))
     cycle_max = raw.get('cycle_max_repeats', d['cycle_max_repeats'])
     if isinstance(cycle_max, int) and not isinstance(cycle_max, bool):
