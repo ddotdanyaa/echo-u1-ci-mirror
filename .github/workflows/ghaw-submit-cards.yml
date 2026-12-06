@@ -12,6 +12,7 @@ on:
     inputs:
       dry_run: {description: 'только показать, что будет подано', type: boolean, default: false}
       resubmit_exhausted: {description: 'подать заново карточки, которые gh-aw снял после всех попыток (attempts_exhausted): после правки инструкции исполнителя', type: boolean, default: false}
+      only: {description: 'подать только эти card_id (через пробел); пусто - все подходящие', type: string, default: ''}
       recheck_already_done: {description: 'подать заново карточки, закрытые already_done без PR (после правки проверки ложного already_done)', type: boolean, default: false}
   workflow_run:
     workflows: [intake, intake-matrix]
@@ -107,12 +108,13 @@ jobs:
             | sed -n 's/^\([A-Za-z0-9_.-]*\):.*/\1/p' | while read -r t; do while :; do echo "$t"; case "$t" in *.r[0-9]*) t="${t%.r*}";; *) break;; esac; done; done \
             | sort -u >> /tmp/have.txt
           echo "с учётом PR: $(sort -u /tmp/have.txt | wc -l)"
-          DRY='${{ inputs.dry_run }}'
+          DRY='${{ inputs.dry_run }}'; ONLY='${{ inputs.only }}'
           ok=0; skip=0; bad=0
           : > /tmp/sel.tsv
           for f in queue/cards/*.json; do
             id=$(jq -r '.card_id // empty' "$f") || { bad=$((bad+1)); continue; }
             [ -n "$id" ] || { bad=$((bad+1)); continue; }
+            [ -z "$ONLY" ] || case " $ONLY " in *" $id "*) ;; *) continue;; esac
             if grep -qxF "$id" /tmp/have.txt; then skip=$((skip+1)); continue; fi
             case "$(jq -r '.status // "ready"' "$f")" in done|cancelled|deferred) skip=$((skip+1)); continue;; esac
             pr=$(jq -r '{"high":1,"medium":2,"low":3}[.priority // "medium"] // 2' "$f")
