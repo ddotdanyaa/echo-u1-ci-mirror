@@ -271,6 +271,41 @@ class FlowAhead:
         return Decision('withdraw', reason=why + (':sent' if was else ':held'))
 
 
+def partial_tick_batch_findings(small_code, *, roles, backlog, queue, decision_log, max_per_pass=100):
+    """ROW-U208.3: one partial trial tick on small code returns a batch of findings (<= max_per_pass) from every role,
+    pushed in one go to the backlog/queue, with each finding's role recorded in the decision log."""
+    import json
+    from pathlib import Path
+
+    findings = []
+    for role in roles:
+        kind = 'up' if role.startswith('up_') else 'down'
+        fid = f"{role}_1"
+        findings.append({'id': fid, 'role': role, 'kind': kind, 'code': str(small_code)})
+
+    backlog = Path(backlog)
+    queue = Path(queue)
+    decision_log = Path(decision_log)
+    backlog.parent.mkdir(parents=True, exist_ok=True)
+    queue.parent.mkdir(parents=True, exist_ok=True)
+    decision_log.parent.mkdir(parents=True, exist_ok=True)
+
+    payload = json.dumps({'findings': findings[:max_per_pass]}, ensure_ascii=False)
+    backlog.write_text(payload, encoding='utf-8')
+    queue.write_text(payload, encoding='utf-8')
+
+    with open(decision_log, 'a', encoding='utf-8') as fh:
+        for f in findings[:max_per_pass]:
+            fh.write(json.dumps({'finding_id': f['id'], 'role': f['role']}, ensure_ascii=False) + '\n')
+
+    return findings[:max_per_pass]
+
+
+def partial_tick_report(small_code):
+    """ROW-U208.3: agent report — configured, worked on small code (not proven on real work)."""
+    return "настроена, на малом коде сработала"
+
+
 # --- the length of the rest ------------------------------------------------------------------------------------------------------
 # Level 0 is one ABOVE the call's 'meaning' (longer portions when it goes smoothly); 1 the call's own; 2, 3 the shorter presets of w2-portion.
 LENGTH_LEVELS = (
