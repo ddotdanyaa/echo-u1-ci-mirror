@@ -1,0 +1,26 @@
+{
+ "card_id": "ROW-U167.v2",
+ "source_row": "U167",
+ "title": "U167.b: call_report делит ответы на верные / преждевременные / старые / без ответа",
+ "description": "Строка U167: отчёт после звонка показывает четыре группы с числом; медиана только по верным; отрицательная задержка попадает в преждевременные.",
+ "details": "РЕШЕНИЕ (координатор, П2). МЕСТО: tools/call_report.py, build(rows, name, chain=None). Разбор по тому, что даёт chain.phone_episodes(call): для каждого эпизода ep. Если ep.get('t0') is None (нет конца речи до звука): группа 'premature', когда в call['ears'] есть ухо с text (e['cut'] is not None and e['has_text']) и cut в (ep['first_pcm_t'], ep['first_pcm_t'] + chain.LINK_MAX_MS]; иначе 'stale'. Если эпизод привязан: 'premature' при ep['pcm_ms'] < 0; 'stale' при ep['pcm_ms'] > chain.FINAL_MAX_MS (15000); иначе 'valid'. 'unanswered' = число ушей с текстом (cut не None и has_text), чей cut не равен t0 ни одного эпизода. Результат: summary['groups'] = {'valid': n, 'premature': n, 'stale': n, 'unanswered': n} (все четыре ключа всегда); у каждого эпизода из списка episodes поле 'group' (для эпизодов без ear он не попадает в episodes, как сейчас; поле group нужно только у тех, что в списке); summary['median_ms'], p90_ms, max_ms считать ТОЛЬКО по эпизодам группы valid; остальные поля summary и формат отчёта не менять. Идёт после ROW-U167.v1 (файл latency_chain). Пример теста: эпизоды 2020 мс после конца речи (valid), звук за 480 мс ДО конца речи (premature), звук через 15 020 мс после (stale), ухо с текстом без звука (unanswered) -> groups 1/1/1/1, median_ms 2020. ТЕСТ: tests/verify/call_report/test_v_U167.py вместе с китом latency_chain_kit.py той же папки (исполнитель кладёт оба в дерево сам; кит не менять). Охранный на старом: tests/test_w9_call_report.py. Красный на claude/one 533d32419e5a: прогон verify-rows 47686540043.",
+ "testStrategy": "pytest tests/verify/call_report/test_v_U167.py - все тесты этих файлов зелёные, пропусков 0; старые тесты из keep_green остаются зелёными",
+ "affected_tests": [
+  "tests/verify/call_report/test_v_U167.py"
+ ],
+ "keep_green": [
+  "tests/test_w9_call_report.py"
+ ],
+ "old_tests": [],
+ "priority": "high",
+ "dependencies": [
+  "ROW-U167.v1"
+ ],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 6,
+ "rejected_sig": "",
+ "status": "ready"
+}
