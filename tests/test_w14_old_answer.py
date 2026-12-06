@@ -3,7 +3,7 @@ minutes cap 3 of the board) replayed on the stand: no answer of an older questio
 import pytest
 
 FLAGS = dict(kv.split(':') for kv in ('fast_text:on,local_ear:act,prompt_tempo:ear,ear_release:on,two_witnesses:on,gate_text:on,ear_command_early:on,'
-                                      'prepare_wide:on,material_pick:on,tail_guard:on,brain_short:on').split(','))
+                                      'prepare_wide:on,material_pick:on,tail_guard:on').split(','))
 
 
 def old_answers(name, seed):

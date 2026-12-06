@@ -2006,7 +2006,7 @@ def for_call(settings, controller, *, credentials=None, instructions=None, wake=
         if credentials is None and not backed:
             return None
         if resolved['text_transport'] == 'ws':      # W12 (E59.1): the socket, HTTP behind it (ws_transport.py); f2-model: warmed with the BRAIN the jobs send, one socket kept ready beside a job
-            primed = _optional('brain_short', lambda: __import__(__package__ + '.brain_short', fromlist=['SHORT_POLICY']).SHORT_POLICY) if resolved['brain_short'] == 'on' else None
+            primed = _optional('brain_short', lambda: __import__(__package__ + '.brain_short', fromlist=['SHORT_POLICY']).SHORT_POLICY)
             stream = _optional('ws_transport', lambda: __import__(__package__ + '.ws_transport', fromlist=['ws_stream']).ws_stream(credentials, instructions=primed or BRAIN_POLICY, ready=WS_READY))
         stream = stream or (codex_stream(credentials) if credentials is not None else None)
         if backed:      # reserve_text: the same job over a second road when the first refuses before its first word
@@ -2015,8 +2015,7 @@ def for_call(settings, controller, *, credentials=None, instructions=None, wake=
             return None
 
     instructions, history = instructions or (lambda: BRAIN_POLICY), controller.fast_exchanges
-    if resolved['brain_short'] == 'on':       # w10 item 13 (w9-brain N117/N118): the short BRAIN, substance first, and 3 exchanges of 200 chars
-        instructions, history = _optional('brain_short', lambda: (_short_brain(instructions), _short_history(history))) or (instructions, history)
+    instructions, history = _optional('brain_short', lambda: (_short_brain(instructions), _short_history(history))) or (instructions, history)
     channel = FastText(stream, instructions=instructions, history=history, in_play=controller.fast_in_play, clock=clock, wake=wake,
                        strip=lambda text: strip_fillers(text, controller.settings), report=report, ear_ended=lambda: controller.ear_ended,
                        cloud_silent=lambda: controller.source_segment_id is None)

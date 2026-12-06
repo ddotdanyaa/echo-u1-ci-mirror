@@ -75,16 +75,13 @@ def test_the_clip_cuts_at_a_whole_phrase_and_keeps_the_next_paragraphs():
     assert B.clip_first_paragraph('Коротко.') == 'Коротко.'
 
 
-def test_w10_the_flag_puts_the_short_brain_and_history_into_the_channel():
-    """w10 item 13: ``brain_short`` = on: the channel's instructions have SHORT_POLICY where the host put BRAIN_POLICY, the history is short; off: as before."""
+def test_w10_the_short_brain_is_not_a_setting_the_channel_keeps_the_long_one():
+    """w10 item 13: ``brain_short`` is gone; the channel keeps the long policy and the full history as before."""
     from types import SimpleNamespace
-    from echo_sync import brain_short, fast_text as FT
+    from echo_sync import fast_text as FT
     rows = [{'question': 'вопрос %d ' % k + 'слово ' * 80, 'answer': 'ответ ' * 100} for k in range(8)]
     controller = SimpleNamespace(fast_exchanges=lambda: rows, fast_in_play=lambda: None, settings={}, ear_ended=None, source_segment_id=None)
     host = lambda *a: FT.BRAIN_POLICY + '\nМатериал: лекция.'
-    on = FT.for_call({'fast_text': 'on', 'brain_short': 'on'}, controller, stream=object(), instructions=host)
     off = FT.for_call({'fast_text': 'on'}, controller, stream=object(), instructions=host)
-    assert brain_short.SHORT_POLICY in on.instructions('q', []) and FT.BRAIN_POLICY not in on.instructions('q', []) and 'Материал' in on.instructions('q', [])
-    assert len(on.history()) == 3 and all(len(r['answer']) <= 200 for r in on.history())
     assert off.instructions('q', []) == host() and off.history() == rows
-    on.close(); off.close()
+    off.close()

@@ -40,10 +40,6 @@ def test_b_short_brain_and_short_history_go_to_the_model(tmp_path, monkeypatch):
     check_brain(*brain_scene(tmp_path, monkeypatch))
 
 
-def test_b_short_brain_and_short_history_go_to_the_model_with_the_key_on(tmp_path, monkeypatch):
-    check_brain(*brain_scene(tmp_path, monkeypatch, brain_short='on'))
-
-
 def test_the_scene_itself_is_sound_the_model_gets_every_question_and_the_long_text_is_there(tmp_path, monkeypatch):
     first, answers = brain_scene(tmp_path, monkeypatch)
     assert 'Ты суфлёр' in first and 'Первые слова' in first and answers, (len(first), answers)

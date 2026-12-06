@@ -135,7 +135,7 @@ DEFAULTS = {
     'bank_rejoin': 'off',            # "off" | "on": U21-S5 (C3, C4), the ranked path joins a word the ear tore in two ("стимулиру ющая", REJOIN_MAX joins) and ranks the part after a self-correction when the question holds a word the bank never heard; not measured on the laptop
     'bank_cover_min': 0.6,           # 0..1: U21-S8 (C5, measure only), the share of the heard words (by IDF) a bank entry must hold; 0.6 = as it was; lower only after a measured run; not measured on the laptop
     'bank_rival_weight': 1.0,        # 0..1: U21-S6 (C2), how much the second best bank entry counts against the best in the margin (RANK_GAP); 1.0 = all of it, as it was; fitted on the dev half, grid 0, 0.2, 0.3, 0.45, 0.6; not measured on the laptop
-    'brain_short': 'off',            # "off" | "on": w9-brain, the short BRAIN (brain_short.SHORT_POLICY, substance first) and a short history; needs fast_text on. Not measured on the model
+
     # --- only the controlled route (w8-donors N74, w10 item 11): «стоп»/«подожди» acts on the ear's text so far (ear_command.py), not after the end of the utterance. Needs fast_text on and local_ear "act".
     'ear_command_early': 'off',      # "off" | "on"
     'instant_bank_file': '',         # path of the bank (JSON list {q, alt, core, answer, source, subject, trust}), outside the repository
@@ -451,7 +451,7 @@ def resolve(raw=None):
         pick(flag, _choice(raw.get(flag, d[flag]), d[flag], ('off', 'on')))
     pick('bank_rival_weight', _number(raw.get('bank_rival_weight', d['bank_rival_weight']), d['bank_rival_weight'], 0.0, 1.0, integer=False))
     pick('bank_cover_min', _number(raw.get('bank_cover_min', d['bank_cover_min']), d['bank_cover_min'], 0.0, 1.0, integer=False))
-    pick('brain_short', _choice(raw.get('brain_short', d['brain_short']), d['brain_short'], ('off', 'on')))
+
     pick('gate_text', _choice(raw.get('gate_text', d['gate_text']), d['gate_text'], ('off', 'on')))
     pick('two_witnesses', _choice(raw.get('two_witnesses', d['two_witnesses']), d['two_witnesses'], ('off', 'on')))
     if out['fast_text'] != 'on' or out['local_ear'] != 'act':
