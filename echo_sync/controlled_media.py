@@ -65,6 +65,39 @@ def detect_sapi_state():
     return NO_SAPI_STATE
 
 
+IGNORED = "ignored"
+STOP = "stop"
+
+
+class CommandContext:
+    """ROW-E42.1.2: the command context that owns ``whole_speech_boundary``."""
+
+    def __init__(self):
+        self.ear_silence = False
+        self.partial_in_flight = False
+        self.question_start = False
+        self.output_muted = False
+
+    def whole_speech_boundary(self):
+        """ROW-E42.1.2: a command is accepted only on a whole-speech boundary:
+        the ear-silence flag is set AND no partial utterance is in flight."""
+        return self.ear_silence and not self.partial_in_flight
+
+
+def on_command(ctx, command):
+    """ROW-E42.1.2: a command arriving outside a whole-speech boundary is
+    IGNORED (playback continues). 'подождите' at question start is never a stop."""
+    text = str(command or "").strip()
+    if ctx.question_start and text == "подождите":
+        return IGNORED
+    if not ctx.whole_speech_boundary():
+        return IGNORED
+    if text == "[стоп]":
+        ctx.output_muted = True
+        return STOP
+    return IGNORED
+
+
 def for_call(settings, controller, *, clock=None):
     """ROW-E43.3 wire-test entry: a real controller for one call."""
     return ControlledMedia.for_call(settings, controller, clock=clock)
