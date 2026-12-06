@@ -5,6 +5,8 @@
 # E78.2.4: 8901 тест, срез). Поэтому из отбора вычитаются тесты, упавшие в базе (таблица test_execution, failed=1),
 # и соседи идут по именам тестов, а не целыми файлами.
 # Вход: T (папка с venv vt), W (рабочая папка), TMD (папка данных testmon). Выход: REG (команда соседей), NBPY.
+# NB_FROM (необязательно): коммит, от которого считать правку, когда она уже в коммитах (trunk-ci: пачка Trunk против
+# claude/one). Без него правка - незакоммиченные изменения рабочей копии (исполнитель gh-aw).
 NBPY=python
 REG=(python -m pytest -q -p no:cacheprovider --timeout=120 -o timeout_func_only=true tests/registry)
 nb_f() { grep -oE '^(FAILED|ERROR) [^ ]+' "$1" | sed -E 's/\[.*//' | sort -u; }
@@ -20,7 +22,9 @@ pick_nb() {
   # Дифф карточки (через временный индекс, рабочий индекс не трогается) накладывается на base во временной копии дерева.
   local base=${TMKEY:-} wt="$W/tmwt" here=.; base=${base#testmon-}
   if [ -n "$base" ] && git cat-file -e "$base^{commit}" 2>/dev/null; then
-    rm -f "$W/idx"; GIT_INDEX_FILE="$W/idx" git read-tree HEAD && GIT_INDEX_FILE="$W/idx" git add -A . && GIT_INDEX_FILE="$W/idx" git diff --cached --binary HEAD > "$W/card.diff"
+    rm -f "$W/idx"
+    if [ -n "${NB_FROM:-}" ]; then git diff --binary "$NB_FROM" HEAD > "$W/card.diff"
+    else GIT_INDEX_FILE="$W/idx" git read-tree HEAD && GIT_INDEX_FILE="$W/idx" git add -A . && GIT_INDEX_FILE="$W/idx" git diff --cached --binary HEAD > "$W/card.diff"; fi
     git worktree remove --force "$wt" 2>/dev/null; rm -rf "$wt"
     if git worktree add -q --detach "$wt" "$base" 2>/dev/null && git -C "$wt" apply --whitespace=nowarn "$W/card.diff" 2>"$W/apply.txt"; then here="$wt"
     else echo "testmon: дифф карточки не лёг на ${base:0:8} ($(head -c 120 "$W/apply.txt")) - отбор по текущему дереву"; fi
@@ -37,7 +41,11 @@ pick_nb() {
   # тесты, добавленные слияниями после base, testmon не знает - целиком (кроме roads и g3, как выше)
   [ "$here" = . ] || git diff --name-only --diff-filter=A "$base" HEAD -- 'tests/*.py' | grep -E '/test_[^/]*\.py$' | grep -vE 'test_roads_lock|test_g3_matrix' >> "$W/nb.txt"
   # новый модуль пакета testmon не видит (06.12: PR 118 voice_owner.py - пачка Trunk красная на test_u20_timer_policy)
-  git status --porcelain -- echo_sync | grep -qE '^(\?\?|A )' && git grep -lE 'unscanned_modules|walk_packages|iter_modules|rglob\(|os\.walk' -- 'tests/test_*.py' >> "$W/nb.txt"
+  local newmod
+  if [ -n "${NB_FROM:-}" ]; then newmod=$(git diff --name-only --diff-filter=A "$NB_FROM" HEAD -- echo_sync || true)
+  else newmod=$(git status --porcelain -- echo_sync | grep -E '^(\?\?|A )' || true); fi
+  [ -n "$newmod" ] && git grep -lE 'unscanned_modules|walk_packages|iter_modules|rglob\(|os\.walk' -- 'tests/test_*.py' >> "$W/nb.txt"
+  sort -u -o "$W/nb.txt" "$W/nb.txt"
   echo "testmon: $(grep -m1 -oE 'changed files: .{0,160}' "$W/tm.txt"); отобрано $(wc -l < "$W/sel.txt"), упавших в базе $(wc -l < "$W/fail0.txt"), к прогону $(wc -l < "$W/nb.txt")"
   NBPY="$T/vt/bin/python"
   if [ -s "$W/nb.txt" ]; then REG=(timeout -s INT -k 30 480 "$NBPY" -m pytest -q -p no:cacheprovider -n auto --timeout=120 -o timeout_func_only=true "@$W/nb.txt")
