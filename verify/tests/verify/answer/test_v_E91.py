@@ -46,11 +46,11 @@ def test_an_article_is_said_word_for_word_with_no_job_of_the_model(call, base):
 def test_after_the_next_the_portion_goes_on_in_the_same_text(call, base):
     rig = call(**LIVE_RULES)
     say(rig, 'u1', ASKED)
-    rig.pump(2.0)
+    rig.pump(0.3)           # inside the wait of the auto repeat: the second cue below is the answer to «дальше», not a repeat
     want = words(lb.lookup(ASKED, today='2026-11-05'))
     first = rig.cues()[0].text
     say(rig, 'u2', 'дальше')
-    rig.pump(0.5)
+    rig.pump(0.3)
     assert len(rig.cues()) >= 2, 'the next portion is said after «дальше»'
     got = words(first) + words(rig.cues()[1].text)
     assert got == want[:len(got)], ('the second portion goes on in the text of the base', got, want[:len(got)])
