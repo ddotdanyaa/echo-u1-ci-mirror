@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E73.3.2",
+ "source_row": "E73",
+ "row_priority": "P1",
+ "order": 71,
+ "title": "Проверить зелёный результат обоих тестов в облаке",
+ "description": "Убедиться, что оба теста тест-стража E73 зелёные в облачном прогоне w5/V2: test_replay_fifteenth_count_has_answer и test_volatile_data_still_not_found.",
+ "details": "Открыть результат облачного прогона w5/V2 (хэш 1dd420bc) и assert cloud_green('test_v_E73'): оба теста имеют статус passed. Если любой тест красный или нестабилен — остановить выполнение и зафиксировать фактический вывод для диагностики.",
+ "testStrategy": "tests/verify/question/test_v_E73.py::test_replay_fifteenth_count_has_answer и tests/verify/question/test_v_E73.py::test_volatile_data_still_not_found — оба зелёные в облачном прогоне w5/V2 (1dd420bc).",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Закрыть тест-страж E73 облачным прогоном и сверить коммит",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

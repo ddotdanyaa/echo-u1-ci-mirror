@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-E55.1.2.1",
+ "source_row": "E55.1",
+ "row_priority": "P1",
+ "order": 80,
+ "title": "Add per-job stream handle and socket refcount in _renew",
+ "description": "Modify echo_sync/client.py::_renew(client) so that under prepare_wide=on each job on the same client gets its own stream handle instead of sharing one socket/stream. Introduce a per-client socket reference counter incremented on each job attach and decremented on job close.",
+ "details": "In _renew, when prepare_wide is on and a second job is attached to the same client, allocate a new stream handle for that job while sharing the underlying socket; store a refcount dict keyed by client (e.g. _client_socket_refs[client] = n). Increment on attach, keep the existing cold-TLS path for the second concurrent job (H7 п.3-5) untouched so a torn socket is never silently reused. Add a helper _other_job_mid_answer(client) that scans active jobs on the client for an in-flight response.",
+ "testStrategy": "Unit test: attach two jobs to one client with prepare_wide=on, assert each job has a distinct stream handle and _client_socket_refs[client]==2; close one job and assert refcount drops to 1 and the socket is still open.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Fix _renew(client) double-job tear on one client under prepare_wide=on",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

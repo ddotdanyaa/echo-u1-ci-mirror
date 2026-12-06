@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-W02.3.4",
+ "source_row": "W02",
+ "row_priority": "P0",
+ "order": 16,
+ "title": "Integrate and verify end-to-end chain verification in test suite",
+ "description": "Wire the runner into tests/test_i11_chain.py to assert full end-to-end provenance verification.",
+ "details": "Integrate and run tests/test_i11_chain.py::test_backlog_register_chain_full_provenance to confirm that backlog_register.py --chain succeeds end-to-end for 42 tasks.",
+ "testStrategy": "Run pytest tests/test_i11_chain.py::test_backlog_register_chain_full_provenance and assert test turns green with exit code 0.",
+ "priority": "high",
+ "dependencies": [
+  "3"
+ ],
+ "parent_task": "Implement tools/backlog_register.py --chain CLI runner and cloud-run verification",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

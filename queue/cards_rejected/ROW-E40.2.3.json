@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E40.2.3",
+ "source_row": "E40",
+ "row_priority": "P1",
+ "order": 35,
+ "title": "Insert mid-flow question hook with return_to_thought",
+ "description": "After the first portion, accept one question, answer it, then call return_to_thought() to resume the material plan, then continue emitting remaining portions.",
+ "details": "Inside the portion loop, after the first portion is emitted, check question_detected(). If a question is found, answer(question), call return_to_thought(), and continue the loop to emit the remaining portions. Only one mid-flow question is required by the row. Ensure the hook is inside the flag-gated no-mode branch so the OFF path stays unchanged.",
+ "testStrategy": "tests/registry/test_fn_3_11b.py::test_nomode_material_flow feeds a mid-flow question after the first portion and asserts the answer is emitted, return_to_thought fires, and remaining portions plus ACK follow; GREEN once all are observed.",
+ "priority": "high",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": "Minimal prepared_speech per D-3: no-mode material -> plan=material -> portions -> ACK, mid question, return",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

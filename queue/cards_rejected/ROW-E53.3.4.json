@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E53.3.4",
+ "source_row": "E53",
+ "row_priority": "P1",
+ "order": 59,
+ "title": "Refresh r5/V4.md report and mark P w6 as run / 'воспроизведено'",
+ "description": "Write/refresh отчёт r5/V4.md with the N=2+ LATENCY_BASELINE numbers and the new ≤0.5 s portion-after-ACK result, then mark P w6 as run so 'воспроизведено' is confirmed and P w6 is no longer un-run.",
+ "details": "Update r5/V4.md to include N=2+ LATENCY_BASELINE measurements and the new ≤0.5 s portion-after-ACK value (baseline was 1259 ms on 01.11). State that the cloud run for w5/V4 c7ccaa51 is confirmed and the guard test d593f6f8 is green. Mark P w6 as run and 'воспроизведено' confirmed. Do not alter guard-test ID semantics.",
+ "testStrategy": "r5/V4.md contains N=2+ LATENCY_BASELINE numbers, the ≤0.5 s portion-after-ACK result, the confirmed w5/V4 c7ccaa51 cloud run reference, and an explicit 'воспроизведено' confirmation with P w6 marked as run.",
+ "priority": "medium",
+ "dependencies": [
+  "2",
+  "3"
+ ],
+ "parent_task": "Close the sync17.11 guard test and confirm cloud run / reproduction for w5/V4",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

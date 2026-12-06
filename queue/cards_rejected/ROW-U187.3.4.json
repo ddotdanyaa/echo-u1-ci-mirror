@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-U187.3.4",
+ "source_row": "U187",
+ "row_priority": "",
+ "order": 147,
+ "title": "Record the 15–16.11 secret-removal remediation note in the acceptance record",
+ "description": "Add a short note (e.g. in r5/I14.md or the row's acceptance record) stating that the 15–16.11 removal of leftover passwords/secrets was applied, satisfying the acceptance 'исправление убранных секретов 15–16.11 упомянуто' without proving completion.",
+ "details": "Edit r5/I14.md (or the row's acceptance record) and append a concise sentence noting that the 15–16.11 remediation removing leftover passwords/secrets was applied; the row only requires the mention, not proof of completion. Preserve existing owner-word references exactly as-is (⟦OWNER_WORDS.md:N⟧) — do not rewrite or renumber them. Keep the note adjacent to the Task 3 acceptance entry so reviewers can find it.",
+ "testStrategy": "Grep the acceptance record for the 15–16.11 remediation mention and assert the string is present; verify ⟦OWNER_WORDS.md:N⟧ references are byte-identical to before the edit (diff check).",
+ "priority": "medium",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": "Wire the secret scanner into the pre-push hook and record the 15–16.11 remediation note",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

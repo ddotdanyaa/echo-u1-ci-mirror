@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-U180.3.1",
+ "source_row": "U180",
+ "row_priority": "",
+ "order": 144,
+ "title": "Implement has_verifiable_link predicate for chain requirements",
+ "description": "Add a function that determines whether a single requirement has at least one verifiable link (ID + commit + test mention + cloud pass where applicable).",
+ "details": "Implement has_verifiable_link(r) in the chain script: return True only when the requirement carries a non-empty ID, a commit reference, a resolved test mention (tests/…, *.py, echo_sync/, ControlledMedia), and — when the requirement is cloud-gated — a recorded cloud-pass artifact under tmp/artifacts keyed by ID. Return False otherwise. Keep the predicate pure and unit-testable.",
+ "testStrategy": "tests/test_i11_chain.py::test_has_verifiable_link_true_when_all_parts_present and test_has_verifiable_link_false_when_any_part_missing — fixture with full vs. partial link data; red before the predicate exists, green after it returns the correct boolean.",
+ "priority": "medium",
+ "dependencies": [],
+ "parent_task": "Wire acceptance to r5/I11.md and cloud-run gate for [sync17.11]",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

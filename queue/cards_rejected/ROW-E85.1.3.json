@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E85.1.3",
+ "source_row": "E85",
+ "row_priority": "P1",
+ "order": 77,
+ "title": "Make E21 fire first aid on the question without waiting for an answer",
+ "description": "Change the E21 question path so the first-aid response fires immediately when the question chunk arrives, without blocking on an answer from ControlledMedia.",
+ "details": "In the E21 scene transition that handles the question chunk, remove the await/answer-wait step before dispatching the first-aid response. The scene should act on question detection (event-driven) rather than on an answer future. Keep the response inside the expected time window defined by the test. Do not alter the owner-word metadata links. After this change the full pseudo-code test should pass: chatter produces no 'Не нашёл', the question chunk triggers first_aid_fired(), and did_not_wait_for_answer() is true.",
+ "testStrategy": "Run the full test_scene_90s_no_question_then_question: after controlled_media.feed(question_chunk()) assert scene.first_aid_fired() within the expected window and scene.did_not_wait_for_answer() is True; also verify no answer-future is pending on the scene object.",
+ "priority": "high",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": "Implement E85 90s no-question scene in E21 with real ControlledMedia",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

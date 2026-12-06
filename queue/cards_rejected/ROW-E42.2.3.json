@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E42.2.3",
+ "source_row": "E42",
+ "row_priority": "P1",
+ "order": 52,
+ "title": "Wire the replay suite into the release pipeline at node 9р (A1-Р)",
+ "description": "Add the release wiring so the test_v_E42.py replay suite runs as part of the release pipeline at node 9р (A1-Р: реплеи в выпуске), ensuring the acceptance criterion is enforced on every release.",
+ "details": "Edit the release pipeline configuration (the node 9р / A1-Р entry) to add a step that invokes pytest on tests/verify/kind_b/test_v_E42.py (and the collected fixtures from subtask 1). Wire it as a required gate: the release cannot proceed if any replay case fails. Reference the existing branch H6 п.5 (27c11f6) and integ-c15 wiring patterns so the new step follows the established release-step conventions. Add a short comment in the pipeline config citing the acceptance criterion 'реплеи с реальными кусками final' and the row it satisfies.",
+ "testStrategy": "Trigger a dry-run of the release pipeline in CI and confirm the node 9р step executes test_v_E42.py against the real fixtures; a deliberately broken replay fixture causes the release gate to block.",
+ "priority": "high",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": "Add replay acceptance tests with real final chunks and cloud-run evidence",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

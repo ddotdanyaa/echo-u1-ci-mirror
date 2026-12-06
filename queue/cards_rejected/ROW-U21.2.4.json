@@ -1,0 +1,21 @@
+{
+ "card_id": "ROW-U21.2.4",
+ "source_row": "U21",
+ "row_priority": "",
+ "order": 121,
+ "title": "Confirm no KB file edits and sync17.11 data untouched",
+ "description": "Verify that the fix introduces zero edits to KB files (sync17.11) and that all changes are confined to echo_sync/ scoring/classification code and tests, with the 42-journal сверка decisions unchanged.",
+ "details": "Run a diff of the KB directory (sync17.11 data) against the pre-task baseline; assert no files changed. Confirm the only modified paths are echo_sync/match.py (or ControlledMedia scorer), the S1 classification site, and test files. Re-run the 42-journal сверка and assert the decisions JSON is byte-identical to the pre-fix snapshot, with only additional log lines present.",
+ "testStrategy": "git diff of KB/sync17.11 tree must be empty; git diff of echo_sync/ must contain only the threshold >= change and S1 reclassification. 42-journal decisions JSON checksum must match pre-fix snapshot.",
+ "priority": "high",
+ "dependencies": [
+  "1",
+  "2",
+  "3"
+ ],
+ "parent_task": "Fix S8 threshold: question must hit at 0.45 and S4 S1 6→5",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

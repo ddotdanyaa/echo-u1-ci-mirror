@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-E13.2.1",
+ "source_row": "E13",
+ "row_priority": "P1",
+ "order": 42,
+ "title": "Add missing-tail detection query in playback-start path",
+ "description": "In echo_sync/ playback-start entry, after the replay window is set to 1s, query ControlledMedia.expected_tail(state.cursor) and compare it against state.local_tail to detect a missing/stuck tail at the portion boundary.",
+ "details": "Locate the on_playback_start function in echo_sync/player.py or echo_sync/control.py. Immediately after state.replay_window = 1.0, insert a call to ControlledMedia.expected_tail(state.cursor) and store the result as expected_tail. Add a boolean flag state.tail_missing = (state.local_tail != expected_tail). Use the real ControlledMedia instance already wired in the module — do not introduce a mock or a new interface. Keep the change confined to this function; do not add background watchers.",
+ "testStrategy": "Unit-test the detection branch: construct a state whose local_tail differs from ControlledMedia.expected_tail and assert state.tail_missing becomes True; construct a matching state and assert it stays False. Run against real ControlledMedia.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Implement missing-tail recovery at playback start (stuck-tail)",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

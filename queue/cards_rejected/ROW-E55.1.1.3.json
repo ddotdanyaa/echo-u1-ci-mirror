@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E55.1.1.3",
+ "source_row": "E55.1",
+ "row_priority": "P1",
+ "order": 80,
+ "title": "Add journal reader helper read_counters(line_id, event)",
+ "description": "Add a small journal reader helper echo_sync/journal.py::read_counters(line_id, event) that returns counts for a given time window. It must filter journal records by line_id and event name and support an optional time window parameter.",
+ "details": "Create echo_sync/journal.py with function read_counters(line_id, event, window=None) that parses the structured journal records emitted by subtasks 1 and 2, filters by line_id and event, optionally by time window, and returns an integer count. Handle missing journal file gracefully returning 0.",
+ "testStrategy": "Unit test: write sample journal records, call read_counters for cancel_new_job and new_connection with and without time window, assert correct counts; empty journal returns 0.",
+ "priority": "high",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": "Instrument H7 counters for cancel-with-new-job and new-connection events on prepare_wide=on",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

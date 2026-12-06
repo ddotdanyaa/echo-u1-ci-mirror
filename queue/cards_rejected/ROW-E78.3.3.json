@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E78.3.3",
+ "source_row": "E78",
+ "row_priority": "P1",
+ "order": 73,
+ "title": "Включить тень near_voice (w5-near) в режиме shadow",
+ "description": "Добавить сбор near_voice в режиме shadow: логирует решение near_voice_decision, но не меняет аудиовыход ControlledMedia и не влияет на активный путь.",
+ "details": "В echo_sync/ добавить shadow-модуль near_voice_shadow.py с функцией shadow(near_voice_frame), которая вызывает сбор доказательств w5-near, пишет log(near_voice_decision) и возвращает current_output без изменений. Псевдокод: if shadow(near_voice): log(near_voice_decision); return current_output. Интегрировать вызов в сцену scene_E78 после decide_gate_strategy, до аудиовыхода. Ссылки владельца оставить как есть: ⟦OWNER_WORDS.md:N⟧.",
+ "testStrategy": "tests/verify/kind_b/test_v_E78.py::test_scene_E78_limits_and_shadow — проверить, что near_voice решения пишутся в лог, а аудиовыход ControlledMedia остаётся неизменным при включённой тени.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Сцена решения и ограничение ожидания слушателя (2,5 с / 30 с) с тенью near_voice",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

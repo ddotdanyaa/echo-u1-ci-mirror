@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E54.2.4",
+ "source_row": "E54",
+ "row_priority": "P1",
+ "order": 60,
+ "title": "Persist run artefacts to bank D in Ц2б",
+ "description": "Persist the 4-pass run artefacts to bank D in Ц2б using the same writer the other banks use, so the Ж2м node step results are stored alongside existing bank outputs.",
+ "details": "Reuse the existing bank writer (the one used for banks A/B/C) to write pass artefacts into bank D under Ц2б; confirm the writer is invoked once per pass and that bank D records are retrievable after the run.",
+ "testStrategy": "After the 4 passes, assert bank D in Ц2б contains exactly 4 pass artefacts with matching pass ids and that the same writer class was used as for the other banks.",
+ "priority": "high",
+ "dependencies": [
+  "3"
+ ],
+ "parent_task": "Wire A4 pair prompt_tempo=ear right after E39 on the same fingerprint 2 (node Ж2м, Р-44)",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

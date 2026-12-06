@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E53.2.3",
+ "source_row": "E53",
+ "row_priority": "P1",
+ "order": 59,
+ "title": "Emit E53_portion_after_causal_ack_ms into passport row and hook into E39 flow",
+ "description": "Emit the measured value into the passport as its own separate line passport['E53_portion_after_causal_ack_ms'] = measured, and hook the second-ear act into E39's flow as the 'Следующее действие' requires (включить в E39).",
+ "details": "In on_causal_ack, after measuring, set cm.passport['E53_portion_after_causal_ack_ms'] = measured so it appears as a distinct row in the passport (отдельная строка в паспорте). Register the handler/branch in the E39 flow step so the 'Следующее действие' wiring is satisfied. Verify the passport key is present and separate from any first-aid passport entry.",
+ "testStrategy": "After a causal ACK, assert passport contains key 'E53_portion_after_causal_ack_ms' with a numeric value ≤ 500 and that no first-aid key is overwritten; run the E39 flow path to confirm the hook is reachable.",
+ "priority": "high",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": "Implement 'next portion after causal ACK ≤0.5s' measure (second-ear act) separate from first-aid",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

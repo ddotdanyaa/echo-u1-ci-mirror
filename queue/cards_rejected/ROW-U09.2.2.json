@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-U09.2.2",
+ "source_row": "U09",
+ "row_priority": "",
+ "order": 114,
+ "title": "Перенести уникальные утверждения в test_v_U09.py при расхождении",
+ "description": "Если утверждения различаются, добавить уникальные утверждения из дубля в канонический файл.",
+ "details": "Если шаг 1 выявил уникальные утверждения в test_ux_call_trace_host.py, аккуратно перенести их в tests/verify/route/test_v_U09.py (сохраняя стиль, импорты и фикстуры). Если утверждения идентичны — шаг пропускается, оставить A без изменений.",
+ "testStrategy": "pytest tests/verify/route/test_v_U09.py — все перенесённые утверждения исполняются и не падают на фикстурах.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Устранить дубль test_ux_call_trace_host.py и связать с guard U09",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-H31-06.3.4",
+ "source_row": "H31-06",
+ "row_priority": "P1",
+ "order": 96,
+ "title": "Bisect new reds against task 2 history-tail change and record result",
+ "description": "If any new red appears, bisect against the history-tail change in task 2 and revert only the offending part; then record the result against the sync17.11 duplicate R4 note so the дубль R4 can be closed once green.",
+ "details": "On a new red, use git bisect or equivalent against the task 2 history-tail commit range to isolate the offending change, revert only that part, and re-run the w6 Q set to confirm the red is gone. Finally update the sync17.11 duplicate R4 note with the verification outcome (green/xfail/no-new-reds) so the дубль R4 can be closed.",
+ "testStrategy": "After bisect/revert, re-run the w6 Q set: the previously new red must be gone, d06 stays green, n2_d11 stays xfail, and the recorded result in the sync17.11 R4 note matches the final suite state.",
+ "priority": "medium",
+ "dependencies": [
+  "2",
+  "3"
+ ],
+ "parent_task": "Verify w6 Q regression set and confirm no new reds (R4/H31-06/H31-07)",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

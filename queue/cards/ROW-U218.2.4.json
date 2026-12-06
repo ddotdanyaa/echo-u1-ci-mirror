@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-U218.2.4",
+ "source_row": "U218",
+ "row_priority": "",
+ "order": 153,
+ "title": "Write single-SHA table into r5/I4.md and verify no new owner-wave marker",
+ "description": "Write the rendered old/new table into the r5/I4.md record, confirm it contains exactly one SHA and no new owner-driven wave marker, and gate the next wave on its existence.",
+ "details": "Append or update r5/I4.md with the 'scenario / old / new / fixed-remaining-new' table from subtask 3. Validate the file contains a single SHA value (no second SHA column) and no owner-wave marker. Record the ROW-U218 constraint explicitly: no new owner-driven wave may start until this table exists.",
+ "testStrategy": "tests/test_i4_build_compare.py::test_cloud_table_has_one_sha_and_no_new_wave — red before r5/I4.md exists or contains multiple SHAs / a new owner-wave marker; green after the file holds a single-SHA table with fixed/remaining/new columns and no owner-wave marker.",
+ "priority": "high",
+ "dependencies": [
+  "3"
+ ],
+ "parent_task": "Run cloud replay archive on one SHA and produce old/new table",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

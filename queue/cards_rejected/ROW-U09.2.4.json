@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-U09.2.4",
+ "source_row": "U09",
+ "row_priority": "",
+ "order": 114,
+ "title": "Обновить guard/маркер 523e79d на единственный файл",
+ "description": "Привязать guard 523e79d к tests/verify/route/test_v_U09.py как единственному каноническому файлу.",
+ "details": "Найти определение guard/маркера 523e79d (конфиг состояния строки, ⟦r6/H.md⟧ при необходимости) и заменить целевой путь на tests/verify/route/test_v_U09.py. Убедиться, что guard резолвится в существующий файл после удаления дубля.",
+ "testStrategy": "Проверка резолвинга: guard 523e79d указывает на существующий tests/verify/route/test_v_U09.py; тест test_no_duplicate_ux_call_trace зелёный.",
+ "priority": "medium",
+ "dependencies": [
+  "3"
+ ],
+ "parent_task": "Устранить дубль test_ux_call_trace_host.py и связать с guard U09",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

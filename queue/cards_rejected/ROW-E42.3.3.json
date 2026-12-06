@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E42.3.3",
+ "source_row": "E42",
+ "row_priority": "P1",
+ "order": 52,
+ "title": "Flip row state in BACKLOG_ECHO.md:1167 to releasable",
+ "description": "Update the row state at BACKLOG_ECHO.md:1167 from 'блокер · не выложено' to 'реализовано · готово к выкладке' once the cloud run from task 2 is green.",
+ "details": "After the cloud run produced by task 2 reports green, open BACKLOG_ECHO.md at line 1167 and change the row state from 'блокер · не выложено' to 'реализовано · готово к выкладке'. Do not flip the state before the cloud run is confirmed green — the row must reflect verified evidence, not intent. Confirm the surrounding row fields (task id E42, branch integ-c15) are untouched.",
+ "testStrategy": "Manual check: BACKLOG_ECHO.md:1167 reads 'реализовано · готово к выкладке' and the cloud-run artifact from task 2 is green. Negative check: if the cloud run is red, the row must still read 'блокер · не выложено'.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": "Close the wave-4 regression evidence and mark E42 unblocked for release",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

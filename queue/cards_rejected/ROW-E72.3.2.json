@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E72.3.2",
+ "source_row": "E72",
+ "row_priority": "P1",
+ "order": 70,
+ "title": "Re-run real-call replay 10:27 and verify confirmation is present",
+ "description": "Re-execute the real-call replay r5/V1b.md at 10:27 and confirm it now shows confirmation where it previously had 'подтверждения не имеет', with the event order job asked then answer spoken.",
+ "details": "Load the replay fixture r5/V1b.md and run the 10:27 real-call scenario against the fixed branch. Assert the replay output contains a confirmation marker (no longer 'подтверждения не имеет'). Verify the event order: the job is asked first, then the answer is spoken, and the 9р ahead timing holds. Capture the replay log and a diff against the pre-fix replay output showing the confirmation line added.",
+ "testStrategy": "Compare the new replay log with the pre-fix log: the only expected change is the added confirmation at 10:27 with correct event order. A replay that still lacks confirmation fails this subtask.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Close the E72 evidence chain: cloud run, replay confirmation, and ID closure",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

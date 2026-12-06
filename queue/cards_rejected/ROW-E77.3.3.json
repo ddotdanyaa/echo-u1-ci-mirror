@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E77.3.3",
+ "source_row": "E77",
+ "row_priority": "P1",
+ "order": 72,
+ "title": "Trigger the cloud run on w5/V4 (c7ccaa51) and confirm 'воспроизведено' for P w6",
+ "description": "Trigger the cloud run on w5/V4 at commit c7ccaa51 and confirm the run reproduces the expected behaviour ('воспроизведено') for P w6.",
+ "details": "Using the reconciled guard test and the active Ж2м pair, trigger the cloud run on w5/V4 (c7ccaa51). Monitor the run output and confirm the 'воспроизведено' marker for P w6 is present. Capture the cloud run link for the report update in the next subtask.",
+ "testStrategy": "Inspect the cloud run logs/artifacts for the 'воспроизведено' marker for P w6; assert the run completes on w5/V4 c7ccaa51 with the guard test green.",
+ "priority": "medium",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": "Pair prompt_tempo=ear (Ж2м) and reconcile the E77 guard test with cloud run and report r5/V4.md",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-E53.1.1",
+ "source_row": "E53",
+ "row_priority": "P1",
+ "order": 59,
+ "title": "Locate test_v_E53.py and ControlledMedia implementation",
+ "description": "Find the existing tests/verify/portion/test_v_E53.py file and the ControlledMedia class implementation under echo_sync/ that is used in production w5-flow / flow_ahead.",
+ "details": "Search the repo for tests/verify/portion/test_v_E53.py and echo_sync/ module owning the act/portion loop. Identify the exact production ControlledMedia class (not a stub/mock) and the portion/act path (the 'second ear' act) it must be wired to. Document file paths and class signatures without modifying production logic.",
+ "testStrategy": "Verify the located test file and ControlledMedia class exist and are importable; confirm the production config path (portion/act) is identifiable before wiring.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Implement real ControlledMedia-backed test harness for tests/verify/portion/test_v_E53.py",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

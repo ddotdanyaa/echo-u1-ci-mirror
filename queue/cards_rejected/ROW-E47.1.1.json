@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-E47.1.1",
+ "source_row": "E47",
+ "row_priority": "P1",
+ "order": 57,
+ "title": "Define failure codes and payload schemas for controlled injection",
+ "description": "Establish supported failure codes (2, 3, 4, 7, 9, 10, 11) and honest error response schemas in echo_sync/job_controller.py.",
+ "details": "Declare failure code mappings and construct honest failure payload structures that mirror production error reports without masking details.",
+ "testStrategy": "Unit test payload generation for failure codes 2, 3, 4, 7, 9, 10, and 11 to confirm schema compliance.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Implement controlled server job failure injection handler",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

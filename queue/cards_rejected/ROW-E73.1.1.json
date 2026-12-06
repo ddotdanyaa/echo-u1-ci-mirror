@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-E73.1.1",
+ "source_row": "E73",
+ "row_priority": "P1",
+ "order": 71,
+ "title": "Создать файл теста tests/verify/question/test_v_E73.py с импортом настоящего ControlledMedia",
+ "description": "Убедиться, что файл tests/verify/question/test_v_E73.py существует и импортирует настоящий ControlledMedia (не мок): from echo_sync.ControlledMedia import ControlledMedia. Добавить базовую структуру модуля pytest с необходимыми импортами и фикстурами, если их нет.",
+ "details": "Создать или проверить существование tests/verify/question/test_v_E73.py. В начале файла указать from echo_sync.ControlledMedia import ControlledMedia. Убедиться, что импорт не подменён моком (unittest.mock.patch, MagicMock и т.п. не используются для ControlledMedia). Проверить, что pytest собирает файл: pytest --collect-only tests/verify/question/test_v_E73.py.",
+ "testStrategy": "pytest --collect-only tests/verify/question/test_v_E73.py — файл найден, 0 тестов пока допустимо; импорт ControlledMedia резолвится без ImportError.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Настроить реплей-тест E73 на реальном ControlledMedia",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

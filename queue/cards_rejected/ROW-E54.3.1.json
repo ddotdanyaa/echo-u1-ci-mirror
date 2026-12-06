@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-E54.3.1",
+ "source_row": "E54",
+ "row_priority": "P1",
+ "order": 60,
+ "title": "Confirm guard test uses real ControlledMedia and matches PRD file",
+ "description": "Verify tests/verify/portion/test_v_E54.py runs against real ControlledMedia (not a mock) and is the exact file named in the PRD for guard ID d593f6f8.",
+ "details": "Open tests/verify/portion/test_v_E54.py, inspect fixtures and imports to confirm ControlledMedia is the real implementation (no mock/stub patches). Cross-check the file path and guard ID d593f6f8 against the PRD section that names the E54 guard. Record the confirmation in the task log.",
+ "testStrategy": "Run the guard test locally with ControlledMedia forced to real mode; assert the test imports the production ControlledMedia class and that no unittest.mock patch targets it.",
+ "priority": "medium",
+ "dependencies": [],
+ "parent_task": "Close E54 guard: verify cloud run, commit tag 'E54:', and 01 §1 'repeat over speech' not reproduced",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

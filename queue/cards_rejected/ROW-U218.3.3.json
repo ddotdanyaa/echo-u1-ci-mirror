@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-U218.3.3",
+ "source_row": "U218",
+ "row_priority": "",
+ "order": 153,
+ "title": "Apply architecture fixes in echo_sync/ for identified causes only",
+ "description": "Implement fixes in echo_sync/ code strictly for the root causes derived in subtask 2 — no speculative refactoring of unrelated code.",
+ "details": "Edit echo_sync/ modules to address each documented root cause one at a time. Keep changes minimal and scoped to the cause. Do not touch already-fixed scenarios. Preserve any ⟦OWNER_WORDS.md:N⟧ references in docs exactly as-is.",
+ "testStrategy": "After each fix, re-run flag_compare.py --table and confirm the corresponding row moves from 'remaining' to 'fixed' with zero 'new' regressions introduced.",
+ "priority": "medium",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": "Live Conduit call on the same SHA and architecture fixes only for found causes",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

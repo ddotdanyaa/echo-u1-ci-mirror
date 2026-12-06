@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-U218.2.1",
+ "source_row": "U218",
+ "row_priority": "",
+ "order": 153,
+ "title": "Submit full replay archive to cloud runner on pinned SHA",
+ "description": "Follow proposals/I4/CLOUD_PLAN.md to submit the entire replay archive to the cloud runner using the same pinned SHA from task 1, ensuring no local-only runs are performed.",
+ "details": "Read the pinned SHA from the task 1 record; construct the cloud submission payload per CLOUD_PLAN.md (archive path, build flags, trap enablement); submit via the cloud runner CLI/API and capture the submission ID and job URL. Verify the job is queued and that both old and new build selectors point at the identical SHA.",
+ "testStrategy": "Assert the cloud job record exists, references exactly one SHA, and lists both old and new build selectors; fail if any local-only run artifacts are present.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Run cloud replay archive on one SHA and produce old/new table",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

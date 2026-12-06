@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E92.1.3",
+ "source_row": "E92",
+ "row_priority": "P1",
+ "order": 90,
+ "title": "Emit structured pre-call_open log events to agent.log",
+ "description": "Route early signaling and cold start stage logs to agent.log prior to triggering call_open.",
+ "details": "Update logging pipelines in echo_sync to immediately flush startup events to agent.log so that cold start stages are observable before call_open event triggers.",
+ "testStrategy": "Verify agent.log file output during early initialization phase before call_open event emission.",
+ "priority": "high",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": "Instrument pre-call_open lifecycle logging and offer latency metrics",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-H31-11.3.1",
+ "source_row": "H31-11",
+ "row_priority": "P2",
+ "order": 108,
+ "title": "Проверить состояние w6-int3 и наличие коммита a0a24bb5",
+ "description": "Определить, содержит ли ветка w6-int3 коммит a0a24bb5 из w6/synth, и зафиксировать статус слияния обеих веток.",
+ "details": "Выполнить git merge-base --is-ancestor для проверки, является ли a0a24bb5 предком w6-int3. Аналогично проверить 015da78c (w6/fakes). Зафиксировать результат: слита ветка или нет, и какие записи присутствуют в scripts/known_red.txt для w6/fakes и w6/synth.",
+ "testStrategy": "git merge-base --is-ancestor 015da78c w6-int3 && git merge-base --is-ancestor a0a24bb5 w6-int3; вывод зафиксировать в отчёте для последующих шагов.",
+ "priority": "medium",
+ "dependencies": [],
+ "parent_task": "Закрыть не слитые w6/fakes и w6/synth правкой кода/теста и слить в w6-int3",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

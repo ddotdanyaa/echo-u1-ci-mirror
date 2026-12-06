@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-E07.2.3.1",
+ "source_row": "E07.2",
+ "row_priority": "P0",
+ "order": 26,
+ "title": "Переписать тест приёмки в tests/test_ea_input_map.py на проверку решения",
+ "description": "Заменить существующий тест, проверявший запись карты путей и списка распознавателей в журнал, на test_acceptance_map_reads_decision_or_refusal_with_reason, который проверяет чтение решения картой.",
+ "details": "Удалить проверки записи в журнал из tests/test_ea_input_map.py; добавить новый тест, вызывающий read_input_paths(trace, decision=None) и assert result.mode == 'journal_only' с assert result.reason != '' (до правки кода причина пуста — тест красный). Тест должен принимать trace с файлом и строкой ANALYSIS_20261105/11_INPUT_PATHS_MAP.md с подтверждёнными номерами строк.",
+ "testStrategy": "Запуск pytest tests/test_ea_input_map.py::test_acceptance_map_reads_decision_or_refusal_with_reason до правки кода — красный (пустая причина, карта не читает решение).",
+ "priority": "medium",
+ "dependencies": [],
+ "parent_task": "Закрыть sync17.11 корректно: карта как читатель решения либо отказ с причиной; тест приёмки проверяет решение, а не запись в журнал",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

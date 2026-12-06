@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-W02.1.2",
+ "source_row": "W02",
+ "row_priority": "P0",
+ "order": 16,
+ "title": "Implement task ID and terminal outcome validation rules",
+ "description": "Add validation logic ensuring every parsed task possesses a valid unique ID or an explicit terminal outcome.",
+ "details": "Add validation checks to tools/backlog_register.py ensuring every loaded record has either a non-empty unique identifier or an explicit recognized terminal outcome state, flagging invalid records.",
+ "testStrategy": "Execute unit tests verifying that valid records pass and records missing both an ID and terminal outcome fail validation.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Enforce strict task ID and outcome validation in backlog register tool",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

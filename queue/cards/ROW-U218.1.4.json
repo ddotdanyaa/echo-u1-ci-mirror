@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-U218.1.4",
+ "source_row": "U218",
+ "row_priority": "",
+ "order": 153,
+ "title": "Verify harness reproducibility and lock the pinned SHA in the test record",
+ "description": "Confirm the full harness is reproducible: the pinned f5d5e9c7 SHA produces a stable 'nothing fixed' self-build table across two consecutive runs, and the SHA is recorded in the test file and any r5/I4.md baseline note so later old-vs-new comparison (task 2) has a fixed reference.",
+ "details": "Run the self-build test twice and diff the --table output byte-for-byte; they must match. Add a comment/record in tests/test_i4_build_compare.py and a one-line baseline note in r5/I4.md stating the pinned w5/I4 f5d5e9c7 SHA and that self-build reports zero fixes. Ensure no owner-wave markers leak into the harness output. This closes out task 1 so task 2 can consume flag_compare.py --table/--overlay.",
+ "testStrategy": "Run pytest tests/test_i4_build_compare.py twice; assert identical --table output both times and that r5/I4.md baseline line contains exactly one SHA (f5d5e9c7) and the string 'nothing fixed'. Fail if any owner-wave marker appears.",
+ "priority": "high",
+ "dependencies": [
+  "2",
+  "3"
+ ],
+ "parent_task": "Implement flag_compare.py --table/--overlay and tests/test_i4_build_compare.py self-build baseline",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E72.3.3",
+ "source_row": "E72",
+ "row_priority": "P1",
+ "order": 70,
+ "title": "Update [sync17.11] sentinel record from 'ID не закрыт' to 'ID закрыт'",
+ "description": "Edit the [sync17.11] sentinel record to mark the ID as closed, referencing the green cloud run from subtask 1, and confirm the sentinel test stays green.",
+ "details": "Locate the [sync17.11] sentinel record (the row or file holding the 'ID не закрыт' status). Change the status field to 'ID закрыт' and append the cloud run reference (run ID/URL and commit ec32855c) from subtask 1. Do not modify any logic in echo_sync/controlled_media.py. Run the sentinel test in tests/verify/kind_b/test_v_E72.py to confirm it reads the updated record and stays green.",
+ "testStrategy": "The sentinel test in test_v_E72.py must read 'ID закрыт' and pass. Manually grep the sentinel record to confirm the old string 'ID не закрыт' is gone and the cloud run reference is present.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Close the E72 evidence chain: cloud run, replay confirmation, and ID closure",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

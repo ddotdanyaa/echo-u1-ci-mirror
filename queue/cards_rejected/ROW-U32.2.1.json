@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-U32.2.1",
+ "source_row": "U32",
+ "row_priority": "",
+ "order": 130,
+ "title": "Добавить параметры --window и --quality-criterion в usage_audit.py",
+ "description": "Расширить CLI скрипта scripts/night_1113/usage_audit.py параметрами --window (начало, конец) и --quality-criterion (имя метрики + порог), не меняя поведение по умолчанию при их отсутствии.",
+ "details": "Добавить argparse-аргументы --window (два значения: start и end, формат совместим с парсингом журналов echo_calls) и --quality-criterion (имя метрики и порог). При отсутствии параметров скрипт работает как раньше (обратная совместимость). Реализовать фильтрацию строк echo_calls по временному окну.",
+ "testStrategy": "Запуск без новых флагов даёт прежний вывод; запуск с --window фильтрует строки по окну (проверить на фикстуре).",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Два-три сравнимых примера ночных волн с одинаковым критерием качества",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

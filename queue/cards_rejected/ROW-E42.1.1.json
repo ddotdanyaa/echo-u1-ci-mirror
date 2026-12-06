@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-E42.1.1",
+ "source_row": "E42",
+ "row_priority": "P1",
+ "order": 52,
+ "title": "Locate command dispatch and existing _plan_held guard in echo_sync/",
+ "description": "Find the ControlledMedia entry point in echo_sync/ where [стоп]/[дальше] commands are dispatched, and identify the existing _plan_held guard introduced by commit 289c5f89. Map the current code path that accepts commands without any whole-speech-boundary check.",
+ "details": "Search echo_sync/ for the ControlledMedia class and its on_command / dispatch handler. Trace where _plan_held is set, read, and cleared. Record the exact file paths, line numbers, and the commit 289c5f89 reference so the later guard wiring has a precise insertion point. Keep any existing ⟦OWNER_WORDS.md:N⟧ literal links in code comments untouched during this reconnaissance.",
+ "testStrategy": "Verify by adding a temporary debug log at the dispatch point and confirming a mid-utterance [стоп] currently reaches the plan_held=True branch (pre-fix baseline).",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Implement [stop]/[continue] command gating on whole-speech boundaries in echo_sync/",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-U187.3.2",
+ "source_row": "U187",
+ "row_priority": "",
+ "order": 147,
+ "title": "Wire push_guard --all into the pre-push hook to block on non-zero findings",
+ "description": "Edit the pre-push hook so it runs the existing local scanner (push_guard --all) automatically before every push and blocks the push when findings > 0, printing masked findings and exiting 1.",
+ "details": "Implement the pseudo-code in the pre-push hook: invoke push_guard --all, capture its masked output, parse the findings count, and if findings > 0 print the masked findings to stderr/stdout and exit(1); otherwise exit(0). Ensure the hook is executable and runs on every push (not only for specific refs). Reuse the mask rules from Task 1 so dashboard password values are never emitted. Keep the scanner returning 0 findings on claude/one and U1/ so clean trees pass.",
+ "testStrategy": "tests/test_u56_push_guard.py::test_pre_push_blocks_on_secret — red before wiring (push proceeds with a secret present), green after (push blocked, masked output shown, exit code 1). tests/test_u56_push_guard.py::test_pre_push_allows_clean_tree — red before (hook errors on clean tree), green after (clean tree pushes successfully with exit 0).",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Wire the secret scanner into the pre-push hook and record the 15–16.11 remediation note",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

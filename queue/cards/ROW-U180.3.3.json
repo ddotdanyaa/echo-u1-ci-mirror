@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-U180.3.3",
+ "source_row": "U180",
+ "row_priority": "",
+ "order": 144,
+ "title": "Record [sync17.11] state and w5/I11 d4d89428 commit in the register",
+ "description": "Persist the [sync17.11] recorded state ('внесено, ждёт облачного прогона') and the w5/I11 d4d89428 commit id in the register so the cloud run can pick them up.",
+ "details": "Write a register entry (e.g. register/sync17.11.json or the existing register file) containing: state='внесено, ждёт облачного прогона', commit='d4d89428', ref='w5/I11', and a literal link to r5/I11.md. Ensure the cloud-run gate reads this register entry to know which commit to execute. Keep the r5/I11.md reference as a literal link in the entry.",
+ "testStrategy": "tests/test_i11_chain.py::test_sync1711_state_and_commit_recorded — assert the register entry exists, contains the exact state string and d4d89428, and holds a literal r5/I11.md link; red before the write, green after.",
+ "priority": "medium",
+ "dependencies": [],
+ "parent_task": "Wire acceptance to r5/I11.md and cloud-run gate for [sync17.11]",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E47.1.2",
+ "source_row": "E47",
+ "row_priority": "P1",
+ "order": 57,
+ "title": "Implement node 17 candidate interceptor mechanism",
+ "description": "Add candidate interceptor logic in echo_sync/job_controller.py targeting rollout node 17 without modifying VPN configurations.",
+ "details": "Hook the interceptor into the candidate pipeline execution path to detect simulated failure triggers specifically for node 17.",
+ "testStrategy": "Mock candidate pipeline context to verify interceptor executes solely on node 17 without network or VPN side effects.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Implement controlled server job failure injection handler",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

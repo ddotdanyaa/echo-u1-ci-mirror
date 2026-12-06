@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-W02.3.3",
+ "source_row": "W02",
+ "row_priority": "P0",
+ "order": 16,
+ "title": "Implement cloud-run exit code handling and summary reporting",
+ "description": "Configure structured reporting and exit codes for pipeline compatibility with cloud-run runners.",
+ "details": "Emit structured execution summaries showing verification counts and exit with status code 0 on successful 42/42 validation or non-zero on verification failures.",
+ "testStrategy": "Invoke tools/backlog_register.py --chain via subprocess tests to assert exit code 0 on full success and non-zero on simulated record gaps.",
+ "priority": "high",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": "Implement tools/backlog_register.py --chain CLI runner and cloud-run verification",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-E55.1.1.1",
+ "source_row": "E55.1",
+ "row_priority": "P1",
+ "order": 80,
+ "title": "Emit cancel_new_job journal record on cancel-with-new-job path",
+ "description": "In the echo_sync job scheduler, on the cancel path where a new job is issued within ~300 ms, emit a structured journal record (event=cancel_new_job, line_id, prepare_wide flag, job_id, ts). Guard behind the existing prepare_wide flag so it only increments when prepare_wide=on. Preserve the BREAKER guard: only count jobs that were actually requested, not pre-prepared blanks (four blanks expired by FIRST_TEXT_S must not flip the channel breaker).",
+ "details": "Locate the cancel handler in echo_sync scheduler; add a check `if prepare_wide and job.cancelled and new_job_issued(job)` before emitting. Timestamp with monotonic clock. Do not emit for expired blank pre-prepared jobs.",
+ "testStrategy": "Unit test: simulate cancel-with-new-job within 300 ms with prepare_wide=on and assert journal contains cancel_new_job; with prepare_wide=off assert no record; with expired blanks assert no record.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Instrument H7 counters for cancel-with-new-job and new-connection events on prepare_wide=on",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-W02.2.3",
+ "source_row": "W02",
+ "row_priority": "P0",
+ "order": 16,
+ "title": "Implement W09 dual-reader reconciliation algorithm and gap assignment",
+ "description": "Implement diffing logic that reconciles archive records against register entries and tags discrepancies with named gaps.",
+ "details": "Write reconciliation engine comparing dual-reader inputs, identifying missing or mismatched entries, and assigning explicit Section 10 gap names to discrepancies.",
+ "testStrategy": "Run reconciliation logic against test datasets with known discrepancies to verify correct gap naming and categorization.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": "Implement source gap naming and W09 dual-reader reconciliation logic",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

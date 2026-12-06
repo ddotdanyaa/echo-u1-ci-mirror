@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E07.2.2.3",
+ "source_row": "E07.2",
+ "row_priority": "P0",
+ "order": 26,
+ "title": "Запустить 11_input_coverage_calc.py и посчитать покрытие по 5 звонкам",
+ "description": "Запустить скрипт 11_input_coverage_calc.py, который читает MAP11 и журнал, считает покрытие путей входа по 5 сохранённым звонкам и выдаёт сводку covered/missing per call.",
+ "details": "Скрипт читает MAP11 и журнал вызовов, агрегирует результат duplex_from_logs по 5 звонкам (4 half, 1 full), выводит покрытие путей: микрофон, iPhone-PCM seq/time, буфер и запись, ухо и облако, решение, SAPI/PCM, устройство. Убедиться, что скрипт корректно обрабатывает physical='unknown' и не падает на отсутствующем файле звука микрофона.",
+ "testStrategy": "Запуск скрипта на сохранённых звонках: вывод содержит 5 записей, ровно 4 half и 1 full, без исключений при physical='unknown'.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Приём duplex_from_logs на сохранённых звонках + сверка скриптом покрытия 11_input_coverage_calc.py с трассой 10:27 у узла Мс",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

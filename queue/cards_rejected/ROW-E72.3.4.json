@@ -1,0 +1,21 @@
+{
+ "card_id": "ROW-E72.3.4",
+ "source_row": "E72",
+ "row_priority": "P1",
+ "order": 70,
+ "title": "Attach replay evidence to ROW-E72 and run final acceptance test",
+ "description": "Attach the replay evidence (9р ahead, event order: job asked, answer spoken) to the ROW-E72 row, then run test_e72_cloud_evidence to confirm the full evidence chain is green.",
+ "details": "Attach the replay log from subtask 2 to the ROW-E72 row with the annotation '9р ahead, order of events: job asked, answer spoken'. Link the cloud run report from subtask 1 and the sentinel closure from subtask 3. Run tests/verify/kind_b/test_v_E72.py::test_e72_cloud_evidence locally or in the cloud and confirm it is green. Verify no logic changes were made to echo_sync/controlled_media.py in this task (git diff on that file must be empty).",
+ "testStrategy": "test_e72_cloud_evidence must be green: cloud run green, sentinel ID marked closed, and replay 10:27 shows confirmation. git diff echo_sync/controlled_media.py must be empty to prove no logic change in this task.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2",
+  "3"
+ ],
+ "parent_task": "Close the E72 evidence chain: cloud run, replay confirmation, and ID closure",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E40.1.2",
+ "source_row": "E40",
+ "row_priority": "P1",
+ "order": 35,
+ "title": "Guard new prepared_speech code path with if prepared_speech_enabled at the echo_sync call site",
+ "description": "Wrap the new prepared_speech code path at the call site in echo_sync/ so that with the flag OFF the existing question/answer branch is byte-for-byte unchanged; do not modify the OFF branch logic itself.",
+ "details": "Locate the call site in echo_sync/ where the new prepared_speech path is invoked (e.g. control_flow.py or the module owning prepared_speech from H6 п.10 commit 8d86939). Wrap only the new path in `if prepared_speech_enabled:` so the OFF branch falls through to the pre-existing logic untouched. Do not refactor or reorder the OFF branch. After the guard, re-run the regression test from subtask 1 and confirm it is GREEN.",
+ "testStrategy": "Re-run pytest tests/registry/test_fn_3_11b.py::test_flag_off_is_unchanged; it must now be GREEN (OFF transcript identical to baseline). Also run the broader test_fn_3_11b suite to ensure no other OFF-path tests regressed.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Isolation check: flag-off behaviour unchanged for questions and answers",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

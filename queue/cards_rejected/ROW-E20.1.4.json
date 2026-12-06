@@ -1,0 +1,21 @@
+{
+ "card_id": "ROW-E20.1.4",
+ "source_row": "E20",
+ "row_priority": "P1",
+ "order": 46,
+ "title": "Verify role models and 10-family scene matrix against test_v_E20",
+ "description": "Ensure the test_role_family_matrix_schema test passes green in tests/verify/kind_a/test_v_E20.py.",
+ "details": "Wire the updated schema, validation engine, and configuration into test_v_E20.py to ensure test_role_family_matrix_schema transitions from failing (red) to passing (green) with full matrix validation.",
+ "testStrategy": "pytest tests/verify/kind_a/test_v_E20.py::test_role_family_matrix_schema",
+ "priority": "high",
+ "dependencies": [
+  "1",
+  "2",
+  "3"
+ ],
+ "parent_task": "Define conversation role models and 10-family scene matrix",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

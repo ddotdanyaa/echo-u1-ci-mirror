@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-U220.2.2",
+ "source_row": "U220",
+ "row_priority": "",
+ "order": 154,
+ "title": "Add session topic state so clarifying follow-ups reuse the last resolved topic",
+ "description": "Keep ctx.topic across turns: when a follow-up clarifying question omits the topic name, reuse the last resolved topic instead of re-asking or repeating it, and do not re-resolve generic words against the catalog.",
+ "details": "Extend the resolver/context object with a mutable topic field set on successful resolution (ctx.topic = hit). On a subsequent query with no new topic token, return ctx.topic without re-asking. Clear or update ctx.topic only when a new explicit topic name is supplied. Ensure the held topic is not re-emitted in the answer text.",
+ "testStrategy": "tests/test_echo_friends_resolve.py::test_topic_held_on_clarification — send a topic-bearing question then a topic-less clarifying question; assert the same source is used and the topic is not repeated.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "ECHO source-by-name lookup with topic удержание and absent-material reporting",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

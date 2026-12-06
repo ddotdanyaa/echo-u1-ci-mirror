@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E42.2.4",
+ "source_row": "E42",
+ "row_priority": "P1",
+ "order": 52,
+ "title": "Pin reason test to w6/redD f04710f5 and schedule the cloud-run evidence capture",
+ "description": "Pin tests/test_red_d_plan_held.py to w6/redD commit f04710f5 (not merged into int3), record the hash in the test module docstring and the CI pin file, then schedule the cloud run (облачный прогон) for test_v_E42.py and capture the run artifact as the row evidence.",
+ "details": "In tests/test_red_d_plan_held.py, add a module docstring recording the pinned commit hash f04710f5 and a note that it lives on w6/redD and is not merged into int3, so the reason is traceable. Add or update the CI pin file (e.g. ci/pins/w6_redD.txt or equivalent) with the same hash and a one-line justification. Then schedule the cloud run for tests/verify/kind_b/test_v_E42.py in the cloud environment, wait for completion, and download the run artifact (log/report file). Store the artifact path in the row evidence field and confirm it is retrievable for the release audit.",
+ "testStrategy": "Verify the pin: git show f04710f5 on w6/redD resolves and the CI pin file content matches the docstring hash. Verify the cloud-run artifact: the artifact file exists, contains the test_v_E42.py run summary, and shows all replay cases passing.",
+ "priority": "high",
+ "dependencies": [
+  "2",
+  "3"
+ ],
+ "parent_task": "Add replay acceptance tests with real final chunks and cloud-run evidence",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

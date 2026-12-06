@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E85.2.2",
+ "source_row": "E85",
+ "row_priority": "P1",
+ "order": 77,
+ "title": "Implement classify() and on_sign() with journal sink and run_action dispatch",
+ "description": "Add classify(sign) returning the table row (or the unknown default) and on_sign(sign, ctx) that appends the log entry to ctx.journal, then dispatches non-noop actions via run_action(action, ctx). Ensure log-only rows produce no spoken output (D-9).",
+ "details": "classify(sign) returns FAILURE_TABLE.get(sign, ('unknown','noop','log:unknown')). on_sign(sign, ctx) calls classify, appends the log string to ctx.journal (a list sink), and if action != 'noop' calls run_action(action, ctx). run_action maps action names to callables (restart_pcm, force_final_flush, reset_detector, mark_gap, retry_job_once, warm_start); mark_gap must also suppress the false 'Не нашёл' emission. No action path may call the speech sink for pure-log rows.",
+ "testStrategy": "Unit test: for each of the 6 signs, call on_sign with a fake ctx (journal=list, speech=list); assert journal contains the expected log string, speech list stays empty for log-only rows, and the expected action callable was invoked for action rows.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Add failure-sign table (признак сбоя → класс → действие/лог) to the journal",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-U09.1.1",
+ "source_row": "U09",
+ "row_priority": "",
+ "order": 114,
+ "title": "Найти класс ControlledMedia в echo_sync/ и точки закрытия/перехода стадий",
+ "description": "Локализовать класс/функцию ControlledMedia в модуле echo_sync/ (см. guard 523e79d U07-S1), определить точку закрытия сокета и все переходы стадий до ready (CONNECTING, TLS_HANDSHAKE, STREAM_READY).",
+ "details": "Просмотреть файлы echo_sync/ (agent.py, media.py или аналогичные), найти определение ControlledMedia, его методы on_close/on_state_transition или эквиваленты. Составить список мест, где сокет закрывается и где меняется состояние до ready, чтобы в следующих шагах добавить журналирование.",
+ "testStrategy": "grep/поиск по коду: наличие класса ControlledMedia и методов закрытия/перехода состояния; ручной обзор кода подтверждает найденные точки.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Добавить запись close_code, closer и стадий до ready в ControlledMedia",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

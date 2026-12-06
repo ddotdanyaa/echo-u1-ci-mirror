@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E20.1.3",
+ "source_row": "E20",
+ "row_priority": "P1",
+ "order": 46,
+ "title": "Implement scenario routing and role validation engine in echo_sync",
+ "description": "Add scenario routing and participant role validation based on the 10-family scene matrix.",
+ "details": "Implement the core routing logic in echo_sync that verifies scenario participant configurations against the 10-family matrix, enforcing valid role allocations and result outcomes during scenario initialization.",
+ "testStrategy": "Execute role validation unit tests testing edge cases such as missing mandatory roles, unauthorized interrupters, and unmapped family scene types.",
+ "priority": "high",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": "Define conversation role models and 10-family scene matrix",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

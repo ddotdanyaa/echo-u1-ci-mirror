@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-U09.1.3",
+ "source_row": "U09",
+ "row_priority": "",
+ "order": 114,
+ "title": "Добавить запись стадий до ready с временными метками",
+ "description": "На каждом переходе стадии до ready (CONNECTING, TLS_HANDSHAKE, STREAM_READY и др.) писать временную метку и имя стадии в структурированный журнал.",
+ "details": "В on_state_transition(state) или эквивалентном месте добавить log.info(json({ts: now(), stage: state, socket_id})). Убедиться, что последовательность стадий до ready полностью отражается в логе с временными метками.",
+ "testStrategy": "tests/verify/route/test_v_U09.py::test_close_code_and_stages_logged — в логе присутствует последовательность стадий до ready с временными метками.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Добавить запись close_code, closer и стадий до ready в ControlledMedia",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-H31-11.3.2",
+ "source_row": "H31-11",
+ "row_priority": "P2",
+ "order": 108,
+ "title": "Правка w6/fakes: подмены синтеза принимают end",
+ "description": "Убедиться, что подмены синтеза в w6/fakes 015da78c корректно принимают end; при расхождении внести правку в код или тест.",
+ "details": "Проверить поведение подмен синтеза (echo_sync/, ControlledMedia) на предмет приёма end. Если поведение не соответствует ожидаемому, внести правку в tests/test_fake_synthesizer_signatures.py и/или echo_sync/ControlledMedia. После правки добиться зелёного прогона тестов на ветке w6/fakes.",
+ "testStrategy": "Запуск tests/test_fake_synthesizer_signatures.py на ветке w6/fakes после правки; тест должен быть зелёным (подмены синтеза принимают end без ошибок).",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Закрыть не слитые w6/fakes и w6/synth правкой кода/теста и слить в w6-int3",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

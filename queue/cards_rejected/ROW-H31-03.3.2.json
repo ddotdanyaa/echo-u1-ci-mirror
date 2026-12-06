@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-H31-03.3.2",
+ "source_row": "H31-03",
+ "row_priority": "P1",
+ "order": 94,
+ "title": "Update report r5/V7.md with green cloud run details",
+ "description": "Record the green cloud run, row ID H31-03, test path, and the fixing commit in r5/V7.md.",
+ "details": "Append or update a section in r5/V7.md stating: green cloud run w5/V7 47881fe7, row ID H31-03, path tests/verify/lists/test_v_H31_03.py, and the 'H31-03:' commit hash/message. Keep existing owner links untouched.",
+ "testStrategy": "Assert r5/V7.md contains the green run marker, the row ID, the test path, and the commit reference; assert no ⟦OWNER_WORDS.md:N⟧ link was altered.",
+ "priority": "low",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Закрыть строку H31-03 как «стенд зелёный» после облачного прогона и обновить отчёт r5/V7.md",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

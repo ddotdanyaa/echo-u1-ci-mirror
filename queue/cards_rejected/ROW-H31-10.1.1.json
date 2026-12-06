@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-H31-10.1.1",
+ "source_row": "H31-10",
+ "row_priority": "P2",
+ "order": 107,
+ "title": "Locate search_race.py and its test under w6/echo_sync",
+ "description": "Find search_race.py and its companion test file (test_search_race.py) within the w6 workspace echo_sync/ tree and confirm their exact paths before any deletion.",
+ "details": "Walk the echo_sync/ directory under the w6 workspace and record the absolute paths of search_race.py and test_search_race.py. Verify both files exist on disk with os.path.exists so the later git rm targets real files.",
+ "testStrategy": "Assert os.path.exists returns True for both located paths before proceeding; print the resolved paths for traceability.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Remove dead search_race.py and its test, record w6/R-xfile daca4ed5",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

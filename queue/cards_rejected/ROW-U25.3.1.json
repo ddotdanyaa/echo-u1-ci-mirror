@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-U25.3.1",
+ "source_row": "U25",
+ "row_priority": "",
+ "order": 124,
+ "title": "Design report schema and classification rules",
+ "description": "Define the per-journal report schema (journal_id, outcome) and the exact classification rules mapping flag_compare verdicts and distinct_questions stability to правильно/неверно/пропуск/таймаут.",
+ "details": "Write a short spec in echo_sync/report.py docstring: columns journal_id and outcome; правильно = no blocking deltas AND distinct_questions stable; неверно = any stale/failures/stuck/back growth or distinct_questions drop; пропуск = journal absent from after-run; таймаут = timeouts delta > 0. Cite ⟦OWNER_WORDS.md:N⟧ references verbatim in the header where referenced.",
+ "testStrategy": "tests/echo_sync/test_report.py::test_report_schema — assert the module docstring contains the four outcome labels and the ⟦OWNER_WORDS.md:N⟧ citation placeholder.",
+ "priority": "medium",
+ "dependencies": [],
+ "parent_task": "Generate acceptance report: правильно/неверно/пропуск/таймаут per journal",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

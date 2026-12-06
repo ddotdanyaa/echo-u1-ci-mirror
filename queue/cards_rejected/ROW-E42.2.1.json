@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-E42.2.1",
+ "source_row": "E42",
+ "row_priority": "P1",
+ "order": 52,
+ "title": "Collect real final-chunk replay fixtures into tests/verify/kind_b/",
+ "description": "Gather the real final-chunk replay fixtures used in the wave-4 regression (test_h6 x3, test_h4_ear_first) and place them as replay inputs under tests/verify/kind_b/ so the acceptance tests drive off real final chunks, not synthetic input.",
+ "details": "Locate the wave-4 regression fixtures (test_h6 x3 variants and test_h4_ear_first) in the existing test data store. Copy or symlink them into tests/verify/kind_b/ with stable filenames (e.g. final_h6_a, final_h6_b, final_h6_c, final_h4_ear_first). Verify each fixture is a genuine final chunk (end-of-utterance marker present) so replay assertions about whole-speech boundaries are meaningful. Record the fixture provenance (source commit, wave-4 run id) in a fixtures README in the same directory.",
+ "testStrategy": "Run a quick fixture-integrity check: for each fixture, assert the final-chunk marker exists and the replay harness can load it without error. A missing or truncated fixture fails the check.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Add replay acceptance tests with real final chunks and cloud-run evidence",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

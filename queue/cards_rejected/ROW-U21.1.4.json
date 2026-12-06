@@ -1,0 +1,21 @@
+{
+ "card_id": "ROW-U21.1.4",
+ "source_row": "U21",
+ "row_priority": "",
+ "order": 121,
+ "title": "Wire report into u13 audit path without changing decisions",
+ "description": "Integrate the report call into the existing audit path used in branch u13 (atoms_first, rejoin, cover floor) so the live profile can emit it, asserting the 42 journals remain unchanged (decisions untouched, only log lines added).",
+ "details": "Hook compute_state_shares + emit into the audit runner at the point where per-question states are already computed, after decisions are finalised, so no decision code path is altered. Add a regression guard asserting the 42-journal сверка decisions JSON is identical before/after the wiring (only new log lines). Confirm only echo_sync/ and tools/ files are modified; no KB edits (sync17.11).",
+ "testStrategy": "Run the full audit on the 42-journal fixture before and after the wiring; assert decisions JSON is byte-identical (test_42_journals_decisions_unchanged style). Confirm BANK_QUALITY line appears only when flag is on and 42 journals unchanged in both modes.",
+ "priority": "high",
+ "dependencies": [
+  "1",
+  "2",
+  "3"
+ ],
+ "parent_task": "Implement bank quality report: compute and emit 5-state shares on corpus questions",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

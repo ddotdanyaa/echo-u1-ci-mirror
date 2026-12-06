@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-U180.2.2",
+ "source_row": "U180",
+ "row_priority": "",
+ "order": 144,
+ "title": "Add cloud-pass gate: cloud_result_passes(id) reading tmp/artifacts",
+ "description": "Implement cloud_result_passes(id) that checks for a recorded cloud-run artifact under tmp/artifacts keyed by ID and returns True only when that artifact confirms a pass. Wire it into test_link_state(id) so a test mention counts as 'passed' only on cloud evidence, otherwise 'mention_only'.",
+ "details": "Create tmp/artifacts/<id>.json (or .txt) convention: a cloud artifact file contains a pass/fail marker (e.g. {\"status\": \"passed\"}). cloud_result_passes(id) returns True only when the file exists and its marker is 'passed'; missing file or non-pass marker returns False. Implement test_link_state(id) exactly as the pseudo-code: mention = find_test_mention(id); if not mention return 'missing'; if cloud_result_passes(id) return 'passed'; return 'mention_only'. Ensure the local script alone can never produce 'passed' — no local stdout/exit-code shortcut.",
+ "testStrategy": "tests/test_i11_chain.py::test_cloud_artifact_grants_pass — fixture with a mention plus a tmp/artifacts/<id> file marked passed; red before the gate (state returns 'mention_only'), green after (state returns 'passed'). Also test missing file and non-pass marker return 'mention_only'.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Define 'test' link semantics: mention-only, pass granted only by cloud run",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-H31-06.2.1",
+ "source_row": "H31-06",
+ "row_priority": "P1",
+ "order": 96,
+ "title": "Extend history tail record schema with original_question_id field",
+ "description": "Add an optional original_question_id (alias example_anchor) field to the truncated/tail question record in echo_sync/question_history.py or the ControlledMedia history store, keeping serialization backward compatible.",
+ "details": "Modify the record class/dict schema in the history storage path to accept and store original_question_id. Ensure the field is optional: when absent, parsing falls back to previous behaviour. Follow existing echo_sync code style, no new imports or dependencies. Add a small unit check that a record without the field still deserializes.",
+ "testStrategy": "tests/verify/question/test_v_H31_06.py::test_d06_history_backward_compat — records without original_question_id must still parse.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Persist 'приведите пример' -> original question link in history tail storage",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

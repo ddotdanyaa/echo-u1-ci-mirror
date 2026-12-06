@@ -1,0 +1,21 @@
+{
+ "card_id": "ROW-E42.3.4",
+ "source_row": "E42",
+ "row_priority": "P1",
+ "order": 52,
+ "title": "Verify integ-c15 branch contains fix and pin with nothing left unmerged",
+ "description": "Confirm the integ-c15 branch contains the fix from task 1 and the pin from task 2, and that nothing remains unmerged into int3 for the reason test.",
+ "details": "Check out the integ-c15 branch and diff it against int3. Verify the whole-speech command gating fix from task 1 is present in echo_sync/ (ControlledMedia entry point, _plan_held guard from 289c5f89). Verify the w6/redD f04710f5 pin from task 2 is present. Confirm no commits from task 1 or task 2 are left unmerged into int3 — the reason test must have everything it needs. Report any unmerged commits as blockers.",
+ "testStrategy": "git log integ-c15 --oneline vs int3: the fix commit from task 1 and the pin commit f04710f5 from task 2 must both appear. Run the reason test on integ-c15 to confirm it passes with no missing merges.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2",
+  "3"
+ ],
+ "parent_task": "Close the wave-4 regression evidence and mark E42 unblocked for release",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

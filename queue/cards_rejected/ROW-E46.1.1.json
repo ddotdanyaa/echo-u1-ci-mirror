@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-E46.1.1",
+ "source_row": "E46",
+ "row_priority": "P1",
+ "order": 56,
+ "title": "Подготовить тест-страж test_v_E46.py как точку входа с настоящим ControlledMedia",
+ "description": "Найти и открыть существующий тест-страж tests/verify/route/test_v_E46.py (ID не закрыт, внесён sync17.11, коммит w5/V6 9e1e88aa), убедиться что он запускается через настоящий ControlledMedia без моков и поднимает канал fast_text как точку входа для воспроизведения сбоя.",
+ "details": "Открыть файл tests/verify/route/test_v_E46.py, проверить что класс TestVE46 существует и использует ControlledMedia() напрямую (не мок). Добавить заготовку метода test_network_outage_8_12s_channel_survives с шагами: cm = ControlledMedia(); ch = cm.open('fast_text'). Убедиться что тест запускается и падает на красном состоянии до правки. Ссылки владельца оставить как есть: ⟦OWNER_WORDS.md:N⟧.",
+ "testStrategy": "Запуск pytest tests/verify/route/test_v_E46.py::TestVE46::test_network_outage_8_12s_channel_survives — тест должен стартовать и доходить до шага поднятия канала без ошибок инициализации ControlledMedia.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Воспроизвести сбой сети 8–12 с на кандидате и зафиксировать поведение _first_new (R8)",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

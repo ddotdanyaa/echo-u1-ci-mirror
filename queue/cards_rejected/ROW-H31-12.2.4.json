@@ -1,0 +1,21 @@
+{
+ "card_id": "ROW-H31-12.2.4",
+ "source_row": "H31-12",
+ "row_priority": "P3",
+ "order": 110,
+ "title": "Исправить причину семи not_self_found и добиться зелёного теста",
+ "description": "В функции, формирующей not_self_found, исправить причину семи ложных срабатываний (например, корректное сравнение self-ссылок по id вместо строгого is/пути) и подтвердить зелёный тест.",
+ "details": "В найденной продуктовой функции заменить некорректное сравнение (строгий is/совпадение пути) на сравнение по идентификатору: псевдокод def find_self(...): return [x for x in candidates if x.id == self.id]; не менять тест; повторно запустить pytest tests/test_u29_bank.py::test_not_self_found_count_zero и убедиться в нуле not_self_found.",
+ "testStrategy": "pytest tests/test_u29_bank.py::test_not_self_found_count_zero после правки — зелёный (assert 0 == 0); регрессия: остальные тесты test_u29_bank.py не падают.",
+ "priority": "high",
+ "dependencies": [
+  "1",
+  "2",
+  "3"
+ ],
+ "parent_task": "Разобрать 7 not_self_found на данных репозитория (test_u29_bank.py)",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-W02.2.4",
+ "source_row": "W02",
+ "row_priority": "P0",
+ "order": 16,
+ "title": "Generate downstream W16 export payload and integrate chain test verification",
+ "description": "Format reconciliation outputs for downstream node W16 and verify against test_w09_source_gaps_named_and_classified.",
+ "details": "Format and serialize gap records for handoff to node W16, and integrate with tests/test_i11_chain.py::test_w09_source_gaps_named_and_classified to verify all discrepancies are mapped.",
+ "testStrategy": "Execute pytest tests/test_i11_chain.py::test_w09_source_gaps_named_and_classified and assert successful exit status.",
+ "priority": "medium",
+ "dependencies": [
+  "3"
+ ],
+ "parent_task": "Implement source gap naming and W09 dual-reader reconciliation logic",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E92.3",
+ "source_row": "E92",
+ "row_priority": "P1",
+ "order": 90,
+ "title": "Optimize cold media pipeline readiness and first sound dispatch",
+ "description": "Eliminate cold audio pipeline delay so that first audio playback matches warm call performance after idle periods.",
+ "details": "Optimize audio session setup and media stream negotiation in ControlledMedia/echo_sync to avoid initial buffer latency and slow pipeline startup on idle nodes. Ensure offer handling and initial audio frame delivery occur within 2-4 seconds of call_open instead of 11-28 seconds.",
+ "testStrategy": "tests/test_w5_h_e92.py::test_first_audio_latency_cold_call - Red before change: cold call audio latency from call_open exceeds 11s; Green after change: first audio dispatch completes within warm benchmark limits (<4s).",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

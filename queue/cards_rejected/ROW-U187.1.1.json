@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-U187.1.1",
+ "source_row": "U187",
+ "row_priority": "",
+ "order": 147,
+ "title": "Locate push_guard implementation and add mask rule for dashboard password",
+ "description": "Find the push_guard implementation referenced by tests/test_u56_push_guard.py and the row. Extend push_guard.mask so any dashboard password value loaded from U1/SECRETS_LOCAL/ is redacted to ***REDACTED*** in all output before emitting, not just at scan time.",
+ "details": "Open the push_guard module and the existing tests/test_u56_push_guard.py to understand the current mask/scan entry points. Implement mask(text) that iterates over secrets loaded from U1/SECRETS_LOCAL/ and replaces each occurrence with ***REDACTED***. Ensure mask is applied to every emitted path/content string in scan output, log messages and error text, not only during the secret-detection phase. Keep the password only in U1/SECRETS_LOCAL/ and never in repo or delivered files.",
+ "testStrategy": "Run tests/test_u56_push_guard.py::test_password_not_shown against the unpatched code to confirm red (password leaks), then after the fix confirm the mask output contains ***REDACTED*** and no raw password string.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Extend push_guard forbidden_path and mask rules to hide dashboard password and block venv paths",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

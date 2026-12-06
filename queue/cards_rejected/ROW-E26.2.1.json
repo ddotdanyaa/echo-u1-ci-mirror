@@ -1,17 +1,17 @@
 {
  "card_id": "ROW-E26.2.1",
- "source_row": "E26.2",
- "row_priority": "P0",
- "order": 27,
- "title": "NOT_CODE: строка E26.2 — организационное решение координатора Р-46, не код продукта",
- "description": "Строка бэклога E26.2 описывает блокер без допустимой реализации: реплеи response.cancel/input_audio_buffer.clear режут звук и зелёные, но «план сам не возвращается» красный; патч interrupt_pressed не применяется (ломает test_hearing_latch.py::test_the_repeat_loop_resumes_after_a_phone_barge_in_without_words :115, на проводе Interrupt и барж-ин без слов неразличимы — оба response.cancel); отдельный сигнал кнопки = пересборка Conduit, LOCKED. Следующее действие — координатор Р-46 и A6 строка E24 (узел Л), в МИ2 патч не берётся. Это организационное/владельческое решение, не код продукта.",
- "details": "Не является задачей разработки кода. Требуется решение владельца/координатора Р-46 о различимости сигнала Interrupt на проводе или о пересборке Conduit (LOCKED). Ссылки на слова владельца оставлены как есть: ⟦OWNER_WORDS.md:N⟧. Никаких изменений в коде продукта не вносить до снятия блокера.",
- "testStrategy": "",
+ "source_row": "E26",
+ "row_priority": "P1",
+ "order": 50,
+ "title": "Найти точку привязки UI в echo_sync (ControlledMedia, on_click)",
+ "description": "Найти модуль и класс ControlledMedia в echo_sync/, определить место для добавления кнопок и обработчиков on_click.",
+ "details": "Выполнить grep по echo_sync/ на 'ControlledMedia', 'class ControlledMedia', 'on_click'. Определить файл и строку, где будет добавлен UI-слой кнопок. Зафиксировать текущую сигнатуру методов класса для последующего расширения.",
+ "testStrategy": "Проверить, что grep находит хотя бы один файл с классом ControlledMedia; зафиксировать путь для следующих подзадач.",
  "priority": "high",
  "dependencies": [],
- "parent_task": null,
+ "parent_task": "Кнопки «дальше / повтор / стоп» для ручного режима без голоса",
  "origin": "task-master",
  "target": "claude/one",
  "status": "rejected",
- "reason": "не код: строка E26.2 — организационное решение координатора Р-46, не код продукта"
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
 }

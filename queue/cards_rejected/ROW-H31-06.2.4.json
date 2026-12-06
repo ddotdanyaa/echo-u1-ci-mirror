@@ -1,0 +1,21 @@
+{
+ "card_id": "ROW-H31-06.2.4",
+ "source_row": "H31-06",
+ "row_priority": "P1",
+ "order": 96,
+ "title": "Confirm backward-compat fallback and no new dependency/style violations",
+ "description": "Verify that records without original_question_id still behave exactly as before, and that the changes introduce no new dependencies and follow existing echo_sync code style.",
+ "details": "Run the backward-compat guard test_d06_history_backward_compat to confirm old records parse and behave identically. Run a lint/style check over the modified echo_sync files (or manual review against existing style) and confirm no new third-party imports were added. Ensure the full test_v_H31_06 suite passes with d06 green and n2_d11 still strict xfail.",
+ "testStrategy": "tests/verify/question/test_v_H31_06.py::test_d06_history_backward_compat plus test_w6_q_cm_question / test_w6_q_p to confirm no new reds in R4/H31-07.",
+ "priority": "high",
+ "dependencies": [
+  "1",
+  "2",
+  "3"
+ ],
+ "parent_task": "Persist 'приведите пример' -> original question link in history tail storage",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

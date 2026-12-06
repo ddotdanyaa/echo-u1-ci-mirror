@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E13.3.3",
+ "source_row": "E13",
+ "row_priority": "P1",
+ "order": 42,
+ "title": "Confirm cloud run w5/V4 c7ccaa51 is green on real ControlledMedia",
+ "description": "Query the cloud run w5/V4 build c7ccaa51 and assert it is green when executed against the real ControlledMedia, which is the gate for closing the sentinel and updating the report.",
+ "details": "Add a cloud_run('w5/V4','c7ccaa51') lookup to the verification script that fetches the run status from the CI/cloud API. The assertion run.green() must be evaluated against the real ControlledMedia environment (not a mocked player), matching the acceptance evidence for ROW-E13. Surface the run object (status, URL, timestamp) so the report step can consume it.",
+ "testStrategy": "Stub the cloud API with a green w5/V4 c7ccaa51 run on real ControlledMedia and assert run.green() returns True; stub a red run and assert it returns False and blocks sentinel close.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Verify E13 sentinel and evidence: commit tag 'E13:', cloud run, and report r5/V4.md",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-H31-06.3.1",
+ "source_row": "H31-06",
+ "row_priority": "P1",
+ "order": 96,
+ "title": "Run the w6 Q forecast set (cm_question and P suites)",
+ "description": "After tasks 1-2 land, execute the w6 Q regression set: tests/verify/question/test_v_H31_06.py plus the sibling R4/H31-07 guards in the cm_question and P suites. Capture the full pass/fail/xfail report as the baseline for comparison.",
+ "details": "Invoke the w6 Q entry points (e.g. tests/verify/question/test_v_H31_06.py::test_w6_q_cm_question and test_w6_q_p) and the individual scene d06 test. Save the raw output including status per test id so later steps can diff against the forecast.",
+ "testStrategy": "Run the w6 Q suite entry point and confirm it completes with a recorded result for every test in the set; no test should be skipped or error out at collection time.",
+ "priority": "medium",
+ "dependencies": [],
+ "parent_task": "Verify w6 Q regression set and confirm no new reds (R4/H31-06/H31-07)",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

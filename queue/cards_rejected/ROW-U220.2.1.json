@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-U220.2.1",
+ "source_row": "U220",
+ "row_priority": "",
+ "order": 154,
+ "title": "Implement exact-name resolver with generic-word guard in echo_sync/",
+ "description": "Add or extend echo_sync/resolve_friends.py with a resolve(name, ctx) function that maps a user topic name to a catalog entry from Task 1, where exact-name match wins over generic keyword match so 'налог'/'платёж' alone never selects a wrong source.",
+ "details": "Implement catalog.exact(name) and catalog.by_topic(name) lookup; exact hit takes precedence. Generic words list (налог, платёж) must not produce a hit unless an exact name also matches. Wire the resolver into the existing echo_sync module import path so Task 3 can call it. Keep the function signature compatible with the pseudo-code in the task details.",
+ "testStrategy": "Unit test that 'налог' alone returns no source, while an exact topic name returns the correct catalog entry; assert precedence of exact over keyword match.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "ECHO source-by-name lookup with topic удержание and absent-material reporting",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

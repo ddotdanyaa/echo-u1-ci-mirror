@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E54.3.2",
+ "source_row": "E54",
+ "row_priority": "P1",
+ "order": 60,
+ "title": "Verify or amend commit message prefix 'E54:' on tasks 1–2 commit",
+ "description": "Check git log for a commit matching '^E54:' that carries the work from tasks 1–2; if absent, amend the commit message so the guard's 'no E54: commit' check passes.",
+ "details": "Run git log --grep='^E54:' on the branch carrying tasks 1–2. If no matching commit exists, use git commit --amend (or a new empty commit if already pushed) to prefix the message with 'E54:'. Confirm the amended commit still contains the intended diff for tasks 1–2.",
+ "testStrategy": "git log --grep='^E54:' --oneline returns at least one commit; the guard test's commit_exists('^E54:') assertion passes on the local repo.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Close E54 guard: verify cloud run, commit tag 'E54:', and 01 §1 'repeat over speech' not reproduced",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

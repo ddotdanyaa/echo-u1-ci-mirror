@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-W02.2.2",
+ "source_row": "W02",
+ "row_priority": "P0",
+ "order": 16,
+ "title": "Implement dual-reader ingestion for archive sources and register records",
+ "description": "Build dual-reader ingestion routines to read Section 5.1 archive sources alongside active register entries.",
+ "details": "Develop ingestion handlers to normalize and pair records from Section 5.1 archive files with the parsed primary backlog register into structured comparison tuples.",
+ "testStrategy": "Verify reader correctly parses and normalizes mock records from both Section 5.1 archive fixtures and primary register inputs.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Implement source gap naming and W09 dual-reader reconciliation logic",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E72.1.3",
+ "source_row": "E72",
+ "row_priority": "P1",
+ "order": 70,
+ "title": "Wire the fix so replay of call 10:27 passes on branch H7",
+ "description": "Integrate the classify_replica change so the real-call replay 10:27 (order of events: job asked, answer spoken) passes, and commit on branch H7 preserving the 1214bbb base.",
+ "details": "Connect the new question-end detector into the dialogue engine path used by the replay of call 10:27. Verify the replay now shows the job asked and the answer spoken in the correct order (9р ahead). Commit the change on branch H7 so the existing 1214bbb base is preserved and not rewritten.",
+ "testStrategy": "Replay call 10:27 succeeds: events ordered as job asked then answer spoken, no 9.9 s silence. Branch H7 contains the commit on top of the preserved 1214bbb base.",
+ "priority": "high",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": "Fix job-question detection so a long utterance ending with a question is answered",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

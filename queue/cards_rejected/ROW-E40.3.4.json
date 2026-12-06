@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E40.3.4",
+ "source_row": "E40",
+ "row_priority": "P1",
+ "order": 35,
+ "title": "Verify RED-then-GREEN cycle and no-WAV, flag-off isolation",
+ "description": "Confirm the test fails before the run_corpus fix and passes after, verify no WAV generation occurs, and confirm flag-off isolation from Task 1 is not disturbed by the profile change.",
+ "details": "Run the new test against the unpatched run_corpus to confirm RED (material missing), then apply the profile fix and confirm GREEN. Check that no WAV files are produced by the test run (row states WAVs are out of scope). Run the Task 1 isolation regression (tests/registry/test_fn_3_11b.py::test_flag_off_is_unchanged) to ensure the profile change does not alter flag-off question/answer transcripts.",
+ "testStrategy": "pytest tests/test_corpus.py::test_corpus_scene_material_return (RED then GREEN) plus tests/registry/test_fn_3_11b.py::test_flag_off_is_unchanged; also assert output directory contains no .wav files after the corpus run.",
+ "priority": "medium",
+ "dependencies": [
+  "2",
+  "3"
+ ],
+ "parent_task": "Corpus scene 'material outside initial hold + new version + return to thought' and run_corpus writes material to profile",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

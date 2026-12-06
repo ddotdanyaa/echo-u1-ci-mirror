@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E26.1.2",
+ "source_row": "E26",
+ "row_priority": "P1",
+ "order": 50,
+ "title": "Добавить dysarthria_fallback и логику fallback_stop при таймауте голоса",
+ "description": "Добавить поле dysarthria_fallback: bool (по умолчанию True) и обработчик on_voice_input_timeout, переключающий на manual и эмитящий fallback_stop при отсутствии аудиовхода N мс в режиме voice.",
+ "details": "В класс Settings добавить поле dysarthria_fallback: bool = True. Реализовать функцию on_voice_input_timeout(settings, ms): если settings.control_mode == ControlMode.VOICE и settings.dysarthria_fallback истинно, установить control_mode = ControlMode.MANUAL и вызвать emit('fallback_stop'). Определить константу таймаута N мс (например, из конфигурации). Убедиться, что emit доступен в модуле echo_sync.",
+ "testStrategy": "Юнит-тест: при control_mode='voice' и dysarthria_fallback=True вызов on_voice_input_timeout меняет режим на 'manual' и эмитит 'fallback_stop'; при dysarthria_fallback=False режим не меняется.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Добавить ручной/голосовой/адаптивный режимы управления в SETTINGS echo_sync",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

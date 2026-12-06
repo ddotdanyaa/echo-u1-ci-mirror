@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E54.2.3",
+ "source_row": "E54",
+ "row_priority": "P1",
+ "order": 60,
+ "title": "Run the 4 passes with identical code, profile line toggling tempo",
+ "description": "Execute the 4 passes (~0:23, ≈17–26 requests) keeping the code byte-identical across passes; only the profile line toggles tempo (per Р-32: 'пара прошла, tempo включён строкой профиля, код тот же').",
+ "details": "Run passes 1–4 with the same code artifact; vary only the fingerprint-2 profile line (prompt_tempo=ear present/absent) to toggle tempo. Record per-pass request counts and timings to confirm ≈17–26 requests and ~0:23 duration.",
+ "testStrategy": "Verify code hash is identical across all 4 passes and that only the profile line differs; assert pass timing and request-count bounds.",
+ "priority": "high",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": "Wire A4 pair prompt_tempo=ear right after E39 on the same fingerprint 2 (node Ж2м, Р-44)",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

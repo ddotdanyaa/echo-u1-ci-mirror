@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-U220.3.2",
+ "source_row": "U220",
+ "row_priority": "",
+ "order": 154,
+ "title": "Assert correct source, topic held, no generic-word derail, absent items named",
+ "description": "Inside test_u220_acceptance, add the four assertion groups per question: source.name == expected[topic]; ctx.topic unchanged on clarifying follow-ups; generic words do not select a wrong source; missing_list() contains 'пособие по статистике' and the МНПО/ННПО clarification entry.",
+ "details": "For each (topic, q) pair assert src.name == expected[topic]; for follow-up questions that omit the topic assert ctx.topic == topic (topic удержание); for generic-word probes assert src is None or the held topic rather than a wrong catalog entry; assert 'пособие по статистике' in missing_list() and that МНПО vs ННПО disambiguation is reported when the question is ambiguous. Use pytest.fail with a message naming the topic and question index on any mismatch so the host run pinpoints the failing case.",
+ "testStrategy": "Same test_u220_acceptance run: verify each assertion group fires on a deliberately broken resolver (e.g. swap expected source for one topic, drop topic state) to confirm the assertions are real, then run against the real Task 2 resolver for green.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Acceptance evidence: 10-question-per-topic host run + cloud run with skipped=0 and missing-materials list",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

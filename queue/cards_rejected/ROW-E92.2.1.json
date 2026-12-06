@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-E92.2.1",
+ "source_row": "E92",
+ "row_priority": "P1",
+ "order": 90,
+ "title": "Define assistant manager early reservation interface",
+ "description": "Add interface and state tracking in assistant manager for pre-call_open capacity reservation and eager warm-up.",
+ "details": "Introduce reserve_capacity and prewarm_instance methods in the assistant manager adhering to r5/H.md specifications and commit 2f48c78b.",
+ "testStrategy": "Unit test reservation state changes and capacity availability checks in the assistant manager.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Implement assistant pre-warm and pool reservation upon incoming call arrival",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E40.3.2",
+ "source_row": "E40",
+ "row_priority": "P1",
+ "order": 35,
+ "title": "Write material into profile dict in run_corpus module",
+ "description": "In the corpus runner (run_corpus module), add `material` to the profile dict written per scenario so the material field is no longer missing from the output profile JSON.",
+ "details": "In the per-scenario profile construction inside run_corpus, add profile['material'] = scene.get('material') (or equivalent) before the profile is serialized/written. Preserve existing keys and behavior; only add the material key. Handle the case where scene has no material by writing None rather than omitting the key, so the test can assert non-null for the new scene.",
+ "testStrategy": "Unit-level: run run_corpus on a minimal scene with a material field and assert the returned/written profile dict contains a non-null 'material' key; RED before the fix (KeyError or None), GREEN after.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Corpus scene 'material outside initial hold + new version + return to thought' and run_corpus writes material to profile",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

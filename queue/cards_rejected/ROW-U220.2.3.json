@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-U220.2.3",
+ "source_row": "U220",
+ "row_priority": "",
+ "order": 154,
+ "title": "Implement absent-material reporting and empty-answer internet-search fallback",
+ "description": "When a name resolves to nothing (e.g. 'пособие по статистике') return an explicit 'ещё не загружено' message naming the missing item and never fabricate a source; when the resolver returns empty on a non-empty query, trigger the existing internet search module instead of staying silent.",
+ "details": "Add is_loaded(hit) check: if hit exists but material is not loaded, return missing_report(hit.name). If no hit and name is non-empty, return missing_report(name). If name is empty/whitespace after resolution, call internet_search(ctx.last_query). Surface 'МНПО' vs 'ННПО' diary mismatch as a known-unknown to the owner without guessing. Do not synthesize catalog entries for absent items.",
+ "testStrategy": "tests/test_echo_friends_resolve.py::test_absent_statistics_manual_named — query 'пособие по статистике', assert the response names it as not loaded and no source is fabricated; separately assert empty-answer path calls internet_search.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "ECHO source-by-name lookup with topic удержание and absent-material reporting",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

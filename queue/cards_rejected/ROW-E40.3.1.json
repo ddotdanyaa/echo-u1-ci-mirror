@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-E40.3.1",
+ "source_row": "E40",
+ "row_priority": "P1",
+ "order": 35,
+ "title": "Add material_outside_hold scene to scenarios_m1.json",
+ "description": "Define and activate the scene 'материал вне начальной выдержки + новая версия + возврат к мысли' in scenarios_m1.json: material appears after the initial hold, a new version is introduced, and the flow returns to the prior thought. Reference corpus I3 so the scene can be run by the corpus runner.",
+ "details": "Add a new entry keyed as scenarios_m1.json::material_outside_hold with fields: initial hold segment, a material block placed after the hold (not inside it), a new-version marker, and a return_to_thought marker in the transcript portion. Ensure the scene declares corpus requirement I3 so the runner can resolve the I3 fixture path. Keep the JSON schema consistent with existing scenes in the file.",
+ "testStrategy": "Manually load scenarios_m1.json and assert the scene parses and contains material, new_version, and return_to_thought keys; no pytest needed here (covered by subtask 3).",
+ "priority": "medium",
+ "dependencies": [],
+ "parent_task": "Corpus scene 'material outside initial hold + new version + return to thought' and run_corpus writes material to profile",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

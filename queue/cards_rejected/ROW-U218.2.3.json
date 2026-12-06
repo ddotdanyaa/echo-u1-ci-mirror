@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-U218.2.3",
+ "source_row": "U218",
+ "row_priority": "",
+ "order": 153,
+ "title": "Render old/new table with flag_compare.py --table and --overlay",
+ "description": "Use the flag_compare.py tooling from task 1 to render the scenario/old/new/fixed-remaining-new matrix and per-scenario overlay diffs from the captured cloud results.",
+ "details": "Invoke flag_compare.py --table on the old/new result artifact to produce the matrix; invoke --overlay for each scenario to capture detail diffs. Verify the fixed/remaining/new classification logic: fixed = failed-old && passed-new, remaining = failed-old && failed-new, new = passed-old && failed-new. Confirm 'at least not worse' holds on every scenario with traps enabled.",
+ "testStrategy": "Run flag_compare.py --table and assert output contains exactly the expected columns and one SHA; run --overlay for a sample scenario and assert the diff matches the raw old/new outcomes.",
+ "priority": "high",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": "Run cloud replay archive on one SHA and produce old/new table",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

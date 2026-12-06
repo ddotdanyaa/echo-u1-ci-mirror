@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-U09.1.2",
+ "source_row": "U09",
+ "row_priority": "",
+ "order": 114,
+ "title": "Добавить запись close_code и closer в точке закрытия сокета",
+ "description": "В точке закрытия сокета в ControlledMedia зафиксировать close_code и идентификатор closer (agent/cloudflared/таймаут) в структурированный журнал echo_sync/agent.log.",
+ "details": "В методе/точке закрытия добавить вызов log.info(json({ts: now(), close_code: code, closer: closer, socket_id})). Не менять публичный API; добавить поля в существующую запись журнала. Определить источник closer по контексту вызова (кто инициировал close).",
+ "testStrategy": "tests/verify/route/test_v_U09.py::test_close_code_and_stages_logged — после прогона сценария закрытия в логе присутствуют close_code и closer.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Добавить запись close_code, closer и стадий до ready в ControlledMedia",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

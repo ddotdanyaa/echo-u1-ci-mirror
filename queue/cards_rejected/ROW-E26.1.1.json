@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-E26.1.1",
+ "source_row": "E26",
+ "row_priority": "P1",
+ "order": 50,
+ "title": "Найти модуль SETTINGS в echo_sync и добавить поле control_mode",
+ "description": "Найти модуль SETTINGS в echo_sync/ (grep SETTINGS, class Settings, settings.py) и добавить enum/строковое поле control_mode со значениями manual, voice, adaptive; значение по умолчанию — adaptive.",
+ "details": "Выполнить grep по echo_sync/ для поиска модуля SETTINGS (ключи: SETTINGS, class Settings, settings.py). Создать класс ControlMode(str, Enum) с полями MANUAL='manual', VOICE='voice', ADAPTIVE='adaptive'. Добавить в класс Settings поле control_mode: ControlMode = ControlMode.ADAPTIVE. Убедиться, что поле сериализуется корректно при сохранении/загрузке настроек.",
+ "testStrategy": "Проверить, что Settings().control_mode == 'adaptive' и что значение принимает все три значения enum без ошибок.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Добавить ручной/голосовой/адаптивный режимы управления в SETTINGS echo_sync",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

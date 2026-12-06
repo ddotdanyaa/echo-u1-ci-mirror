@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E26.2.1.3",
+ "source_row": "E26.2",
+ "row_priority": "P0",
+ "order": 27,
+ "title": "Guard the change so wire barge-in and Interrupt are handled identically, with a comment rejecting the w3-replays patch",
+ "description": "Ensure the same command coming from a wire barge-in (no words) is handled by the exact same code path as the Interrupt button — no branch on source, no interrupt_pressed flag. Add a code comment referencing w3-replays and the rejected patch so the forbidden approach is documented.",
+ "details": "Review the handler for any source checks, event origin tags, or interrupt_pressed flags and remove them. Add a comment: 'NOTE: barge-in and Interrupt are both response.cancel on the wire — no source check. The interrupt_pressed patch from w3-replays is rejected: it breaks test_hearing_latch.py::test_the_repeat_loop_resumes_after_a_phone_barge_in_without_words (:115).'",
+ "testStrategy": "tests/test_hearing_latch.py::test_the_repeat_loop_resumes_after_a_phone_barge_in_without_words (:115) must stay green — confirms wire behaviour is unchanged. Run together with the interrupt test to prove both paths share the handler.",
+ "priority": "high",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": "Make Interrupt cut audio via response.cancel / input_audio_buffer.clear without touching the voice path",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

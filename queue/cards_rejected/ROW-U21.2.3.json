@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-U21.2.3",
+ "source_row": "U21",
+ "row_priority": "",
+ "order": 121,
+ "title": "Verify live profile behaviour: bank_rejoin=on and 240-question эталон unchanged",
+ "description": "Confirm the threshold and S1 reclassification changes do not regress the live 20:23 profile: bank_rejoin=on (abbrev «НДФ Л» rejoin fix) stays on, and the 240-question эталон still reports 36 верно / 2 неверно.",
+ "details": "Run the live profile over the 240-question эталон corpus after applying subtasks 1 and 2. Assert bank_rejoin is still on in the emitted profile config, the «НДФ Л» abbrev rejoin path still fires, and the state shares are 36 верно / 2 неверно (no change from the pre-fix baseline). If any decision differs, the fix is too broad — narrow the threshold change to only the 0.45 gate.",
+ "testStrategy": "Run эталон corpus through live profile; assert config shows bank_rejoin=on, abbrev rejoin fires for «НДФ Л», and final tally is 36 верно / 2 неверно. Compare decisions JSON to pre-fix baseline.",
+ "priority": "high",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": "Fix S8 threshold: question must hit at 0.45 and S4 S1 6→5",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

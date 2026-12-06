@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-W02.1.3",
+ "source_row": "W02",
+ "row_priority": "P0",
+ "order": 16,
+ "title": "Add unindexed task error reporting and strict exit handling",
+ "description": "Implement comprehensive error reporting and exception handling for unindexed or orphaned task entries.",
+ "details": "Construct an error reporting mechanism in tools/backlog_register.py to log details of any orphaned or unindexed task entries and halt execution with a descriptive exit code or exception when violations occur.",
+ "testStrategy": "Validate that running the register tool against malformed or missing-outcome task records emits formatted diagnostics and non-zero exit codes.",
+ "priority": "high",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": "Enforce strict task ID and outcome validation in backlog register tool",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

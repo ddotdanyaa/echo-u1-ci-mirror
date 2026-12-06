@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-H31-03.3.4",
+ "source_row": "H31-03",
+ "row_priority": "P1",
+ "order": 94,
+ "title": "Remove '[sync17.11] внесено (тест-страж, ID не закрыт)' marker",
+ "description": "Clear the '[sync17.11] внесено (тест-страж, ID не закрыт)' tag from the H31-03 row after closure.",
+ "details": "On the same BACKLOG_ECHO.md:1594 row, delete the marker '[sync17.11] внесено (тест-страж, ID не закрыт)' now that the row is closed green. Ensure the removal does not disturb the state field or any ⟦OWNER_WORDS.md:N⟧ owner links.",
+ "testStrategy": "Grep BACKLOG_ECHO.md line 1594 for the marker string; expect zero matches, and re-assert the row state is 'стенд зелёный' and owner links are unchanged.",
+ "priority": "low",
+ "dependencies": [
+  "3"
+ ],
+ "parent_task": "Закрыть строку H31-03 как «стенд зелёный» после облачного прогона и обновить отчёт r5/V7.md",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

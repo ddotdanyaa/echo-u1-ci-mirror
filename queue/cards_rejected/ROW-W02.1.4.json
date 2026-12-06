@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-W02.1.4",
+ "source_row": "W02",
+ "row_priority": "P0",
+ "order": 16,
+ "title": "Verify dataset compliance against zero unindexed records test",
+ "description": "Execute the integration test suite to verify that zero records without ID or explicit outcome remain in the register.",
+ "details": "Integrate the parser and validator into the backlog register execution flow and confirm the complete dataset passes the zero-record requirement per project specifications.",
+ "testStrategy": "Run pytest tests/test_i11_chain.py::test_zero_records_without_id_or_outcome to ensure test passes with green status.",
+ "priority": "high",
+ "dependencies": [
+  "3"
+ ],
+ "parent_task": "Enforce strict task ID and outcome validation in backlog register tool",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

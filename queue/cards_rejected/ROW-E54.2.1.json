@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-E54.2.1",
+ "source_row": "E54",
+ "row_priority": "P1",
+ "order": 60,
+ "title": "Insert A4 pair after E39 in fingerprint-2 profile config",
+ "description": "Add the A4 pair entry (prompt_tempo=ear) immediately after the E39 entry in the fingerprint-2 profile (echo_sync/profile_fingerprint2.py or the profile YAML), keeping the same fingerprint id so the E54 timing becomes reachable from the profile line.",
+ "details": "Edit PROFILE_F2 sequence so the element right after E39 is A4_PAIR = {'prompt_tempo': 'ear'}; do not introduce a new gate or branch, reuse the existing E39→A4 transition so the coordinator decision at node 13в (Р-32) remains a profile-only change.",
+ "testStrategy": "Assert profile_f2[after(E39)] == {'prompt_tempo':'ear'} and that no new gate node was added to the sequence.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Wire A4 pair prompt_tempo=ear right after E39 on the same fingerprint 2 (node Ж2м, Р-44)",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

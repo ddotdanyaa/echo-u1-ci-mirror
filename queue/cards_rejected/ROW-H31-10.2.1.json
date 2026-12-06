@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-H31-10.2.1",
+ "source_row": "H31-10",
+ "row_priority": "P2",
+ "order": 107,
+ "title": "Implement AST lock test test_v_H31_10.py",
+ "description": "Create tests/verify/lists/test_v_H31_10.py that parses the post-cleanup AST of the echo_sync/ tree and asserts no node references search_race.",
+ "details": "Use ast.parse on the concatenated contents of echo_sync/*.py files, walk the tree with ast.walk, and assert that no ast.Name/ast.Attribute node id equals 'search_race'. Keep the test minimal and AST-based only with no behavioural assertions.",
+ "testStrategy": "test_no_search_race_ast is RED before the dead file removal (AST still contains a search_race node) and GREEN after the fix when ast.walk finds zero search_race references.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Lock tests/verify/lists/test_v_H31_10.py (AST) and tests/test_grep_lock_families.py",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

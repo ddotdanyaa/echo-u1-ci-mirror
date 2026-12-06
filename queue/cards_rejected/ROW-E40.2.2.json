@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E40.2.2",
+ "source_row": "E40",
+ "row_priority": "P1",
+ "order": 35,
+ "title": "Emit portions and ACK after plan=material",
+ "description": "After the no-mode branch sets plan='material', iterate over split_material(material), emit each portion, and send ACK as usual at the end of the flow.",
+ "details": "Implement the loop: for portion in split_material(material): emit(portion). After the loop completes, call send_ack(). Keep the emission order deterministic so the acceptance test can assert portions are emitted and ACK is sent. Do not enable the flag by default — sync17.11 says prepared_speech is always ON per host rule 16.11, but the row requires flag-gated behaviour.",
+ "testStrategy": "tests/registry/test_fn_3_11b.py::test_nomode_material_flow asserts portions are emitted in order and ACK is sent after the last portion; GREEN once portions+ACK are observed in the transcript.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Minimal prepared_speech per D-3: no-mode material -> plan=material -> portions -> ACK, mid question, return",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

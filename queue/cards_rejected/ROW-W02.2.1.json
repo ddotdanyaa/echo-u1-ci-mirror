@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-W02.2.1",
+ "source_row": "W02",
+ "row_priority": "P0",
+ "order": 16,
+ "title": "Define Section 10 source gap taxonomy and data structures",
+ "description": "Establish data models, gap classification enums, and schemas as specified in Section 10.",
+ "details": "Implement data structures and enumeration types representing Section 10 named gap classifications within tools/backlog_register.py to categorize discrepancies cleanly.",
+ "testStrategy": "Unit tests asserting instantiation and validation of Section 10 gap classifications.",
+ "priority": "medium",
+ "dependencies": [],
+ "parent_task": "Implement source gap naming and W09 dual-reader reconciliation logic",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

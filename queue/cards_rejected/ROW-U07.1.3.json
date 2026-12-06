@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-U07.1.3",
+ "source_row": "U07",
+ "row_priority": "",
+ "order": 112,
+ "title": "Wire pcm_record to the stand output directory via stand_pcm_path helper",
+ "description": "Connect the flag to the stand so that when pcm_record='on' the PCM file is actually written to the stand's recording directory, and add a small `stand_pcm_path(call_id)` helper that returns the stand file path.",
+ "details": "Confirm the stand's expected PCM output directory from the stand config / r5,H.md / r6,H.md references. In the controlled_host call_audio path, route the guarded PCM write to that directory when pcm_record='on'. Implement `stand_pcm_path(call_id)` returning the full stand file path (e.g. os.path.join(stand_pcm_dir, f'{call_id}.pcm')). Ensure the phone-call always-record path (test_u07_call_audio_host.py) still writes regardless of the flag — the flag only adds future-call PCM behavior, never removes the existing host recording.",
+ "testStrategy": "tests/test_u07_call_audio_host.py::test_phone_call_always_recorded_on_stand — place a phone call via controlled_host with pcm_record='off'; assert the PCM file is still written to the stand (red if the flag broke the host path, green when always-record is preserved). Also verify stand_pcm_path returns a path inside the configured stand directory.",
+ "priority": "high",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": "Implement PCM recording flag (pcm_record) in call_audio module",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

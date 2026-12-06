@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-H31-12.2.1",
+ "source_row": "H31-12",
+ "row_priority": "P3",
+ "order": 110,
+ "title": "Найти test_u29_bank.py и функцию, возвращающую not_self_found",
+ "description": "Локализовать tests/test_u29_bank.py и продуктовую функцию/путь, формирующий not_self_found, через grep not_self_found по echo_sync/ и *.py; зафиксировать исполняемый путь теста и место правки.",
+ "details": "Выполнить grep not_self_found по каталогам echo_sync/ и всем *.py; определить файл и функцию, возвращающую not_self_found; отметить строку/условие, дающее семь срабатываний на данных репозитория 0; записать точный путь теста вида tests/test_u29_bank.py::test_... для последующего запуска.",
+ "testStrategy": "grep-подтверждение: найден tests/test_u29_bank.py и функция, возвращающая not_self_found; путь теста запускается через pytest и воспроизводит 7 not_self_found.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Разобрать 7 not_self_found на данных репозитория (test_u29_bank.py)",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

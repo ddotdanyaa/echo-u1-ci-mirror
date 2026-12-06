@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-E85.3.3",
+ "source_row": "E85",
+ "row_priority": "P1",
+ "order": 77,
+ "title": "Record the review cloud address in the W19 register",
+ "description": "Write the cloud path of the single review into the W19 register under key E85_literature_review, asserting it is non-empty.",
+ "details": "Implement record_review_address(w19_register, cloud_path) that sets w19_register['E85_literature_review'] = cloud_path and asserts the value is not None. Target the W19 register file (echo_sync/w19_index or the W19 register file). Use the cloud path produced in subtask 2. Do not write any other review address keys.",
+ "testStrategy": "tests/verify/kind_a/test_v_E85.py::test_review_address_recorded_in_w19 — red before fix (W19 has no E85 review address), green after (address present, non-empty, points to the cloud review).",
+ "priority": "medium",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": "One literature review with a decision (take / not take) and address in W19",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

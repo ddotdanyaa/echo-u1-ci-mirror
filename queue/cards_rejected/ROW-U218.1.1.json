@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-U218.1.1",
+ "source_row": "U218",
+ "row_priority": "",
+ "order": 153,
+ "title": "Create tools/replay/flag_compare.py with --table and --overlay CLI modes",
+ "description": "Implement the comparison tool module with two CLI entry-point flags. --table prints a scenario/old/new/fixed-remaining-new matrix; --overlay prints a per-scenario overlay diff. The module must be importable and runnable via python -m or direct invocation, exiting non-zero on malformed input so the acceptance test can go RED before it exists and GREEN after.",
+ "details": "Create tools/replay/flag_compare.py. Use argparse with mutually exclusive --table and --overlay flags. --table reads a results JSON (scenario, old_status, new_status) and prints aligned columns scenario | old | new | fixed-remaining-new, emitting an empty fixed column when old==new for every row. --overlay takes a scenario name plus old/new overlay files and prints a unified-style per-scenario diff. Exit code 0 on success, 2 on bad args, 3 on missing input file. No owner-wave logic; keep the module pure I/O over the results file.",
+ "testStrategy": "Run `python tools/replay/flag_compare.py --table <empty_file>` and assert exit 0 with header row present; run with no flags and assert exit 2. Verify --overlay on two identical overlay files produces no diff lines.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Implement flag_compare.py --table/--overlay and tests/test_i4_build_compare.py self-build baseline",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

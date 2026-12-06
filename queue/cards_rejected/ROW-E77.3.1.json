@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-E77.3.1",
+ "source_row": "E77",
+ "row_priority": "P1",
+ "order": 72,
+ "title": "Add prompt_tempo=ear (Ж2м) pair to the tempo profile on the replay path",
+ "description": "Implement the configuration pair prompt_tempo='ear' with mode='Ж2м' in the tempo profile used by the replay path, and ensure it is the active pair in the SIMULATED acceptance run.",
+ "details": "Locate the tempo profile loader used by the replay path (echo_sync/) and add the Ж2м pair so that load_tempo_profile() returns Profile(prompt_tempo='ear', mode='Ж2м', replay=replay_only_missing_tail). Wire it through the real ControlledMedia path exercised by tests/verify/portion/test_v_E77.py. Keep tempo-off behaviour unchanged. Do not implement the E54 node-13в decision here; only note it as the next action.",
+ "testStrategy": "Run the SIMULATED acceptance run and assert the active tempo profile pair is prompt_tempo='ear' / mode='Ж2м' and that replay_only_missing_tail is selected on the tempo-on branch.",
+ "priority": "medium",
+ "dependencies": [],
+ "parent_task": "Pair prompt_tempo=ear (Ж2м) and reconcile the E77 guard test with cloud run and report r5/V4.md",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

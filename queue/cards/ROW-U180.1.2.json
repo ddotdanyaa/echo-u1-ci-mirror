@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-U180.1.2",
+ "source_row": "U180",
+ "row_priority": "",
+ "order": 144,
+ "title": "Add --commits mode to tools/id_query.py",
+ "description": "Implement the id_query_commits(id) function that, for a given ID, prints the associated commit(s) and test reference(s) using the tmp git scratch repo for resolution.",
+ "details": "Add a --commits CLI mode to tools/id_query.py that accepts a single ID argument, calls commits_for(id) and tests_for(id), and prints each result. Resolve commits via a tmp git scratch repo (not the main checkout). Handle IDs with no commits by printing an empty result rather than failing.",
+ "testStrategy": "tests/test_i11_chain.py::test_id_query_commits_prints_commits_and_tests — fixture with a known ID having commits and test refs; red before (mode missing or wrong output), green after (prints correct commits and test references).",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Implement chain-trace script tools/backlog_register.py --chain and tools/id_query.py --commits",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

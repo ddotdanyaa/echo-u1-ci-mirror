@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-E26.2.3.1",
+ "source_row": "E26.2",
+ "row_priority": "P0",
+ "order": 27,
+ "title": "Add device-gate 'unknown' state to echo_sync/ gate module",
+ "description": "Implement the device-gate state machine bit: before any physical press (Interrupt button or mic voice), the device gate reads 'unknown'; a press transitions it out of 'unknown'. Lives in echo_sync/ (ControlledMedia or the gate module). No new wire protocol, no Conduit rebuild (LOCKED).",
+ "details": "Add an initial 'unknown' state to the device-gate state machine in echo_sync/ (gate module or ControlledMedia). Default-initialize the gate to 'unknown' on call start and after call teardown. On any press event (Interrupt button via existing response.cancel path from task 1, or mic voice), transition the gate out of 'unknown' to the active state. Expose a read accessor (device_gate) so tests can assert the value. Do not add new wire signals; reuse the existing press events already emitted.",
+ "testStrategy": "Unit test: gate reads 'unknown' immediately after call start and after call teardown, before any press; after press_interrupt() or mic voice, gate != 'unknown'. Red before (no 'unknown' state exists), green after.",
+ "priority": "medium",
+ "dependencies": [],
+ "parent_task": "Add the E24 row: Interrupt then end call, with device gate unknown before press",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

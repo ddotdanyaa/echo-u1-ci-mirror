@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-U25.2.3",
+ "source_row": "U25",
+ "row_priority": "",
+ "order": 124,
+ "title": "Update 100401 stale analysis note for repeated already-wrong ear_first answers",
+ "description": "Amend the 100401 stale analysis note so that a repeated already-wrong answer via ear_first is not treated as a new error and must not inflate stale under the new distinct-questions metric.",
+ "details": "Edit the 100401 analysis note (and any associated stale-accounting logic) to record that a repeated already-wrong answer via ear_first is not a new error: deduplicate stale contributions by normalized question text before counting, so the distinct_questions metric does not inflate stale for duplicates. Document the rationale referencing the 095456 canonical pair.",
+ "testStrategy": "tests/echo_sync/test_questions_metric.py::test_repeated_wrong_answer_not_inflate_stale — a journal with the same wrong ear_first answer repeated N times must report the same stale delta as a single occurrence under the new metric.",
+ "priority": "high",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": "Replace questions counter with distinct-questions-by-text metric",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

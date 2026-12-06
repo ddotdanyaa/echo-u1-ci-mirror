@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-W02.1.1",
+ "source_row": "W02",
+ "row_priority": "P0",
+ "order": 16,
+ "title": "Update CSV ingestion for HND section 3 and W02.1 archive formats",
+ "description": "Enhance tools/backlog_register.py parser to process CSV records according to HND section 3 and W02.1 archive reconciliation specifications.",
+ "details": "Refactor the CSV ingestion pipeline in tools/backlog_register.py to properly read and normalize all task fields defined in HND section 3 and W02.1 archive inputs without dropping source rows.",
+ "testStrategy": "Run unit tests asserting all rows from sample HND section 3 and W02.1 CSV fixtures are loaded into memory.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Enforce strict task ID and outcome validation in backlog register tool",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

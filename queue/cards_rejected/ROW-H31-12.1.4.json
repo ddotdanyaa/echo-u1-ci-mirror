@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-H31-12.1.4",
+ "source_row": "H31-12",
+ "row_priority": "P3",
+ "order": 110,
+ "title": "Запустить pytest и убедиться в зелёном результате теста s6_segmentation",
+ "description": "После правки продуктового кода запустить pytest по найденному пути теста и подтвердить, что тест s6_segmentation_known_red стал зелёным, а также что не сломаны соседние тесты этого модуля.",
+ "details": "Выполнить pytest <путь_теста> (тот же путь, что в шаге 2) и убедиться в нулевом коде возврата и статусе PASSED для tests/...::test_s6_segmentation_known_red. Дополнительно запустить весь файл теста (pytest tests/test_s6_segmentation.py) или модуль echo_sync/, чтобы убедиться, что правка не сломала соседние тесты. Зафиксировать итог: красный до правки, зелёный после правки; сам тест не изменялся (проверить git diff -- tests/).",
+ "testStrategy": "pytest <путь> завершается с кодом 0, тест test_s6_segmentation_known_red в статусе PASSED. Повторный запуск стабилен. git diff показывает изменения только в продуктовом коде (echo_sync/ или *.py), без изменений в tests/.",
+ "priority": "high",
+ "dependencies": [
+  "3"
+ ],
+ "parent_task": "Исправить s6_segmentation: известный красный тест",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

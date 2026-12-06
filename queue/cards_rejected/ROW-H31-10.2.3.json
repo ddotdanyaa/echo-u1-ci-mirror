@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-H31-10.2.3",
+ "source_row": "H31-10",
+ "row_priority": "P2",
+ "order": 107,
+ "title": "Wire both lock tests into the cloud-run suite",
+ "description": "Register test_v_H31_10.py and test_grep_lock_families.py in the cloud-run suite so the [sync17.11] pipeline can execute them and pass.",
+ "details": "Add the two test modules to the cloud-run suite configuration (e.g. pytest collection list or CI yaml) ensuring they run in the verification stage; confirm they are discoverable and reported under [sync17.11].",
+ "testStrategy": "Run the cloud suite and verify both lock tests appear in the [sync17.11] report; suite passes only when both tests are GREEN after task 1 cleanup.",
+ "priority": "high",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": "Lock tests/verify/lists/test_v_H31_10.py (AST) and tests/test_grep_lock_families.py",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

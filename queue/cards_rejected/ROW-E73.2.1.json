@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-E73.2.1",
+ "source_row": "E73",
+ "row_priority": "P1",
+ "order": 71,
+ "title": "Найти место в echo_sync/, где суждение по словам читает только вопрос",
+ "description": "Локализовать функцию вида judge_by_words(question) в echo_sync/judgment.py или echo_sync/words.py, которая принимает обрезанный вопрос вместо полной реплики. Определить сигнатуру, точки вызова и как формируется аргумент (question_only vs full_text).",
+ "details": "Просмотреть echo_sync/judgment.py и echo_sync/words.py, найти функцию judge_by_words и её вызовы. Проверить, что сейчас передаётся reply.question_only() или аналогичное обрезанное значение. Зафиксировать имя модуля, номер строки и список мест вызова для правки.",
+ "testStrategy": "Ручная проверка: grep по 'judge_by_words' в echo_sync/, подтвердить, что аргумент формируется из question_only, а не full_text.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Исправить чтение суждений по словам: читать всю реплику, а не вопрос",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

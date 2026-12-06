@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E55.1.2.4",
+ "source_row": "E55.1",
+ "row_priority": "P1",
+ "order": 80,
+ "title": "Verify no-tear behavior and guard against regressions",
+ "description": "Run the acceptance test and add a regression assertion that closing one job never aborts another job's in-flight response on the same client under prepare_wide=on, including the cold-TLS second-socket case.",
+ "details": "Run tests/verify/route/test_v_E55_1.py::test_renew_two_jobs_one_client_no_tear and confirm GREEN: job 2's full response body is asserted (no truncation/error) after job 1 close. Add a regression check that the BREAKER rule holds (prepared blanks not counted) by asserting refcount equals the number of requested jobs only. Confirm the cold-TLS path for the second concurrent job is preserved (H7 п.3-5): a torn socket is never silently reused, and a new_connection(cold) journal event is emitted.",
+ "testStrategy": "Full test_v_E55_1.py run: assert test_renew_two_jobs_one_client_no_tear passes; assert refcount matches requested-job count (not blanks); assert journal shows new_connection(tls=cold) for the second concurrent job and no reuse of a torn socket.",
+ "priority": "high",
+ "dependencies": [
+  "2",
+  "3"
+ ],
+ "parent_task": "Fix _renew(client) double-job tear on one client under prepare_wide=on",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

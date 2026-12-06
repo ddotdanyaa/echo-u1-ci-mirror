@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-U180.2.4",
+ "source_row": "U180",
+ "row_priority": "",
+ "order": 144,
+ "title": "Add tmp/artifacts storage helper and ID-keyed write path for cloud results",
+ "description": "Provide a small storage helper that writes and reads cloud-run results under tmp/artifacts keyed by ID, so the cloud-pass gate in subtask 2 has a concrete on-disk contract and the cloud run (Task 3) can populate results deterministically.",
+ "details": "Implement write_cloud_result(id, status) that creates tmp/artifacts/ (mkdir -p) and writes tmp/artifacts/<id>.json with {\"status\": status}; implement read_cloud_result(id) returning the parsed status or None. Document the key-by-ID convention in a comment next to test_link_state. Ensure the helper is used by cloud_result_passes(id) so the read path and write path cannot drift. Add a fixture-based test that writes a result then asserts cloud_result_passes flips from False to True for the same ID.",
+ "testStrategy": "tests/test_i11_chain.py::test_write_then_read_cloud_result_flips_gate — write_cloud_result(id,'passed') then assert cloud_result_passes(id) is True and test_link_state(id) returns 'passed' for a fixture that previously returned 'mention_only'.",
+ "priority": "medium",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": "Define 'test' link semantics: mention-only, pass granted only by cloud run",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

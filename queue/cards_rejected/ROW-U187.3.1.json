@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-U187.3.1",
+ "source_row": "U187",
+ "row_priority": "",
+ "order": 147,
+ "title": "Locate and inspect the existing local secret scanner and pre-push hook entry point",
+ "description": "Find the push_guard implementation and the current pre-push hook script referenced by tests/test_u56_push_guard.py, and confirm how the scanner is invoked today (command, args, exit codes) on claude/one and U1/.",
+ "details": "Search the repo for the pre-push hook (e.g. .git/hooks/pre-push or a script wired into it) and the push_guard module used by tests/test_u56_push_guard.py. Document the exact invocation that yields 0 findings on claude/one and U1/, the output format (so findings count can be parsed), and the exit-code contract. Identify where the hook must call push_guard --all and where exit(1) on findings > 0 belongs. Do not modify anything yet; this subtask is reconnaissance only.",
+ "testStrategy": "Manual verification: run the located scanner invocation on claude/one and U1/ and confirm it returns 0 findings and exit code 0; record the command and output shape for the next subtask.",
+ "priority": "medium",
+ "dependencies": [],
+ "parent_task": "Wire the secret scanner into the pre-push hook and record the 15–16.11 remediation note",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

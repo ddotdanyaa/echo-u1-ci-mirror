@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-H31-10.1.4",
+ "source_row": "H31-10",
+ "row_priority": "P2",
+ "order": 107,
+ "title": "Record xfile and int1 hashes in removal manifest",
+ "description": "Write the xfile hash daca4ed5 and w6-int1 hash 61d70ce6 into the removal manifest so the cloud run can verify the deletion.",
+ "details": "Open the removal manifest file and record xfile='daca4ed5', int1='61d70ce6', tag='w6-int3-248d9c78'. Ensure the manifest entry is persisted and readable by the cloud verification step. No behavioural code changes.",
+ "testStrategy": "Assert the manifest contains the string daca4ed5 and 61d70ce6; run the cloud verification check that reads the manifest and confirms the deletion is traceable.",
+ "priority": "high",
+ "dependencies": [
+  "3"
+ ],
+ "parent_task": "Remove dead search_race.py and its test, record w6/R-xfile daca4ed5",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-E85.3.1",
+ "source_row": "E85",
+ "row_priority": "P1",
+ "order": 77,
+ "title": "Gather candidate universal diagnostic approaches (L29229, L30683, D-9)",
+ "description": "Collect the candidate universal diagnostic approaches referenced in the task (L29229, L30683, D-9) into a single working list from the PRD and prior task outputs.",
+ "details": "Enumerate each candidate approach found in the PRD and journal: L29229, L30683, and D-9. For each, capture a one-line description of what it changes (human action vs internal-only). Do not write the review document yet; only build the candidate list so the review content is deterministic. Confirm D-9 is the only approach that changes a human action (spoken aloud); the rest are journal/review-only.",
+ "testStrategy": "Verify the candidate list contains exactly L29229, L30683, D-9 and that each entry is tagged human-action-changing or internal-only; assert D-9 is the sole human-action-changing entry.",
+ "priority": "medium",
+ "dependencies": [],
+ "parent_task": "One literature review with a decision (take / not take) and address in W19",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

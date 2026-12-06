@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E53.3.3",
+ "source_row": "E53",
+ "row_priority": "P1",
+ "order": 59,
+ "title": "Trigger and confirm cloud run for w5/V4 c7ccaa51",
+ "description": "Trigger/confirm the cloud run on w5/V4 (c7ccaa51) referencing tests/verify/portion/test_v_E53.py through real ControlledMedia, and capture the run evidence (link/ID) for the report.",
+ "details": "Use the real ControlledMedia wiring from Task 1 so the cloud run exercises the same code path as the local guard test. Confirm the run for w5/V4 c7ccaa51 completes and references tests/verify/portion/test_v_E53.py. Record the run identifier/link for inclusion in r5/V4.md.",
+ "testStrategy": "Cloud run for w5/V4 c7ccaa51 is visible/confirmed and its output references tests/verify/portion/test_v_E53.py; run status is green after the 'E53:' commit.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": "Close the sync17.11 guard test and confirm cloud run / reproduction for w5/V4",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

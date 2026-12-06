@@ -1,0 +1,21 @@
+{
+ "card_id": "ROW-E53.2.4",
+ "source_row": "E53",
+ "row_priority": "P1",
+ "order": 59,
+ "title": "Commit with 'E53:' prefix and verify guard test matches fixing commit",
+ "description": "Commit the changes with a message starting with the 'E53:' prefix so the guard test in base d593f6f8 can match the fixing commit, and confirm the local guard test turns green only after this commit.",
+ "details": "Stage the echo_sync metric, on_causal_ack handler, passport emission, and E39 wiring; write a commit message beginning with 'E53:' (e.g. 'E53: implement second-ear portion-after-causal-ACK ≤0.5s measure'). Do not modify ⟦OWNER_WORDS.md:N⟧ links in any docs. Verify the guard test in base d593f6f8 is red before and green after the 'E53:' commit.",
+ "testStrategy": "tests/verify/portion/test_v_E53.py::test_v_E53_guard_d593f6f8 — check out the pre-commit state (red/карточка), then apply the 'E53:' commit and assert the guard test reports green and correlates the fixing commit.",
+ "priority": "high",
+ "dependencies": [
+  "1",
+  "2",
+  "3"
+ ],
+ "parent_task": "Implement 'next portion after causal ACK ≤0.5s' measure (second-ear act) separate from first-aid",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

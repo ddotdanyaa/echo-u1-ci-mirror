@@ -1,0 +1,21 @@
+{
+ "card_id": "ROW-U220.1.4",
+ "source_row": "U220",
+ "row_priority": "",
+ "order": 154,
+ "title": "Verify end-to-end green: catalog build + registry test + cloud skipped=0",
+ "description": "Run the full local and cloud verification loop: build the catalog from materials_stage_friends_v2, execute tests/registry/test_i8_friends_material.py, confirm the expected topic names are present, and confirm the cloud report shows skipped=0 with no silent skips remaining.",
+ "details": "Execute tools/build_material_friends.py, then pytest tests/registry/test_i8_friends_material.py -v; capture the report and assert skipped == 0 and failed == 0. Spot-check catalog entries for 'налоги', 'финансы', 'статистика', 'дневник'. Re-run once with the catalog deleted to confirm the test goes red (not skipped). Leave ⟦OWNER_WORDS.md:N⟧ links untouched in any file modified during verification.",
+ "testStrategy": "Local pytest run must show 1 passed, 0 skipped. Cloud CI run must report skipped=0 for the registry module. Negative probe (catalog removed) must yield a failed assertion, not a skip.",
+ "priority": "high",
+ "dependencies": [
+  "1",
+  "2",
+  "3"
+ ],
+ "parent_task": "Build and register friends material catalog (tools/build_material_friends.py + tests/registry/test_i8_friends_material.py)",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

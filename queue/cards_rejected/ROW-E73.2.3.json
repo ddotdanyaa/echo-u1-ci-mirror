@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E73.2.3",
+ "source_row": "E73",
+ "row_priority": "P1",
+ "order": 71,
+ "title": "Зафиксировать исправление веткой и коммитом с префиксом «E73:»",
+ "description": "Создать ветку-исправление, закоммитить изменение с сообщением, начинающимся с «E73:» (например «E73: read full reply for word judgments»), чтобы закрыть страж d593f6f8. Убедиться, что коммит содержит правку из подзадачи 2.",
+ "details": "git checkout -b <имя ветки>, git add изменённых файлов echo_sync/, git commit -m 'E73: read full reply for word judgments'. Проверить git log --grep='E73:' — коммит существует и соответствует правке. Не включать в коммит посторонние изменения.",
+ "testStrategy": "git log --grep='E73:' показывает ровно один новый коммит с нужным сообщением; git diff HEAD~1 --stat затрагивает только файлы суждения по словам.",
+ "priority": "high",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": "Исправить чтение суждений по словам: читать всю реплику, а не вопрос",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

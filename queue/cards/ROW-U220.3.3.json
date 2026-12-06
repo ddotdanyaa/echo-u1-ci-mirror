@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-U220.3.3",
+ "source_row": "U220",
+ "row_priority": "",
+ "order": 154,
+ "title": "Gate cloud CI step on registry test with skipped=0 and emit MATERIALS_FRIENDS_REPORT.md",
+ "description": "Ensure the cloud CI step runs tests/registry/test_i8_friends_material.py and fails the build if skipped>0; then update 05_WORK/MATERIALS_FRIENDS_REPORT.md with host-run evidence, cloud-run skipped=0 evidence, and the missing-materials list for the owner, keeping ⟦OWNER_WORDS.md:N⟧ links verbatim.",
+ "details": "Add/update the CI step (e.g. in the cloud workflow) to invoke pytest tests/registry/test_i8_friends_material.py and parse the report for 'skipped' count; exit non-zero when skipped>0 so the gate is enforced. In 05_WORK/MATERIALS_FRIENDS_REPORT.md record: host run summary (topics x 10 questions, pass counts), cloud run id/timestamp with skipped=0, missing-materials list including 'статистика пособие' and 'МНПО/ННПО clarification', and the commit reference w6/I8 13f60053 ('I8 (U220 U114 U46 E83)') noting it is not merged into w6-int3 and must not be merged in this task. Preserve existing ⟦OWNER_WORDS.md:N⟧ links byte-for-byte.",
+ "testStrategy": "Force a skip in test_i8_friends_material.py locally and confirm the CI gate logic detects skipped>0 and fails; remove the forced skip and confirm skipped=0 passes. Diff the report file to verify ⟦OWNER_WORDS.md:N⟧ links are unchanged and the missing-materials list contains the two required entries.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": "Acceptance evidence: 10-question-per-topic host run + cloud run with skipped=0 and missing-materials list",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

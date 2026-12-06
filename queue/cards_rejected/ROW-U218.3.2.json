@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-U218.3.2",
+ "source_row": "U218",
+ "row_priority": "",
+ "order": 153,
+ "title": "Inspect remaining/new rows and derive concrete root causes",
+ "description": "After the table exists, examine only the 'remaining' and 'new' rows to identify specific root causes; document each cause with its matching row before any code change.",
+ "details": "Read the updated table from task 2 (now including the Conduit row). For every 'remaining' and 'new' entry, trace the failure to a concrete root cause in echo_sync/ (e.g. ordering, trap-handling, sync boundary). Record a cause-to-row mapping. Explicitly forbid speculative refactoring of rows that are already 'fixed' or 'nothing'.",
+ "testStrategy": "Verify that every documented cause references at least one 'remaining' or 'new' row ID; any code change without a matching cause row must fail the acceptance test.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Live Conduit call on the same SHA and architecture fixes only for found causes",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

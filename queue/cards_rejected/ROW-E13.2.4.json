@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E13.2.4",
+ "source_row": "E13",
+ "row_priority": "P1",
+ "order": 42,
+ "title": "Verify real ControlledMedia is used and change stays confined",
+ "description": "Confirm the implementation uses the real ControlledMedia (no mock) and that the change is confined to the playback-start path, matching the acceptance evidence requirements.",
+ "details": "Audit the echo_sync/ playback-start diff: assert every ControlledMedia call resolves to the production instance (grep for mock/patch in the touched path and remove any). Assert no new files, no background tail-watcher thread/loop, and no changes outside echo_sync/player.py or echo_sync/control.py were introduced. Run the full test_v_E13.py suite against the real ControlledMedia to confirm both the 1s replay (Task 1) and missing-tail (Task 2) tests are green together.",
+ "testStrategy": "Run tests/verify/portion/test_v_E13.py in full against real ControlledMedia; assert test_one_second_replay_recovery and test_missing_tail_at_playback_start are both green. Static check: no mock/patch of ControlledMedia in the playback-start path; no new background process/thread introduced.",
+ "priority": "high",
+ "dependencies": [
+  "3"
+ ],
+ "parent_task": "Implement missing-tail recovery at playback start (stuck-tail)",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

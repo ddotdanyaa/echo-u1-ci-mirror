@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-H31-11.2.4",
+ "source_row": "H31-11",
+ "row_priority": "P2",
+ "order": 108,
+ "title": "Тест приёмки: метка no-sapi совпадает с фактическим состоянием синтеза",
+ "description": "Добавить/обновить тест приёмки tests/test_env_no_sapi.py::test_no_sapi_label_matches_actual_state, который читает ENV-метку no-sapi и сравнивает её с фактическим состоянием синтеза (echo_sync/ / ControlledMedia).",
+ "details": "Тест читает env['no-sapi'] после resolve_no_sapi и сравнивает с detect_sapi_state() через echo_sync/ControlledMedia; красный до правки (метка 150 != фактическое состояние), зелёный после правки (метка совпадает, TypeError не возникает). Не сливать не слитые ветки в этом шаге — только правка метки и её теста.",
+ "testStrategy": "tests/test_env_no_sapi.py::test_no_sapi_label_matches_actual_state — до правки падает (150 != фактическое), после правки проходит; прогон вместе с юнит-тестом resolve_no_sapi.",
+ "priority": "medium",
+ "dependencies": [
+  "2",
+  "3"
+ ],
+ "parent_task": "Исправить метку no-sapi (150) в ENV и причину TypeError по r6/FAKES.md",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

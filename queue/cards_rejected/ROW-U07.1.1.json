@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-U07.1.1",
+ "source_row": "U07",
+ "row_priority": "",
+ "order": 112,
+ "title": "Locate call_audio recording code and stand path from commit 46cb208",
+ "description": "Find the exact recording code path in echo_sync/call_audio.py (u13/ControlledMedia area) referenced by commit 46cb208 and identify the controlled_host stand path used for phone-call recordings.",
+ "details": "Search the repo history for commit 46cb208 and inspect the diff to locate the recording function that writes PCM frames. Map the controlled_host path used on the stand (from r5/H.md / r6/H.md references) so the guarded write in later subtasks has a concrete target directory. Document the function name, file, and line range where the write currently happens.",
+ "testStrategy": "Manual verification: grep the repo for the recording symbol from commit 46cb208 and confirm the stand path string matches the controlled_host config; no automated test required for this discovery step.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Implement PCM recording flag (pcm_record) in call_audio module",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

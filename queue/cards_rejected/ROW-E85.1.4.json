@@ -1,0 +1,21 @@
+{
+ "card_id": "ROW-E85.1.4",
+ "source_row": "E85",
+ "row_priority": "P1",
+ "order": 77,
+ "title": "Confirm green state and lock scene metadata for E85",
+ "description": "Run the full test suite for test_v_E85.py, verify the scene is green (no false output during 90s chatter, first aid fires on the question, no answer-wait), and confirm owner-word links in scene metadata are unchanged.",
+ "details": "Execute pytest tests/verify/kind_a/test_v_E85.py and confirm test_scene_90s_no_question_then_question passes (green). Diff the E21 scene metadata to verify ⟦OWNER_WORDS.md:N⟧ links are byte-identical to the pre-change state. Ensure no speculative diagnostics or extra log-only output were added to the scene behaviour beyond the 'готово, когда' line. Mark the task done only when the test is green and metadata is unchanged.",
+ "testStrategy": "Full pytest run of tests/verify/kind_a/test_v_E85.py must exit green; a git diff on the scene metadata file must show no changes to OWNER_WORDS.md:N links.",
+ "priority": "high",
+ "dependencies": [
+  "1",
+  "2",
+  "3"
+ ],
+ "parent_task": "Implement E85 90s no-question scene in E21 with real ControlledMedia",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

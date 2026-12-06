@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-H31-02.3.4",
+ "source_row": "H31-02",
+ "row_priority": "P0",
+ "order": 34,
+ "title": "Проверить, что guard не блокирует приёмку H31-02",
+ "description": "Запустить guard и тест приёмки, убедиться что H31-02 больше не блокируется и acceptance проходит.",
+ "details": "Запустить tests/verify/route/test_v_U09.py::test_guard_h31_02_acceptance_present и test_short_call_ready_false_reason_logged. Убедиться, что оба зелёные после правок задач 1–2. Проверить, что guard не выдаёт блокировку для строки H31-02 (нет ошибки 'acceptance missing'). При необходимости прогнать весь файл test_v_U09.py.",
+ "testStrategy": "pytest tests/verify/route/test_v_U09.py -k 'h31_02_acceptance_present or short_call_ready_false_reason_logged' — оба теста зелёные; отсутствие блокировки в выводе guard для H31-02.",
+ "priority": "medium",
+ "dependencies": [
+  "2",
+  "3"
+ ],
+ "parent_task": "Связать guard теста с причиной коротких звонков 07.11",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

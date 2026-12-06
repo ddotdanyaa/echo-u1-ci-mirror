@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-E73.3.1",
+ "source_row": "E73",
+ "row_priority": "P1",
+ "order": 71,
+ "title": "Запустить облачный прогон w5/V2 для test_v_E73.py",
+ "description": "Запустить облачный прогон w5/V2 (хэш 1dd420bc) для тест-стража tests/verify/question/test_v_E73.py после подтверждённого зелёного локального прогона.",
+ "details": "Инициировать облачный прогон run_cloud(w5/V2, 'tests/verify/question/test_v_E73.py') по ссылке на хэш 1dd420bc. Убедиться, что в прогон включены оба теста: test_replay_fifteenth_count_has_answer и test_volatile_data_still_not_found. Дождаться завершения прогона и зафиксировать ссылку на результат.",
+ "testStrategy": "Проверить, что облачный прогон w5/V2 (1dd420bc) запущен и завершился для tests/verify/question/test_v_E73.py; оба теста присутствуют в отчёте прогона.",
+ "priority": "medium",
+ "dependencies": [],
+ "parent_task": "Закрыть тест-страж E73 облачным прогоном и сверить коммит",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

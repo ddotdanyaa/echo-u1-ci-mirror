@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E26.1.3",
+ "source_row": "E26",
+ "row_priority": "P1",
+ "order": 50,
+ "title": "Зафиксировать постоянный бюджет слогов в пресете adaptive и не перезаписывать control_mode",
+ "description": "В методе apply_preset('adaptive') зафиксировать постоянный бюджет слогов (читать из tests/verify/portion/test_v_E26.py) и НЕ перезаписывать control_mode — режимы не теряются при переключении пресета.",
+ "details": "Добавить в Settings поле syllable_budget: int. В методе apply_preset(name): при name=='adaptive' установить self.syllable_budget = ADAPTIVE_BUDGET (значение взять из существующего стража tests/verify/portion/test_v_E26.py, бюджет слогов adaptive/slow). Критически важно: НЕ присваивать self.control_mode внутри apply_preset — это гарантирует, что manual/voice/adaptive не теряются. Добавить константу ADAPTIVE_BUDGET в модуль настроек.",
+ "testStrategy": "Прогнать существующий страж tests/verify/portion/test_v_E26.py::test_syllable_budget_adaptive_slow — должен остаться зелёным. Новый тест: после apply_preset('adaptive') control_mode сохраняет ранее установленное значение (manual/voice/adaptive).",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Добавить ручной/голосовой/адаптивный режимы управления в SETTINGS echo_sync",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

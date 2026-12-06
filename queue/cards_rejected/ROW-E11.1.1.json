@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-E11.1.1",
+ "source_row": "E11",
+ "row_priority": "P1",
+ "order": 40,
+ "title": "Locate dialogue dispatch handler in echo_sync that drops new question during late old-answer repeat",
+ "description": "Find the dialogue dispatch/handler in echo_sync/ that processes an incoming user turn while a prior answer repeat is pending, i.e. the path that previously dropped the question per Rule 5 G3. Identify the exact function, state fields (pending_old_answer_repeat, pending_questions), and the drop point so the fix can be wired in the next subtask.",
+ "details": "Search echo_sync/ dialogue handler code for the user-turn entry point (e.g. on_user_turn / handle_turn / dispatch). Trace where a concurrent late old-answer repeat causes the new question turn to be discarded. Record file paths, function names, and the state fields read/written so the priority decision can be inserted without touching the matrix path.",
+ "testStrategy": "Add a temporary inspection test that asserts the located handler is the one exercised by tests/verify/question/test_v_E11.py::test_priority_rule_on_dialogue (pre-fix it must be red: question dropped).",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Implement priority rule for late repeat of old answer vs new question in dialogue handling",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

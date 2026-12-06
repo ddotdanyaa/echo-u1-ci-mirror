@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-U220.1.3",
+ "source_row": "U220",
+ "row_priority": "",
+ "order": 154,
+ "title": "Wire registry test into cloud CI suite so skipped=0 is enforced",
+ "description": "Register tests/registry/test_i8_friends_material.py in the cloud test suite/CI step so it is collected and executed on every cloud run, and add a guard that fails the cloud run if any test is skipped (skipped=0 requirement).",
+ "details": "Add the test path to the CI pytest invocation (e.g. tox.ini / pytest.ini / CI yaml) and add a post-step that parses the pytest JSON/terminal report and fails when skipped > 0. Ensure the build script runs before the test in CI (e.g. a fixture or CI step that invokes tools/build_material_friends.py). Verify no conftest auto-skip remains for this module.",
+ "testStrategy": "Trigger a cloud run with the staged dir present -> confirm test collected, executed, skipped=0. Temporarily remove the staged dir in a scratch run -> confirm the run fails (red) rather than reporting skipped>0.",
+ "priority": "high",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": "Build and register friends material catalog (tools/build_material_friends.py + tests/registry/test_i8_friends_material.py)",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

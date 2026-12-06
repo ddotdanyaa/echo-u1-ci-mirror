@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E07.2.3.3",
+ "source_row": "E07.2",
+ "row_priority": "P0",
+ "order": 26,
+ "title": "Реализовать режим (b): отказ с причиной при отсутствии/неполноте решения",
+ "description": "При decision=None или неполном решении карта возвращает mode='journal_only' и непустую причину вида 'INPUT_PATHS: отказ с причиной: <конкретная причина>' (например 'iphone_pcm_seq_time: нет срока хранения').",
+ "details": "В read_input_paths при отсутствии решения или неполном решении (например, нет срока хранения для iphone_pcm_seq_time) сформировать log_reason со строкой 'INPUT_PATHS: отказ с причиной: <конкретная причина>', вернуть mode='journal_only' и reason != ''. Не допускать молчаливого 'только журнал' с пустой причиной. Причина должна различать случаи: нет решения, неполное решение, конкретный отсутствующий атрибут.",
+ "testStrategy": "Тест вызывает read_input_paths(trace, decision=None) и с неполным решением; assert result.mode == 'journal_only', assert 'INPUT_PATHS: отказ с причиной:' in result.log_reason, assert result.reason != ''.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": "Закрыть sync17.11 корректно: карта как читатель решения либо отказ с причиной; тест приёмки проверяет решение, а не запись в журнал",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-U180.1.4",
+ "source_row": "U180",
+ "row_priority": "",
+ "order": 144,
+ "title": "Wire acceptance: verifiable-correspondence check and [sync17.11] state",
+ "description": "Add the executable verifiable-correspondence check (every requirement must have at least one verifiable link; zero-link requirements cause non-zero exit) and record the [sync17.11] внесено, ждёт облачного прогона state plus w5/I11 d4d89428 commit id in the register, referencing r5/I11.md.",
+ "details": "Add a check that scans every requirement in the chain for at least one verifiable link (ID + commit + test mention + cloud pass where applicable). A requirement with none is reported as 'no verifiable correspondence' and the run exits non-zero — this enforces the 'готово, когда' condition that absence of verifiable correspondence is the main management error. Record [sync17.11] state (внесено, ждёт облачного прогона) and the d4d89428 commit id in the register so the cloud run can pick it up. Keep the r5/I11.md reference in output.",
+ "testStrategy": "tests/test_i11_chain.py::test_no_verifiable_correspondence_exits_nonzero — fixture with one requirement having zero verifiable links; red before (exit 0), green after (non-zero exit and offending ID printed). tests/test_i11_chain.py::test_sync1711_state_recorded — verify register contains [sync17.11] state and d4d89428 commit id.",
+ "priority": "high",
+ "dependencies": [
+  "1",
+  "3"
+ ],
+ "parent_task": "Implement chain-trace script tools/backlog_register.py --chain and tools/id_query.py --commits",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

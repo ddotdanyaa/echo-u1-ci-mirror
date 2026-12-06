@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-U187.3.3",
+ "source_row": "U187",
+ "row_priority": "",
+ "order": 147,
+ "title": "Confirm dashboard password stays only in U1/SECRETS_LOCAL/ and is not committed",
+ "description": "Verify the dashboard password exists solely under U1/SECRETS_LOCAL/ and is excluded from version control, and that the wired pre-push hook does not leak it into output or commits.",
+ "details": "Check .gitignore and the repo layout to confirm U1/SECRETS_LOCAL/ (and the dashboard password file within it) is not tracked and cannot be committed. Run the wired pre-push hook on a tree containing the password only in U1/SECRETS_LOCAL/ and assert the masked output contains ***REDACTED*** (or equivalent) and never the raw password. Confirm no copy of the password exists in claude/one, r5/, or any other tracked path.",
+ "testStrategy": "Run git check-ignore / git ls-files on the password path to prove it is untracked; run the pre-push hook with the password present only in U1/SECRETS_LOCAL/ and assert exit 0 and no raw password in output (masked placeholder present).",
+ "priority": "medium",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": "Wire the secret scanner into the pre-push hook and record the 15–16.11 remediation note",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

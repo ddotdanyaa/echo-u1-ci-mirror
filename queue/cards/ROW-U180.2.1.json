@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-U180.2.1",
+ "source_row": "U180",
+ "row_priority": "",
+ "order": 144,
+ "title": "Implement find_test_mention resolver for 'тест' link",
+ "description": "Add a find_test_mention(id) helper in the chain logic from Task 1 that resolves the 'тест' звено to a mention string (a path like tests/…, *.py, echo_sync/, ControlledMedia) rather than an executed pass. Return None when no mention is found so the link state can be reported as 'missing'.",
+ "details": "Implement find_test_mention(id) scanning the requirement's BACKLOG_ECHO.md entry and OWNER_WORDS for test path patterns: tests/ prefix, *.py extension, echo_sync/ directory, or ControlledMedia token. Return the matched mention string or None. Unit-test the resolver against fixtures containing each pattern and a no-mention fixture. Keep the resolver pure (no filesystem side effects) so it can be used by the cloud-pass gate in the next subtask.",
+ "testStrategy": "tests/test_i11_chain.py::test_find_test_mention_matches_each_pattern — fixture per pattern (tests/…, *.py, echo_sync/, ControlledMedia) plus a negative fixture; red before the resolver returns None/miss, green after it returns the exact mention string.",
+ "priority": "medium",
+ "dependencies": [],
+ "parent_task": "Define 'test' link semantics: mention-only, pass granted only by cloud run",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

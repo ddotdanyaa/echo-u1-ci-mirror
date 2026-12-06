@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-U21.3.3",
+ "source_row": "U21",
+ "row_priority": "",
+ "order": 121,
+ "title": "Ensure records exist for the four tax misses and verify rejoin tokenization does not split key terms",
+ "description": "For «Кто платит налог на прибыль», «налоговый вычет», «срок уплаты НДФЛ», «налоги упрощёнки»: ensure a b00693-style record exists in bank 10 data and that bank_rejoin=on tokenization does not split the key term (e.g. «НДФЛ» must not become «НДФ Л» — verify against the облачный text case).",
+ "details": "Use tools/bank_clean.py data outputs to add missing records or repair abbreviated ones for the four tax questions. Confirm each key term survives rejoin tokenization intact by running the tokeniser on the облачный text case and asserting «НДФЛ» is a single token. No KB file edits.",
+ "testStrategy": "tests/test_bank_misses_i9.py::test_tax_four_found — the four tax questions move from miss_no_record/miss_not_found to found_correct; tokenization unit test asserts «НДФЛ» is not split.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Resolve open bank misses: счёт 43 (explain=number) and налог на прибыль — data-side via tools/bank_clean.py (package I9)",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

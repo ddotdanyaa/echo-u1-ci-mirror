@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-W02.3.1",
+ "source_row": "W02",
+ "row_priority": "P0",
+ "order": 16,
+ "title": "Add --chain CLI flag and argument parsing in backlog_register.py",
+ "description": "Implement CLI argument parser support for the --chain flag to trigger provenance chain execution.",
+ "details": "Update argparse setup in tools/backlog_register.py to parse --chain, configure default parameters, and dispatch control flow to chain execution handlers.",
+ "testStrategy": "Run unit tests checking tools/backlog_register.py CLI parser handling with --chain and verify correct routing.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Implement tools/backlog_register.py --chain CLI runner and cloud-run verification",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

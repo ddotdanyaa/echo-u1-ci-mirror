@@ -1,0 +1,21 @@
+{
+ "card_id": "ROW-E55.1.3.4",
+ "source_row": "E55.1",
+ "row_priority": "P1",
+ "order": 80,
+ "title": "Commit with 'E55.1:' prefix, verify d593f6f8 flips red->green, update отчёт r5/V6.md",
+ "description": "Commit the decision record, code fixes, and sentinel test with a message prefixed 'E55.1:', push, and verify the base record d593f6f8 flips from red to green on the cloud run. Update отчёт r5/V6.md with the per-item decisions, measured H7 numbers, and the commit hash.",
+ "details": "Stage echo_sync/decisions_E55_1.md, the fix code changes from subtask 2, and tests/verify/route/test_v_E55_1.py; commit with message prefix 'E55.1:' (e.g., 'E55.1: leave-or-fix decisions + Set-Cookie/token fixes + sentinel guard'). Push and trigger the cloud run; confirm the sentinel card for base record d593f6f8 changes red->green. Append a section to отчёт r5/V6.md listing each T1 item id, its leave/fix decision, the measured H7 evidence, and the 'E55.1:' commit hash.",
+ "testStrategy": "Check the cloud run result for base record d593f6f8: assert the sentinel card is green after the 'E55.1:' commit and that tests/verify/route/test_v_E55_1.py::test_e55_1_acceptance is the passing test; verify отчёт r5/V6.md contains the updated section.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2",
+  "3"
+ ],
+ "parent_task": "Decide leave-or-fix per open T1 item and land the E55.1 guard test + commit",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

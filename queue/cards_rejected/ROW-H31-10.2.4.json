@@ -1,0 +1,21 @@
+{
+ "card_id": "ROW-H31-10.2.4",
+ "source_row": "H31-10",
+ "row_priority": "P2",
+ "order": 107,
+ "title": "Verify lock tests stay minimal and non-behavioural",
+ "description": "Review both lock tests to confirm they contain only AST/grep-based assertions with no behavioural checks, and that they cannot regress the H31-10 cleanup state.",
+ "details": "Audit tests/verify/lists/test_v_H31_10.py and tests/test_grep_lock_families.py for any behavioural assertions (no execution, no side effects, no I/O beyond reading files/grepping); remove or refactor any that slip in. Confirm the tests machine-check the cleanup state of row H31-10.",
+ "testStrategy": "Manual review plus a meta-check that each test body only uses ast/grep/os.path primitives; run the suite twice (pre/post cleanup) to confirm RED-then-GREEN transition with no flakiness.",
+ "priority": "high",
+ "dependencies": [
+  "1",
+  "2",
+  "3"
+ ],
+ "parent_task": "Lock tests/verify/lists/test_v_H31_10.py (AST) and tests/test_grep_lock_families.py",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

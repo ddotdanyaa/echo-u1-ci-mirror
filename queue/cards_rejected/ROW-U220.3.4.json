@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-U220.3.4",
+ "source_row": "U220",
+ "row_priority": "",
+ "order": 154,
+ "title": "Document commit reference and non-merged status without merging",
+ "description": "Record the commit reference (w6/I8 13f60053, 'I8 (U220 U114 U46 E83)') in the report and note it is not merged into w6-int3; explicitly do not perform any merge in this task, only document the state.",
+ "details": "In 05_WORK/MATERIALS_FRIENDS_REPORT.md add a 'Commit reference' section stating: w6/I8 13f60053, message 'I8 (U220 U114 U46 E83)', and that this commit is not merged into w6-int3. Add a note that no merge is performed as part of Task 3 — the task only documents the reference. Cross-reference r6/I8.md and the Task 3 row so the provenance chain is traceable. Do not run git merge or push any merge commit in this subtask.",
+ "testStrategy": "Verify the report file contains the exact commit hash 13f60053, the exact message string, and the 'not merged into w6-int3' note; confirm git log shows no new merge commit touching w6-int3 introduced by this task's work.",
+ "priority": "medium",
+ "dependencies": [
+  "3"
+ ],
+ "parent_task": "Acceptance evidence: 10-question-per-topic host run + cloud run with skipped=0 and missing-materials list",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

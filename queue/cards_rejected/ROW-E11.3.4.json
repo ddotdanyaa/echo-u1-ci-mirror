@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E11.3.4",
+ "source_row": "E11",
+ "row_priority": "P1",
+ "order": 40,
+ "title": "Edit tracker file to set status=closed with run hash",
+ "description": "If the sentinel lives in a tracker file (e.g. echo_sync/sentinels or the row's evidence block), edit that file to set status=closed with the run hash, leaving A02 ПРТ-4 source text untouched.",
+ "details": "Locate the tracker file holding the [sync17.11] sentinel (echo_sync/sentinels or the row's evidence block). Update the entry to status=closed and record the cloud run hash from subtask 1. Verify the A02 ПРТ-4 source text is unchanged (diff check). No behavior code changes.",
+ "testStrategy": "Diff the tracker file to confirm only the sentinel status and run hash changed; assert A02 ПРТ-4 source text is byte-identical to before.",
+ "priority": "low",
+ "dependencies": [
+  "3"
+ ],
+ "parent_task": "Close the [sync17.11] sentinel for E11 with green cloud run evidence",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

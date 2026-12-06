@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-U220.3.1",
+ "source_row": "U220",
+ "row_priority": "",
+ "order": 154,
+ "title": "Create acceptance script driving 10 questions per topic against Task 2 resolver",
+ "description": "Add tests/acceptance/test_u220_friends_material.py with test_u220_acceptance that iterates over topics (налоги incl. порядок исполнения платёжных поручений/МНПО, бухучёт и отчётность, финансы 3.2, статистика, прежние темы дневника), 10 questions each, calling the Task 2 resolver.",
+ "details": "Import resolve_friends from echo_sync; define TOPICS list with expected source names per topic; build 10 distinct question strings per topic including clarifying follow-ups that omit the topic name and generic-word probes ('налог', 'платёж'); call resolve(q, ctx) per question and capture (src, ctx.topic, missing_list()). Keep the pseudo-code structure from the task description as the test skeleton.",
+ "testStrategy": "Run pytest tests/acceptance/test_u220_friends_material.py::test_u220_acceptance on host; expect red before Task 2 fix (wrong source/lost topic on some questions), green after (10/10 correct per topic).",
+ "priority": "medium",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": "Acceptance evidence: 10-question-per-topic host run + cloud run with skipped=0 and missing-materials list",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E92.2.2",
+ "source_row": "E92",
+ "row_priority": "P1",
+ "order": 90,
+ "title": "Hook call signaling arrival to assistant pool reservation",
+ "description": "Connect call arrival event handling (w5/H) to initiate immediate assistant pool reservation prior to call_open.",
+ "details": "Modify the signaling arrival handler in echo_sync to invoke assistant reservation upon receiving the call setup event instead of waiting for call_open completion.",
+ "testStrategy": "Verify signaling arrival triggers reserve_capacity before call_open event emits.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Implement assistant pre-warm and pool reservation upon incoming call arrival",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

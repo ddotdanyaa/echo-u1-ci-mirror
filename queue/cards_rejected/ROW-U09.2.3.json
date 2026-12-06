@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-U09.2.3",
+ "source_row": "U09",
+ "row_priority": "",
+ "order": 114,
+ "title": "Удалить дубль test_ux_call_trace_host.py",
+ "description": "Удалить файл-дубль, оставив единственный канонический тест приёма U09.",
+ "details": "После подтверждения, что все нужные утверждения сохранены в test_v_U09.py, удалить test_ux_call_trace_host.py из репозитория (git rm). Проверить отсутствие других ссылок на удалённый файл в конфигах/маркерах.",
+ "testStrategy": "pytest tests/verify/route/ — прогон больше не находит двух файлов с одинаковыми утверждениями; сборка не ссылается на удалённый путь.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": "Устранить дубль test_ux_call_trace_host.py и связать с guard U09",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

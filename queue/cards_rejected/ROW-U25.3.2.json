@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-U25.3.2",
+ "source_row": "U25",
+ "row_priority": "",
+ "order": 124,
+ "title": "Implement report generator consuming per-journal verdicts",
+ "description": "Add echo_sync/report.py (or flag_compare --report) that reads per-journal verdicts from the fixed flag_compare and the distinct_questions metric and emits one row per journal.",
+ "details": "Implement generate_report(before, after, verdicts) -> list of rows. Apply holdout exactly once (dedupe before merging), read delay from passport §6 config via existing config loader. Keep old questions field behind its flag but never use it for classification.",
+ "testStrategy": "tests/echo_sync/test_report.py::test_report_four_outcomes — fixture with one clean, one stale-growing, one missing, one timeout-growing journal must yield exactly the four labels.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Generate acceptance report: правильно/неверно/пропуск/таймаут per journal",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

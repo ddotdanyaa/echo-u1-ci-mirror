@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-U25.1.3",
+ "source_row": "U25",
+ "row_priority": "",
+ "order": 124,
+ "title": "Replace questions counter with distinct-questions-by-text metric",
+ "description": "Change the measurement path feeding flag_compare so `questions` is replaced by distinct questions by text, with truncation normalization for the 095456 pair.",
+ "details": "In the module that computes `questions` (feeding flag_compare and rows_q profiling): distinct_questions = len(set(normalized_text(q) for q in question_turns)). Normalization: strip whitespace, lowercase, collapse the known truncation pair so «так значит в чём…» and «в чём заключается» map to the same key (095456 canonical pair). Keep old `questions` field for one release behind a flag but do not use it for blocking decisions.",
+ "testStrategy": "tests/echo_sync/test_questions_metric.py::test_distinct_questions_not_counter — journal with 47 vs 50 raw turns but 152==152 distinct texts must report equal distinct_questions (no BLOCK); 095456 truncated pair counts as one.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Implement per-journal flag_compare blocking logic in tools/replay/flag_compare.py",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

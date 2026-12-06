@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-U180.1.1",
+ "source_row": "U180",
+ "row_priority": "",
+ "order": 144,
+ "title": "Add --chain mode to tools/backlog_register.py",
+ "description": "Implement the core chain-trace loop: parse OWNER_WORDS.md and BACKLOG_ECHO.md entries, resolve each requirement's ID, owner, commit, test mention, integration, and product-verification links, and print the first broken link per requirement (or nothing when the chain is complete).",
+ "details": "Implement chain_report() that calls parse_owner_words('OWNER_WORDS.md'), iterates reqs, and for each calls first_broken(r.id, r.owner, r.commit, r.test, r.integration, r.product_check). Print '{r.id}: broken at {link}' when a broken link is found. Keep owner-word references as literal links ⟦OWNER_WORDS.md:N⟧. Use a tmp git scratch repo for commit resolution so the main checkout is not mutated.",
+ "testStrategy": "tests/test_i11_chain.py::test_chain_prints_broken_link — fixture with one intentionally broken chain (closed ID with no commit); red before fix (script prints nothing/wrong link), green after (prints exact broken link).",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Implement chain-trace script tools/backlog_register.py --chain and tools/id_query.py --commits",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

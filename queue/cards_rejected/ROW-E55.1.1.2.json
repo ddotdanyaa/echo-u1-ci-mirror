@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-E55.1.1.2",
+ "source_row": "E55.1",
+ "row_priority": "P1",
+ "order": 80,
+ "title": "Emit new_connection journal record for second concurrent cold-TLS socket",
+ "description": "On socket creation for a second concurrent job (own socket, cold TLS per H7 п.3-5), emit event=new_connection with tls=cold/warm. Guard behind prepare_wide flag so counters only increment when prepare_wide=on. Distinguish cold vs warm TLS based on whether a fresh TLS handshake is performed versus socket reuse.",
+ "details": "In the socket creation path of echo_sync, detect second concurrent job on same line with prepare_wide=on and no socket reuse; emit journal record event=new_connection with tls='cold' (or 'warm' if reused). Keep existing socket lifecycle intact.",
+ "testStrategy": "Integration test: start second concurrent job on its own cold-TLS socket with prepare_wide=on, assert journal has new_connection tls=cold; with socket reuse assert tls=warm; with prepare_wide=off assert no record.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Instrument H7 counters for cancel-with-new-job and new-connection events on prepare_wide=on",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

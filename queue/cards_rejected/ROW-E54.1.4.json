@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E54.1.4",
+ "source_row": "E54",
+ "row_priority": "P1",
+ "order": 60,
+ "title": "Gate timing change behind profile flag and verify H3 fast path untouched",
+ "description": "Ensure the new computed timing is fully gated behind the existing profile flag (tempo enabled by profile line) so H3's fast path and the old 6.0 s behaviour remain byte-identical when the flag is off, and confirm per-profile toggling works.",
+ "details": "Confirm the flag read (profile.tempo_enabled) comes from the existing profile line mechanism (H5-style branch), not a new global. Add a regression check: with the flag off, the scheduler returns the exact old 6.0 s schedule and H3 fast path timings are unchanged (compare recorded timestamps pre/post change). With the flag on per profile, only that profile sees the 2.5 s target. Verify no other profile or scene is affected when the flag is off.",
+ "testStrategy": "Toggle test: run same replay with flag off (assert 6.0 s path, H3 timings unchanged) and flag on (assert 2–3 s path). Assert no cross-profile leakage: profile A off + profile B on yields different schedules only for B.",
+ "priority": "high",
+ "dependencies": [
+  "2",
+  "3"
+ ],
+ "parent_task": "Fix prompt timing in echo_sync so hint fires at ~2–3 s and not before user speech",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

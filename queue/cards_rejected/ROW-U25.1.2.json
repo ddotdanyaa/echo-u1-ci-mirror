@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-U25.1.2",
+ "source_row": "U25",
+ "row_priority": "",
+ "order": 124,
+ "title": "Compute per-journal deltas and BLOCK/PASS verdict",
+ "description": "For each journal compute delta of stale, failures, stuck, back, timeouts (must be >= 0 to block) and delta of questions (must be <= 0 to block), then emit a separate verdict per journal.",
+ "details": "Inside the per-journal loop: d_stale=journal.after.stale-journal.before.stale; similarly for failures, stuck, back, timeouts; d_questions=journal.after.questions-journal.before.questions. If any(d_issues>0) or d_questions<0 set verdict='BLOCK' else 'PASS'. Emit (journal.id, verdict, deltas) as one line per journal. Never sum deltas across journals before the decision.",
+ "testStrategy": "Red test: one journal grows stale, another drops questions — old code emits one PASS aggregate; after fix it emits two per-journal BLOCK verdicts. Also assert two owner counterexamples (3 passed) are kept as PASS.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Implement per-journal flag_compare blocking logic in tools/replay/flag_compare.py",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

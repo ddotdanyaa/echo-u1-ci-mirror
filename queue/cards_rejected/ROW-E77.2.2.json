@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E77.2.2",
+ "source_row": "E77",
+ "row_priority": "P1",
+ "order": 72,
+ "title": "Add speech-onset gate to replay dispatch",
+ "description": "Add a guard so the replay event is never dispatched before ctx.speech_onset_time has passed; effective wait becomes max(2.0, speech_onset - now).",
+ "details": "Extend schedule_replay(ctx) on the tempo-on branch: compute dispatch_at = max(now() + WAIT_S, ctx.speech_onset_time) and pass dispatch_at to ctx.controlled_media.schedule_at(dispatch_at, ctx.missing_tail). Ensure ctx.speech_onset_time is read safely (default to now() if unset so the gate never blocks). Keep the 6.0 s H3 figure as an observed reference only, not a target.",
+ "testStrategy": "Unit test: with speech_onset_time in the future, assert dispatch_at >= speech_onset_time; with speech_onset_time in the past, assert dispatch_at == now() + 2.0.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Reduce replay wait to 2.0 s and suppress replay before the user's speech onset",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

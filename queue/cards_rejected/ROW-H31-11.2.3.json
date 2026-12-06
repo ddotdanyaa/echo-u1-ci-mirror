@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-H31-11.2.3",
+ "source_row": "H31-11",
+ "row_priority": "P2",
+ "order": 108,
+ "title": "Правка resolve_no_sapi: убрать 150 и выставлять метку по фактическому состоянию",
+ "description": "Реализовать правку: удалить устаревшее значение 150 и корректно выставлять no-sapi по фактическому состоянию синтеза через detect_sapi_state(), с учётом w6/fakes и w6/synth.",
+ "details": "Внести функцию resolve_no_sapi(env): actual = detect_sapi_state(); if actual != env.get('no-sapi'): env['no-sapi'] = actual; return env. Обработка TypeError: при сбое чтения состояния не оставлять 150, а выставлять фактическое значение после восстановления. Ссылки владельца ⟦r6/FAKES.md⟧, ⟦r6/ENV.md⟧ сохранить; не сливать w6/fakes и w6/synth в этом шаге.",
+ "testStrategy": "Юнит-тест на resolve_no_sapi: при env['no-sapi']=150 и фактическом состоянии False/True метка перезаписывается фактическим значением без TypeError; неизменённое состояние не перезаписывается.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": "Исправить метку no-sapi (150) в ENV и причину TypeError по r6/FAKES.md",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

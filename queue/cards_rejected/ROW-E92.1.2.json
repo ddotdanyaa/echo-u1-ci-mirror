@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E92.1.2",
+ "source_row": "E92",
+ "row_priority": "P1",
+ "order": 90,
+ "title": "Capture early signaling timestamps and calculate offer_ms in echo_sync",
+ "description": "Instrument the call startup handler in echo_sync to record signaling arrival and compute offer_ms latency.",
+ "details": "Hook into the early incoming signaling path in echo_sync, record monotonic and wall-clock timestamps, and compute offer_ms before delegating to call setup.",
+ "testStrategy": "Unit test startup handler timestamp precision and offer_ms calculation under simulated signaling arrivals.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Instrument pre-call_open lifecycle logging and offer latency metrics",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

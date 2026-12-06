@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E11.3.2",
+ "source_row": "E11",
+ "row_priority": "P1",
+ "order": 40,
+ "title": "Confirm green result supersedes the w6 red forecast",
+ "description": "Check that the cloud run from subtask 1 returns GREEN and explicitly verify that the prior w6 forecast (red, K, 'кода не менял') is now superseded by the green result after the task 1 code change.",
+ "details": "Compare the new run status against the recorded w6 forecast. Assert run.status == GREEN. Document that the red forecast is superseded because the code change in task 1 (dialogue fix) is now included in the run baseline. If the run is not green, stop and report rather than closing the sentinel.",
+ "testStrategy": "Assert the cloud run status is GREEN and that the w6 forecast entry is marked superseded in the evidence record.",
+ "priority": "low",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Close the [sync17.11] sentinel for E11 with green cloud run evidence",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

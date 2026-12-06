@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E42.1.4",
+ "source_row": "E42",
+ "row_priority": "P1",
+ "order": 52,
+ "title": "Wire the guard into ControlledMedia and confirm integration per H6 п.5 and integ-c15",
+ "description": "Integrate the whole-speech gating, false-stop reset, and E42.1 resume path into the ControlledMedia command flow end-to-end. Confirm the wiring matches the existing branch H6 п.5 (27c11f6) and integ-c15 expectations, and that no owner-words reference links were altered.",
+ "details": "Merge the predicate, false-stop reset, and rearm_audio_output calls into the single ControlledMedia on_command dispatch so the pseudo-code flow (whole_speech_boundary check → STOP/CONTINUE/IGNORED) is the only command path. Verify the H6 п.5 (27c11f6) branch alignment and integ-c15 integration points. Do a final diff review to confirm all pre-existing ⟦OWNER_WORDS.md:N⟧ literal links in code comments remain byte-for-byte unchanged.",
+ "testStrategy": "Run the full test_v_E42.py suite (whole-speech stop/continue, 'подождите' at question start, false-stop recovery, E42.1 answer-end resume) plus the wave-4 regression set (test_h6 x3, test_h4_ear_first) to confirm the _plan_held guard from 289c5f89 still holds under the integrated code.",
+ "priority": "high",
+ "dependencies": [
+  "2",
+  "3"
+ ],
+ "parent_task": "Implement [stop]/[continue] command gating on whole-speech boundaries in echo_sync/",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

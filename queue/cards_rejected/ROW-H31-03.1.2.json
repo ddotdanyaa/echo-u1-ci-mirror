@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-H31-03.1.2",
+ "source_row": "H31-03",
+ "row_priority": "P1",
+ "order": 94,
+ "title": "Запустить облачный прогон теста через настоящий ControlledMedia и зафиксировать вывод",
+ "description": "Выполнить pytest tests/verify/lists/test_v_H31_03.py -v --tb=short в облачном окружении, убедившись что используется настоящий ControlledMedia (w5/V7 47881fe7), а не заглушка; сохранить полный вывод в отчёт r5/V7.md.",
+ "details": "Подключиться к облачному окружению (w5/V7 47881fe7), убедиться что переменные окружения и конфигурация указывают на реальный ControlledMedia; запустить команду pytest tests/verify/lists/test_v_H31_03.py -v --tb=short; перенаправить stdout/stderr в файл отчёта r5/V7.md; отметить в отчёте дату, хэш окружения, путь теста и результат (PASSED/FAILED/ERROR). Если тест падает — сохранить traceback для анализа в следующей подзадаче.",
+ "testStrategy": "Отчёт r5/V7.md существует и содержит вывод облачного прогона с указанием окружения w5/V7 47881fe7, статус прогона зафиксирован (красный до правки).",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Поднять облачный прогон теста tests/verify/lists/test_v_H31_03.py через настоящий ControlledMedia",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

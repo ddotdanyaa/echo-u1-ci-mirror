@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E53.2.2",
+ "source_row": "E53",
+ "row_priority": "P1",
+ "order": 59,
+ "title": "Implement on_causal_ack handler scheduling next portion via flow_ahead ≤500ms",
+ "description": "On causal ACK receipt, implement a separate function/branch (not reusing the first-aid path) that records t0=now_ms(), calls cm.flow_ahead.schedule_next_portion(evt) with portion look-ahead per WAVE6.md п.7, measures elapsed, and asserts measured <= 500 ms.",
+ "details": "Add def on_causal_ack(cm, evt): t0 = now_ms(); cm.flow_ahead.schedule_next_portion(evt); measured = now_ms() - t0; assert measured <= 500. Wire the handler into the causal-ACK event subscription in echo_sync. Implement the w5-flow / flow_ahead look-ahead scheduling targeting ≤500 ms per WAVE6.md п.7. Keep a separate function/branch per the row's 'отдельная мера от «первой помощи»' — no calls into the first-aid code path.",
+ "testStrategy": "tests/verify/portion/test_v_E53.py::test_v_E53_portion_after_causal_ack — fire a synthetic causal ACK and assert the handler runs, schedules via flow_ahead (not first-aid), and measured ≤ 500 ms.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Implement 'next portion after causal ACK ≤0.5s' measure (second-ear act) separate from first-aid",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

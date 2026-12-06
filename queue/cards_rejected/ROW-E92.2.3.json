@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E92.2.3",
+ "source_row": "E92",
+ "row_priority": "P1",
+ "order": 90,
+ "title": "Implement eager pool readiness check and fallback warm-up",
+ "description": "Implement routines to check pool availability and trigger background warm-up if no warm assistant instance is available.",
+ "details": "Ensure that when an incoming call arrives, if an assistant instance in the pool is not immediately warm, a fast-path background warm-up routine is triggered to cut cold-start delays.",
+ "testStrategy": "Test pool exhaustion and cold fallback scenarios to ensure eager warm-up triggers properly without blocking signaling.",
+ "priority": "high",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": "Implement assistant pre-warm and pool reservation upon incoming call arrival",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

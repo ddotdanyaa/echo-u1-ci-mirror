@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-H31-12.2.3",
+ "source_row": "H31-12",
+ "row_priority": "P3",
+ "order": 110,
+ "title": "Воспроизвести красный результат до правки (count == 7)",
+ "description": "Запустить pytest tests/test_u29_bank.py::test_not_self_found_count_zero до правки и подтвердить красный результат с count(not_self_found) == 7 на данных репозитория 0.",
+ "details": "Выполнить pytest tests/test_u29_bank.py::test_not_self_found_count_zero; зафиксировать факт падения и фактическое значение count (ожидается 7); убедиться, что падение вызвано именно семью not_self_found, а не ошибкой окружения/импорта.",
+ "testStrategy": "pytest запуск до правки: тест падает с сообщением, подтверждающим len(not_self_found) == 7; скриншот/лог падения сохраняется как базовый красный результат.",
+ "priority": "high",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": "Разобрать 7 not_self_found на данных репозитория (test_u29_bank.py)",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

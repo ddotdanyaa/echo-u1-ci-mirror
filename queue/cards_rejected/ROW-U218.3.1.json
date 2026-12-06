@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-U218.3.1",
+ "source_row": "U218",
+ "row_priority": "",
+ "order": 153,
+ "title": "Route live Conduit call on pinned SHA and record scenario outcome",
+ "description": "Execute a live call through Conduit using the exact same pinned SHA from tasks 1-2, then write the resulting scenario outcome row into the old/new table produced in task 2.",
+ "details": "Invoke the Conduit runner against the pinned SHA (identical to the cloud replay SHA). Capture the per-scenario result and append a 'Conduit live' row to the r5/I4.md table using flag_compare.py --table rendering. Do not modify echo_sync/ code yet.",
+ "testStrategy": "tests/test_i4_build_compare.py::test_conduit_call_same_sha_and_no_uncaused_fixes — red because no Conduit row exists in the table; green once the table contains a Conduit scenario row on the same SHA.",
+ "priority": "medium",
+ "dependencies": [],
+ "parent_task": "Live Conduit call on the same SHA and architecture fixes only for found causes",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

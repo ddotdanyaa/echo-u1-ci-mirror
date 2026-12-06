@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-U25.3.4",
+ "source_row": "U25",
+ "row_priority": "",
+ "order": 124,
+ "title": "Verify acceptance: four outcomes with holdout once and §6 delay",
+ "description": "Confirm the produced report satisfies the acceptance line: per-journal правильно/неверно/пропуск/таймаут, holdout applied exactly once, delay from passport §6.",
+ "details": "Run the full dev-corpus-after-package fixture end-to-end; assert the report contains exactly the four outcome labels, that holdout dedupe runs exactly once (count calls), and that the delay value used matches passport §6 config. Keep ⟦OWNER_WORDS.md:N⟧ citations as-is in the emitted header.",
+ "testStrategy": "tests/echo_sync/test_report.py::test_report_acceptance — end-to-end: four labels present, holdout applied once, delay equals passport §6 value, header citations unchanged.",
+ "priority": "medium",
+ "dependencies": [
+  "2",
+  "3"
+ ],
+ "parent_task": "Generate acceptance report: правильно/неверно/пропуск/таймаут per journal",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

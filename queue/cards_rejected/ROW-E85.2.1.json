@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-E85.2.1",
+ "source_row": "E85",
+ "row_priority": "P1",
+ "order": 77,
+ "title": "Create echo_sync/diagnostics.py module with FAILURE_TABLE",
+ "description": "Implement the new diagnostics module containing the FAILURE_TABLE mapping each of the six failure signs (no_pcm, no_final, detector_stuck, mic_hole, job_refusal, cold_open) to its (class, action, log) tuple per the PRD, plus a default unknown entry.",
+ "details": "Define FAILURE_TABLE as a module-level dict in echo_sync/diagnostics.py with exactly the six rows from the PRD: no_pcm->('pcm_missing','restart_pcm','log:pcm_missing'), no_final->('final_missing','force_final_flush','log:final_missing'), detector_stuck->('detector_stuck','reset_detector','log:detector_stuck'), mic_hole->('mic_gap','mark_gap','log:mic_gap'), job_refusal->('job_refused','retry_job_once','log:job_refused'), cold_open->('cold_open','warm_start','log:cold_open'). Use plain tuples so classify() can index them.",
+ "testStrategy": "Import FAILURE_TABLE and assert len==6 and each key returns the exact expected 3-tuple; unknown key returns ('unknown','noop','log:unknown').",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Add failure-sign table (признак сбоя → класс → действие/лог) to the journal",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

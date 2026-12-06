@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E77.1.3",
+ "source_row": "E77",
+ "row_priority": "P1",
+ "order": 72,
+ "title": "Emit the change under an 'E77:' prefixed commit for the guard test",
+ "description": "Commit the tempo-on replay change with a message prefixed 'E77:' so the guard test in base d593f6f8 can match it and go green.",
+ "details": "Use a commit message starting with 'E77:' (e.g. 'E77: replay only missing tail under tempo via real ControlledMedia'). Verify the commit lands on the branch the guard test scans; do not squash/reword in a way that drops the prefix.",
+ "testStrategy": "git log --grep='^E77:' on the target branch; run the guard test from base d593f6f8 to confirm it now finds the matching commit.",
+ "priority": "high",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": "Implement tempo-on replay of only the missing portion (≤1.2s) via real ControlledMedia",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

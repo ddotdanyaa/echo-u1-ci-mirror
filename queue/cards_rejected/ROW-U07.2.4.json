@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-U07.2.4",
+ "source_row": "U07",
+ "row_priority": "",
+ "order": 112,
+ "title": "Verify flag default-off does not break always-record host path",
+ "description": "Confirm that when pcm_record is unset or 'off', no extra PCM file is written by the flag path while the existing always-record host recording continues to work.",
+ "details": "Run the controlled_host phone-call path with pcm_record unset and then with pcm_record='off'. Assert the always-record host file is still produced (existing behavior preserved) and that the flag-guarded stand write does not create an additional file. This validates the acceptance criterion that the flag only adds future-call behavior and does not remove the existing host recording.",
+ "testStrategy": "tests/test_u07_call_audio_flag.py::test_pcm_flag_default_off — with pcm_record unset, assert no flag-guarded PCM file is created on the stand while the always-record host file is still present.",
+ "priority": "high",
+ "dependencies": [
+  "2",
+  "3"
+ ],
+ "parent_task": "Wire pcm_record flag to the stand so the file is written on the stand",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

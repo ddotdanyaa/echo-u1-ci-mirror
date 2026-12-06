@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-U07.2.3",
+ "source_row": "U07",
+ "row_priority": "",
+ "order": 112,
+ "title": "Route guarded PCM write to stand directory in controlled_host path",
+ "description": "In the controlled_host call_audio path, write the PCM file to the stand directory when pcm_record='on', without removing the existing always-record host behavior.",
+ "details": "In the controlled_host call_audio recording path, add: if pcm_record == 'on': write_pcm(stand_pcm_path(call_id), frames). Keep the existing phone-call always-record path (test_u07_call_audio_host.py) writing regardless of the flag so the flag only adds future-call PCM behavior and never removes the existing host recording.",
+ "testStrategy": "Run test_u07_call_audio_host.py::test_phone_call_always_recorded_on_stand with pcm_record='off' and assert the PCM file is still written to the stand; then run with pcm_record='on' and assert the file is written to stand_pcm_path(call_id).",
+ "priority": "high",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": "Wire pcm_record flag to the stand so the file is written on the stand",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

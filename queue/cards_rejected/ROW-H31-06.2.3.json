@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-H31-06.2.3",
+ "source_row": "H31-06",
+ "row_priority": "P1",
+ "order": 96,
+ "title": "Skip emitting a table row when the link is resolved from the tail",
+ "description": "Update the table-building code so that when the 'приведите пример' -> original question link is resolved via the tail's original_question_id, no row is emitted for it in the table ('без строки в таблице').",
+ "details": "In the table-building module that iterates over history links, detect the case where the example link was resolved from a tail record (original_question_id present) and skip emitting the corresponding row. Keep the existing row-emission path for all other link types. Verify the d06 scene table is empty of the example row after the change.",
+ "testStrategy": "tests/verify/question/test_v_H31_06.py::test_d06 — scene d06 green and no row present in the table for the example link.",
+ "priority": "high",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": "Persist 'приведите пример' -> original question link in history tail storage",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

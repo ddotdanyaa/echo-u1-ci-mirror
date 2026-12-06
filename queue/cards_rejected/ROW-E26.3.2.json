@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E26.3.2",
+ "source_row": "E26",
+ "row_priority": "P1",
+ "order": 50,
+ "title": "Добавить ассерт Settings.control_mode='manual' и существования dysarthria_fallback",
+ "description": "В том же тесте test_E26_manual_mode_settings_present добавить ассерт, что Settings.control_mode принимает значение 'manual' и Settings.dysarthria_fallback существует (по умолчанию True). Это фиксирует кодовую часть E26 (ручной режим в SETTINGS) и связывает её с задачей 1.",
+ "details": "Создать экземпляр Settings(), присвоить s.control_mode = 'manual', ассерт s.control_mode == 'manual' и s.dysarthria_fallback is True. Убедиться, что атрибуты добавлены в echo_sync/ задачей 1 (enum/строковое поле control_mode со значениями manual/voice/adaptive и bool-поле dysarthria_fallback). Не трогать test_syllable_budget_adaptive_slow.",
+ "testStrategy": "После задач 1–2: создание Settings, присвоение control_mode='manual' и проверка dysarthria_fallback is True проходят без AttributeError. До правки — AttributeError (атрибут отсутствует), тест красный.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Закрыть ручной режим E26 в тест-страже и связать с E26.2 (блокерная часть)",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

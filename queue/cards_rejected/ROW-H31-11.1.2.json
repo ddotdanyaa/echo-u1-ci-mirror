@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-H31-11.1.2",
+ "source_row": "H31-11",
+ "row_priority": "P2",
+ "order": 108,
+ "title": "Разобрать записи по одной: воспроизвести красный, найти и применить правку, добиться зелёного, удалить запись",
+ "description": "Пройти зафиксированный список из subtask 1 по одной записи в цикле: воспроизвести красный (reproduce), найти правку в коде или тесте среди указанных путей (tests/test_u23_locks.py, tests/test_fake_synthesizer_signatures.py, echo_sync/, ControlledMedia), применить правку (apply), добиться зелёного (assert green), после чего удалить обработанную запись из scripts/known_red.txt (remove_line). Скипы по данным вне git (w6/redC ab99f2de) не переносить в git-данные без явной нужды — оставить скип с комментарием источника данных. Псевдокод цикла из исходных деталей применить дословно.",
+ "details": "Для каждой entry из read_lines('scripts/known_red.txt'): 1) reproduce(entry) — запустить соответствующий тест/команду, подтверждающую красный статус; 2) find_fix(entry, code_paths=['echo_sync/', 'ControlledMedia', 'tests/test_u23_locks.py', 'tests/test_fake_synthesizer_signatures.py']) — локализовать правку в коде или тесте; 3) apply(fix) — внести минимальное изменение; 4) assert green(entry) — перезапустить проверку и убедиться в зелёном; 5) remove_line('scripts/known_red.txt', entry) — удалить только обработанную строку. Скип-записи по данным вне git (w6/redC ab99f2de) оставлять с комментарием источника данных, не конвертировать в git-данные. После каждой итерации файл known_red.txt должен уменьшаться ровно на одну содержательную строку.",
+ "testStrategy": "После каждой итерации: перезапуск tests/test_known_red_empty.py показывает уменьшение числа записей; финальный прогон цикла — файл пуст, тест зелёный. Для каждой entry — индивидуальный reproduce/green цикл с фиксацией правки в журнале.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Разобрать первую партию старых красных из scripts/known_red.txt до пустого списка",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

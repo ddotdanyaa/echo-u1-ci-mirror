@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-U21.3.1",
+ "source_row": "U21",
+ "row_priority": "",
+ "order": 121,
+ "title": "Dry-run bank_clean.py to list missing/abbreviated records for the five open misses",
+ "description": "Run tools/bank_clean.py (package I9) in dry-run mode against bank 10 data to enumerate missing or abbreviated records covering the five open misses: счёт 43 проводки and the four tax questions (налог на прибыль, налоговый вычет, срок уплаты НДФЛ, налоги упрощёнки). Confirm the 06.11 100401 call answers b00693, b00624, b00385 are already correct and must not be modified.",
+ "details": "Invoke tools/bank_clean.py with a dry-run flag on the bank 10 dataset (data dated 17th). Capture the emitted list of missing/abbreviated records per question. Verify b00693/b00624/b00385 appear as correct and are excluded from the repair set. Save the dry-run output to a log file under the run dir for later diffing.",
+ "testStrategy": "Assert dry-run output lists exactly the five target misses and does not propose changes to b00693/b00624/b00385.",
+ "priority": "medium",
+ "dependencies": [],
+ "parent_task": "Resolve open bank misses: счёт 43 (explain=number) and налог на прибыль — data-side via tools/bank_clean.py (package I9)",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

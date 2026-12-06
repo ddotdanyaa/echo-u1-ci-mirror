@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-H31-10.3.3",
+ "source_row": "H31-10",
+ "row_priority": "P2",
+ "order": 107,
+ "title": "Update r6/R.md and r6/INT1.md removing stale search-race references",
+ "description": "Edit r6/R.md and r6/INT1.md to remove stale search-race census references, keeping ⟦OWNER_WORDS.md:N⟧ owner-word links intact.",
+ "details": "For each of r6/R.md and r6/INT1.md, remove lines that reference search-race census entries. Do not modify, reorder, or reformat any ⟦OWNER_WORDS.md:\\d+⟧ links. Write both files back.",
+ "testStrategy": "Grep both files for 'search-race' census mentions (expect 0) and verify every ⟦OWNER_WORDS.md:\\d+⟧ link is unchanged via diff against a saved copy.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Delete census search-race rows via integrator; update r5/V7.md, r6/R.md, r6/INT1.md",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

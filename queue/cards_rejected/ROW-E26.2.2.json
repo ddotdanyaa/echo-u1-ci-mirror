@@ -1,17 +1,19 @@
 {
  "card_id": "ROW-E26.2.2",
- "source_row": "E26.2",
- "row_priority": "P0",
- "order": 27,
- "title": "NOT_CODE: проверка на телефоне (физически не проверено, MAP11) — не код продукта",
- "description": "Доказательства строки E26.2 помечены как «физически не проверено (MAP11)»: запасной стоп без голоса судим только по реплеям w3-replays, не на реальном телефоне. Это проверка на устройстве, не код продукта.",
- "details": "Не является задачей разработки кода. Требуется физическое воспроизведение сценария «4 из 5 судимых звонков — микрофон молчит во время подсказки» на телефоне по MAP11 §2.6/§2.8, чтобы подтвердить, что response.cancel / input_audio_buffer.clear доходят командой, а не звуком, и что от микрофона путь не зависит. Ссылки на слова владельца оставлены как есть: ⟦OWNER_WORDS.md:N⟧.",
- "testStrategy": "",
- "priority": "medium",
- "dependencies": [],
- "parent_task": null,
+ "source_row": "E26",
+ "row_priority": "P1",
+ "order": 50,
+ "title": "Добавить обработчики on_next/on_repeat/on_stop с guard на control_mode",
+ "description": "Реализовать три метода в ControlledMedia, активных только при settings.control_mode == 'manual'; при voice/adaptive кнопки скрыты или задизейблены.",
+ "details": "В классе ControlledMedia добавить on_next(), on_repeat(), on_stop(). Каждый метод начинается с guard: if settings.control_mode != 'manual': return. on_next вызывает conduit_manual_reply(self.prompt) и сохраняет результат в self.last_reply, затем render. on_repeat рендерит self.last_reply из кэша без нового вызова Haiku (проверка not self.last_reply -> return). on_stop эмитит 'fallback_stop' и вызывает self.reset_input(). Не менять сигнатуру conduit_manual_reply из задачи 1.",
+ "testStrategy": "Юнит-тест: при control_mode='voice' вызов on_next/on_repeat/on_stop не вызывает побочных эффектов; при 'manual' on_next заполняет last_reply, on_repeat повторяет кэш без повторного вызова Haiku (мок), on_stop эмитит fallback_stop.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Кнопки «дальше / повтор / стоп» для ручного режима без голоса",
  "origin": "task-master",
  "target": "claude/one",
  "status": "rejected",
- "reason": "не код: проверка на телефоне (физически не проверено, MAP11) — не код продукта"
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
 }

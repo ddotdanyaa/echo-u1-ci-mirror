@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-E72.3.1",
+ "source_row": "E72",
+ "row_priority": "P1",
+ "order": 70,
+ "title": "Trigger cloud run for test_v_E72.py on fixed branch and capture green report",
+ "description": "Start the cloud execution of tests/verify/kind_b/test_v_E72.py (w5/V1b, ec32855c) on the branch containing the task 1 and task 2 fixes, wait for completion, and save the green report artifact with run ID, commit hash, and timestamp.",
+ "details": "Use the CI/cloud runner to trigger tests/verify/kind_b/test_v_E72.py on the fixed branch (not 980c85a0). Verify the run targets w5/V1b at commit ec32855c. Capture the full report: run URL, status green, per-test results including test_e72_cloud_evidence, test_h7, and test_topic_without_chto_takoye. Store the report path in the evidence folder for ROW-E72. If any test is red, do not proceed to later subtasks; return to task 1 or 2.",
+ "testStrategy": "Confirm the cloud run report exists, is green, and references commit ec32855c and w5/V1b. Re-running the same cloud job must produce an identical green result.",
+ "priority": "medium",
+ "dependencies": [],
+ "parent_task": "Close the E72 evidence chain: cloud run, replay confirmation, and ID closure",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

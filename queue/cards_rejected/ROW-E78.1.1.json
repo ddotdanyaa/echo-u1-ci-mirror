@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-E78.1.1",
+ "source_row": "E78",
+ "row_priority": "P1",
+ "order": 73,
+ "title": "Зафиксировать версию теста и хэш w5/V1b ec32855c в заголовке",
+ "description": "Открыть tests/verify/kind_b/test_v_E78.py и добавить в заголовок маркер версии w5/V1b ec32855c как идентификатор исполняемой спецификации текущего поведения ворот.",
+ "details": "Найти файл tests/verify/kind_b/test_v_E78.py, добавить в docstring/заголовок строку с хэшем w5/V1b ec32855c и пометкой, что тест фиксирует поведение «как сегодня». Ссылки владельца ⟦OWNER_WORDS.md:N⟧ оставить без изменений. Логику ворот не трогать.",
+ "testStrategy": "Проверить, что файл открывается и заголовок содержит строку 'w5/V1b ec32855c'; grep по репозиторию подтверждает наличие маркера.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Документировать текущее поведение ворот (FIRST_HOLD_SECONDS, ONSET_HOLD_MAX_S, near_voice off)",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

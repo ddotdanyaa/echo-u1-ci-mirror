@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E13.2.2",
+ "source_row": "E13",
+ "row_priority": "P1",
+ "order": 42,
+ "title": "Fetch missing tail from ControlledMedia and resync cursor",
+ "description": "When the tail is detected as missing/stuck, fetch the correct tail portion from the real ControlledMedia and resync the cursor so playback begins at the corrected boundary.",
+ "details": "Inside the same on_playback_start branch, if state.tail_missing is True, call state.local_tail = ControlledMedia.fetch_tail(state.cursor) and then state.cursor = resync_cursor(state.cursor, state.local_tail). resync_cursor may be a small helper added in echo_sync/ (or reuse an existing sync helper) that recomputes the cursor to the start of the fetched tail portion. Ensure the fetched tail replaces the local buffer before start_playback is invoked. Do not alter ControlledMedia's public interface.",
+ "testStrategy": "Seed a state with a stuck tail at a portion boundary, invoke the fetch+resync branch, and assert state.local_tail now equals ControlledMedia.expected_tail(state.cursor) and state.cursor points to the corrected boundary. Verify no extra network/media calls beyond the single fetch_tail.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Implement missing-tail recovery at playback start (stuck-tail)",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

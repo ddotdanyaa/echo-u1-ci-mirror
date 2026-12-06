@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-E07.2.1.2",
+ "source_row": "E07.2",
+ "row_priority": "P0",
+ "order": 26,
+ "title": "Добавить путь чтения решения в INPUT_PATHS с валидацией шести полей каждого пути входа",
+ "description": "Реализовать read_input_paths(trace, decision): после записи карты путей и списка распознавателей в журнал INPUT_PATHS подписывается на решение (решение → SAPI/PCM → устройство) и валидирует, что каждый путь входа (mic, iphone_pcm_seq_time, buffer_and_record, ear_and_cloud) имеет назначение, флаг, владельца, формат, срок хранения, доказательство. При decision=None — log_reason с явной причиной и возврат 'journal_only'.",
+ "details": "Добавить функцию read_input_paths в call_trace.py рядом со строкой 427. Сначала вызывается существующая build_map(trace) для журнала. Затем проверка decision is None → log_reason('INPUT_PATHS: no decision available; map is journal-only') и возврат (map_entries, 'journal_only'). Для каждого из четырёх путей вызвать decision.get_path(path) и assert наличия кортежа из шести полей (назначение, флаг, владелец, формат, срок хранения, доказательство) с сообщением f'path {path} incomplete'. Не вводить новые источники PCM: серверный fan-out не создаёт источник, если телефон не отправил — проверка остаётся в тесте. Возврат (map_entries, 'decision_read') при успехе.",
+ "testStrategy": "tests/test_ea_input_map.py::test_input_paths_reads_decision — до правки красный (возвращается 'journal_only' при переданном решении, поля путей не валидируются); после правки зелёный: при переданном полном решении возвращается 'decision_read', при decision=None — 'journal_only' с записанной причиной в журнал.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Сделать INPUT_PATHS читателем решения: карта путей входа как потребитель решения, а не только журнала",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

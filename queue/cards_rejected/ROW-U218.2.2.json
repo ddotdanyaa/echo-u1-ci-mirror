@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-U218.2.2",
+ "source_row": "U218",
+ "row_priority": "",
+ "order": 153,
+ "title": "Execute old and new builds with identical inputs and capture per-scenario results",
+ "description": "Run the cloud replay for the old build and the new build on the same SHA, feeding byte-identical inputs for every scenario, and capture per-scenario pass/fail/trap outcomes.",
+ "details": "Use the cloud job from subtask 1; pin the input seed/archive so old and new builds receive identical inputs. For each scenario record: scenario name, old outcome, new outcome, trap status. Store results in a structured artifact (JSON/CSV) consumed by flag_compare.py. Do not start any owner-driven wave (ROW-U218).",
+ "testStrategy": "tests/test_i4_build_compare.py::test_cloud_table_has_one_sha_and_no_new_wave — red if per-scenario artifact is absent or inputs differ between old/new runs; green when every scenario has matching input hashes and both outcomes recorded.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Run cloud replay archive on one SHA and produce old/new table",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

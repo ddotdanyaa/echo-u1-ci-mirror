@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E72.2.2",
+ "source_row": "E72",
+ "row_priority": "P1",
+ "order": 70,
+ "title": "Unify long-replica and topic classification under one rule set with no duplicated logic",
+ "description": "Refactor the classify_replica / is_interrogative path so the long-replica question-end detector (task 1) and the new topic-after-replica rule (subtask 1) share a single decision function with no duplicated branches.",
+ "details": "Audit echo_sync/controlled_media.py for any second copy of the question-end or topic-after-replica check (e.g. an inline branch in a caller). Move all interrogative logic into the single is_interrogative function reached via classify_replica. Delete the duplicated branch and route every replica/topic classification through classify_replica -> is_interrogative. Verify the personal_unanswerable trace now consults the unified function before marking a replica unanswerable.",
+ "testStrategy": "Grep echo_sync/controlled_media.py for a second 'что такое' or follows_replica check outside is_interrogative; assert none exists. Run test_h7 and the new w5/V1b case (once added) to confirm both pass through the same path.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Make topic-without-'что такое' after a replica count as a question",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

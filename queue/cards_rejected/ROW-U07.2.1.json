@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-U07.2.1",
+ "source_row": "U07",
+ "row_priority": "",
+ "order": 112,
+ "title": "Confirm stand PCM output directory from config",
+ "description": "Identify and document the exact stand directory where PCM files must be written, using stand config and r5/H.md, r6/H.md references.",
+ "details": "Search the stand configuration files and the r5/H.md and r6/H.md references for the expected PCM output directory path. Record the resolved absolute path as STAND_PCM_DIR to be used by the helper and the guarded write. Verify the directory exists or can be created on the stand.",
+ "testStrategy": "Assert the resolved STAND_PCM_DIR matches the path referenced in r5/H.md / r6/H.md and is a valid, writable directory on the stand.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Wire pcm_record flag to the stand so the file is written on the stand",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

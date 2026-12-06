@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-E54.1.1",
+ "source_row": "E54",
+ "row_priority": "P1",
+ "order": 60,
+ "title": "Locate wait constant and trace scheduling caller in echo_sync",
+ "description": "Find the 6.0 s wait constant at settings.py:254 and the 2.0 s ear-release cost, then trace the caller in echo_sync/ that schedules prompt_tempo/ear_release so the timing path is fully mapped before changes.",
+ "details": "Open settings.py at line 254 and record the constant name, value (6.0), and its import path. Grep echo_sync/ for callers that reference this constant together with prompt_tempo and ear_release. Document the call chain (module -> function -> scheduler entry point) and identify where stumble_detected_at and speech_onset are available or need to be threaded in. Do not modify code yet; produce a short trace note (file, line, signature) for the next subtask.",
+ "testStrategy": "Manual trace check: assert settings.py:254 value is 6.0 and that a single scheduling function in echo_sync/ consumes it; grep test confirms no other hidden caller uses the same constant for ear_release.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Fix prompt timing in echo_sync so hint fires at ~2–3 s and not before user speech",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

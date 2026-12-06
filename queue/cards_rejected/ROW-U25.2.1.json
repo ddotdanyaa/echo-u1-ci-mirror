@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-U25.2.1",
+ "source_row": "U25",
+ "row_priority": "",
+ "order": 124,
+ "title": "Implement normalized_text and map_truncations helpers",
+ "description": "Add normalization utilities (strip whitespace, lowercase, collapse whitespace) and a truncation mapping that collapses the 095456 pair «так значит в чём…» / «в чём заключается» to the same key.",
+ "details": "Create a module-level function normalized_text(q) that applies re.sub(r'\\s+',' ', t.text).strip().lower(), and a map_truncations(keys) function with a dictionary of known truncation pairs keyed by the 095456 canonical example. Unit-test the pair maps to one key and that unrelated texts stay distinct.",
+ "testStrategy": "tests/echo_sync/test_questions_metric.py::test_normalized_text_and_truncations — the 095456 pair returns identical keys; whitespace/case variants collapse; distinct texts remain distinct.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Replace questions counter with distinct-questions-by-text metric",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

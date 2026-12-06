@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-H31-06.1.2",
+ "source_row": "H31-06",
+ "row_priority": "P1",
+ "order": 96,
+ "title": "Persist original-question link in history tail storage",
+ "description": "Extend the stored tail record so the 'приведите пример' -> original question association survives history truncation, and update the table builder to resolve the link from the tail.",
+ "details": "In the history storage path (e.g. echo_sync/question_history.py or the ControlledMedia history store), add a field such as original_question_id / example_anchor to the truncated/tail question record. When writing the tail, copy the link from the full question record before truncation; when reading the tail, resolve 'приведите пример' through original_question_id instead of dropping it. Update the table-building code to skip emitting a row when the link is correctly resolved from the tail, so scene d06 ends with no row in the table. Do not modify the guard test and do not touch the known strict xfail n2_d11.",
+ "testStrategy": "tests/verify/question/test_v_H31_06.py::test_d06_tail_keeps_example_link turns green and the scene d06 table contains no row; add a backward-compat check that records without the new field still parse.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Make scene d06 green without a row in the table",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

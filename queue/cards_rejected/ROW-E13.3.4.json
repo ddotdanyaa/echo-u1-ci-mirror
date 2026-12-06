@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E13.3.4",
+ "source_row": "E13",
+ "row_priority": "P1",
+ "order": 42,
+ "title": "Update report r5/V4.md with run result and 'воспроизведено' for P w6",
+ "description": "Write the cloud run result into r5/V4.md and confirm 'воспроизведено' for P w6, which was previously not run / not confirmed, completing the evidence loop for ROW-E13.",
+ "details": "Extend the verification script's report('r5/V4.md').write(run, confirmed=True) step: open r5/V4.md, record the w5/V4 c7ccaa51 run status (green), the reconciled 'E13:' commit hash, the closed sentinel d593f6f8, and set the P w6 row to 'воспроизведено' = confirmed. Preserve existing report structure and only update the E13/P w6 entries.",
+ "testStrategy": "After running the script, parse r5/V4.md and assert it contains the green run id c7ccaa51, the 'E13:' commit hash, and 'воспроизведено' confirmed for P w6; before the task the same assertions fail.",
+ "priority": "medium",
+ "dependencies": [
+  "2",
+  "3"
+ ],
+ "parent_task": "Verify E13 sentinel and evidence: commit tag 'E13:', cloud run, and report r5/V4.md",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

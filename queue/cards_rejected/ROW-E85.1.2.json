@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E85.1.2",
+ "source_row": "E85",
+ "row_priority": "P1",
+ "order": 77,
+ "title": "Wire scene E21 to suppress 'Не нашёл' during no-question silence",
+ "description": "Modify scene E21 so that while ControlledMedia feeds question-free chatter (up to 90s) the scene stays quiet: no false 'Не нашёл' emission during the silent/no-question window.",
+ "details": "Locate the E21 scene definition and its silence/no-input handler. Gate the 'Не нашёл' emission on the presence of an actual question intent rather than on elapsed silence alone. When ControlledMedia feeds chatter chunks without a question, the detector must mark the window as no-question and suppress the emission. Preserve owner-word links ⟦OWNER_WORDS.md:N⟧ in scene metadata exactly as-is; do not add speculative diagnostics. Re-run the red test after the change to confirm the first assertion (zero 'Не нашёл') passes.",
+ "testStrategy": "Feed 90s of chatter via controlled_media.feed and assert scene.emitted('Не нашёл') returns False; also feed pure silence chunks to confirm no regression on genuine no-input paths outside this scene.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Implement E85 90s no-question scene in E21 with real ControlledMedia",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

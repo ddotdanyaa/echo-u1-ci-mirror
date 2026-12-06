@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-U21.3.2",
+ "source_row": "U21",
+ "row_priority": "",
+ "order": 121,
+ "title": "Repair bank record for счёт 43 so rejoin tokenization maps without «типовые»",
+ "description": "Add or repair the bank record for «проводки по счёту 43» so the bank_rejoin=on tokenization (already active in the live profile) maps the question without requiring the word «типовые». Preserve explain=number behaviour; the model fallback (3.0s, верный ответ) must remain fallback only and not be invoked on the corpus question.",
+ "details": "Edit the bank record via tools/bank_clean.py data output (not KB files). Ensure the rejoin tokenization normalises «счёт 43» and «проводки по счёту 43» to the same key. Keep explain=number flag on the record so the answer path is unchanged. Do not touch the model fallback configuration.",
+ "testStrategy": "tests/test_bank_misses_i9.py::test_schet_43_hit_without_tipovye — corpus question «Какие проводки по счёту 43» (explain=number) moves from miss_not_found to found_correct; model fallback not invoked.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Resolve open bank misses: счёт 43 (explain=number) and налог на прибыль — data-side via tools/bank_clean.py (package I9)",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

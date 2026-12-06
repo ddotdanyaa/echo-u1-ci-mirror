@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-H31-10.3.2",
+ "source_row": "H31-10",
+ "row_priority": "P2",
+ "order": 107,
+ "title": "Update r5/V7.md removing stale search-race census references",
+ "description": "Edit r5/V7.md to delete lines referencing search-race census entries while preserving any ⟦OWNER_WORDS.md:N⟧ links exactly as-is.",
+ "details": "Open r5/V7.md, scan for lines containing 'search-race' tied to census data, remove only those stale lines, and ensure every ⟦OWNER_WORDS.md:\\d+⟧ link remains byte-identical. Write the file back.",
+ "testStrategy": "Grep r5/V7.md for 'search-race' census references (expect 0 matches) and for ⟦OWNER_WORDS.md:\\d+⟧ (expect all original links still present).",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Delete census search-race rows via integrator; update r5/V7.md, r6/R.md, r6/INT1.md",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

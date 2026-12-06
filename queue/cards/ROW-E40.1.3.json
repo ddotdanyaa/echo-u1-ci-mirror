@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E40.1.3",
+ "source_row": "E40",
+ "row_priority": "P1",
+ "order": 35,
+ "title": "Implement D-3 no-mode branch: opening words -> plan=material -> portions -> mid question -> return -> ACK",
+ "description": "Add the no-mode prepared_speech branch so that with no mode set, opening words ('начинаем' or equivalent) set plan='material', emit portions, allow one mid-flow question answered with return_to_thought(), and send ACK as usual.",
+ "details": "In echo_sync/control_flow.py (or the module owning prepared_speech), add the no-mode branch: on detection of opening words when no prepared-speech mode is set, set plan='material', emit portions, then send ACK. Insert a mid-flow question hook after the first portion: accept one question, answer it, call return_to_thought() to resume the material plan. Do NOT enable the flag by default — keep it flag-gated per the isolation guard from subtask 2 and sync17.11 host rule 16.11.",
+ "testStrategy": "tests/registry/test_fn_3_11b.py::test_nomode_material_flow — feeds opening words with no mode set and asserts plan equals 'material', portions are emitted, one mid-flow question is answered, return_to_thought fires, and ACK is sent; RED before the branch, GREEN after.",
+ "priority": "high",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": "Isolation check: flag-off behaviour unchanged for questions and answers",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

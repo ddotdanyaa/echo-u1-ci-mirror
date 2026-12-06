@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E72.1.4",
+ "source_row": "E72",
+ "row_priority": "P1",
+ "order": 70,
+ "title": "Close the E72 evidence chain: cloud run, replay confirmation, sentinel ID closure",
+ "description": "Run the fixed E72 tests in the cloud, confirm replay 10:27 now has confirmation, and mark the [sync17.11] sentinel ID as closed with the cloud run reference.",
+ "details": "Trigger the cloud run for tests/verify/kind_b/test_v_E72.py (w5/V1b, ec32855c) on the fixed branch and capture the green report. Re-run the real-call replay 10:27 (r5/V1b.md) and verify it now has confirmation where previously it had 'подтверждения не имеет'. Update the [sync17.11] sentinel record from 'ID не закрыт' to 'ID закрыт' with the cloud run reference. Attach the replay evidence (9р ahead, job asked then answer spoken) to the row. No logic change in echo_sync/controlled_media.py for this task.",
+ "testStrategy": "test_e72_cloud_evidence is green: cloud run green, sentinel ID marked closed, and replay 10:27 shows confirmation with job asked and answer spoken in the correct order.",
+ "priority": "high",
+ "dependencies": [
+  "3"
+ ],
+ "parent_task": "Fix job-question detection so a long utterance ending with a question is answered",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

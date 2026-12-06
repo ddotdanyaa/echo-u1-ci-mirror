@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-U220.1.2",
+ "source_row": "U220",
+ "row_priority": "",
+ "order": 154,
+ "title": "Write test_i8_friends_material.py with hard assertions, no silent skips",
+ "description": "Create tests/registry/test_i8_friends_material.py implementing test_i8_friends_material that loads the catalog, asserts it exists and is non-empty, asserts expected topic names (налоги, финансы, статистика) are present, and asserts the source directory U1/05_WORK/materials_stage_friends_v2/ exists. Remove any pytest.skip path so the test FAILS red when catalog/data is missing instead of skipping.",
+ "details": "Use load_catalog('echo_sync/friends_catalog.json'); assert catalog.entries is not None and len(catalog.entries) > 0; assert has_topic(catalog,'налоги') and has_topic(catalog,'финансы') and has_topic(catalog,'статистика'); assert source_exists('U1/05_WORK/materials_stage_friends_v2/'). Replace any `if not path.exists(): pytest.skip(...)` guard with an assertion that raises AssertionError. Keep ⟦OWNER_WORDS.md:N⟧ links as-is in the test file header.",
+ "testStrategy": "Run test with catalog absent -> must report FAIL (not skipped). Run after Task 1 build -> must pass green with skipped=0 in the pytest report.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Build and register friends material catalog (tools/build_material_friends.py + tests/registry/test_i8_friends_material.py)",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

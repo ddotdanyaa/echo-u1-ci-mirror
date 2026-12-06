@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-U25.2.4",
+ "source_row": "U25",
+ "row_priority": "",
+ "order": 124,
+ "title": "Add flag-gated legacy questions field and wire distinct_questions into flag_compare blocking",
+ "description": "Keep the old `questions` field for one release behind a flag (emitted but ignored for blocking) and wire the new distinct_questions metric into per-journal flag_compare blocking decisions.",
+ "details": "Add a config flag (e.g. ECHO_SYNC_LEGACY_QUESTIONS) that, when on, still populates the legacy `questions` field in output for one release; ensure blocking logic in flag_compare reads distinct_questions only (delta of distinct_questions must be <= 0 to block, per-journal). Add a deprecation log line when the legacy field is emitted. Verify the flag can be turned off without changing verdicts.",
+ "testStrategy": "tests/replay/test_flag_compare.py::test_blocks_per_journal_not_saldos — with legacy flag on and off, per-journal BLOCK verdicts are identical; legacy `questions` field present only when flag is on.",
+ "priority": "high",
+ "dependencies": [
+  "2",
+  "3"
+ ],
+ "parent_task": "Replace questions counter with distinct-questions-by-text metric",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

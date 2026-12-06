@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-U187.2.1",
+ "source_row": "U187",
+ "row_priority": "",
+ "order": 147,
+ "title": "Create tests/test_u56_push_guard.py skeleton with fixture helpers",
+ "description": "Create the test file at the exact path tests/test_u56_push_guard.py and add helper functions to load or generate a synthetic dashboard password fixture (from U1/SECRETS_LOCAL/ when present, otherwise a generated test secret) and to build a temporary venv-path file for the forbidden_path case.",
+ "details": "Add the file tests/test_u56_push_guard.py. Implement a get_test_password() helper that reads U1/SECRETS_LOCAL/ dashboard password if the file exists, else returns a synthetic secret like 'test-dashboard-password-ROW-U187'. Implement a make_venv_file(tmp_path) helper that creates a file under a path containing /venv/ or /.venv/ (e.g. tmp_path/venv/lib/foo.py) with the test password inside. Import push_guard module (mask and forbidden_path) and pytest. Keep the file importable even before task 1 lands so the red phase can run.",
+ "testStrategy": "Run pytest tests/test_u56_push_guard.py --collect-only to confirm the module imports and both test cases are discovered; run with the unpatched push_guard to confirm the file loads (red phase) without import errors.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Add the missing acceptance test for push_guard: password not shown and venv path forbidden",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

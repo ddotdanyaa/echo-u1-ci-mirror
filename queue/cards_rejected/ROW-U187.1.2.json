@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-U187.1.2",
+ "source_row": "U187",
+ "row_priority": "",
+ "order": 147,
+ "title": "Add forbidden_path rule to reject venv paths from scanning",
+ "description": "Implement push_guard.forbidden_path so any path matching */venv/*, */.venv/* or containing site-packages is rejected and never scanned or reported as a finding.",
+ "details": "Add a forbidden_path(path) helper that returns True when any of the substrings '/venv/', '/.venv/' or 'site-packages' appears in the path. In scan(all_files), skip any file whose path is forbidden before calling has_secret, so venv files are neither scanned nor appended to findings. Preserve existing behaviour for non-venv files and keep the local scanner on claude/one and in U1/ returning 0 findings.",
+ "testStrategy": "Run tests/test_u56_push_guard.py::test_venv_path_forbidden against the unpatched code to confirm red (venv path scanned), then after the fix confirm the venv path is excluded from findings.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Extend push_guard forbidden_path and mask rules to hide dashboard password and block venv paths",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

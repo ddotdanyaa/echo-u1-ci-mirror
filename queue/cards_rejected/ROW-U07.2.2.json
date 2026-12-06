@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-U07.2.2",
+ "source_row": "U07",
+ "row_priority": "",
+ "order": 112,
+ "title": "Add stand_pcm_path(call_id) helper",
+ "description": "Implement a small helper that returns the full stand file path for a given call_id.",
+ "details": "Define stand_pcm_path(call_id) returning os.path.join(STAND_PCM_DIR, f'{call_id}.pcm'). Place it in the module that owns the call_audio recording path so the guarded write from task 1 can import and use it. Ensure STAND_PCM_DIR is sourced from the confirmed stand config value.",
+ "testStrategy": "Unit test: call stand_pcm_path('abc123') and assert the result equals os.path.join(STAND_PCM_DIR, 'abc123.pcm').",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Wire pcm_record flag to the stand so the file is written on the stand",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-U180.1.3",
+ "source_row": "U180",
+ "row_priority": "",
+ "order": 144,
+ "title": "Enforce zero-ID and count reconciliation assertions",
+ "description": "Add assertions that zero requirements lack an ID and that open/closed counts reconcile with count_open.py, including explaining the 185-vs-325 discrepancy in output rather than silently treating it as the whole backlog.",
+ "details": "After the chain loop, assert count_ids_without_id(reqs) == 0 and counts_match_count_open_py(). The reconciliation must call count_open.py and compare its tally to the register's own count; when the 185 distributed items vs 325 open on 13.11 discrepancy appears, print an explanatory line in output (e.g. '185 distributed vs 325 open: difference is X unregistered items') instead of silently passing.",
+ "testStrategy": "tests/test_i11_chain.py::test_zero_ids_without_id_asserts — fixture with one requirement missing an ID; red before (no assertion), green after (assertion fires). tests/test_i11_chain.py::test_count_reconciliation_explains_discrepancy — fixture reproducing 185-vs-325; red before (silent), green after (explanatory output printed).",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Implement chain-trace script tools/backlog_register.py --chain and tools/id_query.py --commits",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

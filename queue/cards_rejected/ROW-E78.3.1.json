@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E78.3.1",
+ "source_row": "E78",
+ "row_priority": "P1",
+ "order": 73,
+ "title": "Добавить сцену решения scene_E78 в echo_sync/",
+ "description": "Создать сцену scene_E78 в echo_sync/, которая выбирает стратегию ворот по состоянию tempo (включён/выключен) и владельцу голоса из задачи 2.",
+ "details": "Реализовать модуль сцены в echo_sync/scene_E78.py с функцией decide_gate_strategy(tempo_state, voice_owner), возвращающей стратегию hold/start. При tempo off — применять предел ONSET_HOLD_MAX_S = 2.5 с; при tempo on — первая подсказка стартует по владельцу голоса (INTERLOCUTOR) без ожидания до 30 с. Сцена не изменяет активный аудиовыход ControlledMedia до решения владельца и телефона (sync17.11).",
+ "testStrategy": "tests/verify/kind_b/test_v_E78.py::test_scene_E78_limits_and_shadow — проверить, что при tempo off предел 2.5 с, при tempo on подсказка стартует по владельцу голоса, а не по паузе.",
+ "priority": "medium",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": "Сцена решения и ограничение ожидания слушателя (2,5 с / 30 с) с тенью near_voice",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

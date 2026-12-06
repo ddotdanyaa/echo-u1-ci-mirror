@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-U218.3.4",
+ "source_row": "U218",
+ "row_priority": "",
+ "order": 153,
+ "title": "Re-run flag_compare.py --table and verify at-least-not-worse on all trap scenarios",
+ "description": "Re-execute flag_compare.py --table to confirm every fix moved a row to 'fixed', no 'new' regressions appeared, and 'at least not worse' holds on every scenario with traps enabled.",
+ "details": "Run flag_compare.py --table and --overlay. Assert: (a) each targeted 'remaining'/'new' row now shows 'fixed', (b) the 'new' column is empty, (c) every trap-enabled scenario satisfies 'at least not worse' vs the old build. Leave OWNER_WORDS.md references untouched.",
+ "testStrategy": "tests/test_i4_build_compare.py::test_conduit_call_same_sha_and_no_uncaused_fixes — green only when the table includes the Conduit row on the same SHA AND every code change maps to a 'remaining'/'new' cause row AND no 'new' regressions exist.",
+ "priority": "medium",
+ "dependencies": [
+  "3"
+ ],
+ "parent_task": "Live Conduit call on the same SHA and architecture fixes only for found causes",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

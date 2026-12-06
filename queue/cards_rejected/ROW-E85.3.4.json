@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E85.3.4",
+ "source_row": "E85",
+ "row_priority": "P1",
+ "order": 77,
+ "title": "Verify exactly one review and enforce D-9 spoken-aloud constraint",
+ "description": "Run the verification test and add a guard asserting exactly one review exists and only D-9 is spoken aloud.",
+ "details": "Run tests/verify/kind_a/test_v_E85.py::test_review_address_recorded_in_w19 and confirm green. Add a guard (test or assertion) that the cloud branch contains exactly one review document (no second review) and that spoken output, if any, is only for D-9. Wire the guard into the same test file so the PRD 'exactly one review' constraint is enforced continuously.",
+ "testStrategy": "Run test_v_E85.py::test_review_address_recorded_in_w19 green; add assertion counting review documents == 1 on the cloud branch; add assertion that spoken output set is subset of {D-9}.",
+ "priority": "medium",
+ "dependencies": [
+  "2",
+  "3"
+ ],
+ "parent_task": "One literature review with a decision (take / not take) and address in W19",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

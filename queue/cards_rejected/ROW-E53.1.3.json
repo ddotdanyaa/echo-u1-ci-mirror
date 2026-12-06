@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E53.1.3",
+ "source_row": "E53",
+ "row_priority": "P1",
+ "order": 59,
+ "title": "Add pytest marker/param and preserve owner-words references",
+ "description": "Add a pytest marker or param so the test can be selected with `pytest tests/verify/portion/test_v_E53.py`, and keep any ⟦OWNER_WORDS.md:N⟧ references as-is in docstrings touched.",
+ "details": "Add an appropriate pytest marker/param decorator to the test function enabling selection via the file path command. In any docstring edited during wiring, preserve existing ⟦OWNER_WORDS.md:N⟧ owner-words references unchanged. Do not alter production code.",
+ "testStrategy": "Run `pytest tests/verify/portion/test_v_E53.py` and confirm the test is collected and selected; grep docstrings to confirm ⟦OWNER_WORDS.md:N⟧ references remain intact.",
+ "priority": "high",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": "Implement real ControlledMedia-backed test harness for tests/verify/portion/test_v_E53.py",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

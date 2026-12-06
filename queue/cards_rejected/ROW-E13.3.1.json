@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-E13.3.1",
+ "source_row": "E13",
+ "row_priority": "P1",
+ "order": 42,
+ "title": "Tag fixing commit with 'E13:' prefix after tasks 1-2 land",
+ "description": "After the code from tasks 1 and 2 is merged, create or amend the fixing commit so its message carries the 'E13:' prefix, satisfying the ROW-E13 evidence rule that no unsynced 'E13:' commit exists.",
+ "details": "Locate the fixing commit produced by tasks 1-2 in the echo_sync/ playback-start path. Use git commit --fixup or an explicit amend so the message begins with 'E13:'. Verify with git log that the latest commit matching prefix 'E13:' is present and points at the tree containing the 1-second replay and missing-tail changes. No product code is changed here; only the commit metadata.",
+ "testStrategy": "Run git log --grep '^E13:' and assert the most recent such commit exists and its diff contains the echo_sync playback-start changes from tasks 1-2.",
+ "priority": "medium",
+ "dependencies": [],
+ "parent_task": "Verify E13 sentinel and evidence: commit tag 'E13:', cloud run, and report r5/V4.md",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

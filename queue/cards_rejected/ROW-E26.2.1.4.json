@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E26.2.1.4",
+ "source_row": "E26.2",
+ "row_priority": "P0",
+ "order": 27,
+ "title": "Verify the pipeline answers normally after a new question post-Interrupt using existing green replays",
+ "description": "After the Interrupt change, send a new question and confirm the full pipeline (listen -> think -> speak) answers normally. Use the existing green replays as the verification baseline; no new test infrastructure is required for this step.",
+ "details": "Trigger an Interrupt mid-playback, then post a fresh user question through the normal wire path. Assert the response is generated, audio plays, and the repeat loop resumes. Confirm no residual state from the cancel/clear leaks into the new turn (no stale plan, no latched mic gate).",
+ "testStrategy": "Run the existing green replay suite (including test_hearing_latch and the w3 replays) after the patch; all must remain green. Add a post-Interrupt question step to tests/test_interrupt_cuts_audio.py asserting a normal answer is produced.",
+ "priority": "high",
+ "dependencies": [
+  "2",
+  "3"
+ ],
+ "parent_task": "Make Interrupt cut audio via response.cancel / input_audio_buffer.clear without touching the voice path",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

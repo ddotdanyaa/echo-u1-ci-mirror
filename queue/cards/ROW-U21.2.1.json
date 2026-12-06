@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-U21.2.1",
+ "source_row": "U21",
+ "row_priority": "",
+ "order": 121,
+ "title": "Change S8 threshold comparison from > to >= in echo_sync scorer",
+ "description": "Locate the 0.45 gate in echo_sync/match.py (or the ControlledMedia path named in приёмка) and change the comparison so a question with semantic score exactly 0.45 is counted as a hit instead of a miss.",
+ "details": "Find the line implementing the threshold gate, currently `if score > THRESHOLD` (or equivalent strict comparison). Replace with `if score >= 0.45` (or the documented equivalent `>= THRESHOLD` where THRESHOLD=0.45). Confirm no other strict comparison on the same gate exists in the call path used by the live 20:23 profile. Keep bank_rejoin=on behaviour intact.",
+ "testStrategy": "tests/test_s8_s4_threshold.py::test_question_hits_at_0_45 — red before: fixture question with score exactly 0.45 returns miss; after: returns hit.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Fix S8 threshold: question must hit at 0.45 and S4 S1 6→5",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

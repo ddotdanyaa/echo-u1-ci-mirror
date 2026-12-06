@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E55.1.2.3",
+ "source_row": "E55.1",
+ "row_priority": "P1",
+ "order": 80,
+ "title": "Wire deferred close into job completion and renew paths",
+ "description": "Connect the defer-list drain to the job response-completion callback and to _renew so that a renew triggered while a second job is mid-answer defers the close instead of tearing the in-flight response.",
+ "details": "In the job completion path (after response body fully read), call _drain_deferred_closes(client) before returning the stream to the pool. In _renew(client), when prepare_wide and _other_job_mid_answer(client) are true, call defer_close(client, job) instead of immediately closing; pseudo-code: on _renew(client): if prepare_wide and other_job_mid_answer(client): defer_close(client, job); else refcount_down(client); if refcount==0: close_socket(client). Ensure the cold-TLS second socket path still emits the new_connection journal event from task 1 and is never reused after a tear.",
+ "testStrategy": "Integration test: force a renew on job 1 while job 2 is mid-answer; assert defer_close was invoked (journal/defer list non-empty), job 2 completes with full body, and the deferred close executes exactly once after job 2's completion callback.",
+ "priority": "high",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": "Fix _renew(client) double-job tear on one client under prepare_wide=on",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

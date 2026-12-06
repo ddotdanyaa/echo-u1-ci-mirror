@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-U21.1.1",
+ "source_row": "U21",
+ "row_priority": "",
+ "order": 121,
+ "title": "Define 5-state enum and store per-question state files",
+ "description": "Define the 5-state enum (found_correct, found_wrong, miss_no_record, miss_not_found, miss_unresolved) per the 09.11 stand notes and persist one state file per corpus question under runs/bank_0911_* so the report can read them.",
+ "details": "Add the enum to echo_sync/ (e.g. echo_sync/states.py or inline in the audit module) and wire the existing audit path (atoms_first, rejoin, cover floor) to write a per-question state file into the run directory for every corpus question. Do not change decision logic; only add log/state output. Keep KB files untouched; only echo_sync/ and tools/ code.",
+ "testStrategy": "Run the audit on a small corpus fixture and assert exactly one state file per question exists and each value is one of the five enum members; run on 03_TESTS/corpus_v1/runs/bank_0911_* and confirm no KeyError when reading back.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Implement bank quality report: compute and emit 5-state shares on corpus questions",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

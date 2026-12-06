@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-U25.1.1",
+ "source_row": "U25",
+ "row_priority": "",
+ "order": 124,
+ "title": "Add per-journal iteration skeleton to flag_compare.py",
+ "description": "Refactor tools/replay/flag_compare.py to iterate each journal record independently instead of summing across journals before the decision.",
+ "details": "Introduce a loop `for journal in journals:` that reads journal.before and journal.after for each journal id. Keep the existing CLI interface and output schema intact. Add a module-level guard that raises if code attempts to emit a single aggregate/saldo line. Reference owner words ⟦OWNER_WORDS.md:N⟧ verbatim in comments where they appear in the file.",
+ "testStrategy": "tests/replay/test_flag_compare.py::test_blocks_per_journal_not_saldos — feed two journals; assert two per-journal records are emitted and no aggregate line exists.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Implement per-journal flag_compare blocking logic in tools/replay/flag_compare.py",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

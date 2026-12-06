@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E85.3.2",
+ "source_row": "E85",
+ "row_priority": "P1",
+ "order": 77,
+ "title": "Write the single cloud review document with берём/не берём decisions",
+ "description": "Produce exactly one literature review document in the cloud (branch behind the release) stating берём or не берём with a one-line reason for each candidate approach.",
+ "details": "Create a single review document at a cloud path on the branch behind the release (per 'следующее действие'). Content: for each candidate from subtask 1, write one line 'берём' or 'не берём' followed by a one-line reason. Only D-9 (human-action-changing) may be spoken aloud; L29229 and L30683 stay in the review/journal text. Ensure no second review document is created — the PRD requires exactly one.",
+ "testStrategy": "Assert exactly one review file exists on the cloud branch behind release; assert each of L29229, L30683, D-9 has a берём/не берём line plus a non-empty one-line reason; assert no spoken output exists for L29229/L30683.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "One literature review with a decision (take / not take) and address in W19",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

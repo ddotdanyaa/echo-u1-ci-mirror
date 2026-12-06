@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-E20.1.1",
+ "source_row": "E20",
+ "row_priority": "P1",
+ "order": 46,
+ "title": "Define standardized participant role enums and schema in echo_sync",
+ "description": "Implement updated participant role definitions in echo_sync replacing legacy role models per R-16 section 3.1.",
+ "details": "Update the scene schema and data models in echo_sync to support the unified participant roles: 'выступающий', 'слушатель', 'коллега', 'аудитория', and 'перебивающий человек', deprecating legacy role identifiers.",
+ "testStrategy": "Run unit tests verifying the role enum definitions, serialization, and deserialization of the new role types.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Define conversation role models and 10-family scene matrix",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

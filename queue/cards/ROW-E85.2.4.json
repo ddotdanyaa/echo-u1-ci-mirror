@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E85.2.4",
+ "source_row": "E85",
+ "row_priority": "P1",
+ "order": 77,
+ "title": "Add and run test_failure_table_classifies_and_logs to verify red-before/green-after",
+ "description": "Implement tests/verify/kind_a/test_v_E85.py::test_failure_table_classifies_and_logs covering all six signs mapping to expected class+action+log, journal entry written, and nothing spoken for log-only rows; confirm it is red before the table exists and green after.",
+ "details": "Write the test in tests/verify/kind_a/test_v_E85.py. For each of the six PRD signs, build a ctx with a journal list and a speech list, call on_sign(sign, ctx), and assert: (1) classify(sign) returns the exact expected (class, action, log) tuple; (2) the expected log string is appended to ctx.journal; (3) ctx.speech is empty for rows whose action is log-only/noop. Also assert the unknown-sign default returns ('unknown','noop','log:unknown') and writes log:unknown without speech. Run the test against the real module (no mock of diagnostics).",
+ "testStrategy": "Run pytest tests/verify/kind_a/test_v_E85.py::test_failure_table_classifies_and_logs; expect green with all six signs passing. Temporarily rename FAILURE_TABLE to confirm the test goes red (table absent / signs unhandled), then restore.",
+ "priority": "high",
+ "dependencies": [
+  "1",
+  "2",
+  "3"
+ ],
+ "parent_task": "Add failure-sign table (признак сбоя → класс → действие/лог) to the journal",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

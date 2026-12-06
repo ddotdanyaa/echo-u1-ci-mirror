@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-H31-12.1.3",
+ "source_row": "H31-12",
+ "row_priority": "P3",
+ "order": 110,
+ "title": "Исправить продуктовый код s6_segmentation для обработки граничного случая",
+ "description": "Найти в продуктовом коде функцию s6_segmentation, которая делает тест красным, и минимально исправить её: вместо raise/None вернуть корректное ожидаемое значение на граничном случае, не изменяя сам тест.",
+ "details": "По traceback из шага 2 определить продуктовый файл и функцию (например, echo_sync/s6_segmentation.py: def s6_segmentation(...)). Найти ветку граничного случая (edge_case), которая сейчас делает raise или возвращает None. Внести минимальную правку: добавить обработку границы и вернуть expected_value, как ожидает тест (сигнатура и поведение для остальных случаев не меняются). Не трогать tests/test_s6_segmentation.py и любые другие тестовые файлы. Псевдокод: def s6_segmentation(...): if edge_case: return expected_value (вместо raise/None).",
+ "testStrategy": "После правки функция s6_segmentation на граничном входе возвращает значение, совпадающее с ожидаемым в тесте (проверяется отдельным вызовом функции в Python REPL/скрипте: result == expected_value, не None, не исключение).",
+ "priority": "high",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": "Исправить s6_segmentation: известный красный тест",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

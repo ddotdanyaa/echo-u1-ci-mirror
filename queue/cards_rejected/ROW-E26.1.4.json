@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E26.1.4",
+ "source_row": "E26",
+ "row_priority": "P1",
+ "order": 50,
+ "title": "Добавить conduit_manual_reply() в echo_sync/conduit.py (Haiku без TTS)",
+ "description": "Реализовать заглушку-функцию conduit_manual_reply(prompt) в echo_sync/conduit.py: возвращает строку (модель Haiku), не вызывает TTS — готовит ручной режим для E26.2.",
+ "details": "В файле echo_sync/conduit.py добавить функцию conduit_manual_reply(prompt) -> str: вызывает haiku_client.complete(prompt) и возвращает текстовый ответ; явно не вызывает TTS (никакого синтеза речи). Если haiku_client отсутствует — использовать заглушку, возвращающую строку-заглушку. Убедиться, что функция не зависит от голосового ввода и работает при control_mode=='manual'.",
+ "testStrategy": "Тест: conduit_manual_reply('привет') возвращает строку (тип str) и не вызывает TTS-модуль (мок TTS не должен получать вызовов).",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Добавить ручной/голосовой/адаптивный режимы управления в SETTINGS echo_sync",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

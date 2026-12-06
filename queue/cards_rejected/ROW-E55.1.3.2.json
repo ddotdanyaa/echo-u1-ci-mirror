@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E55.1.3.2",
+ "source_row": "E55.1",
+ "row_priority": "P1",
+ "order": 80,
+ "title": "Apply code fixes for T1 items marked 'fix'",
+ "description": "Implement the code changes named in subtask 1 for every T1 item marked fix: consume Set-Cookie on the same POST rather than carrying it to the next POST/ping, and retry a 401 from a 300 s cache token once with a fresh token. Leave items are left unchanged with their evidence already recorded.",
+ "details": "In the echo_sync/ request path, bind Set-Cookie handling to the originating POST response so the cookie is consumed and not re-sent on the next POST/ping. In the token cache path, on a 401 response for a token whose 300 s cache entry is stale, fetch a fresh token and retry the question exactly once. Do not enable prepare_wide until counting counts only requested jobs (BREAKER w3-skeptic). Keep changes minimal and scoped to the fix items only.",
+ "testStrategy": "Run a real ControlledMedia session exercising each fix item: assert Set-Cookie header is absent from the next POST/ping request, and assert a slow question that previously 401s now succeeds after one fresh-token retry.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Decide leave-or-fix per open T1 item and land the E55.1 guard test + commit",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

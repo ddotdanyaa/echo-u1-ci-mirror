@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E72.1.2",
+ "source_row": "E72",
+ "row_priority": "P1",
+ "order": 70,
+ "title": "Add question-end detector to classify_replica in controlled_media.py",
+ "description": "In echo_sync/controlled_media.py, extend the personal_unanswerable branch so that a replica whose last sentence is interrogative is forced to job_asked=True regardless of a leading 'я' marker.",
+ "details": "Locate the branch that classifies a replica as personal/unanswerable (the personal_unanswerable trace). Implement is_interrogative(last_sentence(text)) checking for a trailing '?' or a match in the question lexicon, including the 'тема без «что такое»' case. Wire the pseudo-code logic: if personal and not ends_question return personal_unanswerable; if ends_question return job_question; otherwise return statement. Keep the existing [sync17.11] guard test untouched as the sentinel.",
+ "testStrategy": "test_h7 turns green after the change: the long 'я'-prefixed question-ending replica is classified as job_question and an answer is spoken. The [sync17.11] sentinel test in the same file must remain green.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Fix job-question detection so a long utterance ending with a question is answered",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

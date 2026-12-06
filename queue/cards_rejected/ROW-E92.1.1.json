@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-E92.1.1",
+ "source_row": "E92",
+ "row_priority": "P1",
+ "order": 90,
+ "title": "Define structured pre-call lifecycle event schemas and metric fields",
+ "description": "Establish structured log schema and metric fields for early signaling timestamps, offer_ms, and cold start stages.",
+ "details": "Define data structures and log formats compliant with A4-B specifications to avoid recursive log parsing, standardizing early lifecycle markers.",
+ "testStrategy": "Unit test data models and schema validators for early initialization log payloads.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Instrument pre-call_open lifecycle logging and offer latency metrics",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

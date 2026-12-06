@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-H31-10.3.4",
+ "source_row": "H31-10",
+ "row_priority": "P2",
+ "order": 107,
+ "title": "Re-run cloud verification to mark row state clean",
+ "description": "Trigger the cloud verification run so the census row state transitions from 'открыто / ждёт облачного прогона' to clean.",
+ "details": "Invoke the cloud verification suite (including tests/verify/lists/test_v_H31_10.py::test_census_search_race_rows_absent). Confirm the row state flips to clean and no code logic changes were introduced.",
+ "testStrategy": "After the cloud run, check the row state is 'clean' and the test test_census_search_race_rows_absent is GREEN (integrator returns 0 rows, docs contain no stale references).",
+ "priority": "medium",
+ "dependencies": [
+  "2",
+  "3"
+ ],
+ "parent_task": "Delete census search-race rows via integrator; update r5/V7.md, r6/R.md, r6/INT1.md",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

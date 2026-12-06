@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E13.2.3",
+ "source_row": "E13",
+ "row_priority": "P1",
+ "order": 42,
+ "title": "Return resynced state to start_playback at correct boundary",
+ "description": "Surface the resynced cursor and fetched tail so that start_playback(state) begins playback at the correct boundary with the complete tail, completing the on_playback_start flow.",
+ "details": "After the optional fetch/resync block, return start_playback(state) unchanged so the existing playback machinery consumes the corrected state. Confirm that state.replay_window remains 1.0 through the resync path (do not reset it). Add a short docstring/comment noting this is the missing-tail recovery half of ROW-E13. Keep the diff minimal: no new modules, no background tasks, no changes to the 6s→1s replay logic from Task 1.",
+ "testStrategy": "tests/verify/portion/test_v_E13.py::test_missing_tail_at_playback_start — seed a missing/stuck tail state, start playback, and assert the test goes green: playback begins at the corrected boundary with the full tail fetched from real ControlledMedia. Confirm the sentinel portion boundary '105,8' is no longer truncated.",
+ "priority": "high",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": "Implement missing-tail recovery at playback start (stuck-tail)",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

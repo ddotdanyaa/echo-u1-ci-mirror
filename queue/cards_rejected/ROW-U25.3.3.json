@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-U25.3.3",
+ "source_row": "U25",
+ "row_priority": "",
+ "order": 124,
+ "title": "Wire report into dev-corpus-after-package pipeline",
+ "description": "Integrate the report generator as the final step of the dev-corpus-after-package run so the emitted CSV/JSON is the acceptance artifact.",
+ "details": "Add a pipeline stage after flag_compare that calls report.generate_report and writes report.csv into the run artifact directory. Ensure holdout is applied once at ingestion, not again in the report stage. Pass passport §6 delay through from the pipeline config.",
+ "testStrategy": "tests/echo_sync/test_report.py::test_report_pipeline_artifact — run the dev-corpus-after-package fixture and assert report.csv exists with one row per journal.",
+ "priority": "medium",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": "Generate acceptance report: правильно/неверно/пропуск/таймаут per journal",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

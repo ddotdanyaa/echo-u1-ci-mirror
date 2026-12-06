@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-U220.1.1",
+ "source_row": "U220",
+ "row_priority": "",
+ "order": 154,
+ "title": "Implement build_material_friends.py to read staged data and emit catalog",
+ "description": "Write tools/build_material_friends.py so it reads U1/05_WORK/materials_stage_friends_v2/ (164 546 chars) and emits a catalog at the project-standard path (echo_sync/ or ControlledMedia) with stable entry names matching the study materials: тема 1.8 налоги/МНПО, 3.2 финансы, статистика учебное пособие, прежние темы дневника.",
+ "details": "Add a main() that walks the staged directory, builds a list of catalog entries with stable slugs/names derived from file stems, and writes echo_sync/friends_catalog.json (or the ControlledMedia path the project uses). Handle missing directory by raising rather than silently producing an empty catalog. Preserve owner-word links ⟦OWNER_WORDS.md:N⟧ unchanged in any docstrings/comments touched.",
+ "testStrategy": "Run the script standalone; assert echo_sync/friends_catalog.json is created, is valid JSON, and has len(entries) > 0 with the expected topic-name substrings present.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Build and register friends material catalog (tools/build_material_friends.py + tests/registry/test_i8_friends_material.py)",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

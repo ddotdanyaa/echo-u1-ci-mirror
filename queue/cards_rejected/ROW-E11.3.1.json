@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-E11.3.1",
+ "source_row": "E11",
+ "row_priority": "P1",
+ "order": 40,
+ "title": "Trigger cloud run for test_v_E11.py (w5/V2)",
+ "description": "Launch the cloud test run for tests/verify/question/test_v_E11.py using the w5/V2 baseline (commit 1dd420bc) plus the H2 fix 781c924 and the new dialogue fix from task 1.",
+ "details": "Use the cloud CI runner to execute tests/verify/question/test_v_E11.py with the exact commit combination specified: baseline 1dd420bc, H2 fix 781c924, and the dialogue fix introduced by task 1. Capture the run URL, run hash, and final status. Do not write any new behavior code in this step.",
+ "testStrategy": "Verify the cloud run completes and produces a run artifact link; confirm the run targets the correct file and commit set.",
+ "priority": "low",
+ "dependencies": [],
+ "parent_task": "Close the [sync17.11] sentinel for E11 with green cloud run evidence",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-U180.3.2",
+ "source_row": "U180",
+ "row_priority": "",
+ "order": 144,
+ "title": "Add verify_correspondence check that exits non-zero on missing links",
+ "description": "Wire the verify_correspondence(reqs) loop into main() so any requirement with no verifiable link is printed and the run exits non-zero.",
+ "details": "Implement verify_correspondence(reqs) exactly as the pseudo-code: collect bad = [r for r in reqs if not has_verifiable_link(r)], print '{r.id}: no verifiable correspondence' for each, return len(bad) == 0. In main(), compute ok = chain_report() and verify_correspondence(reqs) and call sys.exit(1) when ok is False. This enforces the 'готово, когда' condition and flags the absence of verifiable correspondence as the main management error.",
+ "testStrategy": "tests/test_i11_chain.py::test_no_verifiable_correspondence_exits_nonzero — fixture with one requirement having zero verifiable links; red before the change (script exits 0 / prints nothing), green after (script exits non-zero and prints the offending ID).",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Wire acceptance to r5/I11.md and cloud-run gate for [sync17.11]",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

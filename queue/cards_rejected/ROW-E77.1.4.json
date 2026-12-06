@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E77.1.4",
+ "source_row": "E77",
+ "row_priority": "P1",
+ "order": 72,
+ "title": "Verify end-to-end replay path under real ControlledMedia in test_v_E77",
+ "description": "Wire and confirm the full replay path through the real ControlledMedia instance used by tests/verify/portion/test_v_E77.py so the guard test goes green end-to-end.",
+ "details": "Ensure test_v_E77.py instantiates the real ControlledMedia (not a stub) and exercises the tempo-on branch from subtask 2; confirm the replayed segment is the missing tail <=1.2 s and that no tempo-off regressions appear. Leave the 2.0 s wait timing untouched (task 2).",
+ "testStrategy": "Run the full test_v_E77 suite: tempo-on case asserts missing-tail replay <=1.2 s via real ControlledMedia; tempo-off case asserts unchanged whole-portion replay; guard test in base d593f6f8 reports green.",
+ "priority": "high",
+ "dependencies": [
+  "3"
+ ],
+ "parent_task": "Implement tempo-on replay of only the missing portion (≤1.2s) via real ControlledMedia",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

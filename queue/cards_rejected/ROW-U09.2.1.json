@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-U09.2.1",
+ "source_row": "U09",
+ "row_priority": "",
+ "order": 114,
+ "title": "Сравнить утверждения test_v_U09.py и test_ux_call_trace_host.py",
+ "description": "Сопоставить покрытие и утверждения двух файлов, выявить совпадающие и уникальные утверждения.",
+ "details": "Прочитать tests/verify/route/test_v_U09.py и test_ux_call_trace_host.py, выписать списки утверждений (assert/проверки) и покрытые сценарии. Построить diff: совпадающие, уникальные для A, уникальные для B. Зафиксировать результат в краткой заметке для следующего шага.",
+ "testStrategy": "Ручная проверка: diff-список утверждений покрывает все строки assert из обоих файлов без пропусков.",
+ "priority": "medium",
+ "dependencies": [],
+ "parent_task": "Устранить дубль test_ux_call_trace_host.py и связать с guard U09",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

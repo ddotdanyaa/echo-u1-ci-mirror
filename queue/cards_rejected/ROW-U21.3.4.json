@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-U21.3.4",
+ "source_row": "U21",
+ "row_priority": "",
+ "order": 121,
+ "title": "Emit data-patch log under runs/bank_0911_* so 5-state shares recompute",
+ "description": "Write a data-patch log under 03_TESTS/corpus_v1/runs/bank_0911_* (same run dir as the task 1 report) recording the bank_clean.py data changes for the five misses, so the 5-state shares recompute and reflect the repaired records.",
+ "details": "Create the patch log file in the bank_0911_* run directory listing each repaired/added record, the question it maps to, and the before/after state. Ensure the bank_quality report (task 1) can read per-question state files from this dir and recompute shares summing to 1.0. No KB file edits; only tools/bank_clean.py data outputs logged.",
+ "testStrategy": "Run compute_state_shares on the run dir; assert shares sum to 1.0 and the five previously missing questions now report found_correct.",
+ "priority": "medium",
+ "dependencies": [
+  "2",
+  "3"
+ ],
+ "parent_task": "Resolve open bank misses: счёт 43 (explain=number) and налог на прибыль — data-side via tools/bank_clean.py (package I9)",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E42.2.2",
+ "source_row": "E42",
+ "row_priority": "P1",
+ "order": 52,
+ "title": "Write tests/verify/kind_b/test_v_E42.py replay cases driven by real final chunks",
+ "description": "Implement the test_v_E42.py replay suite asserting whole-speech [стоп]/[дальше] behavior, 'подождите' at question start not stopping, and false [стоп] recovery — each case driven by a real final-chunk replay fixture collected in subtask 1.",
+ "details": "Create tests/verify/kind_b/test_v_E42.py with at least three replay test functions: (a) test_replay_real_final_chunks_stop_continue — replay a real final chunk, issue [стоп] mid-utterance and assert it is ignored (no mute), then issue [стоп] on a whole-speech boundary and assert it is honored; issue [дальше] after answer-end and assert playback resumes (E42.1 fix). (b) test_replay_podozhde_at_question_start — replay a real final chunk whose question start carries 'подождите' and assert it is not treated as a stop. (c) test_replay_false_stop_recovery — issue a false [стоп] and assert _plan_held is reset on the next whole-speech boundary so audio is not permanently muted. All cases must call run_replay(fixture) with REAL_FINAL_CHUNKS, never synthetic input.",
+ "testStrategy": "RED before fix: each replay case fails (mid-utterance [стоп] mutes output, 'подождите' stops, false [стоп] permanently mutes). After the task-1 fix lands, all three replay cases pass on real final chunks.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Add replay acceptance tests with real final chunks and cloud-run evidence",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

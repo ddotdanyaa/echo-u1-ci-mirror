@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E73.2.4",
+ "source_row": "E73",
+ "row_priority": "P1",
+ "order": 71,
+ "title": "Прогнать локально оба теста из задачи 1 и подтвердить красный/зелёный переход",
+ "description": "Запустить tests/verify/question/test_v_E73.py::test_replay_fifteenth_count_has_answer и tests/verify/question/test_v_E73.py::test_volatile_data_still_not_found локально. До правки первый тест красный, после правки оба зелёные; volatile-тест зелёный до и после.",
+ "details": "python -m pytest tests/verify/question/test_v_E73.py -v. Убедиться, что test_replay_fifteenth_count_has_answer после правки зелёный (есть ответ, нет «Не нашёл»), а test_volatile_data_still_not_found остаётся зелёным («Не нашёл» для изменчивых данных). При красном результате вернуться к подзадаче 2.",
+ "testStrategy": "Локальный pytest: оба теста зелёные после правки; до правки test_replay_fifteenth_count_has_answer красный (воспроизводит no_source_current_data за ~0,2 с).",
+ "priority": "high",
+ "dependencies": [
+  "2",
+  "3"
+ ],
+ "parent_task": "Исправить чтение суждений по словам: читать всю реплику, а не вопрос",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

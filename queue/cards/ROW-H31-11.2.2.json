@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-H31-11.2.2",
+ "source_row": "H31-11",
+ "row_priority": "P2",
+ "order": 108,
+ "title": "Воспроизвести TypeError, из-за которого метка no-sapi остаётся 150",
+ "description": "Воспроизвести TypeError, описанный в r6/FAKES.md (CRITIC_FAKES ПРИНЯТЬ), который приводит к тому, что метка no-sapi застревает на устаревшем значении 150 вместо фактического состояния синтеза.",
+ "details": "Запустить сценарий чтения метки no-sapi при фактическом состоянии синтеза (w6/fakes — подмены принимают end; w6/synth — подставной синтезатор, не-Windows); зафиксировать TypeError, стек и условие, при котором запись метки пропускается.",
+ "testStrategy": "tests/test_env_no_sapi.py::test_no_sapi_label_matches_actual_state до правки: метка равна 150, фактическое состояние иное — тест падает с TypeError/AssertionError.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Исправить метку no-sapi (150) в ENV и причину TypeError по r6/FAKES.md",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

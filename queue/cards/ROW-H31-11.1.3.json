@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-H31-11.1.3",
+ "source_row": "H31-11",
+ "row_priority": "P2",
+ "order": 108,
+ "title": "Разобрать не слитые w6/fakes и w6/synth как отдельные подзадачи: слить в w6-int3 или закрыть правкой",
+ "description": "Не слитые ветки w6/fakes (015da78c: подмены синтеза принимают end) и w6/synth (45fb7cda, a0a24bb5 в w6-int3: подставной синтезатор, не-Windows) разобрать как отдельные подзадачи в рамках цикла из subtask 2: либо слить в w6-int3 после зелёного, либо закрыть соответствующей правкой кода/теста и удалить запись из scripts/known_red.txt. Проверить состояние w6-int3 на наличие a0a24bb5, проверить w6/fakes на принятие end подменами синтеза, проверить w6/synth на не-Windows окружении.",
+ "details": "1) git branch --contains a0a24bb5 в w6-int3 — установить, содержит ли w6-int3 коммит w6/synth. 2) w6/fakes 015da78c: запустить tests/test_fake_synthesizer_signatures.py и echo_sync/ (ControlledMedia) — убедиться, что подмены синтеза принимают end; при расхождении внести правку в тест/echo_sync. 3) w6/synth 45fb7cda: проверить поведение подставного синтезатора на не-Windows окружении; при расхождении правка кода/теста. 4) После зелёного для каждой ветки — git merge в w6-int3 (или закрыть записью в known_red и удалить строку). 5) Псевдокод: for branch in ['w6/fakes', 'w6/synth']: check_merge_or_fix(branch); if green: merge_into_w6int3(branch) else: close_with_known_red_entry(branch).",
+ "testStrategy": "tests/test_merged_fakes_synth.py::test_w6_fakes_and_synth_merged_or_closed — проверяет, что w6/fakes и w6/synth либо слиты в w6-int3 (git merge-base --is-ancestor), либо закрыты зелёным тестом и удалены из scripts/known_red.txt. Красный до правки: ветки не слиты и записи в known_red есть.",
+ "priority": "high",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": "Разобрать первую партию старых красных из scripts/known_red.txt до пустого списка",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

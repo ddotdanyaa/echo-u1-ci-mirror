@@ -1,17 +1,20 @@
 {
  "card_id": "ROW-E26.2.3",
- "source_row": "E26.2",
- "row_priority": "P0",
- "order": 27,
- "title": "NOT_CODE: правка бэклога/статуса строки E26.2 и E24 — не код продукта",
- "description": "Приёмка строки E26.2 требует: «строка в E24: Interrupt, затем завершить звонок; до нажатия device gate unknown»; «после Interrupt план сам не возвращается» остаётся xfail strict, названо (test_fn_5_07, test_w3_replays). Это правка бэклога/статуса, не код продукта.",
- "details": "Не является задачей разработки кода. Внести в строку E24 запись «Interrupt, затем завершить звонок»; пометить device gate как unknown до нажатия; оставить strict xfail для «после Interrupt план сам не возвращается» с явным именем (test_fn_5_07, test_w3_replays). Ссылки на слова владельца оставлены как есть: ⟦OWNER_WORDS.md:N⟧.",
- "testStrategy": "",
- "priority": "low",
- "dependencies": [],
- "parent_task": null,
+ "source_row": "E26",
+ "row_priority": "P1",
+ "order": 50,
+ "title": "Реализовать on_next -> conduit_manual_reply + render и on_repeat из кэша",
+ "description": "Детализировать логику on_next (вызов conduit_manual_reply и рендер ответа) и on_repeat (повтор последнего ответа из кэша без нового вызова Haiku).",
+ "details": "on_next: self.last_reply = conduit_manual_reply(self.prompt); self.render(self.last_reply). on_repeat: if not self.last_reply: return; self.render(self.last_reply) — без обращения к Haiku/Conduit. Убедиться, что повторное нажатие «повтор» не создаёт сетевых/API-вызовов (проверяется моком Haiku). Кэш last_reply инициализируется None в __init__.",
+ "testStrategy": "Тест с моком conduit_manual_reply: on_next вызывает его ровно 1 раз, on_repeat — 0 раз; render получает тот же текст. Повторный on_repeat не увеличивает счётчик вызовов Haiku.",
+ "priority": "high",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": "Кнопки «дальше / повтор / стоп» для ручного режима без голоса",
  "origin": "task-master",
  "target": "claude/one",
  "status": "rejected",
- "reason": "не код: правка бэклога/статуса строки E26.2 и E24 — не код продукта"
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
 }

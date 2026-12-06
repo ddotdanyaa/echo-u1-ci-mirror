@@ -1,0 +1,21 @@
+{
+ "card_id": "ROW-U220.2.4",
+ "source_row": "U220",
+ "row_priority": "",
+ "order": 154,
+ "title": "Wire resolver into runtime and verify 10-question-per-topic host behaviour",
+ "description": "Integrate the resolver, topic-holding state, absent-material path, and internet fallback into the live ECHO runtime path and confirm end-to-end behaviour on a 10-questions-per-topic host run before Task 3 formal acceptance.",
+ "details": "Connect resolve(name, ctx) to the message handler so every incoming question passes through exact-match resolution, topic удержание, absent-material reporting, and internet fallback. Run a manual 10-question-per-topic script on host covering налоги (incl. порядок исполнения платёжных поручений/МНПО), бухучёт и отчётность, финансы 3.2, статистика, and прежние темы дневника. Log any wrong-source or lost-topic occurrences for the Task 3 acceptance artefact.",
+ "testStrategy": "Manual host run: 10 questions per topic, assert correct source each time, topic held on clarifying follow-ups, generic words do not derail, absent items named; results feed tests/acceptance/test_u220_friends_material.py in Task 3.",
+ "priority": "high",
+ "dependencies": [
+  "1",
+  "2",
+  "3"
+ ],
+ "parent_task": "ECHO source-by-name lookup with topic удержание and absent-material reporting",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E54.3.3",
+ "source_row": "E54",
+ "row_priority": "P1",
+ "order": 60,
+ "title": "Trigger cloud run w5/V4 c7ccaa51 and publish r5/V4.md",
+ "description": "Kick off the cloud runner for w5/V4 at commit c7ccaa51, wait for the guard test result, and publish r5/V4.md with the outcome; record 'воспроизведено' as confirmed for P w6.",
+ "details": "Use the cloud runner CLI/UI to start the w5/V4 job pinned to c7ccaa51. Poll until tests/verify/portion/test_v_E54.py::test_e54_guard_green completes. Write r5/V4.md containing the run ID, commit, and GREEN/RED status. Update the P w6 record to mark 'воспроизведено' as confirmed.",
+ "testStrategy": "Cloud run report shows test_v_E54.py::test_e54_guard_green == GREEN; r5/V4.md exists in the publish location and contains the run ID and GREEN status.",
+ "priority": "medium",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": "Close E54 guard: verify cloud run, commit tag 'E54:', and 01 §1 'repeat over speech' not reproduced",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

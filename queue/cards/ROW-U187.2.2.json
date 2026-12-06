@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-U187.2.2",
+ "source_row": "U187",
+ "row_priority": "",
+ "order": 147,
+ "title": "Implement test_password_not_shown: assert raw password absent and redaction placeholder present",
+ "description": "Write the test_password_not_shown case that feeds the fixture password through push_guard.mask / scan output and asserts the raw password string is absent from the output while the redacted placeholder (e.g. ***REDACTED***) is present.",
+ "details": "In tests/test_u56_push_guard.py define def test_password_not_shown(): obtain the password via get_test_password(), build a sample log/scan line containing the raw password, pass it through push_guard.mask (or the scan output function), then assert password not in masked_output and '***REDACTED***' in masked_output (or the project's actual placeholder). Before task 1 lands this must fail (red) because the password leaks; after task 1 it must pass (green). Do not commit the real secret — only the fixture reference/synthetic value.",
+ "testStrategy": "Run pytest tests/test_u56_push_guard.py::test_password_not_shown against unpatched push_guard: expect failure (raw password present). After task 1 lands: expect pass (password absent, placeholder present).",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Add the missing acceptance test for push_guard: password not shown and venv path forbidden",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

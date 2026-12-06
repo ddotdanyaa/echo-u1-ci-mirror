@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-U21.1.3",
+ "source_row": "U21",
+ "row_priority": "",
+ "order": 121,
+ "title": "Emit BANK_QUALITY line and bank_quality.json gated by flag",
+ "description": "Emit a single line BANK_QUALITY state_shares={json} to stdout and write runs/<tag>/bank_quality.json, only when bank_quality_report=on in echo_settings.json; default off/shadow so the live profile copy stays byte-identical except the new key absent.",
+ "details": "In the existing audit path, after compute_state_shares, print exactly one line BANK_QUALITY state_shares=<json> to stdout and dump the same dict to runs/<tag>/bank_quality.json. Gate the whole block behind the bank_quality_report setting read from echo_settings.json (default off). Verify echo_settings.json.pre-rejoin-20261109.bak remains byte-identical with the new key absent (off). Do not touch KB files.",
+ "testStrategy": "Run with flag on: assert stdout contains exactly one BANK_QUALITY line and bank_quality.json exists with valid JSON summing to 1.0. Run with flag off/default: assert no BANK_QUALITY line, no bank_quality.json written, and the live profile settings backup is byte-identical (sha256 comparison).",
+ "priority": "high",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": "Implement bank quality report: compute and emit 5-state shares on corpus questions",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

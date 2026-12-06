@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-H31-02.1.2",
+ "source_row": "H31-02",
+ "row_priority": "P0",
+ "order": 34,
+ "title": "Добавить функцию логирования причины в agent.log",
+ "description": "Реализовать запись структурированной строки причины ready=False в cloudflared/agent.log рядом с существующей точкой выставления ready=False.",
+ "details": "В найденном месте добавить одну функцию логирования: reason = classify_short_call(call); log.info('ready=False reason=%s duration=%s', reason, call.duration). Включить код/enum причины, длительность звонка и timestamp. Не вводить лишних абстракций — только одна функция рядом с точкой ready=False.",
+ "testStrategy": "После правки в agent.log появляется строка 'ready=False reason=...' с корректными reason и duration при коротком звонке.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Добавить сбор причины ready=False в лог коротких звонков",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

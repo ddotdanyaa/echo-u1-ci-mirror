@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-E26.2.1.1",
+ "source_row": "E26.2",
+ "row_priority": "P0",
+ "order": 27,
+ "title": "Locate the Interrupt button handler in echo_sync/ and confirm it emits response.cancel / input_audio_buffer.clear",
+ "description": "Find the Conduit client-side Interrupt button handler in echo_sync/ and verify it emits response.cancel followed by input_audio_buffer.clear. Do not introduce any new button signal, since a separate signal would require a Conduit rebuild (LOCKED). Document the exact file and line so the server-side work can reference it.",
+ "details": "Grep echo_sync/ for the interrupt button callback (e.g. on_interrupt_button or the Conduit UI binding). Confirm the two emit calls and that no interrupt_pressed flag or source tag is attached to the event. Add a code comment noting the wire format is identical to a phone barge-in without words.",
+ "testStrategy": "Run the existing green replay suite to confirm the handler still emits the same wire events; add an assertion in tests/test_interrupt_cuts_audio.py that the button emits exactly response.cancel then input_audio_buffer.clear with no extra fields.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Make Interrupt cut audio via response.cancel / input_audio_buffer.clear without touching the voice path",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

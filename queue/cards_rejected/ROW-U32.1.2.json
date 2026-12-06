@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-U32.1.2",
+ "source_row": "U32",
+ "row_priority": "",
+ "order": 130,
+ "title": "Реализовать парсинг и группировку echo_calls по модели и типу расхода",
+ "description": "Написать парсер журналов echo_calls: группировка по модели (Haiku/Sonnet/Opus/Fable/прочая) и типу расхода (входные/выходные токены, cached_tokens, отмены twin).",
+ "details": "Реализовать parse_echo_calls: читать строки журнала, извлекать model, fast_job, input_tokens, output_tokens, cached_tokens (default 0), twin_cancelled (bool). Нормализовать модель в одну из категорий Haiku/Sonnet/Opus/Fable/прочая. Реализовать aggregate_by_model_type по псевдокоду: key=(model, fast_job); agg[key].calls++, in_tok+=input_tokens, out_tok+=output_tokens, cached+=cached_tokens or 0, if twin_cancelled: cancelled++. Не проверять Codex OAuth кэш — только фиксировать cached_tokens=0 как факт.",
+ "testStrategy": "Юнит-тест на фикстуре журналов: агрегаты совпадают с ручным подсчётом (207 обращений ≈ 370 тыс. входных за 18 звонков, доля отмен ~13%, ~1.8 тыс. входных / ~30 выходных на обращение).",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Срез расхода по моделям и типам расхода из журналов echo_calls",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-E53.2.1",
+ "source_row": "E53",
+ "row_priority": "P1",
+ "order": 59,
+ "title": "Add dedicated portion_after_causal_ack_ms metric in echo_sync",
+ "description": "In echo_sync/ (the module owning the act/portion loop), add a dedicated timer/metric named 'portion_after_causal_ack_ms' that is distinct from the existing first-aid latency metric, with its own storage field and accessor.",
+ "details": "Define a new metric attribute/struct field in the echo_sync module (e.g. self.portion_after_causal_ack_ms = None) separate from the first-aid latency field. Add a helper to start/stop the timer (now_ms deltas). Do not touch the first-aid code path. Keep any docstring owner-words references ⟦OWNER_WORDS.md:N⟧ untouched.",
+ "testStrategy": "Unit-check that the metric exists on the echo_sync object and is independent (mutating first-aid latency does not change it); assert default is None before any ACK.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Implement 'next portion after causal ACK ≤0.5s' measure (second-ear act) separate from first-aid",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

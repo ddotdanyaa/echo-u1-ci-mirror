@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-U187.2.4",
+ "source_row": "U187",
+ "row_priority": "",
+ "order": 147,
+ "title": "Verify red-then-green cycle and finalize acceptance for ROW-U187",
+ "description": "Confirm both tests fail (red) against the unpatched push_guard and pass (green) once task 1 lands, then mark the acceptance of ROW-U187 as executable and verifiable.",
+ "details": "Run the full red phase: execute pytest tests/test_u56_push_guard.py against the current unpatched push_guard and record both tests failing for the expected reasons (password leaks, venv path scanned). After task 1 is merged, run the green phase: pytest tests/test_u56_push_guard.py and confirm both pass. Ensure no secrets are added to the repo (git diff checks no real password committed; only fixture references). Keep the test file path exactly tests/test_u56_push_guard.py as referenced in the row. Update the row acceptance note that the additional test (пароль не показывается, venv-путь запрещён) is now executable and verifiable.",
+ "testStrategy": "Run pytest tests/test_u56_push_guard.py (both cases) before task 1: expect 2 failed (red). Run again after task 1: expect 2 passed (green). Run git diff --stat to confirm no secret files added to the repo.",
+ "priority": "high",
+ "dependencies": [
+  "2",
+  "3"
+ ],
+ "parent_task": "Add the missing acceptance test for push_guard: password not shown and venv path forbidden",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E42.3.2",
+ "source_row": "E42",
+ "row_priority": "P1",
+ "order": 52,
+ "title": "Add K-code evidence note in test_v_E42.py module docstring",
+ "description": "Insert a short evidence note in the test_v_E42.py module docstring citing A01 §3 (пред.), the [sync17.11] duplicate 289c5f89, and the w5/V1b test-guard, preserving existing ⟦OWNER_WORDS.md:N⟧ links.",
+ "details": "Edit the module docstring of tests/verify/kind_b/test_v_E42.py. Add a concise evidence note that cites: A01 §3 (пред.), the [sync17.11] duplicate commit 289c5f89, and the w5/V1b test-guard. State that K did not write code, referencing r6/K.md and r6/REDD.md. Keep all existing ⟦OWNER_WORDS.md:N⟧ links unchanged — do not renumber or remove them. Place the note near the top of the docstring so it is visible in rendered help.",
+ "testStrategy": "Docstring lint: verify the note contains the three required citations (A01 §3 (пред.), [sync17.11] duplicate 289c5f89, w5/V1b test-guard) and that all ⟦OWNER_WORDS.md:N⟧ links from the original docstring are still present and unmodified.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Close the wave-4 regression evidence and mark E42 unblocked for release",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

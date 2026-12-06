@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E13.3.2",
+ "source_row": "E13",
+ "row_priority": "P1",
+ "order": 42,
+ "title": "Reconcile 'E13:' commit against sentinel d593f6f8 in DB",
+ "description": "Match the tagged 'E13:' commit to sentinel test id d593f6f8 in the database and close the sentinel only once the cloud run is confirmed green on real ControlledMedia.",
+ "details": "Implement the verification script (tests/verify/portion/test_v_E13.py helper) that reads the latest 'E13:' commit, queries the sentinel row d593f6f8 in the DB, and calls db.sentinel('d593f6f8').close(commit). The close must be conditional: it must not fire unless cloud run w5/V4 c7ccaa51 reports green on the real ControlledMedia fixture. Keep the script under tests/verify/, not product code.",
+ "testStrategy": "tests/verify/portion/test_v_E13.py::test_e13_sentinel_closed — seed DB with open sentinel d593f6f8 and a green cloud run stub; assert sentinel becomes closed and references the 'E13:' commit. Negative case: red run leaves sentinel open.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Verify E13 sentinel and evidence: commit tag 'E13:', cloud run, and report r5/V4.md",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

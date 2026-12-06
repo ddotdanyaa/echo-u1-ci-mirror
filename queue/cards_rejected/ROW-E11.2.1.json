@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-E11.2.1",
+ "source_row": "E11",
+ "row_priority": "P1",
+ "order": 40,
+ "title": "Locate E35 replay config and node 9р harness",
+ "description": "Find the E35 replay configuration in the replay harness (tests/verify/question/ or echo_sync/replays) and identify the node labelled 9р, including how replay cases are registered and how metadata comments are stored.",
+ "details": "Search tests/verify/question/ and echo_sync/replays for E35 replay definitions; open the harness file that declares node 9р; document the replay-case registration API (function name, decorator, or YAML schema), the assertion helpers available (queue_contains, deferred_question_still_queued), and the exact source row where owner-word references appear so literal links ⟦OWNER_WORDS.md:N⟧ can be preserved in metadata comments.",
+ "testStrategy": "Verify by running the existing E35 replay suite and confirming node 9р is exercised; add a temporary print/log of the resolved node id to prove the harness path is correct.",
+ "priority": "medium",
+ "dependencies": [],
+ "parent_task": "Add E11 scenario to E35 replays (node 9р) and verify post-H2 behavior",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

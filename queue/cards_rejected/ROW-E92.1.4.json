@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E92.1.4",
+ "source_row": "E92",
+ "row_priority": "P1",
+ "order": 90,
+ "title": "Validate pre-call_open logging and metrics with regression test suite",
+ "description": "Run and verify test_pre_call_open_logging_and_metrics to confirm green status on early instrumentation.",
+ "details": "Execute pytest tests/test_w5_h_e92.py::test_pre_call_open_logging_and_metrics to assert that early initialization markers and offer_ms exist in agent.log ahead of call_open.",
+ "testStrategy": "tests/test_w5_h_e92.py::test_pre_call_open_logging_and_metrics passes asserting presence of early markers prior to call_open.",
+ "priority": "high",
+ "dependencies": [
+  "3"
+ ],
+ "parent_task": "Instrument pre-call_open lifecycle logging and offer latency metrics",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

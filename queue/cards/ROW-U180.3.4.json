@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-U180.3.4",
+ "source_row": "U180",
+ "row_priority": "",
+ "order": 144,
+ "title": "Wire acceptance gate: chain report + correspondence check + cloud-run trigger",
+ "description": "Connect the chain script's acceptance to the recorded state so the cloud run is triggered only when the correspondence check passes and the register holds the [sync17.11] entry.",
+ "details": "Tie the pieces together: main() runs chain_report() and verify_correspondence(reqs); on success it reads the register entry for [sync17.11] (state + w5/I11 d4d89428) and emits the cloud-run trigger (e.g. writes tmp/artifacts/cloud-trigger or exits 0 with the trigger payload). On failure it exits non-zero before any cloud trigger. Keep the r5/I11.md literal link surfaced in the acceptance output.",
+ "testStrategy": "tests/test_i11_chain.py::test_acceptance_emits_cloud_trigger_only_on_correspondence_pass — fixture with all requirements verifiable and register entry present; red before the wiring (no trigger emitted), green after (trigger emitted, exit 0). Companion test confirms no trigger and non-zero exit when verify_correspondence fails.",
+ "priority": "medium",
+ "dependencies": [
+  "2",
+  "3"
+ ],
+ "parent_task": "Wire acceptance to r5/I11.md and cloud-run gate for [sync17.11]",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

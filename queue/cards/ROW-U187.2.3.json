@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-U187.2.3",
+ "source_row": "U187",
+ "row_priority": "",
+ "order": 147,
+ "title": "Implement test_venv_path_forbidden: assert venv-path file excluded from findings",
+ "description": "Write the test_venv_path_forbidden case that passes a file under a venv path to push_guard.forbidden_path / scanner and asserts it is excluded and never appears in findings.",
+ "details": "In tests/test_u56_push_guard.py define def test_venv_path_forbidden(): use make_venv_file(tmp_path) to create a file under a venv/.venv/site-packages path, run push_guard.forbidden_path on that path and/or run the scanner over the tmp tree, then assert forbidden_path returns True/rejects the path and that the venv file path is absent from any findings list. Cover */venv/*, */.venv/*, and site-packages variants. Before task 1 lands this must fail (red) because venv paths are scanned; after task 1 it must pass (green).",
+ "testStrategy": "Run pytest tests/test_u56_push_guard.py::test_venv_path_forbidden against unpatched push_guard: expect failure (venv path accepted/scanned). After task 1 lands: expect pass (venv path rejected, no findings).",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Add the missing acceptance test for push_guard: password not shown and venv path forbidden",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

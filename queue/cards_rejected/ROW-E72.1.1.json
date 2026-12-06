@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-E72.1.1",
+ "source_row": "E72",
+ "row_priority": "P1",
+ "order": 70,
+ "title": "Reproduce the red guard test on commit 980c85a0",
+ "description": "Run tests/verify/kind_b/test_v_E72.py::test_h7 on commit 980c85a0 and confirm it fails because a long replica starting with 'я' and ending with a question yields 'Нет ответа' and 9.9 s of silence.",
+ "details": "Check out commit 980c85a0, run the specific test test_h7 in tests/verify/kind_b/test_v_E72.py, capture the red output showing no answer is emitted for the long question-ending replica that begins with the first-person marker 'я'. Record the failure message as the baseline evidence that the defect exists before any code change.",
+ "testStrategy": "The test is red before the fix: test_h7 fails with 'Нет ответа' / 9.9 s silence for the 'я'-prefixed long question replica. This confirms the reproducible defect.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Fix job-question detection so a long utterance ending with a question is answered",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

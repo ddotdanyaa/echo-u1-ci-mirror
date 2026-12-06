@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E07.2.2.2",
+ "source_row": "E07.2",
+ "row_priority": "P0",
+ "order": 26,
+ "title": "Зафиксировать ограничение AirPods: результат не переносится на другой наушник",
+ "description": "В тесте duplex_from_logs явно прописать, что result_for('AirPods') не применяется к 'other_earbud' — известное ограничение, а не падающий assert.",
+ "details": "Добавить в тест test_duplex_from_logs_saved_calls явную проверку: result_for('AirPods') не переносится на 'other_earbud'. Реализовать это как зафиксированное ограничение (например, поле airpods_applies=['AirPods'] и assert 'other_earbud' not in airpods_applies), а не как падающий тест. Убедиться, что физическая часть остаётся physical='unknown' и не вызывает падения теста.",
+ "testStrategy": "В том же тесте test_duplex_from_logs_saved_calls: assert result_for('AirPods') не применяется к 'other_earbud'; проверка не падает при physical='unknown'.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Приём duplex_from_logs на сохранённых звонках + сверка скриптом покрытия 11_input_coverage_calc.py с трассой 10:27 у узла Мс",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

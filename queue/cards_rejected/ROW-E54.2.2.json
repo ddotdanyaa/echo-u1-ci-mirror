@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E54.2.2",
+ "source_row": "E54",
+ "row_priority": "P1",
+ "order": 60,
+ "title": "Filter A4 pair activation to scenes n1_01/n1_02 and forms s8/s4",
+ "description": "Implement the scene/form filter so the A4 pair is only active for the four combos where the flag previously produced a 'hint over speech' (Р-05): (n1_01,s8), (n1_01,s4), (n1_02,s8), (n1_02,s4); all other scenes keep the old behaviour.",
+ "details": "Add apply_pair(scene, form) returning A4_PAIR only for the four allowed (scene, form) tuples and None otherwise; tag the pair with scene/form conditions in the profile so non-matching scenes fall through unchanged.",
+ "testStrategy": "Test each of the 4 allowed combos returns the pair and that out-of-scope scenes/forms return None (old behaviour preserved).",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Wire A4 pair prompt_tempo=ear right after E39 on the same fingerprint 2 (node Ж2м, Р-44)",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

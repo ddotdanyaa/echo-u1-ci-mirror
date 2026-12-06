@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-H31-06.1.4",
+ "source_row": "H31-06",
+ "row_priority": "P1",
+ "order": 96,
+ "title": "Lock the fix with a targeted regression guard for the tail link",
+ "description": "Add a minimal production-side assertion path (not modifying the existing guard test) that fails loudly if the history tail ever drops the 'приведите пример' -> original question link again.",
+ "details": "Introduce a lightweight internal check in the history read path (or a dedicated unit test under tests/unit/echo_sync) that asserts every stored tail record carrying a 'приведите пример' marker resolves to a non-null original_question_id. Wire it so a future regression in the truncation path surfaces immediately rather than silently leaving a stale row in the table. Keep the existing tests/verify/question/test_v_H31_06.py untouched per the task constraint, and ensure the new guard does not flip the strict xfail n2_d11.",
+ "testStrategy": "New unit check fails when the tail link field is stripped (simulate truncation without copying original_question_id) and passes after the fix; run together with test_v_H31_06 to confirm no interference.",
+ "priority": "high",
+ "dependencies": [
+  "2",
+  "3"
+ ],
+ "parent_task": "Make scene d06 green without a row in the table",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-U07.3.1",
+ "source_row": "U07",
+ "row_priority": "",
+ "order": 112,
+ "title": "Create tests/test_u07_stand_pcm.py module with imports and stand_pcm_path helper",
+ "description": "Create the new test module tests/test_u07_stand_pcm.py (or extend tests/test_u07_call_audio_host.py) importing pytest, os, and the stand/call_audio helpers. Add a small helper stand_pcm_path(call_id) that returns the expected PCM file path in the stand output directory for a given call_id, per the stand config references. Leave any ⟦OWNER_WORDS.md:N⟧ references as plain links in comments without resolving them.",
+ "details": "Create tests/test_u07_stand_pcm.py with module docstring referencing the row's 'готово, когда: файл пишется на стенде' criterion. Define stand_pcm_path(call_id) joining the stand output directory (from stand config / r5,H.md / r6,H.md references) with a filename derived from call_id and a .pcm extension. Import the existing stand setup and controlled_host/call_audio fixtures so the acceptance test can reuse them. Keep the file minimal: one helper plus the single acceptance test in the next subtask.",
+ "testStrategy": "Run pytest tests/test_u07_stand_pcm.py --collect-only to confirm the module and helper import without errors and the test node is discoverable.",
+ "priority": "medium",
+ "dependencies": [],
+ "parent_task": "Add acceptance test proving the file is written on the stand",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

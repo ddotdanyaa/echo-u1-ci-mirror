@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E40.3.3",
+ "source_row": "E40",
+ "row_priority": "P1",
+ "order": 35,
+ "title": "Add pytest test_corpus_scene_material_return in tests/test_corpus.py",
+ "description": "Add a thin pytest that runs run_corpus on the single material_outside_hold scene with corpus I3 and asserts the profile JSON contains a non-null `material` key and the transcript shows the return-to-thought marker.",
+ "details": "Write tests/test_corpus.py::test_corpus_scene_material_return following the pseudo-code: profile = run_corpus('scenarios_m1.json::material_outside_hold', corpus='I3'); assert profile['material'] is not None; assert 'return_to_thought' in profile['transcript']. Reference the I3 corpus fixture path per the I3 corpus requirement. Do not generate WAVs in this test (out of scope). Ensure the test is runnable via pytest tests/test_corpus.py::test_corpus_scene_material_return.",
+ "testStrategy": "Run pytest tests/test_corpus.py::test_corpus_scene_material_return — RED before subtask 2 fix (KeyError/assertion failure on material), GREEN after (material present and return marker present).",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": "Corpus scene 'material outside initial hold + new version + return to thought' and run_corpus writes material to profile",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

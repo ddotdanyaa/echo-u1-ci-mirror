@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E54.1.2",
+ "source_row": "E54",
+ "row_priority": "P1",
+ "order": 60,
+ "title": "Implement computed hint_time with onset clamp behind tempo flag",
+ "description": "Replace the fixed 6.0 s wait with hint_time = stumble_detected_at + 2.5 s (±0.5 s), clamped so ear_release never fires before speech_onset + 0.14 s, gated behind the existing profile tempo flag so the old 6.0 s path remains when the flag is off.",
+ "details": "In echo_sync/scheduler.py add schedule_hint(stumble_at, speech_onset, profile). If not profile.tempo_enabled, delegate to old_schedule(stumble_at) preserving the 6.0 s path. Otherwise compute target = stumble_at + 2.5 and release = max(target, speech_onset + 0.14), then return prompt_tempo_at(release) and ear_release_at(release). Reuse the same onset detector H5 used (import, do not reimplement). Keep ControlledMedia public API unchanged. Add a ±0.5 s tolerance window in the scheduler so 2.0–3.0 s is accepted.",
+ "testStrategy": "Unit test: with tempo_enabled=True, stumble_at=10.0, speech_onset=12.0 -> release=12.14 (clamped); with speech_onset=11.0 -> release=12.5 (target). With tempo_enabled=False -> old 6.0 s path returned. Assert no public API change to ControlledMedia (import test).",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Fix prompt timing in echo_sync so hint fires at ~2–3 s and not before user speech",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

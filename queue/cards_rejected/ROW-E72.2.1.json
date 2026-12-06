@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-E72.2.1",
+ "source_row": "E72",
+ "row_priority": "P1",
+ "order": 70,
+ "title": "Extend is_interrogative to classify trailing topic after a replica as a question",
+ "description": "Modify the question detector in echo_sync/controlled_media.py so that a trailing topic phrase without the literal 'что такое' is classified as interrogative when it arrives after a user replica in the same turn.",
+ "details": "Add a follows_replica(sentence) check inside the existing is_interrogative / classify_replica path. When a sentence follows a replica in the same turn and is not a statement (not is_statement), return True even without 'что такое' or a trailing '?'. Keep the existing '?' and 'что такое' branches unchanged so task 1 behavior is preserved. Do not duplicate the rule in a separate function; both the long-replica case and the topic case must flow through the same classifier.",
+ "testStrategy": "Run the existing test_h7 from task 1 to confirm it stays green; manually exercise a topic-without-'что такое' string after a replica and assert is_interrogative returns True.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Make topic-without-'что такое' after a replica count as a question",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

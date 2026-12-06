@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-E07.2.1.3",
+ "source_row": "E07.2",
+ "row_priority": "P0",
+ "order": 26,
+ "title": "Заменить копию константы recognizers в ear_shadow на выбор из решения с фолбэком и причиной",
+ "description": "В ear_shadow заменить присваивание recognizers = <константа> на recognizers = resolve_recognizers(decision) с фолбэком на константу, если решение не дало выбора, и обязательной записью причины фолбэка в журнал. Убедиться, что recognizers становится реальным выбором из решения, а не копией константы.",
+ "details": "Найти место в ear_shadow, где recognizers присваивается копия константы. Заменить на вызов resolve_recognizers(decision): если decision не None и содержит непустой выбор — использовать его; иначе — фолбэк на прежнюю константу и log_reason с конкретной причиной (например 'INPUT_PATHS: recognizers fallback to constant, reason: <причина>'). Причина фолбэка не должна быть пустой строкой. Связать с read_input_paths так, чтобы при 'decision_read' recognizers всегда брались из решения, а не из константы.",
+ "testStrategy": "tests/test_ea_input_map.py — проверка, что при переданном решении recognizers в ear_shadow равен решению (не константе), а при отсутствии решения — константа с непустой причиной фолбэка в журнале; тест падает до правки (копия константы в обоих случаях).",
+ "priority": "high",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": "Сделать INPUT_PATHS читателем решения: карта путей входа как потребитель решения, а не только журнала",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

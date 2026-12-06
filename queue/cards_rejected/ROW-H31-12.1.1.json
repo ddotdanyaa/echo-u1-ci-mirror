@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-H31-12.1.1",
+ "source_row": "H31-12",
+ "row_priority": "P3",
+ "order": 110,
+ "title": "Найти в репозитории упоминания s6_segmentation и определить путь теста",
+ "description": "Выполнить grep по tests/, echo_sync/, *.py и всем исходникам репозитория, чтобы найти файлы и функции, связанные с s6_segmentation, и определить исполняемый путь теста вида tests/...::test_... или echo_sync/...::....",
+ "details": "Использовать grep -R s6_segmentation по каталогам tests/, echo_sync/ и по всем *.py файлам репозитория. Зафиксировать найденные файлы: продуктовый модуль (например, echo_sync/s6_segmentation.py или функция внутри echo_sync/) и тестовый файл (например, tests/test_s6_segmentation.py). Определить точный исполняемый путь теста в формате pytest: tests/test_s6_segmentation.py::test_s6_segmentation_known_red или аналогичный. Записать путь для использования в следующих подзадачах.",
+ "testStrategy": "Проверить, что grep находит хотя бы одно упоминание s6_segmentation в tests/ и хотя бы одно в продуктовом коде (echo_sync/ или *.py). Убедиться, что путь теста запускается через pytest и распознаётся (pytest --collect-only <путь>).",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Исправить s6_segmentation: известный красный тест",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

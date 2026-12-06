@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-E07.2.2.1",
+ "source_row": "E07.2",
+ "row_priority": "P0",
+ "order": 26,
+ "title": "Реализовать duplex_from_logs для сохранённых звонков",
+ "description": "Написать функцию duplex_from_logs(logs) в call_trace.py, которая по каждому из 5 сохранённых звонков определяет покрытые пути входа и недостающие, возвращая (covered_paths, missing, 'half'/'full') per call.",
+ "details": "Для каждого звонка вызывать detect_paths(c.trace) по направлениям: микрофон, iPhone-PCM с seq/time, попадание в буфер и запись, ухо и облако, решение, SAPI/PCM, устройство. Сравнивать с REQUIRED-списком путей; missing = [p for p in REQUIRED if p not in paths]; классифицировать 'half' если missing непустой, иначе 'full'. Ожидаемый итог по MAP11: ровно 4 half и 1 full. Физическую часть (нет файла звука микрофона на ноутбуке) помечать полем physical='unknown' — не assert, а поле результата.",
+ "testStrategy": "tests/test_ea_input_map.py::test_duplex_from_logs_saved_calls: до правки красный (функция отсутствует или возвращает 0/5 covered), после — ровно 4 half и 1 full на 5 сохранённых звонках.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Приём duplex_from_logs на сохранённых звонках + сверка скриптом покрытия 11_input_coverage_calc.py с трассой 10:27 у узла Мс",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E20.1.2",
+ "source_row": "E20",
+ "row_priority": "P1",
+ "order": 46,
+ "title": "Create configuration files and models for the 10-family scene matrix",
+ "description": "Establish the configuration and data structures for the 10-family scene-to-result mapping table.",
+ "details": "Create configuration files and typed data models representing the '10 семейств -> сцена -> результат' mapping matrix, specifying valid transitions, required participants, and target outcome schemas.",
+ "testStrategy": "Validate configuration loader against invalid family definitions and missing scene result definitions using isolated unit tests.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Define conversation role models and 10-family scene matrix",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

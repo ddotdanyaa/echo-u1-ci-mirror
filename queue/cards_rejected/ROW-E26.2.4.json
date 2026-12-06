@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E26.2.4",
+ "source_row": "E26",
+ "row_priority": "P1",
+ "order": 50,
+ "title": "Обеспечить независимость от ASR (дизартрия) и проверить тестом test_manual_buttons_no_voice",
+ "description": "Гарантировать, что обработчики кнопок не читают voice_input/transcript и работают при выключенном ASR-модуле; закрыть тест-страж.",
+ "details": "Проверить, что ни on_next, ни on_repeat, ни on_stop не обращаются к voice_input, transcript или ASR-модулю — только к settings.control_mode, self.prompt, self.last_reply, emit и reset_input. Прогнать tests/verify/portion/test_v_E26.py::test_manual_buttons_no_voice с выключенным ASR: до правки красный (AttributeError), после — зелёный.",
+ "testStrategy": "test_manual_buttons_no_voice: создать ControlledMedia с control_mode='manual' и отключённым ASR, вызвать on_next/on_repeat/on_stop, ассерт что кнопки существуют и активны (нет AttributeError), ASR не задействован.",
+ "priority": "high",
+ "dependencies": [
+  "2",
+  "3"
+ ],
+ "parent_task": "Кнопки «дальше / повтор / стоп» для ручного режима без голоса",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

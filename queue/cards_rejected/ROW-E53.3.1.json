@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-E53.3.1",
+ "source_row": "E53",
+ "row_priority": "P1",
+ "order": 59,
+ "title": "Ensure an 'E53:' fixing commit touches echo_sync/ portion path",
+ "description": "Create or verify the fixing commit whose message starts with 'E53:' and that modifies the echo_sync/ portion/act code path so the guard test in base d593f6f8 can correlate it. Confirm with git log --grep='^E53:' that such a commit exists and touches the required path.",
+ "details": "Use git log --grep='^E53:' to check existence; if absent, craft the smallest commit that starts with 'E53:' and touches echo_sync/ portion path (the second-ear act). Do not alter guard-test ID semantics; only make the code+commit satisfy it. Keep owner-words references ⟦OWNER_WORDS.md:N⟧ as-is in any touched docstring.",
+ "testStrategy": "git log --grep='^E53:' -- echo_sync/ must return at least one commit; git show on that commit must show changes under echo_sync/ portion path.",
+ "priority": "medium",
+ "dependencies": [],
+ "parent_task": "Close the sync17.11 guard test and confirm cloud run / reproduction for w5/V4",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

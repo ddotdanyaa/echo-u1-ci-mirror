@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E11.2.4",
+ "source_row": "E11",
+ "row_priority": "P1",
+ "order": 40,
+ "title": "Run both E35 replays and confirm red-before/green-after evidence",
+ "description": "Execute the two new replay cases against the pre-fix baseline and the post-fix code to confirm the expected red/green flip, and record the evidence for the task 2 acceptance.",
+ "details": "Run test_e35_replay_node_9p and test_e35_replay_post_H2 on the baseline commit (expect red: question dropped / deferred question lost after H2), then apply the dialogue priority fix from task 1 and the H2 transition fix, rerun (expect green). Capture the pytest output, the node 9р replay logs, and the queue-state assertions as evidence. Ensure the metadata comments with ⟦OWNER_WORDS.md:N⟧ literal links are present in the final committed replay files.",
+ "testStrategy": "Compare pytest exit codes and assertion messages between baseline and post-fix runs; both replays must flip from red to green. Attach the two run logs as the task 2 evidence referenced by the row's Доказательства block.",
+ "priority": "medium",
+ "dependencies": [
+  "2",
+  "3"
+ ],
+ "parent_task": "Add E11 scenario to E35 replays (node 9р) and verify post-H2 behavior",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-E20.2",
+ "source_row": "E20",
+ "row_priority": "P1",
+ "order": 46,
+ "title": "Implement multi-party dialogue handling with corrections and background noise in ControlledMedia",
+ "description": "Enhance ControlledMedia processing to handle long conversations, background audio, interrupter events, and runtime speech corrections.",
+ "details": "Integrate path R handling (fac-135) within ControlledMedia and echo_sync. Support dialogue streams with interrupter overlaps, ambient acoustic backgrounds, and mid-utterance corrections. Ensure independent semantic formulations remain preserved during speaker transitions across all 10 family scenes.",
+ "testStrategy": "pytest tests/verify/kind_a/test_v_E20.py::test_controlled_media_long_dialogue_handling - fails (red) before implementing background and correction handling in ControlledMedia; passes (green) once long multi-party dialogue audio streams are properly separated and transcribed.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": null,
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

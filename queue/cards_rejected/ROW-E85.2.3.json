@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E85.2.3",
+ "source_row": "E85",
+ "row_priority": "P1",
+ "order": 77,
+ "title": "Wire on_sign() into the call-start path so classification runs from the beginning",
+ "description": "Integrate on_sign() into the call-start path (L30683 'с самого начала') so the system classifies its own state from call start and self-heals what it can, emitting only what changes human action.",
+ "details": "In the call-start entry point (the function that bootstraps a call in echo_sync), import on_sign and invoke it for each detected sign as the call begins (e.g., a startup sign scan that checks PCM presence, final availability, detector liveness, mic continuity, job acceptance, and cold-open state). Pass the live journal sink so entries land in the real journal. Guard against duplicate emissions so a sign logged at start is not re-emitted mid-call unless it re-occurs.",
+ "testStrategy": "Integration test: start a call with a fixture that presents the 'cold_open' and 'no_pcm' signs at start; assert the journal contains log:cold_open and log:pcm_missing immediately after call start, and no spoken output was produced.",
+ "priority": "high",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": "Add failure-sign table (признак сбоя → класс → действие/лог) to the journal",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

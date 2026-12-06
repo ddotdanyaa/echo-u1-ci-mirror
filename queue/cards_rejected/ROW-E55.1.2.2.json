@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E55.1.2.2",
+ "source_row": "E55.1",
+ "row_priority": "P1",
+ "order": 80,
+ "title": "Implement refcount-down close guard and defer list keyed by client",
+ "description": "On job close, decrement the socket refcount; only close the socket when the refcount reaches zero AND no other job on that client is mid-answer. If a renew is needed while a second job is mid-answer, defer the close until that job's response completes.",
+ "details": "Implement refcount_down(client): decrement _client_socket_refs[client]; if refcount==0 and not _other_job_mid_answer(client): close_socket(client). Otherwise append the job to a defer list keyed by client (e.g. _deferred_closes[client] = list of jobs awaiting close). On response-completion for any job on that client, drain the defer list: for each deferred job, if refcount==0 and no remaining mid-answer job, close_socket(client). Preserve the BREAKER rule: count only requested jobs, not prepared blanks, when computing mid-answer and refcount.",
+ "testStrategy": "tests/verify/route/test_v_E55_1.py::test_renew_two_jobs_one_client_no_tear — with prepare_wide=on, start two jobs on one client via _renew over real ControlledMedia, close job 1 while job 2 is mid-answer; assert job 2's full response body is received (no truncation/error) and the socket is closed only after job 2 completes.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Fix _renew(client) double-job tear on one client under prepare_wide=on",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

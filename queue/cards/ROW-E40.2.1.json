@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-E40.2.1",
+ "source_row": "E40",
+ "row_priority": "P1",
+ "order": 35,
+ "title": "Add no-mode opening-words branch in control_flow",
+ "description": "In echo_sync/control_flow.py (or the module owning prepared_speech from H6 п.10 commit 8d86939), add the no-mode branch: when no prepared-speech mode is set and the flag is read from config (default OFF), detect opening words ('начинаем' or opening words) and set plan='material'.",
+ "details": "Guard the new branch with the prepared_speech flag read from config, defaulting to OFF for the isolation test in task 1. On detection of opening words with no mode set, assign plan='material'. Do not change the OFF branch logic; keep the flag-gated behaviour so the isolation test stays byte-for-byte unchanged.",
+ "testStrategy": "Run pytest tests/registry/test_fn_3_11b.py::test_nomode_material_flow — RED before the branch exists (no material plan emitted), GREEN after the branch sets plan='material' on opening words.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Minimal prepared_speech per D-3: no-mode material -> plan=material -> portions -> ACK, mid question, return",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

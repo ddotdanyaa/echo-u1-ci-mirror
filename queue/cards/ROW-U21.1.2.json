@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-U21.1.2",
+ "source_row": "U21",
+ "row_priority": "",
+ "order": 121,
+ "title": "Implement compute_state_shares in report_bank_quality.py",
+ "description": "Add echo_sync/report_bank_quality.py::compute_state_shares(run_dir) -> dict[state, float] that reads per-question state files and returns fractions summing to 1.0 using collections.Counter.",
+ "details": "Read all per-question state files under run_dir, count states with collections.Counter, divide each count by the total number of questions, and return a dict keyed by state with float shares that sum to 1.0 (handle empty run_dir by returning an empty dict or raising a clear error). Use only stdlib (json, collections, pathlib).",
+ "testStrategy": "tests/test_bank_quality_report.py::test_shares_sum_to_one_and_match_run — red before (no file/KeyError), after: pytest passes, shares sum to 1.0 and match a hand-counted subset (e.g. 36 верно/2 неверно on the 240-question эталон fixture).",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Implement bank quality report: compute and emit 5-state shares on corpus questions",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

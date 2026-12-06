@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-H31-10.3.1",
+ "source_row": "H31-10",
+ "row_priority": "P2",
+ "order": 107,
+ "title": "Run integrator to delete census search-race rows",
+ "description": "Execute the integrator command to remove all census rows that mention the dead search-race component removed in task 1.",
+ "details": "Call integrator.delete_census_rows(match='search-race') and confirm the query returns 0 rows afterwards. Verify no other census rows are affected by the deletion.",
+ "testStrategy": "Run integrator query for match='search-race' before and after; assert count drops to 0 and no unrelated rows are removed.",
+ "priority": "medium",
+ "dependencies": [],
+ "parent_task": "Delete census search-race rows via integrator; update r5/V7.md, r6/R.md, r6/INT1.md",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

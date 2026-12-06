@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-E77.1.1",
+ "source_row": "E77",
+ "row_priority": "P1",
+ "order": 72,
+ "title": "Locate full-portion replay trigger in echo_sync/ used by test_v_E77.py",
+ "description": "Find the replay scheduler entry point in echo_sync/ that currently schedules a full-portion replay, confirming it is the exact path exercised by tests/verify/portion/test_v_E77.py with a real ControlledMedia instance.",
+ "details": "Grep echo_sync/ for schedule_replay calls and the stall-detected handler; cross-reference with test_v_E77.py fixtures to ensure the real ControlledMedia (not a mock) is used. Add a regression note pinning the file:function line so later subtasks edit the right spot.",
+ "testStrategy": "Run test_v_E77.py with a breakpoint/print at the suspected handler to confirm it fires on stall and currently replays ctx.portion.whole().",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Implement tempo-on replay of only the missing portion (≤1.2s) via real ControlledMedia",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

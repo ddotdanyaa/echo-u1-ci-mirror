@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-U25.1.4",
+ "source_row": "U25",
+ "row_priority": "",
+ "order": 124,
+ "title": "Generate per-journal acceptance report: правильно/неверно/пропуск/таймаут",
+ "description": "Add a report generator driven by the fixed per-journal flag_compare verdicts and the distinct-questions metric, emitting one row per journal with the four acceptance labels.",
+ "details": "Add echo_sync/report.py (or extend flag_compare --report) consuming per-journal verdicts. Columns: journal_id, правильно (no blocking deltas and distinct_questions stable), неверно (any stale/failures/stuck/back/timeouts growth), пропуск (journal missing from after-run), таймаут (timeouts delta > 0). Holdout applied exactly once; delay taken from passport §6 config. Wire into dev-corpus-after-package pipeline.",
+ "testStrategy": "tests/echo_sync/test_report.py::test_report_four_outcomes — fixture with one clean, one stale-growing, one missing, one timeout-growing journal must yield exactly the four labels; before the change the report only emits a single aggregate line.",
+ "priority": "high",
+ "dependencies": [
+  "2",
+  "3"
+ ],
+ "parent_task": "Implement per-journal flag_compare blocking logic in tools/replay/flag_compare.py",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

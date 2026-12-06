@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-H31-06.3.3",
+ "source_row": "H31-06",
+ "row_priority": "P1",
+ "order": 96,
+ "title": "Confirm n2_d11 stays strict xfail and no new reds in R4/H31-07",
+ "description": "Verify the known strict xfail n2_d11 remains xfail (no code change flips it) and that R4/H31-07 show no new red that was not already red in the forecast.",
+ "details": "Diff the w6 Q report from subtask 1 against the forecast baseline: n2_d11 must keep its strict xfail status, and every R4/H31-07 test that is red must have been red in the forecast already. Any newly red test is a regression introduced by the fix.",
+ "testStrategy": "Compare per-test statuses: n2_d11 xfail unchanged; the set of red tests in R4/H31-07 is identical to the forecast set (no additions).",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Verify w6 Q regression set and confirm no new reds (R4/H31-06/H31-07)",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

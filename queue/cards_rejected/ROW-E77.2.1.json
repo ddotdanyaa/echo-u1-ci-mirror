@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-E77.2.1",
+ "source_row": "E77",
+ "row_priority": "P1",
+ "order": 72,
+ "title": "Replace replay wait constant 3.5s with 2.0s on tempo-on branch",
+ "description": "In the replay scheduler touched by task 1, change the wait constant from 3.5 to 2.0 seconds only on the tempo-on branch, leaving tempo-off behaviour untouched.",
+ "details": "Locate the replay scheduler module in echo_sync/ that task 1 modified. Find the hard-coded 3.5 s wait constant used when ctx.tempo_on is true. Replace it with WAIT_S = 2.0. Do not change any tempo-off path or the 6.0 s H3 reference figure. Keep the change local to the wait/gate as instructed; do not touch the E54 node-13в decision.",
+ "testStrategy": "Run tests/verify/portion/test_v_E77.py with tempo on under SIMULATED and assert the measured wait is no longer 3.5 s.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Reduce replay wait to 2.0 s and suppress replay before the user's speech onset",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

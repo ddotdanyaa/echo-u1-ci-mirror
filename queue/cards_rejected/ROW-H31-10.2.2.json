@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-H31-10.2.2",
+ "source_row": "H31-10",
+ "row_priority": "P2",
+ "order": 107,
+ "title": "Implement grep lock family test test_grep_lock_families.py",
+ "description": "Create tests/test_grep_lock_families.py asserting the grep-lock family: search_race string absent from all *.py files and lock files present and non-empty.",
+ "details": "Use grep_count('search_race','*.py') == 0 across the repo and os.path.exists/os.path.getsize checks to verify the lock files themselves exist and are non-empty. Keep assertions grep/AST-based only.",
+ "testStrategy": "test_search_race_grep_absent is RED while search_race.py still exists on disk and GREEN once the file is gone and the xfile hash daca4ed5 is recorded in the removal manifest.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "Lock tests/verify/lists/test_v_H31_10.py (AST) and tests/test_grep_lock_families.py",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-H31-11.3.4",
+ "source_row": "H31-11",
+ "row_priority": "P2",
+ "order": 108,
+ "title": "Слить обе ветки в w6-int3 или закрыть записью и удалить из known_red",
+ "description": "После зелёного прогона слить w6/fakes и w6/synth в w6-int3; при невозможности слияния закрыть соответствующей записью и удалить записи из scripts/known_red.txt.",
+ "details": "Для каждой ветки из ['w6/fakes', 'w6/synth']: если ветка не слита в w6-int3 и после правки зелёная — выполнить git merge в w6-int3. Если слияние невозможно — внести закрытие записью в known_red и удалить исходную запись из scripts/known_red.txt. Оставить ссылки владельца: ⟦r6/FAKES.md⟧, ⟦r6/SYNTH.md⟧, ⟦r6/REDC.md⟧.",
+ "testStrategy": "tests/test_merged_fakes_synth.py::test_w6_fakes_and_synth_merged_or_closed — проверяет, что обе ветки либо слиты в w6-int3 (git merge-base --is-ancestor), либо закрыты зелёным тестом и удалены из scripts/known_red.txt.",
+ "priority": "medium",
+ "dependencies": [
+  "2",
+  "3"
+ ],
+ "parent_task": "Закрыть не слитые w6/fakes и w6/synth правкой кода/теста и слить в w6-int3",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

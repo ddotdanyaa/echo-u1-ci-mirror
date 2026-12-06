@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-U180.2.3",
+ "source_row": "U180",
+ "row_priority": "",
+ "order": 144,
+ "title": "Update --chain output to print 'тест: mention_only (pass needs cloud)'",
+ "description": "Modify tools/backlog_register.py --chain so that when test_link_state returns 'mention_only' (no cloud artifact), the per-requirement report prints 'тест: mention_only (pass needs cloud)' instead of falsely marking 'тест' as passed on local-only evidence.",
+ "details": "In the --chain reporting loop, call test_link_state(id) for each requirement's test звено. When the result is 'mention_only', emit the exact string 'тест: mention_only (pass needs cloud)' as the broken/unverified link (or as an annotation when the chain is otherwise complete). When 'missing', report the test link as missing per existing Task 1 behaviour. When 'passed', treat the test link as satisfied. Do not print 'passed' for the test звено unless cloud_result_passes(id) is True.",
+ "testStrategy": "tests/test_i11_chain.py::test_test_link_is_mention_only_without_cloud — fixture with a test mention but no cloud artifact; red before the change (chain reports 'тест' as passed locally), green after (chain prints 'тест: mention_only (pass needs cloud)').",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": "Define 'test' link semantics: mention-only, pass granted only by cloud run",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

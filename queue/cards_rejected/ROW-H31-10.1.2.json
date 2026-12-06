@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-H31-10.1.2",
+ "source_row": "H31-10",
+ "row_priority": "P2",
+ "order": 107,
+ "title": "Confirm search_race is dead via repo-wide AST grep",
+ "description": "Run grep -r \"search_race\" --include=*.py across the repo to prove no live imports or callers reference the file before removal.",
+ "details": "Execute grep -r \"search_race\" --include=*.py from the repo root. The only matches must be the files about to be deleted (search_race.py and its test). Any match in unrelated live modules means the file is not dead and the task must stop.",
+ "testStrategy": "Assert grep output contains only the two target file paths; fail if any third-party module references search_race.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Remove dead search_race.py and its test, record w6/R-xfile daca4ed5",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

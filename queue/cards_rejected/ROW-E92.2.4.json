@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E92.2.4",
+ "source_row": "E92",
+ "row_priority": "P1",
+ "order": 90,
+ "title": "Bind reserved assistant instance to call_open lifecycle",
+ "description": "Complete the handoff of pre-warmed/reserved assistant instance into call_open processing and measure latency reduction.",
+ "details": "Update call_open to consume the already-reserved assistant instance directly, avoiding redundant initialization and bringing call_open-to-ready latency under 4 seconds.",
+ "testStrategy": "Run tests/test_w5_h_e92.py::test_assistant_pool_prewarm_on_arrival to verify call_open-to-ready duration achieves <4s.",
+ "priority": "high",
+ "dependencies": [
+  "2",
+  "3"
+ ],
+ "parent_task": "Implement assistant pre-warm and pool reservation upon incoming call arrival",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}
