@@ -17,6 +17,7 @@ sets everything: what the listener says, when, what the ear and the cloud make o
 """
 import base64
 import bisect
+import hashlib
 import heapq
 import queue
 import json
@@ -815,9 +816,11 @@ def out_end(out):
 
 def run(seed, **keywords):
     stand = Stand(seed, **keywords)
+    completed = False
     try:
         try:
             stand.play()
+            completed = True
         except Exception as error:                     # noqa: BLE001 - a crash of the chain is a finding, not a crash of the fuzzer
             import traceback
             stand.out.crash = ''.join(traceback.format_exception(error))[-1500:]
@@ -827,6 +830,11 @@ def run(seed, **keywords):
         stand.close()
     out = stand.out
     out.violations += check(out)
+    # ROW-U33.2: the product persists the replay outcome in an isolated directory derived from the run identity.
+    identity = dict(seed=seed, profile=stand.profile)
+    out_dir = replay_output_dir(ROOT / "replay_results", **identity)
+    record = {"seed": seed, "profile": stand.profile, "violations": out.violations, "crash": out.crash}
+    write_replay_result(out_dir, "result.json", record, completed=completed)
     return out
 
 
@@ -872,6 +880,31 @@ def logged(seed, lo, hi, **keywords):
     body = [(float(line.split()[0].split('-')[0]), line) for line in text[1:] if not line.lstrip().startswith('!!')]
     body = [row for row in body if lo - 5 <= row[0] <= hi] + lines
     return '\n'.join([text[0]] + [line for _, line in sorted(body, key=lambda row: row[0])] + [line for line in text if line.lstrip().startswith('!!')])
+
+
+_lock = threading.Lock()
+
+
+def replay_output_dir(root, **identity):
+    """ROW-U33.2: an isolated output directory under ``root`` derived from the run identity."""
+    key = hashlib.sha256(
+        json.dumps(identity, sort_keys=True, ensure_ascii=False).encode("utf-8")
+    ).hexdigest()
+    return Path(root) / key
+
+
+def write_replay_result(out_dir, name, record, completed=None):
+    """ROW-U33.2: atomically write ``record`` to ``out_dir/name``, setting ``completed`` when given (leaves it untouched otherwise)."""
+    path = Path(out_dir) / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    rec = dict(record)
+    if completed is not None:
+        rec["completed"] = bool(completed)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    with _lock:
+        with open(tmp, "w", encoding="utf-8") as fh:
+            json.dump(rec, fh, ensure_ascii=False)
+        os.replace(tmp, path)
 
 
 if __name__ == '__main__':
