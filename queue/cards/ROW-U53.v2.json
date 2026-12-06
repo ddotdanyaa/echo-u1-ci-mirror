@@ -1,0 +1,21 @@
+{
+ "card_id": "ROW-U53.v2",
+ "source_row": "U53",
+ "title": "U53: строка по готовому охранному тесту test_v_U53_strict.py",
+ "description": "Строка U53, вторая часть: последнее слово порции — число или «не» — сравнивается строго. Первая часть (обрезанное или ослышанное последнее слово засчитывает порцию) уже влита: tests/verify/portion/test_v_U53.py.",
+ "details": "Тест строки - готовый tests/verify/portion/test_v_U53_strict.py (охранный тест verify через настоящий ControlledMedia); исполнитель кладёт его в дерево сам. На вершине claude/one 16d7ef9f231c: прошло 4, упало 1 (AssertionError @ tests/verify/portion/test_v_U53_strict.py:48). Порция «Платить можно или не.», повторённая как «платить можно или на», засчитывается, а не должна. Правь код продукта (echo_sync/fast_text.py: ends_like и проверка «не», _nots_agree), пока все тесты файла не станут зелёными; тест и помощники тестов не меняй. Не трогай другие файлы продукта и test_v_U53.py (он должен остаться зелёным).",
+ "testStrategy": "pytest tests/verify/portion/test_v_U53_strict.py tests/verify/portion/test_v_U53.py - все тесты зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/portion/test_v_U53_strict.py",
+  "tests/verify/portion/test_v_U53.py"
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 1,
+ "rejected_sig": "",
+ "status": "ready"
+}
