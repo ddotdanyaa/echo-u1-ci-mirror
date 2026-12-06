@@ -14,5 +14,6 @@
  "target": "claude/one",
  "order": 40,
  "rejected_sig": "",
- "status": "ready"
+ "status": "cancelled",
+ "cancel_note": "06.12 PR #294 закрыт: tests/test_card_port_u151_1_i9_bank.py не собирается на claude/one (новая ошибка сбора в задании collect Trunk, прогон 47647872094); патч готовый и тот же - повтор дал бы ту же ошибку. Строка остаётся открытой: путь через охранный тест verify (карточка ROW-<строка>.v1) или нужен файл данных, которого нет в зеркале."
 }

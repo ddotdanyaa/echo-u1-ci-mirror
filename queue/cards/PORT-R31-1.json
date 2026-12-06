@@ -14,5 +14,6 @@
  "target": "claude/one",
  "order": 32,
  "rejected_sig": "",
- "status": "ready"
+ "status": "cancelled",
+ "cancel_note": "06.12 PR #278 закрыт: tests/test_card_port_r31_1_1_r9_hygiene.py не собирается на claude/one (новая ошибка сбора в задании collect Trunk, прогон 47646557775); патч готовый и тот же - повтор дал бы ту же ошибку. Строка остаётся открытой: путь через охранный тест verify (карточка ROW-<строка>.v1) или нужен файл данных, которого нет в зеркале."
 }
