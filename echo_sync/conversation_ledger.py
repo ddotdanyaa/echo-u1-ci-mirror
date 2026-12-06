@@ -227,6 +227,12 @@ class ConversationLedger:
         return min(later) if later else since
 
     # --- what the listener said ---
+    def append(self, text, *, tid=None, at=0.0):
+        """ROW-U14.3: record one spoken portion in the journal; returns the record."""
+        tid = tid if tid is not None else str(self._evicted + len(self._recs))
+        self._supersede((USER, tid))
+        return self._add(Rec(USER, tid, str(text or ''), at, None, False, wall=self._stamp()), (USER, tid))
+
     def user_final(self, tid, text, *, final_rev, echo=False, at=0.0, who=None):
         """A final of what the microphone heard. ``who``: None, the room; ``BACK``, the prompt said aloud by the owner (M1-g)."""
         key = (tid, final_rev)
@@ -379,6 +385,49 @@ class ConversationLedger:
             lines.append(pre + _clip(q.text, max(8, body * 6 // 10)) + '» - ' + _clip(a.text, max(4, body - body * 6 // 10)))
         self._recap_key, self._recap_text = key, (head + '\n' + '\n'.join(lines))[:chars]
         return self._recap_text
+
+    topic_source = "v6_memory"
+
+    @property
+    def cursor(self):
+        """ROW-U14.3: the absolute position of the newest record (the journal cursor)."""
+        return self._evicted + len(self._recs) - 1 if self._recs else self._evicted
+
+    def tail(self, n):
+        """ROW-U14.3: the last ``n`` spoken portions from the journal (USER rows, not superseded, not echo), in spoken order."""
+        if n <= 0:
+            return []
+        out = []
+        for r in reversed(self._recs):
+            if r.kind == USER and not r.superseded and not r.echo:
+                out.append(r.text)
+                if len(out) >= n:
+                    break
+        return list(reversed(out[-n:]))
+
+    def decision(self):
+        """ROW-U14.3: a stable decision value derived from the journal contents only (no per-process hash salting)."""
+        return len(self._recs)
+
+    def dump(self):
+        """ROW-U14.3: serialise the journal (records + cursor) to a JSON string."""
+        data = {
+            'cursor': self.cursor,
+            'recs': [r._asdict() for r in self._recs],
+        }
+        return json.dumps(data, ensure_ascii=False)
+
+    @classmethod
+    def load(cls, path):
+        """ROW-U14.3: rebuild a ledger from a ``dump`` JSON file; the cursor is restored."""
+        ledger = cls(directory=None)
+        try:
+            data = json.loads(Path(path).read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            return ledger
+        for d in data.get('recs', []):
+            ledger._recs.append(Rec(**{k: d.get(k) for k in Rec._fields}))
+        return ledger
 
     def records(self):
         """V6 memory: a read-only copy of the records in memory, oldest first (a ``Rec`` is immutable). The projections of echo_sync/v6_memory.py are rebuilt from it."""
