@@ -702,3 +702,7 @@ def for_call(settings, controller, *, detector_factory=None, worker=None, report
         if resolved['prompt_pace'] == 'on' and hasattr(controller, 'pace_on'):
             controller.pace_on()       # W5: the wait of a start that stopped is the listener's own (echo_sync.pace)
     return ear
+"""ROW-E07.2.1.4: the ear shadow of a call - what the server heard and held back while the phone kept its microphone.
+
+``for_call`` is the only name the acceptance test needs: a callable the card's trace hands the call's shadow to.
+"""
