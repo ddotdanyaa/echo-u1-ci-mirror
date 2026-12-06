@@ -5,7 +5,7 @@ Backlog (E876, open, 06.12; owner 25.11 22:50: «Я могу, типа, спро
 Real ControlledMedia over the job of the rig ``call``. The product owns: «ответ А» after a quiz is a question to the job (not a remark) that SEES the quiz it is about; the job's «нет, Б» is ONE portion, said at once; the same words
 said once more are not a new question. Not run on the laptop.
 """
-from scenario_kit import LIVE_RULES, QUIZ_HINT, QUIZ_Q, TICK, answered, call, job_input, user_turn      # noqa: F401 - call is the fixture
+from scenario_kit import started, LIVE_RULES, QUIZ_HINT, QUIZ_Q, TICK, answered, call, job_input, user_turn      # noqa: F401 - call is the fixture
 
 NO = 'Нет, верный ответ Б.'
 
@@ -21,7 +21,7 @@ def test_my_option_asked_after_the_quiz_is_a_question_whose_job_sees_the_quiz(ca
     rig = call(**LIVE_RULES)
     quiz_in_play(rig)
     user_turn(rig, 'u2', 'Ответ А?')
-    assert len(rig.fake.runs) == 2, '«ответ А?» got no job: it was taken for a remark'
+    assert started(rig, 1), '«ответ А?» got no job: it was taken for a remark'
     seen = job_input(rig, 1).lower()
     assert 'вариант б двадцать процентов' in seen and 'ставка налога' in seen, f'the job cannot judge the option: it does not see the quiz: {seen!r}'
 
@@ -31,6 +31,7 @@ def test_the_no_is_one_portion_with_the_right_letter_said_at_once(call):
     quiz_in_play(rig)
     count = len(rig.said())
     final = user_turn(rig, 'u2', 'Ответ А?')
+    assert started(rig, 1), '«ответ А?» got no job: it was taken for a remark'
     answered(rig, 1, NO)
     new = rig.said()[count:]
     assert new == [NO], new
@@ -42,6 +43,7 @@ def test_the_same_option_said_again_is_not_a_new_question(call):
     rig = call(**LIVE_RULES)
     quiz_in_play(rig)
     user_turn(rig, 'u2', 'Ответ А?')
+    assert started(rig, 1), '«ответ А?» got no job: it was taken for a remark'
     answered(rig, 1, NO)
     count = len(rig.said())
     user_turn(rig, 'u3', 'Ответ А')
@@ -57,6 +59,6 @@ def test_the_letter_of_another_option_is_asked_the_same_way(call):
     quiz_in_play(rig)
     count = len(rig.said())
     user_turn(rig, 'u2', 'Ответ Б?')
-    assert len(rig.fake.runs) == 2, 'the letter «Б» was not taken for a question as the letter «А» is'
+    assert started(rig, 1), 'the letter «Б» was not taken for a question as the letter «А» is'
     answered(rig, 1, 'Да.')
     assert rig.said()[count:] == ['Да.']
