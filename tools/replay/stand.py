@@ -39,7 +39,7 @@ from echo_sync import fast_text as FT                                           
 from echo_sync.controlled_media import ANSWER_WAIT_SECONDS, HEARING_SECONDS          # noqa: E402
 from echo_sync.native_media_socket import ONSET_HOLD_MAX_S                            # noqa: E402
 from echo_sync.quick_math import spell                                                # noqa: E402
-from echo_sync.settings import resolve                                                # noqa: E402
+from echo_sync.settings import controller_settings, resolve                           # noqa: E402
 from echo_sync.textutil import normalize                                              # noqa: E402
 from test_ear_shadow import ScriptedDetector                                          # noqa: E402
 
@@ -346,9 +346,9 @@ class Stand:
     def _attach(self):
         w = self.w
         self.detector, self.worker = ScriptedDetector([]), Recognizer()
-        self.ear = ear_shadow.for_call(self.settings, w.controller, detector_factory=lambda: self.detector, worker=self.worker, clock=w.clock.now)
+        self.ear = ear_shadow.for_call(settings=controller_settings(self.profile), controller=w.controller, detector_factory=lambda: self.detector, worker=self.worker, clock=w.clock.now)
         w.wire.ear = self.ear
-        self.fast = FT.for_call(self.settings, w.controller, stream=self._stream, instructions=lambda: 'POLICY', wake=lambda: None, clock=w.clock.now)
+        self.fast = FT.for_call(settings=self.settings, controller=w.controller, stream=self._stream, instructions=lambda: 'POLICY', wake=lambda: None, clock=w.clock.now)
         w.wire.fast = self.fast
         # w10: what controlled_host sets on the controller from the profile, for the keys a candidate turns on (off by default: nothing changes then)
         w.controller.two_witnesses = self.settings.get('two_witnesses') == 'on'
