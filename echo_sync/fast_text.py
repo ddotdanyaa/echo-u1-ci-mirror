@@ -143,7 +143,7 @@ def on_resume(buffer, cut_state):
 
 FAST_MODEL = 'gpt-5.6-luna'
 FAST_EFFORT = 'low'
-FAST_URL = 'https://chatgpt.com/backend-api/codex/responses'
+from .codex_road import FAST_URL, PING_URL
 FIRST_TEXT_S = 4.0           # connect / first text: a job that has said nothing by then is a failure (one cold start in the measurement took 14 s)
 WHOLE_S = 15.0               # the whole job; a prepared job older than this is not adopted either
 BREAKER = 3                  # failures in a row that switch the channel off (c22-reviewfix: for BREAKER_COOL_S, not for the rest of the call)
@@ -165,7 +165,6 @@ PING_S = 30.0
 WS_READY = 1                 # f2-model: idle sockets kept ready beside a job on ``text_transport: "ws"`` (the twin, the job after a cancel: no handshake before the first token)
 PING_TIMEOUT_S = 5.0
 DRAIN_S = 4.0                # the rest of a body after response.completed (0-415 ms on the real endpoint): httpx's timeout is per read, a body that trickles would keep its reader as long as it likes
-PING_URL = 'https://chatgpt.com/cdn-cgi/trace'
 USER_AGENT = 'codex_cli_rs/0.1'
 # H2: the prompt of a job. H5 item 3: what exp_brain_commands.py measured, byte for byte (exp_text_brain.py and that script read it from here, this is the one copy; real wordings: 71 of 78 right, the 7 mostly reasonable, TTFT 1.08 s
 # on an idle machine), and item 5: its last line, the first words of an answer. That line was not in the measurement. The session's content policy is not sent. H7 item 0 («ответы подробнее нужны»): a fact is the fact, a definition or an explanation gets
