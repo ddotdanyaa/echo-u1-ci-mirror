@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-H31-05.v2",
- "source_row": "H31-05",
- "title": "H31-05: правка кода по готовому охранному тесту test_v_H31_05.py",
- "description": "Пока провизорная фраза-отказ канала сказана, а задание ещё живо до GIVE_UP_S, контроллер не бросает вопрос и не гасит задание; пришедший после отказа текст озвучивается как ответ без склейки с отказом.",
- "details": "Тест: tests/verify/route/test_v_H31_05.py::test_a_job_text_that_comes_after_the_refusal_is_the_answer_and_not_glued_to_the_refusal, красный на claude/one (прогон 47678064963): падает в помощнике tests/test_h1_fast_text.py:61 FakeRun.say — «the job thread did not take the text», то есть к 9 с (REFUSE_AFTER_S+1) поток задания уже завершён. Причина по коду: tail_guard.REFUSE_AFTER_S=8.0 совпадает с cm_base.ANSWER_WAIT_SECONDS=8.0; сторож ответа (cm_answer.py:answer_deadline, около строк 110-120, и его исполнитель _answer_watchdog в cm_speech.py около строки 111) бросает вопрос в тот же момент, когда канал произносит REFUSAL (fast_text.py ~1560-1570, событие text с provisional=True), а отменённое задание больше не принимает текст. Нужное поведение: после того как провизорный отказ канала произнесён по этому вопросу (текст начинается с tail_guard.REFUSAL, см. cm_kind.py:_fast_fed, около строки 2475), срок сторожа для этого вопроса продлевается до GIVE_UP_S (12 с, tail_guard.py:13) от начала задания, задание не отменяется, а событие kind=text с replaces=True (fast_text.py:1570) принимается как ответ: фраза отказа не входит в ответ и не склеивается с ним (в сказанном нет реплики, где вместе «Ответа пока нет» и текст ответа; отказ звучит не более одного раза). Мёртвая функция cm_answer.py:fast_text_replaces_refusal (около строки 771) нигде не вызывается: подключить её (или встроить её логику в _fast_fed), без второго пути. Соседние тесты, которые должны остаться зелёными: tests/test_h31_tail.py, tests/test_w5_tail.py, tests/test_u20_refuse_anchor.py, tests/test_u20_order_guard.py, tests/test_roads_channel.py, tests/test_bad_network.py, тесты always_answer и answer_watchdog, tests/verify/route/*; повтор отказа «Нет ответа. Повторите вопрос.» не должен появляться после реального ответа. Тесты и помощников тестов (tests/verify/**, helpers_*, scenario_kit, route_kit) не менять; править можно только код продукта (echo_sync/, tools/) и, где указано, новый файл. Запрещено добавлять поведенческие ключи в settings.DEFAULTS и имена окружения.",
- "testStrategy": "pytest tests/verify/route/test_v_H31_05.py - все тесты файла зелёные, пропусков 0",
- "affected_tests": [
-  "tests/verify/route/test_v_H31_05.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 2,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-H31-05.v2",
+  "source_row": "H31-05",
+  "title": "H31-05: правка кода по готовому охранному тесту test_v_H31_05.py",
+  "description": "Пока провизорная фраза-отказ канала сказана, а задание ещё живо до GIVE_UP_S, контроллер не бросает вопрос и не гасит задание; пришедший после отказа текст озвучивается как ответ без склейки с отказом.",
+  "details": "Тест: tests/verify/route/test_v_H31_05.py::test_a_job_text_that_comes_after_the_refusal_is_the_answer_and_not_glued_to_the_refusal, красный на claude/one (прогон 47678064963): падает в помощнике tests/test_h1_fast_text.py:61 FakeRun.say — «the job thread did not take the text», то есть к 9 с (REFUSE_AFTER_S+1) поток задания уже завершён. Причина по коду: tail_guard.REFUSE_AFTER_S=8.0 совпадает с cm_base.ANSWER_WAIT_SECONDS=8.0; сторож ответа (cm_answer.py:answer_deadline, около строк 110-120, и его исполнитель _answer_watchdog в cm_speech.py около строки 111) бросает вопрос в тот же момент, когда канал произносит REFUSAL (fast_text.py ~1560-1570, событие text с provisional=True), а отменённое задание больше не принимает текст. Нужное поведение: после того как провизорный отказ канала произнесён по этому вопросу (текст начинается с tail_guard.REFUSAL, см. cm_kind.py:_fast_fed, около строки 2475), срок сторожа для этого вопроса продлевается до GIVE_UP_S (12 с, tail_guard.py:13) от начала задания, задание не отменяется, а событие kind=text с replaces=True (fast_text.py:1570) принимается как ответ: фраза отказа не входит в ответ и не склеивается с ним (в сказанном нет реплики, где вместе «Ответа пока нет» и текст ответа; отказ звучит не более одного раза). Мёртвая функция cm_answer.py:fast_text_replaces_refusal (около строки 771) нигде не вызывается: подключить её (или встроить её логику в _fast_fed), без второго пути. Соседние тесты, которые должны остаться зелёными: tests/test_h31_tail.py, tests/test_w5_tail.py, tests/test_u20_refuse_anchor.py, tests/test_u20_order_guard.py, tests/test_roads_channel.py, tests/test_bad_network.py, тесты always_answer и answer_watchdog, tests/verify/route/*; повтор отказа «Нет ответа. Повторите вопрос.» не должен появляться после реального ответа. Тесты и помощников тестов (tests/verify/**, helpers_*, scenario_kit, route_kit) не менять; править можно только код продукта (echo_sync/, tools/) и, где указано, новый файл. Запрещено добавлять поведенческие ключи в settings.DEFAULTS и имена окружения.",
+  "testStrategy": "pytest tests/verify/route/test_v_H31_05.py - все тесты файла зелёные, пропусков 0",
+  "affected_tests": [
+    "tests/verify/route/test_v_H31_05.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 2,
+  "rejected_sig": "",
+  "status": "deferred",
+  "triage": "exhausted"
 }

@@ -1,23 +1,24 @@
 {
- "card_id": "ROW-U167.v1",
- "source_row": "U167",
- "title": "U167.a: в claude/one вернуть cloud_context/scripts/latency_chain.py (его читает tools/call_report.py)",
- "description": "tools/call_report.py читает cloud_context/scripts/latency_chain.py, а файла в claude/one нет: отчёт после звонка не строится, tests/test_w9_call_report.py красный.",
- "details": "Режим patch: queue/patches/ROW-U167.v1.patch добавляет файл cloud_context/scripts/latency_chain.py (882 строки, копия рабочего скрипта разбора журнала звонка; ключей и записей звонков нет). Никаких других изменений. Красные до патча, зелёные после: tests/test_w9_call_report.py::CallReportTests::test_report_lands_next_to_journal_with_steps_summing_to_the_interval.",
- "testStrategy": "pytest tests/test_w9_call_report.py - все тесты этих файлов зелёные, пропусков 0; старые тесты из keep_green остаются зелёными",
- "affected_tests": [
-  "tests/test_w9_call_report.py"
- ],
- "keep_green": [],
- "old_tests": [],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 5,
- "rejected_sig": "",
- "status": "ready",
- "patch": "queue/patches/ROW-U167.v1.patch"
+  "card_id": "ROW-U167.v1",
+  "source_row": "U167",
+  "title": "U167.a: в claude/one вернуть cloud_context/scripts/latency_chain.py (его читает tools/call_report.py)",
+  "description": "tools/call_report.py читает cloud_context/scripts/latency_chain.py, а файла в claude/one нет: отчёт после звонка не строится, tests/test_w9_call_report.py красный.",
+  "details": "Режим patch: queue/patches/ROW-U167.v1.patch добавляет файл cloud_context/scripts/latency_chain.py (882 строки, копия рабочего скрипта разбора журнала звонка; ключей и записей звонков нет). Никаких других изменений. Красные до патча, зелёные после: tests/test_w9_call_report.py::CallReportTests::test_report_lands_next_to_journal_with_steps_summing_to_the_interval.",
+  "testStrategy": "pytest tests/test_w9_call_report.py - все тесты этих файлов зелёные, пропусков 0; старые тесты из keep_green остаются зелёными",
+  "affected_tests": [
+    "tests/test_w9_call_report.py"
+  ],
+  "keep_green": [],
+  "old_tests": [],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 5,
+  "rejected_sig": "",
+  "status": "deferred",
+  "patch": "queue/patches/ROW-U167.v1.patch",
+  "triage": "exhausted"
 }

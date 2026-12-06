@@ -1,38 +1,39 @@
 {
- "card_id": "ROW-U132.v1",
- "source_row": "U132",
- "title": "U132: ухо залипло — детектор снимает удержание первой подсказки за 5 с вместо 8",
- "description": "Один отрезок речи без конца и без слов облака считается залипшим детектором уже через 5 с (EAR_SPEECH_SECONDS 8 -> 5), подсказка не ждёт 8 с.",
- "details": "ТЕСТ: tests/verify/answer/test_v_U132.py (красный: '8.3 s over a stuck detector (limit 6.5 s)'). ПРАВКА (предложение LAT1 ear_stuck_5s): echo_sync/cm_base.py строка `EAR_SPEECH_SECONDS=8.0` -> `EAR_SPEECH_SECONDS=5.0` (из неё же берётся HOLD_BOUNDS['ear_detector'], строка 334 того же файла: сам словарь не менять); echo_sync/pace.py строка `VOICE_STUCK = 8.0` -> `5.0` и поправить её комментарий (EAR_SPEECH_SECONDS). Больше ничего не менять. Замер до правки (подставные часы, tests/test_h5_live.py::answer_over_speech): первая подсказка через 8,28 с, после правки 5,58 с. СТАРЫЕ ТЕСТЫ, которым разрешено поменять числа (в них записано старое 8 с): tests/test_w2_own_voice.py::test_today_the_next_portion_waits_ten_seconds_over_endless_speech — ожидание 10.0 стало 7.0 (5 с детектора + 2 с обычного ожидания); tests/test_h5_live.py::test_a_monologue_does_not_hold_it_for_ever — вместо pump(7.0) без реплики и pump(2.0) с одной репликой: pump(4.0) без реплики и pump(2.0) с одной репликой, в докстринге 8 s -> 5 s. Должны остаться зелёными: tests/test_h6.py, остальные тесты tests/test_w2_own_voice.py и tests/test_h5_live.py, tests/test_h7.py. Остальная часть строки U132 (таблица «цель/факт» по медиане и p90) — отчёт, не код. Красный на claude/one 533d32419e5a: прогон verify-rows 47686696480.",
- "testStrategy": "pytest tests/verify/answer/test_v_U132.py tests/test_w2_own_voice.py tests/test_h5_live.py - все тесты этих файлов зелёные, пропусков 0; keep_green остаются зелёными",
- "affected_tests": [
-  "tests/verify/answer/test_v_U132.py",
-  "tests/test_w2_own_voice.py",
-  "tests/test_h5_live.py"
- ],
- "keep_green": [
-  "tests/test_h6.py",
-  "tests/test_h7.py",
-  "tests/test_h5_live.py",
-  "tests/test_w2_own_voice.py"
- ],
- "old_tests": [
-  {
-   "path": "tests/test_w2_own_voice.py",
-   "how": "В test_today_the_next_portion_waits_ten_seconds_over_endless_speech заменить `== 10.0` на `== 7.0` и в докстринге EAR_SPEECH_SECONDS (8) на (5); в тестах с @needs_patch ничего не менять."
-  },
-  {
-   "path": "tests/test_h5_live.py",
-   "how": "В test_a_monologue_does_not_hold_it_for_ever заменить rig.pump(7.0) на rig.pump(4.0) (проверка rig.said() == [] остаётся), rig.pump(2.0) и len(rig.said()) == 1 не менять; в докстринге '8 s' на '5 s'."
-  }
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 2,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-U132.v1",
+  "source_row": "U132",
+  "title": "U132: ухо залипло — детектор снимает удержание первой подсказки за 5 с вместо 8",
+  "description": "Один отрезок речи без конца и без слов облака считается залипшим детектором уже через 5 с (EAR_SPEECH_SECONDS 8 -> 5), подсказка не ждёт 8 с.",
+  "details": "ТЕСТ: tests/verify/answer/test_v_U132.py (красный: '8.3 s over a stuck detector (limit 6.5 s)'). ПРАВКА (предложение LAT1 ear_stuck_5s): echo_sync/cm_base.py строка `EAR_SPEECH_SECONDS=8.0` -> `EAR_SPEECH_SECONDS=5.0` (из неё же берётся HOLD_BOUNDS['ear_detector'], строка 334 того же файла: сам словарь не менять); echo_sync/pace.py строка `VOICE_STUCK = 8.0` -> `5.0` и поправить её комментарий (EAR_SPEECH_SECONDS). Больше ничего не менять. Замер до правки (подставные часы, tests/test_h5_live.py::answer_over_speech): первая подсказка через 8,28 с, после правки 5,58 с. СТАРЫЕ ТЕСТЫ, которым разрешено поменять числа (в них записано старое 8 с): tests/test_w2_own_voice.py::test_today_the_next_portion_waits_ten_seconds_over_endless_speech — ожидание 10.0 стало 7.0 (5 с детектора + 2 с обычного ожидания); tests/test_h5_live.py::test_a_monologue_does_not_hold_it_for_ever — вместо pump(7.0) без реплики и pump(2.0) с одной репликой: pump(4.0) без реплики и pump(2.0) с одной репликой, в докстринге 8 s -> 5 s. Должны остаться зелёными: tests/test_h6.py, остальные тесты tests/test_w2_own_voice.py и tests/test_h5_live.py, tests/test_h7.py. Остальная часть строки U132 (таблица «цель/факт» по медиане и p90) — отчёт, не код. Красный на claude/one 533d32419e5a: прогон verify-rows 47686696480.",
+  "testStrategy": "pytest tests/verify/answer/test_v_U132.py tests/test_w2_own_voice.py tests/test_h5_live.py - все тесты этих файлов зелёные, пропусков 0; keep_green остаются зелёными",
+  "affected_tests": [
+    "tests/verify/answer/test_v_U132.py",
+    "tests/test_w2_own_voice.py",
+    "tests/test_h5_live.py"
+  ],
+  "keep_green": [
+    "tests/test_h6.py",
+    "tests/test_h7.py",
+    "tests/test_h5_live.py",
+    "tests/test_w2_own_voice.py"
+  ],
+  "old_tests": [
+    {
+      "path": "tests/test_w2_own_voice.py",
+      "how": "В test_today_the_next_portion_waits_ten_seconds_over_endless_speech заменить `== 10.0` на `== 7.0` и в докстринге EAR_SPEECH_SECONDS (8) на (5); в тестах с @needs_patch ничего не менять."
+    },
+    {
+      "path": "tests/test_h5_live.py",
+      "how": "В test_a_monologue_does_not_hold_it_for_ever заменить rig.pump(7.0) на rig.pump(4.0) (проверка rig.said() == [] остаётся), rig.pump(2.0) и len(rig.said()) == 1 не менять; в докстринге '8 s' на '5 s'."
+    }
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 2,
+  "rejected_sig": "",
+  "status": "deferred",
+  "triage": "exhausted"
 }

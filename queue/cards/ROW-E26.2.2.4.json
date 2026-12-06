@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-E26.2.2.4",
- "source_row": "E26.2",
- "row_priority": "P0",
- "order": 27,
- "title": "Verify Interrupt-then-terminate leaves fully stopped state and does not break the hearing-latch wire test",
- "description": "End-to-end verification: after Interrupt (task 1) followed by call termination, assert no playback, no auto-scheduled plan, and device_gate unknown until next press. Confirm the existing test_hearing_latch.py::test_the_repeat_loop_resumes_after_a_phone_barge_in_without_words stays green (no wire behaviour change).",
- "details": "Write an integration test that sequences: (1) start a call with active playback and a pending plan, (2) press Interrupt -> response.cancel/input_audio_buffer.clear -> _speech_began fires, audio cuts, mic never read, (3) terminate the call -> on_call_end() runs, (4) assert stop_all_playback was called, response.cancel emitted, input_audio_buffer.clear emitted, plan_scheduler has no pending plan, device_gate == 'unknown'. Then run the hearing-latch test to confirm the wire path is unchanged (Interrupt and silent barge-in still both emit response.cancel).",
- "testStrategy": "tests/test_e24_row.py::test_e24_interrupt_then_end_call_device_gate_unknown (red before, green after). Run tests/test_hearing_latch.py::test_the_repeat_loop_resumes_after_a_phone_barge_in_without_words and confirm it stays green — no regression on the wire indistinguishability.",
- "priority": "high",
- "dependencies": [
-  "1",
-  "2",
-  "3"
- ],
- "parent_task": "Call termination stops everything and the plan does not self-return (replay E19.1); keep 'plan self-return after Interrupt' as strict xfail",
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-E26.2.2.4",
+  "source_row": "E26.2",
+  "row_priority": "P0",
+  "order": 27,
+  "title": "Verify Interrupt-then-terminate leaves fully stopped state and does not break the hearing-latch wire test",
+  "description": "End-to-end verification: after Interrupt (task 1) followed by call termination, assert no playback, no auto-scheduled plan, and device_gate unknown until next press. Confirm the existing test_hearing_latch.py::test_the_repeat_loop_resumes_after_a_phone_barge_in_without_words stays green (no wire behaviour change).",
+  "details": "Write an integration test that sequences: (1) start a call with active playback and a pending plan, (2) press Interrupt -> response.cancel/input_audio_buffer.clear -> _speech_began fires, audio cuts, mic never read, (3) terminate the call -> on_call_end() runs, (4) assert stop_all_playback was called, response.cancel emitted, input_audio_buffer.clear emitted, plan_scheduler has no pending plan, device_gate == 'unknown'. Then run the hearing-latch test to confirm the wire path is unchanged (Interrupt and silent barge-in still both emit response.cancel).",
+  "testStrategy": "tests/test_e24_row.py::test_e24_interrupt_then_end_call_device_gate_unknown (red before, green after). Run tests/test_hearing_latch.py::test_the_repeat_loop_resumes_after_a_phone_barge_in_without_words and confirm it stays green — no regression on the wire indistinguishability.",
+  "priority": "high",
+  "dependencies": [
+    "1",
+    "2",
+    "3"
+  ],
+  "parent_task": "Call termination stops everything and the plan does not self-return (replay E19.1); keep 'plan self-return after Interrupt' as strict xfail",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "deferred",
+  "triage": "exhausted"
 }

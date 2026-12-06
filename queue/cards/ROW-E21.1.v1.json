@@ -1,30 +1,31 @@
 {
- "card_id": "ROW-E21.1.v1",
- "source_row": "E21.1",
- "title": "E21.1: влить корпус диалогов tests/corpus/dialogs, убрать заглушку corpus.py",
- "description": "Строка E21.1: корпус диалогов (5 областей, обе длины ответа) в дереве, заглушка с автосценой удалена.",
- "details": "РЕШЕНИЕ (координатор): заглушка, придумывающая сцену при пустой папке, не засчитывается; настоящий корпус из W7/stage/fix_now (24 диалога dev, 5 областей, holdout заморожен MANIFEST.json, источники и лицензии названы). ПРАВКА - готовый патч queue/patches/ROW-E21.1.v1.patch (ступень 0, без модели): удаляет echo_sync/corpus.py и tests/test_card_row_e21_1_1.py (тест заглушки, других читателей corpus.py нет) и добавляет tests/corpus/dialogs/** (MANIFEST.json, SOURCES.md, dialogs_corpus.py, test_dialogs_corpus.py, dev/, holdout/). Больше ничего не менять. ТЕСТЫ: tests/verify/scenario/test_v_E21_1.py; собственный test_dialogs_corpus.py корпуса зелёный на вершине (он использует tools.replay.matrix). Красный на claude/one 533d32419e5a: прогон verify-rows 47686270523.",
- "testStrategy": "pytest tests/verify/scenario/test_v_E21_1.py - все тесты этих файлов зелёные, пропусков 0; старые тесты, названные в details, остаются зелёными",
- "affected_tests": [
-  "tests/verify/scenario/test_v_E21_1.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 8,
- "rejected_sig": "",
- "status": "ready",
- "keep_green": [
-  "tests/corpus/dialogs/test_dialogs_corpus.py"
- ],
- "old_tests": [
-  {
-   "path": "tests/test_card_row_e21_1_1.py",
-   "how": "удалить: тест заглушки corpus.py (патчем)"
-  }
- ],
- "patch": "queue/patches/ROW-E21.1.v1.patch"
+  "card_id": "ROW-E21.1.v1",
+  "source_row": "E21.1",
+  "title": "E21.1: влить корпус диалогов tests/corpus/dialogs, убрать заглушку corpus.py",
+  "description": "Строка E21.1: корпус диалогов (5 областей, обе длины ответа) в дереве, заглушка с автосценой удалена.",
+  "details": "РЕШЕНИЕ (координатор): заглушка, придумывающая сцену при пустой папке, не засчитывается; настоящий корпус из W7/stage/fix_now (24 диалога dev, 5 областей, holdout заморожен MANIFEST.json, источники и лицензии названы). ПРАВКА - готовый патч queue/patches/ROW-E21.1.v1.patch (ступень 0, без модели): удаляет echo_sync/corpus.py и tests/test_card_row_e21_1_1.py (тест заглушки, других читателей corpus.py нет) и добавляет tests/corpus/dialogs/** (MANIFEST.json, SOURCES.md, dialogs_corpus.py, test_dialogs_corpus.py, dev/, holdout/). Больше ничего не менять. ТЕСТЫ: tests/verify/scenario/test_v_E21_1.py; собственный test_dialogs_corpus.py корпуса зелёный на вершине (он использует tools.replay.matrix). Красный на claude/one 533d32419e5a: прогон verify-rows 47686270523.",
+  "testStrategy": "pytest tests/verify/scenario/test_v_E21_1.py - все тесты этих файлов зелёные, пропусков 0; старые тесты, названные в details, остаются зелёными",
+  "affected_tests": [
+    "tests/verify/scenario/test_v_E21_1.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 8,
+  "rejected_sig": "",
+  "status": "deferred",
+  "keep_green": [
+    "tests/corpus/dialogs/test_dialogs_corpus.py"
+  ],
+  "old_tests": [
+    {
+      "path": "tests/test_card_row_e21_1_1.py",
+      "how": "удалить: тест заглушки corpus.py (патчем)"
+    }
+  ],
+  "patch": "queue/patches/ROW-E21.1.v1.patch",
+  "triage": "exhausted"
 }

@@ -1,54 +1,55 @@
 {
- "card_id": "ROW-E58.v1",
- "source_row": "E58",
- "title": "E58: арифметика кодом всегда (правило хозяина), ключ quick_math удалён",
- "description": "Счёт кодом «пять умножить на пять» отвечает сразу после final облака без модели; ключа quick_math в профиле больше нет.",
- "details": "РЕШЕНИЕ (координатор по П2: арифметика кодом уже готова и проверена 238 тестами Q1, поведение для пользователя только выигрывает; ключ - тормоз, который CLAUDE.md запрещает). Ранний поиск EarlyLookup (Б9) НЕ трогать (только по замеру). ПРАВКИ: (1) echo_sync/settings.py: удалить из DEFAULTS пару 'quick_math': 'off' вместе с двумя строками комментария над ней (# --- only the controlled route (Q1)...), и удалить строку pick('quick_math', _choice(...)) в resolve. (2) echo_sync/controlled_host.py: удалить строку controller.quick_math=profile_settings['quick_math']=='on' (около строки 311). (3) echo_sync/controlled_media.py: атрибут класса quick_math=False (около строки 1322) заменить на quick_math=True, комментарий поправить: «Q1: счёт кодом всегда». (4) tools/replay/no_cloud.py около строки 191: удалить присваивание self.w.controller.quick_math = ... (в профиле ключа нет). Новых ключей и флагов не заводить. ТЕСТ: tests/verify/route/test_v_E58.py (ключа нет в DEFAULTS, ControlledMedia.quick_math is True, _reference('пять на пять') = 'Двадцать пять.', final «Сколько будет пять умножить на пять?» отвечен без запроса к модели за 0,8 с). Старые тесты переписать по old_tests (удалённый ключ), не ослаблять: ожидания «счёт ушёл к модели» там, где сумма была обычным текстом для job, заменить несуммой («пять человек на пять мест» и т.п.) либо ожиданием ответа кодом. Красный на claude/one 1eb02f0306e7: прогон verify-rows 47685753252 (assert на поведение и на ключ в settings.DEFAULTS).",
- "testStrategy": "pytest tests/verify/route/test_v_E58.py - все тесты этих файлов зелёные, пропусков 0; старые тесты, названные в keep_green и old_tests, остаются зелёными",
- "affected_tests": [
-  "tests/verify/route/test_v_E58.py"
- ],
- "keep_green": [
-  "tests/test_q1_skeptic.py",
-  "tests/test_h4_ear_first.py",
-  "tests/test_h31_rules.py",
-  "tests/test_h30_call.py",
-  "tests/test_b_ruling.py",
-  "tests/test_a8_review.py"
- ],
- "old_tests": [
-  {
-   "path": "tests/test_q1_quick.py",
-   "how": "ключа нет: фикстура maths (около строки 234) - call(fast_text='on') без quick_math='on' и без присваивания rig.c.quick_math; удалить три теста про переключатель: test_the_switch_is_off_unless_the_profile_says_so, test_the_controller_does_not_do_arithmetic_unless_told_to, test_the_host_hands_the_profile_setting_to_the_controller (замена - tests/verify/route/test_v_E58.py); прочие тесты файла оставить как есть"
-  },
-  {
-   "path": "tests/test_h3_tempo.py",
-   "how": "в Rig (около строки 80) из кортежа ключей, которые копируются из settings в контроллер, убрать 'quick_math' (ключа в settings больше нет)"
-  },
-  {
-   "path": "tests/test_h4_ear_first.py",
-   "how": "если тест ждёт, что сумма «пять умножить на пять» уходит к модели, потому что счёт выключен, - заменить фразу несуммой или ожидать ответ кодом; тест не удалять и не ослаблять"
-  },
-  {
-   "path": "tests/test_h2_brain.py",
-   "how": "то же правило: сумма как обычный текст для job заменить фразой без счёта"
-  },
-  {
-   "path": "tests/test_h5_live.py",
-   "how": "то же правило для «пять на пять»"
-  },
-  {
-   "path": "tests/test_h7.py",
-   "how": "то же правило для «пять на пять»"
-  }
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 1,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-E58.v1",
+  "source_row": "E58",
+  "title": "E58: арифметика кодом всегда (правило хозяина), ключ quick_math удалён",
+  "description": "Счёт кодом «пять умножить на пять» отвечает сразу после final облака без модели; ключа quick_math в профиле больше нет.",
+  "details": "РЕШЕНИЕ (координатор по П2: арифметика кодом уже готова и проверена 238 тестами Q1, поведение для пользователя только выигрывает; ключ - тормоз, который CLAUDE.md запрещает). Ранний поиск EarlyLookup (Б9) НЕ трогать (только по замеру). ПРАВКИ: (1) echo_sync/settings.py: удалить из DEFAULTS пару 'quick_math': 'off' вместе с двумя строками комментария над ней (# --- only the controlled route (Q1)...), и удалить строку pick('quick_math', _choice(...)) в resolve. (2) echo_sync/controlled_host.py: удалить строку controller.quick_math=profile_settings['quick_math']=='on' (около строки 311). (3) echo_sync/controlled_media.py: атрибут класса quick_math=False (около строки 1322) заменить на quick_math=True, комментарий поправить: «Q1: счёт кодом всегда». (4) tools/replay/no_cloud.py около строки 191: удалить присваивание self.w.controller.quick_math = ... (в профиле ключа нет). Новых ключей и флагов не заводить. ТЕСТ: tests/verify/route/test_v_E58.py (ключа нет в DEFAULTS, ControlledMedia.quick_math is True, _reference('пять на пять') = 'Двадцать пять.', final «Сколько будет пять умножить на пять?» отвечен без запроса к модели за 0,8 с). Старые тесты переписать по old_tests (удалённый ключ), не ослаблять: ожидания «счёт ушёл к модели» там, где сумма была обычным текстом для job, заменить несуммой («пять человек на пять мест» и т.п.) либо ожиданием ответа кодом. Красный на claude/one 1eb02f0306e7: прогон verify-rows 47685753252 (assert на поведение и на ключ в settings.DEFAULTS).",
+  "testStrategy": "pytest tests/verify/route/test_v_E58.py - все тесты этих файлов зелёные, пропусков 0; старые тесты, названные в keep_green и old_tests, остаются зелёными",
+  "affected_tests": [
+    "tests/verify/route/test_v_E58.py"
+  ],
+  "keep_green": [
+    "tests/test_q1_skeptic.py",
+    "tests/test_h4_ear_first.py",
+    "tests/test_h31_rules.py",
+    "tests/test_h30_call.py",
+    "tests/test_b_ruling.py",
+    "tests/test_a8_review.py"
+  ],
+  "old_tests": [
+    {
+      "path": "tests/test_q1_quick.py",
+      "how": "ключа нет: фикстура maths (около строки 234) - call(fast_text='on') без quick_math='on' и без присваивания rig.c.quick_math; удалить три теста про переключатель: test_the_switch_is_off_unless_the_profile_says_so, test_the_controller_does_not_do_arithmetic_unless_told_to, test_the_host_hands_the_profile_setting_to_the_controller (замена - tests/verify/route/test_v_E58.py); прочие тесты файла оставить как есть"
+    },
+    {
+      "path": "tests/test_h3_tempo.py",
+      "how": "в Rig (около строки 80) из кортежа ключей, которые копируются из settings в контроллер, убрать 'quick_math' (ключа в settings больше нет)"
+    },
+    {
+      "path": "tests/test_h4_ear_first.py",
+      "how": "если тест ждёт, что сумма «пять умножить на пять» уходит к модели, потому что счёт выключен, - заменить фразу несуммой или ожидать ответ кодом; тест не удалять и не ослаблять"
+    },
+    {
+      "path": "tests/test_h2_brain.py",
+      "how": "то же правило: сумма как обычный текст для job заменить фразой без счёта"
+    },
+    {
+      "path": "tests/test_h5_live.py",
+      "how": "то же правило для «пять на пять»"
+    },
+    {
+      "path": "tests/test_h7.py",
+      "how": "то же правило для «пять на пять»"
+    }
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 1,
+  "rejected_sig": "",
+  "status": "deferred",
+  "triage": "exhausted"
 }

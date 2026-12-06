@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-E882.v3",
- "source_row": "E882",
- "title": "E882: «не так быстро» — степень, а не поправка (user_intents.disagreement)",
- "description": "«Не так быстро, пожалуйста» просьба о темпе, а не поправка: «не так» со словом степени после него не есть отрицание ответа.",
- "details": "РЕШЕНИЕ (координатор по П2). «Не так» + наречие или прилагательное степени («не так быстро», «не так громко») — конструкция степени и маркером несогласия не считается; «не так.» в конце реплики, «не так, а …», «это совсем не так» остаются несогласием. Различать по части речи следующего слова (морфология через готовый _readings), без списка слов. МЕСТО: echo_sync/user_intents.py, _dissent_marker (ветка _WRONG_PHRASE), либо disagreement перед return: если после ('не','так') стоит слово степени, вернуть None для этого маркера. Не ломать tests/test_w1f_intents.py (OBJECTIONS, «не так» голое) и tests/test_t_classes.py. ТЕСТ: tests/verify/kind_a/test_v_E882.py, красные здесь: «не так быстро, пожалуйста» (после ответа, после викторины, над презентацией); карточка E882 про суд фразы правит другой файл, эти две независимы. Тесты не меняй. Красный на claude/one 1fa0169ad98b: прогон verify-rows 47679962420.",
- "testStrategy": "pytest tests/verify/kind_a/test_v_E882.py - все тесты этих файлов зелёные, пропусков 0; старые тесты, названные в details, остаются зелёными",
- "affected_tests": [
-  "tests/verify/kind_a/test_v_E882.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 4,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-E882.v3",
+  "source_row": "E882",
+  "title": "E882: «не так быстро» — степень, а не поправка (user_intents.disagreement)",
+  "description": "«Не так быстро, пожалуйста» просьба о темпе, а не поправка: «не так» со словом степени после него не есть отрицание ответа.",
+  "details": "РЕШЕНИЕ (координатор по П2). «Не так» + наречие или прилагательное степени («не так быстро», «не так громко») — конструкция степени и маркером несогласия не считается; «не так.» в конце реплики, «не так, а …», «это совсем не так» остаются несогласием. Различать по части речи следующего слова (морфология через готовый _readings), без списка слов. МЕСТО: echo_sync/user_intents.py, _dissent_marker (ветка _WRONG_PHRASE), либо disagreement перед return: если после ('не','так') стоит слово степени, вернуть None для этого маркера. Не ломать tests/test_w1f_intents.py (OBJECTIONS, «не так» голое) и tests/test_t_classes.py. ТЕСТ: tests/verify/kind_a/test_v_E882.py, красные здесь: «не так быстро, пожалуйста» (после ответа, после викторины, над презентацией); карточка E882 про суд фразы правит другой файл, эти две независимы. Тесты не меняй. Красный на claude/one 1fa0169ad98b: прогон verify-rows 47679962420.",
+  "testStrategy": "pytest tests/verify/kind_a/test_v_E882.py - все тесты этих файлов зелёные, пропусков 0; старые тесты, названные в details, остаются зелёными",
+  "affected_tests": [
+    "tests/verify/kind_a/test_v_E882.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 4,
+  "rejected_sig": "",
+  "status": "deferred",
+  "triage": "exhausted"
 }

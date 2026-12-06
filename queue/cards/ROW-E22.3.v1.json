@@ -1,37 +1,38 @@
 {
- "card_id": "ROW-E22.3.v1",
- "source_row": "E22.3",
- "title": "E22.3: облако отвечает за молчащий job по сроку NEXT_ROAD_S, те же судьи",
- "description": "Если job вопроса молчит дольше NEXT_ROAD_S (2 с), а готовый текст облака прошёл тех же судей, что и после отказа job (числа, отрицание, приватность), он озвучивается. Опоздавший job потом молчит. Отказ судей не убивает job.",
- "details": "РЕШЕНИЕ (координатор по П2): механизм переиспользует путь отказа job, нового судьи и новых ключей в settings.DEFAULTS нет. Тест уже на claude/one и красный (4 из 6): tests/test_r_e22_3_cloud_for_late_job.py, ControlledMedia и провод настоящие. МЕСТО: echo_sync/cm_answer.py, рядом с _fast_hand_back (стр. ~697-715). 1) Новый метод `_cloud_for_late_job(self, now)` -> список действий. Условия «опоздал»: `self._fast_running()` и `not self.fast_said` (job ничего не сказал) и `not self.fast_turn` и `self.question_clock is not None` и `now - self.question_clock >= NEXT_ROAD_S` (импорт `from .reserve_text import NEXT_ROAD_S`; `self.fast_handed != self.question_id`). Иначе вернуть []. 2) Тело: поставить `self.cloud_late = self.question_id` (новое поле, начальное значение None в ControlledMedia.__init__ рядом с fast_handed, и сброс в None там же, где сбрасывается fast_handed при новом вопросе). Затем пройти по `self.ledger.history()` так же, как цикл в `_fast_hand_back` (роль assistant, valid, owners == question_id, не в retired_assistants, текст не пуст) и собрать `actions += self._source(earlier)`: это и есть судьи. 3) `_fast_holds(self, tid)` (стр. 627): первой строкой `if self.cloud_late == self.question_id and tid != self.fast_turn: return False`, чтобы `_source` не отбрасывал текст облака. 4) Если actions пусты (судьи отказали или облака ещё нет): `self.cloud_late = None` и вернуть [], job остаётся живым и сам ответит позже (тест test_a_refused_cloud_text_leaves_the_job_alive_and_it_answers). 5) Если actions есть (порция облака опубликована): отпустить job как опоздавший, без новой оценки облака: `self.fast_handed = self.question_id; self.fast_handed_at = self.clock()` и сделать то, что делает путь отказа с job без единого слова (посмотри `_fast_out` и как `fast_lost`/`_fast_hand_back` закрывают бегущий job; если turn у job нет, не вызывать `_fast_out(None)`, а закрыть бегущий запуск тем же способом, что при отказе), чтобы его поздний текст никто не озвучил (test_the_job_that_comes_after_the_cloud_text_does_not_say_it_twice). Вернуть actions. 6) Вызов: в echo_sync/cm_portion.py, `tick`, в цепочке `settled=...or self._fast_tail_due(now) or self._fast_ask() ...` добавить `or self._cloud_for_late_job(now)` сразу после `self._fast_tail_due(now)`: одной строкой. Событие облака отдельно не трогать: после него идёт тик. ТЕСТЫ (affected): tests/test_r_e22_3_cloud_for_late_job.py, все 6 сцен зелёные. Сцена test_a_lead_already_said_does_not_hold_the_cloud_forever проверяет, что вступление «Инфляция —» звучит, но профиль LIVE сцены не включает lead_cue, и вступления нет: это ошибка самой сцены, не кода; в сцене заменить `call(**LIVE)` на `call(**LIVE, lead_cue='on')` (разрешено: old_tests). Остальные старые тесты, названные в keep_green, остаются зелёными. Красный на claude/one 533d32419e5a: прогон verify-rows 47686111156.",
- "testStrategy": "pytest tests/test_r_e22_3_cloud_for_late_job.py - все тесты этих файлов зелёные, пропусков 0; старые тесты, названные в keep_green, остаются зелёными",
- "affected_tests": [
-  "tests/test_r_e22_3_cloud_for_late_job.py"
- ],
- "keep_green": [
-  "tests/test_roads_channel.py",
-  "tests/test_h5_live.py",
-  "tests/test_h2_brain.py",
-  "tests/test_h1_fast_text.py",
-  "tests/test_h3_tempo.py",
-  "tests/test_h4_ear_first.py",
-  "tests/test_h6.py",
-  "tests/test_h7.py",
-  "tests/test_never_silent.py"
- ],
- "old_tests": [
-  {
-   "path": "tests/test_r_e22_3_cloud_for_late_job.py",
-   "how": "в test_a_lead_already_said_does_not_hold_the_cloud_forever заменить call(**LIVE) на call(**LIVE, lead_cue='on'): без lead_cue вступления нет, предусловие сцены не выполняется; остальные сцены не менять"
-  }
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 4,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-E22.3.v1",
+  "source_row": "E22.3",
+  "title": "E22.3: облако отвечает за молчащий job по сроку NEXT_ROAD_S, те же судьи",
+  "description": "Если job вопроса молчит дольше NEXT_ROAD_S (2 с), а готовый текст облака прошёл тех же судей, что и после отказа job (числа, отрицание, приватность), он озвучивается. Опоздавший job потом молчит. Отказ судей не убивает job.",
+  "details": "РЕШЕНИЕ (координатор по П2): механизм переиспользует путь отказа job, нового судьи и новых ключей в settings.DEFAULTS нет. Тест уже на claude/one и красный (4 из 6): tests/test_r_e22_3_cloud_for_late_job.py, ControlledMedia и провод настоящие. МЕСТО: echo_sync/cm_answer.py, рядом с _fast_hand_back (стр. ~697-715). 1) Новый метод `_cloud_for_late_job(self, now)` -> список действий. Условия «опоздал»: `self._fast_running()` и `not self.fast_said` (job ничего не сказал) и `not self.fast_turn` и `self.question_clock is not None` и `now - self.question_clock >= NEXT_ROAD_S` (импорт `from .reserve_text import NEXT_ROAD_S`; `self.fast_handed != self.question_id`). Иначе вернуть []. 2) Тело: поставить `self.cloud_late = self.question_id` (новое поле, начальное значение None в ControlledMedia.__init__ рядом с fast_handed, и сброс в None там же, где сбрасывается fast_handed при новом вопросе). Затем пройти по `self.ledger.history()` так же, как цикл в `_fast_hand_back` (роль assistant, valid, owners == question_id, не в retired_assistants, текст не пуст) и собрать `actions += self._source(earlier)`: это и есть судьи. 3) `_fast_holds(self, tid)` (стр. 627): первой строкой `if self.cloud_late == self.question_id and tid != self.fast_turn: return False`, чтобы `_source` не отбрасывал текст облака. 4) Если actions пусты (судьи отказали или облака ещё нет): `self.cloud_late = None` и вернуть [], job остаётся живым и сам ответит позже (тест test_a_refused_cloud_text_leaves_the_job_alive_and_it_answers). 5) Если actions есть (порция облака опубликована): отпустить job как опоздавший, без новой оценки облака: `self.fast_handed = self.question_id; self.fast_handed_at = self.clock()` и сделать то, что делает путь отказа с job без единого слова (посмотри `_fast_out` и как `fast_lost`/`_fast_hand_back` закрывают бегущий job; если turn у job нет, не вызывать `_fast_out(None)`, а закрыть бегущий запуск тем же способом, что при отказе), чтобы его поздний текст никто не озвучил (test_the_job_that_comes_after_the_cloud_text_does_not_say_it_twice). Вернуть actions. 6) Вызов: в echo_sync/cm_portion.py, `tick`, в цепочке `settled=...or self._fast_tail_due(now) or self._fast_ask() ...` добавить `or self._cloud_for_late_job(now)` сразу после `self._fast_tail_due(now)`: одной строкой. Событие облака отдельно не трогать: после него идёт тик. ТЕСТЫ (affected): tests/test_r_e22_3_cloud_for_late_job.py, все 6 сцен зелёные. Сцена test_a_lead_already_said_does_not_hold_the_cloud_forever проверяет, что вступление «Инфляция —» звучит, но профиль LIVE сцены не включает lead_cue, и вступления нет: это ошибка самой сцены, не кода; в сцене заменить `call(**LIVE)` на `call(**LIVE, lead_cue='on')` (разрешено: old_tests). Остальные старые тесты, названные в keep_green, остаются зелёными. Красный на claude/one 533d32419e5a: прогон verify-rows 47686111156.",
+  "testStrategy": "pytest tests/test_r_e22_3_cloud_for_late_job.py - все тесты этих файлов зелёные, пропусков 0; старые тесты, названные в keep_green, остаются зелёными",
+  "affected_tests": [
+    "tests/test_r_e22_3_cloud_for_late_job.py"
+  ],
+  "keep_green": [
+    "tests/test_roads_channel.py",
+    "tests/test_h5_live.py",
+    "tests/test_h2_brain.py",
+    "tests/test_h1_fast_text.py",
+    "tests/test_h3_tempo.py",
+    "tests/test_h4_ear_first.py",
+    "tests/test_h6.py",
+    "tests/test_h7.py",
+    "tests/test_never_silent.py"
+  ],
+  "old_tests": [
+    {
+      "path": "tests/test_r_e22_3_cloud_for_late_job.py",
+      "how": "в test_a_lead_already_said_does_not_hold_the_cloud_forever заменить call(**LIVE) на call(**LIVE, lead_cue='on'): без lead_cue вступления нет, предусловие сцены не выполняется; остальные сцены не менять"
+    }
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 4,
+  "rejected_sig": "",
+  "status": "deferred",
+  "triage": "exhausted"
 }

@@ -1,66 +1,67 @@
 {
- "card_id": "ROW-U16.v1",
- "source_row": "U16",
- "title": "U16: диапазоны чисел («XIII–XV веках», «1941–1945») читаются всегда, ключ number_ranges удалён",
- "description": "Запись диапазона сопоставляется по значениям двух концов и озвучивается как два конца в каждом звонке; ключа number_ranges нет.",
- "details": "РЕШЕНИЕ (координатор по П2: код диапазонов в силе и проверен tests/test_u16_ranges_said.py 12 из 12, числа в остальных местах читаются всегда; звонок 20261106-111421 (stuck 3->5) требует записанного аудио и разбирается облачным реплеем отдельно, на это строка не ждёт). ПРАВКИ: (1) echo_sync/settings.py: удалить 'number_ranges': 'off' из DEFAULTS, строку pick('number_ranges', ...) и имя 'number_ranges' из кортежа CONTROLLER_KEYS. (2) echo_sync/ru_alignment.py строка 81: RANGES=False -> RANGES=True; echo_sync/speech_text.py строка 16: RANGES = False -> RANGES = True (функции set_ranges оставить: ими пользуются тесты и tools/build_instant_bank.py; комментарии поправить: диапазоны всегда). (3) echo_sync/controlled_host.py: убрать вызовы speech_text.set_ranges(profile_settings['number_ranges']=='on');ru_alignment.set_ranges(...) в строке около 319 (repeat_rule.set_cross_script(...) в той же строке СОХРАНИТЬ), убрать ranges_on (около строки 538) и пятый аргумент ranges_on у voice_key(...) в synthesize (параметр ranges в voice_key оставить со значением по умолчанию True либо убрать вместе с вызовами, но ключ кэша звука не должен смешать старые записи: добавить к ключу ':ranges' всегда), убрать number_ranges=profile_settings.get('number_ranges') из calltrace.open (около строки 604). ТЕСТ: tests/verify/portion/test_v_U16.py (ключа нет; в свежем интерпретаторе RANGES обоих модулей True, значения двух концов засчитываются). Старые тесты, проверявшие ключ и привязку хоста, переписать по old_tests: их проверки «ключ и привязка» заменить проверкой «ключа нет, диапазоны включены». Красный на claude/one 1eb02f0306e7: прогон verify-rows 47685753252 (assert на поведение и на ключ в settings.DEFAULTS).",
- "testStrategy": "pytest tests/verify/portion/test_v_U16.py - все тесты этих файлов зелёные, пропусков 0; старые тесты, названные в keep_green и old_tests, остаются зелёными",
- "affected_tests": [
-  "tests/verify/portion/test_v_U16.py"
- ],
- "keep_green": [
-  "tests/test_u16_ranges_said.py",
-  "tests/test_ru_alignment_ranges.py",
-  "tests/test_u16_s4_positions.py",
-  "tests/test_u16_s5_verdicts.py",
-  "tests/test_u16_s8_speech.py",
-  "tests/test_classifier.py"
- ],
- "old_tests": [
-  {
-   "path": "tests/test_controlled_host_binding_ranges.py",
-   "how": "удалить файл целиком (тесты ключа number_ranges и привязки хоста к нему); замена - tests/verify/portion/test_v_U16.py; если удаление файла невозможно - оставить один тест «ключа нет в settings.DEFAULTS»"
-  },
-  {
-   "path": "tests/test_u16_s8_speech.py",
-   "how": "строка около 51: проверка исходника хоста speech_text.set_ranges(profile_settings['number_ranges']=='on') заменить проверкой, что хост не читает number_ranges; остальное не менять"
-  },
-  {
-   "path": "tests/registry/test_fn_2_06.py",
-   "how": "строки около 64 и 78: head['number_ranges'] == 'off' - ключа в заголовке журнала звонка больше нет; убрать эту часть сравнения, остальное (record_mode, dictation_cycle) оставить"
-  },
-  {
-   "path": "tests/test_u16_ranges_said.py",
-   "how": "фикстура ranges_on (строки 8-12): после теста вернуть set_ranges(True), а не set_ranges(False): значение по умолчанию теперь True"
-  },
-  {
-   "path": "tests/test_ru_alignment_ranges.py",
-   "how": "места, где после теста возвращается set_ranges(False) как «исходное», заменить на set_ranges(True); проверки «диапазон выключен» с явным set_ranges(False) оставить"
-  },
-  {
-   "path": "tests/test_u16_s4_positions.py",
-   "how": "то же: восстановление исходного значения set_ranges(True)"
-  },
-  {
-   "path": "tests/test_u16_s5_verdicts.py",
-   "how": "то же: восстановление исходного значения set_ranges(True)"
-  },
-  {
-   "path": "tests/test_u19_s6_cross.py",
-   "how": "то же: восстановление исходного значения set_ranges(True)"
-  },
-  {
-   "path": "tests/test_u21_s4_atoms_first.py",
-   "how": "то же: восстановление исходного значения set_ranges(True)"
-  }
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 3,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-U16.v1",
+  "source_row": "U16",
+  "title": "U16: диапазоны чисел («XIII–XV веках», «1941–1945») читаются всегда, ключ number_ranges удалён",
+  "description": "Запись диапазона сопоставляется по значениям двух концов и озвучивается как два конца в каждом звонке; ключа number_ranges нет.",
+  "details": "РЕШЕНИЕ (координатор по П2: код диапазонов в силе и проверен tests/test_u16_ranges_said.py 12 из 12, числа в остальных местах читаются всегда; звонок 20261106-111421 (stuck 3->5) требует записанного аудио и разбирается облачным реплеем отдельно, на это строка не ждёт). ПРАВКИ: (1) echo_sync/settings.py: удалить 'number_ranges': 'off' из DEFAULTS, строку pick('number_ranges', ...) и имя 'number_ranges' из кортежа CONTROLLER_KEYS. (2) echo_sync/ru_alignment.py строка 81: RANGES=False -> RANGES=True; echo_sync/speech_text.py строка 16: RANGES = False -> RANGES = True (функции set_ranges оставить: ими пользуются тесты и tools/build_instant_bank.py; комментарии поправить: диапазоны всегда). (3) echo_sync/controlled_host.py: убрать вызовы speech_text.set_ranges(profile_settings['number_ranges']=='on');ru_alignment.set_ranges(...) в строке около 319 (repeat_rule.set_cross_script(...) в той же строке СОХРАНИТЬ), убрать ranges_on (около строки 538) и пятый аргумент ranges_on у voice_key(...) в synthesize (параметр ranges в voice_key оставить со значением по умолчанию True либо убрать вместе с вызовами, но ключ кэша звука не должен смешать старые записи: добавить к ключу ':ranges' всегда), убрать number_ranges=profile_settings.get('number_ranges') из calltrace.open (около строки 604). ТЕСТ: tests/verify/portion/test_v_U16.py (ключа нет; в свежем интерпретаторе RANGES обоих модулей True, значения двух концов засчитываются). Старые тесты, проверявшие ключ и привязку хоста, переписать по old_tests: их проверки «ключ и привязка» заменить проверкой «ключа нет, диапазоны включены». Красный на claude/one 1eb02f0306e7: прогон verify-rows 47685753252 (assert на поведение и на ключ в settings.DEFAULTS).",
+  "testStrategy": "pytest tests/verify/portion/test_v_U16.py - все тесты этих файлов зелёные, пропусков 0; старые тесты, названные в keep_green и old_tests, остаются зелёными",
+  "affected_tests": [
+    "tests/verify/portion/test_v_U16.py"
+  ],
+  "keep_green": [
+    "tests/test_u16_ranges_said.py",
+    "tests/test_ru_alignment_ranges.py",
+    "tests/test_u16_s4_positions.py",
+    "tests/test_u16_s5_verdicts.py",
+    "tests/test_u16_s8_speech.py",
+    "tests/test_classifier.py"
+  ],
+  "old_tests": [
+    {
+      "path": "tests/test_controlled_host_binding_ranges.py",
+      "how": "удалить файл целиком (тесты ключа number_ranges и привязки хоста к нему); замена - tests/verify/portion/test_v_U16.py; если удаление файла невозможно - оставить один тест «ключа нет в settings.DEFAULTS»"
+    },
+    {
+      "path": "tests/test_u16_s8_speech.py",
+      "how": "строка около 51: проверка исходника хоста speech_text.set_ranges(profile_settings['number_ranges']=='on') заменить проверкой, что хост не читает number_ranges; остальное не менять"
+    },
+    {
+      "path": "tests/registry/test_fn_2_06.py",
+      "how": "строки около 64 и 78: head['number_ranges'] == 'off' - ключа в заголовке журнала звонка больше нет; убрать эту часть сравнения, остальное (record_mode, dictation_cycle) оставить"
+    },
+    {
+      "path": "tests/test_u16_ranges_said.py",
+      "how": "фикстура ranges_on (строки 8-12): после теста вернуть set_ranges(True), а не set_ranges(False): значение по умолчанию теперь True"
+    },
+    {
+      "path": "tests/test_ru_alignment_ranges.py",
+      "how": "места, где после теста возвращается set_ranges(False) как «исходное», заменить на set_ranges(True); проверки «диапазон выключен» с явным set_ranges(False) оставить"
+    },
+    {
+      "path": "tests/test_u16_s4_positions.py",
+      "how": "то же: восстановление исходного значения set_ranges(True)"
+    },
+    {
+      "path": "tests/test_u16_s5_verdicts.py",
+      "how": "то же: восстановление исходного значения set_ranges(True)"
+    },
+    {
+      "path": "tests/test_u19_s6_cross.py",
+      "how": "то же: восстановление исходного значения set_ranges(True)"
+    },
+    {
+      "path": "tests/test_u21_s4_atoms_first.py",
+      "how": "то же: восстановление исходного значения set_ranges(True)"
+    }
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 3,
+  "rejected_sig": "",
+  "status": "deferred",
+  "triage": "exhausted"
 }

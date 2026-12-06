@@ -1,34 +1,35 @@
 {
- "card_id": "ROW-E43.v1",
- "source_row": "E43",
- "title": "E43: решение слушателю не позже 8 с от конца речи при позднем final и двух молчащих job",
- "description": "Поздний final, первый job молчит, второй job молчит: слушателю говорят (подсказка или честное сообщение) не позже 8 с от конца речи, сейчас 13,9 с.",
- "details": "ТЕСТ: tests/verify/answer/test_v_E43.py (красный: '13.9 s from the end of the speech (limit 8.0 s)'). Это та же сцена, что strict xfail test_e43_late_final_and_two_silent_jobs_the_listener_is_told_within_eight_seconds_of_the_end_of_speech в tests/test_w3_replays.py. ПРИЧИНА (две части). (1) echo_sync/fast_text.py: второй job (после отказа первого по 'first_text') получает полный FIRST_TEXT_S (проверка `now - job.started >= FIRST_TEXT_S`, около строки 1561, и такая же у spare около 1787). Срок второго job считать от конца речи вопроса: first_text_s второго job = min(FIRST_TEXT_S, max(1.5, 8.0 - прошло_с_конца_речи)); первый job не менять. (2) echo_sync/cm_speech.py, `_answer_watchdog` (около строки 114): когда оба job вопроса уже кончились без текста и у облака ничего нет, ожидание `wait` (ANSWER_WAIT_SECONDS=8) отсчитывается от конца второго job; нужно, чтобы решение слушателю (выход `answer_timeout` / голосовая диагностика) приходило не позже HOLD_BOUNDS-предела 8,0 с от конца речи вопроса: since = max(start, life) не позже, а wait = min(wait, max(0, 8.0 - (now - конец_речи))) только для вопроса, у которого оба job отказали. Конец речи брать из того, что уже знает контроллер (tempo_ended / ledger end). Новых флагов и ключей в settings.DEFAULTS не заводить, констант-таблицу HOLD_BOUNDS не ломать. Решение координатора (П2): порог 8 с из строки E43, не 13,9. СТАРЫЙ ТЕСТ: в tests/test_w3_replays.py снять декоратор xfail со теста test_e43_late_final_and_two_silent_jobs_the_listener_is_told_within_eight_seconds_of_the_end_of_speech (тело теста не менять). Старые тесты должны остаться зелёными: tests/test_h6.py (в т.ч. строка 978: сумма констант), tests/test_h7.py, tests/test_h5_live.py, tests/test_w8_silence.py, tests/verify/answer/test_v_E43_1.py. Красный на claude/one 533d32419e5a: прогон verify-rows 47686696480.",
- "testStrategy": "pytest tests/verify/answer/test_v_E43.py tests/test_w3_replays.py - все тесты этих файлов зелёные, пропусков 0; keep_green остаются зелёными",
- "affected_tests": [
-  "tests/verify/answer/test_v_E43.py",
-  "tests/test_w3_replays.py"
- ],
- "keep_green": [
-  "tests/test_h6.py",
-  "tests/test_h7.py",
-  "tests/test_h5_live.py",
-  "tests/test_w8_silence.py",
-  "tests/verify/answer/test_v_E43_1.py"
- ],
- "old_tests": [
-  {
-   "path": "tests/test_w3_replays.py",
-   "how": "У теста test_e43_late_final_and_two_silent_jobs_the_listener_is_told_within_eight_seconds_of_the_end_of_speech удалить только декоратор @pytest.mark.xfail(strict=True, reason=...) (одна строка перед def); тело теста и остальные тесты файла без изменений."
-  }
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 1,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-E43.v1",
+  "source_row": "E43",
+  "title": "E43: решение слушателю не позже 8 с от конца речи при позднем final и двух молчащих job",
+  "description": "Поздний final, первый job молчит, второй job молчит: слушателю говорят (подсказка или честное сообщение) не позже 8 с от конца речи, сейчас 13,9 с.",
+  "details": "ТЕСТ: tests/verify/answer/test_v_E43.py (красный: '13.9 s from the end of the speech (limit 8.0 s)'). Это та же сцена, что strict xfail test_e43_late_final_and_two_silent_jobs_the_listener_is_told_within_eight_seconds_of_the_end_of_speech в tests/test_w3_replays.py. ПРИЧИНА (две части). (1) echo_sync/fast_text.py: второй job (после отказа первого по 'first_text') получает полный FIRST_TEXT_S (проверка `now - job.started >= FIRST_TEXT_S`, около строки 1561, и такая же у spare около 1787). Срок второго job считать от конца речи вопроса: first_text_s второго job = min(FIRST_TEXT_S, max(1.5, 8.0 - прошло_с_конца_речи)); первый job не менять. (2) echo_sync/cm_speech.py, `_answer_watchdog` (около строки 114): когда оба job вопроса уже кончились без текста и у облака ничего нет, ожидание `wait` (ANSWER_WAIT_SECONDS=8) отсчитывается от конца второго job; нужно, чтобы решение слушателю (выход `answer_timeout` / голосовая диагностика) приходило не позже HOLD_BOUNDS-предела 8,0 с от конца речи вопроса: since = max(start, life) не позже, а wait = min(wait, max(0, 8.0 - (now - конец_речи))) только для вопроса, у которого оба job отказали. Конец речи брать из того, что уже знает контроллер (tempo_ended / ledger end). Новых флагов и ключей в settings.DEFAULTS не заводить, констант-таблицу HOLD_BOUNDS не ломать. Решение координатора (П2): порог 8 с из строки E43, не 13,9. СТАРЫЙ ТЕСТ: в tests/test_w3_replays.py снять декоратор xfail со теста test_e43_late_final_and_two_silent_jobs_the_listener_is_told_within_eight_seconds_of_the_end_of_speech (тело теста не менять). Старые тесты должны остаться зелёными: tests/test_h6.py (в т.ч. строка 978: сумма констант), tests/test_h7.py, tests/test_h5_live.py, tests/test_w8_silence.py, tests/verify/answer/test_v_E43_1.py. Красный на claude/one 533d32419e5a: прогон verify-rows 47686696480.",
+  "testStrategy": "pytest tests/verify/answer/test_v_E43.py tests/test_w3_replays.py - все тесты этих файлов зелёные, пропусков 0; keep_green остаются зелёными",
+  "affected_tests": [
+    "tests/verify/answer/test_v_E43.py",
+    "tests/test_w3_replays.py"
+  ],
+  "keep_green": [
+    "tests/test_h6.py",
+    "tests/test_h7.py",
+    "tests/test_h5_live.py",
+    "tests/test_w8_silence.py",
+    "tests/verify/answer/test_v_E43_1.py"
+  ],
+  "old_tests": [
+    {
+      "path": "tests/test_w3_replays.py",
+      "how": "У теста test_e43_late_final_and_two_silent_jobs_the_listener_is_told_within_eight_seconds_of_the_end_of_speech удалить только декоратор @pytest.mark.xfail(strict=True, reason=...) (одна строка перед def); тело теста и остальные тесты файла без изменений."
+    }
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 1,
+  "rejected_sig": "",
+  "status": "deferred",
+  "triage": "exhausted"
 }

@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-E882.v2",
- "source_row": "E882",
- "title": "E882: поправка по смыслу в суде фразы (utterance_judge.remark_form)",
- "description": "Поправка ответа узнаётся по смыслу реплики, а не по целой фразе из списка: «нет-нет, ты сказал неправильно» и одинокое «неправильно» над ждущей порцией презентации.",
- "details": "РЕШЕНИЕ (координатор по П2). Реплика после ответа, вопроса викторины или над ждущей порцией презентации есть поправка, если она обращена к только что услышанному и отрицательно оценивает его верность: отрицание («не», «нет», приставка не-) вместе с оценкой верности (правильный, верный, точный, правда, ошибка, прав), в любой форме слова и порядке слов («ты сказал неправильно», «неверно это», «это совсем не так»). Определять через морфологию (лемма, как _readings в user_intents/classifier), а не регулярным выражением по всей фразе. Одинокое «неправильно» при ждущей порции или свежем ответе тоже поправка (слушатель только что слышал ответ). МЕСТО: echo_sync/utterance_judge.py, remark_form и remark_ruling (OBJECTION_FORMS заменить суждением по смыслу) и echo_sync/cm_kind.py, _rule_remark_form; если базовый вердикт этих фраз имеет причину вне REMARK_REASONS, расширить множество причин. ВАЖНО: функцию user_intents.disagreement и analyze для голого «Неправильно» НЕ менять: tests/test_w1f_intents.py::test_reported_speech_a_bare_no_and_talk_to_oneself_are_no_objection (случай «Неправильно» с порцией «Да, на сфере») держит analyze; поправка делается только в правиле суда ControlledMedia. Нужно, чтобы не сломались tests/test_w1f_intents.py, tests/test_one_u108_silence.py. ТЕСТ: tests/verify/kind_a/test_v_E882.py, красные здесь: «нет-нет, ты сказал неправильно» (после ответа и после викторины) и «неправильно» над презентацией. Тесты не меняй. Красный на claude/one 1fa0169ad98b: прогон verify-rows 47679962420.",
- "testStrategy": "pytest tests/verify/kind_a/test_v_E882.py - все тесты этих файлов зелёные, пропусков 0; старые тесты, названные в details, остаются зелёными",
- "affected_tests": [
-  "tests/verify/kind_a/test_v_E882.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 3,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-E882.v2",
+  "source_row": "E882",
+  "title": "E882: поправка по смыслу в суде фразы (utterance_judge.remark_form)",
+  "description": "Поправка ответа узнаётся по смыслу реплики, а не по целой фразе из списка: «нет-нет, ты сказал неправильно» и одинокое «неправильно» над ждущей порцией презентации.",
+  "details": "РЕШЕНИЕ (координатор по П2). Реплика после ответа, вопроса викторины или над ждущей порцией презентации есть поправка, если она обращена к только что услышанному и отрицательно оценивает его верность: отрицание («не», «нет», приставка не-) вместе с оценкой верности (правильный, верный, точный, правда, ошибка, прав), в любой форме слова и порядке слов («ты сказал неправильно», «неверно это», «это совсем не так»). Определять через морфологию (лемма, как _readings в user_intents/classifier), а не регулярным выражением по всей фразе. Одинокое «неправильно» при ждущей порции или свежем ответе тоже поправка (слушатель только что слышал ответ). МЕСТО: echo_sync/utterance_judge.py, remark_form и remark_ruling (OBJECTION_FORMS заменить суждением по смыслу) и echo_sync/cm_kind.py, _rule_remark_form; если базовый вердикт этих фраз имеет причину вне REMARK_REASONS, расширить множество причин. ВАЖНО: функцию user_intents.disagreement и analyze для голого «Неправильно» НЕ менять: tests/test_w1f_intents.py::test_reported_speech_a_bare_no_and_talk_to_oneself_are_no_objection (случай «Неправильно» с порцией «Да, на сфере») держит analyze; поправка делается только в правиле суда ControlledMedia. Нужно, чтобы не сломались tests/test_w1f_intents.py, tests/test_one_u108_silence.py. ТЕСТ: tests/verify/kind_a/test_v_E882.py, красные здесь: «нет-нет, ты сказал неправильно» (после ответа и после викторины) и «неправильно» над презентацией. Тесты не меняй. Красный на claude/one 1fa0169ad98b: прогон verify-rows 47679962420.",
+  "testStrategy": "pytest tests/verify/kind_a/test_v_E882.py - все тесты этих файлов зелёные, пропусков 0; старые тесты, названные в details, остаются зелёными",
+  "affected_tests": [
+    "tests/verify/kind_a/test_v_E882.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 3,
+  "rejected_sig": "",
+  "status": "deferred",
+  "triage": "exhausted"
 }

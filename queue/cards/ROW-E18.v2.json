@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-E18.v2",
- "source_row": "E18",
- "title": "E18: правка кода по готовому охранному тесту test_v_E18.py",
- "description": "Строка E18: реплика «почему...» после ответа доходит до задачи вовремя, возражение без числа не гасит старый план.",
- "details": "Тест строки - готовый tests/verify/question/test_v_E18.py. На вершине claude/one 1fa0169a (verify-rows 47678022096): прошло 5, упало 4. Причина А (тесты [why] и test_the_job_of_a_clarification_sees_the_exchange_it_clarifies, «request 1 was never made»): реплики «А почему так», «А почему именно так» кончаются на слове «так», echo_sync/classifier.py, функция open_tail (около строк 132-139), считает такой конец открытым хвостом (слово «так» входит в CONJUNCTIONS из echo_sync/textutil.py и не входит в QUESTION_WORDS), и ControlledMedia держит запрос FAST_TAIL_SECONDS (1,5 с; echo_sync/cm_answer.py _fast_tail_waits, cm_question.py _fast_release), пока тест уже читает rig.fake.runs. Нужно: законченный вопрос «почему / зачем / отчего / как» + «(именно) так» в конце - не открытый хвост, запрос уходит в задачу сразу; «так как», «потому что», «разве не так» и прочие пары из tests/test_open_tail_pairs.py и tests/test_h6.py (около строк 530-538 и 643-646) остаются открытым хвостом, как сейчас. Затем проверь, что реплика после этого доходит до задачи дословно и курсор плана не двигается; если после снятия хвоста запрос всё ещё не уходит, найди следующий шаг по цепочке cm_kind.py (_hesitates, _follows_on, _open_to_the_cloud) и classifier._decide (short follow-up, followup.is_followup strict) и почини его, не ломая tests/test_short_followups.py и tests/test_context_followup.py. Причина Б (тест [objection]): echo_sync/fast_text.py, функция revises (около строк 944-958), при disputed=True (возражение, ControlledMedia._fast_took_back в cm_answer.py около 723) помечает старую запись статусом revised, потому что число старого ответа (10 000) пропало, а в ответе-объяснении чисел нет. Нужно: возражение, на которое задача ответила объяснением без нового числа, старую запись плана не гасит (старый план остаётся в истории как был); замена, где появилось другое число, гасит как раньше; ветка «число ушло и не осталось» для сомнения без disputed (tests/test_h2_brain.py около строк 1432-1438) не меняется. Правь только код продукта; тест, помощники тестов и любые старые тесты не меняй; если для зелёного теста придётся менять старый тест вне tests/verify - остановись и опиши какой.",
- "testStrategy": "pytest tests/verify/question/test_v_E18.py - все тесты файла зелёные, пропусков 0",
- "affected_tests": [
-  "tests/verify/question/test_v_E18.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 1,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-E18.v2",
+  "source_row": "E18",
+  "title": "E18: правка кода по готовому охранному тесту test_v_E18.py",
+  "description": "Строка E18: реплика «почему...» после ответа доходит до задачи вовремя, возражение без числа не гасит старый план.",
+  "details": "Тест строки - готовый tests/verify/question/test_v_E18.py. На вершине claude/one 1fa0169a (verify-rows 47678022096): прошло 5, упало 4. Причина А (тесты [why] и test_the_job_of_a_clarification_sees_the_exchange_it_clarifies, «request 1 was never made»): реплики «А почему так», «А почему именно так» кончаются на слове «так», echo_sync/classifier.py, функция open_tail (около строк 132-139), считает такой конец открытым хвостом (слово «так» входит в CONJUNCTIONS из echo_sync/textutil.py и не входит в QUESTION_WORDS), и ControlledMedia держит запрос FAST_TAIL_SECONDS (1,5 с; echo_sync/cm_answer.py _fast_tail_waits, cm_question.py _fast_release), пока тест уже читает rig.fake.runs. Нужно: законченный вопрос «почему / зачем / отчего / как» + «(именно) так» в конце - не открытый хвост, запрос уходит в задачу сразу; «так как», «потому что», «разве не так» и прочие пары из tests/test_open_tail_pairs.py и tests/test_h6.py (около строк 530-538 и 643-646) остаются открытым хвостом, как сейчас. Затем проверь, что реплика после этого доходит до задачи дословно и курсор плана не двигается; если после снятия хвоста запрос всё ещё не уходит, найди следующий шаг по цепочке cm_kind.py (_hesitates, _follows_on, _open_to_the_cloud) и classifier._decide (short follow-up, followup.is_followup strict) и почини его, не ломая tests/test_short_followups.py и tests/test_context_followup.py. Причина Б (тест [objection]): echo_sync/fast_text.py, функция revises (около строк 944-958), при disputed=True (возражение, ControlledMedia._fast_took_back в cm_answer.py около 723) помечает старую запись статусом revised, потому что число старого ответа (10 000) пропало, а в ответе-объяснении чисел нет. Нужно: возражение, на которое задача ответила объяснением без нового числа, старую запись плана не гасит (старый план остаётся в истории как был); замена, где появилось другое число, гасит как раньше; ветка «число ушло и не осталось» для сомнения без disputed (tests/test_h2_brain.py около строк 1432-1438) не меняется. Правь только код продукта; тест, помощники тестов и любые старые тесты не меняй; если для зелёного теста придётся менять старый тест вне tests/verify - остановись и опиши какой.",
+  "testStrategy": "pytest tests/verify/question/test_v_E18.py - все тесты файла зелёные, пропусков 0",
+  "affected_tests": [
+    "tests/verify/question/test_v_E18.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 1,
+  "rejected_sig": "",
+  "status": "deferred",
+  "triage": "exhausted"
 }

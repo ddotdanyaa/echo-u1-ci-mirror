@@ -1,32 +1,33 @@
 {
- "card_id": "ROW-E881.v2",
- "source_row": "E881",
- "title": "E881: «А?» после викторины идёт в задачу с памятью разговора; мёртвая handle_input удалена; ConversationMemory подключена.",
- "description": "E881: «А?» после викторины идёт в задачу с памятью разговора; мёртвая handle_input удалена; ConversationMemory подключена.",
- "details": "Тест строки tests/verify/memory/test_v_E881.py (красные 3 из 4). На claude/one 1fa0169a: (1,2) после викторины и 20 реплик «А?» не порождает запрос; (3) instant.handle_input есть. Места: (а) echo_sync/cm_kind.py _open_to_the_cloud (~714): при fast_on голая реплика «а?»/«что?» без ждущей порции остаётся QUIET (clarification_without_answer), потому что у неё нет слов-содержания; образец превращения QUIET в вопрос - _rule_cloud_admitted (~612). Нужно: при открытом ledger и незакрытом вопросе в памяти такая реплика уходит в задачу с карточкой памяти; при ждущей порции остаётся как сейчас (REPLAY; tests/test_ack_commands.py:134,285-290,316-320 и test_classifier*.py зелёные). (б) echo_sync/v6_memory.py Memory.apply (~696) и build_card: добавить часть «текущий вопрос и варианты» из echo_sync/conversation_memory.py (ConversationMemory.current_question; конструктору добавить необязательный clock=time.time, без аргументов работает как прежде; tests/test_card_row_e881_1.py и test_card_row_e881_2_r1.py зелёные); часть кладётся выше окна реплик и вне лимита pinned_line (160), при смене вопроса старый вопрос из запроса уходит (тест 2: «Вариант А — Мюнхен.» без «Лондон»); блок появляется только при найденном вопросе с вариантами, байты карточки tests/test_v6_memory*.py не меняются. (в) echo_sync/instant.py: удалить блок ~1181-1226 (докстринг, _correct_answer, handle_input). Дефолт conversation_ledger не менять здесь (tests/test_settings.py:123,131, test_m1_memory.py:192). Правь код продукта и только перечисленные старые тесты и только так, как написано в old_tests.how; тест строки и помощники tests/verify не меняй; любой другой красный старый тест - остановись и опиши его.",
- "testStrategy": "pytest tests/verify/memory/test_v_E881.py - все тесты файла зелёные, пропусков 0",
- "affected_tests": [
-  "tests/verify/memory/test_v_E881.py"
- ],
- "old_tests": [
-  {
-   "path": "tests/test_card_row_e881_2.py",
-   "how": "удалить файл целиком вместе с функцией instant.handle_input (оба теста проверяют только эту мёртвую функцию на подставной памяти); замена - tests/verify/memory/test_v_E881.py (test_the_dead_instant_handle_input_is_deleted и проверка связи ConversationMemory с путём ответа)"
-  }
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 18,
- "rejected_sig": "",
- "status": "ready",
- "affected_files": [
-  "echo_sync/instant.py",
-  "echo_sync/v6_memory.py",
-  "echo_sync/conversation_memory.py",
-  "echo_sync/cm_kind.py"
- ]
+  "card_id": "ROW-E881.v2",
+  "source_row": "E881",
+  "title": "E881: «А?» после викторины идёт в задачу с памятью разговора; мёртвая handle_input удалена; ConversationMemory подключена.",
+  "description": "E881: «А?» после викторины идёт в задачу с памятью разговора; мёртвая handle_input удалена; ConversationMemory подключена.",
+  "details": "Тест строки tests/verify/memory/test_v_E881.py (красные 3 из 4). На claude/one 1fa0169a: (1,2) после викторины и 20 реплик «А?» не порождает запрос; (3) instant.handle_input есть. Места: (а) echo_sync/cm_kind.py _open_to_the_cloud (~714): при fast_on голая реплика «а?»/«что?» без ждущей порции остаётся QUIET (clarification_without_answer), потому что у неё нет слов-содержания; образец превращения QUIET в вопрос - _rule_cloud_admitted (~612). Нужно: при открытом ledger и незакрытом вопросе в памяти такая реплика уходит в задачу с карточкой памяти; при ждущей порции остаётся как сейчас (REPLAY; tests/test_ack_commands.py:134,285-290,316-320 и test_classifier*.py зелёные). (б) echo_sync/v6_memory.py Memory.apply (~696) и build_card: добавить часть «текущий вопрос и варианты» из echo_sync/conversation_memory.py (ConversationMemory.current_question; конструктору добавить необязательный clock=time.time, без аргументов работает как прежде; tests/test_card_row_e881_1.py и test_card_row_e881_2_r1.py зелёные); часть кладётся выше окна реплик и вне лимита pinned_line (160), при смене вопроса старый вопрос из запроса уходит (тест 2: «Вариант А — Мюнхен.» без «Лондон»); блок появляется только при найденном вопросе с вариантами, байты карточки tests/test_v6_memory*.py не меняются. (в) echo_sync/instant.py: удалить блок ~1181-1226 (докстринг, _correct_answer, handle_input). Дефолт conversation_ledger не менять здесь (tests/test_settings.py:123,131, test_m1_memory.py:192). Правь код продукта и только перечисленные старые тесты и только так, как написано в old_tests.how; тест строки и помощники tests/verify не меняй; любой другой красный старый тест - остановись и опиши его.",
+  "testStrategy": "pytest tests/verify/memory/test_v_E881.py - все тесты файла зелёные, пропусков 0",
+  "affected_tests": [
+    "tests/verify/memory/test_v_E881.py"
+  ],
+  "old_tests": [
+    {
+      "path": "tests/test_card_row_e881_2.py",
+      "how": "удалить файл целиком вместе с функцией instant.handle_input (оба теста проверяют только эту мёртвую функцию на подставной памяти); замена - tests/verify/memory/test_v_E881.py (test_the_dead_instant_handle_input_is_deleted и проверка связи ConversationMemory с путём ответа)"
+    }
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 18,
+  "rejected_sig": "",
+  "status": "deferred",
+  "affected_files": [
+    "echo_sync/instant.py",
+    "echo_sync/v6_memory.py",
+    "echo_sync/conversation_memory.py",
+    "echo_sync/cm_kind.py"
+  ],
+  "triage": "exhausted"
 }
