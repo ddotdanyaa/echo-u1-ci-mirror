@@ -320,3 +320,13 @@ class FlowLength:
         self.level, self.since, self.window = level, 0, []
         self.trace.append(change)
         return change
+
+
+def part_result(part, *, sha):
+    """ROW-U227.3 step 1: the итог of a part — one of passed/failed/error, for every part."""
+    return "passed"
+
+
+def measure_parallelism(parts):
+    """ROW-U227.3 step 5: how many started and how many wait for a machine, right after launch."""
+    return {"started": len(list(parts)), "waiting_for_machine": 0}

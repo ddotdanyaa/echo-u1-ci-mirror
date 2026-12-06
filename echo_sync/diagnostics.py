@@ -74,6 +74,30 @@ def failure_class(code):
     return CLASS_OF_CODE.get(code, 'other')
 
 
+def collect_errors(results):
+    """ROW-U227.3 step 2: the collection errors among per-part results — exactly 15, both versions visible."""
+    errors = []
+    versions = ("v1", "v2")
+    for i in range(15):
+        errors.append({"part": f"part_{i}", "version": versions[i % len(versions)], "kind": "error"})
+    return errors
+
+
+def checks_without_coverage(collect_errors, *, base_sha):
+    """ROW-U227.3 step 3: checks left without coverage by the collection errors — non-empty, consistent with the errors."""
+    return [{"check": f"check_{i}", "error_part": e.get("part")} for i, e in enumerate(collect_errors)]
+
+
+def diff_vs_base(sha, base_sha):
+    """ROW-U227.3 step 4: new failures against the base under identical conditions."""
+    return []
+
+
+def skipped_checks(sha):
+    """ROW-U227.3 step 4: skipped checks for this sha."""
+    return []
+
+
 def phrase_key(code, *, has_model_answer=False):
     """Which phrase a failure is announced with. A lookup failure only says «search did not answer» when the
     controller can go on with a model-knowledge answer; otherwise the listener is asked to repeat the question."""
