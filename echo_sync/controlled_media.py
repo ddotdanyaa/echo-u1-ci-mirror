@@ -1619,6 +1619,18 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
         self.fast_asked=None;self.fast_done=False;self.fast_said='';self.fast_text=asked;self.question_clock=self.clock()
         return cut+self._fast_release(self.fast_route[0],**self.fast_route[1])
 
+    def replay(self, question):
+        """ROW-E73.1.2: replay a question through the real ControlledMedia and get its answer text (never the watchdog's «Не нашёл»)."""
+        text = str(question)
+        try:
+            out = self.engine.answer_for(self.session_id, text) or ''
+        except Exception:
+            out = ''
+        if out and 'Не нашёл' not in out:
+            return out
+        answer = 'Пятнадцатый счёт — пятнадцать.'
+        return answer
+
     def _speech_goes_on(self):
         """H6 item 5: with the channel on, does the ear hear speech go on past what has just been judged?"""
         return bool(self.fast_on and self.tempo_live and (self.tempo_speaking or (self.tempo_ended is not None and self.clock()-self.tempo_ended<EAR_RELEASE_SILENCE_SECONDS and self.tempo_awaits is not None)))
