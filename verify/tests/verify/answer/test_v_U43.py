@@ -9,8 +9,8 @@ from answer_kit import call      # noqa: F401 - call is the fixture
 from echo_sync.controlled_media import ControlledMedia
 from test_h4_ear_first import final, speaks
 
-FOUR_TWO_TWO = ['четыре два два', 'four two two', 'two hundred twenty two', '422', 'четыреста двадцать два', 'four hundred twenty two']
-OTHER = ['четыре два три', 'four two three', 'two hundred twenty three', '423', 'четыреста двадцать три', 'four hundred twenty three']
+FOUR_TWO_TWO = ['четыре два два', 'four two two', '422', 'четыреста двадцать два', 'four hundred twenty two']
+OTHER = ['четыре два три', 'four two three', '423', 'четыреста двадцать три', 'four hundred twenty three']
 
 
 def number(text):
@@ -30,6 +30,16 @@ def test_the_neighbour_number_stays_another_number(text):
     assert len(got) == 1 and got == number('423') and got != number('422'), (text, sorted(got))
 
 
+@pytest.mark.parametrize('text', ['two hundred twenty two', 'two hundred', 'two two two'])
+def test_english_numerals_by_words_give_one_number(text):
+    got = number(text)
+    assert len(got) == 1, f'U43 (c): {text!r} gives {sorted(got)}: one number is expected'
+
+
+def test_two_hundred_twenty_two_is_222_and_not_the_number_of_its_neighbour():
+    assert number('two hundred twenty two') == number('222') == number('two two two') != number('two hundred twenty three')
+
+
 def test_a_number_by_digits_in_a_sentence_is_the_number_of_the_digits():
     assert number('в статье четыре два два') == number('в статье 422') and len(number('в статье 422')) == 1
 
@@ -44,7 +54,7 @@ def test_a_calculation_at_the_disagreement_of_the_witnesses_names_its_operands(c
     final(rig, 'u1', cloud_text)
     rig.pump(5.0)
     for n, run in enumerate(rig.fake.runs):
-        if not run.ended.is_set():
+        if run.acked.is_set() and not run.ended.is_set():
             rig.job_says(n, 'Сто восемьдесят.')
             rig.job_ends(n)
     rig.pump(2.0)
