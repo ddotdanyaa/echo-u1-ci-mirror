@@ -32,13 +32,52 @@ tidy() { LC_ALL=C comm -13 <(printf '%s\n' "$1") <(git status --porcelain -uall 
 fast_start() {
   PB=; slow_args
   [ -s "$W/slow.args" ] && git worktree add -q --detach "$W/base" HEAD && PB=worktree
+  python -m pip install -q --disable-pip-version-check vulture > "$W/vulture_pip.txt" 2>&1 & VPID=$!
   echo "быстрые тесты: база ${PB:-нет}, исключено медленных: $(grep -c . "$W/slow.args" 2>/dev/null)"
+}
+
+# ворота заглушек (проверка приёмки 06.12, U1/05_WORK/ACCEPT_CHECK_0612.md: в 9 из 9 строк станок влил код, который продукт
+# не вызывает, повторные объявления функций и подгонку под имя теста). Готовые инструменты: vulture (неиспользуемый код;
+# тесты не в счёт - код, который зовут только тесты, тоже находка), ruff F811 (повторное объявление) и TID251 (код продукта
+# не смотрит, кто его вызвал). Считаются только новые находки: те же проверки на базе вычитаются, номера строк не сравниваются.
+# _rule_* вызываются по имени (cm_kind.py: getattr(self,'_rule_'+name)) - vulture их не видит, поэтому в исключениях.
+BANNED='{"sys._getframe" = {msg = "код продукта не смотрит, кто его вызвал"}, "inspect.stack" = {msg = "код продукта не смотрит, кто его вызвал"}, "inspect.currentframe" = {msg = "код продукта не смотрит, кто его вызвал"}}'
+prod_py() { git ls-files -co --exclude-standard -- '*.py' | grep -v -E '(^|/)tests?/|(^|/)test_[^/]*\.py$|(^|/)conftest\.py$|^\.aider'; }
+stub_find() {
+  (cd "$1" && prod_py > "$W/prod.lst" && {
+     xargs -r -d '\n' python -m vulture --min-confidence 60 --ignore-names '_rule_*' < "$W/prod.lst" 2>/dev/null | sed -E 's/:[0-9]+: /: /; s/ \([0-9]+% confidence\)$//'
+     xargs -r -d '\n' python -m ruff check --no-cache --output-format concise --select F811,TID251 --config "lint.flake8-tidy-imports.banned-api = $BANNED" < "$W/prod.lst" 2>/dev/null | grep -E ': (F811|TID251) ' | sed -E 's/:[0-9]+:[0-9]+: /: /; s/line [0-9]+/line N/'
+  }) | LC_ALL=C sort -u
+}
+stub_check() {
+  [ -n "${PB:-}" ] || { echo "заглушки: пропуск (базы нет)"; return 0; }
+  wait "${VPID:-0}" 2>/dev/null; python -m vulture --version > /dev/null 2>&1 || { echo "заглушки: пропуск (vulture не встал)"; tail -n 3 "$W/vulture_pip.txt"; return 0; }
+  local st0
+  stub_find "$W/base" > "$W/stub0.txt"; stub_find . > "$W/stub1.txt"
+  LC_ALL=C comm -13 "$W/stub0.txt" "$W/stub1.txt" > "$W/stubnew.txt"
+  [ -s "$W/stubnew.txt" ] || { echo "заглушки: новых нет (база $(grep -c . "$W/stub0.txt"), правка $(grep -c . "$W/stub1.txt"))"; return 0; }
+  echo "card:stub_code $(grep -c . "$W/stubnew.txt")"; head -n 20 "$W/stubnew.txt"
+  [ "$SECONDS" -lt 2400 ] || { echo "card:stub_code_no_time"; rc=10; return 1; }
+  { echo "Проверка нашла в твоей правке код-заглушку:"; head -n 30 "$W/stubnew.txt"
+    echo "unused - этот код вызывают только тесты, продукт его не использует. Подключи его там, где продукт принимает решение"
+    echo "(ControlledMedia, хост, движок), или удали, если он не нужен. F811 - функция объявлена второй раз: оставь одну."
+    echo "TID251 - код продукта не должен смотреть, кто его вызвал. Тест карточки должен остаться зелёным; тесты и conftest.py не меняй."; } > "$W/fixstub.txt"
+  printf '%s\n' "${TF[@]}" > "$W/tf.ids"
+  mapfile -t ED < <(git status --porcelain -uall | cut -c4- | grep -E '\.py$' | grep -v -E '(^|/)tests?/')
+  timeout 600 aider "${AOPT[@]}" "${EXTRA[@]}" --auto-test --test-cmd "python -m pytest -x -q -p no:cacheprovider --continue-on-collection-errors @$W/tf.ids" --message-file "$W/fixstub.txt" "${RO[@]}" "${CODE[@]}" "${ED[@]}" || echo "aider rc=$?"
+  rm -rf .aider* 2>/dev/null; st0=$(git status --porcelain -uall | LC_ALL=C sort)
+  timeout 300 "${PYT[@]}" @"$W/tf.ids" > "$W/tfafter.txt" 2>&1 || { echo "card:stub_fix_broke_card_test"; tail -n 5 "$W/tfafter.txt"; tidy "$st0"; rc=10; return 1; }
+  tidy "$st0"
+  stub_find . > "$W/stub2.txt"; LC_ALL=C comm -13 "$W/stub0.txt" "$W/stub2.txt" > "$W/stubnew.txt"
+  [ -s "$W/stubnew.txt" ] || { echo "заглушки: исправлено"; return 0; }
+  echo "card:stub_code_after_fix $(grep -c . "$W/stubnew.txt")"; head -n 20 "$W/stubnew.txt"; rc=10; return 1
 }
 
 # правка не должна ломать быстрые тесты: новые красные = упавшие после правки и зелёные на базе; повтор после правки
 # отсеивает нестабильные; исправление - один круг того же Aider со штатным --auto-test по этим тестам.
 # Предел задания 45 мин - после 35 мин не начинать.
 fast_check() {
+  stub_check || return 0
   [ -n "${PB:-}" ] && [ "$SECONDS" -lt 2100 ] || { echo "быстрые тесты: пропуск (база ${PB:-нет}, ${SECONDS} c)"; return 0; }
   local st0 n
   st0=$(git status --porcelain -uall | LC_ALL=C sort); fast_run . "$W/fast1.txt"; tidy "$st0"
