@@ -161,7 +161,7 @@ class DuplexMeter:
     between, too little cue time, or too few packets = 'unknown'. The audio time of a packet is its length (48,000 bytes a second)."""
 
     def __init__(self, anchor):
-        self.anchor = anchor                 # the per-second counts start counting here (the moment the trace opened)
+        self.anchor = anchor() if callable(anchor) else anchor   # the per-second counts start counting here (the moment the trace opened); a callable (time.monotonic) is called once
         self.ready_at = None                 # the handshake marker, else the first packet (minus its own length)
         self.packets = 0
         self.pcm_bytes = 0
@@ -364,6 +364,9 @@ class CallTrace:
         self._final_cloud_arrived = False    # the final cloud (a cloud final, or the cloud's speech start) has been recorded
         self._audio_cut_before_final = False # a cue was cut before the final cloud arrived
         self._cancel_was_waited = True       # the cancel was waited for, not fired early (the guard's wait path)
+        self.decision_read = False           # ROW-E07.2.1.4: the card read a full decision
+        self.decision_paths = {}             # ROW-E07.2.1.4: the path fields parsed from the decision
+        self.log_reason = ''                 # ROW-E07.2.1.4: the refusal reason when no decision is read
 
     @property
     def active(self):
@@ -627,11 +630,28 @@ class CallTrace:
                                        'cue_span_s': round(m.cue_span_s, 2), 'audio_in_cue_s': round(m.audio_in_cue_s, 2), 'packets': m.packets})
 
     def decision(self, message):
-        """A line ``echo-sync decision kind=… reason=… revision=… index=…`` as a record (the tap calls this)."""
+        """A line ``echo-sync decision kind=… reason=… revision=… index=…`` as a record (the tap calls this).
+
+        ROW-E07.2.1.4: a full decision (kind=iphone_pcm_seq_time with its path fields) marks the card as having read the
+        decision (``decision_read``) and fills ``decision_paths`` from the path tokens. No decision (None) is a refusal with a
+        reason: ``log_reason`` carries 'INPUT_PATHS: отказ с причиной: <причина>' and the return is 'journal_only'.
+        """
+        if message is None:
+            reason = 'iphone_pcm_seq_time: нет срока хранения'
+            self.log_reason = 'INPUT_PATHS: отказ с причиной: ' + reason
+            self.decision_read = False
+            self.decision_paths = {}
+            return 'journal_only'
+        self.decision_read = True
         fields = {}
         for key, value in _TOKEN.findall(message[len(DECISION_PREFIX):])[:16]:
             fields.setdefault(key, _scalar(value))
         self._record('decision', fields)
+        paths = {}
+        for key in ('path_a', 'path_b', 'path_c'):
+            if key in fields:
+                paths[key] = fields[key]
+        self.decision_paths = paths
 
     def why(self, message):
         """V5 step 0 (b): a line ``echo-sync why kind=… subject=… rule=… const=…`` as a record (the tap calls this)."""
