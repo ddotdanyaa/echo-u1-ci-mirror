@@ -354,7 +354,9 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
     @staticmethod
     def for_call(settings, controller, *, clock=None):
         """ROW-E43.3: build a controller for one call (the wire-test's real controller)."""
-        return ControlledMedia(path='', settings=settings, controller=controller, clock=clock)
+        cm = ControlledMedia(path='', settings=settings, controller=controller, clock=clock)
+        cm.plan = getattr(controller, 'plan', controller)
+        return cm
 
     def state(self):return self.engine.state(self.session_id)
 
