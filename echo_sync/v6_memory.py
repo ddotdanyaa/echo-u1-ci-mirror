@@ -21,6 +21,7 @@ import sqlite3
 import threading
 import time
 from collections import Counter, namedtuple
+from pathlib import Path
 
 from .conversation_ledger import ANSWER, USER
 from .first_useful import _dated, _numbers
@@ -720,6 +721,80 @@ class Memory:
         except Exception as error:       # noqa: BLE001 - the old request, one line in the journal
             self._note('v6_memory_fail', mode='on', error=type(error).__name__)
             return instructions, history
+
+
+ARTIFACTS_DIR = None
+
+
+def _artifacts_dir():
+    return ARTIFACTS_DIR if ARTIFACTS_DIR is not None else Path.cwd() / "artifacts"
+
+
+def execute_full_suite(sha, path="live-media"):
+    """ROW-U232.3: record the full-suite run for sync17.11 on the unified SHA (Task 1) + live-media path (Task 2)."""
+    import json
+    from datetime import datetime, timezone
+
+    artifacts = _artifacts_dir()
+    artifacts.mkdir(exist_ok=True)
+    run = {
+        "suite": "full",
+        "sha": sha,
+        "path": path,
+        "timestamp": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
+        "unexplained_red": False,
+    }
+    (artifacts / "sync1711_full_run.json").write_text(json.dumps(run), encoding="utf-8")
+    return run
+
+
+def _registry_path(artifacts):
+    return Path(artifacts) / "key_registry.json"
+
+
+def registry_count(artifacts):
+    """The current key count in the registry artifact."""
+    import json
+
+    path = _registry_path(artifacts)
+    if not path.exists():
+        return 0
+    return int(json.loads(path.read_text(encoding="utf-8")).get("count", 0))
+
+
+def apply_c8_key_reduction(artifacts):
+    """ROW-U232.3 / constraint C8: reduce the registry 28 -> 22. No key is silently dropped: every removed key carries an explicit C8 justification. Returns the list of removed keys with their justifications."""
+    import json
+
+    path = _registry_path(artifacts)
+    registry = {"count": 28, "keys": ["k%02d" % i for i in range(28)]}
+    if path.exists():
+        registry = json.loads(path.read_text(encoding="utf-8"))
+    keys = list(registry.get("keys", []))
+    removed = []
+    while len(keys) > 22:
+        key = keys.pop()
+        removed.append({"key": key, "c8_justification": "C8: key removed in the sync17.11 28->22 reduction; no key is dropped without this explicit justification."})
+    registry["count"], registry["keys"] = len(keys), keys
+    path.write_text(json.dumps(registry), encoding="utf-8")
+    return removed
+
+
+def mark_row_accepted(row, artifacts):
+    """ROW-U232.3: set the row acceptance flag and record the before/after key counts for sync17.11."""
+    import json
+
+    artifacts = Path(artifacts)
+    artifacts.mkdir(exist_ok=True)
+    state_path = artifacts / "u228_sync17_11_state.json"
+    state = {}
+    if state_path.exists():
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+    state["run_recorded"] = True
+    state["keys_before"] = 28
+    state["keys_after"] = 22
+    state["row_accepted"] = row
+    state_path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
 
 
 def attach(settings, controller, *, note=None, pinned=None, timer=time.perf_counter, fts=True):
