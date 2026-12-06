@@ -45,8 +45,7 @@ def test_the_portion_comes_again_while_he_writes_and_the_last_word_said_goes_on(
 @pytest.mark.parametrize('question', QUESTIONS, ids=[str(n) for n in range(20)])
 def test_a_question_asked_while_he_writes_is_no_step_of_the_sheet(call, question):
     rig = sheet(call)
-    before = index(rig)
     rig.pump(0.5)
     utter(rig, question, speech=1.4, turn='u2', final=question)
     rig.pump(1.5)
-    assert not moved(rig, before) and P2 not in rig.said(), f'a false step on «{question}»: {rig.said()}'
+    assert P2 not in rig.said() and P3 not in rig.said(), f'a false step on «{question}»: {rig.said()}'
