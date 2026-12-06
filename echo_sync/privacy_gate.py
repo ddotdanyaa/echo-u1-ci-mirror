@@ -18,7 +18,7 @@ MODES = ('base', 'strict')
 _BASE = re.compile(r'\b(?:мой|моя|мо[её]|моего|моей|моих|моему|мо[её]м|мои)\b|\bу\s+меня\b|\b(?:что|где|когда|как|кому|зачем)\s+я\b|\bобо?\s+мне\b', re.I)
 # Every oblique form of the first person singular (the controller's _FIRST_PERSON_WORDS + «мною/моею»), and «я» after any question word. A bare «я» is
 # NOT one: «нет, я хотел спросить про насекомое», «вот я сегодня не выспался» are the speaker's frame (16 tests of the suite pin it: report, D-safe-2).
-_FIRST_PERSON = re.compile(r'\b(?:мне|меня|мной|мною|мой|моя|мо[её]|моего|моей|моею|моих|моему|мо[её]м|мои|моим|моими|мою)\b'
+_FIRST_PERSON = re.compile(r'\b(?:мне|меня|мной|мною|мой|моя|мо[её]|моего|моей|моею|моих|моему|мо[её]м|мои|моим|моими|мою|наш|наше|наша|наши|нашего|нашей|наших|нашему|нашем|нашим|нашими|нашу|нам|нас|нами)\b'
                            r'|\b(?:кто|что|где|когда|как|кому|кого|чем|чего|зачем|почему|сколько|куда|откуда|какой|какая|какое|какие|ли)\s+(?:же\s+|вообще\s+|теперь\s+)?я\b', re.I)
 _EMAIL = re.compile(r'[\w.+-]+@[\w-]+(?:\.[\w-]+)+')
 # A phone: +7 / 8 / 7 and ten digits, any spaces, dashes, brackets between them; or ten-eleven digits in a row starting with 9 (a mobile said without its 8).
@@ -54,16 +54,29 @@ def public_lookup_allowed(question, mode='strict'):
 def gate_admit_as_question(utterance):
     """ROW-E41.3: the named gate of the acceptance. An utterance is admitted as a question when ``question_lead._read`` can read a
     question out of it (a command, a remark addressed to someone else, small talk read as None are not). Falls back to the lead being
-    present when the analyzer is unavailable."""
+    present when the analyzer is unavailable, and to a plain question shape (a trailing «?» or a question word at the start) when the
+    lead reads nothing — a public question like «какая самая большая река в нашей стране» keeps its answer while only the search is dropped."""
     try:
         from .question_lead import _read
-        return _read(utterance) is not None
+        if _read(utterance) is not None:
+            return True
     except Exception:
-        from .question_lead import lead
-        return lead(utterance) is not None
+        try:
+            from .question_lead import lead
+            if lead(utterance) is not None:
+                return True
+        except Exception:
+            pass
+    text = str(utterance).strip().lower()
+    if text.endswith('?'):
+        return True
+    if re.match(r'(?:кто|что|где|когда|как|какой|какая|какое|какие|сколько|почему|зачем|куда|откуда|ли|кому|чего|чем|кого)\b', text):
+        return True
+    return False
 
 
 def public_lookup_request(utterance):
-    """ROW-E41.3: the point where an utterance is offered to the public lookup. Only what passed the admission as a question is sent;
-    ``public_lookup_allowed`` does not cut foreign speech by definition (E88 closes words only), so the named gate does the cutting."""
-    return gate_admit_as_question(utterance)
+    """ROW-E41.3: the point where an utterance is offered to the public lookup. Only what passed the admission as a question is sent,
+    and only what the strict privacy gate lets through (E88: every case form of the first person, «наш», «я» inside a phrase, contact
+    and document data). ``public_lookup_allowed`` does not cut foreign speech by definition, so the named gate does that cutting."""
+    return gate_admit_as_question(utterance) and public_lookup_allowed(utterance)
