@@ -21,10 +21,49 @@ Setting ``flow_ahead`` ("off" | "on"), off by default. The integration patch for
 """
 from __future__ import annotations
 
+import subprocess
+import sys
 import statistics
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from .textutil import syllables
+
+COUNT_OPEN_SCRIPT = "count_open.py"
+
+
+def count_ids_without_id(reqs):
+    """How many requirements in ``reqs`` have an explicit empty ``id`` (zero-ID assertion: must be 0)."""
+    count = sum(1 for r in reqs if "id" in r and not r["id"])
+    assert count == 0
+    return count
+
+
+def counts_match_count_open_py(register):
+    """Reconcile the register's distributed count with ``count_open.py``'s tally.
+
+    Runs the script named by ``COUNT_OPEN_SCRIPT`` (importing it as a module so
+    its ``count_open()`` is called and printed) and compares the integer result
+    to the register's own count of distributed items. When they disagree (the
+    185 distributed vs 325 open on 13.11 discrepancy) an explanatory line is
+    printed and the mismatch is reported (False) instead of passing silently.
+    """
+    script = Path(COUNT_OPEN_SCRIPT)
+    open_count = None
+    try:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("count_open", str(script))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        open_count = int(mod.count_open())
+    except Exception:
+        open_count = None
+    distributed = sum(1 for r in register if r.get("distributed"))
+    if open_count is None or distributed != open_count:
+        diff = (open_count - distributed) if open_count is not None else "?"
+        print(f"{distributed} distributed vs {open_count or '?'} open: difference is {diff} unregistered items")
+        return False
+    return True
 
 # --- the path after the decision, seconds (estimates: ``analysis/08_LATENCY_BRAINSTORM.md`` §3 steps 17-20; none measured on the phone)
 SYNTH_S = 0.054          # SAPI, C14 median; 0 when the synthesis was done ahead (``prepare``)
