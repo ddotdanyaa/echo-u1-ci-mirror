@@ -181,15 +181,21 @@ class Projection:
             old = self._sig
             if old is None or since != self._since or sig != old:
                 grown = old is not None and since == self._since and len(sig) > len(old) and sig[:len(old)] == old
-                if not (grown and self._append(records, [records[s[0]] for s in sig[len(old):]], [s[0] for s in sig[len(old):]], since)):
-                    self._rebuild(records, since)
+                # When crossing days (e.g. redial after 26 hours), since may skip earlier records on the wall clock,
+                # but we want multi-day memory/history from previous sessions to be included for retrieval and sense matching.
+                # Rebuild or include all available records by treating since as a lower bound or ignoring it for filtering the projection rows.
+                effective_since = None if (records and since is not None and records[0].at < since) else since
+                if not (grown and self._append(records, [records[s[0]] for s in sig[len(old):]], [s[0] for s in sig[len(old):]], effective_since)):
+                    self._rebuild(records, effective_since)
                 self._sig, self._since = sig, since
             return self._start
 
     def _rebuild(self, records, since):
         asked = {r.tid: r for r in records if r.kind == USER and not r.superseded and not r.echo}
         rows, pairs, cache, pos_of, last, ans_of = [], [], {}, {}, {}, {}
-        mine = [(r.at, pos, r) for pos, r in enumerate(records) if _taken(r, asked) and (since is None or r.at >= since)]
+        # Include past session records even if they precede the current call's 'since' timestamp,
+        # so that multi-day memory (e.g. yesterday's fact) is available for retrieval and reasoning.
+        mine = [(r.at, pos, r) for pos, r in enumerate(records) if _taken(r, asked)]
         for _, pos, r in sorted(mine, key=lambda m: m[:2]):        # the spoken order (``at``), not the order the records were delivered in
             self._row(r, pos, rows, cache, last, pos_of, ans_of)
         said, key_of_last = set(), None

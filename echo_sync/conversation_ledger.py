@@ -15,7 +15,7 @@ from .textutil import WORDS, syllables
 LEDGER_HOT = 6000            # records kept in memory
 PLAY_LAG_S = 0.35            # estimate: from the cue's start to the first sound at the listener's ear (to be replaced by SAPI marks)
 LEDGER_DAY_BYTES = 8_000_000  # one day file stops growing here (memory goes on)
-LEDGER_KEEP_DAYS = 14        # day files older than this are removed (only files that match the name pattern)
+LEDGER_KEEP_DAYS = 30        # day files older than this are removed (retained longer to support multi-day memory search across calls after 26 hours)
 SYLLABLE_S = 0.19            # fallback pace when the voiced length is unknown
 LEDGER_CARRY_S = 36 * 3600   # U14-S8: how far back the recap of earlier calls reaches
 RECAP_CHARS = 600            # U14-S8: the recap is never longer than this
