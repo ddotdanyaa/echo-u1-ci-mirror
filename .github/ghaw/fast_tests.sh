@@ -112,6 +112,9 @@ diff_gate_check() {
   # не правка модели (06.12 12:12 keep_path отбил PORT-U80, PORT-U180 по tests/__pycache__/*.pyc; 12:51 ROW-H31-03.v1 - охранный
   # тест зелёный, отбит по файлу «None» в корне, который оставил прогон тестов)
   local ps=(echo_sync scripts tools nodes artifacts cloud_context tests ':(glob)*.py' ':(glob)*.md' ':(glob)*.json' ':!*__pycache__*' ':!*.pyc')
+  # охранный тест строки и его кит из factory-gates (--read у Aider, модель их не правит) - не правка модели: 06.12 12:59 ROW-E87.1.v1
+  # отбит no_skip_xfail по условному pytest.skip самого охранного теста
+  local i ro=(${RO[@]+"${RO[@]}"}); for ((i=1; i<${#ro[@]}; i+=2)); do ps+=(":!${ro[i]}"); done
   # git add с путём, которого нет в дереве (nodes, artifacts), падает целиком (fatal: pathspec did not match) - добавлять всё, сужать дифф
   git add -A -N -- . ':!*__pycache__*' ':!*.pyc' 2>/dev/null; git diff HEAD -- "${ps[@]}" > "$W/card.diff"; git reset -q 2>/dev/null
   GATE_TOOLS="$W/fg" python3 "$W/fg/gate/diff_gate.py" --diff "$W/card.diff" --base HEAD --require-ruff > "$W/gate.txt" 2>&1; local g=$?
