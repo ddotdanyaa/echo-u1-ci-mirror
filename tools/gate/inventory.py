@@ -36,6 +36,30 @@ def _mark(dec):
     return kind, str(reason or ''), strict
 
 
+def _aliases(tree):
+    """Module-level `BROKEN = pytest.mark.xfail(...)` -> {'BROKEN': mark}: the suite applies most of its marks by name."""
+    out = {}
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name) and node.targets[0].id != 'pytestmark':
+            m = _mark(node.value)
+            if m:
+                out[node.targets[0].id] = m
+    return out
+
+
+def _marks(decorators, aliases):
+    return [m for m in ((aliases.get(d.id) if isinstance(d, ast.Name) else None) or _mark(d) for d in decorators) if m]
+
+
+def _file_marks(tree):
+    """`pytestmark = pytest.mark.skip(...)` (or a list of marks) at module level: every test of the file carries it."""
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'pytestmark' for t in node.targets):
+            vals = node.value.elts if isinstance(node.value, (ast.List, ast.Tuple)) else [node.value]
+            return [m for m in map(_mark, vals) if m]
+    return []
+
+
 def _inline(fn):
     for n in ast.walk(fn):
         if isinstance(n, ast.Call) and ast.unparse(n.func) in ('pytest.skip', 'pytest.xfail', 'self.skipTest', 'pytest.importorskip'):
@@ -52,12 +76,18 @@ def inventory(root):
             rows.append({'file': str(path), 'test': '<unparsable>', 'kind': 'error', 'reason': str(e), 'strict': False, 'count': 0})
             continue
         rel = str(path.relative_to(root))
+        aliases = _aliases(tree)
+        whole = _file_marks(tree)
+        if whole:
+            n = sum(1 for node in tree.body for t in ([node] + (node.body if isinstance(node, ast.ClassDef) else []))
+                    if isinstance(t, (ast.FunctionDef, ast.AsyncFunctionDef)) and t.name.startswith('test'))
+            rows.extend({'file': rel, 'test': '<module>', 'kind': k, 'reason': r, 'strict': st, 'count': n} for k, r, st in whole)
         for node in tree.body:
             nodes = [(node, None)] + ([(m, node) for m in node.body if isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef))] if isinstance(node, ast.ClassDef) else [])
             for fn, cls in nodes:
                 if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
                     continue
-                marks = [m for m in map(_mark, fn.decorator_list) if m]
+                marks = _marks(fn.decorator_list, aliases)
                 if isinstance(fn, ast.ClassDef):
                     n = sum(isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef)) and m.name.startswith('test') for m in fn.body)
                     cm = marks
@@ -77,6 +107,7 @@ def inventory(root):
                 if m:
                     rows.append({'file': rel, 'test': ast.unparse(node.targets[0]), 'kind': m[0], 'reason': m[1], 'strict': m[2], 'count': 1})
     out = {k: sum(r['count'] for r in rows if r['kind'] == k) for k in ('skip', 'xfail')}
+    out['non_strict'] = sum(r['count'] for r in rows if r['kind'] == 'xfail' and not r['strict'])   # their XPASS passes unseen
     out['no_reason'] = sum(1 for r in rows if r['kind'] in ('skip', 'xfail') and not r['reason'].strip())
     out['rows'] = rows
     return out
