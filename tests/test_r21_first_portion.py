@@ -3,7 +3,7 @@ never a bare «Да.» for a conditional question, never the question read back,
 
 The table (tests/helpers_r21_table.py, 300+ rows) is written by hand from the texts: for each question and answer the first portion a person would cut, the
 fragments it must hold (``want``) and the first portions that are not allowed (``bad``). The functions are the production ones, in the order ControlledMedia
-calls them (tests/helpers_r21_first.py): the answer arrives a word at a time, is cleaned (``strip_process_prefix``, ``drop_process_sentences``, ``definition_body``,
+calls them (tests/helpers_r21_first.py): the answer arrives a word at a time, is cleaned (``strip_process_prefix``, ``drop_process_sentences``,
 ``compact_opening``), ``first_cue`` chooses, ``EchoEngine._portions_after`` cuts the rest. The same rows run for the cloud and for the text channel (digits, ``patient``).
 
 A row that the code still gets wrong is ``xfail(strict=True)`` under its finding (``FINDINGS``): the day a fix makes it pass, strict xfail fails and the row leaves
