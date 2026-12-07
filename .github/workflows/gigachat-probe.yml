@@ -1,0 +1,22 @@
+# Проба ключа GigaChat AI Studio с машины GitHub (окружение agents): список моделей и один короткий chat/completions. Печатает только коды и текст ошибки, не ключ.
+name: gigachat-probe
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: agents
+    env:
+      K: ${{ secrets.GIGACHAT_API_KEY }}
+    steps:
+      - run: |
+          set +e
+          echo "ключ задан: $([ -n "$K" ] && echo да || echo нет); длина ${#K}; префикс aisk_: $(case "$K" in aisk_*) echo да;; *) echo нет;; esac); пробелы/перевод строки в ключе: $(printf '%s' "$K" | grep -c '[[:space:]]')"
+          B=https://api.aistudio.giga.chat/v1
+          c=$(curl -s -o /tmp/m.json -w "%{http_code}" "$B/models" -H "Authorization: Bearer $K"); echo "GET /models http=$c $(head -c 300 /tmp/m.json | tr '\n' ' ')"
+          for m in GigaChat-4-708B-A41B GigaChat-2-Max GigaChat; do
+            c=$(curl -s -o /tmp/r.json -w "%{http_code}" "$B/chat/completions" -H "Authorization: Bearer $K" -H 'content-type: application/json' -d "{\"model\":\"$m\",\"messages\":[{\"role\":\"user\",\"content\":\"ответь: ок\"}],\"max_tokens\":8}")
+            echo "chat $m http=$c $(head -c 250 /tmp/r.json | tr '\n' ' ')"
+          done
