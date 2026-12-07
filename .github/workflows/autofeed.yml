@@ -1,5 +1,6 @@
 # Автоподача без человека (строки fac-155, fac-172). Раз в 15 минут: если в очереди gh-aw готовых работ меньше, чем свободных мест
-# у исполнителей, запускается готовый облачный нарезчик intake-matrix (Task Master) на строки бэклога, у которых ещё нет карточек;
+# у исполнителей: строке с охранным тестом factory-gates и без карточки с этим тестом - карточка «по готовому охранному тесту» (без модели);
+# строке без теста - писатель охранных тестов ghaw-testwriter;
 # для строк «не код» (NOT_CODE в queue/cards_rejected) - готовая линия ghaw-research (по одной: пока предыдущая идёт, новая не стартует).
 # Источник строк - выгрузка открытых строк intake/backlog_echo_open.md в ветке factory-gates (штатное место приёма; обновляет координатор
 # одной выгрузкой из BACKLOG_ECHO.md). Своих узлов нет: счёт очереди - `gh-aw work-queue stats`, подача - gh workflow run готовых workflow.
@@ -28,7 +29,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: factory-gates
-          persist-credentials: false
+          persist-credentials: true   # пуш карточек по готовому тесту в factory-gates
           sparse-checkout: |
             queue/cards
             queue/cards_rejected
@@ -56,13 +57,25 @@ jobs:
           python3 - "$need" > /tmp/plan.txt <<'PY'
           import glob, json, re, sys, collections
           need = int(sys.argv[1])
+          import os
           n = lambda s: (s or "")[4:] if (s or "").startswith("ROW-") else (s or "")
-          cards, ready = set(), 0
+          # один ключ строки и файла теста: кириллица транслитом (строка Н1 - файл test_v_N1.py или test_v_Н1.py), прочее не буквы-цифры - "_";
+          # прежний [^A-Za-z0-9] стирал кириллицу целиком: все строки С*/Н* получали пустой ключ и путались между собой
+          TR = dict(zip("АБВГДЕЁЗИЙКЛМНОПРСТУФЫЭ", "ABVGDEEZIYKLMNOPRSTUFYE")) | {"Ж": "ZH", "Х": "KH", "Ц": "TS", "Ч": "CH", "Ш": "SH", "Щ": "SCH", "Ю": "YU", "Я": "YA", "Ь": "", "Ъ": ""}
+          key = lambda r: re.sub(r"[^A-Za-z0-9]+", "_", "".join(TR.get(ch.upper(), ch) for ch in r)).strip("_").upper()
+          guard = {}   # ключ строки -> путь охранного теста в дереве продукта (tests/verify/<кат>/test_v_<строка>.py)
+          for f in sorted(glob.glob("verify/tests/verify/**/test_v_*.py", recursive=True)):
+              guard.setdefault(key(os.path.basename(f)[7:-3]), f[len("verify/"):].replace(os.sep, "/"))
+          # строку покрывает только карточка с её охранным тестом: старые куски нарезки без теста строку не закрывают
+          # (07.12: 44 открытые строки с влитыми кусками ROW-E36.1/E36.2... стояли вне подачи, потому что «карточка есть»)
+          covered, vmax = set(), collections.defaultdict(int)
           for f in glob.glob("queue/cards/*.json"):
               try: d = json.load(open(f, encoding="utf-8"))
               except Exception: continue
-              cards.add(n(d.get("source_row")))
-              if (d.get("status") or "ready") == "ready": ready += 1
+              r = n(d.get("source_row")); g = guard.get(key(r))
+              if g and g in (d.get("affected_tests") or []): covered.add(r)
+              m = re.fullmatch(r"ROW-(.+)\.v(\d+)", str(d.get("card_id", "")))
+              if m: vmax[m.group(1)] = max(vmax[m.group(1)], int(m.group(2)))
           rej = collections.defaultdict(list)
           for f in glob.glob("queue/cards_rejected/*.json"):
               try: d = json.load(open(f, encoding="utf-8"))
@@ -70,37 +83,40 @@ jobs:
               rej[n(d.get("source_row"))].append(str(d.get("title", "")))
           src = open("intake/backlog_echo_open.md", encoding="utf-8").read()
           rows = re.findall(r"(?m)^## ROW-(\S+)", src)
-          nocard = [r for r in rows if r not in cards]
-          notcode = [r for r in nocard if any(t.startswith("NOT_CODE") for t in rej.get(r, []))]
-          # карточка без независимого охранного теста в бой не идёт (card2task: mode none -> триаж no_test; замер 07.12: 25 из 38 карточек нарезки
-          # E49/E66/fac-47 ушли в deferred/no_test, остальные - failed/already_done). Нарезка только строк, для которых в factory-gates лежит verify/**/test_v_<строка>.py;
-          # строки без теста выводятся списком NEEDTEST: тест пишет не нарезчик, а агент охранных тестов координатора
-          import os
-          # один ключ строки и файла теста: кириллица транслитом (строка Н1 - файл test_v_N1.py или test_v_Н1.py), прочее не буквы-цифры - "_";
-          # прежний [^A-Za-z0-9] стирал кириллицу целиком: все строки С*/Н* получали пустой ключ и путались между собой
-          TR = dict(zip("АБВГДЕЁЗИЙКЛМНОПРСТУФЫЭ", "ABVGDEEZIYKLMNOPRSTUFYE")) | {"Ж": "ZH", "Х": "KH", "Ц": "TS", "Ч": "CH", "Ш": "SH", "Щ": "SCH", "Ю": "YU", "Я": "YA", "Ь": "", "Ъ": ""}
-          key = lambda r: re.sub(r"[^A-Za-z0-9]+", "_", "".join(TR.get(ch.upper(), ch) for ch in r)).strip("_").upper()
-          vt = {key(os.path.basename(f)[7:-3]) for f in glob.glob("verify/**/test_v_*.py", recursive=True)}
-          fresh_all = [r for r in nocard if r not in notcode]
-          fresh = [r for r in fresh_all if key(r) in vt]
-          needtest = [r for r in fresh_all if key(r) not in vt]
+          open_rows = [r for r in rows if r not in covered]
+          # тест есть - карточка «по готовому охранному тесту» без модели (тот же вид, что закрыл E91/U144/U235/U65/U94.5/H31-03:
+          # исполнитель кладёт тест в дерево, правит код до зелёного или, если тест уже зелёный, шлёт PR с одним тестом)
+          gen = [r for r in open_rows if key(r) in guard]
+          # теста нет: «не код» (NOT_CODE у нарезчика) - линия R&D, остальное - писатель охранных тестов
+          notcode = [r for r in open_rows if key(r) not in guard and any(t.startswith("NOT_CODE") for t in rej.get(r, []))]
           failed = {key(os.path.basename(f)[:-10]) for f in glob.glob("intake/testwriter/*.fail.json")}   # писатель сдался (триаж с причиной) - не повторяем
-          needtest = [r for r in needtest if key(r) not in failed]
-          per_row = max(0.5, ready / max(1, len(cards - {""})))
-          k = 0 if need <= 0 else min(len(fresh), max(1, int(need / per_row + 0.999)))
-          print("ROWS=" + ",".join("ROW-" + r for r in fresh[:k]))
+          needtest = [r for r in open_rows if key(r) not in guard and r not in notcode and key(r) not in failed]
+          os.makedirs("/tmp/gen", exist_ok=True)
+          blocks = dict(re.findall(r"(?ms)^## ROW-(\S+)[^\n]*\n(.*?)(?=^## ROW-|\Z)", src))
+          for r in gen:
+              g = guard[key(r)]; cid = "ROW-%s.v%d" % (r, vmax[r] + 1)
+              json.dump({"card_id": cid, "source_row": r, "title": "%s: строка по готовому охранному тесту %s" % (r, os.path.basename(g)),
+                         "description": ("Строка %s целиком.\n" % r) + blocks.get(r, "").strip()[:1500],
+                         "details": "Тест строки - готовый %s (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. "
+                                    "Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй." % g,
+                         "testStrategy": "pytest %s - все тесты файла зелёные, пропусков 0" % g, "affected_tests": [g], "priority": "high",
+                         "dependencies": [], "parent_task": None, "origin": "verify", "round": 0, "target": "claude/one", "order": 50,
+                         "rejected_sig": "", "status": "ready"}, open("/tmp/gen/%s.json" % cid, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
           print("NOTCODE=" + " ".join(notcode))
           print("NEEDTEST=" + " ".join(needtest))
-          print("INFO=строк в выгрузке %d, без карточек %d (не код %d), выход %.2f готовых карточек на строку, берём строк %d, без охранного теста (ждут агента тестов) %d" % (len(rows), len(nocard), len(notcode), per_row, k, len(needtest)))
+          print("INFO=строк в выгрузке %d, покрыты карточкой с охранным тестом %d, новых карточек по готовому тесту %d, не код (R&D) %d, без охранного теста (писатель тестов) %d" % (len(rows), len(rows) - len(open_rows), len(gen), len(notcode), len(needtest)))
           PY
           cat /tmp/plan.txt | cut -c1-400
-          ROWS=$(sed -n 's/^ROWS=//p' /tmp/plan.txt); NOTCODE=$(sed -n 's/^NOTCODE=//p' /tmp/plan.txt)
-          if [ -n "$ROWS" ]; then
-            act=0; for w in intake-matrix intake; do for s in queued in_progress; do act=$((act + $(cnt $w $s))); done; done
-            if [ "$act" -gt 0 ]; then echo "нарезчик уже идёт ($act) - второй не запускаем"
-            elif [ "$DRY" = true ]; then echo "(dry) intake-matrix rows=$ROWS"
-            else gh workflow run intake_matrix.yml --ref main -R "$GH_REPO" -f rows="$ROWS" -f target=claude/one && echo "запущен intake-matrix: $ROWS"; fi
-          else echo "строк для нарезки не нужно или нет"; fi
+          NOTCODE=$(sed -n 's/^NOTCODE=//p' /tmp/plan.txt)
+          # карточки по готовому тесту - одним коммитом в factory-gates и сразу в очередь gh-aw (подача only, без ожидания расписания)
+          GEN=$(ls /tmp/gen 2>/dev/null | sed 's/\.json$//' | tr '\n' ' ' | sed 's/ $//')
+          if [ -n "$GEN" ] && [ "$DRY" != true ]; then
+            cp /tmp/gen/*.json queue/cards/ && git add queue/cards \
+              && git -c user.name=autofeed -c user.email=autofeed@users.noreply.github.com commit -q -m "autofeed: карточки по готовому охранному тесту: $GEN" \
+              && { for i in 1 2 3; do git push -q origin HEAD:factory-gates && break; git pull -q --rebase origin factory-gates; done; } \
+              && gh workflow run ghaw-submit-cards.yml --ref main -R "$GH_REPO" -f only="$GEN" && echo "карточки по готовому тесту поданы: $GEN" \
+              || echo "карточки по готовому тесту не записаны - следующий проход повторит"
+          elif [ -n "$GEN" ]; then echo "(dry) карточки по готовому тесту: $GEN"; fi
           # R&D-строки: по одной, пока ghaw-research не занят; готовый отчёт research/<ID>.md или открытый research-PR - не повторять
           if [ -n "$NOTCODE" ]; then
             ract=0; for s in queued in_progress; do ract=$((ract + $(cnt "GHAW Research" $s))); done
