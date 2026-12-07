@@ -159,7 +159,7 @@ def _read(words, portion):
     if first:      # h26: a word cut at the start of a breath comes out as other words in front of the first right one: they stand in the place of the words before it, not beside them
         lead = next((i for i, a in enumerate(heard) if _key(a) == _key(written[first])), 0)
         if lead <= min(first, LEAD_GARBLE):extra -= lead
-    if not on or pos < 0 or subs > 1 or extra > 1 or (extra and matched < 3) or first is None:return None
+    if not on or pos < 0 or subs > 1 or extra > 1 or (extra and matched < 2) or first is None:return None
     if matched < 2 and not (matched == 1 and not extra and (first == 0 or _lone_word(written, first))):return None
     if first > 0 and (miss is not None or subs or extra or twice):return None     # h25, the owner's rule: help goes on from the word they stopped at: a start in the middle is two words of it in a row, or one long word found once in the portion, and nothing else
     if any(a.kind == 'n' for a in heard) and not any(a.kind == 'n' and _key(a) in {_key(w) for w in written} for a in heard):return None
