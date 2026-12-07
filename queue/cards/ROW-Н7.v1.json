@@ -17,5 +17,5 @@
   "order": 3,
   "rejected_sig": "",
   "status": "deferred",
-  "triage": "exhausted"
+  "triage": "no_test"
 }
