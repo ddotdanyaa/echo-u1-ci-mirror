@@ -1,0 +1,25 @@
+# after-merge: приёмка строк сразу после слияния в claude/one. Вызывает готовый verify-rows.yml (main) на SHA вершины:
+# все test_v_*.py, итог читает auto_close.py. Без него verify-rows ждал ручного вызова (07.12: Н4 - 29:52 от слияния до запуска).
+# Trunk вливает пачку несколькими push подряд за секунды: штатная concurrency с отменой оставляет последний push пачки,
+# пауза 45 с даёт ей прийти - одна проверка на пачку, а не на каждый PR.
+name: after-merge
+on:
+  push:
+    branches: ['claude/one']
+permissions:
+  actions: write
+concurrency:
+  group: after-merge
+  cancel-in-progress: true
+jobs:
+  verify-rows:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: verify-rows на вершине claude/one
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sleep 45
+          gh workflow run verify-rows.yml -R "$GITHUB_REPOSITORY" --ref main -f ref="$GITHUB_SHA"
+          echo "verify-rows запущен на $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
