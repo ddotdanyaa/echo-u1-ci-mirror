@@ -14,6 +14,7 @@
   "parent_task": "Replace questions counter with distinct-questions-by-text metric",
   "origin": "task-master",
   "target": "claude/one",
-  "status": "deferred",
-  "triage": "exhausted"
+  "status": "done",
+  "triage": "exhausted",
+  "outcome": "row_closed"
 }

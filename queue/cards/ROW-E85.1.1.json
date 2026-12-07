@@ -12,6 +12,7 @@
   "parent_task": "Implement E85 90s no-question scene in E21 with real ControlledMedia",
   "origin": "task-master",
   "target": "claude/one",
-  "status": "deferred",
-  "triage": "exhausted"
+  "status": "done",
+  "triage": "exhausted",
+  "outcome": "row_closed"
 }

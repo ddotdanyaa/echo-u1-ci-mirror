@@ -30,10 +30,11 @@
   "target": "claude/one",
   "order": 16,
   "rejected_sig": "",
-  "status": "deferred",
+  "status": "done",
   "affected_files": [
     "echo_sync/repeat_rule.py"
   ],
   "triage": "exhausted",
-  "tries_infra": 1
+  "tries_infra": 1,
+  "outcome": "row_closed"
 }

@@ -18,6 +18,7 @@
   "target": "claude/one",
   "order": 10,
   "rejected_sig": "",
-  "status": "deferred",
-  "triage": "exhausted"
+  "status": "done",
+  "triage": "exhausted",
+  "outcome": "row_closed"
 }
