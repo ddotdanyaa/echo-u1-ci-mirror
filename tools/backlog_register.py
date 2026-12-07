@@ -75,7 +75,6 @@ ROWS = [
     ('N113 N114', DONE, [T + 'test_hold_sweep.py', T + 'test_open_tail_pairs.py', R + 'w9-hold.md'], 'окно удержания на 2000 сидов, незавершённая реплика'),
     ('N119', OWNER, [], 'влияние длины инструкции мерится настоящей моделью'),
     ('N121', DONE, [T + 'test_t1_transport.py'], 'пинг держит соединение'),
-    ('N123 N124 N125', WIRE, [E + 'search_race.py', T + 'test_w9_search.py'], 'поиск и задание параллельно, кэш запросов: модуль; подключение — координатор'),
     ('N126 N192', DONE, ['tools/call_report.py', T + 'test_w9_call_report.py'], 'отчёт шагов из журнала после звонка'),
     ('N127 N128 N129 N144', DONE, [E + 'own_voice.py', E + 'near_voice.py', T + 'test_w9_ear_voice.py', T + 'test_w2_own_voice.py'], 'близкая речь, буфер реплики, динамик как чужая речь, предел времени'),
     ('N130 N138 N142 N146 N147 N148', DONE, [T + 'test_w9_rehearsal.py', 'tools/rehearsal/plan.py'], 'репетиции стенда Р043, Р052, Р053, Р065, Р059, Р068'),
