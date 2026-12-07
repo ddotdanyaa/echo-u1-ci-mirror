@@ -716,6 +716,8 @@ class _Engine(_Speaker):
             return
         if self.spans_dash(i, n):
             return
+        if self.word_range(i, n):
+            return
         self.quantity(i, n, None)
 
     def fixed_digits(self, i, s):
@@ -1073,6 +1075,50 @@ class _Engine(_Speaker):
         if dot and self.sentence_dot(e):
             out += '.'
         self.emit(out)
+        return True
+
+    def word_range(self, i, n):
+        """«с 1 по 5 мая», «от 1 до 3 января»: the first day is an ordinal (U03-01)."""
+        if self.kind(i) != 'num' or not self.text(i).isdigit():
+            return False
+        pre = self.prev_words(i, 1)
+        if not pre or pre[0] not in ('с', 'со', 'от'):
+            return False
+        j = i + 1
+        if self.kind(j) == 'sp':
+            j += 1
+        if not (self.kind(j) == 'word' and self.low(j) in ('по', 'до')):
+            return False
+        sep = self.text(j)
+        k = j + 1
+        if self.kind(k) == 'sp':
+            k += 1
+        if not (self.kind(k) == 'num' and self.text(k).isdigit()):
+            return False
+        m = int(self.text(k))
+        if not (1 <= n < m <= 31):
+            return False
+        after = self.next_sig(k)
+        w = self.low(after) if after >= 0 and self.kind(after) == 'word' and after - k <= 2 else None
+        if w not in _MONTH_GEN:
+            return False
+        first = ordinal(n, 'gen', 'n')
+        case_m = 'acc' if self.low(j) == 'по' else 'gen'
+        out = f'{first} {sep} {ordinal(m, case_m, "n")} {self.text(after)}'
+        j = after + 1
+        y = self.next_sig(after)
+        if y >= 0 and self.kind(y) == 'num' and self.text(y).isdigit() and 1000 <= int(self.text(y)) <= 2999 and y - after <= 2:
+            out += f' {ordinal(int(self.text(y)), "gen")} года'
+            j = y + 1
+            g = self.next_sig(y)
+            if g >= 0 and self.kind(g) == 'word' and self.low(g) in ('г', 'года', 'год'):
+                e = g + 1
+                dot = self.adjacent(e, 'ch') and self.text(e) == '.'
+                j = e + (1 if dot else 0)
+                if dot and self.sentence_dot(e):
+                    out += '.'
+        self.emit(out)
+        self.i = j
         return True
 
     def range_(self, i, n, k, m):
