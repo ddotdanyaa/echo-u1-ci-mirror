@@ -69,12 +69,17 @@ jobs:
               guard.setdefault(key(os.path.basename(f)[7:-3]), f[len("verify/"):].replace(os.sep, "/"))
           # строку покрывает только карточка с её охранным тестом: старые куски нарезки без теста строку не закрывают
           # (07.12: 44 открытые строки с влитыми кусками ROW-E36.1/E36.2... стояли вне подачи, потому что «карточка есть»)
-          covered, vmax = set(), collections.defaultdict(int)
+          # снятая карточка (deferred - предметный отказ после всех попыток, cancelled) строку не покрывает: 08.12 00:30 МСК 43 открытые строки
+          # с готовым охранным тестом стояли мёртвым грузом - их карточки сняли днём, когда труба LiteLLM глушила ключи (cooldown 30 с, 1790c8fb).
+          # Новая версия карточки идёт по исправленной трубе; после 3 снятых версий строка - в ESCALATE (решение координатора), без вечного круга.
+          covered, vmax, deadv = set(), collections.defaultdict(int), collections.defaultdict(int)
           for f in glob.glob("queue/cards/*.json"):
               try: d = json.load(open(f, encoding="utf-8"))
               except Exception: continue
               r = n(d.get("source_row")); g = guard.get(key(r))
-              if g and g in (d.get("affected_tests") or []): covered.add(r)
+              if g and g in (d.get("affected_tests") or []):
+                  if d.get("status") in ("deferred", "cancelled"): deadv[r] += 1
+                  else: covered.add(r)
               m = re.fullmatch(r"ROW-(.+)\.v(\d+)", str(d.get("card_id", "")))
               if m: vmax[m.group(1)] = max(vmax[m.group(1)], int(m.group(2)))
           rej = collections.defaultdict(list)
@@ -84,6 +89,8 @@ jobs:
               rej[n(d.get("source_row"))].append(str(d.get("title", "")))
           src = open("intake/backlog_echo_open.md", encoding="utf-8").read()
           rows = re.findall(r"(?m)^## ROW-(\S+)", src)
+          esc = [r for r in rows if r not in covered and deadv[r] >= 3]
+          covered |= set(esc)
           open_rows = [r for r in rows if r not in covered]
           # тест есть - карточка «по готовому охранному тесту» без модели (тот же вид, что закрыл E91/U144/U235/U65/U94.5/H31-03:
           # исполнитель кладёт тест в дерево, правит код до зелёного или, если тест уже зелёный, шлёт PR с одним тестом)
@@ -110,11 +117,12 @@ jobs:
                          "description": ("Строка %s целиком.\n" % r) + blocks.get(r, "").strip()[:1500],
                          "details": "Тест строки - готовый %s (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. "
                                     "Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй." % g,
-                         "testStrategy": "pytest %s - все тесты файла зелёные, пропусков 0" % g, "affected_tests": [g], "priority": "high",
+                         "testStrategy": "pytest %s - все тесты файла зелёные, пропусков 0" % g, "affected_tests": [g], "priority": "low" if deadv[r] else "high",
                          "dependencies": [], "parent_task": None, "origin": "verify", "round": 0, "target": "claude/one", "order": 50,
                          "rejected_sig": "", "status": "ready"}, open("/tmp/gen/%s.json" % cid, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
           print("NOTCODE=" + " ".join(notcode))
           print("NEEDTEST=" + " ".join(needtest))
+          print("ESCALATE=" + " ".join(esc))
           print("INFO=строк в выгрузке %d, покрыты карточкой с охранным тестом %d, новых карточек по готовому тесту %d, не код (R&D) %d, без охранного теста (писатель тестов) %d" % (len(rows), len(rows) - len(open_rows), len(gen), len(notcode), len(needtest)))
           PY
           cat /tmp/plan.txt | cut -c1-400
@@ -135,12 +143,17 @@ jobs:
           fi
           # места считаются по ВСЕМ идущим и стоящим запускам репозитория: 07.12 10:20 двадцать писателей заняли все 20 машин,
           # исполнители, нарезчик и подача стояли в очереди, станок встал. Свободные машины берут сначала R&D, затем писатель тестов
-          rb=0; for s in in_progress queued waiting pending; do rb=$((rb + $(gh api "repos/$GH_REPO/actions/runs?status=$s&per_page=1" --jq .total_count 2>/dev/null || echo 0))); done
+          # машины = задания (jobs) в работе и в очереди: предел GitHub - 20 одновременных заданий. Прежний счёт ЗАПУСКОВ (08.12 00:23 МСК: 15)
+          # включал мгновенно пропущенные CI Doctor / PR Fix и ставил 0 свободных машин при 8 занятых из 20 - писатель тестов и R&D не запускались.
+          rb=0; for i in $( (gh api "repos/$GH_REPO/actions/runs?status=in_progress&per_page=100" --jq '.workflow_runs[].id'; gh api "repos/$GH_REPO/actions/runs?status=queued&per_page=100" --jq '.workflow_runs[].id') 2>/dev/null); do
+            j=$(gh api "repos/$GH_REPO/actions/runs/$i/jobs?per_page=100" --jq '[.jobs[]|select(.status=="in_progress" or .status=="queued")]|length' 2>/dev/null || echo 1); rb=$((rb + (j > 0 ? j : 1))); done
           # запас под завершение работы - то же правило, что в раздаче (ghaw-toy-dispatcher): пачка trunk-ci 4 осколка x пачек по очереди Trunk + verify-rows
           tq=$(gh pr list -R "$GH_REPO" --state open --base claude/one --label trunk-merge-queue-submit --limit 100 --json number --jq length 2>/dev/null || echo 0)
           tb=$(( (tq + 7) / 8 )); [ $tb -lt 1 ] && tb=1; [ $tb -gt 3 ] && tb=3; reserve=$((1 + 4 * tb))
-          slots=$((20 - rb - reserve)); [ $slots -lt 0 ] && slots=0
-          echo "запусков в репозитории $rb, PR в очереди Trunk $tq, запас под Trunk и проверку $reserve, свободных машин $slots"
+          avail=$((20 - rb - reserve)); [ $avail -lt 0 ] && avail=0
+          # ожидающие карточки займут машины исполнителей; писателю тестов - не меньше трети свободных машин, пока есть строки без теста
+          slots=$((avail - pend)); fl=0; grep -q "^NEEDTEST=." /tmp/plan.txt && fl=$((avail / 3)); [ $slots -lt $fl ] && slots=$fl
+          echo "занятых машин (заданий) $rb, PR в очереди Trunk $tq, запас под Trunk и проверку $reserve, свободных машин $slots"
           # R&D-строки (без отчёта с машинным «Итогом»): на свободные машины; открытый research-PR - не повторять
           # (07.12: «по одной» давало 38 строк x ~25 мин подряд; закрытый PR повтор не блокирует)
           if [ -n "$NOTCODE" ]; then
@@ -166,7 +179,7 @@ jobs:
           fi
           # писатель охранных тестов (ghaw-testwriter): строки из NEEDTEST пачкой на свободные места; сбой трубы строку не сжигает (триаж пишет только предметный отказ)
           NEEDTEST=$(sed -n 's/^NEEDTEST=//p' /tmp/plan.txt)
-          if [ -n "$NEEDTEST" ] && [ "$need" -gt 0 ]; then
+          if [ -n "$NEEDTEST" ]; then   # предел - свободные машины (slots); прежнее условие need>0 глушило писателя при любой очереди карточек
             twact=0; for s in queued in_progress; do twact=$((twact + $(cnt "GHAW Testwriter" $s))); done
             echo "писателей в пути $twact, свободных машин после R&D $slots"
             gh pr list -R "$GH_REPO" --state all --base factory-gates --limit 300 --json title --jq '.[].title' > /tmp/twprs.txt 2>/dev/null
