@@ -99,7 +99,13 @@ jobs:
           if [ -n "$NOTCODE" ]; then
             ract=0; for s in queued in_progress; do ract=$((ract + $(cnt "GHAW Research" $s))); done
             gh pr list -R "$GH_REPO" --state all --base factory-gates --limit 300 --json title --jq '.[].title' > /tmp/rprs.txt 2>/dev/null
-            for r in $NOTCODE; do
+            # название прогона ghaw-research карточку не содержит, поэтому упавший прогон учитывается ротацией: старт с (число прогонов) mod (строк),
+            # иначе одна и та же упавшая строка запускалась бы каждые 15 минут (замер 07.12: E39 - прогон 47771102100 упал)
+            tot=$(gh run list -R "$GH_REPO" -w "GHAW Research" -L 100 --json databaseId --jq length 2>/dev/null || echo 0)
+            set -- $NOTCODE; nn=$#; off=$(( tot % nn )); ROT=""; i=0
+            for r in "$@"; do [ $i -ge $off ] && ROT="$ROT $r"; i=$((i+1)); done; i=0
+            for r in "$@"; do [ $i -lt $off ] && ROT="$ROT $r"; i=$((i+1)); done
+            for r in $ROT; do
               [ "$ract" -eq 0 ] || { echo "ghaw-research занят - R&D-строки ждут"; break; }
               [ -e "research/$r.md" ] && continue
               grep -qF "research: $r" /tmp/rprs.txt && continue
