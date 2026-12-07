@@ -752,6 +752,10 @@ def _last_law(history):
         found = _line_code(line)
         if found:
             return found
+        if isinstance(line, str) and len(line) < 200:
+            req = _request(line, None)
+            if req is not None and req.doc:
+                return (req.doc, req.article, req.part, req.point, None)
     return None
 
 
