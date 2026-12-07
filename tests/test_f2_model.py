@@ -42,15 +42,13 @@ def test_the_warm_up_sends_the_instructions_it_is_given(server):
     stream.close()
 
 
-def test_for_call_warms_the_socket_with_the_short_brain_when_it_is_on():
+def test_for_call_warms_the_socket_with_the_brain_the_jobs_send():
     creds = lambda: (SECRET, 'acct-1')  # noqa: E731
-    short = FT.for_call({'fast_text': 'on', 'text_transport': 'ws', 'brain_short': 'on'}, Controller(), credentials=creds)
-    long = FT.for_call({'fast_text': 'on', 'text_transport': 'ws'}, Controller(), credentials=creds)
-    assert short.stream.instructions == BS.SHORT_POLICY and long.stream.instructions == FT.BRAIN_POLICY
-    job = short._start('Что такое инерция?')
-    assert job.request['instructions'].startswith(short.stream.instructions), 'the warmed prefix is the prefix of the job'
-    for one in (short, long):
-        one.close()
+    stream = FT.for_call({'fast_text': 'on', 'text_transport': 'ws'}, Controller(), credentials=creds)
+    assert stream.stream.instructions == FT.BRAIN_POLICY
+    job = stream._start('Что такое инерция?')
+    assert job.request['instructions'].startswith(stream.stream.instructions), 'the warmed prefix is the prefix of the job'
+    stream.close()
 
 
 # -- 2. one socket ready: the twin and the job after a cancel pay no handshake ---------------------------------------------------

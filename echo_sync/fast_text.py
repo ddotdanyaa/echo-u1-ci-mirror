@@ -1966,20 +1966,6 @@ class FastText:
             # state and the honest telemetry at the third failure; the breaker line does not turn the channel off.
 
 
-def _short_brain(instructions):
-    from .brain_short import SHORT_POLICY      # noqa: PLC0415
-
-    def short(*args):
-        text = instructions(*args)
-        return text.replace(BRAIN_POLICY, SHORT_POLICY) if isinstance(text, str) and BRAIN_POLICY in text else text
-    return short
-
-
-def _short_history(history):
-    from .brain_short import short_history      # noqa: PLC0415 - imported here, not in the lambda: a failure shows at the start of the call (W14 item 2)
-    return lambda: short_history(history())
-
-
 def _optional(module, make):
     """W14 item 2: an optional part of the channel (``brain_short``, ``ws_transport``) that fails is left out, the log names the module; the night of
     06.11 a failed import of ``brain_short`` raised out of ``for_call`` and the whole call had no text channel."""
@@ -2022,8 +2008,6 @@ def for_call(settings, controller, *, credentials=None, instructions=None, wake=
             return None
 
     instructions, history = instructions or (lambda: BRAIN_POLICY), controller.fast_exchanges
-    if resolved['brain_short'] == 'on':       # w10 item 13 (w9-brain N117/N118): the short BRAIN, substance first, and 3 exchanges of 200 chars
-        instructions, history = _optional('brain_short', lambda: (_short_brain(instructions), _short_history(history))) or (instructions, history)
     channel = FastText(stream, instructions=instructions, history=history, in_play=controller.fast_in_play, clock=clock, wake=wake,
                        strip=lambda text: strip_fillers(text, controller.settings), report=report, ear_ended=lambda: controller.ear_ended,
                        cloud_silent=lambda: controller.source_segment_id is None)
