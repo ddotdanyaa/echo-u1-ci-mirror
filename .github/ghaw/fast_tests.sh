@@ -19,9 +19,15 @@ ids_of() { python3 -I -c 'import re,sys;[print(m.group(1)) for l in open(sys.arg
 slow_args() { python3 -I -c 'import json,sys;d=json.load(open(sys.argv[1],encoding="utf8"));print("--ignore=tests/test_g3_matrix.py\n--ignore=tests/test_roads_lock.py");[print("--deselect="+k) for k,v in d.items() if v>=1]' .echo/test_durations > "$W/slow.args" 2>/dev/null; }
 
 # полный быстрый прогон пишет кэш pytest вне дерева ($W/pc): по нему база прогоняет только упавшие (--lf)
+# срок - штатный --session-timeout готового pytest-timeout (2.4.0 в .echo/requirements.txt): pytest с xdist сам останавливается
+# между тестами и печатает итог с упавшими (проба 07.12: «2 failed, 4 passed», Interrupted: session-timeout); внешний timeout -
+# только страховка от зависшей фикстуры. 07.12 ROW-E08.1.v1: 510 файлов соседей не уложились в 900 с, timeout оборвал pytest
+# без итога, упавших 0 - и правка ушла в PR 428 как «новых красных нет»
 fast_run() {
-  (cd "$1" && timeout 900 "${PYB[@]}" -o "cache_dir=$W/pc" -n auto --dist worksteal @"$W/slow.args" "${3:-tests}" > "$2" 2>&1)
+  (cd "$1" && timeout 960 "${PYB[@]}" --session-timeout=840 -o "cache_dir=$W/pc" -n auto --dist worksteal @"$W/slow.args" "${3:-tests}" > "$2" 2>&1)
   tail -n 1 "$2"; ids_of "$2" > "$2.ids"
+  grep -q 'session-timeout' "$2" && echo "быстрые тесты: срок сессии 840 с вышел - в разбор идут упавшие до остановки ($(grep -c . "$2.ids")), остальное проверяет Trunk"
+  grep -qE '[0-9]+ (passed|failed|error)' "$2" || echo "быстрые тесты: прогон без итога pytest (оборван страховочным timeout) - проверку делает только Trunk"
 }
 
 # файлы, которые оставил прогон тестов (а не правка модели), - убрать, иначе попадут в PR
