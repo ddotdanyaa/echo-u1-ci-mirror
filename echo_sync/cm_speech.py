@@ -155,6 +155,9 @@ class SpeechMixin:
             if declined:
                 logger.info('echo-sync decision kind=silent reason=cloud_declined revision=%s',(self.state() or {}).get('revision'))
                 return []
+            if reason=='no_assistant_turn' and self.fast_on:      # w8 E85: the fast channel (jobs) is the cloud's answer; a job that refused is the cloud saying nothing — no «Нет ответа» on top
+                logger.info('echo-sync decision kind=silent reason=no_assistant_turn revision=%s',(self.state() or {}).get('revision'))
+                return []
         # c8: the lookup gave no source and the model, told to answer from memory, gave nothing either: the lookup's «Не нашёл».
         return [{'type':'unanswered','epoch':epoch,'reason':reason,**({'code':'controlled_sources_unavailable'} if self.source_missing else {})}]
     def _abbreviations(self,text):
