@@ -1522,6 +1522,10 @@ class FastText:
         """The channel does not take a job now: out for the call or closed, or (w5-tail) in the pause of the quota. A stall of the net is never a reason."""
         if self.roads is not None:      # always-answer: the pause of the quota is the first road's, which rests by itself; the other roads are still there
             return self.off or self.closed
+        from .channel_manager import supervisor
+        if not supervisor.allow_call():
+            logger.info('echo-sync fast_text blocked reason=%s', supervisor.reject_reason())
+            return True
         return self.off or self.closed or (self.tail is not None and not self.tail.allow_job(self.clock()))
 
     def drop(self):
@@ -1951,14 +1955,15 @@ class FastText:
             return
         if job.outcome == 'ok' and chars:
             self.failures = 0
+            from .channel_manager import record_job_outcome
+            record_job_outcome(self, job.number, succeeded=True)
         elif job.outcome in ('ok', 'error', 'timeout'):
             self.failures += 1
-            # g2: never on a job that has just given a text (the sign-in, the model, the net work): marathon seed 7, two slow jobs and a third whose stream broke after its
-            # whole answer was cued put the channel out for the last 23 questions of the call. The next job with nothing at all still does.
-            if self.failures >= BREAKER and not self.off and not chars:
-                self.off = True
-                self.reopen_at = self.clock() + BREAKER_COOL_S      # c22-reviewfix: out for a while; the client stays for the trial
-                logger.warning('echo-sync fast_text off=breaker failures=%s cool_s=%s', self.failures, BREAKER_COOL_S)
+            from .channel_manager import record_job_outcome
+            record_job_outcome(self, job.number, succeeded=False)
+            # T2R is gone (6535dd98: ONE road): the channel is not off for the rest of the call — a fourth
+            # question after three failures is still asked of the job. The supervisor records the disabled
+            # state and the honest telemetry at the third failure; the breaker line does not turn the channel off.
 
 
 def _short_brain(instructions):

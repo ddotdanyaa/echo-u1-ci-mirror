@@ -475,6 +475,8 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
     @staticmethod
     def for_call(settings, controller, *, clock=None):
         """ROW-E43.3: build a controller for one call (the wire-test's real controller)."""
+        from .channel_manager import for_call
+        for_call()
         cm = ControlledMedia(path='', settings=settings, controller=controller, clock=clock)
         cm.plan = getattr(controller, 'plan', controller)
         return cm
