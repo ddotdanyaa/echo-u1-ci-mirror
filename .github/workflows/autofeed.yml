@@ -148,15 +148,18 @@ jobs:
           # исполнители, нарезчик и подача стояли в очереди, станок встал. Свободные машины берут сначала R&D, затем писатель тестов
           # машины = задания (jobs) в работе и в очереди: предел GitHub - 20 одновременных заданий. Прежний счёт ЗАПУСКОВ (08.12 00:23 МСК: 15)
           # включал мгновенно пропущенные CI Doctor / PR Fix и ставил 0 свободных машин при 8 занятых из 20 - писатель тестов и R&D не запускались.
-          rb=0; for i in $( (gh api "repos/$GH_REPO/actions/runs?status=in_progress&per_page=100" --jq '.workflow_runs[].id'; gh api "repos/$GH_REPO/actions/runs?status=queued&per_page=100" --jq '.workflow_runs[].id') 2>/dev/null); do
-            j=$(gh api "repos/$GH_REPO/actions/runs/$i/jobs?per_page=100" --jq '[.jobs[]|select(.status=="in_progress" or .status=="queued")]|length' 2>/dev/null || echo 1); rb=$((rb + (j > 0 ? j : 1))); done
+          # tj - задания trunk-ci среди них: запас под Trunk ниже - только ещё не занятая его часть (08.12 замер 20:50-22:25 UTC:
+          # занято 1329 из 1900 машино-мин, 30 % простоя, писатель тестов 0 запусков - идущие осколки считались дважды, в rb и в запасе)
+          rb=0; tj=0; while read -r i nm; do [ -n "$i" ] || continue
+            j=$(gh api "repos/$GH_REPO/actions/runs/$i/jobs?per_page=100" --jq '[.jobs[]|select(.status=="in_progress" or .status=="queued")]|length' 2>/dev/null || echo 1); j=$((j > 0 ? j : 1))
+            rb=$((rb + j)); [ "$nm" = trunk-ci ] && tj=$((tj + j)); done < <( (gh api "repos/$GH_REPO/actions/runs?status=in_progress&per_page=100" --jq '.workflow_runs[]|"\(.id) \(.name)"'; gh api "repos/$GH_REPO/actions/runs?status=queued&per_page=100" --jq '.workflow_runs[]|"\(.id) \(.name)"') 2>/dev/null)
           # запас под завершение работы - то же правило, что в раздаче (ghaw-toy-dispatcher): пачка trunk-ci 4 осколка x пачек по очереди Trunk + verify-rows
           tq=$(gh pr list -R "$GH_REPO" --state open --base claude/one --label trunk-merge-queue-submit --limit 100 --json number --jq length 2>/dev/null || echo 0)
-          tb=$(( (tq + 7) / 8 )); [ $tb -lt 1 ] && tb=1; [ $tb -gt 3 ] && tb=3; reserve=$((1 + 4 * tb))
+          tb=$(( (tq + 7) / 8 )); [ $tb -lt 1 ] && tb=1; [ $tb -gt 3 ] && tb=3; reserve=$((1 + 4 * tb - tj)); [ $reserve -lt 0 ] && reserve=0
           avail=$((20 - rb - reserve)); [ $avail -lt 0 ] && avail=0
           # ожидающие карточки займут машины исполнителей; писателю тестов - не меньше трети свободных машин, пока есть строки без теста
           slots=$((avail - pend)); fl=0; grep -q "^NEEDTEST=." /tmp/plan.txt && fl=$((avail / 3)); [ $slots -lt $fl ] && slots=$fl
-          echo "занятых машин (заданий) $rb, PR в очереди Trunk $tq, запас под Trunk и проверку $reserve, свободных машин $slots"
+          echo "занятых машин (заданий) $rb (из них trunk-ci $tj), PR в очереди Trunk $tq, запас под Trunk и проверку $reserve, свободных машин $slots"
           # R&D-строки (без отчёта с машинным «Итогом»): на свободные машины; открытый research-PR - не повторять
           # (07.12: «по одной» давало 38 строк x ~25 мин подряд; закрытый PR повтор не блокирует)
           if [ -n "$NOTCODE" ]; then
