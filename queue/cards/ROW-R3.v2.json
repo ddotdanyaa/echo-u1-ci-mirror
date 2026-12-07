@@ -16,10 +16,10 @@
   "target": "claude/one",
   "order": 2,
   "rejected_sig": "",
-  "status": "deferred",
+  "status": "done",
   "keep_green": [
     "tests/test_c22_repeat_rule.py::test_a_wrong_number_a_lost_ne_a_question_or_talk_never_moves_on[talk]"
   ],
   "triage": "exhausted",
-  "outcome": "trunk_red_twice"
+  "outcome": "row_closed"
 }
