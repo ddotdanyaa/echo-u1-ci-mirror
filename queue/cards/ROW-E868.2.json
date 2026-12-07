@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-E868.2",
- "source_row": "E868",
- "row_priority": "P0",
- "order": 18,
- "title": "Добавить/обновить тест приёмки test_a_declined_question_is_not_the_topic_of_the_next_follow_up",
- "description": "Убедиться, что приёмочный тест tests/test_h2_brain.py::test_a_declined_question_is_not_the_topic_of_the_next_follow_up существует, исполняем и точно отражает условие «готово, когда» строки E868: отказ «—» без маршрута источников не делает следующую реплику темой облака.",
- "details": "Проверить наличие tests/test_h2_brain.py и теста test_a_declined_question_is_not_the_topic_of_the_next_follow_up. Если тест отсутствует — создать: сценарий с отказом «—» при маршруте, отличном от sources/unsourced, затем follow-up реплика; assert что облако не вызвано и тема follow-up не равна чужой реплике. Если тест есть, но падает — привести в соответствие с исправленной логикой cm_kind._fast_judged (см. задача 1). Использовать фикстуры roots/ce68 при необходимости для воспроизведения слов владельца (12 тестов, облако 24.11).",
- "testStrategy": "tests/test_h2_brain.py::test_a_declined_question_is_not_the_topic_of_the_next_follow_up — до правки кода красный (воспроизводит регрессию E68: облако отвечает на чужую реплику); после правки задачи 1 зелёный. Запуск: pytest tests/test_h2_brain.py::test_a_declined_question_is_not_the_topic_of_the_next_follow_up -v.",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-E868.2",
+  "source_row": "E868",
+  "row_priority": "P0",
+  "order": 18,
+  "title": "Добавить/обновить тест приёмки test_a_declined_question_is_not_the_topic_of_the_next_follow_up",
+  "description": "Убедиться, что приёмочный тест tests/test_h2_brain.py::test_a_declined_question_is_not_the_topic_of_the_next_follow_up существует, исполняем и точно отражает условие «готово, когда» строки E868: отказ «—» без маршрута источников не делает следующую реплику темой облака.",
+  "details": "Проверить наличие tests/test_h2_brain.py и теста test_a_declined_question_is_not_the_topic_of_the_next_follow_up. Если тест отсутствует — создать: сценарий с отказом «—» при маршруте, отличном от sources/unsourced, затем follow-up реплика; assert что облако не вызвано и тема follow-up не равна чужой реплике. Если тест есть, но падает — привести в соответствие с исправленной логикой cm_kind._fast_judged (см. задача 1). Использовать фикстуры roots/ce68 при необходимости для воспроизведения слов владельца (12 тестов, облако 24.11).",
+  "testStrategy": "tests/test_h2_brain.py::test_a_declined_question_is_not_the_topic_of_the_next_follow_up — до правки кода красный (воспроизводит регрессию E68: облако отвечает на чужую реплику); после правки задачи 1 зелёный. Запуск: pytest tests/test_h2_brain.py::test_a_declined_question_is_not_the_topic_of_the_next_follow_up -v.",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "deferred",
+  "triage": "exhausted"
 }
