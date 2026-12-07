@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E7-04.v1",
+ "source_row": "E7-04",
+ "title": "E7-04: строка по готовому охранному тесту test_v_E7_04.py",
+ "description": "Строка E7-04 целиком.\nИсточник: `BACKLOG_ECHO.md:1943`. ID: E7-04. Приоритет: P2. Порядок: 159.\n\nЭтап: Ж Владелец 17.11 12:42 (волна 7, ECHO-PLAN, пакет E7-04 ENV-SAPI)\nЗадача: 31 тест Windows SAPI в облаке Linux: через подставной дочерний процесс, без powershell. tests/test_sapi_resident.py, tests/test_sapi_worker.py, tests/test_echo_sapi_provider.py красны там, где нет Windows (ECHO_INT3 §6: «Windows SAPI 31» окружением не лечится). Подмена не должна скрыть реальный дефект SAPI. Пакет волны A, замок package:I7. Класс ENV\nЗакрывает: P2\nГотово, когда: [открыто — сверка 06.12 13:05: код] Карточка: подставной дочерний процесс вместо powershell для 31 теста SAPI. — новая (17.11; внесено по SPOT-PLAN §6, пакет E7-04)\nСостояние: облако Linux: 31 тест собраны и зелёные без Windows; соседний случай: настоящий SapiWorkerManager по-прежнему вызывается на Windows (AST-проверка)\nколонка 6: U1/05_WORK/W7/reports/ECHO_PLAN.md §3, ECHO_INT3.md §6; пакет echo_packages.json#ENV-SAPI Источник слов: U1/05_WORK/OWNER_WORDS.md, запись 17.11 12:42:45. Как сказал владелец: [17.11 12:42] ⟦слова владельца⟧",
+ "details": "Тест строки - готовый tests/verify/misc/test_v_E7_04.py (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+ "testStrategy": "pytest tests/verify/misc/test_v_E7_04.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/misc/test_v_E7_04.py"
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 50,
+ "rejected_sig": "",
+ "status": "ready"
+}
