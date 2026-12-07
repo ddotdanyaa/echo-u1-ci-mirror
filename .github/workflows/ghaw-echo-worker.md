@@ -88,10 +88,17 @@ pre-agent-steps:
     uses: actions/setup-python@v5
     with:
       python-version: '3.12'
-      # штатный кэш pip (как в trunk-ci): колёса litellm/aider/mini-swe-agent/требований продукта не качаются заново на каждом
-      # исполнителе (замер 07.12, прогон 47839125774: установка 76 с из 90 с подготовки ступени 1). Кэш общий для всех venv задания.
-      cache: pip
-      cache-dependency-path: .echo/requirements.txt
+  # Штатный кэш pip со своим ключом: колёса litellm/aider/mini-swe-agent и требований продукта не качаются заново на каждом исполнителе
+  # (замер 07.12, прогон 47839125774: установка 76 с из 90 с подготовки ступени 1). Кэш setup-python (cache: pip) брал ключ только по
+  # .echo/requirements.txt, совпадал с кэшем trunk-ci (точное попадание не пересохраняется) - пакетов исполнителя в нём не было (прогон 47849261890).
+  # Версии в ключе - те же, что в pip install ступени 1: смена версии там = смена ключа здесь.
+  - name: кэш pip исполнителя
+    uses: actions/cache@v4
+    with:
+      path: ~/.cache/pip
+      key: ghaw-pip-${{ runner.os }}-py312-litellm1.112.2-aider0.86.2-mswea2.4.6-${{ hashFiles('.echo/requirements.txt') }}
+      restore-keys: |
+        ghaw-pip-${{ runner.os }}-py312-
   - name: Stage 0b - проверка готового патча до PR (тесты карточки, сбор тестов не хуже базы)
     id: port
     if: steps.stage0.outputs.need_aider != '1'
