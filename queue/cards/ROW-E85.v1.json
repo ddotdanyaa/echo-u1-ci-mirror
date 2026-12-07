@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-E85.v1",
- "source_row": "E85",
- "title": "E85: строка по готовому охранному тесту test_v_E85.py",
- "description": "Строка E85 целиком. Части строки из карточек приёма:\n- Create failing test test_scene_90s_no_question_then_question in test_v_E85.py: Add the red test that drives scene E21 with real ControlledMedia: feed 90s of question-free chatter, assert zero 'Не нашёл' emissions, then feed one question chunk and assert first-aid fires and the scene did not wait for an answer.\n- Add and run test_failure_table_classifies_and_logs to verify red-before/green-after: Implement tests/verify/kind_a/test_v_E85.py::test_failure_table_classifies_and_logs covering all six signs mapping to expected class+action+log, journal entry written, and nothing spoken for log-only rows; confirm it is red before the table exists and green after.\n- Record the review cloud address in the W19 register: Write the cloud path of the single review into the W19 register under key E85_literature_review, asserting it is non-empty.",
- "details": "Тест строки - готовый tests/verify/kind_a/test_v_E85.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one 534274704626: прошло 3, упало 1 (AssertionError @ tests/verify/kind_a/test_v_E85.py:33). Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
- "testStrategy": "pytest tests/verify/kind_a/test_v_E85.py - все тесты файла зелёные, пропусков 0",
- "affected_tests": [
-  "tests/verify/kind_a/test_v_E85.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 13,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-E85.v1",
+  "source_row": "E85",
+  "title": "E85: строка по готовому охранному тесту test_v_E85.py",
+  "description": "Строка E85 целиком. Части строки из карточек приёма:\n- Create failing test test_scene_90s_no_question_then_question in test_v_E85.py: Add the red test that drives scene E21 with real ControlledMedia: feed 90s of question-free chatter, assert zero 'Не нашёл' emissions, then feed one question chunk and assert first-aid fires and the scene did not wait for an answer.\n- Add and run test_failure_table_classifies_and_logs to verify red-before/green-after: Implement tests/verify/kind_a/test_v_E85.py::test_failure_table_classifies_and_logs covering all six signs mapping to expected class+action+log, journal entry written, and nothing spoken for log-only rows; confirm it is red before the table exists and green after.\n- Record the review cloud address in the W19 register: Write the cloud path of the single review into the W19 register under key E85_literature_review, asserting it is non-empty.",
+  "details": "Тест строки - готовый tests/verify/kind_a/test_v_E85.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one 534274704626: прошло 3, упало 1 (AssertionError @ tests/verify/kind_a/test_v_E85.py:33). Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+  "testStrategy": "pytest tests/verify/kind_a/test_v_E85.py - все тесты файла зелёные, пропусков 0",
+  "affected_tests": [
+    "tests/verify/kind_a/test_v_E85.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 13,
+  "rejected_sig": "",
+  "status": "deferred",
+  "triage": "exhausted"
 }

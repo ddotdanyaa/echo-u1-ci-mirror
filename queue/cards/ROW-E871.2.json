@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-E871.2",
- "source_row": "E871",
- "row_priority": "P1",
- "order": 66,
- "title": "Decide and codify the correct rule for the three newly-red tests",
- "description": "After the stand.py one-line fix, three tests turn red: c22_speed::test_a_statement_of_the_cloud_opens_nothing, chaos[1-mid_portion], and h4::job_late[3.5]. Determine which behaviour is correct (owner words at roots/out/w4b.json), then update either the code or the tests so the suite reflects the decided rule.",
- "details": "1. Reproduce the three red tests after Task 1. 2. Consult the owner words ⟦roots/out/w4b.json⟧ to determine the intended semantics: whether a statement-of-the-cloud replica should open the hint, what chaos[1-mid_portion] expects, and what h4::job_late[3.5] expects. 3. If the owner words say the new behaviour (post-fix) is correct, update the three test assertions to match the fixed code. If the owner words say the old behaviour is correct, adjust the stand.py fix (or a follow-up code change) to restore the old behaviour for those cases while keeping ear_job alive. 4. Keep the change minimal; do not broaden scope beyond these three tests. 5. Ensure every changed test file path and test node id is recorded in the test strategy.",
- "testStrategy": "pytest::tests/c22_speed/test_a_statement_of_the_cloud_opens_nothing, pytest::tests/c25_b_latency/chaos[1-mid_portion], pytest::tests/c25_b_latency/h4::job_late[3.5] — before the decision these three are red (post-Task-1); after the rule is codified (either test assertions updated to the correct rule or code adjusted) all three must be green. The full 13-test c25_b_latency + c22_speed suite must be green with no regressions.",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-E871.2",
+  "source_row": "E871",
+  "row_priority": "P1",
+  "order": 66,
+  "title": "Decide and codify the correct rule for the three newly-red tests",
+  "description": "After the stand.py one-line fix, three tests turn red: c22_speed::test_a_statement_of_the_cloud_opens_nothing, chaos[1-mid_portion], and h4::job_late[3.5]. Determine which behaviour is correct (owner words at roots/out/w4b.json), then update either the code or the tests so the suite reflects the decided rule.",
+  "details": "1. Reproduce the three red tests after Task 1. 2. Consult the owner words ⟦roots/out/w4b.json⟧ to determine the intended semantics: whether a statement-of-the-cloud replica should open the hint, what chaos[1-mid_portion] expects, and what h4::job_late[3.5] expects. 3. If the owner words say the new behaviour (post-fix) is correct, update the three test assertions to match the fixed code. If the owner words say the old behaviour is correct, adjust the stand.py fix (or a follow-up code change) to restore the old behaviour for those cases while keeping ear_job alive. 4. Keep the change minimal; do not broaden scope beyond these three tests. 5. Ensure every changed test file path and test node id is recorded in the test strategy.",
+  "testStrategy": "pytest::tests/c22_speed/test_a_statement_of_the_cloud_opens_nothing, pytest::tests/c25_b_latency/chaos[1-mid_portion], pytest::tests/c25_b_latency/h4::job_late[3.5] — before the decision these three are red (post-Task-1); after the rule is codified (either test assertions updated to the correct rule or code adjusted) all three must be green. The full 13-test c25_b_latency + c22_speed suite must be green with no regressions.",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "deferred",
+  "triage": "exhausted"
 }

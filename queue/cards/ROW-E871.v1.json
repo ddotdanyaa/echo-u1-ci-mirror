@@ -1,38 +1,39 @@
 {
- "card_id": "ROW-E871.v1",
- "source_row": "E871",
- "title": "E871: стенд повтора звонков собирает контроллер с настройками профиля; утверждение облака ничего не открывает",
- "description": "tools/replay/stand.py передаёт settings=controller_settings(profile) в контроллер; при живом ear_job реплика-утверждение облака не открывает подсказку до финала.",
- "details": "РЕШЕНИЕ (координатор по П2): верно правило tests/test_c22_speed.py::test_a_statement_of_the_cloud_opens_nothing — утверждение облака (ход без вопросительной формы) ничего не открывает до финала; чинится продукт, а не тест. ШАГ 1: tools/replay/stand.py, Stand.__init__ (стр. ~336): в словарь host добавить 'settings': controller_settings(self.profile) (controller_settings уже импортирован, стр. 43); так ControlledMedia получает ear_job и остальные ключи профиля, как в controlled_host. ШАГ 2: после шага 1 test_a_statement_of_the_cloud_opens_nothing краснеет (подсказка открывается на 2.21 с по тексту уха при утверждении облака): в echo_sync/cm_kind.py путь открытия задания по уху (_ear_may_open / условия ear_job, стр. ~472-492 и ~2466) не открывать, пока открытый ход облака — утверждение (gate_text statement, cloud_form: форму вопроса знает облако, у уха «?» нет). Без новых флагов. ШАГ 3: два других красных после шага 1 — решение тоже за правилом «утверждение/частичный ход ничего не открывает»: если chaos[1-mid_portion] (tests/test_c22_break_product.py, chaos.run(27,'mid_portion',1)) или tests/test_h4_ear_first.py::test_the_whole_call_with_the_job_late[3.5] краснеют только из-за того, что ear_job теперь жив, — подправить их ожидание под правило (old_tests); код продукта ради них не ослаблять. ТЕСТЫ: tests/verify/scenario/test_v_E871.py. Красный на claude/one 533d32419e5a: прогон verify-rows 47686125864.",
- "testStrategy": "pytest tests/verify/scenario/test_v_E871.py - все тесты этих файлов зелёные, пропусков 0; старые тесты из keep_green остаются зелёными",
- "affected_tests": [
-  "tests/verify/scenario/test_v_E871.py"
- ],
- "keep_green": [
-  "tests/test_c22_speed.py",
-  "tests/test_h4_ear_first.py"
- ],
- "old_tests": [
-  {
-   "path": "tests/test_c22_break_product.py",
-   "how": "ожидание test с chaos.run(27,'mid_portion',1) подправить, только если оно краснеет из-за ожившего ear_job в стенде; смысл «ничего не открыть до формы вопроса» сохранить"
-  },
-  {
-   "path": "tests/test_h4_ear_first.py",
-   "how": "test_the_whole_call_with_the_job_late[3.5]: то же — подстроить срок/ожидание под ожививший ear_job в стенде, если падает только из-за этого"
-  }
- ],
- "affected_files": [
-  "tools/replay/stand.py",
-  "echo_sync/cm_kind.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 7,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-E871.v1",
+  "source_row": "E871",
+  "title": "E871: стенд повтора звонков собирает контроллер с настройками профиля; утверждение облака ничего не открывает",
+  "description": "tools/replay/stand.py передаёт settings=controller_settings(profile) в контроллер; при живом ear_job реплика-утверждение облака не открывает подсказку до финала.",
+  "details": "РЕШЕНИЕ (координатор по П2): верно правило tests/test_c22_speed.py::test_a_statement_of_the_cloud_opens_nothing — утверждение облака (ход без вопросительной формы) ничего не открывает до финала; чинится продукт, а не тест. ШАГ 1: tools/replay/stand.py, Stand.__init__ (стр. ~336): в словарь host добавить 'settings': controller_settings(self.profile) (controller_settings уже импортирован, стр. 43); так ControlledMedia получает ear_job и остальные ключи профиля, как в controlled_host. ШАГ 2: после шага 1 test_a_statement_of_the_cloud_opens_nothing краснеет (подсказка открывается на 2.21 с по тексту уха при утверждении облака): в echo_sync/cm_kind.py путь открытия задания по уху (_ear_may_open / условия ear_job, стр. ~472-492 и ~2466) не открывать, пока открытый ход облака — утверждение (gate_text statement, cloud_form: форму вопроса знает облако, у уха «?» нет). Без новых флагов. ШАГ 3: два других красных после шага 1 — решение тоже за правилом «утверждение/частичный ход ничего не открывает»: если chaos[1-mid_portion] (tests/test_c22_break_product.py, chaos.run(27,'mid_portion',1)) или tests/test_h4_ear_first.py::test_the_whole_call_with_the_job_late[3.5] краснеют только из-за того, что ear_job теперь жив, — подправить их ожидание под правило (old_tests); код продукта ради них не ослаблять. ТЕСТЫ: tests/verify/scenario/test_v_E871.py. Красный на claude/one 533d32419e5a: прогон verify-rows 47686125864.",
+  "testStrategy": "pytest tests/verify/scenario/test_v_E871.py - все тесты этих файлов зелёные, пропусков 0; старые тесты из keep_green остаются зелёными",
+  "affected_tests": [
+    "tests/verify/scenario/test_v_E871.py"
+  ],
+  "keep_green": [
+    "tests/test_c22_speed.py",
+    "tests/test_h4_ear_first.py"
+  ],
+  "old_tests": [
+    {
+      "path": "tests/test_c22_break_product.py",
+      "how": "ожидание test с chaos.run(27,'mid_portion',1) подправить, только если оно краснеет из-за ожившего ear_job в стенде; смысл «ничего не открыть до формы вопроса» сохранить"
+    },
+    {
+      "path": "tests/test_h4_ear_first.py",
+      "how": "test_the_whole_call_with_the_job_late[3.5]: то же — подстроить срок/ожидание под ожививший ear_job в стенде, если падает только из-за этого"
+    }
+  ],
+  "affected_files": [
+    "tools/replay/stand.py",
+    "echo_sync/cm_kind.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 7,
+  "rejected_sig": "",
+  "status": "deferred",
+  "triage": "exhausted"
 }

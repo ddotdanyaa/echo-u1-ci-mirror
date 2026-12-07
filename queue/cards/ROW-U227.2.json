@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-U227.2",
- "source_row": "U227",
- "row_priority": "",
- "order": 157,
- "title": "Подготовить воспроизводимый прогон на сведённом SHA w6-int3-248d9c78: разделение набора и фиксация условий",
- "description": "Обеспечить исполняемую основу для строки U227: один сведённый SHA, разделение утверждённого набора тестов и записанных разговоров на сбалансированные части (до 50), единый список «новые / старые / пропущенные», одинаковые условия сравнения с базой, измерение фактической параллельности. Код продукта не меняется — готовятся конфигурация/скрипт прогона и фиксация условий.",
- "details": "Псевдокод: 1) sha=w6-int3-248d9c78; assert checkout(sha) чистый и сведён; 2) parts=split_balanced(approved_tests+recorded_conversations, max_parts=50); assert all_items_covered(parts); 3) env=lock_env(base_sha=sha, flags=одинаковые для всех частей и базы); 4) emit manifest ci/results/<sha>_manifest.json {parts:[{id,n,items_hash}],env,base_sha}; 5) parallelism probe: start=min(50,available), record started/waiting_for_machine сразу. Не менять код продукта — только конфиг/скрипт прогона и манифест. Строго следовать стеку из PRD (ci/results, r6/MERGEPLAN.md, r6/ENV.md).",
- "testStrategy": "tests/test_u227_manifest.py::test_manifest_full_coverage_and_parts — до правки красный: манифеста ci/results/w6-int3-248d9c78_manifest.json нет (нет полного покрытия/частей); после правки зелёный: файл есть, parts N из N, каждый элемент набора ровно в одной части, max_parts<=50, env совпадает с базой. Красный до, зелёный после.",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-U227.2",
+  "source_row": "U227",
+  "row_priority": "",
+  "order": 157,
+  "title": "Подготовить воспроизводимый прогон на сведённом SHA w6-int3-248d9c78: разделение набора и фиксация условий",
+  "description": "Обеспечить исполняемую основу для строки U227: один сведённый SHA, разделение утверждённого набора тестов и записанных разговоров на сбалансированные части (до 50), единый список «новые / старые / пропущенные», одинаковые условия сравнения с базой, измерение фактической параллельности. Код продукта не меняется — готовятся конфигурация/скрипт прогона и фиксация условий.",
+  "details": "Псевдокод: 1) sha=w6-int3-248d9c78; assert checkout(sha) чистый и сведён; 2) parts=split_balanced(approved_tests+recorded_conversations, max_parts=50); assert all_items_covered(parts); 3) env=lock_env(base_sha=sha, flags=одинаковые для всех частей и базы); 4) emit manifest ci/results/<sha>_manifest.json {parts:[{id,n,items_hash}],env,base_sha}; 5) parallelism probe: start=min(50,available), record started/waiting_for_machine сразу. Не менять код продукта — только конфиг/скрипт прогона и манифест. Строго следовать стеку из PRD (ci/results, r6/MERGEPLAN.md, r6/ENV.md).",
+  "testStrategy": "tests/test_u227_manifest.py::test_manifest_full_coverage_and_parts — до правки красный: манифеста ci/results/w6-int3-248d9c78_manifest.json нет (нет полного покрытия/частей); после правки зелёный: файл есть, parts N из N, каждый элемент набора ровно в одной части, max_parts<=50, env совпадает с базой. Красный до, зелёный после.",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "deferred",
+  "triage": "exhausted"
 }

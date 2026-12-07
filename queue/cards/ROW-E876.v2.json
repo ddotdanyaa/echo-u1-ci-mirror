@@ -1,22 +1,23 @@
 {
- "card_id": "ROW-E876.v2",
- "source_row": "E876",
- "title": "E876: правка кода по готовому охранному тесту test_v_E876.py",
- "description": "«Ответ А?» не получает задание, «Ответ Б?» получает: конечное «а» принято за союз и открытый хвост.",
- "details": "Тест tests/verify/scenario/test_v_E876.py: 3 красных (test_my_option_asked_after_the_quiz..., test_the_no_is_one_portion..., test_the_same_option_said_again...) с «got no job: it was taken for a remark»; test_the_letter_of_another_option... («Ответ Б?») зелёный. Локальная трасса: суд даёт kind=question (question_mark), но cm_question._fast_release (строка ~331) возвращает [] - _fast_tail_waits видит открытый хвост: classifier.open_tail (строка 138) считает последнее слово «а» союзом (CONJUNCTIONS) и ждёт FAST_TAIL_SECONDS. Место: echo_sync/classifier.py, open_tail, ветка words[-1] in PREPOSITIONS | CONJUNCTIONS. Нужно: одиночная буква варианта сразу после слов «ответ» / «вариант» / «буква» (А, Б, В, Г) - не союз и не хвост; «а что такое…» и конечное «…, а» по-прежнему хвост. Карточка идёт после E873.b (та же функция). Дальше проверь третий подтест (повтор «Ответ А» без вопросительного знака не новый вопрос) и ответ ≤1,5 с. Держать зелёными: tests/test_open_tail_pairs.py, tests/test_h6.py, остальные тесты test_v_E876.py и test_v_E873.py. Тесты и помощников тестов (tests/verify/**, scenario_kit, question_kit) не менять; код решения не копируй из описания, реализуй сам. Прогон verify-rows 47678064963 на claude/one 1fa0169ad98b.",
- "testStrategy": "pytest tests/verify/scenario/test_v_E876.py - все тесты файла зелёные, пропусков 0",
- "affected_tests": [
-  "tests/verify/scenario/test_v_E876.py"
- ],
- "priority": "high",
- "dependencies": [
-  "ROW-E873.v3"
- ],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 17,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-E876.v2",
+  "source_row": "E876",
+  "title": "E876: правка кода по готовому охранному тесту test_v_E876.py",
+  "description": "«Ответ А?» не получает задание, «Ответ Б?» получает: конечное «а» принято за союз и открытый хвост.",
+  "details": "Тест tests/verify/scenario/test_v_E876.py: 3 красных (test_my_option_asked_after_the_quiz..., test_the_no_is_one_portion..., test_the_same_option_said_again...) с «got no job: it was taken for a remark»; test_the_letter_of_another_option... («Ответ Б?») зелёный. Локальная трасса: суд даёт kind=question (question_mark), но cm_question._fast_release (строка ~331) возвращает [] - _fast_tail_waits видит открытый хвост: classifier.open_tail (строка 138) считает последнее слово «а» союзом (CONJUNCTIONS) и ждёт FAST_TAIL_SECONDS. Место: echo_sync/classifier.py, open_tail, ветка words[-1] in PREPOSITIONS | CONJUNCTIONS. Нужно: одиночная буква варианта сразу после слов «ответ» / «вариант» / «буква» (А, Б, В, Г) - не союз и не хвост; «а что такое…» и конечное «…, а» по-прежнему хвост. Карточка идёт после E873.b (та же функция). Дальше проверь третий подтест (повтор «Ответ А» без вопросительного знака не новый вопрос) и ответ ≤1,5 с. Держать зелёными: tests/test_open_tail_pairs.py, tests/test_h6.py, остальные тесты test_v_E876.py и test_v_E873.py. Тесты и помощников тестов (tests/verify/**, scenario_kit, question_kit) не менять; код решения не копируй из описания, реализуй сам. Прогон verify-rows 47678064963 на claude/one 1fa0169ad98b.",
+  "testStrategy": "pytest tests/verify/scenario/test_v_E876.py - все тесты файла зелёные, пропусков 0",
+  "affected_tests": [
+    "tests/verify/scenario/test_v_E876.py"
+  ],
+  "priority": "high",
+  "dependencies": [
+    "ROW-E873.v3"
+  ],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 17,
+  "rejected_sig": "",
+  "status": "deferred",
+  "triage": "exhausted"
 }

@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-U218.1.2",
- "source_row": "U218",
- "row_priority": "",
- "order": 153,
- "title": "Write tests/test_i4_build_compare.py::test_self_build_reports_nothing_fixed (RED first)",
- "description": "Add the acceptance test that runs the stand through a real ControlledMedia fixture (not a mock), builds the candidate against itself, invokes flag_compare.py --table, and asserts the fixed column is empty. Pin the w5/I4 f5d5e9c7 SHA in the test for reproducibility. Initially the test must fail RED because flag_compare.py does not yet exist or exits non-zero.",
- "details": "Create tests/test_i4_build_compare.py. Use the existing ControlledMedia fixture from the test suite to stand up a real build of the pinned SHA f5d5e9c7 against itself. Call flag_compare.py --table on the produced results file and assert every row's fixed-remaining-new column shows no 'fixed' entries (self-build yields nothing fixed). Pin the SHA as a module-level constant W5_I4_SHA = 'f5d5e9c7'. Do not add owner-wave logic. The test should fail with ImportError or non-zero exit before subtask 1 is complete.",
- "testStrategy": "Run pytest tests/test_i4_build_compare.py::test_self_build_reports_nothing_fixed before flag_compare.py is finalized: expect RED (import/CLI failure). After subtask 1 lands, expect GREEN: exit 0 and zero 'fixed' cells in the table output.",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": "Implement flag_compare.py --table/--overlay and tests/test_i4_build_compare.py self-build baseline",
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-U218.1.2",
+  "source_row": "U218",
+  "row_priority": "",
+  "order": 153,
+  "title": "Write tests/test_i4_build_compare.py::test_self_build_reports_nothing_fixed (RED first)",
+  "description": "Add the acceptance test that runs the stand through a real ControlledMedia fixture (not a mock), builds the candidate against itself, invokes flag_compare.py --table, and asserts the fixed column is empty. Pin the w5/I4 f5d5e9c7 SHA in the test for reproducibility. Initially the test must fail RED because flag_compare.py does not yet exist or exits non-zero.",
+  "details": "Create tests/test_i4_build_compare.py. Use the existing ControlledMedia fixture from the test suite to stand up a real build of the pinned SHA f5d5e9c7 against itself. Call flag_compare.py --table on the produced results file and assert every row's fixed-remaining-new column shows no 'fixed' entries (self-build yields nothing fixed). Pin the SHA as a module-level constant W5_I4_SHA = 'f5d5e9c7'. Do not add owner-wave logic. The test should fail with ImportError or non-zero exit before subtask 1 is complete.",
+  "testStrategy": "Run pytest tests/test_i4_build_compare.py::test_self_build_reports_nothing_fixed before flag_compare.py is finalized: expect RED (import/CLI failure). After subtask 1 lands, expect GREEN: exit 0 and zero 'fixed' cells in the table output.",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": "Implement flag_compare.py --table/--overlay and tests/test_i4_build_compare.py self-build baseline",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "deferred",
+  "triage": "no_test"
 }

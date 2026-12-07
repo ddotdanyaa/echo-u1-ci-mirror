@@ -1,55 +1,56 @@
 {
- "card_id": "ROW-E95.v1",
- "source_row": "E95",
- "title": "E95: лид «X —» без ключа lead_cue (правило звонка, ключ удалён)",
- "description": "Лид (начало ответа словами вопроса, question_lead.py) становится правилом звонка: ключ lead_cue удалён из настроек; лид снимается при отказе модели и новом вопросе.",
- "details": "РЕШЕНИЕ (координатор по П2 и правилу «поведенческих ключей нет»): лид включён всегда, когда у звонка есть быстрый канал (fast_call); осторожность держит сам question_lead.lead (нет уверенности — None; да/нет, числа и «не» только со вторым свидетелем). ЧТО СДЕЛАТЬ: (1) echo_sync/settings.py: убрать 'lead_cue' из DEFAULTS (стр. ~95) и из resolve (pick('lead_cue',...) и ветка out['lead_cue']='off', стр. ~425-427). (2) echo_sync/controlled_host.py ~329: убрать строку controller.lead_cue=profile_settings['lead_cue']=='on'. (3) echo_sync/controlled_media.py ~1321: убрать атрибут класса lead_cue=False. (4) echo_sync/cm_answer.py _lead_cue (~546): убрать проверку 'if not self.lead_cue: return []' и вызывать lead_for_call(ear, cloud=turn['text']) без словаря настроек. (5) echo_sync/question_lead.py ~349-354: удалить enabled(settings); lead_for_call(ear, cloud=None) просто возвращает lead(ear, cloud=cloud). Новых флагов и новых путей не заводить: судья и запись лида те же. ТЕСТЫ: tests/verify/answer/test_v_E95.py (4 теста: ключа нет; лид звучит без ключа и слова не повторяются; да/нет без лида; после отказа модели и нового вопроса старый лид не стоит ответом). СТАРЫЕ ТЕСТЫ (менять разрешено, см. old_tests): они проверяют ключ lead_cue — привести к правилу без ключа; сцены, где теперь звучит лид, а тест о другом, получают pytestmark = pytest.mark.usefixtures('no_lead') (фикстура уже есть в tests/conftest.py). Красный на claude/one 533d32419e5a: прогон verify-rows 47686125864.",
- "testStrategy": "pytest tests/verify/answer/test_v_E95.py - все тесты этих файлов зелёные, пропусков 0; старые тесты из keep_green остаются зелёными",
- "affected_tests": [
-  "tests/verify/answer/test_v_E95.py"
- ],
- "keep_green": [
-  "tests/test_k_one_reading.py",
-  "tests/test_f3_reaction.py",
-  "tests/test_w5_lead.py",
-  "tests/test_w5_lead_wiring.py"
- ],
- "old_tests": [
-  {
-   "path": "tests/test_w5_lead.py",
-   "how": "enabled() и lead_for_call с {'lead_cue':'on'} заменить на lead_for_call(ear, cloud=...) без настроек; проверка «выключено по умолчанию» (not enabled({})) удаляется"
-  },
-  {
-   "path": "tests/test_w5_lead_wiring.py",
-   "how": "убрать xfail WIRED и проверки ключа (test_the_setting_is_off_by_default...); вызовы call(fast_text='on', lead_cue='on') — call(fast_text='on'); test_off_the_answer_goes_as_it_did удалить (выключателя нет)"
-  },
-  {
-   "path": "tests/test_f3_reaction.py",
-   "how": "call(..., lead_cue='on') -> call(...) (ключа нет); ожидания лида не менять"
-  },
-  {
-   "path": "tests/test_h3_tempo.py",
-   "how": "убрать 'lead_cue' из списка ключей (стр. ~80); сцены, где теперь звучит лид, а тест о другом, — pytestmark usefixtures('no_lead')"
-  },
-  {
-   "path": "tests/test_one_answer.py",
-   "how": "без изменений поведения; если ROADS ссылается на _lead_cue — оставить"
-  }
- ],
- "affected_files": [
-  "echo_sync/settings.py",
-  "echo_sync/controlled_host.py",
-  "echo_sync/controlled_media.py",
-  "echo_sync/cm_answer.py",
-  "echo_sync/question_lead.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 1,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-E95.v1",
+  "source_row": "E95",
+  "title": "E95: лид «X —» без ключа lead_cue (правило звонка, ключ удалён)",
+  "description": "Лид (начало ответа словами вопроса, question_lead.py) становится правилом звонка: ключ lead_cue удалён из настроек; лид снимается при отказе модели и новом вопросе.",
+  "details": "РЕШЕНИЕ (координатор по П2 и правилу «поведенческих ключей нет»): лид включён всегда, когда у звонка есть быстрый канал (fast_call); осторожность держит сам question_lead.lead (нет уверенности — None; да/нет, числа и «не» только со вторым свидетелем). ЧТО СДЕЛАТЬ: (1) echo_sync/settings.py: убрать 'lead_cue' из DEFAULTS (стр. ~95) и из resolve (pick('lead_cue',...) и ветка out['lead_cue']='off', стр. ~425-427). (2) echo_sync/controlled_host.py ~329: убрать строку controller.lead_cue=profile_settings['lead_cue']=='on'. (3) echo_sync/controlled_media.py ~1321: убрать атрибут класса lead_cue=False. (4) echo_sync/cm_answer.py _lead_cue (~546): убрать проверку 'if not self.lead_cue: return []' и вызывать lead_for_call(ear, cloud=turn['text']) без словаря настроек. (5) echo_sync/question_lead.py ~349-354: удалить enabled(settings); lead_for_call(ear, cloud=None) просто возвращает lead(ear, cloud=cloud). Новых флагов и новых путей не заводить: судья и запись лида те же. ТЕСТЫ: tests/verify/answer/test_v_E95.py (4 теста: ключа нет; лид звучит без ключа и слова не повторяются; да/нет без лида; после отказа модели и нового вопроса старый лид не стоит ответом). СТАРЫЕ ТЕСТЫ (менять разрешено, см. old_tests): они проверяют ключ lead_cue — привести к правилу без ключа; сцены, где теперь звучит лид, а тест о другом, получают pytestmark = pytest.mark.usefixtures('no_lead') (фикстура уже есть в tests/conftest.py). Красный на claude/one 533d32419e5a: прогон verify-rows 47686125864.",
+  "testStrategy": "pytest tests/verify/answer/test_v_E95.py - все тесты этих файлов зелёные, пропусков 0; старые тесты из keep_green остаются зелёными",
+  "affected_tests": [
+    "tests/verify/answer/test_v_E95.py"
+  ],
+  "keep_green": [
+    "tests/test_k_one_reading.py",
+    "tests/test_f3_reaction.py",
+    "tests/test_w5_lead.py",
+    "tests/test_w5_lead_wiring.py"
+  ],
+  "old_tests": [
+    {
+      "path": "tests/test_w5_lead.py",
+      "how": "enabled() и lead_for_call с {'lead_cue':'on'} заменить на lead_for_call(ear, cloud=...) без настроек; проверка «выключено по умолчанию» (not enabled({})) удаляется"
+    },
+    {
+      "path": "tests/test_w5_lead_wiring.py",
+      "how": "убрать xfail WIRED и проверки ключа (test_the_setting_is_off_by_default...); вызовы call(fast_text='on', lead_cue='on') — call(fast_text='on'); test_off_the_answer_goes_as_it_did удалить (выключателя нет)"
+    },
+    {
+      "path": "tests/test_f3_reaction.py",
+      "how": "call(..., lead_cue='on') -> call(...) (ключа нет); ожидания лида не менять"
+    },
+    {
+      "path": "tests/test_h3_tempo.py",
+      "how": "убрать 'lead_cue' из списка ключей (стр. ~80); сцены, где теперь звучит лид, а тест о другом, — pytestmark usefixtures('no_lead')"
+    },
+    {
+      "path": "tests/test_one_answer.py",
+      "how": "без изменений поведения; если ROADS ссылается на _lead_cue — оставить"
+    }
+  ],
+  "affected_files": [
+    "echo_sync/settings.py",
+    "echo_sync/controlled_host.py",
+    "echo_sync/controlled_media.py",
+    "echo_sync/cm_answer.py",
+    "echo_sync/question_lead.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 1,
+  "rejected_sig": "",
+  "status": "deferred",
+  "triage": "exhausted"
 }

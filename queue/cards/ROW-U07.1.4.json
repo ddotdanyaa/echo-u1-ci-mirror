@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-U07.1.4",
- "source_row": "U07",
- "row_priority": "",
- "order": 112,
- "title": "Add acceptance test test_file_written_on_stand proving the file is written on the stand",
- "description": "Create the single executable acceptance test that maps to the 'готово, когда: файл пишется на стенде' criterion and fails until tasks 1-3 are complete.",
- "details": "Create tests/test_u07_stand_pcm.py (or extend tests/test_u07_call_audio_host.py) with one acceptance test named test_file_written_on_stand. The test must: set up the stand, enable pcm_record='on', trigger a call through the controlled_host/call_audio path, and assert that a PCM file is present in the stand output directory after the call (os.path.exists(stand_pcm_path(call_id)) is True). It must fail (red) before the flag and stand wiring exist — e.g. FileNotFoundError or assertion on missing file — and pass (green) after tasks 1-3 are complete.",
- "testStrategy": "tests/test_u07_stand_pcm.py::test_file_written_on_stand — with pcm_record='on' and a live/stand call, assert os.path.exists(stand_pcm_path(call_id)) is True; red before the flag+stand wiring (file missing, assertion fails), green after (file present). Run together with tests/test_u07_call_audio_host.py to ensure no regression.",
- "priority": "high",
- "dependencies": [
-  "1",
-  "2",
-  "3"
- ],
- "parent_task": "Implement PCM recording flag (pcm_record) in call_audio module",
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-U07.1.4",
+  "source_row": "U07",
+  "row_priority": "",
+  "order": 112,
+  "title": "Add acceptance test test_file_written_on_stand proving the file is written on the stand",
+  "description": "Create the single executable acceptance test that maps to the 'готово, когда: файл пишется на стенде' criterion and fails until tasks 1-3 are complete.",
+  "details": "Create tests/test_u07_stand_pcm.py (or extend tests/test_u07_call_audio_host.py) with one acceptance test named test_file_written_on_stand. The test must: set up the stand, enable pcm_record='on', trigger a call through the controlled_host/call_audio path, and assert that a PCM file is present in the stand output directory after the call (os.path.exists(stand_pcm_path(call_id)) is True). It must fail (red) before the flag and stand wiring exist — e.g. FileNotFoundError or assertion on missing file — and pass (green) after tasks 1-3 are complete.",
+  "testStrategy": "tests/test_u07_stand_pcm.py::test_file_written_on_stand — with pcm_record='on' and a live/stand call, assert os.path.exists(stand_pcm_path(call_id)) is True; red before the flag+stand wiring (file missing, assertion fails), green after (file present). Run together with tests/test_u07_call_audio_host.py to ensure no regression.",
+  "priority": "high",
+  "dependencies": [
+    "1",
+    "2",
+    "3"
+  ],
+  "parent_task": "Implement PCM recording flag (pcm_record) in call_audio module",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "deferred",
+  "triage": "exhausted"
 }

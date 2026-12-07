@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-E875.v1",
- "source_row": "E875",
- "title": "E875: строка по готовому охранному тесту test_v_E875.py",
- "description": "Строка E875 целиком. Части строки из карточек приёма:\n- Implement remainder-of-utterance playback timer in echo_sync: Implement the core timing logic: when the user starts a portion (says the beginning and falls silent), wait 1 second, then on the 2nd second speak only the remainder of the portion. If the user finishes the portion themselves, move to the next portion. The next portion must be opened by the last word of the current portion, not by 'more than half'. The acceptance references the real ControlledMedia and scenes (slide with a stumble; question with part of answer unheard; dictation under recording; last word is single).\n- Implement full-silence-while-writing full-portion repeat: Implement the rule 'полная тишина при письме — порция повторяется целиком': while the user is writing (silence during composition), the whole current portion is repeated in full, not just the remainder. This is distinct from the spoken-remainder path in task 1 and must not override it.\n- Wire acceptance scenes through real ControlledMedia: Connect the four acceptance scenes (slide with a stumble; question with part of answer unheard; dictation under recording; last word is single) to the real ControlledMedia implementation so the row's acceptance is exercisable end-to-end, not on a mock.",
- "details": "Тест строки - готовый tests/verify/portion/test_v_E875.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one 3509b3b7b513: прошло 3, упало 2 (AssertionError @ tests/verify/portion/test_v_E875.py:50). Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
- "testStrategy": "pytest tests/verify/portion/test_v_E875.py - все тесты файла зелёные, пропусков 0",
- "affected_tests": [
-  "tests/verify/portion/test_v_E875.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 9,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-E875.v1",
+  "source_row": "E875",
+  "title": "E875: строка по готовому охранному тесту test_v_E875.py",
+  "description": "Строка E875 целиком. Части строки из карточек приёма:\n- Implement remainder-of-utterance playback timer in echo_sync: Implement the core timing logic: when the user starts a portion (says the beginning and falls silent), wait 1 second, then on the 2nd second speak only the remainder of the portion. If the user finishes the portion themselves, move to the next portion. The next portion must be opened by the last word of the current portion, not by 'more than half'. The acceptance references the real ControlledMedia and scenes (slide with a stumble; question with part of answer unheard; dictation under recording; last word is single).\n- Implement full-silence-while-writing full-portion repeat: Implement the rule 'полная тишина при письме — порция повторяется целиком': while the user is writing (silence during composition), the whole current portion is repeated in full, not just the remainder. This is distinct from the spoken-remainder path in task 1 and must not override it.\n- Wire acceptance scenes through real ControlledMedia: Connect the four acceptance scenes (slide with a stumble; question with part of answer unheard; dictation under recording; last word is single) to the real ControlledMedia implementation so the row's acceptance is exercisable end-to-end, not on a mock.",
+  "details": "Тест строки - готовый tests/verify/portion/test_v_E875.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one 3509b3b7b513: прошло 3, упало 2 (AssertionError @ tests/verify/portion/test_v_E875.py:50). Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+  "testStrategy": "pytest tests/verify/portion/test_v_E875.py - все тесты файла зелёные, пропусков 0",
+  "affected_tests": [
+    "tests/verify/portion/test_v_E875.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 9,
+  "rejected_sig": "",
+  "status": "deferred",
+  "triage": "exhausted"
 }

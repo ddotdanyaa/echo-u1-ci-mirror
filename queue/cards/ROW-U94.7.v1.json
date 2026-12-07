@@ -1,29 +1,30 @@
 {
- "card_id": "ROW-U94.7.v1",
- "source_row": "U94.7",
- "title": "U94.7: cm_kind.py читает текст только через зонд (44 прямых analyze -> 0)",
- "description": "В echo_sync/cm_kind.py все прямые вызовы analyze(...) заменить на probe('analyze', ...); вердикты те же.",
- "details": "МЕХАНИЧЕСКАЯ ЗАМЕНА в echo_sync/cm_kind.py: каждый вызов analyze(X, STATE, [], self.settings) (и analyze(X, STATE, [], {**(self.settings or {}), 'on_mismatch':'replay_if_attempt'}) — settings как есть) -> probe('analyze', X, state=STATE, settings=SETTINGS). Образец — уже стоящий метод _analyze (стр. ~550-553): return probe('analyze', text, state=state, settings=self.settings). probe уже импортирован в cm_kind.py (если нет — from .cm_probes import probe). Убрать неиспользуемый импорт analyze из cm_kind.py. Не менять аргументы, порядок вычислений и условия вокруг вызовов; зонд cm_probes.PROBES['analyze'] вызывает analyze(text, state, [], settings) — это тот же вызов. Новых функций и состояния не заводить. ТЕСТЫ: tests/verify/kind_a/test_v_U94_7.py. Все остальные tests/test_*.py, которые импортируют cm_kind, остаются зелёными. Красный на claude/one 533d32419e5a: прогон verify-rows 47686125864.",
- "testStrategy": "pytest tests/verify/kind_a/test_v_U94_7.py - все тесты этих файлов зелёные, пропусков 0; старые тесты из keep_green остаются зелёными",
- "affected_tests": [
-  "tests/verify/kind_a/test_v_U94_7.py"
- ],
- "keep_green": [
-  "tests/test_k_one_reading.py",
-  "tests/test_classifier.py",
-  "tests/test_h31_rules.py"
- ],
- "old_tests": [],
- "affected_files": [
-  "echo_sync/cm_kind.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 4,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-U94.7.v1",
+  "source_row": "U94.7",
+  "title": "U94.7: cm_kind.py читает текст только через зонд (44 прямых analyze -> 0)",
+  "description": "В echo_sync/cm_kind.py все прямые вызовы analyze(...) заменить на probe('analyze', ...); вердикты те же.",
+  "details": "МЕХАНИЧЕСКАЯ ЗАМЕНА в echo_sync/cm_kind.py: каждый вызов analyze(X, STATE, [], self.settings) (и analyze(X, STATE, [], {**(self.settings or {}), 'on_mismatch':'replay_if_attempt'}) — settings как есть) -> probe('analyze', X, state=STATE, settings=SETTINGS). Образец — уже стоящий метод _analyze (стр. ~550-553): return probe('analyze', text, state=state, settings=self.settings). probe уже импортирован в cm_kind.py (если нет — from .cm_probes import probe). Убрать неиспользуемый импорт analyze из cm_kind.py. Не менять аргументы, порядок вычислений и условия вокруг вызовов; зонд cm_probes.PROBES['analyze'] вызывает analyze(text, state, [], settings) — это тот же вызов. Новых функций и состояния не заводить. ТЕСТЫ: tests/verify/kind_a/test_v_U94_7.py. Все остальные tests/test_*.py, которые импортируют cm_kind, остаются зелёными. Красный на claude/one 533d32419e5a: прогон verify-rows 47686125864.",
+  "testStrategy": "pytest tests/verify/kind_a/test_v_U94_7.py - все тесты этих файлов зелёные, пропусков 0; старые тесты из keep_green остаются зелёными",
+  "affected_tests": [
+    "tests/verify/kind_a/test_v_U94_7.py"
+  ],
+  "keep_green": [
+    "tests/test_k_one_reading.py",
+    "tests/test_classifier.py",
+    "tests/test_h31_rules.py"
+  ],
+  "old_tests": [],
+  "affected_files": [
+    "echo_sync/cm_kind.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 4,
+  "rejected_sig": "",
+  "status": "deferred",
+  "triage": "exhausted"
 }

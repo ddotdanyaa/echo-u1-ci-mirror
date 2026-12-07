@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-U134.v1",
- "source_row": "U134",
- "title": "U134: строка по готовому охранному тесту test_v_U134.py",
- "description": "Строка U134 целиком.",
- "details": "Тест строки - готовый tests/verify/scenario/test_v_U134.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one 3509b3b7b513: прошло 1, упало 2 (AssertionError @ tests/verify/scenario/test_v_U134.py:40). Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
- "testStrategy": "pytest tests/verify/scenario/test_v_U134.py - все тесты файла зелёные, пропусков 0",
- "affected_tests": [
-  "tests/verify/scenario/test_v_U134.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 5,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-U134.v1",
+  "source_row": "U134",
+  "title": "U134: строка по готовому охранному тесту test_v_U134.py",
+  "description": "Строка U134 целиком.",
+  "details": "Тест строки - готовый tests/verify/scenario/test_v_U134.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one 3509b3b7b513: прошло 1, упало 2 (AssertionError @ tests/verify/scenario/test_v_U134.py:40). Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+  "testStrategy": "pytest tests/verify/scenario/test_v_U134.py - все тесты файла зелёные, пропусков 0",
+  "affected_tests": [
+    "tests/verify/scenario/test_v_U134.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 5,
+  "rejected_sig": "",
+  "status": "deferred",
+  "triage": "exhausted"
 }

@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-Н5.v1",
- "source_row": "Н5",
- "title": "Н5: строка по готовому охранному тесту test_v_N5.py",
- "description": "Строка Н5 целиком.",
- "details": "Тест строки - готовый tests/verify/portion/test_v_N5.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one d3721b33d2de: прошло 5, упало 2 (AssertionError @ tests/verify/portion/test_v_N5.py:16). Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
- "testStrategy": "pytest tests/verify/portion/test_v_N5.py - все тесты файла зелёные, пропусков 0",
- "affected_tests": [
-  "tests/verify/portion/test_v_N5.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 7,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-Н5.v1",
+  "source_row": "Н5",
+  "title": "Н5: строка по готовому охранному тесту test_v_N5.py",
+  "description": "Строка Н5 целиком.",
+  "details": "Тест строки - готовый tests/verify/portion/test_v_N5.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one d3721b33d2de: прошло 5, упало 2 (AssertionError @ tests/verify/portion/test_v_N5.py:16). Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+  "testStrategy": "pytest tests/verify/portion/test_v_N5.py - все тесты файла зелёные, пропусков 0",
+  "affected_tests": [
+    "tests/verify/portion/test_v_N5.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 7,
+  "rejected_sig": "",
+  "status": "deferred",
+  "triage": "exhausted"
 }

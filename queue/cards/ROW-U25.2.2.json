@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-U25.2.2",
- "source_row": "U25",
- "row_priority": "",
- "order": 124,
- "title": "Replace questions counter with distinct_questions metric in measurement path",
- "description": "In the module feeding flag_compare and rows_q profiling, change the metric computation from a raw questions counter to distinct_questions = len(set(normalized_text(q) for q in question_turns)).",
- "details": "Locate the measurement path that computes `questions`, replace it with the distinct_questions computation using the helpers from subtask 1, and keep the old `questions` field populated behind a feature flag for one release (read-only, not used for blocking). Update callers in flag_compare and rows_q profiling to consume distinct_questions.",
- "testStrategy": "tests/echo_sync/test_questions_metric.py::test_distinct_questions_not_counter — red before fix: a journal with 47 vs 50 raw question turns but 152==152 distinct texts must report equal distinct_questions (no BLOCK); the 095456 truncated pair must count as one distinct question.",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": "Replace questions counter with distinct-questions-by-text metric",
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-U25.2.2",
+  "source_row": "U25",
+  "row_priority": "",
+  "order": 124,
+  "title": "Replace questions counter with distinct_questions metric in measurement path",
+  "description": "In the module feeding flag_compare and rows_q profiling, change the metric computation from a raw questions counter to distinct_questions = len(set(normalized_text(q) for q in question_turns)).",
+  "details": "Locate the measurement path that computes `questions`, replace it with the distinct_questions computation using the helpers from subtask 1, and keep the old `questions` field populated behind a feature flag for one release (read-only, not used for blocking). Update callers in flag_compare and rows_q profiling to consume distinct_questions.",
+  "testStrategy": "tests/echo_sync/test_questions_metric.py::test_distinct_questions_not_counter — red before fix: a journal with 47 vs 50 raw question turns but 152==152 distinct texts must report equal distinct_questions (no BLOCK); the 095456 truncated pair must count as one distinct question.",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": "Replace questions counter with distinct-questions-by-text metric",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "deferred",
+  "triage": "exhausted"
 }

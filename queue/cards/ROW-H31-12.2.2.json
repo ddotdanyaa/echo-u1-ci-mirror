@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-H31-12.2.2",
- "source_row": "H31-12",
- "row_priority": "P3",
- "order": 110,
- "title": "Написать тест приёмки test_not_self_found_count_zero",
- "description": "Добавить в tests/test_u29_bank.py исполняемый тест test_not_self_found_count_zero, запускающий логику на данных репозитория 0 и утверждающий count(not_self_found) == 0.",
- "details": "В tests/test_u29_bank.py создать test_not_self_found_count_zero: вызвать найденную функцию/путь на данных репозитория 0, собрать список not_self_found и выполнить assert len(not_self_found) == 0; тест должен быть исполняемым и не менять продуктовый код.",
- "testStrategy": "pytest tests/test_u29_bank.py::test_not_self_found_count_zero до правки — красный (assert 7 == 0); после правки — зелёный.",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": "Разобрать 7 not_self_found на данных репозитория (test_u29_bank.py)",
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-H31-12.2.2",
+  "source_row": "H31-12",
+  "row_priority": "P3",
+  "order": 110,
+  "title": "Написать тест приёмки test_not_self_found_count_zero",
+  "description": "Добавить в tests/test_u29_bank.py исполняемый тест test_not_self_found_count_zero, запускающий логику на данных репозитория 0 и утверждающий count(not_self_found) == 0.",
+  "details": "В tests/test_u29_bank.py создать test_not_self_found_count_zero: вызвать найденную функцию/путь на данных репозитория 0, собрать список not_self_found и выполнить assert len(not_self_found) == 0; тест должен быть исполняемым и не менять продуктовый код.",
+  "testStrategy": "pytest tests/test_u29_bank.py::test_not_self_found_count_zero до правки — красный (assert 7 == 0); после правки — зелёный.",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": "Разобрать 7 not_self_found на данных репозитория (test_u29_bank.py)",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "deferred",
+  "triage": "exhausted"
 }

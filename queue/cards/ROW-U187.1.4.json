@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-U187.1.4",
- "source_row": "U187",
- "row_priority": "",
- "order": 147,
- "title": "Wire scanner into pre-push hook and record 15–16.11 remediation note",
- "description": "Hook the local secret scanner into the pre-push set so it runs automatically before every push and blocks on non-zero findings, and record the already-done 15–16.11 secret-removal remediation note.",
- "details": "Wire the existing local scanner (the one giving 0 findings on claude/one and U1/) into the pre-push hook so it executes before every push and blocks the push with exit code 1 on any non-zero finding, emitting masked output. Confirm the dashboard password remains only in U1/SECRETS_LOCAL/ and is not committed. Add a short note (e.g. in r5/I14.md or the row's acceptance record) stating that the 15–16.11 removal of leftover passwords/secrets was applied; the row only requires it to be mentioned, not proven complete.",
- "testStrategy": "tests/test_u56_push_guard.py::test_pre_push_blocks_on_secret — red before the hook wiring (push proceeds with a secret present), green after (push blocked with masked output and exit code 1). tests/test_u56_push_guard.py::test_pre_push_allows_clean_tree — green when a clean tree pushes successfully.",
- "priority": "high",
- "dependencies": [
-  "1",
-  "2",
-  "3"
- ],
- "parent_task": "Extend push_guard forbidden_path and mask rules to hide dashboard password and block venv paths",
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-U187.1.4",
+  "source_row": "U187",
+  "row_priority": "",
+  "order": 147,
+  "title": "Wire scanner into pre-push hook and record 15–16.11 remediation note",
+  "description": "Hook the local secret scanner into the pre-push set so it runs automatically before every push and blocks on non-zero findings, and record the already-done 15–16.11 secret-removal remediation note.",
+  "details": "Wire the existing local scanner (the one giving 0 findings on claude/one and U1/) into the pre-push hook so it executes before every push and blocks the push with exit code 1 on any non-zero finding, emitting masked output. Confirm the dashboard password remains only in U1/SECRETS_LOCAL/ and is not committed. Add a short note (e.g. in r5/I14.md or the row's acceptance record) stating that the 15–16.11 removal of leftover passwords/secrets was applied; the row only requires it to be mentioned, not proven complete.",
+  "testStrategy": "tests/test_u56_push_guard.py::test_pre_push_blocks_on_secret — red before the hook wiring (push proceeds with a secret present), green after (push blocked with masked output and exit code 1). tests/test_u56_push_guard.py::test_pre_push_allows_clean_tree — green when a clean tree pushes successfully.",
+  "priority": "high",
+  "dependencies": [
+    "1",
+    "2",
+    "3"
+  ],
+  "parent_task": "Extend push_guard forbidden_path and mask rules to hide dashboard password and block venv paths",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "deferred",
+  "triage": "exhausted"
 }

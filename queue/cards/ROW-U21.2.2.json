@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-U21.2.2",
- "source_row": "U21",
- "row_priority": "",
- "order": 121,
- "title": "Reclassify miscounted S1 item so S1 count is 5, add regression guard",
- "description": "In the S1 state counter, identify the one item among the 6 counted that is misclassified, reclassify it to its correct state so S1 reports 5, and add a regression guard asserting the 42-journal сверка still yields identical decisions (only extra log lines).",
- "details": "Inspect the per-question state assignments in the 42-journal run log; find the item currently labelled S1 whose features match a different state definition (e.g. miss_no_record vs miss_not_found). Update the classification rule (not the data) so that item lands in its correct state and `sum(1 for s in states if s==S1)` equals 5. Add an assertion comparing decisions JSON before/after the change to confirm decisions are byte-identical and only log lines were added.",
- "testStrategy": "tests/test_s8_s4_threshold.py::test_s1_is_five — red before: S1 count on 42-journal fixture is 6; after: 5. tests/test_s8_s4_threshold.py::test_42_journals_decisions_unchanged — decisions JSON before/after are identical.",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": "Fix S8 threshold: question must hit at 0.45 and S4 S1 6→5",
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-U21.2.2",
+  "source_row": "U21",
+  "row_priority": "",
+  "order": 121,
+  "title": "Reclassify miscounted S1 item so S1 count is 5, add regression guard",
+  "description": "In the S1 state counter, identify the one item among the 6 counted that is misclassified, reclassify it to its correct state so S1 reports 5, and add a regression guard asserting the 42-journal сверка still yields identical decisions (only extra log lines).",
+  "details": "Inspect the per-question state assignments in the 42-journal run log; find the item currently labelled S1 whose features match a different state definition (e.g. miss_no_record vs miss_not_found). Update the classification rule (not the data) so that item lands in its correct state and `sum(1 for s in states if s==S1)` equals 5. Add an assertion comparing decisions JSON before/after the change to confirm decisions are byte-identical and only log lines were added.",
+  "testStrategy": "tests/test_s8_s4_threshold.py::test_s1_is_five — red before: S1 count on 42-journal fixture is 6; after: 5. tests/test_s8_s4_threshold.py::test_42_journals_decisions_unchanged — decisions JSON before/after are identical.",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": "Fix S8 threshold: question must hit at 0.45 and S4 S1 6→5",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "deferred",
+  "triage": "exhausted"
 }

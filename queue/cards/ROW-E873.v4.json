@@ -1,22 +1,23 @@
 {
- "card_id": "ROW-E873.v4",
- "source_row": "E873",
- "title": "E873: правка кода по готовому охранному тесту test_v_E873.py",
- "description": "История хранит из квиз-вопроса только последнее предложение-вариант, а не весь вопрос с вариантами.",
- "details": "Тест test_the_history_keeps_the_whole_quiz_question_with_its_options_not_its_last_sentence (E873), красный: history = ['Вариант Г пятнадцать процентов']; нужен вопрос целиком («ставка…», «вариант а» и «вариант г» в одной записи). Место: echo_sync/classifier.py, question_part -> _h7_part (около строк 300-330: берётся последнее предложение через _PART_SENTENCE, _sentence_part). Нужно: предложения вида «Вариант <буква> …», идущие подряд в конце реплики, считаются частью вопроса вместе с предложением, которое их открывает (вопрос), то есть часть = вопрос + все варианты. Карточка идёт после E73.1 (та же функция). Держать зелёными: test_v_E73_1.py, tests/test_h7.py, tests/test_question_part.py, остальные тесты test_v_E873.py и test_v_E876.py. Тесты и помощников тестов (tests/verify/**, scenario_kit, question_kit) не менять; код решения не копируй из описания, реализуй сам. Прогон verify-rows 47678064963 на claude/one 1fa0169ad98b.",
- "testStrategy": "pytest tests/verify/scenario/test_v_E873.py - зелёные тесты, названные в details этой карточки; остальные тесты файла закрывают соседние карточки строки",
- "affected_tests": [
-  "tests/verify/scenario/test_v_E873.py"
- ],
- "priority": "high",
- "dependencies": [
-  "ROW-E73.1.v2"
- ],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 16,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-E873.v4",
+  "source_row": "E873",
+  "title": "E873: правка кода по готовому охранному тесту test_v_E873.py",
+  "description": "История хранит из квиз-вопроса только последнее предложение-вариант, а не весь вопрос с вариантами.",
+  "details": "Тест test_the_history_keeps_the_whole_quiz_question_with_its_options_not_its_last_sentence (E873), красный: history = ['Вариант Г пятнадцать процентов']; нужен вопрос целиком («ставка…», «вариант а» и «вариант г» в одной записи). Место: echo_sync/classifier.py, question_part -> _h7_part (около строк 300-330: берётся последнее предложение через _PART_SENTENCE, _sentence_part). Нужно: предложения вида «Вариант <буква> …», идущие подряд в конце реплики, считаются частью вопроса вместе с предложением, которое их открывает (вопрос), то есть часть = вопрос + все варианты. Карточка идёт после E73.1 (та же функция). Держать зелёными: test_v_E73_1.py, tests/test_h7.py, tests/test_question_part.py, остальные тесты test_v_E873.py и test_v_E876.py. Тесты и помощников тестов (tests/verify/**, scenario_kit, question_kit) не менять; код решения не копируй из описания, реализуй сам. Прогон verify-rows 47678064963 на claude/one 1fa0169ad98b.",
+  "testStrategy": "pytest tests/verify/scenario/test_v_E873.py - зелёные тесты, названные в details этой карточки; остальные тесты файла закрывают соседние карточки строки",
+  "affected_tests": [
+    "tests/verify/scenario/test_v_E873.py"
+  ],
+  "priority": "high",
+  "dependencies": [
+    "ROW-E73.1.v2"
+  ],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 16,
+  "rejected_sig": "",
+  "status": "deferred",
+  "triage": "exhausted"
 }

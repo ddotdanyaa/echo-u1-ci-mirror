@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-E88.2",
- "source_row": "E88",
- "row_priority": "P0",
- "order": 28,
- "title": "Прогнать облачный тест приёмки E88 и сверить CRITIC_A/CRITIC_A2 на обходы и ложные отказы",
- "description": "Внесённое [sync17.11] ждёт облачного прогона: w6/A 469db5ed (в w6-int1: 72e9f098, 29ac37f4, eab38da9; тег w6-int3-248d9c78). CRITIC_A и CRITIC_A2 дважды возвращали обходы и ложные отказы («я читал про ИП», «Can you tell me»), правки внесены в 469db5ed, повторной сверки критика нет. Нужен облачный прогон тестов tests/test_a_e88_calls.py (настоящие ControlledMedia и сокет, assert lookup_calls непуст), test_w10_safe, test_decision_privacy и повторная сверка критика.",
- "details": "1. Дождаться облачного прогона тега w6-int3-248d9c78 / коммита 469db5ed на integ-c15 (вливание master через git merge-tree, Р-45). 2. Прогнать tests/test_a_e88_calls.py с настоящими ControlledMedia и сокетом: assert lookup_calls непуст для публичных запросов и пуст для личных. 3. Прогнать test_w10_safe и test_decision_privacy. 4. Повторно сверить CRITIC_A и CRITIC_A2 (r6/CRITIC_A.md, r6/CRITIC_A2.md): проверить отсутствие обходов (личные фразы, проходящие в поиск) и ложных отказов («я читал про ИП», «Can you tell me» должны идти в поиск/ответ). 5. Проверить счётчики: privacy_gate.py strict — на RuBQ 301 и questions_v1 20 лишних отказов 0, на brain_eval_n2 544 строки 28, все от первого лица; 13 случаев xfail strict. 6. Записать результат координатору (A8-И вне звонка). Псевдокод приёмки: run pytest tests/test_a_e88_calls.py tests/test_w10_safe.py tests/test_decision_privacy.py; assert critic_recheck_passed.",
- "testStrategy": "tests/test_a_e88_calls.py::test_e88_cloud_acceptance — до правки красный: облачный прогон не выполнен, CRITIC_A/CRITIC_A2 не сверены повторно, обходы «я читал про ИП» и «Can you tell me» дают ложные отказы; после правки зелёный: все три набора тестов проходят, критик сверен без обходов и ложных отказов, 0 личных слов в public_lookup_request на Ж1, 13 xfail strict подтверждены.",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-E88.2",
+  "source_row": "E88",
+  "row_priority": "P0",
+  "order": 28,
+  "title": "Прогнать облачный тест приёмки E88 и сверить CRITIC_A/CRITIC_A2 на обходы и ложные отказы",
+  "description": "Внесённое [sync17.11] ждёт облачного прогона: w6/A 469db5ed (в w6-int1: 72e9f098, 29ac37f4, eab38da9; тег w6-int3-248d9c78). CRITIC_A и CRITIC_A2 дважды возвращали обходы и ложные отказы («я читал про ИП», «Can you tell me»), правки внесены в 469db5ed, повторной сверки критика нет. Нужен облачный прогон тестов tests/test_a_e88_calls.py (настоящие ControlledMedia и сокет, assert lookup_calls непуст), test_w10_safe, test_decision_privacy и повторная сверка критика.",
+  "details": "1. Дождаться облачного прогона тега w6-int3-248d9c78 / коммита 469db5ed на integ-c15 (вливание master через git merge-tree, Р-45). 2. Прогнать tests/test_a_e88_calls.py с настоящими ControlledMedia и сокетом: assert lookup_calls непуст для публичных запросов и пуст для личных. 3. Прогнать test_w10_safe и test_decision_privacy. 4. Повторно сверить CRITIC_A и CRITIC_A2 (r6/CRITIC_A.md, r6/CRITIC_A2.md): проверить отсутствие обходов (личные фразы, проходящие в поиск) и ложных отказов («я читал про ИП», «Can you tell me» должны идти в поиск/ответ). 5. Проверить счётчики: privacy_gate.py strict — на RuBQ 301 и questions_v1 20 лишних отказов 0, на brain_eval_n2 544 строки 28, все от первого лица; 13 случаев xfail strict. 6. Записать результат координатору (A8-И вне звонка). Псевдокод приёмки: run pytest tests/test_a_e88_calls.py tests/test_w10_safe.py tests/test_decision_privacy.py; assert critic_recheck_passed.",
+  "testStrategy": "tests/test_a_e88_calls.py::test_e88_cloud_acceptance — до правки красный: облачный прогон не выполнен, CRITIC_A/CRITIC_A2 не сверены повторно, обходы «я читал про ИП» и «Can you tell me» дают ложные отказы; после правки зелёный: все три набора тестов проходят, критик сверен без обходов и ложных отказов, 0 личных слов в public_lookup_request на Ж1, 13 xfail strict подтверждены.",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "deferred",
+  "triage": "exhausted"
 }

@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-W13.2",
- "source_row": "W13",
- "row_priority": "P2",
- "order": 102,
- "title": "Maintain w13-table.md (path → destination → owner → used_by → action/result) and hand to coordinator",
- "description": "Keep the acceptance table path → destination → owner → кем используется → действие и результат in this record; A6 delivers it as wave2/w13-table.md and inserts the coordinator.",
- "details": "1. After the map (task 1) exists, transform it into the поручение §2.1 table shape: путь | назначение | владелец | кем используется | действие | результат.\n2. Write/overwrite wave2/w13-table.md from the map data; action/result columns start empty and are filled as relocations are performed and verified.\n3. Insert the coordinator entry (вставляет координатор) — add a 'coordinator' field/row naming the responsible party per the record.\n4. The table lives in this record (BACKLOG_ECHO.md:1234 / W13), i.e., wave2/w13-table.md is the canonical artifact referenced from the row.\nPseudo-code:\n  table = []\n  for m in map_from_task_1:\n    table.append({path=m.old, dest=m.new, owner=m.owner, used_by=m.used_by, action='', result=''})\n  table.append(coordinator_row)\n  write_md('wave2/w13-table.md', table)\n5. Do not perform relocations here; only the table is authored/maintained.",
- "testStrategy": "tests/test_w13_table.py::test_w13_table_columns_and_coordinator — parses wave2/w13-table.md and asserts header equals путь|назначение|владелец|кем используется|действие|результат, every map old_path has a row, and a coordinator row is present. Red before the table is generated (missing file / wrong header); green after task 2 writes it with the coordinator inserted.",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-W13.2",
+  "source_row": "W13",
+  "row_priority": "P2",
+  "order": 102,
+  "title": "Maintain w13-table.md (path → destination → owner → used_by → action/result) and hand to coordinator",
+  "description": "Keep the acceptance table path → destination → owner → кем используется → действие и результат in this record; A6 delivers it as wave2/w13-table.md and inserts the coordinator.",
+  "details": "1. After the map (task 1) exists, transform it into the поручение §2.1 table shape: путь | назначение | владелец | кем используется | действие | результат.\n2. Write/overwrite wave2/w13-table.md from the map data; action/result columns start empty and are filled as relocations are performed and verified.\n3. Insert the coordinator entry (вставляет координатор) — add a 'coordinator' field/row naming the responsible party per the record.\n4. The table lives in this record (BACKLOG_ECHO.md:1234 / W13), i.e., wave2/w13-table.md is the canonical artifact referenced from the row.\nPseudo-code:\n  table = []\n  for m in map_from_task_1:\n    table.append({path=m.old, dest=m.new, owner=m.owner, used_by=m.used_by, action='', result=''})\n  table.append(coordinator_row)\n  write_md('wave2/w13-table.md', table)\n5. Do not perform relocations here; only the table is authored/maintained.",
+  "testStrategy": "tests/test_w13_table.py::test_w13_table_columns_and_coordinator — parses wave2/w13-table.md and asserts header equals путь|назначение|владелец|кем используется|действие|результат, every map old_path has a row, and a coordinator row is present. Red before the table is generated (missing file / wrong header); green after task 2 writes it with the coordinator inserted.",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "deferred",
+  "triage": "exhausted"
 }

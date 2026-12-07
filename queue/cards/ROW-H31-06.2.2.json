@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-H31-06.2.2",
- "source_row": "H31-06",
- "row_priority": "P1",
- "order": 96,
- "title": "Copy the link into the tail on write and resolve it on read",
- "description": "When writing the truncated tail, copy original_question_id from the full question record before truncation; when reading the tail, resolve 'приведите пример' through original_question_id instead of dropping the link.",
- "details": "In the tail-write path, capture the full record's question id (or example anchor) and persist it into the tail record as original_question_id. In the tail-read path, if original_question_id is present, use it to resolve the 'приведите пример' reference; if absent, keep the existing drop behaviour. Do not change the public API of the history store.",
- "testStrategy": "tests/verify/question/test_v_H31_06.py::test_d06_tail_keeps_example_link — red before (link lost), green after (link retained from tail).",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": "Persist 'приведите пример' -> original question link in history tail storage",
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-H31-06.2.2",
+  "source_row": "H31-06",
+  "row_priority": "P1",
+  "order": 96,
+  "title": "Copy the link into the tail on write and resolve it on read",
+  "description": "When writing the truncated tail, copy original_question_id from the full question record before truncation; when reading the tail, resolve 'приведите пример' through original_question_id instead of dropping the link.",
+  "details": "In the tail-write path, capture the full record's question id (or example anchor) and persist it into the tail record as original_question_id. In the tail-read path, if original_question_id is present, use it to resolve the 'приведите пример' reference; if absent, keep the existing drop behaviour. Do not change the public API of the history store.",
+  "testStrategy": "tests/verify/question/test_v_H31_06.py::test_d06_tail_keeps_example_link — red before (link lost), green after (link retained from tail).",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": "Persist 'приведите пример' -> original question link in history tail storage",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "deferred",
+  "triage": "exhausted"
 }

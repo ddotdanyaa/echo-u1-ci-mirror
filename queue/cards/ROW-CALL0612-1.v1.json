@@ -1,23 +1,24 @@
 {
- "card_id": "ROW-CALL0612-1.v1",
- "source_row": "CALL0612-1",
- "title": "CALL0612-1: Очередь записи в помощника: переполнение аудио не должно убивать канал (echo_sync/helper_bridge.py, BoundedWriter.put/_fail)",
- "description": "Очередь записи в помощника: переполнение аудио не должно убивать канал (echo_sync/helper_bridge.py, BoundedWriter.put/_fail)",
- "details": "Журнал звонка 904c7a3e4c9c от 06.12 21:03 (служебный журнал, не публикуется): на 35,7 с после всплеска микрофона (75 пакетов, 360000 байт за секунду) put() вернул helper_queue_full при 1047490 байт в очереди, канал объявлен мёртвым (controlled_upstream_closed), звонок ушёл в локальный режим. Место: echo_sync/helper_bridge.py, BoundedWriter.put (проверка self._queued+size>self.max_bytes) и _fail. Нужно: при переполнении кадры звука (kind 'P') вытесняют самые старые кадры 'P' из очереди (счётчик сброшенного, строка в лог), канал не падает; кадры 'E','A','C' и др. не теряются, а если не помещаются именно они - прежний отказ helper_queue_full. Остановка записи на 5 с (helper_write_stalled) остаётся прежней. Версия кода: claude/one 1fa0169ad98b.",
- "testStrategy": "pytest tests/test_helper_writer.py tests/test_helper_stall.py tests/test_helper_pipe_real.py tests/test_c22_reviewfix_local_host.py - все тесты этих файлов зелёные, пропусков 0; новый тест воспроизводит сцену из details",
- "affected_tests": [
-  "tests/test_helper_writer.py",
-  "tests/test_helper_stall.py",
-  "tests/test_helper_pipe_real.py",
-  "tests/test_c22_reviewfix_local_host.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 1,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-CALL0612-1.v1",
+  "source_row": "CALL0612-1",
+  "title": "CALL0612-1: Очередь записи в помощника: переполнение аудио не должно убивать канал (echo_sync/helper_bridge.py, BoundedWriter.put/_fail)",
+  "description": "Очередь записи в помощника: переполнение аудио не должно убивать канал (echo_sync/helper_bridge.py, BoundedWriter.put/_fail)",
+  "details": "Журнал звонка 904c7a3e4c9c от 06.12 21:03 (служебный журнал, не публикуется): на 35,7 с после всплеска микрофона (75 пакетов, 360000 байт за секунду) put() вернул helper_queue_full при 1047490 байт в очереди, канал объявлен мёртвым (controlled_upstream_closed), звонок ушёл в локальный режим. Место: echo_sync/helper_bridge.py, BoundedWriter.put (проверка self._queued+size>self.max_bytes) и _fail. Нужно: при переполнении кадры звука (kind 'P') вытесняют самые старые кадры 'P' из очереди (счётчик сброшенного, строка в лог), канал не падает; кадры 'E','A','C' и др. не теряются, а если не помещаются именно они - прежний отказ helper_queue_full. Остановка записи на 5 с (helper_write_stalled) остаётся прежней. Версия кода: claude/one 1fa0169ad98b.",
+  "testStrategy": "pytest tests/test_helper_writer.py tests/test_helper_stall.py tests/test_helper_pipe_real.py tests/test_c22_reviewfix_local_host.py - все тесты этих файлов зелёные, пропусков 0; новый тест воспроизводит сцену из details",
+  "affected_tests": [
+    "tests/test_helper_writer.py",
+    "tests/test_helper_stall.py",
+    "tests/test_helper_pipe_real.py",
+    "tests/test_c22_reviewfix_local_host.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 1,
+  "rejected_sig": "",
+  "status": "deferred",
+  "triage": "exhausted"
 }

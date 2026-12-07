@@ -1,29 +1,30 @@
 {
- "card_id": "ROW-U94.10.v1",
- "source_row": "U94.10",
- "title": "U94.10: одна формула силы вердикта в classifier.py",
- "description": "Две копии формулы «сильный вердикт» (_question_evidence и _preamble_evidence) заменить одной функцией; вердикты не меняются.",
- "details": "ЧТО СДЕЛАТЬ: в echo_sync/classifier.py вынести выражение strong = (not waiting or len(words) >= cfg['cancel_min_words'] or (trigger == 'question_imperative' and len(words) >= 2) or trigger in _STRONG_TRIGGERS) (две копии: стр. ~506-507 в _question_evidence и ~620-621 в _preamble_evidence) в одну приватную функцию _strong(trigger, words, waiting, cfg) и вызвать её из обоих мест (words — asked_words и rest_words). Поведение побитово то же. Строку ~1414 (strong = not waiting or len(...) >= cancel_min_words) не трогать — это другая, более простая формула. Признак возраста порции НЕ вводится: его хозяин — решатель порции U94.3 (ControlledMedia), читателя в классификаторе нет. ТЕСТЫ: tests/verify/kind_a/test_v_U94_10.py (AST: _STRONG_TRIGGERS читается один раз; сравнение с 'question_imperative' одно). Старые tests/test_classifier.py и tests/test_turn_policy.py остаются зелёными. Красный на claude/one 533d32419e5a: прогон verify-rows 47686125864.",
- "testStrategy": "pytest tests/verify/kind_a/test_v_U94_10.py - все тесты этих файлов зелёные, пропусков 0; старые тесты из keep_green остаются зелёными",
- "affected_tests": [
-  "tests/verify/kind_a/test_v_U94_10.py"
- ],
- "keep_green": [
-  "tests/test_classifier.py",
-  "tests/test_turn_policy.py",
-  "tests/test_k_one_reading.py"
- ],
- "old_tests": [],
- "affected_files": [
-  "echo_sync/classifier.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 3,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-U94.10.v1",
+  "source_row": "U94.10",
+  "title": "U94.10: одна формула силы вердикта в classifier.py",
+  "description": "Две копии формулы «сильный вердикт» (_question_evidence и _preamble_evidence) заменить одной функцией; вердикты не меняются.",
+  "details": "ЧТО СДЕЛАТЬ: в echo_sync/classifier.py вынести выражение strong = (not waiting or len(words) >= cfg['cancel_min_words'] or (trigger == 'question_imperative' and len(words) >= 2) or trigger in _STRONG_TRIGGERS) (две копии: стр. ~506-507 в _question_evidence и ~620-621 в _preamble_evidence) в одну приватную функцию _strong(trigger, words, waiting, cfg) и вызвать её из обоих мест (words — asked_words и rest_words). Поведение побитово то же. Строку ~1414 (strong = not waiting or len(...) >= cancel_min_words) не трогать — это другая, более простая формула. Признак возраста порции НЕ вводится: его хозяин — решатель порции U94.3 (ControlledMedia), читателя в классификаторе нет. ТЕСТЫ: tests/verify/kind_a/test_v_U94_10.py (AST: _STRONG_TRIGGERS читается один раз; сравнение с 'question_imperative' одно). Старые tests/test_classifier.py и tests/test_turn_policy.py остаются зелёными. Красный на claude/one 533d32419e5a: прогон verify-rows 47686125864.",
+  "testStrategy": "pytest tests/verify/kind_a/test_v_U94_10.py - все тесты этих файлов зелёные, пропусков 0; старые тесты из keep_green остаются зелёными",
+  "affected_tests": [
+    "tests/verify/kind_a/test_v_U94_10.py"
+  ],
+  "keep_green": [
+    "tests/test_classifier.py",
+    "tests/test_turn_policy.py",
+    "tests/test_k_one_reading.py"
+  ],
+  "old_tests": [],
+  "affected_files": [
+    "echo_sync/classifier.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 3,
+  "rejected_sig": "",
+  "status": "deferred",
+  "triage": "exhausted"
 }

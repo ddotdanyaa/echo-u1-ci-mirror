@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-U24.2",
- "source_row": "U24",
- "row_priority": "",
- "order": 123,
- "title": "Implement HTML graph export and ID-based query endpoint",
- "description": "Add an HTML rendering of the graph and a query-by-ID function that returns the node's files and tests, satisfying the acceptance criterion 'запрос по ID находит файлы и тесты'.",
- "details": "Extend Graph with to_html() producing a minimal standalone HTML page: each node rendered as an element with data-id attribute, edges as lines (use a simple table or nested divs; no external JS lib required). Add query(id) method returning {'files': [...], 'tests': [...]} or raising KeyError with message 'unknown id: {id}'. Keep HTML generation pure (no network). Pseudo-code: def to_html(self): rows=''.join(f'<div data-id=\"{k}\">{k}</div>' for k in self.nodes); return '<html><body>'+rows+'</body></html>'. Ensure find_by_id from Task 1 is reused by query(). Do not add a web server — output is a string/file only.",
- "testStrategy": "pytest::tests/test_graph_html.py::test_to_html_contains_all_node_ids — build graph with 3 nodes, call to_html(), assert each id appears as data-id (red before: html missing ids; green after: present). pytest::tests/test_graph_query.py::test_query_by_id_finds_files_and_tests — add node id='U24' with files=['BACKLOG_ECHO.md'] tests=['test_x.py::t'], call query('U24'), assert both lists non-empty and correct (red before: query returns empty; green after: correct). pytest::tests/test_graph_query.py::test_query_unknown_id_raises — assert KeyError with message containing 'unknown id'.",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-U24.2",
+  "source_row": "U24",
+  "row_priority": "",
+  "order": 123,
+  "title": "Implement HTML graph export and ID-based query endpoint",
+  "description": "Add an HTML rendering of the graph and a query-by-ID function that returns the node's files and tests, satisfying the acceptance criterion 'запрос по ID находит файлы и тесты'.",
+  "details": "Extend Graph with to_html() producing a minimal standalone HTML page: each node rendered as an element with data-id attribute, edges as lines (use a simple table or nested divs; no external JS lib required). Add query(id) method returning {'files': [...], 'tests': [...]} or raising KeyError with message 'unknown id: {id}'. Keep HTML generation pure (no network). Pseudo-code: def to_html(self): rows=''.join(f'<div data-id=\"{k}\">{k}</div>' for k in self.nodes); return '<html><body>'+rows+'</body></html>'. Ensure find_by_id from Task 1 is reused by query(). Do not add a web server — output is a string/file only.",
+  "testStrategy": "pytest::tests/test_graph_html.py::test_to_html_contains_all_node_ids — build graph with 3 nodes, call to_html(), assert each id appears as data-id (red before: html missing ids; green after: present). pytest::tests/test_graph_query.py::test_query_by_id_finds_files_and_tests — add node id='U24' with files=['BACKLOG_ECHO.md'] tests=['test_x.py::t'], call query('U24'), assert both lists non-empty and correct (red before: query returns empty; green after: correct). pytest::tests/test_graph_query.py::test_query_unknown_id_raises — assert KeyError with message containing 'unknown id'.",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "deferred",
+  "triage": "exhausted"
 }

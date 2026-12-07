@@ -1,33 +1,34 @@
 {
- "card_id": "ROW-U80.v1",
- "source_row": "U80",
- "title": "U80: ответ по найденному источнику называет дату проверки",
- "description": "Ответ по найденному источнику заканчивается «Проверено <число> <месяц>.»; ответ без источника даты проверки не получает.",
- "details": "РЕШЕНИЕ (координатор по П2: человеку надо знать, когда ответу можно верить как факту). Когда ответ идёт по найденному источнику (self.sources непуст, не self.source_missing, retrieval_status 'source_backed') и текст дошёл до конца (final), к нему добавляется отдельная короткая фраза «Проверено <день> <месяц словом>.» (сегодняшняя дата по часам звонка/системе). МЕСТО: echo_sync/cm_route.py, ветка выдачи текста ответа (рядом с self.source_missing / unhedged, стр. ~154-157), либо engine.extend_answer при final — но ровно одно место, без нового состояния и флага; дата только на final, чтобы префикс уже сказанного не менялся. Ответ без источника (source_missing, no_search, unverified) дату НЕ получает. ТЕСТ: tests/verify/answer/test_v_U80.py (2 теста). Старый xfail в tests/registry/test_fn_4_09c.py при зелёном снять (old_tests). Красный на claude/one 533d32419e5a: прогон verify-rows 47686125864.",
- "testStrategy": "pytest tests/verify/answer/test_v_U80.py - все тесты этих файлов зелёные, пропусков 0; старые тесты из keep_green остаются зелёными",
- "affected_tests": [
-  "tests/verify/answer/test_v_U80.py"
- ],
- "keep_green": [
-  "tests/registry/test_fn_4_09c.py",
-  "tests/test_one_answer.py"
- ],
- "old_tests": [
-  {
-   "path": "tests/registry/test_fn_4_09c.py",
-   "how": "у test_an_answer_by_a_found_source_names_the_date_it_was_checked убрать декоратор xfail(strict=True) — тест теперь зелёный; остальное не трогать"
-  }
- ],
- "affected_files": [
-  "echo_sync/cm_route.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 2,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-U80.v1",
+  "source_row": "U80",
+  "title": "U80: ответ по найденному источнику называет дату проверки",
+  "description": "Ответ по найденному источнику заканчивается «Проверено <число> <месяц>.»; ответ без источника даты проверки не получает.",
+  "details": "РЕШЕНИЕ (координатор по П2: человеку надо знать, когда ответу можно верить как факту). Когда ответ идёт по найденному источнику (self.sources непуст, не self.source_missing, retrieval_status 'source_backed') и текст дошёл до конца (final), к нему добавляется отдельная короткая фраза «Проверено <день> <месяц словом>.» (сегодняшняя дата по часам звонка/системе). МЕСТО: echo_sync/cm_route.py, ветка выдачи текста ответа (рядом с self.source_missing / unhedged, стр. ~154-157), либо engine.extend_answer при final — но ровно одно место, без нового состояния и флага; дата только на final, чтобы префикс уже сказанного не менялся. Ответ без источника (source_missing, no_search, unverified) дату НЕ получает. ТЕСТ: tests/verify/answer/test_v_U80.py (2 теста). Старый xfail в tests/registry/test_fn_4_09c.py при зелёном снять (old_tests). Красный на claude/one 533d32419e5a: прогон verify-rows 47686125864.",
+  "testStrategy": "pytest tests/verify/answer/test_v_U80.py - все тесты этих файлов зелёные, пропусков 0; старые тесты из keep_green остаются зелёными",
+  "affected_tests": [
+    "tests/verify/answer/test_v_U80.py"
+  ],
+  "keep_green": [
+    "tests/registry/test_fn_4_09c.py",
+    "tests/test_one_answer.py"
+  ],
+  "old_tests": [
+    {
+      "path": "tests/registry/test_fn_4_09c.py",
+      "how": "у test_an_answer_by_a_found_source_names_the_date_it_was_checked убрать декоратор xfail(strict=True) — тест теперь зелёный; остальное не трогать"
+    }
+  ],
+  "affected_files": [
+    "echo_sync/cm_route.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 2,
+  "rejected_sig": "",
+  "status": "deferred",
+  "triage": "exhausted"
 }
