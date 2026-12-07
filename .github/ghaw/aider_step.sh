@@ -5,8 +5,12 @@
 code_step() { CODE=("${CODE0[@]}")
   mapfile -t TIMP < <(python3 -I "$W/test_imports.py" "${TF[@]}" 2>/dev/null)
   # бюджет контекста Aider (замер 06.12, 23 запуска rc=124: запрос 170-280 тыс. токенов - все импорты теста целиком, 8-36 файлов, 429 по токенам в минуту):
-  # файлы карточки (CODE0) берутся всегда, импорты теста - пока сумма не больше AIDER_FILES_BYTES; остальные Aider добавит сам по упоминанию (--yes-always)
+  # импорты теста - пока сумма не больше AIDER_FILES_BYTES; остальные Aider добавит сам по упоминанию (--yes-always)
   local used=0 sz bud=${AIDER_FILES_BYTES:-90000}
+  # файлы карточки (CODE0) тоже в бюджете (замер 07.12, 90 прогонов за сутки: контекст до 90 КБ - 9 готовых из 12, больше - 4 из 13;
+  # E58 - 10 файлов карточки на 810 КБ, E18 - 4 на 430 КБ): не помещаются - остаются файлы, где определены имена, которые зовут
+  # тест и его кит (функции/классы), первый файл - всегда; без модели (ast)
+  local CR=(); [ ${#CODE[@]} -gt 1 ] && mapfile -t CR < <(code_rank "$bud" "${#TF[@]}" "${TF[@]}" "${CODE[@]}"); [ ${#CR[@]} -gt 0 ] && CODE=("${CR[@]}")   # сбой отбора - список карточки как был
   for f in "${CODE[@]}"; do sz=$(wc -c < "$f" 2>/dev/null || echo 0); used=$((used+sz)); done
   for f in "${TIMP[@]}"; do f=${f//[[:cntrl:]]/}; [ -n "$f" ] || continue; case " ${CODE[*]} " in *" $f "*) continue;; esac
     sz=$(wc -c < "$f" 2>/dev/null || echo 0); [ $((used+sz)) -le "$bud" ] || { echo "вне бюджета контекста: $f ($sz байт)"; continue; }; used=$((used+sz)); CODE+=("$f"); done
@@ -22,6 +26,61 @@ code_step() { CODE=("${CODE0[@]}")
       grep -E '^E  |Error|assert|FAILED' "$W/after.txt" | head -20; echo "Правки прошлой попытки уже в файлах - исправь или замени их."; } > "$W/task_strong.txt"
     aider_code strong 600 "$W/task_strong.txt"
   fi
+}
+
+# code_rank: отбор файлов карточки в бюджет контекста (зовёт code_step)
+code_rank() { python3 -I - "$@" <<'PY'
+# Файлы карточки для Aider в пределах бюджета контекста (aider_step.sh, code_step). Вход: бюджет_байт N тест_1..тест_N файл_1..файл_K.
+# Всё помещается - список как есть. Иначе порядок: продукт раньше tests/, больше совпадений имён (def/class файла, которые упоминают тест
+# и модули рядом с ним, кроме test_*), при равенстве - порядок карточки; файлы берутся, пока сумма в бюджете, первый - всегда. Выход: файлы по строке; отброшенные - в stderr.
+import ast, glob, os, sys
+
+bud, n = int(sys.argv[1]), int(sys.argv[2])
+tests, code = sys.argv[3:3 + n], sys.argv[3 + n:]
+
+
+def tree(p):
+    try:
+        return ast.parse(open(p, encoding="utf8").read())
+    except Exception:
+        return None
+
+
+used = set()
+src = set(tests)
+for t in tests:
+    src |= {p for p in glob.glob(os.path.join(os.path.dirname(t) or ".", "*.py")) if not os.path.basename(p).startswith("test_")}
+for p in src:
+    tr = tree(p)
+    for x in ast.walk(tr) if tr else ():
+        if isinstance(x, ast.Name):
+            used.add(x.id)
+        elif isinstance(x, ast.Attribute):
+            used.add(x.attr)
+        elif isinstance(x, ast.alias):
+            used.add(x.name.split(".")[-1])
+
+
+def score(p):
+    tr = tree(p)
+    return len({x.name for x in ast.walk(tr) if isinstance(x, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))} & used) if tr else 0
+
+
+size = {p: os.path.getsize(p) if os.path.isfile(p) else 0 for p in code}
+if sum(size.values()) <= bud:
+    out = code
+else:
+    # один отбор и для продукта, и для старых тестов карточки (E58 07.12: 6 старых тестов по 50-100 КБ); не взятое Aider добавит сам по упоминанию
+    out, tot = [], 0
+    # сначала продукт (правка карточки - в продукте; кит теста может брать помощников из старых тестов - E58), затем имена, затем порядок карточки
+    for i, p in enumerate(sorted(code, key=lambda p: (p.startswith("tests/"), -score(p), code.index(p)))):
+        if i and tot + size[p] > bud:
+            print("вне бюджета контекста (файл карточки): %s (%d байт, имён из теста %d)" % (p, size[p], score(p)), file=sys.stderr)
+            continue
+        out.append(p)
+        tot += size[p]
+print(os.linesep.join(out))
+PY
 }
 
 # aider_code <модель роутера> <секунды> <файл задания>: Aider с авто-тестом по тесту карточки, затем прогон теста (rc, after.txt)
