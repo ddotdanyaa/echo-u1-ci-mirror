@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E49.1.3",
+ "source_row": "E49",
+ "row_priority": "P1",
+ "order": 19,
+ "title": "Реализовать явный переход статуса set_wave_status(wave, 'LIVE_PASS')",
+ "description": "Реализовать единственный способ смены статуса — явный вызов set_wave_status(wave, st), который пишет строку статуса и время перехода; авто-переходов нет нигде в коде контура.",
+ "details": "def set_wave_status(w, st): assert st in {'NOT_RUN','LIVE_PASS'}; table.update(w, status=st, ts=now()). Функция принимает только зарегистрированную волну W1–W5, иначе ValueError. Время ts фиксируется на сервере контура (не из клиентского ввода). Запрет авто-перехода: grep-контроль и ревью, что ни один цикл/хук не пишет status напрямую, кроме set_wave_status; прямой UPDATE в обход функции запрещён инкапсуляцией (приватный метод таблицы).",
+ "testStrategy": "tests/test_e49_wave_table.py::test_live_pass_transition_only_explicit — вызов set_wave_status('W2','LIVE_PASS') меняет статус и ставит ts; вызов с недопустимым статусом/несуществующей волной падает; после init_waves() без явных вызовов все строки остаются NOT_RUN (нет авто-перехода).",
+ "priority": "high",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": "Завести таблицу волн W1–W5 на одном fingerprint с полями статуса NOT_RUN/LIVE_PASS",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

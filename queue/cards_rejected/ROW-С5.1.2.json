@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-С5.1.2",
+ "source_row": "С5",
+ "row_priority": "P2",
+ "order": 59,
+ "title": "Проверить, что title начинается с префикса NOT_CODE:",
+ "description": "Убедиться, что заголовок единственной задачи начинается строго с «NOT_CODE:», как требуют правила для не-кодовых строк бэклога.",
+ "details": "Проверить первый символ и префикс строки title; при расхождении исправить префикс без изменения сути формулировки причины.",
+ "testStrategy": "",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "NOT_CODE: организационная правка задач планировщика Windows — решение владельца, откат scripts/c5_fix_tasks_PROPOSED.ps1 не запускался",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

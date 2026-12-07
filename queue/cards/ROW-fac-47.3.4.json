@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-fac-47.3.4",
+ "source_row": "fac-47",
+ "row_priority": "P1",
+ "order": 36,
+ "title": "При выборе «cloud_env_red»: зафиксировать 11 записей с причиной исключения instant_bank_7",
+ "description": "Если решение координатора — «cloud_env_red», оставить 11 записей test_c24_rank2.py из задачи 1 в tools/data/cloud_env_red.txt без изменений и убедиться, что причина содержит текст «instant_bank_7 сознательно исключён из зеркала (echo_cloud.py:51)».",
+ "details": "Открыть tools/data/cloud_env_red.txt, найти 11 записей из tests/test_c24_rank2.py (внесены в задаче 1). Проверить, что каждая запись содержит причину «instant_bank_7 сознательно исключён из зеркала (echo_cloud.py:51)»; при отсутствии — дополнить причину, не меняя id и не удаляя записи. Не создавать cloud_context/bank/instant_bank_7.json, не менять tools/echo_cloud.py, TOP_DIRS/BANK_RE, приватный оригинал и OWNER_WORDS.md. Сверить счёт: ровно 11 записей c24, дубликатов нет.",
+ "testStrategy": "pytest tests/test_c24_rank2.py::test_instant_bank7_cloud_decision - при выборе cloud_env_red проверяет, что 11 id остаются в tools/data/cloud_env_red.txt с указанной причиной и файл instant_bank_7.json не создан в облаке; красный при отсутствии записей или созданном файле.",
+ "priority": "low",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Решение по instant_bank_7: обезличенная копия для облака либо отметка cloud_env_red",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

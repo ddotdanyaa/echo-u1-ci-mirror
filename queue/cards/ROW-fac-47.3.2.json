@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-fac-47.3.2",
+ "source_row": "fac-47",
+ "row_priority": "P1",
+ "order": 36,
+ "title": "При выборе «копия»: создать обезличенный cloud_context/bank/instant_bank_7.json без имён людей",
+ "description": "Если решение координатора — «обезличенная копия», создать публичный файл cloud_context/bank/instant_bank_7.json, убрав все имена людей и слова владельца из приватного оригинала, согласованно с echo_cloud.py:51 («никогда файл с именем человека»).",
+ "details": "Прочитать приватный оригинал cloud_context/bank/instant_bank_7.json (не изменять его). Применить strip_person_names: удалить поля owner, person_name, author, любые строки из OWNER_WORDS.md:N. Записать результат в cloud_context/bank/instant_bank_7.json в структуре, совместимой с TOP_DIRS/BANK_RE. Проверить, что в файле нет ни одного слова владельца (grep по OWNER_WORDS.md). Не трогать tests/test_c24_rank2.py и tools/data/cloud_env_red.txt на этом шаге.",
+ "testStrategy": "pytest tests/test_c24_rank2.py::test_instant_bank7_anon_file - проверяет, что файл существует, JSON валиден, не содержит ни одного слова из OWNER_WORDS.md и ни одного имени человека; красный при FileNotFoundError или найденном имени.",
+ "priority": "low",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Решение по instant_bank_7: обезличенная копия для облака либо отметка cloud_env_red",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-fac-47.2.2",
+ "source_row": "fac-47",
+ "row_priority": "P1",
+ "order": 36,
+ "title": "Прогон tests/test_c24_rank2.py и подтверждение 11 FileNotFoundError на instant_bank_7.json",
+ "description": "Запустить весь tests/test_c24_rank2.py в облаке и зафиксировать 11 красных с FileNotFoundError на cloud_context/bank/instant_bank_7.json. Файл сознательно исключён из зеркала (echo_cloud.py:51 «никогда файл с именем человека»), поэтому падение ожидаемо и не является регрессией.",
+ "details": "Вызвать tools/echo_cloud.py для tests/test_c24_rank2.py, собрать список упавших тестов и их traceback. Проверить: len(red_c24) == 11, у каждого ошибка FileNotFoundError и путь cloud_context/bank/instant_bank_7.json. Убедиться, что это весь файл (все тесты модуля красные, зелёных нет). Сохранить 11 id в тот же файл сверки rows_0612/fac-47.md рядом с 68 id из шага 1, чтобы получить общий список из 79 id.",
+ "testStrategy": "pytest tests/test_g37_backlog.py::test_fac47_reconciliation_counts - проверяет ровно 11 красных c24 с FileNotFoundError на instant_bank_7.json; красный при 10/12 или при иной ошибке.",
+ "priority": "medium",
+ "dependencies": [],
+ "parent_task": "Сверка статуса fac-47: 68 красных test_g37_backlog.py и 11 test_c24_rank2.py вне известных красных",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

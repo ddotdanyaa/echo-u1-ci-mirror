@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-fac-47.1.2",
+ "source_row": "fac-47",
+ "row_priority": "P1",
+ "order": 36,
+ "title": "Добавить 79 записей в tools/data/cloud_env_red.txt с причиной «файлы приватные…»",
+ "description": "Открыть tools/data/cloud_env_red.txt и дописать 79 строк формата '<test_id>\\tcloud_env_red\\tфайлы приватные, в публичное зеркало не идут (echo_cloud.py:51, автор wf_62572b2a-c7a, база 9cfdb142)'.",
+ "details": "Для каждого test_id из списка задачи 1 выполнить append_line(cloud_env_red.txt, f'{test_id}\\tcloud_env_red\\tфайлы приватные, в публичное зеркало не идут (echo_cloud.py:51, автор wf_62572b2a-c7a, база 9cfdb142)'). Убедиться, что файл существует и кодировка сохранена. Не менять ссылки владельца ⟦OWNER_WORDS.md:N⟧ и не трогать код станка К25 и tools/echo_cloud.py.",
+ "testStrategy": "pytest tests/test_g37_backlog.py::test_cloud_env_red_contains_79 — файл содержит ровно 79 id из fac-47 с указанной причиной, дубликатов нет.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "NOT_CODE: строка fac-47 — внесение 79 приватных тестов в базу известных красных облака, не код продукта",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

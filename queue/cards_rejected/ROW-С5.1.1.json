@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-С5.1.1",
+ "source_row": "С5",
+ "row_priority": "P2",
+ "order": 59,
+ "title": "NOT_CODE: правка планировщика Windows — решение владельца, откат не запускался",
+ "description": "Строка бэклога C5 (BACKLOG_ECHO.md:1574) не про код продукта: источник окон PowerShell подтверждён, а правка scripts/c5_fix_tasks_PROPOSED.ps1 меняет задачи планировщика Windows и требует решения владельца; откат не запускался.",
+ "details": "Не создавать задач разработки. Оформить единственную задачу NOT_CODE с причиной одной фразой: правка планировщика Windows (scripts/c5_fix_tasks_PROPOSED.ps1) — решение владельца, откат не запускался, код продукта не меняется. Ссылки вида ⟦OWNER_WORDS.md:N⟧ оставить как есть.",
+ "testStrategy": "",
+ "priority": "medium",
+ "dependencies": [],
+ "parent_task": "NOT_CODE: организационная правка задач планировщика Windows — решение владельца, откат scripts/c5_fix_tasks_PROPOSED.ps1 не запускался",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "не код: правка планировщика Windows — решение владельца, откат не запускался"
+}

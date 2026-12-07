@@ -1,0 +1,17 @@
+{
+ "card_id": "ROW-fac-47.1.1",
+ "source_row": "fac-47",
+ "row_priority": "P1",
+ "order": 36,
+ "title": "Собрать список 79 тест-id из test_g37_backlog.py и test_c24_rank2.py",
+ "description": "Извлечь 68 id test_the_proof_files_exist[N] плюс 2 соседних из tests/test_g37_backlog.py и 11 id из tests/test_c24_rank2.py, не изменяя сами файлы тестов.",
+ "details": "Прочитать tests/test_g37_backlog.py и выписать 68 id параметризации test_the_proof_files_exist[N] и 2 соседних теста; прочитать tests/test_c24_rank2.py и выписать все 11 id. Сформировать единый список g37_68 + c24_11, сохранить во временный файл/буфер для последующего добавления. Не редактировать tests/test_g37_backlog.py, tests/test_c24_rank2.py, tools/echo_cloud.py, TOP_DIRS/BANK_RE.",
+ "testStrategy": "Сверить длину списка: len(g37_68)==68, len(c24_11)==11, суммарно 79; проверить отсутствие дубликатов через set.",
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": "NOT_CODE: строка fac-47 — внесение 79 приватных тестов в базу известных красных облака, не код продукта",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

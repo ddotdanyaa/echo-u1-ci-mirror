@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E66.3.4",
+ "source_row": "E66",
+ "row_priority": "P2",
+ "order": 26,
+ "title": "Обновить Evidence: A05 §5 T12 · [sync17.11] и r5/I9.md",
+ "description": "Внести результат облачного прогона и разбора skipped-тестов в Evidence: строка A05 §5 T12 · [sync17.11] — облачный прогон выполнен, 30 из 30 ok на банке 11, skipped разобраны (причины: нет банка 11 / нет law.sqlite). Дополнительно отразить статус в r5/I9.md.",
+ "details": "Вызвать update_evidence('A05 §5 T12 · [sync17.11]') с полями: облачный прогон w5/I9 aae309f5 — выполнен; bank_etalons.py + bank_etalons_30.tsv → 30 из 30 ok на банке 11; skipped-тесты tests/test_i9_bank.py разобраны, причины только no bank11 / no law.sqlite. Обновить r5/I9.md тем же фактом. Не размечать 17 строк эталонов — вне объёма.",
+ "testStrategy": "Проверка наличия записи в Evidence: строка A05 §5 T12 · [sync17.11] содержит отметку о выполненном прогоне и разборе skipped; r5/I9.md отражает тот же статус. Красный до внесения, зелёный после.",
+ "priority": "medium",
+ "dependencies": [
+  "2",
+  "3"
+ ],
+ "parent_task": "Облачный прогон w5/I9 aae309f5 и разбор skipped-тестов без банка 11 и law.sqlite",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

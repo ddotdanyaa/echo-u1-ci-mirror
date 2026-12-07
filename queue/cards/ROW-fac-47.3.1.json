@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-fac-47.3.1",
+ "source_row": "fac-47",
+ "row_priority": "P1",
+ "order": 36,
+ "title": "Получить и зафиксировать решение координатора (П2) по instant_bank_7",
+ "description": "Запросить у координатора (П2) выбор развилки: «обезличенная копия» или «cloud_env_red». Зафиксировать решение в BACKLOG_ECHO.md:1223 с датой, временем и ссылкой на приёмку 03:50, не трогая приватный оригинал и слова владельца.",
+ "details": "Открыть BACKLOG_ECHO.md, найти строку 1223 (fac-47), добавить блок «Решение по instant_bank_7» с полями: decision (copy|cloud_env_red), decided_by=П2, timestamp, ссылка на задачу 3 и приёмку 03:50. Не изменять OWNER_WORDS.md, не править cloud_context/bank/instant_bank_7.json (приватный), не менять tools/echo_cloud.py. Если решение не получено в течение сессии — оставить status=pending и отметить блокировку.",
+ "testStrategy": "pytest tests/test_c24_rank2.py::test_instant_bank7_decision_recorded - проверяет, что BACKLOG_ECHO.md содержит ровно одну запись решения с допустимым значением decision и ссылкой на задачу 3; красный, если записи нет или значение недопустимое.",
+ "priority": "low",
+ "dependencies": [],
+ "parent_task": "Решение по instant_bank_7: обезличенная копия для облака либо отметка cloud_env_red",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

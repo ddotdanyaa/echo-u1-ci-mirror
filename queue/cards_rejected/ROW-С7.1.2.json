@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-С7.1.2",
+ "source_row": "С7",
+ "row_priority": "P2",
+ "order": 60,
+ "title": "NOT_CODE: запись числа и срока цели",
+ "description": "Записать число и срок цели как часть организационной работы по строке бэклога C7 (BACKLOG_ECHO.md:1576). Не является кодом продукта.",
+ "details": "Оформить запись числа и срока цели в журнале, сохраняя ссылки вида ⟦OWNER_WORDS.md:N⟧ как есть. Одна фраза причины, testStrategy пустая.",
+ "testStrategy": "",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "NOT_CODE: организационная работа — замер выкладки и перезапуска, запись числа и срока цели, карточка меток стадий",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "не код: запись числа и срока цели"
+}

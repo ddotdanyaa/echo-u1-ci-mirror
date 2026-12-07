@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-E66.3.3",
+ "source_row": "E66",
+ "row_priority": "P2",
+ "order": 26,
+ "title": "Разобрать skipped-тесты в tests/test_i9_bank.py",
+ "description": "Собрать все skipped-тесты из tests/test_i9_bank.py и для каждого определить причину пропуска: отсутствие банка 11, отсутствие law.sqlite или иной механизм (xfail/skipif/маркеры). Подтвердить, что все пропуски объясняются только этими двумя причинами.",
+ "details": "Выполнить collect_skipped('tests/test_i9_bank.py'): для каждого skipped-теста зафиксировать имя, декоратор/маркер (pytest.mark.skipif, xfail, skip), условие и reason. Проверить assert all(s.reason in ('no bank11', 'no law.sqlite') for s in skipped). Отделить skipped от xfail-pass и xfail-fail. Не размечать 17 строк эталонов — вне объёма.",
+ "testStrategy": "tests/test_i9_bank.py::test_skipped_only_missing_bank11_or_law — проверяет, что все skipped в tests/test_i9_bank.py имеют причину только 'no bank11' или 'no law.sqlite'; красный при наличии иных причин, зелёный после разбора.",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Облачный прогон w5/I9 aae309f5 и разбор skipped-тестов без банка 11 и law.sqlite",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

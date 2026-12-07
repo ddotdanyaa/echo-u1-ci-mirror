@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-С5.1.3",
+ "source_row": "С5",
+ "row_priority": "P2",
+ "order": 59,
+ "title": "Оставить testStrategy пустой для задачи NOT_CODE",
+ "description": "Убедиться, что поле testStrategy единственной задачи NOT_CODE не содержит стратегии тестирования и остаётся пустым (null).",
+ "details": "Не добавлять шаги проверки, тест-кейсы или приёмочные критерии; поле testStrategy должно быть пустым согласно правилам для не-кодовых строк.",
+ "testStrategy": "",
+ "priority": "medium",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "NOT_CODE: организационная правка задач планировщика Windows — решение владельца, откат scripts/c5_fix_tasks_PROPOSED.ps1 не запускался",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

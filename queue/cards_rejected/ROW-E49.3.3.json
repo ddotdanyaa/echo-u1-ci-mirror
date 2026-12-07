@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-E49.3.3",
+ "source_row": "E49",
+ "row_priority": "P1",
+ "order": 19,
+ "title": "Реализовать вердикт: PASS только при всех 10 true, иначе FAIL со списком невыполненных условий",
+ "description": "В final_audit.py реализовать функцию audit() по псевдокоду: results={c: check(c) for c in RC10}; verdict='PASS' if all(results) else 'FAIL'; записать verdict + список невыполненных условий в audit_result.json. PASS выдаётся только когда все 10 проверок вернули true; при любом false — FAIL с точным списком id невыполненных условий.",
+ "details": "Функция audit() возвращает dict {verdict, results: {RCn: bool}, failed: [id...]}. Запись audit_result.json: {verdict, failed: [...], timestamp, checklist_sha}. При 9 из 10 true — verdict='FAIL' и failed содержит ровно 1 id невыполненного условия. JSON атомарно пишется (tmp+rename). Код возврата скрипта: 0 при PASS, 1 при FAIL.",
+ "testStrategy": "test_audit_fails_when_one_rc_missing: при 9 из 10 условий вердикт FAIL и в списке ровно невыполненное условие (зелёный); до правки аудит отсутствует/всегда PASS (красный). Дополнительно: все 10 true -> PASS и пустой failed.",
+ "priority": "medium",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": "Независимый финальный аудит релизного контура по RC из 10 условий",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

@@ -1,0 +1,18 @@
+{
+ "card_id": "ROW-E49.1.2",
+ "source_row": "E49",
+ "row_priority": "P1",
+ "order": 19,
+ "title": "Инициализировать все пять волн в NOT_RUN на релизном SHA",
+ "description": "Реализовать функцию init_waves(), которая upsert-ом создаёт ровно пять строк W1–W5 со статусом NOT_RUN на текущем релизном SHA, сверенном с эталоном rows_0612/E49.md как начальным состоянием.",
+ "details": "init_waves() читает release_sha из конфига (подзадача 1), для w in W1..W5 выполняет table.upsert(w, sha=release_sha, status='NOT_RUN', ts=NULL, acceptance=NULL). Сверка с rows_0612/E49.md: скрипт сверки сравнивает набор волн и начальный статус с эталонным файлом и падает при расхождении. Повторный вызов идемпотентен (не дублирует строки, не сбрасывает уже установленный LIVE_PASS).",
+ "testStrategy": "tests/test_e49_wave_table.py::test_all_five_waves_not_run_on_init — до правки таблица отсутствует/пустая (красный): после init_waves() ровно 5 строк W1–W5, все status=='NOT_RUN', один и тот же sha у всех (зелёный). Плюс тест идемпотентности повторного вызова.",
+ "priority": "high",
+ "dependencies": [
+  "1"
+ ],
+ "parent_task": "Завести таблицу волн W1–W5 на одном fingerprint с полями статуса NOT_RUN/LIVE_PASS",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

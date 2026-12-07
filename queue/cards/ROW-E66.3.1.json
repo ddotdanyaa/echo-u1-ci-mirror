@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-E66.3.1",
+ "source_row": "E66",
+ "row_priority": "P2",
+ "order": 26,
+ "title": "Запустить облачный прогон w5/I9 aae309f5",
+ "description": "Инициировать облачный прогон коммита aae309f5 ветки w5/I9, включая выполнение tools/bank_etalons.py с эталонами из tools/data/bank_etalons_30.tsv и прогон tests/test_i9_bank.py. Зафиксировать артефакты прогона (логи, вывод pytest, статус завершения) для последующего разбора.",
+ "details": "Вызвать run_cloud('w5/I9 aae309f5') в облачной среде; убедиться, что прогон завершился без инфраструктурных ошибок. Сохранить полный вывод pytest и лог bank_etalons.py. Не размечать 17 строк эталонов (материал, определения) — вне объёма задачи.",
+ "testStrategy": "tests/test_i9_bank.py::test_cloud_run_30_of_30_ok — красный до выполнения прогона, зелёный после успешного завершения облачного прогона с артефактами.",
+ "priority": "medium",
+ "dependencies": [],
+ "parent_task": "Облачный прогон w5/I9 aae309f5 и разбор skipped-тестов без банка 11 и law.sqlite",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

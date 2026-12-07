@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-fac-47.1.4",
+ "source_row": "fac-47",
+ "row_priority": "P1",
+ "order": 36,
+ "title": "Зафиксировать решение по instant_bank_7 и оставить ссылки владельца без изменений",
+ "description": "Принять и записать решение координатора (П2): обезличенная копия instant_bank_7.json для зеркала либо отметка cloud_env_red для 11 тестов; ссылки ⟦OWNER_WORDS.md:N⟧ не трогать.",
+ "details": "Если выбрано «обезличенная копия»: создать публичный cloud_context/bank/instant_bank_7.json без имён людей (согласовано с echo_cloud.py:51), добавить в TOP_DIRS/BANK_RE зеркало в tools/echo_cloud.py. Если выбрано «cloud_env_red»: оставить 11 записей из задачи 2 без изменений, уточнив причину «instant_bank_7 сознательно исключён из зеркала (echo_cloud.py:51)». Не трогать приватный оригинал и слова владельца ⟦OWNER_WORDS.md:N⟧.",
+ "testStrategy": "pytest tests/test_c24_rank2.py::test_instant_bank7_cloud_decision — при копии: 11 зелёных, файл без имён людей; при cloud_env_red: 11 id остаются в tools/data/cloud_env_red.txt.",
+ "priority": "high",
+ "dependencies": [
+  "2",
+  "3"
+ ],
+ "parent_task": "NOT_CODE: строка fac-47 — внесение 79 приватных тестов в базу известных красных облака, не код продукта",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

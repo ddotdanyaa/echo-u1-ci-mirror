@@ -1,0 +1,21 @@
+{
+ "card_id": "ROW-С5.1.4",
+ "source_row": "С5",
+ "row_priority": "P2",
+ "order": 59,
+ "title": "Не создавать задач разработки по строке C5",
+ "description": "Подтвердить, что по строке бэклога C5 (BACKLOG_ECHO.md:1574) не создано ни одной задачи разработки, кроме единственной задачи NOT_CODE.",
+ "details": "Проверить итоговый список подзадач: ровно одна задача, её title начинается с NOT_CODE:, причина одной фразой, ссылок вида ⟦OWNER_WORDS.md:N⟧ не изменено, задач разработки нет.",
+ "testStrategy": "",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2",
+  "3"
+ ],
+ "parent_task": "NOT_CODE: организационная правка задач планировщика Windows — решение владельца, откат scripts/c5_fix_tasks_PROPOSED.ps1 не запускался",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+}

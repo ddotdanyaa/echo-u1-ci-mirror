@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-С7.1.3",
+ "source_row": "С7",
+ "row_priority": "P2",
+ "order": 60,
+ "title": "NOT_CODE: карточка меток стадий start_echo в журнал",
+ "description": "Оформить карточку с метками стадий start_echo в журнал как организационную работу, не код продукта.",
+ "details": "Подготовить карточку меток стадий start_echo для журнала, зафиксировать сокращение перезапуска. Ссылки ⟦OWNER_WORDS.md:N⟧ сохранить без изменений.",
+ "testStrategy": "",
+ "priority": "medium",
+ "dependencies": [
+  "2"
+ ],
+ "parent_task": "NOT_CODE: организационная работа — замер выкладки и перезапуска, запись числа и срока цели, карточка меток стадий",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "rejected",
+ "reason": "не код: карточка меток стадий start_echo в журнал"
+}

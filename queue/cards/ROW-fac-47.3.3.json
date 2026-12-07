@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-fac-47.3.3",
+ "source_row": "fac-47",
+ "row_priority": "P1",
+ "order": 36,
+ "title": "При выборе «копия»: добавить обезличенный файл в зеркало echo_cloud.py (TOP_DIRS/BANK_RE)",
+ "description": "Если решение — «обезличенная копия», зарегистрировать новый публичный файл cloud_context/bank/instant_bank_7.json в зеркале tools/echo_cloud.py (TOP_DIRS/BANK_RE), чтобы 11 тестов test_c24_rank2.py перестали падать с FileNotFoundError в облаке.",
+ "details": "Открыть tools/echo_cloud.py, найти блок TOP_DIRS/BANK_RE (строка 51 и окрестности). Добавить cloud_context/bank/instant_bank_7.json в список зеркалируемых путей, не удаляя существующие записи и не меняя логику «никогда файл с именем человека». Убедиться, что путь совпадает с файлом из подзадачи 2. Не изменять приватный оригинал, OWNER_WORDS.md, tests/test_c24_rank2.py, tools/data/cloud_env_red.txt. Запустить прогон tests/test_c24_rank2.py в облаке — ожидается 11 зелёных.",
+ "testStrategy": "pytest tests/test_c24_rank2.py::test_instant_bank7_cloud_decision - при выборе копии проверяет, что все 11 тестов проходят в облаке (FileNotFoundError устранён) и файл не содержит имён людей; красный, если хотя бы один тест падает или файл содержит имя.",
+ "priority": "low",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": "Решение по instant_bank_7: обезличенная копия для облака либо отметка cloud_env_red",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

@@ -1,0 +1,19 @@
+{
+ "card_id": "ROW-fac-47.2.3",
+ "source_row": "fac-47",
+ "row_priority": "P1",
+ "order": 36,
+ "title": "Проверка отсутствия всех 79 id в текущей базе известных красных до внесения",
+ "description": "До внесения записей из задачи 1 убедиться, что ни один из 79 собранных id (68 g37 + 11 c24) не присутствует в tools/data/cloud_env_red.txt. Это подтверждает, что красные действительно «вне известных красных» и не являются дубликатами уже учтённого долга.",
+ "details": "Прочитать текущий tools/data/cloud_env_red.txt (до правок задачи 1), построить множество known_red из id в строках. Загрузить 79 id из файла сверки rows_0612/fac-47.md (шаги 1-2). Вычислить пересечение: assert not known_red.intersection(red_g37 + red_c24). При непустом пересечении зафиксировать конкретные дублирующиеся id и их строки в базе — это блокирует внесение до разбора. Дополнительно проверить отсутствие дубликатов внутри самих 79 id.",
+ "testStrategy": "pytest tests/test_g37_backlog.py::test_fac47_reconciliation_counts - красный, если любой из 79 id уже есть в cloud_env_red.txt до внесения, или если внутри 79 есть дубликат.",
+ "priority": "medium",
+ "dependencies": [
+  "1",
+  "2"
+ ],
+ "parent_task": "Сверка статуса fac-47: 68 красных test_g37_backlog.py и 11 test_c24_rank2.py вне известных красных",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}

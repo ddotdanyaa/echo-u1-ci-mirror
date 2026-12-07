@@ -1,0 +1,16 @@
+{
+ "card_id": "ROW-fac-47.2.1",
+ "source_row": "fac-47",
+ "row_priority": "P1",
+ "order": 36,
+ "title": "Полный прогон tests/test_g37_backlog.py в облаке и снятие списка красных",
+ "description": "Запустить tools/echo_cloud.py с TOP_DIRS/BANK_RE против tests/test_g37_backlog.py и зафиксировать каждый упавший тест с его ошибкой. Ожидается ровно 68 красных с FileNotFoundError на cloud_context/analysis; отдельно отметить test_w3_scenes, падающий при сборе из-за отсутствия scenario_common.",
+ "details": "Вызвать tools/echo_cloud.py с конфигурацией TOP_DIRS/BANK_RE, прогнать все 210 тестов tests/test_g37_backlog.py, сохранить stdout/stderr и JUnit-отчёт. Отфильтровать красные: [t for t in run(g37) if FileNotFoundError and 'cloud_context/analysis' in t.err]. Проверить, что счётчик равен 68, а не 67/69; отдельно записать test_w3_scenes как ошибку сбора (нет scenario_common), не включая её в 68. Сохранить список id в файл сверки rows_0612/fac-47.md для шага 4.",
+ "testStrategy": "pytest tests/test_g37_backlog.py::test_fac47_reconciliation_counts - проверяет, что прогон даёт ровно 68 красных g37 с FileNotFoundError на cloud_context/analysis; красный при 67/69 или при иной причине ошибки.",
+ "priority": "medium",
+ "dependencies": [],
+ "parent_task": "Сверка статуса fac-47: 68 красных test_g37_backlog.py и 11 test_c24_rank2.py вне известных красных",
+ "origin": "task-master",
+ "target": "claude/one",
+ "status": "ready"
+}
