@@ -346,6 +346,9 @@ pre-agent-steps:
       elif c.get("already_done"):
           lines.append(fin("completed"))   # already_done: тест карточки зелёный на базе, PR не нужен
       else:
+          # ветка PR - та, в которую ступень 0/1 сделала коммит (правда дерева); имя из card_id расходилось с очищенным ID
+          # ступени 1 (07.12: ROW-Н1.v1 -> коммит в ghaw/ROW-_1.v1, PR просил ghaw/ROW-Н1.v1 - 4 карточки «ready» без PR)
+          branch = subprocess.run(["git", "rev-parse", "--abbrev-ref", "HEAD"], capture_output=True, text=True).stdout.strip()
           files = subprocess.run(["git", "diff", "--name-only", "HEAD~1", "HEAD"], capture_output=True, text=True).stdout.split()
           meta = {}
           try: meta = json.load(open("/tmp/gh-aw/agent/aider_meta.json"))
@@ -353,9 +356,13 @@ pre-agent-steps:
           meta.update({"id": c["card_id"], "order": c.get("order", 0)})
           meta.setdefault("affected_tests", [f for f in files if f.startswith("tests/") and f.endswith(".py")])
           body = c["title"] + "\n\nMETA " + base64.b64encode(json.dumps(meta, ensure_ascii=False).encode()).decode()
-          pr = {"title": c["card_id"] + ": " + c["title"], "body": body, "branch": "ghaw/" + c["card_id"]}
-          lines.append("safeoutputs create_pull_request " + shlex.quote(json.dumps(pr, ensure_ascii=False)))
-          lines.append(fin("completed"))
+          pr = {"title": c["card_id"] + ": " + c["title"], "body": body, "branch": branch}
+          if branch.startswith("ghaw/") and files:
+              lines.append("safeoutputs create_pull_request " + shlex.quote(json.dumps(pr, ensure_ascii=False)))
+              lines.append(fin("completed"))
+          else:   # «ready» без коммита в ветке ghaw/ - дефект обвязки, не успех: completed без PR терял строку молча
+              print("ghaw-status harness:ready_without_branch branch=" + branch)
+              lines.append(fin("failed"))
       lines.append("""echo '{"type":"result","status":"success","stats":{}}'""")
       open("/tmp/gh-aw/agent/harness.sh", "w").write(chr(10).join(lines) + chr(10))
       os.chmod("/tmp/gh-aw/agent/harness.sh", 0o755)
