@@ -14,51 +14,71 @@
 # Gemini 3.5 Flash 177 отказов (суточный предел GenerateRequestsPerDayPerProjectPerModel и минутный по входным токенам), Gemma 129 отказов.
 # Суточное исчерпание: cooldown_time на развёртывании (штатное поле litellm_params) длинный у моделей с малым суточным пределом.
 model_list:
-# tpm у Gemma - предел Google по входным токенам в минуту (бесплатный тариф ~15-16 тыс.; замер 07.12: 429 quotaId
-# GenerateContentInputTokensPerModelPerMinute-FreeTier на запросах Aider ~76 тыс. токенов). usage-based-routing-v2 штатно не шлёт
-# на развёртывание запрос, который не помещается в его tpm: крупные запросы идут на GigaChat/Flash без пустых 429, мелкие - на Gemma
-  # coder: основной поток - Google по обоим проектам (Gemma с высоким суточным пределом больше rpm, Flash с низким - меньше) + GigaChat.
+# 07.12 (замер прогона 47839125774, окно 12:24-14:24 UTC): coder брал Gemini 3.5 Flash наравне с GigaChat, а Flash и 2.5 Pro уже выбрали суточный
+# предел (quotaId GenerateRequestsPerDayPerProjectPerModel-FreeTier, retryDelay ~63 700 с): 10 пустых 429 на прогон. Теперь:
+#  - coder: все аккаунты GigaChat - order 1 (штатный приоритет развёртываний LiteLLM: сначала меньший order, следующий - только когда
+#    все развёртывания меньшего в остывании); Gemma - order 2, только мелкие запросы (tpm 15000 = предел Google по входным токенам в минуту).
+#  - Flash и 2.5 Pro (около 20 запросов в сутки на проект) - только ступень strong и хвост fallbacks; остывание 21600 с = больше жизни
+#    исполнителя (80 мин), первый суточный 429 выключает развёртывание до конца прогона (RateLimitErrorAllowedFails: 0 ниже).
+# Ключи GigaChat: GIGACHAT_API_KEY, GIGACHAT_API_KEY_KIRA, GIGACHAT_API_KEY_3 ... GIGACHAT_API_KEY_12 (окружение agents).
+# Новый ключ = только секрет с таким именем: развёртывания без значения ключа убирает keys_filter.py до запуска прокси.
+# GigaChat: предел 25 запросов/мин на аккаунт на все исполнители сразу, rpm в прокси одного задания его не видит - предел задаёт сам
+# GigaChat ответом 429, развёртывание остывает cooldown_time 30 с, запрос идёт на другой аккаунт. timeout 240: замер 05.12, 31 обрыв ровно на 60 с.
+  # coder: GigaChat (order 1), Gemma для мелких запросов (order 2)
   - model_name: coder
-    litellm_params: {model: gemini/gemma-4-31b-it, api_key: os.environ/GEMINI_API_KEY, rpm: 3, tpm: 15000, cooldown_time: 60}
+    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY, timeout: 240, cooldown_time: 30, order: 1}
   - model_name: coder
-    litellm_params: {model: gemini/gemma-4-31b-it, api_key: os.environ/GEMINI_API_KEY_2, rpm: 3, tpm: 15000, cooldown_time: 60}
+    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY_KIRA, timeout: 240, cooldown_time: 30, order: 1}
   - model_name: coder
-    litellm_params: {model: gemini/gemini-3.5-flash, api_key: os.environ/GEMINI_API_KEY, rpm: 1, cooldown_time: 1800}
+    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY_3, timeout: 240, cooldown_time: 30, order: 1}
   - model_name: coder
-    litellm_params: {model: gemini/gemini-3.5-flash, api_key: os.environ/GEMINI_API_KEY_2, rpm: 1, cooldown_time: 1800}
+    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY_4, timeout: 240, cooldown_time: 30, order: 1}
   - model_name: coder
-    litellm_params:
-      model: openai/GigaChat-4-708B-A41B
-      api_base: https://api.aistudio.giga.chat/v1
-      api_key: os.environ/GIGACHAT_API_KEY
-      timeout: 240   # замер 05.12: 31 обрыв GigaChat ровно на 60 с за ночь; предел Aider 300 с (aider.conf.yml)
-      # без rpm: предел GigaChat - 25 запросов/мин на аккаунт на ВСЕ исполнители сразу, а rpm LiteLLM считается внутри одного
-      # задания. Число «25 / ~14 исполнителей» держало GigaChat вполсилы (07.12: 7 исполнителей, 2 ключа, mini ждал по 30+ мин);
-      # теперь предел задаёт сам GigaChat ответом 429 -> развёртывание остывает cooldown_time, запрос идёт на второй ключ
-      cooldown_time: 30
-  - model_name: coder   # второй аккаунт GigaChat (ключ GIGACHAT_API_KEY_KIRA, проба 07.12 11:50 UTC: GigaChat-4-708B 200) - свой предел 25/мин
-    litellm_params:
-      model: openai/GigaChat-4-708B-A41B
-      api_base: https://api.aistudio.giga.chat/v1
-      api_key: os.environ/GIGACHAT_API_KEY_KIRA
-      timeout: 240
-      cooldown_time: 30
+    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY_5, timeout: 240, cooldown_time: 30, order: 1}
+  - model_name: coder
+    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY_6, timeout: 240, cooldown_time: 30, order: 1}
+  - model_name: coder
+    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY_7, timeout: 240, cooldown_time: 30, order: 1}
+  - model_name: coder
+    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY_8, timeout: 240, cooldown_time: 30, order: 1}
+  - model_name: coder
+    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY_9, timeout: 240, cooldown_time: 30, order: 1}
+  - model_name: coder
+    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY_10, timeout: 240, cooldown_time: 30, order: 1}
+  - model_name: coder
+    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY_11, timeout: 240, cooldown_time: 30, order: 1}
+  - model_name: coder
+    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY_12, timeout: 240, cooldown_time: 30, order: 1}
+  - model_name: coder
+    litellm_params: {model: gemini/gemma-4-31b-it, api_key: os.environ/GEMINI_API_KEY, rpm: 3, tpm: 15000, cooldown_time: 60, order: 2}
+  - model_name: coder
+    litellm_params: {model: gemini/gemma-4-31b-it, api_key: os.environ/GEMINI_API_KEY_2, rpm: 3, tpm: 15000, cooldown_time: 60, order: 2}
 
-  # giga: тот же GigaChat отдельной группой - для больших контекстов (context_window_fallbacks) и как ступень после Google.
+  # giga: GigaChat отдельной группой (context_window_fallbacks и ступень после strong).
   - model_name: giga
-    litellm_params:
-      model: openai/GigaChat-4-708B-A41B
-      api_base: https://api.aistudio.giga.chat/v1
-      api_key: os.environ/GIGACHAT_API_KEY
-      timeout: 240
-      cooldown_time: 30
+    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY, timeout: 240, cooldown_time: 30}
   - model_name: giga
-    litellm_params:
-      model: openai/GigaChat-4-708B-A41B
-      api_base: https://api.aistudio.giga.chat/v1
-      api_key: os.environ/GIGACHAT_API_KEY_KIRA
-      timeout: 240
-      cooldown_time: 30
+    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY_KIRA, timeout: 240, cooldown_time: 30}
+  - model_name: giga
+    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY_3, timeout: 240, cooldown_time: 30}
+  - model_name: giga
+    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY_4, timeout: 240, cooldown_time: 30}
+  - model_name: giga
+    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY_5, timeout: 240, cooldown_time: 30}
+  - model_name: giga
+    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY_6, timeout: 240, cooldown_time: 30}
+  - model_name: giga
+    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY_7, timeout: 240, cooldown_time: 30}
+  - model_name: giga
+    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY_8, timeout: 240, cooldown_time: 30}
+  - model_name: giga
+    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY_9, timeout: 240, cooldown_time: 30}
+  - model_name: giga
+    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY_10, timeout: 240, cooldown_time: 30}
+  - model_name: giga
+    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY_11, timeout: 240, cooldown_time: 30}
+  - model_name: giga
+    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY_12, timeout: 240, cooldown_time: 30}
 
   # Gemma 4 отдельной группой (fallback-звено и fast)
   - model_name: gemma
@@ -73,13 +93,13 @@ model_list:
 
   # Ступень сильнее (два прохода подряд без снижения красных у coder): Gemini 3.5 Flash, затем 2.5 Pro, по тем же двум ключам Google
   - model_name: strong
-    litellm_params: {model: gemini/gemini-3.5-flash, api_key: os.environ/GEMINI_API_KEY, rpm: 1, cooldown_time: 1800}
+    litellm_params: {model: gemini/gemini-3.5-flash, api_key: os.environ/GEMINI_API_KEY, rpm: 1, cooldown_time: 21600}
   - model_name: strong
-    litellm_params: {model: gemini/gemini-3.5-flash, api_key: os.environ/GEMINI_API_KEY_2, rpm: 1, cooldown_time: 1800}
+    litellm_params: {model: gemini/gemini-3.5-flash, api_key: os.environ/GEMINI_API_KEY_2, rpm: 1, cooldown_time: 21600}
   - model_name: strong-pro
-    litellm_params: {model: gemini/gemini-2.5-pro, api_key: os.environ/GEMINI_API_KEY, rpm: 1, cooldown_time: 1800}
+    litellm_params: {model: gemini/gemini-2.5-pro, api_key: os.environ/GEMINI_API_KEY, rpm: 1, cooldown_time: 21600}
   - model_name: strong-pro
-    litellm_params: {model: gemini/gemini-2.5-pro, api_key: os.environ/GEMINI_API_KEY_2, rpm: 1, cooldown_time: 1800}
+    litellm_params: {model: gemini/gemini-2.5-pro, api_key: os.environ/GEMINI_API_KEY_2, rpm: 1, cooldown_time: 21600}
 
   # Хвост: суточные лимиты (около 50 и около 30 запросов)
   - model_name: openrouter-free
@@ -113,17 +133,17 @@ router_settings:
   allowed_fails: 2
   cooldown_time: 60      # короткий на минутный 429; суточное исчерпание - длинный cooldown_time на самом развёртывании
   allowed_fails_policy:  # поля из docs.litellm.ai/docs/proxy/config_settings
-    RateLimitErrorAllowedFails: 1       # развёртывание остывает после 2-го 429
+    RateLimitErrorAllowedFails: 0       # развёртывание остывает с первого 429 на свой cooldown_time (GigaChat 30 с, Gemma 60 с, Flash/Pro 21600 с)
     TimeoutErrorAllowedFails: 1
     InternalServerErrorAllowedFails: 2
   fallbacks:
-    - coder: [giga, gemini-flash-lite, openrouter-free, cohere]
+    - coder: [gemini-flash-lite, openrouter-free, strong, cohere]   # giga - те же аккаунты, что order 1 в coder: в остывании вместе с ними
     - gemma: [gemini-flash-lite, openrouter-free, cohere]
     - gemini-flash-lite: [openrouter-free, cohere]
     - openrouter-free: [cohere]
     - giga: [gemma, gemini-flash-lite, cohere]
     - fast: [gemini-flash-lite, cohere]
-    - strong: [strong-pro, giga, openrouter-free, cohere]
+    - strong: [giga, strong-pro, openrouter-free, cohere]   # Flash выбрал сутки - сразу GigaChat, Pro после него
     - strong-pro: [giga, openrouter-free, cohere]
   context_window_fallbacks:
     - coder: [giga, gemini-flash-lite]

@@ -2,6 +2,8 @@
 # Дерево продукта (claude/one или SHA) + тесты из factory-gates:verify/ - только файлы, которых в дереве нет (файлы продукта не трогаются).
 # Итог по каждому файлу test_v_<ID>.py: зелёный (все прошли, пропусков 0) / красный / не собрался - разбор готовым gate/junitlib.py.
 # Читает координатор: зелёная строка -> тест в claude/one карточкой, красная -> карточка строки с этим тестом (режим patch, не card).
+# Запуск: после каждого слияния в claude/one его вызывает after-merge.yml из claude/one (ref = SHA слияния, files пусто = все test_v_*.py);
+# итог читает auto_close.py (ноутбук, каждые 15 мин) - отметка строки без ожидания ручного вызова (07.12: Н4 ждала запуска 29:52 после слияния).
 name: verify-rows
 run-name: "verify-rows ref=${{ inputs.ref }}"
 on:
@@ -20,7 +22,7 @@ jobs:
       - uses: actions/checkout@v4
         with: {ref: '${{ inputs.ref }}', persist-credentials: false, fetch-depth: 1}
       - uses: actions/setup-python@v5
-        with: {python-version: '3.12'}
+        with: {python-version: '3.12', cache: pip, cache-dependency-path: .echo/requirements.txt}   # штатный кэш pip, как в trunk-ci
       - name: тесты verify из factory-gates поверх дерева (только недостающие файлы)
         run: |
           set +e

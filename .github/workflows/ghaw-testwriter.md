@@ -72,6 +72,16 @@ pre-agent-steps:
     env:
       GIGACHAT_API_KEY: ${{ secrets.GIGACHAT_API_KEY }}
       GIGACHAT_API_KEY_KIRA: ${{ secrets.GIGACHAT_API_KEY_KIRA }}
+      GIGACHAT_API_KEY_3: ${{ secrets.GIGACHAT_API_KEY_3 }}
+      GIGACHAT_API_KEY_4: ${{ secrets.GIGACHAT_API_KEY_4 }}
+      GIGACHAT_API_KEY_5: ${{ secrets.GIGACHAT_API_KEY_5 }}
+      GIGACHAT_API_KEY_6: ${{ secrets.GIGACHAT_API_KEY_6 }}
+      GIGACHAT_API_KEY_7: ${{ secrets.GIGACHAT_API_KEY_7 }}
+      GIGACHAT_API_KEY_8: ${{ secrets.GIGACHAT_API_KEY_8 }}
+      GIGACHAT_API_KEY_9: ${{ secrets.GIGACHAT_API_KEY_9 }}
+      GIGACHAT_API_KEY_10: ${{ secrets.GIGACHAT_API_KEY_10 }}
+      GIGACHAT_API_KEY_11: ${{ secrets.GIGACHAT_API_KEY_11 }}
+      GIGACHAT_API_KEY_12: ${{ secrets.GIGACHAT_API_KEY_12 }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
@@ -88,6 +98,7 @@ pre-agent-steps:
       # pytest и pytest-timeout - только из требований продукта (одна правда; свой закреп 2.3.1 против 2.4.0 продукта ронял установку)
       "$T/vp/bin/pip" install -q --disable-pip-version-check -r one/.echo/requirements.txt > "$W/pipp.txt" 2>&1 & p4=$!
       wait $p1 && wait $p3 && wait $p4 || { tail -n 5 "$W/pipp.txt"; echo "сбой трубы: установка пакетов не прошла - строка $ROW_ID не сожжена"; exit 1; }
+      git show FETCH_HEAD:.github/litellm/keys_filter.py > "$W/keys_filter.py"; "$T/vl/bin/python" -I "$W/keys_filter.py" "$W/litellm.yaml" || { echo "сбой трубы: конфиг ключей LiteLLM"; exit 1; }
       export LITELLM_MASTER_KEY="sk-$(openssl rand -hex 16)"; echo "::add-mask::$LITELLM_MASTER_KEY"
       LITELLM_LOG=INFO nohup "$T/vl/bin/litellm" --config "$W/litellm.yaml" --host 127.0.0.1 --port 4000 > "$T/litellm.log" 2>&1 &
       for i in $(seq 1 60); do curl -fsS -m 2 http://127.0.0.1:4000/health/liveliness >/dev/null 2>&1 && { echo "litellm готов за $i c"; break; }; sleep 1; done

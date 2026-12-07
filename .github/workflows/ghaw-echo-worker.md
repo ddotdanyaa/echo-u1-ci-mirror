@@ -88,6 +88,10 @@ pre-agent-steps:
     uses: actions/setup-python@v5
     with:
       python-version: '3.12'
+      # штатный кэш pip (как в trunk-ci): колёса litellm/aider/mini-swe-agent/требований продукта не качаются заново на каждом
+      # исполнителе (замер 07.12, прогон 47839125774: установка 76 с из 90 с подготовки ступени 1). Кэш общий для всех venv задания.
+      cache: pip
+      cache-dependency-path: .echo/requirements.txt
   - name: Stage 0b - проверка готового патча до PR (тесты карточки, сбор тестов не хуже базы)
     id: port
     if: steps.stage0.outputs.need_aider != '1'
@@ -136,6 +140,16 @@ pre-agent-steps:
     env:
       GIGACHAT_API_KEY: ${{ secrets.GIGACHAT_API_KEY }}
       GIGACHAT_API_KEY_KIRA: ${{ secrets.GIGACHAT_API_KEY_KIRA }}
+      GIGACHAT_API_KEY_3: ${{ secrets.GIGACHAT_API_KEY_3 }}
+      GIGACHAT_API_KEY_4: ${{ secrets.GIGACHAT_API_KEY_4 }}
+      GIGACHAT_API_KEY_5: ${{ secrets.GIGACHAT_API_KEY_5 }}
+      GIGACHAT_API_KEY_6: ${{ secrets.GIGACHAT_API_KEY_6 }}
+      GIGACHAT_API_KEY_7: ${{ secrets.GIGACHAT_API_KEY_7 }}
+      GIGACHAT_API_KEY_8: ${{ secrets.GIGACHAT_API_KEY_8 }}
+      GIGACHAT_API_KEY_9: ${{ secrets.GIGACHAT_API_KEY_9 }}
+      GIGACHAT_API_KEY_10: ${{ secrets.GIGACHAT_API_KEY_10 }}
+      GIGACHAT_API_KEY_11: ${{ secrets.GIGACHAT_API_KEY_11 }}
+      GIGACHAT_API_KEY_12: ${{ secrets.GIGACHAT_API_KEY_12 }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
@@ -161,6 +175,7 @@ pre-agent-steps:
       "$T/va/bin/pip" install -q --disable-pip-version-check "aider-chat==0.86.2" "pytest==9.1.1" "ruff==0.12.12" "pytest-xdist==3.8.0" & p2=$!
       "$T/vm/bin/pip" install -q --disable-pip-version-check "mini-swe-agent==2.4.6" & p3=$!
       wait $p1 && wait $p2 || fail "infra:pip_install_failed"
+      llm_keys
       wait $p3 || echo "mswea: установка mini-swe-agent не удалась - запасной агент выключен"
       [ -f .echo/requirements.txt ] && "$T/va/bin/pip" install -q --disable-pip-version-check -r .echo/requirements.txt
       export LITELLM_MASTER_KEY="sk-$(openssl rand -hex 16)"; echo "::add-mask::$LITELLM_MASTER_KEY"

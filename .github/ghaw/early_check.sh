@@ -27,3 +27,9 @@ infra_check() {
   ok=$(grep -c '^LLM RESPONSE' /tmp/aider/llm.history 2>/dev/null)
   if [ "${ok:-0}" -eq 0 ] && [ "${ne:-0}" -gt 0 ]; then fail "infra:model_route_errors n=$ne responses=0"; fi
 }
+
+# Ключи моделей (07.12): в .github/litellm/config.yaml заведены места GIGACHAT_API_KEY_3 ... _12; развёртывание без секрета убирает готовый
+# keys_filter.py до запуска прокси (иначе пустой ключ - 401 на каждом запросе). Новый ключ = только секрет в окружении agents.
+llm_keys() {
+  git show FETCH_HEAD:.github/litellm/keys_filter.py > "$W/keys_filter.py" && "$T/vl/bin/python" -I "$W/keys_filter.py" "$W/litellm.yaml" || fail "infra:litellm_keys"
+}
