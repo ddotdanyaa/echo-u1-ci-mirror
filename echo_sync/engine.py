@@ -457,6 +457,8 @@ class PublicationRefused(ValueError):
     'R39': {'kind': 'complaint', 'old_error': 'перебил собеседника на полуслове'},
 }
 
+SEVEN_DAYS = 7 * 24 * 60 * 60
+LAST_FULL_CHECK = None
 TICK_LOG = Path.home() / '.echo_sync' / 'ticks.jsonl'
 
 
@@ -500,12 +502,23 @@ def write_tick(rec):
         logger.warning('echo-sync tick write failed path=%s reason=%s', str(path), type(failure).__name__)
 
 
+_LAST_TICK_LOG = None
+
 def on_tick(hour):
     plan = load_plan("chat-1")
     repeats = match_classes(plan, КАРТА_ПРОБЛЕМ, fuzzy=True)
     proposal = decide_speedup(None, repeats)
     import time
-    checked = scan_all_classes(КАРТА_ПРОБЛЕМ, sorted(КАРТА_ПРОБЛЕМ))
+    now = time.time()
+    global LAST_FULL_CHECK, _LAST_TICK_LOG
+    if _LAST_TICK_LOG is None or _LAST_TICK_LOG != str(TICK_LOG):
+        LAST_FULL_CHECK = None
+        _LAST_TICK_LOG = str(TICK_LOG)
+    if LAST_FULL_CHECK is not None and 0 <= now - LAST_FULL_CHECK < SEVEN_DAYS:
+        checked = []
+    else:
+        checked = scan_all_classes(КАРТА_ПРОБЛЕМ, sorted(КАРТА_ПРОБЛЕМ))
+        LAST_FULL_CHECK = now
     rec = {
         "progress": None,
         "repeated_classes": repeats,
