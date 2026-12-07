@@ -94,6 +94,8 @@ def make_rig(flags):
 
 def utter(rig, text, speech=None, lag=0.15, final_after=0.6, uid=[0]):
     """One utterance through the ear, then the cloud's final of it. Returns (begin, end)."""
+    if hasattr(rig, '_utter_cues'):
+        rig._utter_cues.append(text)
     import helpers_s6_state as S
     from test_h3_tempo import TICK
     uid[0] += 1
