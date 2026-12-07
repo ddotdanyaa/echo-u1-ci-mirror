@@ -16,5 +16,6 @@
   "target": "claude/one",
   "order": 1,
   "rejected_sig": "",
-  "status": "ready"
+  "status": "done",
+  "outcome": "row_closed"
 }

@@ -12,6 +12,7 @@
   "parent_task": "Закрыть строку H31-03 как «стенд зелёный» после облачного прогона и обновить отчёт r5/V7.md",
   "origin": "task-master",
   "target": "claude/one",
-  "status": "deferred",
-  "triage": "exhausted"
+  "status": "done",
+  "triage": "exhausted",
+  "outcome": "row_closed"
 }

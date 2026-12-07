@@ -34,5 +34,6 @@
   "affected_files": [
     "echo_sync/repeat_rule.py"
   ],
-  "triage": "exhausted"
+  "triage": "exhausted",
+  "tries_infra": 1
 }

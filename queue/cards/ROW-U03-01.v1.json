@@ -19,9 +19,10 @@
   "target": "claude/one",
   "order": 2,
   "rejected_sig": "",
-  "status": "deferred",
+  "status": "done",
   "affected_files": [
     "echo_sync/speech_text.py"
   ],
-  "triage": "exhausted"
+  "triage": "exhausted",
+  "outcome": "row_closed"
 }

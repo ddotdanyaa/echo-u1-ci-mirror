@@ -1,19 +1,20 @@
 {
- "card_id": "ROW-E33.2",
- "source_row": "E33",
- "row_priority": "P0",
- "order": 1,
- "title": "Подготовить отпечаток выпуска и зафиксировать полный набор на одном SHA",
- "description": "Обеспечить состояние «готово, когда»: полный набор с passed/failed/skipped/xfail выполнен на одном отпечатке выпуска; красные прогоны (w6/fakes 015da78c, redB 610d0873, redC ab99f2de, redD f04710f5, SYNTH a0a24bb5) вылечены и не слиты в w6-int3 до зелёного.",
- "details": "1. Зафиксировать базовый SHA: взять `a5b75a6` (12922 passed, 5 failed, 632 skipped, 214 xfailed, 2:20:39) как отпечаток 1. 2. Прогнать полный набор: pytest tests/verify/legacy/test_v_E33.py и полный набор групп H5 (целевые группы 1512 passed на `d7d7fb6` как ориентир). 3. Псевдокод цикла: while full_run.failed_count > 0: определить красный тест -> git checkout -b fix/<id> -> правка кода продукта -> новый отпечаток (узел 15а) -> второй полный набор; если правка только теста/фикстуры -> прогнать только затронутые группы (узел 14оп). 4. Не сливать красные ветки в w6-int3 до 0 failed. 5. Записать результат в `integ9-runs/full-c15.txt`-формат: passed/failed/skipped/xfail, время, нагрузка. 6. Сверить с H5R: 1512 passed целевых групп на `d7d7fb6`.",
- "testStrategy": "pytest tests/verify/legacy/test_v_E33.py::test_full_suite_single_sha — до правки красный (5 failed на a5b75a6), после правки зелёный (0 failed на новом отпечатке); проверяет, что полный набор на одном SHA даёт 0 failed и счётчики passed/failed/skipped/xfail записаны. pytest tests/verify/legacy/test_v_E33.py::test_red_branches_not_merged_until_green — красный, пока redB/redC/redD/SYNCNTH не вылечены, зелёный после лечения и запрета слияния в w6-int3.",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "cancelled",
- "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): у строки есть готовый охранный тест verify - работу делает карточка строки ROW-<строка>.v1"
+  "card_id": "ROW-E33.2",
+  "source_row": "E33",
+  "row_priority": "P0",
+  "order": 1,
+  "title": "Подготовить отпечаток выпуска и зафиксировать полный набор на одном SHA",
+  "description": "Обеспечить состояние «готово, когда»: полный набор с passed/failed/skipped/xfail выполнен на одном отпечатке выпуска; красные прогоны (w6/fakes 015da78c, redB 610d0873, redC ab99f2de, redD f04710f5, SYNTH a0a24bb5) вылечены и не слиты в w6-int3 до зелёного.",
+  "details": "1. Зафиксировать базовый SHA: взять `a5b75a6` (12922 passed, 5 failed, 632 skipped, 214 xfailed, 2:20:39) как отпечаток 1. 2. Прогнать полный набор: pytest tests/verify/legacy/test_v_E33.py и полный набор групп H5 (целевые группы 1512 passed на `d7d7fb6` как ориентир). 3. Псевдокод цикла: while full_run.failed_count > 0: определить красный тест -> git checkout -b fix/<id> -> правка кода продукта -> новый отпечаток (узел 15а) -> второй полный набор; если правка только теста/фикстуры -> прогнать только затронутые группы (узел 14оп). 4. Не сливать красные ветки в w6-int3 до 0 failed. 5. Записать результат в `integ9-runs/full-c15.txt`-формат: passed/failed/skipped/xfail, время, нагрузка. 6. Сверить с H5R: 1512 passed целевых групп на `d7d7fb6`.",
+  "testStrategy": "pytest tests/verify/legacy/test_v_E33.py::test_full_suite_single_sha — до правки красный (5 failed на a5b75a6), после правки зелёный (0 failed на новом отпечатке); проверяет, что полный набор на одном SHA даёт 0 failed и счётчики passed/failed/skipped/xfail записаны. pytest tests/verify/legacy/test_v_E33.py::test_red_branches_not_merged_until_green — красный, пока redB/redC/redD/SYNCNTH не вылечены, зелёный после лечения и запрета слияния в w6-int3.",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): у строки есть готовый охранный тест verify - работу делает карточка строки ROW-<строка>.v1",
+  "outcome": "row_closed"
 }
