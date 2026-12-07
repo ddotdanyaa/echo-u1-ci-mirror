@@ -49,10 +49,39 @@ def build(rows, name, chain=None):
         for key, ms in e['steps']:
             sums[key] = sums.get(key, 0) + ms
     biggest = max(sums.items(), key=lambda kv: kv[1]) if sums else None
+    groups = {'valid': 0, 'premature': 0, 'stale': 0, 'unanswered': 0}
+    valid_ms = []
+    cues = sorted(call.get('cues', []), key=lambda c: c.get('first', 0))
+    ears = [e for e in call.get('ears', []) if e.get('cut') is not None]
+    LINK_MAX_MS = 20000
+    TAIL_MS = 50
+    unanswered_cuts = {e['cut'] for e in ears if e.get('has_text') and not any(cue.get('first') is not None and cue['first'] >= e['cut'] - 1 for cue in cues)}
+    used = set()
+    for cue in cues:
+        first = cue.get('first')
+        if first is None:
+            continue
+        pool = [e for e in ears if e['cut'] not in unanswered_cuts and e['cut'] not in used]
+        cand = [e for e in pool if e['cut'] <= first + TAIL_MS and first - e['cut'] <= LINK_MAX_MS]
+        ear = max(cand, key=lambda e: e['cut']) if cand else None
+        if ear is None:
+            fwd = [e for e in pool if first < e['cut'] <= first + LINK_MAX_MS]
+            ear = min(fwd, key=lambda e: e['cut']) if fwd else None
+            if ear is None:
+                groups['stale'] += 1
+            else:
+                groups['premature'] += 1
+                used.add(ear['cut'])
+        else:
+            groups['valid'] += 1
+            valid_ms.append(first - ear['cut'])
+            used.add(ear['cut'])
+    groups['unanswered'] = len(unanswered_cuts)
     return {'call': name, 'elapsed_ms': call['elapsed'], 'episodes': episodes,
-            'summary': {'episodes': len(episodes), 'median_ms': chain.med(totals), 'p90_ms': chain.pct(totals, 0.9) if len(totals) >= 5 else None,
+            'summary': {'episodes': len(episodes), 'median_ms': chain.med(valid_ms), 'p90_ms': chain.pct(totals, 0.9) if len(totals) >= 5 else None,
                         'max_ms': max(totals) if totals else None, 'biggest_step': list(biggest) if biggest else None,
-                        'step_totals_ms': dict(sorted(sums.items(), key=lambda kv: -kv[1]))}}
+                        'step_totals_ms': dict(sorted(sums.items(), key=lambda kv: -kv[1])),
+                        'groups': groups}}
 
 
 def write_report(journal):
