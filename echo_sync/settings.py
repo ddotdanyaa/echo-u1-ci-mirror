@@ -163,8 +163,6 @@ DEFAULTS = {
     # of the repeat, its synthesis done at the cue, withdrawn when the repeat goes wrong; the length of the unsaid rest follows the speaker (flow_ahead.py)
     'flow_ahead': 'off',             # "off" | "on"
     # w5-near (near_voice.py): whose speech by loudness against the speaker's own level learned from what aligned with the prompt. "shadow": only numbers per utterance in the log; "act": the gate (needs the wiring patch)
-    # --- W6 item 10: one spare audio helper started while the line is idle (helper_pool.SpareHelper): the next call takes it without the helper start (offer_ms 5-11 s after a pause)
-    'spare_helper': 'off',           # "off" | "on"
     'near_voice': 'off',             # "off" | "shadow" | "act"
     # --- only the controlled route (w8-net): the wire's own holds on the audio (native_media_socket.py). Off by default; each is measured on the laptop first (report w8-net).
     'voice_gain': 1.0,               # 1.0 (as before) .. 4.0: software gain of everything sent to the phone, with a soft limiter (voice_boost.py); c22-voice
@@ -402,7 +400,6 @@ def resolve(raw=None):
         out['prompt_pace'] = 'off'
     pick('ear_release', _choice(raw.get('ear_release', d['ear_release']), d['ear_release'], ('off', 'on')))
     pick('quick_math', _choice(raw.get('quick_math', d['quick_math']), d['quick_math'], ('off', 'on')))
-    pick('spare_helper', _choice(raw.get('spare_helper', d['spare_helper']), d['spare_helper'], ('off', 'on')))
     pick('near_voice', _choice(raw.get('near_voice', d['near_voice']), d['near_voice'], ('off', 'shadow', 'act')))
     if out['fast_text'] != 'on' or out['local_ear'] != 'act':
         out['ear_release'] = 'off'
