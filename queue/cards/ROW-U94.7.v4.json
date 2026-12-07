@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-U94.7.v4",
+ "source_row": "U94.7",
+ "title": "U94.7: строка по готовому охранному тесту test_v_U94_7.py",
+ "description": "Строка U94.7 целиком.\nИсточник: `BACKLOG_ECHO.md:1743`. ID: U94.7. Приоритет: P2. Порядок: 90.\n\nЭтап: М7 kind-2\nЗадача: М7: kind, этап 2. 61 вызов классификатора в controlled_media.py превратить в зонды-признаки и правила судьи; ручные Decision( — в правила; одна таблица классов reason; одна формула силы в classifier.py. Цель — устойчивость против нового случая (замок на количество, а не на перечень фраз)\nЗакрывает: P2\nГотово, когда: [открыто — сверка 06.12 13:56: код] замок test_k_one_reading не выполняется: analyze( в cm_kind 44, controlled_media 9, classifier 4 (замер AST, не прогон) — [открыто — сверка 06.12 13:05: неясно] Закрытие подозрительное; проверить, что 61 вызов analyze стали зондами (замок есть в test_k_one_reading.py). — не начато\nСостояние: пары (kind, reason) в повторе совпадают с базой; analyze( в controlled_media.py только в _analyze и зондах из списка (замок AST)\nколонка 6: эпик U94; night/КАРТА_РЕШЕНИЙ.md §4, §8; night/CALL_0811_causes.md",
+ "details": "Тест строки - готовый tests/verify/kind_a/test_v_U94_7.py (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+ "testStrategy": "pytest tests/verify/kind_a/test_v_U94_7.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/kind_a/test_v_U94_7.py"
+ ],
+ "priority": "low",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 50,
+ "rejected_sig": "",
+ "status": "ready"
+}

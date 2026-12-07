@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E51.v2",
+ "source_row": "E51",
+ "title": "E51: строка по готовому охранному тесту test_v_E51.py",
+ "description": "Строка E51 целиком.\nИсточник: `BACKLOG_ECHO.md:1176`. ID: E51. Приоритет: P1. Порядок: 19.\n\nФормулировка: Составной вопрос и забытый подпункт; карта разговора (T03)\nOrigin: A02 ПОТ-6; MST R5; L23636\nПриоритет: причина: P1\nСостояние: [открыто — сверка 06.12 13:26:10: код] открыто: добавить читателя для QuestionMap.open_parts в ответ; тест через ControlledMedia на n1_a13_compound — обязательство · действует: n1_a13_compound есть, итог не сведён\nЗависит: E21\nAcceptance: подпункты в CSV/сценах; результат сведён\nСледующее действие: свести результат; расширить E18\nEvidence: A02 (док.: отсутствие в CSV) · [sync17.11] передано семейству A/R/S: читатель «ответ кончился, подпункт открыт» живёт в cm_answer/cm_route, действие речи в ACTS (S); поле без читателя запрещено (9c); данные есть: followup.QuestionMap.open_parts; ID открыт; r6/Q.md",
+ "details": "Тест строки - готовый tests/verify/question/test_v_E51.py (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+ "testStrategy": "pytest tests/verify/question/test_v_E51.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/question/test_v_E51.py"
+ ],
+ "priority": "low",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 50,
+ "rejected_sig": "",
+ "status": "ready"
+}

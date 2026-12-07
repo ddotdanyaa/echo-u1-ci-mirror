@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E871.v2",
+ "source_row": "E871",
+ "title": "E871: строка по готовому охранному тесту test_v_E871.py",
+ "description": "Строка E871 целиком.\nИсточник: `BACKLOG_ECHO.md:1209`. ID: E871. Приоритет: P1. Порядок: 27.\n\nФормулировка: Стенд tools/replay/stand.py собирает контроллер без settings=controller_settings(...): ear_job в повторе звонков мёртв, заготовка открывается только на финале облака (13 тестов c25_b_latency, c22_speed). Правка в одну строку готова: roots/w4b/cand2/tools/replay/stand.py. С ней краснеют 3: c22_speed::test_a_statement_of_the_cloud_opens_nothing (реплика-утверждение открывает …\nOrigin: roots/out/w4b.json\nПриоритет: причина: P1\nСостояние: [открыто — сверка 06.12 13:26:10: код] открыто: влить правку стенда, решить, какое правило верно для трёх красных (c22_speed, chaos[1-mid_portion], h4::job_late[3.5]) — новая\nЗависит: решение координатора\nAcceptance: —\nСледующее действие: —\nEvidence: —",
+ "details": "Тест строки - готовый tests/verify/scenario/test_v_E871.py (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+ "testStrategy": "pytest tests/verify/scenario/test_v_E871.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/scenario/test_v_E871.py"
+ ],
+ "priority": "low",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 50,
+ "rejected_sig": "",
+ "status": "ready"
+}
