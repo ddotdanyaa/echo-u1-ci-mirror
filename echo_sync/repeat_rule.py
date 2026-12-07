@@ -60,8 +60,76 @@ def _fold_script(said, written, keys, own):
     return out
 
 
+def _stem(word):
+    from .textutil import stem
+    return stem(str(word))
+
+
+_ROMAN = {'I': 1, 'V': 5, 'X': 10, 'L': 50, 'C': 100, 'D': 500, 'M': 1000}
+
+
+def _roman_value(text):
+    """A Roman numeral (uppercase or lowercase) as its integer value, or None."""
+    value, prev = 0, 0
+    for ch in str(text or '').upper():
+        if ch not in _ROMAN:
+            return None
+        cur = _ROMAN[ch]
+        if cur > prev:
+            value += cur - 2 * prev
+        else:
+            value += cur
+        prev = cur
+    return value or None
+
+
+_ORDINAL_SUFFIXES = ('ый', 'ий', 'ой', 'ая', 'яя', 'ое', 'ее', 'ые', 'ие', 'ого', 'его', 'ому', 'ему', 'ым', 'им', 'ом', 'ем', 'ыми', 'ими')
+
+
+def _ordinal_base(word):
+    """The cardinal an ordinal number word may be («пятнадцатый» -> «пятнадцать»)."""
+    for suffix in _ORDINAL_SUFFIXES:
+        if len(word) > len(suffix) + 2 and word.endswith(suffix):
+            return word[:-len(suffix)]
+    return word
+
+
+def _number_value(atom):
+    """The integer value of a number atom (digits, Roman, or a number word, in any case or ordinal form), or None."""
+    text = getattr(atom, 'atom', str(atom))
+    if text.startswith('#'):
+        text = text[1:]
+    if text.isdigit():
+        return int(text)
+    roman = _roman_value(text)
+    if roman is not None:
+        return roman
+    from .ru_alignment import _NUMBERS
+    key = text.casefold().replace('ё', 'е')
+    if key in _NUMBERS:
+        return _NUMBERS[key]
+    base = _ordinal_base(key)
+    if base != key and base in _NUMBERS:
+        return _NUMBERS[base]
+    from .textutil import stem
+    root = stem(base)
+    for word, value in _NUMBERS.items():
+        if stem(word) == root:
+            return value
+    return None
+
+
 def _key(atom):
-    return re.sub(r'^#ord:', '#', atom.atom)
+    kind = getattr(atom, 'kind', 'w')
+    key = re.sub(r'^#ord:', '#', getattr(atom, 'atom', str(atom)))
+    value = _number_value(atom)
+    if value is not None:
+        return '#' + str(value)
+    if kind == 'w' and _roman_value(key) is not None:
+        return '#' + str(_roman_value(key))
+    if kind == 'w':
+        return _stem(key)
+    return key
 
 
 def _has(words, phrase):
@@ -110,7 +178,8 @@ def verdict(heard, portion):
         if keys[-1] != own[-1] and _garbled(said[-1], last):
             keys[-1] = own[-1]      # c24 (half_hour seed 6): «рганизацией» of «организацией»: the ear lost a letter of the last word, it is that word
         foreign = [k for k in keys if k not in own]
-        if keys[-1] == own[-1] and len(foreign) <= FOREIGN_WORDS and (last.kind == 'n' or len(last.surface) >= LAST_LETTERS or len(keys) > 1):
+        last_is_number = bool(own) and str(own[-1]).startswith('#')
+        if keys[-1] == own[-1] and len(foreign) <= FOREIGN_WORDS and (last_is_number or last.kind == 'n' or len(last.surface) >= LAST_LETTERS or len(keys) > 1):
             return 'next'
         return None
     except ImportError:
