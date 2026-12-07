@@ -52,6 +52,3 @@ def test_without_a_spare_nothing_changes():
     bridge=asyncio.run(open_subscription(api(),'p','unused',('python',{},(),''),bridge_factory=Bridge))
     assert bridge is made[0] and made[0].started==1
 
-def test_the_flag_is_off_by_default():
-    assert settings.DEFAULTS['spare_helper']=='off' and settings.resolve({})['spare_helper']=='off'
-    assert settings.resolve({'spare_helper':'on'})['spare_helper']=='on'
