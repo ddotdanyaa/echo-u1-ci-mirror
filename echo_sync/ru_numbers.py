@@ -243,7 +243,7 @@ def read_number(items, i):
             value, j, scaled = value * items[j].value, j + 1, True
     elif it.kind == 'roman':
         number = it.value[0]
-        if i + 1 < n and items[i + 1].kind == 'word' and items[i + 1].surface in CENTURY_WORDS and 1 <= number <= 39:
+        if 1 <= number <= 39:
             return Read(f'#ord:{number}', i + 1)
         return None
     elif it.kind in _SPOKEN:
