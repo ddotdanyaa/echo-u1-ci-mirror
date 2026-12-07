@@ -2,11 +2,13 @@
 name: gigachat-probe
 on:
   workflow_dispatch:
+    inputs:
+      limits: {description: 'замер типа предела: одновременные запросы, большие входы, частота', type: boolean, default: false}
 permissions: {}
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 12
     environment: agents
     env:
       K1: ${{ secrets.GIGACHAT_API_KEY }}
@@ -25,4 +27,31 @@ jobs:
             c=$(curl -s -o /tmp/r.json -w "%{http_code}" "$B/chat/completions" -H "Authorization: Bearer $K" -H 'content-type: application/json' -d "{\"model\":\"$m\",\"messages\":[{\"role\":\"user\",\"content\":\"ответь: ок\"}],\"max_tokens\":8}")
             echo "chat $m http=$c $(head -c 250 /tmp/r.json | tr '\n' ' ')"
           done
+          done
+      - name: замер типа предела (одновременность / токены в минуту / запросы в минуту)
+        if: ${{ inputs.limits }}
+        run: |
+          set +e
+          B=https://api.aistudio.giga.chat/v1
+          python3 -c 'import json;print(json.dumps({"model":"GigaChat-4-708B-A41B","max_tokens":8,"messages":[{"role":"user","content":"ответь одним словом: ок"}]}))' > /tmp/s.json
+          python3 -c 'import json;print(json.dumps({"model":"GigaChat-4-708B-A41B","max_tokens":8,"messages":[{"role":"user","content":" ".join("x%d = %d + y;" % (i, i) for i in range(6000)) + " Ответь одним словом: ок"}]}))' > /tmp/b.json
+          call() { curl -s -D "/tmp/h_$2" -o "/tmp/r_$2" -w "%{http_code} %{time_total}" "$B/chat/completions" -H "Authorization: Bearer $1" -H 'content-type: application/json' --data-binary "@$3"; }
+          show() { echo "  $1 http=$2 t=$3 $(grep -oE '"prompt_tokens":[0-9]+' "/tmp/r_$1") $(grep -iE '^(x-ratelimit|retry-after|ratelimit)' "/tmp/h_$1" | tr -d '\r' | tr '\n' ' ') $([ "$2" = 200 ] || head -c 200 "/tmp/r_$1" | tr '\n' ' ')"; }
+          for NAME in GIGACHAT_API_KEY GIGACHAT_API_KEY_KIRA; do
+            case $NAME in GIGACHAT_API_KEY) K="$K1";; *) K="$K2";; esac
+            echo "=== $NAME: A) 8 одновременных коротких"
+            for i in 1 2 3 4 5 6 7 8; do ( echo "a$i $(call "$K" a$i /tmp/s.json)" > /tmp/o_a$i ) & done; wait
+            for i in 1 2 3 4 5 6 7 8; do read n c t < /tmp/o_a$i; show $n $c $t; done
+            sleep 61
+            echo "=== $NAME: B) 4 подряд больших входа"
+            for i in 1 2 3 4; do read c t <<< "$(call "$K" b$i /tmp/b.json)"; show b$i $c $t; done
+            sleep 61
+            echo "=== $NAME: C) 30 подряд коротких"
+            ok=0; n429=0; other=0; st=$SECONDS
+            for i in $(seq 1 30); do
+              read c t <<< "$(call "$K" c$i /tmp/s.json)"
+              case $c in 200) ok=$((ok+1));; 429) n429=$((n429+1)); [ $n429 -eq 1 ] && show c$i $c $t;; *) other=$((other+1)); show c$i $c $t;; esac
+            done
+            echo "  итог C: 200=$ok 429=$n429 прочие=$other за $((SECONDS-st)) c"
+            sleep 61
           done
