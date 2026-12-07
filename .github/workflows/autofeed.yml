@@ -33,6 +33,7 @@ jobs:
             queue/cards_rejected
             intake
             research
+            verify
       - name: gh-aw ${{ env.GHAW_VERSION }} (sha256 по checksums.txt релиза)
         run: |
           gh release download "$GHAW_VERSION" -R github/gh-aw -p linux-amd64 -p checksums.txt -D /tmp/gha
@@ -70,12 +71,21 @@ jobs:
           rows = re.findall(r"(?m)^## ROW-(\S+)", src)
           nocard = [r for r in rows if r not in cards]
           notcode = [r for r in nocard if any(t.startswith("NOT_CODE") for t in rej.get(r, []))]
-          fresh = [r for r in nocard if r not in notcode]
+          # карточка без независимого охранного теста в бой не идёт (card2task: mode none -> триаж no_test; замер 07.12: 25 из 38 карточек нарезки
+          # E49/E66/fac-47 ушли в deferred/no_test, остальные - failed/already_done). Нарезка только строк, для которых в factory-gates лежит verify/**/test_v_<строка>.py;
+          # строки без теста выводятся списком NEEDTEST: тест пишет не нарезчик, а агент охранных тестов координатора
+          import os
+          vt = {re.sub(r"[^A-Za-z0-9]+", "_", os.path.basename(f)[7:-3]).strip("_") for f in glob.glob("verify/**/test_v_*.py", recursive=True)}
+          key = lambda r: re.sub(r"[^A-Za-z0-9]+", "_", r).strip("_")
+          fresh_all = [r for r in nocard if r not in notcode]
+          fresh = [r for r in fresh_all if key(r) in vt]
+          needtest = [r for r in fresh_all if key(r) not in vt]
           per_row = max(0.5, ready / max(1, len(cards - {""})))
           k = 0 if need <= 0 else min(len(fresh), max(1, int(need / per_row + 0.999)))
           print("ROWS=" + ",".join("ROW-" + r for r in fresh[:k]))
           print("NOTCODE=" + " ".join(notcode))
-          print("INFO=строк в выгрузке %d, без карточек %d (не код %d), выход %.2f готовых карточек на строку, берём строк %d" % (len(rows), len(nocard), len(notcode), per_row, k))
+          print("NEEDTEST=" + " ".join(needtest))
+          print("INFO=строк в выгрузке %d, без карточек %d (не код %d), выход %.2f готовых карточек на строку, берём строк %d, без охранного теста (ждут агента тестов) %d" % (len(rows), len(nocard), len(notcode), per_row, k, len(needtest)))
           PY
           cat /tmp/plan.txt | cut -c1-400
           ROWS=$(sed -n 's/^ROWS=//p' /tmp/plan.txt); NOTCODE=$(sed -n 's/^NOTCODE=//p' /tmp/plan.txt)
