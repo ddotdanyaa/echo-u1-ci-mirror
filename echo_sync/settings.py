@@ -32,11 +32,71 @@ DEFAULT_FILLERS = ('так', 'ну', 'а', 'вот', 'итак', 'слушай',
 DEFAULT_CLARIFICATIONS = ('а', 'что', 'еще', 'еще раз', 'не понял', 'не поняла', 'не слышу', 'не слышно',
                           'не расслышал', 'не расслышала', 'не услышал', 'не услышала')
 
+
+# Feature flags: internal toggles for works in progress. Not in the settings table (they are off by default and not user-facing).
+FEATURE_FLAGS = {
+    'portion_sense': 'off',           # "off" | "on": g27/c22-speed, meaning portions by sense (no portion ends on a dash, a copula, a correlative; «не менее | 183» and «рублей | 50 копеек» stay; list items with their mark). Only portion_mode "meaning" reads it
+    'ack_garble': False,              # w8-repeat: ONE word the ear garbled into a non-word still counts as the portion's word (ru_aligned only)
+    'local_ear': 'off',              # "off" | "shadow" | "act"
+    'ear_vocab': 'off',              # "off" | "on"
+    'reserve_text': 'off',           # "off" | "on": the text job has a second road when Codex refuses (reserve_text.py; the keys of the owner's own file)
+    'prompt_tempo': 'off',           # "off" | "ear"
+    'prompt_pace': 'off',            # "off" | "on"
+    'ear_release': 'off',            # "off" | "on"
+    'prepare_wide': 'off',           # "off" | "on"
+    'ear_job': 'off',                # "off" | "on"
+    'live_first': 'off',             # "off" | "on"
+    'turn_mark': 'off',              # "off" | "on"
+    'cloud_form': 'off',             # "off" | "on"
+    'ear_lookup': 'off',             # "off" | "on": c22-speed, a question of the search route opens on the same two witnesses (the ear, the cloud's open turn): the lookup and the job with its source start before the final
+    'answer_witness': 'off',         # "off" | "shadow"
+    'lead_cue': 'off',               # "off" | "on"
+    'tail_guard': 'off',             # "off" | "on"
+    'prepared_speech': 'off',        # "off" | "on"
+    'portion_adapt': 'off',          # "off" | "on"
+    'material_pick': 'off',          # "off" | "on": w5-material, the parts of the material that fit the question instead of the first 12,000 characters
+    'warm_start': 'off',             # w9-warm: "off" | "on": everything the first call loads is loaded when the server starts
+    'quick_math': 'off',             # "off" | "on"
+    'end_intonation': 'off',          # "off" | "fall"
+    'instant': 'off',                # "off" | "on"
+    'repeat_rule': 'off',            # "off" | "on"
+    'dictation': 'off',              # "off" | "on"
+    'dictation_cycle': 'off',        # "off" | "on": h25: while dictating silence repeats the portion every DICTATION_CYCLE_SECONDS up to DICTATION_CYCLE_REPEATS (off: once after the learned time of the hand)
+    'resume_word': 'off',            # "off" | "on": G6 rule 3 reads where the listener stopped by ru_alignment.resume_word before ``_started``'s own reading; off: ``_started`` only
+    'number_ranges': 'off',          # "off" | "on": U16 a written range («XIII–XV веках», «1941–1945») is read as its two ends (ru_alignment.set_ranges, the TTS century paradigm); off: as before
+    'instant_rank': 'off',           # "off" | "on": W11/F5 the ranked path of the instant bank (instant.Ranker) besides the full match; off: the full match only
+    'instant_rank2': 'off',          # "off" | "on": C24 the ranked path reads a spoken question kindly (chatter off, why-words one kind, «кто»/«кому» apart, a definition never answers «почему»); needs instant_rank "on"; off: the W11/F5 path as it was
+    'two_witnesses': 'off',          # "off" | "on"
+    'fast_private': 'off',           # "off" | "on": G38 cut 3 (after G32), a personal question («у меня») the model's route takes is prepared before the final; the public search stays closed to it. Needs fast_text
+    'stop_in_flight': 'off',         # "off" | "on": G38, the ear's «стоп» while the answer is on its way (a job, no portion yet) stops it; needs fast_text
+    'gate_text': 'off',              # "off" | "on"
+    'bank_why': 'off',               # "off" | "on": U21, a final question the bank did not answer is logged once with its reason (`act=miss reason=`); a log line only, nothing else changes
+    'bank_atoms_first': 'off',       # "off" | "on": U21-S4 (C1), the ranked path scores the bank entries of the question's number before the cut of candidates ("статья 422" among 100 articles); not measured on the laptop
+    'bank_rejoin': 'off',            # "off" | "on": U21-S5 (C3, C4), the ranked path joins a word the ear tore in two ("стимулиру ющая", REJOIN_MAX joins) and ranks the part after a self-correction when the question holds a word the bank never heard; not measured on the laptop
+    'ear_command_early': 'off',      # "off" | "on"
+    'pcm_record': 'off',             # "off" | "on"
+    'facts_journal': 'off',          # "off" | "on"
+    'v5_answer_gate': 'off',         # "off" | "shadow" | "on"
+    'keep_ready': 'off',             # "off" | "shadow" | "on"
+    'flow_ahead': 'off',             # "off" | "on"
+    'near_voice': 'off',             # "off" | "shadow" | "act"
+    'open_overlap': 'off',           # "off" | "on": the owner's material is read while the audio helper starts, not before it (N17)
+    'echo_guard': False,
+    'inline_repeat': False,
+    'record_mode': 'off',             # "off" | "earned": the cap rises only while the owner is seen writing (record_on)
+    'local_fallback': 'off',          # "off" (as before: the call dies when the cloud is unreachable) | "on"
+    'recall_words': 'off',           # "off" | "on": «повтори мои последние 20 слов» from the ledger; needs the ledger
+    'topic_recap': 'off',            # "off" | "on": the block «Ранее в этом разговоре» in the model's prompt; needs the ledger
+    'ledger_carry': 'off',           # "off" | "on": a short summary of earlier calls for the model; needs conversation_ledger "disk"
+    'lang_turn': 'off',               # "off" | "shadow" (decide and log) | "on"
+    'cross_script': 'off',            # "off" | "shadow" | "on": Cyrillic-vs-Latin comparison by transliteration; "on" needs lang_turn "on", "shadow" needs lang_turn not "off"
+    'ear_en': 'off',                  # "off" | "on": the English ear (after the owner's D5 and a measurement); needs lang_turn "on"
+}
+
 DEFAULTS = {
     'preset': None,                  # None or one of the named PRESETS below
     # --- how an answer is cut into portions
     'portion_mode': 'words',          # "words" | "syllables" | "meaning" (F1: sentence, clause, phrase - the preset 'meaning')
-    'portion_sense': 'off',           # "off" | "on": g27/c22-speed, meaning portions by sense (no portion ends on a dash, a copula, a correlative; «не менее | 183» and «рублей | 50 копеек» stay; list items with their mark). Only portion_mode "meaning" reads it
     'words_per_portion': 3,           # words mode: portion size
     'target_syllables': 8,            # syllables mode: preferred portion length
     'max_syllables': 12,
@@ -52,127 +112,80 @@ DEFAULTS = {
     'repeat_cover': 0.8,              # share of a portion's words that makes a question look like a repeat; 0 = off
     'attempt_extra_words': 3,         # an attempt at a portion is at most this many words longer than the portion
     'ack_match': 'stem',              # "exact" | "stem" | "ru_aligned"
-    'ack_garble': False,              # w8-repeat: ONE word the ear garbled into a non-word still counts as the portion's word (ru_aligned only)
     'on_mismatch': 'replay_if_attempt',   # "silent" | "replay_if_attempt"
     'clarifications': list(DEFAULT_CLARIFICATIONS),
     # --- only the controlled route (S1): the local ear in SHADOW mode - a local recognizer next to the cloud that only writes down
     # what the existing classifier would decide on its text (ear_shadow.py); it never acts, the cloud input is unchanged.
     # R-EAR-ACT: "act" (opt-in) - its confirmations, repeat requests, stops and «дальше» are applied at once (ControlledMedia.ear_heard)
-    'local_ear': 'off',              # "off" | "shadow" | "act"
     # ear-early (C7): ms of silence after which the ear takes the recognizer's text so far (a partial, never acted on); 0 = off, else 100-400
     'ear_early_ms': 0,
     # ear-early (C6): "on" adds the plain words of the whole answer/material (no numbers, no «не») to the recognizer's bias; off until the laptop bake-off says so
-    'ear_vocab': 'off',              # "off" | "on"
     # --- only the controlled route (H1): the fast text channel - the first words of an answer from the plain Codex text channel (fast_text.py)
     'fast_text': 'off',              # "off" | "on"
     # --- W12 (E59.1): how the text channel reaches the model: "http" (T1, CodexTransport) or "ws" (the Responses WebSocket, ws_transport.py; a refused or dropped socket puts the call on HTTP). Needs fast_text on.
     'text_transport': 'http',        # "http" | "ws"
-    'reserve_text': 'off',           # "off" | "on": the text job has a second road when Codex refuses (reserve_text.py; the keys of the owner's own file)
     # --- only the controlled route (H3): who keeps the tempo of the prompter. "ear" (it needs local_ear on): the local ear's detector says when the listener speaks, its text what they
     # said (ControlledMedia, TEMPO_*); the silence auto-repeat then waits TEMPO_REPEAT_SECONDS unless the profile states its own repeat_seconds.
-    'prompt_tempo': 'off',           # "off" | "ear"
     # --- only the controlled route (W5 w5-stumble): the wait of a start that stopped is this person's (echo_sync.pace): their pauses in this call, where they stopped, a filler at once. It needs prompt_tempo "ear".
-    'prompt_pace': 'off',            # "off" | "on"
     # --- only the controlled route (H4): a question in a strong form opens on the ear's text, before the cloud's final, once the job prepared on it has given its first sentence (ControlledMedia, rule 2; a plain
     # reference the base answers does so with fast_text alone, rule 1). It needs fast_text on and local_ear "act"; apart from them so that it can be measured.
-    'ear_release': 'off',            # "off" | "on"
     # --- only the controlled route (H7): the job starts earlier and what is ready is not thrown away: nothing changes when sound may start or what may be said, a prepared job says nothing until it is adopted (fast_text.py, ControlledMedia). Apart from
     # the rest so that it can be measured as a row of its own. It needs fast_text on and the local ear ("shadow" or "act": somebody has to say that the speaker has stopped).
-    'prepare_wide': 'off',           # "off" | "on"
     # --- c16: the job of the ear's whole breath opens the question before the cloud's final, whatever the form of the words: the job says whether it is a question, and the cloud's open turn must read as the same question by the rule of an adoption (fast_text.wide_refusal). Needs prepare_wide, ear_release and two_witnesses
-    'ear_job': 'off',                # "off" | "on"
     # --- the first cue of a question the base does not answer goes before the cloud's final: when the cloud's input text has caught up with the ear, the two agree on every number, code and «не», and the job on that text keeps them (controlled_media._live_stable). Needs prepare_wide, ear_release and two_witnesses
-    'live_first': 'off',             # "off" | "on"
     # --- c22-speed, the job on the ear's text (``ear_job``): a number closed by «?»/«!» in the cloud's open turn does not wait for the final (``turn_mark``); an ear's breath without the form of a question
     # opens when the cloud's open turn asks (``cloud_form``: the ear hears no «?»). Numbers, «не», roles read as before. Need ear_job
-    'turn_mark': 'off',              # "off" | "on"
-    'cloud_form': 'off',             # "off" | "on"
-    'ear_lookup': 'off',             # "off" | "on": c22-speed, a question of the search route opens on the same two witnesses (the ear, the cloud's open turn): the lookup and the job with its source start before the final
     # --- a number the job added against GPT-Live's reply, a third source (the bank, the law base, the material) decides; "shadow": one line of the call trace with the correction it would have said, nothing is said (answer_witness.py). Needs fast_text
-    'answer_witness': 'off',         # "off" | "shadow"
     # --- only the controlled route (W5-lead): an answer from the model's knowledge opens at once with the question's own words («Первая мировая война началась»), question_lead.py; BRAIN goes on
     # after them with no word said twice. Not the first useful help (a journal line of its own). It needs fast_text on.
-    'lead_cue': 'off',               # "off" | "on"
     # --- w5-tail (E61, E55.1): the second job of a question whose first is silent for 1.2 s, a stall of the net no longer puts the channel out for the call, the honest refusal in place of silence (tail_guard.py). Needs fast_text on.
-    'tail_guard': 'off',             # "off" | "on"
     # --- only the controlled route (H6 item 10): the prepared speech: the material of the call is the plan: «начинаем», «поехали» or its first words open it, it is cut by the portioner and prompted portion by portion, with no question asked
-    'prepared_speech': 'off',        # "off" | "on"
     # --- only the controlled route (w2-portion): the length of the NOT YET SAID portions follows the listener (portioner.PortionAdapter: three preset levels, EchoEngine.adapt_rest)
-    'portion_adapt': 'off',          # "off" | "on"
-    'material_pick': 'off',          # "off" | "on": w5-material, the parts of the material that fit the question instead of the first 12,000 characters
-    'warm_start': 'off',             # w9-warm: "off" | "on": everything the first call loads is loaded when the server starts
     # --- only the controlled route (Q1): a plain expression of two numbers ("пять на пять", "10% от 200 000") is answered by code like a hit of the reference base (quick_math.py): at the cloud's final, and from the
     # ear's text before it where H4 opens a reference (fast_text + an acting ear). Off: every sum goes to the model as it did.
-    'quick_math': 'off',             # "off" | "on"
     # --- only the controlled route (E76): the end of an answer is heard. The last word of the LAST portion is spoken a little lower (SSML <prosody pitch>
     # through the SAPI worker, sapi_worker.END_STYLES), so the voice falls where the answer ends and nowhere else. Nobody has listened to it yet: off.
-    'end_intonation': 'off',          # "off" | "fall"
     # --- only the controlled route (W2): prepared answers without the model (prepared_answers.py): the owner's list of question-answer pairs (prepared_answers_file) and the long cache of settled answers. Always on; with no file the long cache alone.
     'prepared_answers_file': '',     # path of the pairs file (JSON or В:/О: blocks); empty: the cache only
     # --- only the controlled route (W5): the instant path (instant.py): every partial text of the ear is looked up in one index (bank, laws, chart of accounts, material); a unique hit releases the sound at once
-    'instant': 'off',                # "off" | "on"
     # --- only the controlled route (c22-repeat, repeat_rule.py): the owner's rule of repeats: the last word of the portion or most of it said -> the next portion at once; a stumble -> on from its word; silence -> the portion again
-    'repeat_rule': 'off',            # "off" | "on"
     # --- c22-repeat: dictation: the question said, the answer written by hand, the last words of each portion said; the silence timer waits for the hand (repeat_rule.DictationPace). Also said: «диктуй медленно» / «хватит диктовать»
-    'dictation': 'off',              # "off" | "on"
-    'dictation_cycle': 'off',        # "off" | "on": h25: while dictating silence repeats the portion every DICTATION_CYCLE_SECONDS up to DICTATION_CYCLE_REPEATS (off: once after the learned time of the hand)
     'stumble_place': 'on',           # "on" | "off": G26 (stumble_place.py) reads a stammer, a jump, a synonym in a start; off: only the clean start (c22-repeat: the flag to measure it; on is how it ran)
-    'resume_word': 'off',            # "off" | "on": G6 rule 3 reads where the listener stopped by ru_alignment.resume_word before ``_started``'s own reading; off: ``_started`` only
-    'number_ranges': 'off',          # "off" | "on": U16 a written range («XIII–XV веках», «1941–1945») is read as its two ends (ru_alignment.set_ranges, the TTS century paradigm); off: as before
-    'instant_rank': 'off',           # "off" | "on": W11/F5 the ranked path of the instant bank (instant.Ranker) besides the full match; off: the full match only
-    'instant_rank2': 'off',          # "off" | "on": C24 the ranked path reads a spoken question kindly (chatter off, why-words one kind, «кто»/«кому» apart, a definition never answers «почему»); needs instant_rank "on"; off: the W11/F5 path as it was
     # --- only the controlled route (E86, w10 item 4): the ear's question opens on the cloud's open turn only when its STABLE piece (two_witnesses.py) agrees with the ear on every number, «не» and role; a disagreement cuts. Needs fast_text on and local_ear "act".
-    'two_witnesses': 'off',          # "off" | "on"
-    'fast_private': 'off',           # "off" | "on": G38 cut 3 (after G32), a personal question («у меня») the model's route takes is prepared before the final; the public search stays closed to it. Needs fast_text
-    'stop_in_flight': 'off',         # "off" | "on": G38, the ear's «стоп» while the answer is on its way (a job, no portion yet) stops it; needs fast_text
     # --- only the controlled route (w8-admission): talk said to a person, chat, a remark is kept quiet by the text gate (gate_text.py) before any job is spent; «question»/«unknown» change nothing
-    'gate_text': 'off',              # "off" | "on"
     # --- only the controlled route (c22-nocloud, g37 «подключение»): each behind its flag, off = the behaviour of before, to the line
-    'bank_why': 'off',               # "off" | "on": U21, a final question the bank did not answer is logged once with its reason (`act=miss reason=`); a log line only, nothing else changes
-    'bank_atoms_first': 'off',       # "off" | "on": U21-S4 (C1), the ranked path scores the bank entries of the question's number before the cut of candidates ("статья 422" among 100 articles); not measured on the laptop
-    'bank_rejoin': 'off',            # "off" | "on": U21-S5 (C3, C4), the ranked path joins a word the ear tore in two ("стимулиру ющая", REJOIN_MAX joins) and ranks the part after a self-correction when the question holds a word the bank never heard; not measured on the laptop
     'bank_cover_min': 0.6,           # 0..1: U21-S8 (C5, measure only), the share of the heard words (by IDF) a bank entry must hold; 0.6 = as it was; lower only after a measured run; not measured on the laptop
     'bank_rival_weight': 1.0,        # 0..1: U21-S6 (C2), how much the second best bank entry counts against the best in the margin (RANK_GAP); 1.0 = all of it, as it was; fitted on the dev half, grid 0, 0.2, 0.3, 0.45, 0.6; not measured on the laptop
     # --- only the controlled route (w8-donors N74, w10 item 11): «стоп»/«подожди» acts on the ear's text so far (ear_command.py), not after the end of the utterance. Needs fast_text on and local_ear "act".
-    'ear_command_early': 'off',      # "off" | "on"
     'instant_bank_file': '',         # path of the bank (JSON list {q, alt, core, answer, source, subject, trust}), outside the repository
     'pcm_cache_dir': '',             # directory of the ready PCM of first portions (pcm_cache.py); empty: no cache
     'pcm_cache_mb': 200,             # size limit of that directory
     # --- U07 (L): the call's audio recorded on the laptop only, for replay (never sent anywhere). Off: no file. D4: switched on only by the owner's yes
-    'pcm_record': 'off',             # "off" | "on"
     'pcm_record_calls': 20,          # the newest this many recorded calls stay, 1..200
     'pcm_record_mb': 2048,           # and at most this many MB in all, 64..20000
     'pcm_record_call_mb': 200,       # V5 step 0: and at most this many MB for ONE call (both channels together), 16..4000; 200 = as before (about 73 min of the microphone alone, 36 min with the cues)
     # --- V5 step 0, facts in the journal (call_trace.py). "off" = as before. "on": the arrival stamps and gaps of the microphone packets (mic_gap / mic_back / mic_facts), the rule or timer behind every hold and drop (why), one readiness verdict after the first cue (ready_verdict). Journal only, no decision changes
-    'facts_journal': 'off',          # "off" | "on"
     'mic_gap_ms': 1500,              # no packet for longer than this while the call is open is a gap, 200..60000
     'mic_ring_s': 60,                # after the microphone line budget the last this many seconds are kept and written at the close (mic_tail), 5..600
     # --- V5 step 1a (v5_tap.py), ALWAYS ON (no switch): the entries of the controller go through ONE lock and the call's inputs and the actions it returned are written as a record of contract 1 next to the call journal (logs/echo_calls/*.v5tap.jsonl); nothing is decided differently
     'v5_tap_mb': 48,                 # the record of one call is a ring of at most this many MB (two halves), 8..500
     # --- V5 slice «answer gate» (v5_gate.py): "off" = as before, no gate. "shadow": the verdict of the gate next to every answer cue handed to the transport (journal, v5 record), nothing changes.
     # "on": a stale first portion is refused once per question and asked again; a hold by speech not known to be the owner's ends at the cap of v5_gate.COSTS
-    'v5_answer_gate': 'off',         # "off" | "shadow" | "on"
     # --- the rule of «the same question» of that gate. "answers": a number/date not asked or a turned «не» forbids «the same»; otherwise the relation is unknown and the ANSWERS are compared by their numbers, dates and yes/no. "words": the old rule of content stems, kept to compare
     'v5_gate_same': 'answers',       # "answers" | "words"
     # --- U07 (L C3): a question that only misses words (rule 'words') may be adopted when at most this many of its words are missing, 0..2. 0 = as before. Excludes prepare_wide and keep_ready (one lever for the same refusals)
     'adopt_missing_words': 0,        # 0..2
     # --- U15-S4: a prepared job whose question differs only by a chatter prefix of the final (no number, «не» or question word in it) is kept. "shadow": only told (fast_keep), nothing changes. "on" sets adopt_missing_words to 0
-    'keep_ready': 'off',             # "off" | "shadow" | "on"
     'keep_chatter_words': 2,         # 1..3, the longest chatter prefix in words
     # --- only the controlled route (w5-flow): the next portion is sent AHEAD, timed on the speaker's tempo to be heard 100-300 ms after the last word
     # of the repeat, its synthesis done at the cue, withdrawn when the repeat goes wrong; the length of the unsaid rest follows the speaker (flow_ahead.py)
-    'flow_ahead': 'off',             # "off" | "on"
     # w5-near (near_voice.py): whose speech by loudness against the speaker's own level learned from what aligned with the prompt. "shadow": only numbers per utterance in the log; "act": the gate (needs the wiring patch)
-    'near_voice': 'off',             # "off" | "shadow" | "act"
     # --- only the controlled route (w8-net): the wire's own holds on the audio (native_media_socket.py). Off by default; each is measured on the laptop first (report w8-net).
     'voice_gain': 1.0,               # 1.0 (as before) .. 4.0: software gain of everything sent to the phone, with a soft limiter (voice_boost.py); c22-voice
     'voice_presence': 0.0,           # 0 (off) .. 9 dB: lift of 2-4 kHz for clarity (voice_boost.py); c22-voice
     'audio_head_ms': 0,              # 0 (off) | 40..400: this much of a cue goes to the phone at once, the rest is paced that far ahead (Б11)
-    'open_overlap': 'off',           # "off" | "on": the owner's material is read while the audio helper starts, not before it (N17)
     # --- optional extras
-    'echo_guard': False,
     'sec_per_syllable': 0.2,
-    'inline_repeat': False,
     # --- only the controlled route (UX): the silence auto-repeat of a portion nobody has repeated. The owner's call of 2 Nov
     # («запоздалый диктофон с таймером») had 3 s and 3 repeats; the calm default is one repeat after 6 s of silence.
     'repeat_seconds': 6.0,            # seconds of silence after a portion before it is said again on its own (1..60)
@@ -180,7 +193,6 @@ DEFAULTS = {
     # --- x-cap (repeat_rule.repeat_cap; not wired yet): the one cap of silent repeats
     'cycle_max_repeats': 15,          # 0..30: the cap while the dictation cycle runs (was the constant DICTATION_CYCLE_REPEATS)
     'repeat_scope': 'portion',        # "portion" | "answer": what the repeat counter counts
-    'record_mode': 'off',             # "off" | "earned": the cap rises only while the owner is seen writing (record_on)
     'record_engage_k': 2,             # 1..5: advances that show the owner is writing
     # --- only the controlled route (UX): the local trace of a phone call, <profile>/logs/echo_calls/*.jsonl (never sent anywhere)
     'call_trace': 'on',               # "on" | "off"
@@ -204,12 +216,8 @@ DEFAULTS = {
     # material answer, SAPI speaks, portions and the go-on rules are the usual ones), the listener is told once, a question no local
     # source answers gets one honest line instead of silence, and the cloud is retried quietly in the background - when it comes back
     # the SAME call upgrades to the full path. Nothing of it is a second model: no network, no key, no new API.
-    'local_fallback': 'off',          # "off" (as before: the call dies when the cloud is unreachable) | "on"
     # --- U14 (ledger, B1): the call's words kept word for word. "memory": the hot window only; "disk": also a day file on the laptop. The four after it read the ledger and are off without it
     'conversation_ledger': 'memory',    # "off" | "memory" | "disk"
-    'recall_words': 'off',           # "off" | "on": «повтори мои последние 20 слов» from the ledger; needs the ledger
-    'topic_recap': 'off',            # "off" | "on": the block «Ранее в этом разговоре» in the model's prompt; needs the ledger
-    'ledger_carry': 'off',           # "off" | "on": a short summary of earlier calls for the model; needs conversation_ledger "disk"
     # --- V6 slice «память» (v6_memory.py), ALWAYS ON (the owner's rule): the card of the model request is built from the ledger and replaces the history block, the recap and the carry of the request (only when it is not empty).
     # The ledger is the truth; the card is a rebuildable view of it. The three numbers are «стартовое»: nothing is measured yet
     'v6_memory_chars': 4000,         # the whole card is never longer than this, 1500..20000
@@ -220,10 +228,10 @@ DEFAULTS = {
     'stale_return_guard': 'shadow',    # U15-S10: "off" | "shadow" (an older answer that comes back by itself over a newer question is only told as stale_return_guard=) | "on" (only an explicit «продолжай» brings it back)
     'order_guard': 'shadow',           # U20-S5: "off" | "shadow" (a spoken refusal that breaks OrderLedger O1-O4 is logged as order_violation, still spoken) | "on" (and not spoken)
     'refuse_anchor': 'job',            # U20-S6: "job" (the refusal counts 8 s from the start of the job, as before; the drop_before_refusal monitor logs) | "question" (due 0.5 s before the question's drop deadline: final + 7.5); needs tail_guard on
-    'lang_turn': 'off',               # "off" | "shadow" (decide and log) | "on"
-    'cross_script': 'off',            # "off" | "shadow" | "on": Cyrillic-vs-Latin comparison by transliteration; "on" needs lang_turn "on", "shadow" needs lang_turn not "off"
-    'ear_en': 'off',                  # "off" | "on": the English ear (after the owner's D5 and a measurement); needs lang_turn "on"
 }
+
+DEFAULTS.update(FEATURE_FLAGS)
+
 
 # Portioning presets are intentionally small profiles. They only supply defaults;
 # validated per-key values in the user's JSON take precedence.
