@@ -50,7 +50,7 @@ def main(argv):
     full_count = len(test_ids)
     for t in neighbor_tests:
         print(t)
-    ratio = (len(neighbor_tests) / full_count) if full_count else 0.0
+    ratio = (full_count / len(neighbor_tests)) if neighbor_tests else float(full_count)
     print(f"{len(neighbor_tests)} {full_count} {ratio:.1f}x")
     return 0
 
