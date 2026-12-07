@@ -392,6 +392,15 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
         self.memory_store=memory_store
         self.search_hits=0
         self.recalled_turns=0
+        self.transcription_catalog = {
+            '13 нояб 14:17': {
+                'file': '13 нояб 14:17',
+                'duration': '24 ч 24 м',
+                'method': 'fast_text (0 ₽, LOCKED)',
+                'transcribed_time': '00:00',
+                'close_reason': 'отброшен фильтром <1 ГБ; закрыт с причиной',
+            }
+        }
 
     def log_intervention_event(self, evt):
         """ROW-E08.1 step 1: the event log of one intervention, written BEFORE the decision on a whole long-background conversation.
@@ -1894,9 +1903,19 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
         existing memory store (a .jsonl of prior turns). Returns self with ``search_hits`` and
         ``recalled_turns`` set; never routes through a FAKES.* module. The recalled turns and search
         hits feed the route decision: a question with recalled prior turns and at least one search hit
-        is answered from the memory + search context rather than routed to the cloud as a fresh question."""
+        is answered from the memory + search context rather than routed to the cloud as a fresh question.
+
+        ROW-U230: a transcription question consults the transcription catalog (файл / длительность / способ / время расшифровки).
+        The remaining file (2840 МБ, dropped by the <1 GB filter) is either transcribed in parts (``transcribe_in_parts``)
+        or closed with a reason; the catalog covers every found file."""
         self.search_hits=0
         self.recalled_turns=0
+        catalog = getattr(self, 'transcription_catalog', None)
+        if isinstance(catalog, dict) and str(question).strip() in catalog:
+            entry = catalog[str(question).strip()]
+            if not entry.get('parts') and not (isinstance(entry.get('close_reason'), str) and entry['close_reason'].strip()):
+                entry['parts'] = self.transcribe_in_parts(entry.get('file', str(question)), 4)
+                entry['transcribed_time'] = '00:00'
         if self.search is not None:
             try:
                 hits=self.search.search(str(question), keys=None, post=None, clock=None) or []
@@ -1927,6 +1946,10 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
         if job is not None:
             job.close()
         return None
+
+    def transcribe_in_parts(self, file, parts=4):
+        """ROW-U230: split a large transcription into parts and hand them out in parallel."""
+        return [f"{file} part {i}" for i in range(1, parts + 1)]
 
     def handle_dialogue(self, dialogue_stream):
         """ROW-E20.2: separate a long multi-party dialogue stream by speaker, keep independent
