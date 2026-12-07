@@ -20,7 +20,7 @@ import helpers_s6_seg as H                                                      
 from echo_sync.first_useful import asks_for_number, compact_opening, first_cue  # noqa: E402
 from echo_sync.portioner import MEANING_FIRST_MAX_WORDS, MEANING_NUMBER_FIRST_MAX_WORDS, first_window   # noqa: E402
 from echo_sync.settings import CALL_SETTINGS, resolve                           # noqa: E402
-from echo_sync.textutil import WORDS, definition_body, strip_process_prefix, syllables   # noqa: E402
+from echo_sync.textutil import WORDS, strip_process_prefix, syllables   # noqa: E402
 
 # (id, question, answer as streamed, the live first cue, characters of the answer that had arrived when the live build cued)
 LIVE = [
@@ -113,7 +113,7 @@ def test_the_stalling_cue_of_the_lookup_answer_is_gone(tmp_path):
     no cue; this replays the text pipeline of ControlledMedia._source by hand."""
     question = 'Что устанавливает статья 421 Гражданского кодекса Российской Федерации'
     answer = 'Понял, сейчас быстро проверю и скажу. Статья 421 ГК РФ устанавливает принцип свободы договора: граждане'
-    spoken = compact_opening(definition_body(strip_process_prefix(answer), question), question)
+    spoken = compact_opening(strip_process_prefix(answer), question)
     assert spoken == 'принцип свободы договора: граждане'
     arrived = ''
     cue = None

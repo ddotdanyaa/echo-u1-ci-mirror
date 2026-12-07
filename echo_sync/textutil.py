@@ -66,7 +66,8 @@ def definition_body(text,question):
     if not copula and not any(c in gap for c in ':—–') and not re.search(r'\s-\s',gap):return text
     first=count+1 if copula else count
     if len(matches)<=first:return ''
-    return text[matches[first].start():]
+    res = text[matches[first].start():]
+    return res[0].upper() + res[1:] if res and res[0].islower() else res
 
 
 def _words(text):
