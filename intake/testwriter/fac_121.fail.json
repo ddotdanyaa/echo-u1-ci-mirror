@@ -1,0 +1,6 @@
+{
+ "row": "fac-121",
+ "reason": "skip_xfail",
+ "attempts": 3,
+ "detail": "(проверка на чистом дереве claude/one, в нём только твой файл теста)\nв файле skip/xfail/importorskip"
+}
