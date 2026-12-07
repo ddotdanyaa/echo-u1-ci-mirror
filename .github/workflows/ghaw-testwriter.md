@@ -53,6 +53,8 @@ pre-agent-steps:
       echo "$KEY" > /tmp/tw_key.txt
       awk -v id="## ROW-$ROW_ID " 'index($0,id)==1{f=1} f&&/^## ROW-/&&index($0,id)!=1{exit} f' intake/backlog_echo_open.md > /tmp/row.md
       [ -s /tmp/row.md ] || { echo "строки $ROW_ID нет в intake/backlog_echo_open.md"; exit 1; }
+      # отчёт исследования строки «не код» с итогом не_сделано (ghaw-research, слит автоподачей): что именно не выполнено и где в коде
+      rm -f /tmp/research.md; [ -f "research/$ROW_ID.md" ] && cp "research/$ROW_ID.md" /tmp/research.md && echo "есть исследование research/$ROW_ID.md"
       git fetch -q --depth=1 origin claude/one
       git archive -o /tmp/one.tar FETCH_HEAD && mkdir -p one && tar -x -f /tmp/one.tar -C one
       echo "claude/one=$(git rev-parse FETCH_HEAD)" | tee /tmp/tw_sha.txt
@@ -137,6 +139,7 @@ pre-agent-steps:
       {
         echo "Ты пишешь охранный тест (pytest) для строки бэклога. Рабочая папка (корень, cd не нужен) - код продукта ветки claude/one. Интернет не нужен."
         echo "Строка бэклога лежит в файле /tmp/row.md: прочитай её целиком (cat /tmp/row.md). ID строки: $ROW_ID. Нужная проверка - в поле приёмки («Acceptance», «Приёмка», «Готово, когда»)."
+        [ -s /tmp/research.md ] && echo "По строке есть отчёт исследования /tmp/research.md (прочитай целиком): тест проверяет то, что в нём названо невыполненным, через указанные там функции и файлы."
         echo "Напиши ровно один новый файл tests/verify/<кат>/test_v_$KEY.py, где <кат> - один из существующих каталогов: $DIRS"
         echo "Выбери каталог по теме строки; посмотри 2-3 соседних файла test_v_*.py в нём и файл *_kit.py рядом (cat, grep -n) - возьми оттуда фикстуры и помощники и тот же стиль импорта."
         echo "Тест гонит НАСТОЯЩИЙ ControlledMedia или хост через те фикстуры и помощники (rig call и подобные), проверяет ПОВЕДЕНИЕ из приёмки строки (что звонок сказал или сделал), а не наличие строки кода и не текст исходника."

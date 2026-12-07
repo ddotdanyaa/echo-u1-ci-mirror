@@ -1,7 +1,8 @@
 # Автоподача без человека (строки fac-155, fac-172). Раз в 15 минут: если в очереди gh-aw готовых работ меньше, чем свободных мест
 # у исполнителей: строке с охранным тестом factory-gates и без карточки с этим тестом - карточка «по готовому охранному тесту» (без модели);
 # строке без теста - писатель охранных тестов ghaw-testwriter;
-# для строк «не код» (NOT_CODE в queue/cards_rejected) - готовая линия ghaw-research (по одной: пока предыдущая идёт, новая не стартует).
+# для строк «не код» (NOT_CODE в queue/cards_rejected) - готовая линия ghaw-research на свободные машины; её отчёт с машинным «Итогом»
+# сливается в factory-gates: сделано/телефон/владелец отмечает auto_close, не_сделано берёт писатель охранных тестов.
 # Источник строк - выгрузка открытых строк intake/backlog_echo_open.md в ветке factory-gates (штатное место приёма; обновляет координатор
 # одной выгрузкой из BACKLOG_ECHO.md). Своих узлов нет: счёт очереди - `gh-aw work-queue stats`, подача - gh workflow run готовых workflow.
 # Пороги не заданы числами: свободные места = потолок пула echo (20, как в диспетчере) минус идущие исполнители; нужно карточек =
@@ -88,9 +89,19 @@ jobs:
           # исполнитель кладёт тест в дерево, правит код до зелёного или, если тест уже зелёный, шлёт PR с одним тестом)
           gen = [r for r in open_rows if key(r) in guard]
           # теста нет: «не код» (NOT_CODE у нарезчика) - линия R&D, остальное - писатель охранных тестов
-          notcode = [r for r in open_rows if key(r) not in guard and any(t.startswith("NOT_CODE") for t in rej.get(r, []))]
+          def itog(r):   # машинный «Итог» отчёта research/<ID>.md (слит в factory-gates после проверяющего без модели)
+              p = "research/%s.md" % r
+              if not os.path.isfile(p): return None
+              m = re.search(r"^## +Итог[^\n]*\n\s*(\S+)", open(p, encoding="utf-8", errors="replace").read(), re.M)
+              v = m.group(1).strip(".,:;-—–*").lower() if m else None
+              return v if v in ("сделано", "не_сделано", "нужен_телефон", "нужен_владелец") else None
+          nc_all = [r for r in open_rows if key(r) not in guard and any(t.startswith("NOT_CODE") for t in rej.get(r, []))]
+          # исследование ответило: сделано / телефон / владелец - строку отмечает auto_close; не_сделано - писателю охранных тестов
+          # (он читает отчёт); без отчёта или без машинного «Итога» - исследование (снова)
+          rd_todo = [r for r in nc_all if itog(r) == "не_сделано"]
+          notcode = [r for r in nc_all if itog(r) is None]
           failed = {key(os.path.basename(f)[:-10]) for f in glob.glob("intake/testwriter/*.fail.json")}   # писатель сдался (триаж с причиной) - не повторяем
-          needtest = [r for r in open_rows if key(r) not in guard and r not in notcode and key(r) not in failed]
+          needtest = [r for r in open_rows if key(r) not in guard and (r not in nc_all or r in rd_todo) and key(r) not in failed]
           os.makedirs("/tmp/gen", exist_ok=True)
           blocks = dict(re.findall(r"(?ms)^## ROW-(\S+)[^\n]*\n(.*?)(?=^## ROW-|\Z)", src))
           for r in gen:
@@ -117,10 +128,15 @@ jobs:
               && gh workflow run ghaw-submit-cards.yml --ref main -R "$GH_REPO" -f only="$GEN" && echo "карточки по готовому тесту поданы: $GEN" \
               || echo "карточки по готовому тесту не записаны - следующий проход повторит"
           elif [ -n "$GEN" ]; then echo "(dry) карточки по готовому тесту: $GEN"; fi
-          # R&D-строки: по одной, пока ghaw-research не занят; готовый отчёт research/<ID>.md или открытый research-PR - не повторять
+          # места считаются по ВСЕМ идущим и стоящим запускам репозитория: 07.12 10:20 двадцать писателей заняли все 20 машин,
+          # исполнители, нарезчик и подача стояли в очереди, станок встал. Свободные машины берут сначала R&D, затем писатель тестов
+          rb=0; for s in in_progress queued waiting pending; do rb=$((rb + $(gh api "repos/$GH_REPO/actions/runs?status=$s&per_page=1" --jq .total_count 2>/dev/null || echo 0))); done
+          slots=$((20 - rb)); [ $slots -lt 0 ] && slots=0
+          echo "запусков в репозитории $rb, свободных машин $slots"
+          # R&D-строки (без отчёта с машинным «Итогом»): на свободные машины; открытый research-PR - не повторять
+          # (07.12: «по одной» давало 38 строк x ~25 мин подряд; закрытый PR повтор не блокирует)
           if [ -n "$NOTCODE" ]; then
-            ract=0; for s in queued in_progress; do ract=$((ract + $(cnt "GHAW Research" $s))); done
-            gh pr list -R "$GH_REPO" --state all --base factory-gates --limit 300 --json title --jq '.[].title' > /tmp/rprs.txt 2>/dev/null
+            gh pr list -R "$GH_REPO" --state open --base factory-gates --limit 300 --json title --jq '.[].title' > /tmp/rprs.txt 2>/dev/null
             # название прогона ghaw-research карточку не содержит, поэтому упавший прогон учитывается ротацией: старт с (число прогонов) mod (строк),
             # иначе одна и та же упавшая строка запускалась бы каждые 15 минут (замер 07.12: E39 - прогон 47771102100 упал)
             tot=$(gh run list -R "$GH_REPO" -w "GHAW Research" -L 100 --json databaseId --jq length 2>/dev/null || echo 0)
@@ -128,25 +144,20 @@ jobs:
             for r in "$@"; do [ $i -ge $off ] && ROT="$ROT $r"; i=$((i+1)); done; i=0
             for r in "$@"; do [ $i -lt $off ] && ROT="$ROT $r"; i=$((i+1)); done
             for r in $ROT; do
-              [ "$ract" -eq 0 ] || { echo "ghaw-research занят - R&D-строки ждут"; break; }
-              [ -e "research/$r.md" ] && continue
-              grep -qF "research: $r" /tmp/rprs.txt && continue
+              [ $slots -gt 0 ] || { echo "свободных машин нет - R&D-строки ждут"; break; }
+              grep -qxF "research: $r" /tmp/rprs.txt && continue
               q=$(awk -v id="## ROW-$r " 'index($0,id)==1{f=1;next} f&&/^## ROW-/{exit} f&&/^(Формулировка|Задача):/{print;exit}' intake/backlog_echo_open.md | cut -c1-600)
               a=$(awk -v id="## ROW-$r " 'index($0,id)==1{f=1;next} f&&/^## ROW-/{exit} f&&/^(Acceptance|Приёмка|Готово)/{print;exit}' intake/backlog_echo_open.md | cut -c1-600)
               [ -n "$q" ] && [ -n "$a" ] || { echo "$r: нет вопроса или приёмки в выгрузке - пропуск"; continue; }
               if [ "$DRY" = true ]; then echo "(dry) ghaw-research card_id=$r"; else gh workflow run ghaw-research.lock.yml --ref main -R "$GH_REPO" -f card_id="$r" -f question="$q" -f acceptance="$a" && echo "запущен ghaw-research: $r"; fi
-              break
+              slots=$((slots - 1))
             done
           fi
           # писатель охранных тестов (ghaw-testwriter): строки из NEEDTEST пачкой на свободные места; сбой трубы строку не сжигает (триаж пишет только предметный отказ)
           NEEDTEST=$(sed -n 's/^NEEDTEST=//p' /tmp/plan.txt)
           if [ -n "$NEEDTEST" ] && [ "$need" -gt 0 ]; then
             twact=0; for s in queued in_progress; do twact=$((twact + $(cnt "GHAW Testwriter" $s))); done
-            # места считаются по ВСЕМ идущим и стоящим запускам репозитория (не только исполнителям): 07.12 10:20 двадцать писателей заняли все 20 машин,
-            # исполнители, нарезчик и подача стояли в очереди, станок встал
-            rb=0; for s in in_progress queued waiting pending; do rb=$((rb + $(gh api "repos/$GH_REPO/actions/runs?status=$s&per_page=1" --jq .total_count 2>/dev/null || echo 0))); done
-            slots=$((20 - rb)); [ $slots -lt 0 ] && slots=0
-            echo "запусков в репозитории $rb (в т.ч. писателей $twact), свободных машин $slots"
+            echo "писателей в пути $twact, свободных машин после R&D $slots"
             gh pr list -R "$GH_REPO" --state all --base factory-gates --limit 300 --json title --jq '.[].title' > /tmp/twprs.txt 2>/dev/null
             tot=$(gh run list -R "$GH_REPO" -w "GHAW Testwriter" -L 100 --json databaseId --jq length 2>/dev/null || echo 0)
             set -- $NEEDTEST; nn=$#; off=$(( tot % nn )); ROT=""; i=0
@@ -165,6 +176,16 @@ jobs:
           if [ "$DRY" != true ]; then
             for n in $(gh pr list -R "$GH_REPO" --state open --base factory-gates --limit 100 --json number,title --jq '.[]|select(.title|startswith("verify-test: "))|.number'); do
               gh pr merge "$n" -R "$GH_REPO" --squash --delete-branch && echo "слит PR писателя $n" || echo "PR $n не слит"
+            done
+            # PR исследования прошёл проверяющего без модели до открытия (пути и числа сверены с claude/one): с машинным «Итогом» -
+            # сливаем в factory-gates (строку отмечает auto_close или берёт писатель тестов); без «Итога» (старый формат) - закрываем,
+            # строка снова уходит в исследование (07.12: отчёты E07.2, U135, U163 сутки лежали в неслитых PR)
+            for n in $(gh pr list -R "$GH_REPO" --state open --base factory-gates --limit 100 --json number,title --jq '.[]|select(.title|startswith("research: "))|.number'); do
+              if gh pr diff "$n" -R "$GH_REPO" | python3 -I -c 'import re,sys;t=sys.stdin.read();m=re.search(r"^\+## +Итог[^\n]*\n(?:\+\s*\n)*\+\s*(\S+)",t,re.M);sys.exit(0 if m and m.group(1).strip(".,:;-—–*").lower() in ("сделано","не_сделано","нужен_телефон","нужен_владелец") else 1)'; then
+                gh pr merge "$n" -R "$GH_REPO" --squash --delete-branch && echo "слит отчёт исследования PR $n" || echo "PR $n не слит"
+              else
+                gh pr close "$n" -R "$GH_REPO" --delete-branch -c "Нет машинного раздела «## Итог» (отчёт старого формата): исследование строки повторит автоподача." && echo "закрыт отчёт без Итога PR $n"
+              fi
             done
           fi
 
