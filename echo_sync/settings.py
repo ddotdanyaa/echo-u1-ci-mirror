@@ -59,7 +59,7 @@ FEATURE_FLAGS = {
     'quick_math': 'off',             # "off" | "on"
     'end_intonation': 'off',          # "off" | "fall"
     'instant': 'off',                # "off" | "on"
-    'repeat_rule': 'off',            # "off" | "on"
+    'repeat_rule': 'on',            # "off" | "on"
     'dictation': 'off',              # "off" | "on"
     'dictation_cycle': 'off',        # "off" | "on": h25: while dictating silence repeats the portion every DICTATION_CYCLE_SECONDS up to DICTATION_CYCLE_REPEATS (off: once after the learned time of the hand)
     'resume_word': 'off',            # "off" | "on": G6 rule 3 reads where the listener stopped by ru_alignment.resume_word before ``_started``'s own reading; off: ``_started`` only
@@ -189,7 +189,7 @@ DEFAULTS = {
     # --- only the controlled route (UX): the silence auto-repeat of a portion nobody has repeated. The owner's call of 2 Nov
     # («запоздалый диктофон с таймером») had 3 s and 3 repeats; the calm default is one repeat after 6 s of silence.
     'repeat_seconds': 6.0,            # seconds of silence after a portion before it is said again on its own (1..60)
-    'max_auto_repeats': 1,            # how many times in a row it is said again on its own (0..10; 0 = never)
+    'max_auto_repeats': 3,            # how many times in a row it is said again on its own (0..10; 0 = never)
     # --- x-cap (repeat_rule.repeat_cap; not wired yet): the one cap of silent repeats
     'cycle_max_repeats': 15,          # 0..30: the cap while the dictation cycle runs (was the constant DICTATION_CYCLE_REPEATS)
     'repeat_scope': 'portion',        # "portion" | "answer": what the repeat counter counts
