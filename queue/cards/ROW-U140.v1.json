@@ -16,5 +16,7 @@
  "target": "claude/one",
  "order": 3,
  "rejected_sig": "",
- "status": "ready"
+ "status": "cancelled",
+ "triage": "reverted",
+ "outcome": "reverted_on_claude_one"
 }
