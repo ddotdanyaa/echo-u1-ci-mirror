@@ -1632,12 +1632,30 @@ _NOT_KNOWING = re.compile(r'^(?:(?:да|а|ну|так)\s+)*(?:откуда|по
 _PROCESS_MARK = re.compile(r'по\s+списку|из\s+зала|по\s+плану|на\s+очереди')      # a bare «какой следующий вопрос?» is the job's to decline (H2, BRAIN: «о том, какой вопрос следующий»)
 
 
+def _is_not_a_question(text):
+    """U59: a «что» that joins a clause («смотри что получается»), a discourse («ну и», «и это»), a fragment («а вот», «ну вот что важно»), or a slide command («слайд семь», «перейди на слайд три»)
+    is no question: it neither resets the waiting portion nor drops the plan. A command is read by its rule before the word «что»."""
+    t = norm_words(str(text))
+    if isinstance(t, list):
+        t = ' '.join(t)
+    if re.match(r'^\s*(слайд\s+\d+|перейди\s+на\s+слайд\s+\d+|следующий\s+слайд|покажи\s+слайд\s+\d+)\b', t):
+        return True
+    if re.match(r'^\s*(а\s+вот|ну\s+и|и\s+это|так\s+вот|ну\s+вот|ну\s+что\s+важно)\b', t):
+        return True
+    if 'что' in t.split() and not re.search(r'(что\s+такое|что\s+мы\s+делаем|объясни\s+что|скажи\s+что|что\s+происходит)\b', t):
+        return True
+    return False
+
+
 def analyze(text, state, qa, settings=None):
     """Classify one utterance; returns ``Decision(kind, reason, question, prepared)``.
 
     The order of the decision is the one in the module docstring; the numbers in the comments are its steps. g31: what they leave silent or
     take for a topic of its own and is a follow-up of the exchange before («а пассивный», «а КО-2», «а счёт 62», «и ещё») is that question (``_context``).
-    """
+    U59: a remark that only looks like a question (a «что» that joins a clause, a discourse, a fragment, a slide command) is QUIET before any
+    rule runs: the portion keeps waiting and the plan stays."""
+    if _is_not_a_question(text):
+        return Decision(QUIET, 'not_a_question', None, None)
     said = _dictation_said(text, state)
     if said:      # c22-repeat: «диктуй медленно», «хватит диктовать»: a setting of the prompter, nothing to answer, no try (the controller turns dictation on or off)
         return Decision(QUIET, f'dictation_{said}', None, None)
