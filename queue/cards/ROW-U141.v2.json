@@ -128,11 +128,12 @@
  "target": "claude/one",
  "order": 2,
  "rejected_sig": "",
- "status": "ready",
+ "status": "deferred",
  "affected_files": [
   "echo_sync/cm_portion.py",
   "echo_sync/settings.py",
   "echo_sync/controlled_host.py",
   "tools/replay/quantity.py"
- ]
+ ],
+ "triage": "payload_too_big"
 }
