@@ -8,6 +8,14 @@ import time
 import unittest
 from pathlib import Path
 
+CLOUD_ENV = 'ECHO_CLOUD_RUN'
+
+
+def refuse_on_laptop():
+    """Refuse to run tests on the laptop: the cloud marker ``ECHO_CLOUD_RUN`` must be set."""
+    if os.environ.get(CLOUD_ENV) != '1':
+        raise SystemExit('refused: tests run in the cloud only (ECHO_CLOUD_RUN not set)')
+
 
 def result_counts(result):
     """Keep assertion observations separate from affected test methods."""
@@ -35,6 +43,7 @@ def main():
     args = parser.parse_args()
     if Path(args.name).name != args.name:
         parser.error('--name must be a filename stem')
+    refuse_on_laptop()
     sys.path[:0] = [str(root), str(root / '.test-deps')]
     evidence = root / 'evidence'
     evidence.mkdir(exist_ok=True)
