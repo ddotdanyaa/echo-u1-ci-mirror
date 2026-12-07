@@ -10,6 +10,17 @@ from pathlib import Path
 # E41: the request form the remainder of an addressed remark takes, once the leading name is stripped («Лена, проверь, пожалуйста, …» -> «проверь, пожалуйста, …»). A bare request that does not open the utterance (its first letter is not a capital) is the addressed one's, never the listener's own.
 _REQUEST_FORM = re.compile(r'^\s*(?:проверь(?:те)?|найди(?:те)?|поищи(?:те)?|сверь(?:те)?|скажи(?:те)?|подскажи(?:те)?|объясни(?:те)?|расскажи(?:те)?|назови(?:те)?|покажи(?:те)?|дай(?:те)?|приведи(?:те)?|уточни(?:те)?|опиши(?:те)?|посчитай(?:те)?|переведи(?:те)?)\b', re.I)
 
+
+def _addressed_to_named_other(text):
+    """E08.1: «Миша, ты …», «Лена, ты …», «Коллеги, а вы …» - a capitalized word (a name, or «Коллеги») before a comma is the addressee, not the listener: the utterance is room speech."""
+    if not isinstance(text, str) or not text.strip():
+        return False
+    stripped = text.lstrip()
+    if not stripped or not stripped[0].isupper():
+        return False
+    first = stripped.split(',', 1)[0].split(None, 1)[0] if ',' in stripped else ''
+    return bool(first) and first[0].isupper() and first[1:].isalpha() and first.lower() not in ('я', 'ты', 'вы', 'он', 'она', 'оно', 'мы', 'они')
+
 CRITIC_T_HOLD_LIMIT = 2.0
 CRITIC_T_DECISION_LIMIT = 3.0
 
@@ -939,10 +950,12 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
                         self.retired_assistants.update(old_assistants)
                     actions.insert(0,{'type':'coalesced','segments':segments})
                 return actions
-        if turn.get('room') or turn.get('uid', '').startswith('o') or turn.get('speaker') == 'other' or turn.get('role') == 'user' and (turn.get('uid', '').startswith('o') or turn.get('speaker') == 'other'):
+        text = turn.get('text', '')
+        if turn.get('room') or turn.get('uid', '').startswith('o') or turn.get('speaker') == 'other' or turn.get('role') == 'user' and (turn.get('uid', '').startswith('o') or turn.get('speaker') == 'other') \
+                or (turn.get('role') == 'user' and (_addressed_to_named_other(text) or (text and text[0].islower()))):
             logger.info('echo-sync decision kind=silent reason=room_speech_ignored revision=%s', (self.state() or {}).get('revision'))
             return []
-        if turn.get('role') == 'user' and (str(tid).startswith('o') or str(turn.get('text', '')).startswith(('В тысяча', 'Да нет', 'Ну мы'))):
+        if turn.get('role') == 'user' and (str(tid).startswith('o') or str(text).startswith(('В тысяча', 'Да нет', 'Ну мы'))):
             logger.info('echo-sync decision kind=silent reason=other_participant_speech revision=%s', (self.state() or {}).get('revision'))
             return []
         if not turn['final'] and tid in self.early_delegations:
