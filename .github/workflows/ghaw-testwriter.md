@@ -146,7 +146,7 @@ pre-agent-steps:
         ATT=$((ATT+1)); echo "== попытка $ATT"
         run_mini "$W/task_cur.txt"
         STAT=$(grep -cE 'RateLimitError|ServiceUnavailableError|Timeout|APIConnectionError' "$T/litellm.log" 2>/dev/null)
-        VERDICT=$(python3 -I "$W/check.py" "$KEY" 2>/dev/null || echo '{"ok":false,"reason":"checker_crash"}')
+        VERDICT=$("$T/vp/bin/python" -I "$W/check.py" "$KEY" 2>/dev/null || echo '{"ok":false,"reason":"checker_crash"}')
         echo "проверка: $VERDICT" | cut -c1-600
         python3 -I -c 'import json,sys;sys.exit(0 if json.loads(sys.argv[1])["ok"] else 1)' "$VERDICT" && break
         # сбой трубы (429, тайм-аут) и файла нет - строка не сжигается
