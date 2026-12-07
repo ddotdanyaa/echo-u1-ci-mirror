@@ -2010,8 +2010,13 @@ def for_call(settings, controller, *, credentials=None, instructions=None, wake=
     if stream is None:
         if credentials is None and not backed:
             return None
-        if resolved['text_transport'] == 'ws':      # W12 (E59.1): the socket, HTTP behind it (ws_transport.py); f2-model: warmed with the BRAIN the jobs send, one socket kept ready beside a job
-            primed = _optional('brain_short', lambda: __import__(__package__ + '.brain_short', fromlist=['SHORT_POLICY']).SHORT_POLICY) if resolved['brain_short'] == 'on' else None
+        text_transport = resolved.get('text_transport', 'http')
+        if text_transport == 'ws':
+            from .feature_flags import is_enabled
+            if not is_enabled('ws_text_transport'):
+                text_transport = 'http'
+        if text_transport == 'ws':      # W12 (E59.1): the socket, HTTP behind it (ws_transport.py); f2-model: warmed with the BRAIN the jobs send, one socket kept ready beside a job
+            primed = _optional('brain_short', lambda: __import__(__package__ + '.brain_short', fromlist=['SHORT_POLICY']).SHORT_POLICY) if resolved.get('brain_short') == 'on' else None
             stream = _optional('ws_transport', lambda: __import__(__package__ + '.ws_transport', fromlist=['ws_stream']).ws_stream(credentials, instructions=primed or BRAIN_POLICY, ready=WS_READY))
         stream = stream or (codex_stream(credentials) if credentials is not None else None)
         if backed:      # reserve_text: the same job over a second road when the first refuses before its first word
