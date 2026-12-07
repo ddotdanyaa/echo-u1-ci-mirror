@@ -2498,7 +2498,22 @@ class KindMixin:
     def _fast_declined(self,turn):
         """Rule 3: the job's verdict on the open question is that nothing is asked: it is dropped and the plan gives back, once the listener is quiet (``_plan_after_decline``).
         A refusal on the route of the sources (or with no source) is not a verdict that nothing was asked: the question was routed because it WAS asked, so when there is no
-        plan to give back the question is not lost without a sound - the honest phrase goes out (``unanswered``) as well, as the watchdog would say it."""
+        plan to give back the question is not lost without a sound - the honest phrase goes out (``unanswered``) as well, as the watchdog would say it.
+        H2: when the cloud has already answered the question, the refusal does not close it - the cloud's answer stands (the job's «—» is not a verdict on the cloud's text)."""
+        # H2: the cloud answered before the job declined: the cloud's text is the answer, not the decline
+        cloud_answered = [earlier for earlier in self.ledger.history()
+                          if earlier['role'] == 'assistant' and earlier['valid'] and self.owners.get(earlier['id']) == self.question_id
+                          and earlier['id'] not in self.retired_assistants and earlier['text'].strip()]
+        if cloud_answered:
+            self._fast_out(turn); self.fast_handed = self.question_id; self.fast_handed_at = self.clock()
+            logger.info('echo-sync decision kind=answer reason=fast_text_declined_cloud_answered revision=%s', (self.state() or {}).get('revision'))
+            # _stands_in would mark the cloud text as a fallback (and refuse it for a number); the cloud is the answer here, not a fallback
+            saved_fast_call = self.fast_call; self.fast_call = None
+            actions = []
+            for earlier in cloud_answered:
+                actions += self._source(earlier)
+            self.fast_call = saved_fast_call
+            return actions
         route = (self.fast_route[0] if isinstance(self.fast_route, tuple) else None)
         routed = route in ('sources', 'unsourced') or self.source_missing
         self._fast_out(turn);self.fast_declined=self.question_id;self.lookup_topic=self.fast_topic;self._fast_told(self.question_id);self._keep_unanswered(self.question_text)
