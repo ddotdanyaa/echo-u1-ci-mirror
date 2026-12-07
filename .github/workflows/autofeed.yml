@@ -76,12 +76,15 @@ jobs:
           # E49/E66/fac-47 ушли в deferred/no_test, остальные - failed/already_done). Нарезка только строк, для которых в factory-gates лежит verify/**/test_v_<строка>.py;
           # строки без теста выводятся списком NEEDTEST: тест пишет не нарезчик, а агент охранных тестов координатора
           import os
-          vt = {re.sub(r"[^A-Za-z0-9]+", "_", os.path.basename(f)[7:-3]).strip("_") for f in glob.glob("verify/**/test_v_*.py", recursive=True)}
-          key = lambda r: re.sub(r"[^A-Za-z0-9]+", "_", r).strip("_")
+          # один ключ строки и файла теста: кириллица транслитом (строка Н1 - файл test_v_N1.py или test_v_Н1.py), прочее не буквы-цифры - "_";
+          # прежний [^A-Za-z0-9] стирал кириллицу целиком: все строки С*/Н* получали пустой ключ и путались между собой
+          TR = dict(zip("АБВГДЕЁЗИЙКЛМНОПРСТУФЫЭ", "ABVGDEEZIYKLMNOPRSTUFYE")) | {"Ж": "ZH", "Х": "KH", "Ц": "TS", "Ч": "CH", "Ш": "SH", "Щ": "SCH", "Ю": "YU", "Я": "YA", "Ь": "", "Ъ": ""}
+          key = lambda r: re.sub(r"[^A-Za-z0-9]+", "_", "".join(TR.get(ch.upper(), ch) for ch in r)).strip("_").upper()
+          vt = {key(os.path.basename(f)[7:-3]) for f in glob.glob("verify/**/test_v_*.py", recursive=True)}
           fresh_all = [r for r in nocard if r not in notcode]
           fresh = [r for r in fresh_all if key(r) in vt]
           needtest = [r for r in fresh_all if key(r) not in vt]
-          failed = {os.path.basename(f)[:-10] for f in glob.glob("intake/testwriter/*.fail.json")}   # писатель сдался (триаж с причиной) - не повторяем
+          failed = {key(os.path.basename(f)[:-10]) for f in glob.glob("intake/testwriter/*.fail.json")}   # писатель сдался (триаж с причиной) - не повторяем
           needtest = [r for r in needtest if key(r) not in failed]
           per_row = max(0.5, ready / max(1, len(cards - {""})))
           k = 0 if need <= 0 else min(len(fresh), max(1, int(need / per_row + 0.999)))

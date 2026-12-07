@@ -46,18 +46,17 @@ pre-agent-steps:
       ROW_ID: ${{ github.event.inputs.row }}
     run: |
       set -euo pipefail
-      python3 -I -c 'import os,re,sys;sys.exit(0 if re.fullmatch(r"[A-Za-z0-9._-]{1,40}", os.environ["ROW_ID"]) else 1)' || { echo "плохой ID строки"; exit 1; }
-      KEY=$(python3 -I -c 'import os,re;print(re.sub(r"[^A-Za-z0-9]+","_",os.environ["ROW_ID"]).strip("_"))')
+      python3 -I -c 'import os,re,sys;sys.exit(0 if re.fullmatch(r"[\w.-]{1,40}", os.environ["ROW_ID"]) else 1)' || { echo "плохой ID строки"; exit 1; }
+      KEY=$(python3 -I -c 'import os,re;print(re.sub(r"[^\w]+","_",os.environ["ROW_ID"]).strip("_"))')   # кириллица остаётся (С5 -> test_v_С5.py)
       echo "$KEY" > /tmp/tw_key.txt
       awk -v id="## ROW-$ROW_ID " 'index($0,id)==1{f=1} f&&/^## ROW-/&&index($0,id)!=1{exit} f' intake/backlog_echo_open.md > /tmp/row.md
       [ -s /tmp/row.md ] || { echo "строки $ROW_ID нет в intake/backlog_echo_open.md"; exit 1; }
       git fetch -q --depth=1 origin claude/one
-      mkdir -p one && git archive FETCH_HEAD | tar -x -C one
+      git archive -o /tmp/one.tar FETCH_HEAD && mkdir -p one && tar -x -f /tmp/one.tar -C one
       echo "claude/one=$(git rev-parse FETCH_HEAD)" | tee /tmp/tw_sha.txt
       (cd verify && find tests -type f -name '*.py' | sort) | while read -r f; do [ -e "one/$f" ] || { mkdir -p "one/$(dirname "$f")"; cp "verify/$f" "one/$f"; }; done
       if [ -e "verify/tests/verify/*/test_v_$KEY.py" ] || ls verify/tests/verify/*/test_v_$KEY.py >/dev/null 2>&1; then echo "тест test_v_$KEY.py уже есть в factory-gates"; exit 1; fi
       printf 'one/\n' >> .git/info/exclude
-      sleep 1; touch /tmp/tw_stamp; sleep 1
       git checkout -q -b "verify-$KEY"
       git config user.name 'ghaw-testwriter'; git config user.email 'ghaw-testwriter@users.noreply.github.com'
   - name: Python 3.12
@@ -82,28 +81,37 @@ pre-agent-steps:
       python3 -m venv "$T/vl"; python3 -m venv "$T/vm"; python3 -m venv "$T/vp"
       "$T/vl/bin/pip" install -q --disable-pip-version-check "litellm[proxy]==1.112.2" & p1=$!
       "$T/vm/bin/pip" install -q --disable-pip-version-check "mini-swe-agent==2.4.6" & p3=$!
-      "$T/vp/bin/pip" install -q --disable-pip-version-check "pytest==9.1.1" "pytest-timeout==2.3.1" -r one/.echo/requirements.txt & p4=$!
-      wait $p1; wait $p3; wait $p4
+      # pytest и pytest-timeout - только из требований продукта (одна правда; свой закреп 2.3.1 против 2.4.0 продукта ронял установку)
+      "$T/vp/bin/pip" install -q --disable-pip-version-check -r one/.echo/requirements.txt > "$W/pipp.txt" 2>&1 & p4=$!
+      wait $p1 && wait $p3 && wait $p4 || { tail -n 5 "$W/pipp.txt"; echo "сбой трубы: установка пакетов не прошла - строка $ROW_ID не сожжена"; exit 1; }
       export LITELLM_MASTER_KEY="sk-$(openssl rand -hex 16)"; echo "::add-mask::$LITELLM_MASTER_KEY"
       LITELLM_LOG=INFO nohup "$T/vl/bin/litellm" --config "$W/litellm.yaml" --host 127.0.0.1 --port 4000 > "$T/litellm.log" 2>&1 &
       for i in $(seq 1 60); do curl -fsS -m 2 http://127.0.0.1:4000/health/liveliness >/dev/null 2>&1 && { echo "litellm готов за $i c"; break; }; sleep 1; done
       export OPENAI_API_KEY="$LITELLM_MASTER_KEY" OPENAI_API_BASE=http://127.0.0.1:4000/v1
       export PATH="$T/vp/bin:$PATH" PYTHONDONTWRITEBYTECODE=1
       DIRS=$(ls one/tests/verify | grep -v __pycache__ | tr '\n' ' ')
-      # детерминированная проверка (без модели): ровно один новый файл, красный по assert, без skip/xfail
+      # детерминированная проверка (без модели): один файл теста на ЧИСТОМ дереве claude/one (+ охранные тесты factory-gates),
+      # красный по assert, без skip/xfail. Прочие файлы, которые модель создала или поменяла, в PR не идут и на итог не влияют
       cat > "$W/check.py" <<'PY'
-      import glob, json, os, re, subprocess, sys
+      import glob, json, os, re, shutil, subprocess, sys
       import xml.etree.ElementTree as ET
-      key, stamp = sys.argv[1], os.stat("/tmp/tw_stamp").st_mtime
-      os.chdir("one")
-      new = [p for p in glob.glob("**/*", recursive=True) if os.path.isfile(p) and os.stat(p).st_mtime > stamp and "__pycache__" not in p and ".pytest_cache" not in p and not p.endswith(".pyc")]
-      want = glob.glob("tests/verify/*/test_v_%s.py" % key)
+      key = sys.argv[1]
+      want = [p[4:] for p in glob.glob("one/tests/verify/*/test_v_%s.py" % key)]
       def out(ok, why, extra=""):
+          if not ok: extra = "(проверка на чистом дереве claude/one, в нём только твой файл теста)\n" + extra
           print(json.dumps({"ok": ok, "reason": why, "detail": extra[-1800:], "file": want[0] if want else ""}, ensure_ascii=False)); sys.exit(0)
       if len(want) != 1: out(False, "no_file", "нет ровно одного файла tests/verify/<кат>/test_v_%s.py (найдено %d)" % (key, len(want)))
-      if sorted(new) != sorted(want): out(False, "extra_files", "изменены или созданы другие файлы: " + ", ".join(sorted(set(new) - set(want))[:8]))
-      src = open(want[0], encoding="utf-8").read()
+      src = open("one/" + want[0], encoding="utf-8").read()
+      C = "/tmp/tw_clean"; shutil.rmtree(C, ignore_errors=True); os.makedirs(C)
+      subprocess.run(["tar", "-x", "-f", "/tmp/one.tar", "-C", C], check=True)
+      for d, _, fs in os.walk("verify/tests"):
+          for f in fs:
+              t = os.path.join(C, os.path.relpath(os.path.join(d, f), "verify"))
+              if f.endswith(".py") and not os.path.exists(t): os.makedirs(os.path.dirname(t), exist_ok=True); shutil.copy(os.path.join(d, f), t)
+      os.makedirs(os.path.dirname(os.path.join(C, want[0])), exist_ok=True); shutil.copy("one/" + want[0], os.path.join(C, want[0]))
+      os.chdir(C)
       if re.search(r"pytest\.(mark\.)?(skip|xfail|importorskip)|\bxfail\b", src): out(False, "skip_xfail", "в файле skip/xfail/importorskip")
+      if os.path.exists("/tmp/tw_j.xml"): os.remove("/tmp/tw_j.xml")
       r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--timeout=120", "--junitxml=/tmp/tw_j.xml", want[0]], capture_output=True, text=True, timeout=900)
       tail = (r.stdout + r.stderr)[-1800:]
       try: root = ET.parse("/tmp/tw_j.xml").getroot()
