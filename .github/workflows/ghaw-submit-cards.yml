@@ -57,6 +57,11 @@ jobs:
           # PR по карточкам (заголовок начинается с ID; ID.rN считается и за базовый ID): сделанная карточка, у которой все PR закрыты
           # без слияния (Trunk выкинул, склейка закрыла), подаётся заново - иначе журнал держит её «сделанной» навсегда (06.12, PR 70)
           gh pr list --repo "$GH_REPO" --state all --limit 1000 --json title,state > /tmp/prs.json || { echo "список PR не прочитан"; exit 1; }
+          # Сбой трубы исполнителя (fail infra:* в ступени 1 - exit 1, задание agent красное) gh-aw записывает в журнал той же причиной
+          # worker_failed, что и предметный отказ (07.12 15:06-15:08 UTC: U16, U167, U36, U35.1, U60 - infra:litellm_keys, все attempts_exhausted).
+          # Различает итог прогона: предметный отказ кончается зелёным заданием со status=failed, сбой трубы - красным прогоном.
+          gh run list --repo "$GH_REPO" -w "GHAW Echo Worker" --status failure -L 400 --json databaseId --jq '.[].databaseId' > /tmp/wfail.txt || : > /tmp/wfail.txt
+          echo "красных прогонов исполнителя (сбой трубы): $(grep -c . /tmp/wfail.txt)"
           RX='${{ inputs.resubmit_exhausted }}' RD='${{ inputs.recheck_already_done }}' RUNID='${{ github.run_id }}' python3 - /tmp/wq.jsonl /tmp/prs.json > /tmp/have.txt <<'PY'
           import json, os, re, sys
           prs = {}
@@ -70,9 +75,11 @@ jobs:
           # живые работы, закрытые из него выпадают (06.12: 1716 строк -> 1, 221 закрытая работа исчезла). Дальше - обычные операции.
           wc, done, canc = {}, set(), set()
           wreason, dmap = {}, {}   # причины закрытия попыток: worker_failed - предметный отказ; worker_terminated/launch_failed/run_* - сбой трубы (задание упало, не дойдя до итога)
+          wfail = set(open("/tmp/wfail.txt").read().split())
           for l in open(sys.argv[1], encoding="utf-8"):
               if not l.strip(): continue
-              for o in json.loads(l).get("operations", []):
+              e = json.loads(l); arun = str((e.get("actor") or {}).get("run_id", ""))
+              for o in e.get("operations", []):
                   k = o.get("kind")
                   if k == "Checkpoint":
                       for cl in o.get("state", {}).get("claims", {}).values():
@@ -85,7 +92,10 @@ jobs:
                           elif s in ("cancelled", "canceled"): canc.add(wid)
                   elif k == "Work": wc[o["work_id"]] = o.get("graph_id", "").split(":", 1)[-1]
                   elif k == "Claim": dmap[o.get("dispatch_id")] = o.get("work_id")
-                  elif k == "ClaimCancellation": wreason.setdefault(o.get("work_id"), set()).add(o.get("reason"))
+                  elif k == "ClaimCancellation":   # worker_failed красного прогона - сбой трубы (run_failed), не вина карточки
+                      r = o.get("reason")
+                      if r == "worker_failed" and arun in wfail: r = "run_failed"
+                      wreason.setdefault(o.get("work_id"), set()).add(r)
                   elif k == "Release":
                       if dmap.get(o.get("dispatch_id")): wreason.setdefault(dmap[o["dispatch_id"]], set()).add(o.get("reason"))
                   elif k == "Completion": done.add(o.get("work_id"))
