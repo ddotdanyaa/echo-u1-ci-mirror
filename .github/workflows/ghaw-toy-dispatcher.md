@@ -56,8 +56,12 @@ steps:
             const r = await github.rest.actions.listWorkflowRuns({ owner, repo, workflow_id: "ghaw-echo-worker.lock.yml", status, per_page: 1 });
             inflight += r.data.total_count;
           }
-          echo = Math.max(0, Math.min(20, WIP - queued - inflight));
-          core.info(`echo: PR в очереди Trunk ${queued}, исполнителей в пути ${inflight}, предел ${WIP} -> выдать ${echo}`);
+          // машины под завершение работы (07.12: исполнитель ждал машину 12 мин, проверки строк и Trunk стояли в той же очереди из 20):
+          // пачка trunk-ci - 4 осколка одновременно, пачек в работе по длине очереди (8 PR в пачке, Testing Concurrency 3), +1 verify-rows/replay14;
+          // минимум одна пачка - PR приходят от исполнителей в пути. То же правило - в autofeed (писатель тестов и R&D).
+          const reserve = 1 + 4 * Math.min(3, Math.max(1, Math.ceil(queued / 8)));
+          echo = Math.max(0, Math.min(20 - reserve - inflight, WIP - queued - inflight));
+          core.info(`echo: PR в очереди Trunk ${queued}, исполнителей в пути ${inflight}, запас машин Trunk+проверка ${reserve}, предел ${WIP} -> выдать ${echo}`);
         } catch (e) { core.warning(`подсчёт очереди Trunk не удался (${e.message}) - выдача как раньше`); }
         for (const [pool, n] of [["toy", 20], ["echo", echo]]) {
           if (n > 0) stageIntent(file, { version: INTENT_VERSION, intent_id: `intent:${crypto.randomUUID()}`, kind: "dispatch_next", parameters: { pool, max_claims: n, max_dispatches: n } });

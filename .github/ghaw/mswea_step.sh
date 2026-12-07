@@ -47,3 +47,21 @@ mswea_code() {
   find . -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null
   python -m pytest -x -q -p no:cacheprovider "${TF[@]}" > "$W/after.txt" 2>&1; rc=$?; tail -n 15 "$W/after.txt"
 }
+
+# Ступень после проваленных ворот (вызов из шага 1 исполнителя): Aider сделал тест карточки зелёным, но правка ломает сбор, быстрые
+# соседние тесты или keep_green - предметный отказ, следующая ступень каскада mini-swe-agent от базы: тест карточки и сломанные
+# соседи зелёные. 07.12, пачка 20: первые 4 провала - breaks_* после зелёного теста карточки, mini не звался (ждал только красный тест).
+mswea_after_gates() {
+  { [ -s "$W/new.ids" ] && cat "$W/new.ids"
+    python3 -I -c 'import json,sys;v=json.load(open(sys.argv[1])).get("keep_green") or [];print(chr(10).join(v if isinstance(v,list) else [v]))' "$W/meta.json" 2>/dev/null
+    grep -E '^ERROR ' "$W/col1.txt" 2>/dev/null | awk '{print $2}' | sed 's/::.*//'; } | sed 's/\[.*$//' | grep . | LC_ALL=C sort -u | head -n 40 > "$W/broken.ids"   # без параметров: в id бывают пробелы
+  echo "ворота: сломано $(grep -c . "$W/broken.ids") тестов - ступень mini-swe-agent"
+  local TF0=("${TF[@]}") BR; mapfile -t BR < "$W/broken.ids"; mapfile -t TF < <(printf '%s\n' "${TF0[@]}" "${BR[@]}" | grep . | awk '!s[$0]++')
+  mswea_code
+  TF=("${TF0[@]}")
+  [ $rc -eq 0 ] || return 0
+  col_run "$W/col1.txt"; E1=$(grep -cE '^ERROR ' "$W/col1.txt"); [ "$E1" -gt "${E0:-0}" ] && { echo "card:breaks_collection_after_mswea"; rc=9; }
+  [ $rc -eq 0 ] && fast_check
+  [ $rc -eq 0 ] && keep_green_check
+  return 0
+}
