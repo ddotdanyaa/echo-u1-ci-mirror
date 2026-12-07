@@ -173,8 +173,11 @@ fast_check() {
     LC_ALL=C comm -23 "$W/fast1.txt.ids" <(ids_of "$W/fast0.txt") > "$W/new.ids"
   fi
   if [ -s "$W/new.ids" ]; then
-    timeout 300 "${PYT[@]}" @"$W/new.ids" > "$W/new1.txt" 2>&1; tidy "$st0"
-    ids_of "$W/new1.txt" > "$W/new.ids"
+    timeout 300 "${PYT[@]}" @"$W/new.ids" > "$W/new1.txt" 2>&1; r1=$?; tidy "$st0"
+    # повтор оборван (timeout 124) или без итога pytest - упавшие остаются новыми красными. 08.12: U230 (PR 486) - 2 новых красных,
+    # повтор шёл 300 с, timeout стёр итог, пустой список дал «новых красных нет», PR уронил tests/test_h7.py в пачке Trunk
+    if [ $r1 -ne 124 ] && grep -qE '[0-9]+ (passed|failed|error)' "$W/new1.txt"; then ids_of "$W/new1.txt" > "$W/new.ids"
+    else echo "быстрые тесты: повтор новых красных без итога pytest (rc=$r1) - они считаются красными"; fi
   fi
   [ -s "$W/new.ids" ] || { echo "быстрые тесты: новых красных нет"; return 0; }
   n=$(wc -l < "$W/new.ids"); echo "card:breaks_fast_tests $n"; head -n 20 "$W/new.ids"
