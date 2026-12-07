@@ -88,7 +88,7 @@ class ConversationLedger:
     def _prune(self, keep_days):
         try:
             self._dir.mkdir(parents=True, exist_ok=True)
-            edge = datetime.date.fromtimestamp(self._wall()) - datetime.timedelta(days=keep_days)
+            edge = datetime.date.fromtimestamp(time.time()) - datetime.timedelta(days=keep_days)    # a real day: one file per real day, removed when it is a real keep_days old
             for f in self._dir.iterdir():
                 m = _DAY_FILE.match(f.name)
                 if m and datetime.date.fromisoformat(m.group(1)) < edge:
@@ -139,7 +139,7 @@ class ConversationLedger:
         if not self._disk_ok or self._replaying:
             return
         d = dict(d, w=self._wall())
-        name = 'ledger-%s.jsonl' % time.strftime('%Y-%m-%d', time.localtime(self._wall()))
+        name = 'ledger-%s.jsonl' % time.strftime('%Y-%m-%d', time.localtime(time.time()))     # the file buckets a real day, whatever the engine clock says
         if name in self._capped:
             return
         path = self._dir / name
