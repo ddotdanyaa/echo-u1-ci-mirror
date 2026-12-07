@@ -812,7 +812,7 @@ def _plan_meaning(tokens, cfg, glue, links, sentences):
                 cost += links[last] - CLAUSE_BONUS[_meaning_break(tokens[last])]
             if best[a] + cost < best[b + 1]:
                 best[b + 1], back[b + 1] = best[a] + cost, a
-            if sentences[last]:
+            if sentences[last] and words >= cfg["min_words"]:
                 break                                       # never across a sentence end
     ends, k = [], u
     while k > 0:
