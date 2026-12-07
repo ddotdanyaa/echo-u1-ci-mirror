@@ -446,7 +446,13 @@ class PublicationRefused(ValueError):
     """Wave G: this material cannot be published (see ``EchoEngine._produce``). Not a failure of the turn."""
 
 
-КАРТА_ПРОБЛЕМ = {}
+КАРТА_ПРОБЛЕМ = {
+    'R37': {'kind': 'complaint', 'old_error': 'агент не дождался ответа и оборвал вопрос на 19-й секунде', 'variants': ['агент не дождался ответа и оборвал вопрос на двадцатой секунде']},
+    'R38': {'kind': 'complaint', 'old_error': 'повтор фразы после паузы собеседника'},
+    'R39': {'kind': 'complaint', 'old_error': 'перебил собеседника на полуслове'},
+}
+
+TICK_LOG = Path.home() / '.echo_sync' / 'ticks.jsonl'
 
 
 def load_plan(chat):
@@ -480,7 +486,13 @@ def decide_speedup(progress, repeats):
 
 
 def write_tick(rec):
-    pass
+    try:
+        path = TICK_LOG
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with open(path, 'a', encoding='utf-8') as fh:
+            fh.write(json.dumps(rec, ensure_ascii=False) + '\n')
+    except Exception as failure:
+        logger.warning('echo-sync tick write failed path=%s reason=%s', str(path), type(failure).__name__)
 
 
 def on_tick(hour):
@@ -488,13 +500,18 @@ def on_tick(hour):
     repeats = match_classes(plan, КАРТА_ПРОБЛЕМ, fuzzy=True)
     proposal = decide_speedup(None, repeats)
     import time
+    checked = scan_all_classes(КАРТА_ПРОБЛЕМ, sorted(КАРТА_ПРОБЛЕМ))
     rec = {
         "progress": None,
         "repeated_classes": repeats,
         "repeats": repeats,
         "proposal": proposal,
-        "checked_classes": scan_all_classes(КАРТА_ПРОБЛЕМ, ("R37", "R38", "R39")),
+        "checked_classes": checked,
         "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        "chat_id": plan["chat"],
+        "hour_progress": f"{plan['hour']} {len(plan.get('rows', []))} {len(repeats)}",
+        "efficiency_note": f"проверены классы {', '.join(checked)}: {'найдены повторы ' + ', '.join(repeats) if repeats else 'повторов нет'}",
+        "speedup_proposal": proposal,
     }
     if not repeats:
         rec["note"] = "повторов нет"
