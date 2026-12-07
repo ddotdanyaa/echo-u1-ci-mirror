@@ -32,6 +32,8 @@ safe-outputs:
   require-agent-success: true
   create-pull-request:
     base-branch: factory-gates
+    # база factory-gates сдвигается во время прогона (autofeed, выгрузка бэклога): штатное дополучение истории, иначе готовый файл теряется
+    allow-full-history-fetch: true
     draft: false
     protected-files: blocked
     fallback-as-issue: false
