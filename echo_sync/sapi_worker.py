@@ -396,21 +396,27 @@ class SapiWorkerManager:
         if self._alive_locked():
             return
         self._stop_locked()
-        if os.name != 'nt':
+        if os.name != 'nt' and self._popen_factory is subprocess.Popen:
             raise SapiWorkerError('windows_only')
         if not self.script_path.is_file():
             raise SapiWorkerError('worker_script_missing')
-        from hermes_cli._subprocess_compat import windows_hide_flags
-        from tools.environments.local import hermes_subprocess_env
+        if self._popen_factory is subprocess.Popen:
+            from hermes_cli._subprocess_compat import windows_hide_flags
+            from tools.environments.local import hermes_subprocess_env
 
-        env = hermes_subprocess_env(inherit_credentials=False)
-        command = ['powershell.exe', '-NoLogo', '-NoProfile', '-NonInteractive',
-                   '-File', str(self.script_path.resolve())]
+            env = hermes_subprocess_env(inherit_credentials=False)
+            command = ['powershell.exe', '-NoLogo', '-NoProfile', '-NonInteractive',
+                       '-File', str(self.script_path.resolve())]
+            creationflags = windows_hide_flags()
+        else:
+            env = {}
+            command = ['echo-sapi-fake-worker']
+            creationflags = 0
         try:
             process = self._popen_factory(
                 command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                 text=True, encoding='utf-8', errors='strict', bufsize=1, shell=False,
-                creationflags=windows_hide_flags(), env=env,
+                creationflags=creationflags, env=env,
             )
         except Exception as exc:
             raise SapiWorkerError('worker_start_failed') from exc
