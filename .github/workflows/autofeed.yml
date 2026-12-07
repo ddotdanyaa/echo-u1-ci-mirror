@@ -42,7 +42,8 @@ jobs:
           set +e   # шелл раннера bash -e: пустой вывод gh и отказ jq не должны обрывать шаг
           cnt() { gh run list -R "$GH_REPO" -w "$1" -s "$2" -L 100 --json databaseId --jq length 2>/dev/null || echo 0; }
           busy=0; for s in queued in_progress; do busy=$((busy + $(cnt ghaw-echo-worker.lock.yml $s))); done
-          gh-aw work-queue --repo "$GH_REPO" stats --json > /tmp/stats.json 2> /tmp/stats.err; echo "stats rc=$?"; head -c 3000 /tmp/stats.json; head -c 300 /tmp/stats.err; echo
+          gh-aw work-queue --repo "$GH_REPO" stats --json > /tmp/stats.out 2> /tmp/stats.json; echo "stats rc=$? (gh-aw пишет JSON в stderr, замер 07.12)"; tr -d "
+" < /tmp/stats.json | head -c 400; echo
           # ожидающие работы = поле available в stats (замер 07.12: work 236, available 1, claimed 0, completed 64, cancelled 171)
           pend=$(jq -r 'if has("available") then .available else empty end' /tmp/stats.json 2>/tmp/jq.err); head -c 300 /tmp/jq.err; wc -c /tmp/stats.json
           echo "исполнителей в пути: $busy; ожидающих работ по stats: ${pend:-нет поля}"
