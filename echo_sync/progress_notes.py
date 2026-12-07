@@ -102,6 +102,11 @@ def _row_text(number, row, caps):
     text += f'сказано «{_tail(said, caps[1])}»' if said else 'ничего не сказано'
     if unsaid:
         text += f', не сказано «{_head(unsaid, caps[2])}»'
+    open_parts = row.get('open_parts')
+    if isinstance(open_parts, list) and open_parts:
+        open_text = ', '.join(str(part).strip() for part in open_parts if str(part).strip())
+        if open_text:
+            text += f'; не отвечено: «{_head(open_text, caps[2])}»'
     return text
 
 
