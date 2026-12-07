@@ -28,6 +28,8 @@ def run_echo(input_script, flags=None):
     return json.dumps({'script': input_script, 'flags': flags}, ensure_ascii=False)
 
 
+
+
 def load_baseline_transcript(path):
     """ROW-E40.1.1: load the ``baseline_transcript.json`` fixture and return its transcript string."""
     return json.loads(Path(path).read_text(encoding='utf-8'))['transcript']

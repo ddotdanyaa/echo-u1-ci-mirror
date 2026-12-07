@@ -634,11 +634,6 @@ def airpods_other_ear_known_limitation(note):
     return "known_limitation"
 
 
-def airpods_other_ear_known_limitation(note):
-    """ROW-E07.2.3.4 пункт 4: AirPods на другой наушник — известное ограничение, не падающий тест."""
-    return "known_limitation"
-
-
 def _plain(text):
     return ' '.join(re.sub(r'[^\w]+', ' ', (text or '').casefold().replace('ё', 'е')).split())
 
