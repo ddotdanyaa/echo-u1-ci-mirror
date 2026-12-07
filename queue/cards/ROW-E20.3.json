@@ -1,19 +1,20 @@
 {
- "card_id": "ROW-E20.3",
- "source_row": "E20",
- "row_priority": "P1",
- "order": 46,
- "title": "Implement and pass the 7-test acceptance suite in test_v_E20.py",
- "description": "Wire real ControlledMedia into tests/verify/kind_a/test_v_E20.py and ensure all 7 verification tests for ROW-E20 pass green.",
- "details": "Replace the sentinel stub test (from base d593f6f8) with the comprehensive 7-test verification suite covering role -> scene -> result assertions, w5/V1a pipeline integration, and cloud-run validation matching A02 §1 documentation. Generate the verification summary report r5/V1a.md.",
- "testStrategy": "pytest tests/verify/kind_a/test_v_E20.py::test_e20_station_acceptance_suite - red before the fixing commit due to missing end-to-end assertions against real ControlledMedia; turns green upon full execution of the 7 tests across role-scene combinations.",
- "priority": "medium",
- "dependencies": [
-  "1",
-  "2"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-E20.3",
+  "source_row": "E20",
+  "row_priority": "P1",
+  "order": 46,
+  "title": "Implement and pass the 7-test acceptance suite in test_v_E20.py",
+  "description": "Wire real ControlledMedia into tests/verify/kind_a/test_v_E20.py and ensure all 7 verification tests for ROW-E20 pass green.",
+  "details": "Replace the sentinel stub test (from base d593f6f8) with the comprehensive 7-test verification suite covering role -> scene -> result assertions, w5/V1a pipeline integration, and cloud-run validation matching A02 §1 documentation. Generate the verification summary report r5/V1a.md.",
+  "testStrategy": "pytest tests/verify/kind_a/test_v_E20.py::test_e20_station_acceptance_suite - red before the fixing commit due to missing end-to-end assertions against real ControlledMedia; turns green upon full execution of the 7 tests across role-scene combinations.",
+  "priority": "medium",
+  "dependencies": [
+    "1",
+    "2"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "deferred",
+  "triage": "exhausted"
 }

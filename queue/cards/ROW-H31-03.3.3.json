@@ -1,19 +1,20 @@
 {
- "card_id": "ROW-H31-03.3.3",
- "source_row": "H31-03",
- "row_priority": "P1",
- "order": 94,
- "title": "Set row H31-03 state to 'стенд зелёный' in BACKLOG_ECHO.md:1594",
- "description": "Mark the BACKLOG_ECHO.md line 1594 row H31-03 as 'стенд зелёный' without modifying owner links.",
- "details": "Edit BACKLOG_ECHO.md at line 1594 to set the state field of row H31-03 (order 94, priority P1) to 'стенд зелёный'. Preserve any ⟦OWNER_WORDS.md:N⟧ links exactly as-is; do not rewrite, move, or delete them.",
- "testStrategy": "tests/verify/lists/test_v_H31_03.py::test_row_H31_03_closed_green — before edit red (row not 'стенд зелёный' or report unupdated); after edit green: row state is 'стенд зелёный' and all ⟦OWNER_WORDS.md:N⟧ links byte-identical.",
- "priority": "low",
- "dependencies": [
-  "1",
-  "2"
- ],
- "parent_task": "Закрыть строку H31-03 как «стенд зелёный» после облачного прогона и обновить отчёт r5/V7.md",
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-H31-03.3.3",
+  "source_row": "H31-03",
+  "row_priority": "P1",
+  "order": 94,
+  "title": "Set row H31-03 state to 'стенд зелёный' in BACKLOG_ECHO.md:1594",
+  "description": "Mark the BACKLOG_ECHO.md line 1594 row H31-03 as 'стенд зелёный' without modifying owner links.",
+  "details": "Edit BACKLOG_ECHO.md at line 1594 to set the state field of row H31-03 (order 94, priority P1) to 'стенд зелёный'. Preserve any ⟦OWNER_WORDS.md:N⟧ links exactly as-is; do not rewrite, move, or delete them.",
+  "testStrategy": "tests/verify/lists/test_v_H31_03.py::test_row_H31_03_closed_green — before edit red (row not 'стенд зелёный' or report unupdated); after edit green: row state is 'стенд зелёный' and all ⟦OWNER_WORDS.md:N⟧ links byte-identical.",
+  "priority": "low",
+  "dependencies": [
+    "1",
+    "2"
+  ],
+  "parent_task": "Закрыть строку H31-03 как «стенд зелёный» после облачного прогона и обновить отчёт r5/V7.md",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "deferred",
+  "triage": "exhausted"
 }

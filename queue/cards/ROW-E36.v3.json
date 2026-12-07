@@ -1,36 +1,37 @@
 {
- "card_id": "ROW-E36.v3",
- "source_row": "E36",
- "title": "E36: ответ задачи на длинный вопрос с условиями (ухо кусками, облако целиком) звучит.",
- "description": "E36: ответ задачи на длинный вопрос с условиями (ухо кусками, облако целиком) звучит.",
- "details": "Тест строки tests/verify/question/test_v_E36.py. На claude/one 1fa0169a красный первый тест: полное условие в запросе 1 есть, но после job_says(1, «Проценты составят 40 000...») и job_ends(1) в озвучке только старая порция. Найдено чтением: Job.push (echo_sync/fast_text.py ~1345-1350) молча возвращается, если job.cancelled или outcome; отмену даёт FastText.release (~1461-1498): задача, не прошедшая _fits (_why_not ~1790), заменяется через _replace (_cancel + _start запроса 2, его тест не кормит). Повторный release по тому же вопросу возможен после сброса fast_asked: проверь _ear_first_overruled (controlled_media.py ~1696-1715), _fast_failed (cm_answer.py ~687-694), _fast_tail_due, а также _fast_pump (native_media_socket.py ~1228-1240) -> fast.finish -> _cancel, когда _fast_fed (cm_kind.py ~2468-2472) видит fast_asked != (qid, turn). Какой путь срабатывает, не доказано: по логам теста (caplog: «ear first=», ear_first_overruled, «fast_text refused», fast_adopted, fast_twin) выбери. Нужно: один cloud final высказывания даёт один живой запрос; кусок уха или смена вопроса не отменяют живой запрос, чей question_id открыт; ответ этого запроса озвучивается. Зелёными остаются tests/test_h5_live.py (n1_01 step 8), test_h4_ear_first.py, test_a2_same_question.py, test_b_ruling_lock.py и пять других тестов test_v_E36.py. Правь код продукта и только перечисленные старые тесты и только так, как написано в old_tests.how; тест строки и помощники tests/verify не меняй; любой другой красный старый тест - остановись и опиши его.",
- "testStrategy": "pytest tests/verify/question/test_v_E36.py - все тесты файла зелёные, пропусков 0",
- "affected_tests": [
-  "tests/verify/question/test_v_E36.py"
- ],
- "old_tests": [
-  {
-   "path": "tests/test_w3_replays.py",
-   "how": "снять декоратор @pytest.mark.xfail(strict=True, reason=...) у test_e36_long_question_with_conditions_the_ear_in_pieces_the_cloud_whole (строка ~163); тело теста не менять: теперь это обычный тест той же сцены, дубль охранного test_v_E36.py"
-  }
- ],
- "priority": "high",
- "dependencies": [
-  "ROW-E881.v2"
- ],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 19,
- "rejected_sig": "",
- "status": "ready",
- "affected_files": [
-  "echo_sync/fast_text.py",
-  "echo_sync/controlled_media.py",
-  "echo_sync/cm_kind.py",
-  "echo_sync/cm_answer.py",
-  "echo_sync/cm_question.py",
-  "echo_sync/native_media_socket.py"
- ]
+  "card_id": "ROW-E36.v3",
+  "source_row": "E36",
+  "title": "E36: ответ задачи на длинный вопрос с условиями (ухо кусками, облако целиком) звучит.",
+  "description": "E36: ответ задачи на длинный вопрос с условиями (ухо кусками, облако целиком) звучит.",
+  "details": "Тест строки tests/verify/question/test_v_E36.py. На claude/one 1fa0169a красный первый тест: полное условие в запросе 1 есть, но после job_says(1, «Проценты составят 40 000...») и job_ends(1) в озвучке только старая порция. Найдено чтением: Job.push (echo_sync/fast_text.py ~1345-1350) молча возвращается, если job.cancelled или outcome; отмену даёт FastText.release (~1461-1498): задача, не прошедшая _fits (_why_not ~1790), заменяется через _replace (_cancel + _start запроса 2, его тест не кормит). Повторный release по тому же вопросу возможен после сброса fast_asked: проверь _ear_first_overruled (controlled_media.py ~1696-1715), _fast_failed (cm_answer.py ~687-694), _fast_tail_due, а также _fast_pump (native_media_socket.py ~1228-1240) -> fast.finish -> _cancel, когда _fast_fed (cm_kind.py ~2468-2472) видит fast_asked != (qid, turn). Какой путь срабатывает, не доказано: по логам теста (caplog: «ear first=», ear_first_overruled, «fast_text refused», fast_adopted, fast_twin) выбери. Нужно: один cloud final высказывания даёт один живой запрос; кусок уха или смена вопроса не отменяют живой запрос, чей question_id открыт; ответ этого запроса озвучивается. Зелёными остаются tests/test_h5_live.py (n1_01 step 8), test_h4_ear_first.py, test_a2_same_question.py, test_b_ruling_lock.py и пять других тестов test_v_E36.py. Правь код продукта и только перечисленные старые тесты и только так, как написано в old_tests.how; тест строки и помощники tests/verify не меняй; любой другой красный старый тест - остановись и опиши его.",
+  "testStrategy": "pytest tests/verify/question/test_v_E36.py - все тесты файла зелёные, пропусков 0",
+  "affected_tests": [
+    "tests/verify/question/test_v_E36.py"
+  ],
+  "old_tests": [
+    {
+      "path": "tests/test_w3_replays.py",
+      "how": "снять декоратор @pytest.mark.xfail(strict=True, reason=...) у test_e36_long_question_with_conditions_the_ear_in_pieces_the_cloud_whole (строка ~163); тело теста не менять: теперь это обычный тест той же сцены, дубль охранного test_v_E36.py"
+    }
+  ],
+  "priority": "high",
+  "dependencies": [
+    "ROW-E881.v2"
+  ],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 19,
+  "rejected_sig": "",
+  "status": "deferred",
+  "affected_files": [
+    "echo_sync/fast_text.py",
+    "echo_sync/controlled_media.py",
+    "echo_sync/cm_kind.py",
+    "echo_sync/cm_answer.py",
+    "echo_sync/cm_question.py",
+    "echo_sync/native_media_socket.py"
+  ],
+  "triage": "exhausted"
 }
