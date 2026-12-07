@@ -81,7 +81,8 @@ jobs:
                   # trunk_red_twice (trunk-fail-to-pr-fix: PR дважды ломал тесты в Trunk, второй раз - с keep_green) - сразу ESCALATE:
                   # 08.12 U168/U169 - охранный тест зависит от среды (корень репо, ветки git), на исполнителе зелёный, в Trunk красный;
                   # новые версии давали до 6 снятий пачек Trunk на строку, каждое перезапускало пачки за ней
-                  if d.get("status") in ("deferred", "cancelled"): deadv[r] += 3 if d.get("outcome") == "trunk_red_twice" else 1
+                  # triage reverted - правку откатили в claude/one (координатор, бисект новых красных): строка снова открыта, это не отказ карточки
+                  if d.get("status") in ("deferred", "cancelled"): deadv[r] += 0 if d.get("triage") == "reverted" else 3 if d.get("outcome") == "trunk_red_twice" else 1
                   else: covered.add(r)
               m = re.fullmatch(r"ROW-(.+)\.v(\d+)", str(d.get("card_id", "")))
               if m: vmax[m.group(1)] = max(vmax[m.group(1)], int(m.group(2)))
