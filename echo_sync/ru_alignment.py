@@ -867,6 +867,8 @@ def match_current(heard,expected,fillers=(),before=None,lenient=True,garble=Fals
         if restored is not None and _judge(restored,written,allowed,Levenshtein)=='ack':return 'ack'      # U53
         written_as=_abbreviations_as_written(heard,expected)
         if written_as!=heard and match_current(written_as,expected,fillers,before,lenient,garble)=='ack':return 'ack'
+        expected_as=_abbreviations_as_written(expected,heard)
+        if expected_as!=expected and match_current(heard,expected_as,fillers,before,lenient,garble)=='ack':return 'ack'
         if RANGES:
             ranged=spoken_as_written(heard,expected)
             if ranged!=heard and match_current(ranged,expected,fillers,before,lenient,garble)=='ack':return 'ack'
