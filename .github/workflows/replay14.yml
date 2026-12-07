@@ -2,6 +2,7 @@
 # ни в git, ни в артефактах их нет. Первый шаг каждого задания с записями - gitleaks. В журнал идут только строки итога.
 # Файлы run_call.py и summarize.py лежат на main рядом: .github/p7/ (публикует координатор).
 name: replay14
+run-name: replay14 ${{ inputs.sha }}
 on:
   workflow_dispatch:
     inputs:
