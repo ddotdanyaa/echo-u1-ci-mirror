@@ -1,19 +1,20 @@
 {
- "card_id": "ROW-E44.3",
- "source_row": "E44",
- "row_priority": "P1",
- "order": 54,
- "title": "Verify E44 end-to-end via real ControlledMedia, reconcile guard test d593f6f8 and close evidence",
- "description": "Run the guard test and the new tests through real ControlledMedia, reconcile the unverified guard-test commit d593f6f8 (no confirming 'E44:' commit), and produce the r5/V2.md report so the E44 card can move from blocker to done.",
- "details": "1. Run tests/verify/question/test_v_E44.py against real ControlledMedia (not a mock) on the integ-c15 branch baseline. 2. Check the guard test recorded in the base as d593f6f8: confirm whether a fixing commit starting with 'E44:' exists; if not, create the 'E44:' commit that makes the guard green and record its hash. 3. Reconcile the branch evidence: 6fcac07 (H6 п.4), d7b4d32 (H6 п.7), w5/V2 1dd420bc — confirm they are in the current HEAD. 4. Wait for / trigger the cloud run referenced as [sync17.11] and capture the result. 5. Write/update r5/V2.md with the pass/fail table for the three acceptance checks (bidirectional table, year scene n1=0, short confirmation). 6. Do not mark the card closed until the cloud run is green and the 'E44:' commit is verified.",
- "testStrategy": "tests/verify/question/test_v_E44.py::test_guard_d593f6f8_reconciled — asserts a commit whose message starts with 'E44:' exists in HEAD and the guard test d593f6f8 is green; red when no such commit or guard is red, green after the E44 commit. tests/verify/question/test_v_E44.py::test_cloud_run_reported — asserts r5/V2.md exists and contains a pass row for each of the three acceptance criteria after the cloud run; red when the report is missing or any row fails.",
- "priority": "medium",
- "dependencies": [
-  "1",
-  "2"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-E44.3",
+  "source_row": "E44",
+  "row_priority": "P1",
+  "order": 54,
+  "title": "Verify E44 end-to-end via real ControlledMedia, reconcile guard test d593f6f8 and close evidence",
+  "description": "Run the guard test and the new tests through real ControlledMedia, reconcile the unverified guard-test commit d593f6f8 (no confirming 'E44:' commit), and produce the r5/V2.md report so the E44 card can move from blocker to done.",
+  "details": "1. Run tests/verify/question/test_v_E44.py against real ControlledMedia (not a mock) on the integ-c15 branch baseline. 2. Check the guard test recorded in the base as d593f6f8: confirm whether a fixing commit starting with 'E44:' exists; if not, create the 'E44:' commit that makes the guard green and record its hash. 3. Reconcile the branch evidence: 6fcac07 (H6 п.4), d7b4d32 (H6 п.7), w5/V2 1dd420bc — confirm they are in the current HEAD. 4. Wait for / trigger the cloud run referenced as [sync17.11] and capture the result. 5. Write/update r5/V2.md with the pass/fail table for the three acceptance checks (bidirectional table, year scene n1=0, short confirmation). 6. Do not mark the card closed until the cloud run is green and the 'E44:' commit is verified.",
+  "testStrategy": "tests/verify/question/test_v_E44.py::test_guard_d593f6f8_reconciled — asserts a commit whose message starts with 'E44:' exists in HEAD and the guard test d593f6f8 is green; red when no such commit or guard is red, green after the E44 commit. tests/verify/question/test_v_E44.py::test_cloud_run_reported — asserts r5/V2.md exists and contains a pass row for each of the three acceptance criteria after the cloud run; red when the report is missing or any row fails.",
+  "priority": "medium",
+  "dependencies": [
+    "1",
+    "2"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

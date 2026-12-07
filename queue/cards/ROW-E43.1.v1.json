@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-E43.1.v1",
- "source_row": "E43.1",
- "title": "E43.1: строка по готовому охранному тесту test_v_E43_1.py",
- "description": "Строка E43.1 целиком.",
- "details": "Тест строки - готовый tests/verify/answer/test_v_E43_1.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one 534274704626 он уже зелёный (прошло 2): правка кода не нужна, в PR уходит сам охранный тест с китом, чтобы строка закрылась коммитом с тестом.",
- "testStrategy": "pytest tests/verify/answer/test_v_E43_1.py - все тесты файла зелёные, пропусков 0",
- "affected_tests": [
-  "tests/verify/answer/test_v_E43_1.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 1,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-E43.1.v1",
+  "source_row": "E43.1",
+  "title": "E43.1: строка по готовому охранному тесту test_v_E43_1.py",
+  "description": "Строка E43.1 целиком.",
+  "details": "Тест строки - готовый tests/verify/answer/test_v_E43_1.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one 534274704626 он уже зелёный (прошло 2): правка кода не нужна, в PR уходит сам охранный тест с китом, чтобы строка закрылась коммитом с тестом.",
+  "testStrategy": "pytest tests/verify/answer/test_v_E43_1.py - все тесты файла зелёные, пропусков 0",
+  "affected_tests": [
+    "tests/verify/answer/test_v_E43_1.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 1,
+  "rejected_sig": "",
+  "status": "done",
+  "outcome": "row_closed"
 }

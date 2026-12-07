@@ -18,7 +18,7 @@
   "target": "claude/one",
   "order": 6,
   "rejected_sig": "",
-  "status": "deferred",
+  "status": "done",
   "keep_green": [
     "tests/test_one_timers.py",
     "tests/test_u20_timer_policy.py",
@@ -27,5 +27,6 @@
     "tests/test_repeat_cases.py",
     "tests/test_h5_live.py"
   ],
-  "triage": "exhausted"
+  "triage": "exhausted",
+  "outcome": "row_closed"
 }

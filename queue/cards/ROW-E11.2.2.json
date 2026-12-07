@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-E11.2.2",
- "source_row": "E11",
- "row_priority": "P1",
- "order": 40,
- "title": "Add E35_node_9p replay: late old-answer repeat then new question",
- "description": "Add a new replay case at node 9р that sends a late old-answer repeat followed by a new question and asserts the new question is deferred (queued), not dropped.",
- "details": "Implement replay('E35_node_9p'): send(old_answer_repeat, late=True); send(new_question); assert queue_contains(new_question). Wire it into the E35 replay set at node 9р using the harness API discovered in subtask 1. Keep any owner-word references ⟦OWNER_WORDS.md:N⟧ from the source row as literal links in the replay metadata comment block. Place the test in tests/verify/question/test_v_E11.py as test_e35_replay_node_9p.",
- "testStrategy": "tests/verify/question/test_v_E11.py::test_e35_replay_node_9p — before the fix this replay is red (node 9р drops the new question, assert fails on queue contents); after the dialogue fix from task 1 it is green.",
- "priority": "medium",
- "dependencies": [
-  "1"
- ],
- "parent_task": "Add E11 scenario to E35 replays (node 9р) and verify post-H2 behavior",
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-E11.2.2",
+  "source_row": "E11",
+  "row_priority": "P1",
+  "order": 40,
+  "title": "Add E35_node_9p replay: late old-answer repeat then new question",
+  "description": "Add a new replay case at node 9р that sends a late old-answer repeat followed by a new question and asserts the new question is deferred (queued), not dropped.",
+  "details": "Implement replay('E35_node_9p'): send(old_answer_repeat, late=True); send(new_question); assert queue_contains(new_question). Wire it into the E35 replay set at node 9р using the harness API discovered in subtask 1. Keep any owner-word references ⟦OWNER_WORDS.md:N⟧ from the source row as literal links in the replay metadata comment block. Place the test in tests/verify/question/test_v_E11.py as test_e35_replay_node_9p.",
+  "testStrategy": "tests/verify/question/test_v_E11.py::test_e35_replay_node_9p — before the fix this replay is red (node 9р drops the new question, assert fails on queue contents); after the dialogue fix from task 1 it is green.",
+  "priority": "medium",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": "Add E11 scenario to E35 replays (node 9р) and verify post-H2 behavior",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

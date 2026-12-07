@@ -1,19 +1,20 @@
 {
- "card_id": "ROW-E26.2.3.2",
- "source_row": "E26.2",
- "row_priority": "P0",
- "order": 27,
- "title": "Implement E24 replay fixture: Interrupt press cuts audio via existing response.cancel path",
- "description": "Implement step (a) of the E24 sequence as a replay/step fixture: press Interrupt (command, not voice) -> response.cancel/input_audio_buffer.clear -> _speech_began, audio cut. Reuse the existing response.cancel path from task 1; do not introduce a new button signal.",
- "details": "In tests/test_e24_row.py, build a replay/step fixture that drives the Interrupt button handler (echo_sync/ Conduit client code emitting response.cancel / input_audio_buffer.clear). Assert _speech_began fired (MAP11 §2.6/§2.8), audio buffer flushed, playback stopped, and the microphone path was never consulted. Confirm test_hearing_latch.py::test_the_repeat_loop_resumes_after_a_phone_barge_in_without_words (:115) stays green (Interrupt and silent barge-in both emit response.cancel on the wire). Do not apply the w3-replays interrupt_pressed patch.",
- "testStrategy": "tests/test_e24_row.py::test_e24_interrupt_then_end_call_device_gate_unknown — step (a) red before (Interrupt with silent mic does not cut audio), green after (audio_stopped() true, _speech_began fired, mic never read). Re-run test_hearing_latch.py to confirm no regression.",
- "priority": "medium",
- "dependencies": [
-  "1"
- ],
- "parent_task": "Add the E24 row: Interrupt then end call, with device gate unknown before press",
- "origin": "task-master",
- "target": "claude/one",
- "status": "cancelled",
- "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге"
+  "card_id": "ROW-E26.2.3.2",
+  "source_row": "E26.2",
+  "row_priority": "P0",
+  "order": 27,
+  "title": "Implement E24 replay fixture: Interrupt press cuts audio via existing response.cancel path",
+  "description": "Implement step (a) of the E24 sequence as a replay/step fixture: press Interrupt (command, not voice) -> response.cancel/input_audio_buffer.clear -> _speech_began, audio cut. Reuse the existing response.cancel path from task 1; do not introduce a new button signal.",
+  "details": "In tests/test_e24_row.py, build a replay/step fixture that drives the Interrupt button handler (echo_sync/ Conduit client code emitting response.cancel / input_audio_buffer.clear). Assert _speech_began fired (MAP11 §2.6/§2.8), audio buffer flushed, playback stopped, and the microphone path was never consulted. Confirm test_hearing_latch.py::test_the_repeat_loop_resumes_after_a_phone_barge_in_without_words (:115) stays green (Interrupt and silent barge-in both emit response.cancel on the wire). Do not apply the w3-replays interrupt_pressed patch.",
+  "testStrategy": "tests/test_e24_row.py::test_e24_interrupt_then_end_call_device_gate_unknown — step (a) red before (Interrupt with silent mic does not cut audio), green after (audio_stopped() true, _speech_began fired, mic never read). Re-run test_hearing_latch.py to confirm no regression.",
+  "priority": "medium",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": "Add the E24 row: Interrupt then end call, with device gate unknown before press",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге",
+  "outcome": "row_closed"
 }

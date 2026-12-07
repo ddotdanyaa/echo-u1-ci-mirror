@@ -1,21 +1,22 @@
 {
- "card_id": "ROW-E78.2.4",
- "source_row": "E78",
- "row_priority": "P1",
- "order": 73,
- "title": "Зафиксировать тест test_v_E78.py как исполняемую спецификацию нового поведения",
- "description": "Обновить tests/verify/kind_b/test_v_E78.py: зафиксировать хэш w5/V1b ec32855c, добавить тестовые случаи для detect_voice_owner, интеграции в ворота и shadow-логирования near_voice как исполняемую спецификацию.",
- "details": "Открыть tests/verify/kind_b/test_v_E78.py и зафиксировать хэш w5/V1b ec32855c в заголовке как маркер версии. Добавить тестовые случаи: (1) detect_voice_owner возвращает INTERLOCUTOR при непрерывной речи собеседника, LISTENER при речи слушателя, HINT при подсказке; (2) при owner==INTERLOCUTOR и first_hint_pending ворота вызывают start_hint_over_speech без ожидания паузы; (3) при owner==LISTENER вызывается reset_hold; (4) константы FIRST_HOLD_SECONDS==8, ONSET_HOLD_MAX_S==1.0, near_voice==off зафиксированы как значения по умолчанию; (5) shadow-логирование near_voice пишет в лог и не меняет аудиовыход. Убедиться, что тест красный до правки (ImportError или ворота не различают владельца) и зелёный после.",
- "testStrategy": "tests/verify/kind_b/test_v_E78.py::test_voice_owner_detection — красный до правки (detect_voice_owner отсутствует: ImportError, или ворота не различают владельца, подсказка ждёт 30 с в монологе собеседника), зелёный после (при непрерывной речи собеседника owner==INTERLOCUTOR и первая подсказка стартует по факту владения голосом; near_voice логируется в тени).",
- "priority": "high",
- "dependencies": [
-  "1",
-  "2",
-  "3"
- ],
- "parent_task": "Реализовать различение говорящего в ухе (чей голос слышит ухо) в echo_sync/",
- "origin": "task-master",
- "target": "claude/one",
- "status": "cancelled",
- "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): у строки есть готовый охранный тест verify - работу делает карточка строки ROW-<строка>.v1"
+  "card_id": "ROW-E78.2.4",
+  "source_row": "E78",
+  "row_priority": "P1",
+  "order": 73,
+  "title": "Зафиксировать тест test_v_E78.py как исполняемую спецификацию нового поведения",
+  "description": "Обновить tests/verify/kind_b/test_v_E78.py: зафиксировать хэш w5/V1b ec32855c, добавить тестовые случаи для detect_voice_owner, интеграции в ворота и shadow-логирования near_voice как исполняемую спецификацию.",
+  "details": "Открыть tests/verify/kind_b/test_v_E78.py и зафиксировать хэш w5/V1b ec32855c в заголовке как маркер версии. Добавить тестовые случаи: (1) detect_voice_owner возвращает INTERLOCUTOR при непрерывной речи собеседника, LISTENER при речи слушателя, HINT при подсказке; (2) при owner==INTERLOCUTOR и first_hint_pending ворота вызывают start_hint_over_speech без ожидания паузы; (3) при owner==LISTENER вызывается reset_hold; (4) константы FIRST_HOLD_SECONDS==8, ONSET_HOLD_MAX_S==1.0, near_voice==off зафиксированы как значения по умолчанию; (5) shadow-логирование near_voice пишет в лог и не меняет аудиовыход. Убедиться, что тест красный до правки (ImportError или ворота не различают владельца) и зелёный после.",
+  "testStrategy": "tests/verify/kind_b/test_v_E78.py::test_voice_owner_detection — красный до правки (detect_voice_owner отсутствует: ImportError, или ворота не различают владельца, подсказка ждёт 30 с в монологе собеседника), зелёный после (при непрерывной речи собеседника owner==INTERLOCUTOR и первая подсказка стартует по факту владения голосом; near_voice логируется в тени).",
+  "priority": "high",
+  "dependencies": [
+    "1",
+    "2",
+    "3"
+  ],
+  "parent_task": "Реализовать различение говорящего в ухе (чей голос слышит ухо) в echo_sync/",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): у строки есть готовый охранный тест verify - работу делает карточка строки ROW-<строка>.v1",
+  "outcome": "row_closed"
 }

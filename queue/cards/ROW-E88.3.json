@@ -1,19 +1,20 @@
 {
- "card_id": "ROW-E88.3",
- "source_row": "E88",
- "row_priority": "P0",
- "order": 28,
- "title": "Вливание master в integ-c15 через git merge-tree и выкладка A8-И с контролем временной меры до узла Х0",
- "description": "Состояние: блокер, частично п.14 49d379c 00:31 на claude/w3-integ, в integ-c15 нет; на живом c14 дыра открыта до узла Х0. Следующее действие: A1 локально, узел Х0, ветка hotfix-e88 от master, один коммит; A8-И в МИ1: git merge-tree, вливание master в integ-c15 (Р-45). Временная мера до Х0: в проверочных звонках личные данные не называть, ночью звонков нет. Выкладка A8-И вне звонка, запись координатор.",
- "details": "1. На узле Х0 выполнить A1 локально: применить коммит hotfix-e88 (строка _PERSONAL_QUERY из 49d379c побайтно + privacy_gate.py strict). 2. Выполнить A8-И в МИ1: git merge-tree master integ-c15 (Р-45) — проверить отсутствие конфликтов по controlled_media.py и privacy_gate.py. 3. Влить master в integ-c15: git checkout integ-c15 && git merge master --no-edit, убедиться что 49d379c-строка и strict-шлюз присутствуют (git show на integ-c15: controlled_media.py:36). 4. Выкладка A8-И вне звонка (ночью звонков нет — окно выкладки). 5. До узла Х0 действует временная мера: в проверочных звонках личные данные не называть — зафиксировать в r6/A.md. 6. Запись координатору о вливании и облачном прогоне. Псевдокод: git merge-tree master integ-c15 | grep -q 'controlled_media.py' && echo OK.",
- "testStrategy": "tests/test_a_e88_calls.py::test_e88_integ_c15_merge — до правки красный: git merge-tree master integ-c15 показывает расхождение по controlled_media.py (строка :36 не совпадает с 49d379c), на живом c14 дыра открыта (личный запрос «на мою зарплату» уходит в public_lookup_request); после правки зелёный: merge-tree чист, integ-c15 содержит строку из 49d379c и privacy_gate strict, облачный прогон w6-int3-248d9c78 зелёный, 0 личных слов в public_lookup_request на Ж1.",
- "priority": "medium",
- "dependencies": [
-  "1",
-  "2"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-E88.3",
+  "source_row": "E88",
+  "row_priority": "P0",
+  "order": 28,
+  "title": "Вливание master в integ-c15 через git merge-tree и выкладка A8-И с контролем временной меры до узла Х0",
+  "description": "Состояние: блокер, частично п.14 49d379c 00:31 на claude/w3-integ, в integ-c15 нет; на живом c14 дыра открыта до узла Х0. Следующее действие: A1 локально, узел Х0, ветка hotfix-e88 от master, один коммит; A8-И в МИ1: git merge-tree, вливание master в integ-c15 (Р-45). Временная мера до Х0: в проверочных звонках личные данные не называть, ночью звонков нет. Выкладка A8-И вне звонка, запись координатор.",
+  "details": "1. На узле Х0 выполнить A1 локально: применить коммит hotfix-e88 (строка _PERSONAL_QUERY из 49d379c побайтно + privacy_gate.py strict). 2. Выполнить A8-И в МИ1: git merge-tree master integ-c15 (Р-45) — проверить отсутствие конфликтов по controlled_media.py и privacy_gate.py. 3. Влить master в integ-c15: git checkout integ-c15 && git merge master --no-edit, убедиться что 49d379c-строка и strict-шлюз присутствуют (git show на integ-c15: controlled_media.py:36). 4. Выкладка A8-И вне звонка (ночью звонков нет — окно выкладки). 5. До узла Х0 действует временная мера: в проверочных звонках личные данные не называть — зафиксировать в r6/A.md. 6. Запись координатору о вливании и облачном прогоне. Псевдокод: git merge-tree master integ-c15 | grep -q 'controlled_media.py' && echo OK.",
+  "testStrategy": "tests/test_a_e88_calls.py::test_e88_integ_c15_merge — до правки красный: git merge-tree master integ-c15 показывает расхождение по controlled_media.py (строка :36 не совпадает с 49d379c), на живом c14 дыра открыта (личный запрос «на мою зарплату» уходит в public_lookup_request); после правки зелёный: merge-tree чист, integ-c15 содержит строку из 49d379c и privacy_gate strict, облачный прогон w6-int3-248d9c78 зелёный, 0 личных слов в public_lookup_request на Ж1.",
+  "priority": "medium",
+  "dependencies": [
+    "1",
+    "2"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

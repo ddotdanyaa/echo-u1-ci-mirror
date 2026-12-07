@@ -1,19 +1,20 @@
 {
- "card_id": "ROW-E31.1.3",
- "source_row": "E31.1",
- "row_priority": "P1",
- "order": 86,
- "title": "Заменить часовой срез на сессии Opus проверкой W18 и проверить CronList; проба Q в 02:33 скриптом",
- "description": "Следующее действие строки: координатор, узел Р0 — проверить CronList; часовой срез на сессии Opus заменить проверкой W18 (CLAUDE.md: «никаких почасовых будильников на Opus», L30683 просит автозапуск, а не Opus). Пробу Q в 02:33 запускает скрипт, а не сессия; при молчании облачные ветки идут, приёма нет, c14.1 на сервере.",
- "details": "Псевдокод: CronList = read crontab -l; assert no line matching '* * * * *' targeting Opus session (почасовой будильник); add/replace with W18 check job (не почасовой, по L30683 автозапуск); schedule Q-probe script at 02:33 (37 * * * * / разовый 33 2 6 11 * «СБРОС CODEX» оставить как в L32669/L32674, если не противоречит W18); при молчании: облачные ветки идут, приёма нет, c14.1 на сервере — названное ограничение, W22 от закрытой сессии не зависит. Строго соблюсти CLAUDE.md и слова владельца (ссылки ⟦OWNER_WORDS.md:N⟧ оставить как есть).",
- "testStrategy": "tests/test_e31_cronlist_w18.py::test_no_hourly_opus_alarm — до правки в CronList есть почасовой срез на сессии Opus (красный), после — ни одной почасовой строки на Opus, присутствует проверка W18 (зелёный). tests/test_e31_cronlist_w18.py::test_q_probe_runs_by_script_at_0233 — до правки проба Q привязана к сессии (красный), после — в CronList задача 02:33 вызывает скрипт, а не сессию, и запуск ночью при закрытой сессии не требует её подъёма (зелёный). tests/test_e31_cronlist_w18.py::test_cloud_branches_run_on_silence — при молчании облачные ветки идут, приёма нет, c14.1 на сервере; до правки поведение не определено (красный), после — зафиксировано и воспроизводимо (зелёный).",
- "priority": "medium",
- "dependencies": [
-  "1"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "cancelled",
- "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге"
+  "card_id": "ROW-E31.1.3",
+  "source_row": "E31.1",
+  "row_priority": "P1",
+  "order": 86,
+  "title": "Заменить часовой срез на сессии Opus проверкой W18 и проверить CronList; проба Q в 02:33 скриптом",
+  "description": "Следующее действие строки: координатор, узел Р0 — проверить CronList; часовой срез на сессии Opus заменить проверкой W18 (CLAUDE.md: «никаких почасовых будильников на Opus», L30683 просит автозапуск, а не Opus). Пробу Q в 02:33 запускает скрипт, а не сессия; при молчании облачные ветки идут, приёма нет, c14.1 на сервере.",
+  "details": "Псевдокод: CronList = read crontab -l; assert no line matching '* * * * *' targeting Opus session (почасовой будильник); add/replace with W18 check job (не почасовой, по L30683 автозапуск); schedule Q-probe script at 02:33 (37 * * * * / разовый 33 2 6 11 * «СБРОС CODEX» оставить как в L32669/L32674, если не противоречит W18); при молчании: облачные ветки идут, приёма нет, c14.1 на сервере — названное ограничение, W22 от закрытой сессии не зависит. Строго соблюсти CLAUDE.md и слова владельца (ссылки ⟦OWNER_WORDS.md:N⟧ оставить как есть).",
+  "testStrategy": "tests/test_e31_cronlist_w18.py::test_no_hourly_opus_alarm — до правки в CronList есть почасовой срез на сессии Opus (красный), после — ни одной почасовой строки на Opus, присутствует проверка W18 (зелёный). tests/test_e31_cronlist_w18.py::test_q_probe_runs_by_script_at_0233 — до правки проба Q привязана к сессии (красный), после — в CronList задача 02:33 вызывает скрипт, а не сессию, и запуск ночью при закрытой сессии не требует её подъёма (зелёный). tests/test_e31_cronlist_w18.py::test_cloud_branches_run_on_silence — при молчании облачные ветки идут, приёма нет, c14.1 на сервере; до правки поведение не определено (красный), после — зафиксировано и воспроизводимо (зелёный).",
+  "priority": "medium",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге",
+  "outcome": "row_closed"
 }

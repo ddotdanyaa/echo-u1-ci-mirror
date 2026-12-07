@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-E78.1.2",
- "source_row": "E78",
- "row_priority": "P1",
- "order": 73,
- "title": "Добавить тестовые случаи для констант FIRST_HOLD_SECONDS, ONSET_HOLD_MAX_S, near_voice",
- "description": "Закодировать в тесте сегодняшние значения констант как утверждения: FIRST_HOLD_SECONDS == 8, ONSET_HOLD_MAX_S == 1.0, near_voice == off.",
- "details": "Добавить в test_v_E78.py тестовые случаи (например test_today_constants), которые импортируют/читают константы ворот и assert-ят FIRST_HOLD_SECONDS == 8, ONSET_HOLD_MAX_S == 1.0, near_voice == off. Не менять сами константы в коде ворот — только зафиксировать ожидаемые значения в тесте.",
- "testStrategy": "tests/verify/kind_b/test_v_E78.py::test_today_constants — красный до правки (константы не зафиксированы/не определены), зелёный после (все три assert проходят).",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": "Документировать текущее поведение ворот (FIRST_HOLD_SECONDS, ONSET_HOLD_MAX_S, near_voice off)",
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-E78.1.2",
+  "source_row": "E78",
+  "row_priority": "P1",
+  "order": 73,
+  "title": "Добавить тестовые случаи для констант FIRST_HOLD_SECONDS, ONSET_HOLD_MAX_S, near_voice",
+  "description": "Закодировать в тесте сегодняшние значения констант как утверждения: FIRST_HOLD_SECONDS == 8, ONSET_HOLD_MAX_S == 1.0, near_voice == off.",
+  "details": "Добавить в test_v_E78.py тестовые случаи (например test_today_constants), которые импортируют/читают константы ворот и assert-ят FIRST_HOLD_SECONDS == 8, ONSET_HOLD_MAX_S == 1.0, near_voice == off. Не менять сами константы в коде ворот — только зафиксировать ожидаемые значения в тесте.",
+  "testStrategy": "tests/verify/kind_b/test_v_E78.py::test_today_constants — красный до правки (константы не зафиксированы/не определены), зелёный после (все три assert проходят).",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": "Документировать текущее поведение ворот (FIRST_HOLD_SECONDS, ONSET_HOLD_MAX_S, near_voice off)",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

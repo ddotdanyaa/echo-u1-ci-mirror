@@ -1,25 +1,26 @@
 {
- "card_id": "ROW-E06.1.v1",
- "source_row": "E06.1",
- "title": "E06.1: hold_sweep считает «ложные на чужих» и пишет колонку",
- "description": "Строка E06.1, первая часть: в таблице hold_sweep колонка «ложные на чужих» — звук поверх речи чужого голоса.",
- "details": "РЕШЕНИЕ (координатор, П2): чужая речь на стенде — реплика с kind == 'stranger'; ложный на чужом = звук (cue не из 7-го поля c[6]), чей первый кадр попал в (onset, offset] чужой реплики. МЕСТО: tools/replay/hold_sweep.py. 1) measure(out, cuts, length): в результат добавить 'strangers' (число реплик kind == 'stranger' в out.said) и 'false_stranger' (из них с таким звуком; считать звуки так же, как для 'false': cues = sorted(c[0] for c in out.cues if not c[6])). 2) table(rows): суммировать оба по конфигу; в строку таблицы добавить 'false_stranger_rate' = false_stranger / max(1, strangers). 3) markdown(rows, seeds, length): колонка «ложные на чужих» (процент false_stranger_rate), существующие колонки не менять. Сам стенд (stand.py) здесь НЕ менять: на нём чужих реплик пока нет, колонка честно покажет 0,0 %; сцена n1_01 s15–16 и опция --journals — отдельные карточки. ТЕСТ: tests/verify/replay/test_v_E06_1.py (красных 3). Красный на claude/one 533d32419e5a: прогон verify-rows 47686540043.",
- "testStrategy": "pytest tests/verify/replay/test_v_E06_1.py - все тесты этих файлов зелёные, пропусков 0; старые тесты из keep_green остаются зелёными",
- "affected_tests": [
-  "tests/verify/replay/test_v_E06_1.py"
- ],
- "keep_green": [
-  "tests/test_hold_sweep.py",
-  "tests/verify/portion/test_v_E06.py"
- ],
- "old_tests": [],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 4,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-E06.1.v1",
+  "source_row": "E06.1",
+  "title": "E06.1: hold_sweep считает «ложные на чужих» и пишет колонку",
+  "description": "Строка E06.1, первая часть: в таблице hold_sweep колонка «ложные на чужих» — звук поверх речи чужого голоса.",
+  "details": "РЕШЕНИЕ (координатор, П2): чужая речь на стенде — реплика с kind == 'stranger'; ложный на чужом = звук (cue не из 7-го поля c[6]), чей первый кадр попал в (onset, offset] чужой реплики. МЕСТО: tools/replay/hold_sweep.py. 1) measure(out, cuts, length): в результат добавить 'strangers' (число реплик kind == 'stranger' в out.said) и 'false_stranger' (из них с таким звуком; считать звуки так же, как для 'false': cues = sorted(c[0] for c in out.cues if not c[6])). 2) table(rows): суммировать оба по конфигу; в строку таблицы добавить 'false_stranger_rate' = false_stranger / max(1, strangers). 3) markdown(rows, seeds, length): колонка «ложные на чужих» (процент false_stranger_rate), существующие колонки не менять. Сам стенд (stand.py) здесь НЕ менять: на нём чужих реплик пока нет, колонка честно покажет 0,0 %; сцена n1_01 s15–16 и опция --journals — отдельные карточки. ТЕСТ: tests/verify/replay/test_v_E06_1.py (красных 3). Красный на claude/one 533d32419e5a: прогон verify-rows 47686540043.",
+  "testStrategy": "pytest tests/verify/replay/test_v_E06_1.py - все тесты этих файлов зелёные, пропусков 0; старые тесты из keep_green остаются зелёными",
+  "affected_tests": [
+    "tests/verify/replay/test_v_E06_1.py"
+  ],
+  "keep_green": [
+    "tests/test_hold_sweep.py",
+    "tests/verify/portion/test_v_E06.py"
+  ],
+  "old_tests": [],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 4,
+  "rejected_sig": "",
+  "status": "done",
+  "outcome": "row_closed"
 }

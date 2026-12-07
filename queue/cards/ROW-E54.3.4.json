@@ -1,19 +1,20 @@
 {
- "card_id": "ROW-E54.3.4",
- "source_row": "E54",
- "row_priority": "P1",
- "order": 60,
- "title": "Assert 01 §1 'repeat over speech' count == 0 on live Р-05 replay",
- "description": "On the live conversation with tempo enabled, verify hint time ≈2–3 s, zero repeats before speech onset, and итог 01 §1 'repeat over speech' count == 0 on the 15-s comma-cut Р-05 replay.",
- "details": "Enable tempo on the live conversation profile. Replay the Р-05 15-second comma-cut recording. Measure hint fire time relative to stumble_detected_at (assert 2.0–3.0 s) and confirm no repeat occurs before speech_onset. Query the итог 01 §1 counter for 'repeat over speech' on the Р-05 replay and assert it equals 0. No new product code is written — only wiring the existing guard assertions to the cloud runner output.",
- "testStrategy": "test_v_E54.py::test_e54_guard_green asserts repeat_over_speech_count(replay='Р-05') == 0, hint_time within 2–3 s, and 0 repeats before onset; all three pass on the cloud run.",
- "priority": "medium",
- "dependencies": [
-  "3"
- ],
- "parent_task": "Close E54 guard: verify cloud run, commit tag 'E54:', and 01 §1 'repeat over speech' not reproduced",
- "origin": "task-master",
- "target": "claude/one",
- "status": "cancelled",
- "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге"
+  "card_id": "ROW-E54.3.4",
+  "source_row": "E54",
+  "row_priority": "P1",
+  "order": 60,
+  "title": "Assert 01 §1 'repeat over speech' count == 0 on live Р-05 replay",
+  "description": "On the live conversation with tempo enabled, verify hint time ≈2–3 s, zero repeats before speech onset, and итог 01 §1 'repeat over speech' count == 0 on the 15-s comma-cut Р-05 replay.",
+  "details": "Enable tempo on the live conversation profile. Replay the Р-05 15-second comma-cut recording. Measure hint fire time relative to stumble_detected_at (assert 2.0–3.0 s) and confirm no repeat occurs before speech_onset. Query the итог 01 §1 counter for 'repeat over speech' on the Р-05 replay and assert it equals 0. No new product code is written — only wiring the existing guard assertions to the cloud runner output.",
+  "testStrategy": "test_v_E54.py::test_e54_guard_green asserts repeat_over_speech_count(replay='Р-05') == 0, hint_time within 2–3 s, and 0 repeats before onset; all three pass on the cloud run.",
+  "priority": "medium",
+  "dependencies": [
+    "3"
+  ],
+  "parent_task": "Close E54 guard: verify cloud run, commit tag 'E54:', and 01 §1 'repeat over speech' not reproduced",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге",
+  "outcome": "row_closed"
 }

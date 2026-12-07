@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-E87.2",
- "source_row": "E87",
- "row_priority": "P1",
- "order": 78,
- "title": "Run contrast acceptance/rejection tests with late edit through prepare → revision → adopt/release → PCM",
- "description": "Execute the acceptance behaviour the row specifies: contrast pairs must pass through prepare → revision → adopt/release → PCM (they were not run before per 'Состояние'). Verify late edit (поздняя правка) is handled, acceptable paraphrases stay alive, and early задел is not released on role/condition change before confirmation. This is the same task as A2 (cloud/a2-same-question), not a second one.",
- "details": "1. Build the contrast-pair fixture set (accept cases + reject cases + late-edit case) from the PRD 'Приёмка'. 2. Drive each pair through the full pipeline: prepare → revision → adopt/release → PCM, using real ControlledMedia (not mocks). 3. Confirm the A2 table is exercised in both directions (accept and reject) from the single table in `cloud/a2-same-question`. 4. Check the guard: before confirmation, an early задел must NOT be released when roles or conditions change — assert the release gate holds. 5. Keep acceptable paraphrases (допустимые перефразы) alive: they must still be accepted as same question. 6. Record the cloud run evidence (w5/V2 1dd420bc) and update report r5/V2.md.",
- "testStrategy": "tests/verify/question/test_v_E87.py::test_contrast_pairs_full_pipeline — parametrized over accept/reject/late-edit/paraphrase cases. Red before fix: contrast reject cases are accepted (false acceptance > 0) and/or early задел is released on role change before confirmation. Green after: reject cases rejected, accept cases accepted, paraphrases alive, late edit applied, no early release pre-confirmation. Assert PCM outcome matches expected per case.",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-E87.2",
+  "source_row": "E87",
+  "row_priority": "P1",
+  "order": 78,
+  "title": "Run contrast acceptance/rejection tests with late edit through prepare → revision → adopt/release → PCM",
+  "description": "Execute the acceptance behaviour the row specifies: contrast pairs must pass through prepare → revision → adopt/release → PCM (they were not run before per 'Состояние'). Verify late edit (поздняя правка) is handled, acceptable paraphrases stay alive, and early задел is not released on role/condition change before confirmation. This is the same task as A2 (cloud/a2-same-question), not a second one.",
+  "details": "1. Build the contrast-pair fixture set (accept cases + reject cases + late-edit case) from the PRD 'Приёмка'. 2. Drive each pair through the full pipeline: prepare → revision → adopt/release → PCM, using real ControlledMedia (not mocks). 3. Confirm the A2 table is exercised in both directions (accept and reject) from the single table in `cloud/a2-same-question`. 4. Check the guard: before confirmation, an early задел must NOT be released when roles or conditions change — assert the release gate holds. 5. Keep acceptable paraphrases (допустимые перефразы) alive: they must still be accepted as same question. 6. Record the cloud run evidence (w5/V2 1dd420bc) and update report r5/V2.md.",
+  "testStrategy": "tests/verify/question/test_v_E87.py::test_contrast_pairs_full_pipeline — parametrized over accept/reject/late-edit/paraphrase cases. Red before fix: contrast reject cases are accepted (false acceptance > 0) and/or early задел is released on role change before confirmation. Green after: reject cases rejected, accept cases accepted, paraphrases alive, late edit applied, no early release pre-confirmation. Assert PCM outcome matches expected per case.",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

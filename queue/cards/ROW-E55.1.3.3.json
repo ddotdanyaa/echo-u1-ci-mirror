@@ -1,19 +1,20 @@
 {
- "card_id": "ROW-E55.1.3.3",
- "source_row": "E55.1",
- "row_priority": "P1",
- "order": 80,
- "title": "Land sentinel test tests/verify/route/test_v_E55_1.py asserting H7 counters, no tear, and decisions",
- "description": "Ensure the sentinel test tests/verify/route/test_v_E55_1.py runs against real ControlledMedia and asserts (a) H7 counters from task 1 are present and correct, (b) no mid-answer tear from task 2 (job 2 response body complete when job 1 closes), and (c) every T1 item has a leave-or-fix decision record from subtask 1.",
- "details": "Write or complete tests/verify/route/test_v_E55_1.py::test_e55_1_acceptance so it drives a real ControlledMedia session with prepare_wide=on, reads echo_sync/journal.py::read_counters for cancel_new_job and new_connection (tls=cold) counts, starts two jobs on one client via _renew and closes job 1 while job 2 is mid-answer asserting the full response body, and scans echo_sync/decisions_E55_1.md for a decision=leave|fix entry per T1 item id. The test must be RED before subtask 1/2 work and GREEN after.",
- "testStrategy": "Run tests/verify/route/test_v_E55_1.py::test_e55_1_acceptance locally against real ControlledMedia; confirm it passes only after subtasks 1 and 2 are complete, and fails if any decision record or fix is missing.",
- "priority": "medium",
- "dependencies": [
-  "1",
-  "2"
- ],
- "parent_task": "Decide leave-or-fix per open T1 item and land the E55.1 guard test + commit",
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-E55.1.3.3",
+  "source_row": "E55.1",
+  "row_priority": "P1",
+  "order": 80,
+  "title": "Land sentinel test tests/verify/route/test_v_E55_1.py asserting H7 counters, no tear, and decisions",
+  "description": "Ensure the sentinel test tests/verify/route/test_v_E55_1.py runs against real ControlledMedia and asserts (a) H7 counters from task 1 are present and correct, (b) no mid-answer tear from task 2 (job 2 response body complete when job 1 closes), and (c) every T1 item has a leave-or-fix decision record from subtask 1.",
+  "details": "Write or complete tests/verify/route/test_v_E55_1.py::test_e55_1_acceptance so it drives a real ControlledMedia session with prepare_wide=on, reads echo_sync/journal.py::read_counters for cancel_new_job and new_connection (tls=cold) counts, starts two jobs on one client via _renew and closes job 1 while job 2 is mid-answer asserting the full response body, and scans echo_sync/decisions_E55_1.md for a decision=leave|fix entry per T1 item id. The test must be RED before subtask 1/2 work and GREEN after.",
+  "testStrategy": "Run tests/verify/route/test_v_E55_1.py::test_e55_1_acceptance locally against real ControlledMedia; confirm it passes only after subtasks 1 and 2 are complete, and fails if any decision record or fix is missing.",
+  "priority": "medium",
+  "dependencies": [
+    "1",
+    "2"
+  ],
+  "parent_task": "Decide leave-or-fix per open T1 item and land the E55.1 guard test + commit",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

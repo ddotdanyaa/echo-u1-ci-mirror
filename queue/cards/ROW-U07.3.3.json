@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-U07.3.3",
- "source_row": "U07",
- "row_priority": "",
- "order": 112,
- "title": "Verify existing test_u07_call_audio_host.py tests still pass (no regression)",
- "description": "Run the existing tests/test_u07_call_audio_host.py suite together with the new acceptance test to confirm the phone-call always-record behavior is not regressed by the new module, helper, or test. The existing host tests must remain green.",
- "details": "Execute pytest tests/test_u07_call_audio_host.py tests/test_u07_stand_pcm.py and confirm every existing test in test_u07_call_audio_host.py passes (the always-record phone-call path on controlled_host is preserved). The new test_file_written_on_stand is expected to be red at this stage because tasks 1-2 are not yet complete; only the existing host tests must stay green. Fix any import/fixture collisions between the two modules if the shared stand fixtures conflict.",
- "testStrategy": "pytest tests/test_u07_call_audio_host.py tests/test_u07_stand_pcm.py — assert all test_u07_call_audio_host.py nodes pass; only test_file_written_on_stand may fail (red) until tasks 1-2 land.",
- "priority": "medium",
- "dependencies": [
-  "1",
-  "2"
- ],
- "parent_task": "Add acceptance test proving the file is written on the stand",
- "origin": "task-master",
- "target": "claude/one",
- "status": "cancelled",
- "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге"
+  "card_id": "ROW-U07.3.3",
+  "source_row": "U07",
+  "row_priority": "",
+  "order": 112,
+  "title": "Verify existing test_u07_call_audio_host.py tests still pass (no regression)",
+  "description": "Run the existing tests/test_u07_call_audio_host.py suite together with the new acceptance test to confirm the phone-call always-record behavior is not regressed by the new module, helper, or test. The existing host tests must remain green.",
+  "details": "Execute pytest tests/test_u07_call_audio_host.py tests/test_u07_stand_pcm.py and confirm every existing test in test_u07_call_audio_host.py passes (the always-record phone-call path on controlled_host is preserved). The new test_file_written_on_stand is expected to be red at this stage because tasks 1-2 are not yet complete; only the existing host tests must stay green. Fix any import/fixture collisions between the two modules if the shared stand fixtures conflict.",
+  "testStrategy": "pytest tests/test_u07_call_audio_host.py tests/test_u07_stand_pcm.py — assert all test_u07_call_audio_host.py nodes pass; only test_file_written_on_stand may fail (red) until tasks 1-2 land.",
+  "priority": "medium",
+  "dependencies": [
+    "1",
+    "2"
+  ],
+  "parent_task": "Add acceptance test proving the file is written on the stand",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге",
+  "outcome": "row_closed"
 }

@@ -1,19 +1,20 @@
 {
- "card_id": "ROW-H31-02.1.3",
- "source_row": "H31-02",
- "row_priority": "P0",
- "order": 34,
- "title": "Написать исполняемый тест приёмки причины в логе",
- "description": "Создать/обновить тест в tests/verify/route/test_v_U09.py, проверяющий попадание причины ready=False в agent.log при коротком звонке.",
- "details": "Добавить test_short_call_ready_false_reason_logged: через tmp_path изолировать лог, симулировать короткий звонок через ControlledMedia, прочитать agent.log, assert 'ready=False reason=' в тексте и валидность формата. Тест красный до задачи 2 и зелёный после.",
- "testStrategy": "tests/verify/route/test_v_U09.py::test_short_call_ready_false_reason_logged — красный без логирования, зелёный с логированием; причина совпадает с классифицированной.",
- "priority": "high",
- "dependencies": [
-  "2"
- ],
- "parent_task": "Добавить сбор причины ready=False в лог коротких звонков",
- "origin": "task-master",
- "target": "claude/one",
- "status": "cancelled",
- "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге"
+  "card_id": "ROW-H31-02.1.3",
+  "source_row": "H31-02",
+  "row_priority": "P0",
+  "order": 34,
+  "title": "Написать исполняемый тест приёмки причины в логе",
+  "description": "Создать/обновить тест в tests/verify/route/test_v_U09.py, проверяющий попадание причины ready=False в agent.log при коротком звонке.",
+  "details": "Добавить test_short_call_ready_false_reason_logged: через tmp_path изолировать лог, симулировать короткий звонок через ControlledMedia, прочитать agent.log, assert 'ready=False reason=' в тексте и валидность формата. Тест красный до задачи 2 и зелёный после.",
+  "testStrategy": "tests/verify/route/test_v_U09.py::test_short_call_ready_false_reason_logged — красный без логирования, зелёный с логированием; причина совпадает с классифицированной.",
+  "priority": "high",
+  "dependencies": [
+    "2"
+  ],
+  "parent_task": "Добавить сбор причины ready=False в лог коротких звонков",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге",
+  "outcome": "row_closed"
 }

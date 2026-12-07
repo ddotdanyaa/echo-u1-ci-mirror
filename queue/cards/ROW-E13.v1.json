@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-E13.v1",
- "source_row": "E13",
- "title": "E13: строка по готовому охранному тесту test_v_E13.py",
- "description": "Строка E13 целиком. Части строки из карточек приёма:\n- Locate playback-start entry and change replay window from 6s to 1s: Find the playback-start entry point under echo_sync/ (player.py or control.py) that currently performs the 6-second replay and change the default replay window to 1 second per G3.\n- Add recovery branch for incorrect repeat at '105,8' portion boundary: Implement the recovery branch triggered on an incorrect repeat detected at the '105,8' portion boundary: re-sync the tail from real ControlledMedia and restart playback from the corrected boundary instead of dropping the tail.\n- Add explicit missing-tail detection and resync at playback start: Add an explicit missing-tail (stuck-tail) check in the playback-start path: after the 1s replay window is set, query ControlledMedia for the expected tail portion, compare against the local buffer, and fetch+resync if missing before starting playback.\n- Tag E13 commit, reconcile sentinel d593f6f8, confirm cloud run, update r5/V4.md: Close the verification loop for ROW-E13: tag the fixing commit with 'E13:' prefix, reconcile it against sentinel test d593f6f8, confirm the cloud run w5/V4 c7ccaa51 is green on real ControlledMedia, and update report r5/V4.md with the 'воспроизведено' confirmation for P w6.",
- "details": "Тест строки - готовый tests/verify/portion/test_v_E13.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one 963c687d479f он уже зелёный (прошло 3): правка кода не нужна, в PR уходит сам охранный тест с китом, чтобы строка закрылась коммитом с тестом.",
- "testStrategy": "pytest tests/verify/portion/test_v_E13.py - все тесты файла зелёные, пропусков 0",
- "affected_tests": [
-  "tests/verify/portion/test_v_E13.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 2,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-E13.v1",
+  "source_row": "E13",
+  "title": "E13: строка по готовому охранному тесту test_v_E13.py",
+  "description": "Строка E13 целиком. Части строки из карточек приёма:\n- Locate playback-start entry and change replay window from 6s to 1s: Find the playback-start entry point under echo_sync/ (player.py or control.py) that currently performs the 6-second replay and change the default replay window to 1 second per G3.\n- Add recovery branch for incorrect repeat at '105,8' portion boundary: Implement the recovery branch triggered on an incorrect repeat detected at the '105,8' portion boundary: re-sync the tail from real ControlledMedia and restart playback from the corrected boundary instead of dropping the tail.\n- Add explicit missing-tail detection and resync at playback start: Add an explicit missing-tail (stuck-tail) check in the playback-start path: after the 1s replay window is set, query ControlledMedia for the expected tail portion, compare against the local buffer, and fetch+resync if missing before starting playback.\n- Tag E13 commit, reconcile sentinel d593f6f8, confirm cloud run, update r5/V4.md: Close the verification loop for ROW-E13: tag the fixing commit with 'E13:' prefix, reconcile it against sentinel test d593f6f8, confirm the cloud run w5/V4 c7ccaa51 is green on real ControlledMedia, and update report r5/V4.md with the 'воспроизведено' confirmation for P w6.",
+  "details": "Тест строки - готовый tests/verify/portion/test_v_E13.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one 963c687d479f он уже зелёный (прошло 3): правка кода не нужна, в PR уходит сам охранный тест с китом, чтобы строка закрылась коммитом с тестом.",
+  "testStrategy": "pytest tests/verify/portion/test_v_E13.py - все тесты файла зелёные, пропусков 0",
+  "affected_tests": [
+    "tests/verify/portion/test_v_E13.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 2,
+  "rejected_sig": "",
+  "status": "done",
+  "outcome": "row_closed"
 }

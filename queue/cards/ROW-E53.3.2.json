@@ -1,19 +1,20 @@
 {
- "card_id": "ROW-E53.3.2",
- "source_row": "E53",
- "row_priority": "P1",
- "order": 59,
- "title": "Run guard test locally: red before 'E53:' commit, green after",
- "description": "Execute tests/verify/portion/test_v_E53.py::test_v_E53_guard_d593f6f8 against the base d593f6f8 state. It must be red (карточка) before the 'E53:' commit and green only after it, proving the guard correlates the fixing commit.",
- "details": "Checkout the state before the 'E53:' commit and run pytest tests/verify/portion/test_v_E53.py::test_v_E53_guard_d593f6f8 to confirm red/карточка. Then apply the 'E53:' commit and re-run the same test to confirm green. The test must run against real ControlledMedia (Task 1 harness) so the result is meaningful.",
- "testStrategy": "pytest tests/verify/portion/test_v_E53.py::test_v_E53_guard_d593f6f8 — RED before the 'E53:' commit, GREEN after it; no other commit should flip the test green.",
- "priority": "medium",
- "dependencies": [
-  "1"
- ],
- "parent_task": "Close the sync17.11 guard test and confirm cloud run / reproduction for w5/V4",
- "origin": "task-master",
- "target": "claude/one",
- "status": "cancelled",
- "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): у строки есть готовый охранный тест verify - работу делает карточка строки ROW-<строка>.v1"
+  "card_id": "ROW-E53.3.2",
+  "source_row": "E53",
+  "row_priority": "P1",
+  "order": 59,
+  "title": "Run guard test locally: red before 'E53:' commit, green after",
+  "description": "Execute tests/verify/portion/test_v_E53.py::test_v_E53_guard_d593f6f8 against the base d593f6f8 state. It must be red (карточка) before the 'E53:' commit and green only after it, proving the guard correlates the fixing commit.",
+  "details": "Checkout the state before the 'E53:' commit and run pytest tests/verify/portion/test_v_E53.py::test_v_E53_guard_d593f6f8 to confirm red/карточка. Then apply the 'E53:' commit and re-run the same test to confirm green. The test must run against real ControlledMedia (Task 1 harness) so the result is meaningful.",
+  "testStrategy": "pytest tests/verify/portion/test_v_E53.py::test_v_E53_guard_d593f6f8 — RED before the 'E53:' commit, GREEN after it; no other commit should flip the test green.",
+  "priority": "medium",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": "Close the sync17.11 guard test and confirm cloud run / reproduction for w5/V4",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): у строки есть готовый охранный тест verify - работу делает карточка строки ROW-<строка>.v1",
+  "outcome": "row_closed"
 }

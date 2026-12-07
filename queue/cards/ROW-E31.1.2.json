@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-E31.1.2",
- "source_row": "E31.1",
- "row_priority": "P1",
- "order": 86,
- "title": "Внедрить пять звеньев цепочки и признак «координатор жив» (wave2/alive.txt, wave2/handoff.md)",
- "description": "Реализовать координатор, узел Р0: цепочка триггер → доставка → новый ход → результат → CHECKPOINT видна в журналах на таймере 02:33; признак «координатор жив» пишется скриптом night_watch вне сессии из git log и progress.md в wave2/alive.txt; wave2/handoff.md пишет координатор после каждого узла (узел, SHA, следующий шаг, кто); на критическом пути старше 30 мин — строка «молчит», один проход Haiku записывает, что стоит.",
- "details": "Псевдокод: night_watch (вне сессии): read git log --last-sha; read progress.md last-line; write wave2/alive.txt \"alive <ts> sha=<sha>\"; координатор после каждого узла: append wave2/handoff.md \"node=<узел> sha=<SHA> next=<следующий шаг> who=<кто>\"; если критический путь >30 мин: append handoff.md \"молчит: <что стоит>\" (один проход Haiku). Таймер 02:33 запускает пробу Q скриптом, не сессией. Строго по приёмке строки E31.1; библиотеки/стек не заданы — взять текущий стек репозитория (git, bash/python для night_watch).",
- "testStrategy": "tests/test_e31_alive_handoff.py::test_alive_written_by_night_watch_outside_session — до правки wave2/alive.txt отсутствует или пуст (красный), после — содержит ts и sha из git log/progress.md, записанные процессом вне сессии (зелёный). tests/test_e31_alive_handoff.py::test_handoff_line_per_node — до правки handoff.md не содержит строки узла/SHA/следующего шага (красный), после каждого узла координатор дописывает ровно одну строку «узел, SHA, следующий шаг, кто» (зелёный). tests/test_e31_alive_handoff.py::test_silent_over_30min_critical_path — при критическом пути старше 30 мин до правки нет строки «молчит» (красный), после одного прохода Haiku в handoff.md записано, что стоит (зелёный).",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-E31.1.2",
+  "source_row": "E31.1",
+  "row_priority": "P1",
+  "order": 86,
+  "title": "Внедрить пять звеньев цепочки и признак «координатор жив» (wave2/alive.txt, wave2/handoff.md)",
+  "description": "Реализовать координатор, узел Р0: цепочка триггер → доставка → новый ход → результат → CHECKPOINT видна в журналах на таймере 02:33; признак «координатор жив» пишется скриптом night_watch вне сессии из git log и progress.md в wave2/alive.txt; wave2/handoff.md пишет координатор после каждого узла (узел, SHA, следующий шаг, кто); на критическом пути старше 30 мин — строка «молчит», один проход Haiku записывает, что стоит.",
+  "details": "Псевдокод: night_watch (вне сессии): read git log --last-sha; read progress.md last-line; write wave2/alive.txt \"alive <ts> sha=<sha>\"; координатор после каждого узла: append wave2/handoff.md \"node=<узел> sha=<SHA> next=<следующий шаг> who=<кто>\"; если критический путь >30 мин: append handoff.md \"молчит: <что стоит>\" (один проход Haiku). Таймер 02:33 запускает пробу Q скриптом, не сессией. Строго по приёмке строки E31.1; библиотеки/стек не заданы — взять текущий стек репозитория (git, bash/python для night_watch).",
+  "testStrategy": "tests/test_e31_alive_handoff.py::test_alive_written_by_night_watch_outside_session — до правки wave2/alive.txt отсутствует или пуст (красный), после — содержит ts и sha из git log/progress.md, записанные процессом вне сессии (зелёный). tests/test_e31_alive_handoff.py::test_handoff_line_per_node — до правки handoff.md не содержит строки узла/SHA/следующего шага (красный), после каждого узла координатор дописывает ровно одну строку «узел, SHA, следующий шаг, кто» (зелёный). tests/test_e31_alive_handoff.py::test_silent_over_30min_critical_path — при критическом пути старше 30 мин до правки нет строки «молчит» (красный), после одного прохода Haiku в handoff.md записано, что стоит (зелёный).",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-U235.3",
- "source_row": "U235",
- "row_priority": "",
- "order": 163,
- "title": "Живой часовой тик: сверка плана, повторы класса и предложение ускорения",
- "description": "Реализовать исполняемый живой тик: каждый час и по каждому чату сверять план со старыми и слегка изменёнными ошибками (U179), находить повторы того же класса по КАРТА_ПРОБЛЕМ, оценивать «быстрее / больше агентов / экономнее», писать запись тика. Усиливает U208, U209, U222; частота по CLAUDE.md (раз в час плюс событие).",
- "details": "Реализовать тикер: `on_tick(hour) and on_event(chat)`: 1) собрать план часа и прогресс за последний час; 2) `repeats = match_classes(plan, КАРТА_ПРОБЛЕМ, fuzzy=True)` — старые и слегка изменённые старые ошибки того же класса (сверка `repeat` и `memlog`, L5 r6/L5.md, U179); 3) `proposal = decide_speedup(progress, repeats)` — быстрее|больше агентов|экономнее|нет; 4) если повторов нет — `checked_classes = scan_all_classes(КАРТА_ПРОБЛЕМ, R37-R39 из rubric/owner_complaints.yaml)` и явная запись «повторов нет»; 5) записать тик (что сделано, найденные повторы класса, предложение ускорения). Псевдокод: `for chat in chats: plan=load_plan(chat); rep=match_classes(plan, КАРТА_ПРОБЛЕМ, fuzzy=True); rec={progress, rep, decide_speedup(...), checked_classes}; write_tick(rec)`. Тест: pytest::test_live_tick_finds_repeat — подготавливает КАРТА_ПРОБЛЕМ с классом R37 и план с слегка изменённой ошибкой того же класса, гоняет тик, утверждает запись с непустым repeated_classes и proposal; второй кейс — чистый план даёт «повторов нет» с перечнем проверенных классов. Красный до правки (тик не исполняется/не пишет запись), зелёный после.",
- "testStrategy": "pytest::test_live_tick_finds_repeat — фикстура КАРТА_ПРОБЛЕМ с классом R37 и слегка изменённой старой ошибкой, запуск часового тика, проверка записи: непустой repeated_classes, валидный proposal, timestamp; pytest::test_live_tick_no_repeat — чистый план даёт явное «повторов нет» с непустым checked_classes (включая R37-R39). Красный до правки, зелёный после.",
- "priority": "high",
- "dependencies": [
-  "2"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-U235.3",
+  "source_row": "U235",
+  "row_priority": "",
+  "order": 163,
+  "title": "Живой часовой тик: сверка плана, повторы класса и предложение ускорения",
+  "description": "Реализовать исполняемый живой тик: каждый час и по каждому чату сверять план со старыми и слегка изменёнными ошибками (U179), находить повторы того же класса по КАРТА_ПРОБЛЕМ, оценивать «быстрее / больше агентов / экономнее», писать запись тика. Усиливает U208, U209, U222; частота по CLAUDE.md (раз в час плюс событие).",
+  "details": "Реализовать тикер: `on_tick(hour) and on_event(chat)`: 1) собрать план часа и прогресс за последний час; 2) `repeats = match_classes(plan, КАРТА_ПРОБЛЕМ, fuzzy=True)` — старые и слегка изменённые старые ошибки того же класса (сверка `repeat` и `memlog`, L5 r6/L5.md, U179); 3) `proposal = decide_speedup(progress, repeats)` — быстрее|больше агентов|экономнее|нет; 4) если повторов нет — `checked_classes = scan_all_classes(КАРТА_ПРОБЛЕМ, R37-R39 из rubric/owner_complaints.yaml)` и явная запись «повторов нет»; 5) записать тик (что сделано, найденные повторы класса, предложение ускорения). Псевдокод: `for chat in chats: plan=load_plan(chat); rep=match_classes(plan, КАРТА_ПРОБЛЕМ, fuzzy=True); rec={progress, rep, decide_speedup(...), checked_classes}; write_tick(rec)`. Тест: pytest::test_live_tick_finds_repeat — подготавливает КАРТА_ПРОБЛЕМ с классом R37 и план с слегка изменённой ошибкой того же класса, гоняет тик, утверждает запись с непустым repeated_classes и proposal; второй кейс — чистый план даёт «повторов нет» с перечнем проверенных классов. Красный до правки (тик не исполняется/не пишет запись), зелёный после.",
+  "testStrategy": "pytest::test_live_tick_finds_repeat — фикстура КАРТА_ПРОБЛЕМ с классом R37 и слегка изменённой старой ошибкой, запуск часового тика, проверка записи: непустой repeated_classes, валидный proposal, timestamp; pytest::test_live_tick_no_repeat — чистый план даёт явное «повторов нет» с непустым checked_classes (включая R37-R39). Красный до правки, зелёный после.",
+  "priority": "high",
+  "dependencies": [
+    "2"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

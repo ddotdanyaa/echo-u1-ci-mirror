@@ -1,19 +1,20 @@
 {
- "card_id": "ROW-E14.2",
- "source_row": "E14",
- "row_priority": "P0",
- "order": 13,
- "title": "Сцена проверки идентичности поискового документа и статьи (n1_02 s11, n1_03 s16) на отпечатке 2",
- "description": "Реализовать исполняемую сцену приёмки E14: настоящий поиск + проверка документа — совпадают документ, юрисдикция, редакция, статья; неверный источник (чужой кодекс/статья) отклонён (_relevant и search_identity отбрасывают чужой кодекс/статью).",
- "details": "Псевдокласс: SearchIdentityCheck(document, jurisdiction, edition, article) -> bool; ControlledMedia подаёт настоящий поисковый документ и подставной (чужой кодекс/статья). Шаги: 1) извлечь из документа юрисдикцию/редакцию/статью; 2) сравнить с ожидаемыми (fail-closed: при отсутствии/расхождении — отклонить, не UNKNOWN); 3) _relevant отбрасывает чужой кодекс и чужую статью; 4) search_identity сверяет документ+статью целиком. Переносимое из V3 (LDG: цитаты и fail-closed) применять дословно. Файл: tests/verify/answer/test_v_E14.py::test_search_identity_rejects_wrong_source — красный до правки (путь источников не задействован, «Статья 21 Трудового кодекса —» остаётся UNKNOWN), зелёный после (чужой кодекс/статья отклонены, совпадение подтверждено).",
- "testStrategy": "pytest tests/verify/answer/test_v_E14.py::test_search_identity_rejects_wrong_source — до правки падает (sources_unrelated 1→0 не достигнут, UNKNOWN для Статьи 21 ТК), после правки зелёный: неверный источник отклонён, совпадающие документ/юрисдикция/редакция/статья приняты; прогон через настоящий ControlledMedia на отпечатке 2, слот Ж1.",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "cancelled",
- "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): у строки есть готовый охранный тест verify - работу делает карточка строки ROW-<строка>.v1"
+  "card_id": "ROW-E14.2",
+  "source_row": "E14",
+  "row_priority": "P0",
+  "order": 13,
+  "title": "Сцена проверки идентичности поискового документа и статьи (n1_02 s11, n1_03 s16) на отпечатке 2",
+  "description": "Реализовать исполняемую сцену приёмки E14: настоящий поиск + проверка документа — совпадают документ, юрисдикция, редакция, статья; неверный источник (чужой кодекс/статья) отклонён (_relevant и search_identity отбрасывают чужой кодекс/статью).",
+  "details": "Псевдокласс: SearchIdentityCheck(document, jurisdiction, edition, article) -> bool; ControlledMedia подаёт настоящий поисковый документ и подставной (чужой кодекс/статья). Шаги: 1) извлечь из документа юрисдикцию/редакцию/статью; 2) сравнить с ожидаемыми (fail-closed: при отсутствии/расхождении — отклонить, не UNKNOWN); 3) _relevant отбрасывает чужой кодекс и чужую статью; 4) search_identity сверяет документ+статью целиком. Переносимое из V3 (LDG: цитаты и fail-closed) применять дословно. Файл: tests/verify/answer/test_v_E14.py::test_search_identity_rejects_wrong_source — красный до правки (путь источников не задействован, «Статья 21 Трудового кодекса —» остаётся UNKNOWN), зелёный после (чужой кодекс/статья отклонены, совпадение подтверждено).",
+  "testStrategy": "pytest tests/verify/answer/test_v_E14.py::test_search_identity_rejects_wrong_source — до правки падает (sources_unrelated 1→0 не достигнут, UNKNOWN для Статьи 21 ТК), после правки зелёный: неверный источник отклонён, совпадающие документ/юрисдикция/редакция/статья приняты; прогон через настоящий ControlledMedia на отпечатке 2, слот Ж1.",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): у строки есть готовый охранный тест verify - работу делает карточка строки ROW-<строка>.v1",
+  "outcome": "row_closed"
 }

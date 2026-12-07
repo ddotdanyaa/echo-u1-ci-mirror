@@ -14,6 +14,7 @@
   "parent_task": "Разобрать 7 not_self_found на данных репозитория (test_u29_bank.py)",
   "origin": "task-master",
   "target": "claude/one",
-  "status": "deferred",
-  "triage": "exhausted"
+  "status": "done",
+  "triage": "exhausted",
+  "outcome": "row_closed"
 }

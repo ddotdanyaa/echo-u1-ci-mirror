@@ -1,31 +1,32 @@
 {
- "card_id": "ROW-fac-165.v2",
- "source_row": "fac-165",
- "title": "fac-165: убрать мусор станка из дерева продукта (test_v_fac_165.py)",
- "description": "Строка fac-165: убрать из дерева продукта мусор, который станок влил 06.12.",
- "details": "Тест строки - готовый tests/verify/misc/test_v_fac_165.py (исполнитель кладёт его в дерево сам). Правка - готовый патч queue/patches/ROW-fac-165.v2.patch (ступень 0, без модели): удаляет из git 4 пути мусора станка на вершине claude/one 1fa0169a: «Final file:tests/test_card_row_e881_3.py», «file:tests/test_card_row_e881_3.py» (двоеточие в имени - на Windows дерево не выкачать), ANALYSIS_20261105/E07_3_CALL_TABLE.md и 11_input_coverage_calc.py. Больше ничего не менять. v1 сгорела 06.12 17:47 UTC при исчерпанном лимите REST (создание PR).",
- "testStrategy": "pytest tests/verify/misc/test_v_fac_165.py - все тесты файла зелёные, пропусков 0",
- "affected_tests": [
-  "tests/verify/misc/test_v_fac_165.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 1,
- "target": "claude/one",
- "order": 1,
- "rejected_sig": "",
- "status": "ready",
- "patch": "queue/patches/ROW-fac-165.v2.patch",
- "old_tests": [
-  {
-   "path": "Final file:tests/test_card_row_e881_3.py",
-   "how": "удалить: мусор станка с двоеточием в пути"
-  },
-  {
-   "path": "file:tests/test_card_row_e881_3.py",
-   "how": "удалить: пустой мусор станка с двоеточием в пути"
-  }
- ]
+  "card_id": "ROW-fac-165.v2",
+  "source_row": "fac-165",
+  "title": "fac-165: убрать мусор станка из дерева продукта (test_v_fac_165.py)",
+  "description": "Строка fac-165: убрать из дерева продукта мусор, который станок влил 06.12.",
+  "details": "Тест строки - готовый tests/verify/misc/test_v_fac_165.py (исполнитель кладёт его в дерево сам). Правка - готовый патч queue/patches/ROW-fac-165.v2.patch (ступень 0, без модели): удаляет из git 4 пути мусора станка на вершине claude/one 1fa0169a: «Final file:tests/test_card_row_e881_3.py», «file:tests/test_card_row_e881_3.py» (двоеточие в имени - на Windows дерево не выкачать), ANALYSIS_20261105/E07_3_CALL_TABLE.md и 11_input_coverage_calc.py. Больше ничего не менять. v1 сгорела 06.12 17:47 UTC при исчерпанном лимите REST (создание PR).",
+  "testStrategy": "pytest tests/verify/misc/test_v_fac_165.py - все тесты файла зелёные, пропусков 0",
+  "affected_tests": [
+    "tests/verify/misc/test_v_fac_165.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 1,
+  "target": "claude/one",
+  "order": 1,
+  "rejected_sig": "",
+  "status": "done",
+  "patch": "queue/patches/ROW-fac-165.v2.patch",
+  "old_tests": [
+    {
+      "path": "Final file:tests/test_card_row_e881_3.py",
+      "how": "удалить: мусор станка с двоеточием в пути"
+    },
+    {
+      "path": "file:tests/test_card_row_e881_3.py",
+      "how": "удалить: пустой мусор станка с двоеточием в пути"
+    }
+  ],
+  "outcome": "row_closed"
 }

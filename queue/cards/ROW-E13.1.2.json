@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-E13.1.2",
- "source_row": "E13",
- "row_priority": "P1",
- "order": 42,
- "title": "Add recovery branch for incorrect repeat at '105,8' portion boundary",
- "description": "Implement the recovery branch triggered on an incorrect repeat detected at the '105,8' portion boundary: re-sync the tail from real ControlledMedia and restart playback from the corrected boundary instead of dropping the tail.",
- "details": "In the same on_playback_start path, add a conditional: if state.repeat_incorrect and at_portion_boundary(state, '105,8'), call ControlledMedia.fetch_missing_tail(state.cursor) to obtain the tail, then resync_tail(state, tail) and restart playback from the corrected boundary. Do not add speculative stuck-tail heuristics beyond this named boundary case. Keep the existing ControlledMedia interface unchanged.",
- "testStrategy": "tests/verify/portion/test_v_E13.py::test_one_second_replay_recovery seeds the '105,8' stumble; before fix the tail is dropped (red), after fix the tail is restored from real ControlledMedia and playback restarts at the corrected boundary (green).",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": "Implement 1-second replay recovery path in echo_sync playback start",
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-E13.1.2",
+  "source_row": "E13",
+  "row_priority": "P1",
+  "order": 42,
+  "title": "Add recovery branch for incorrect repeat at '105,8' portion boundary",
+  "description": "Implement the recovery branch triggered on an incorrect repeat detected at the '105,8' portion boundary: re-sync the tail from real ControlledMedia and restart playback from the corrected boundary instead of dropping the tail.",
+  "details": "In the same on_playback_start path, add a conditional: if state.repeat_incorrect and at_portion_boundary(state, '105,8'), call ControlledMedia.fetch_missing_tail(state.cursor) to obtain the tail, then resync_tail(state, tail) and restart playback from the corrected boundary. Do not add speculative stuck-tail heuristics beyond this named boundary case. Keep the existing ControlledMedia interface unchanged.",
+  "testStrategy": "tests/verify/portion/test_v_E13.py::test_one_second_replay_recovery seeds the '105,8' stumble; before fix the tail is dropped (red), after fix the tail is restored from real ControlledMedia and playback restarts at the corrected boundary (green).",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": "Implement 1-second replay recovery path in echo_sync playback start",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

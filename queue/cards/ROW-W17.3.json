@@ -1,19 +1,20 @@
 {
- "card_id": "ROW-W17.3",
- "source_row": "W17",
- "row_priority": "P1",
- "order": 81,
- "title": "Coordinator snapshot and role reconciliation with w3-integ follow-up",
- "description": "Coordinator takes the snapshot (W14.1). Roles are reconciled across WAVE1 and snapshot. If A1 or A2 not reached, put them first in 15. E48 measures the final result. A5 corpus (узел Сц), A8-С признак (узел Пр). Confirm CRITIC_R and evidence r5/R.md, r6/R.md; wait for cloud run sync17.11.",
- "details": "1. Coordinator executes W14.1 snapshot capture after tasks 1-2 land. 2. Reconcile roles between WAVE1 and snapshot; mark R14 and §6 note. 3. Check A1/A2 reachability; if either not reached, order them first in step 15. 4. Route A5 corpus to узел Сц and A8-С признак to узел Пр. 5. Run E48 on final state; record metric. 6. Confirm CRITIC_R is confirmed and evidence files r5/R.md, r6/R.md reflect the state; cloud run for sync17.11 (w5/R 433071be) pending — do not merge cloud-dependent claims until it lands. Pseudo: snap = coordinator.snapshot(W14_1); roles = reconcile(snap, WAVE1); assert roles.reconciled; order = step15_order(); if not reached(A1) or not reached(A2): order.prepend([A1, A2]); e48 = measure_E48(final_text); assert e48.baseline_recorded; wait_for_cloud_run('sync17.11').",
- "testStrategy": "pytest tests/test_r_w17_coordinator.py::test_snapshot_w14_1_roles_reconciled — asserts W14.1 snapshot exists and roles match WAVE1 with R14 mark and §6 note; red before snapshot, green after. pytest tests/test_r_w17_coordinator.py::test_a1_a2_first_in_step15_when_unreached — asserts ordering rule. pytest tests/test_r_w17_coordinator.py::test_e48_final_measurement_recorded — asserts E48 records post-change value and CRITIC_R confirmed with r5/R.md, r6/R.md evidence.",
- "priority": "medium",
- "dependencies": [
-  "1",
-  "2"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-W17.3",
+  "source_row": "W17",
+  "row_priority": "P1",
+  "order": 81,
+  "title": "Coordinator snapshot and role reconciliation with w3-integ follow-up",
+  "description": "Coordinator takes the snapshot (W14.1). Roles are reconciled across WAVE1 and snapshot. If A1 or A2 not reached, put them first in 15. E48 measures the final result. A5 corpus (узел Сц), A8-С признак (узел Пр). Confirm CRITIC_R and evidence r5/R.md, r6/R.md; wait for cloud run sync17.11.",
+  "details": "1. Coordinator executes W14.1 snapshot capture after tasks 1-2 land. 2. Reconcile roles between WAVE1 and snapshot; mark R14 and §6 note. 3. Check A1/A2 reachability; if either not reached, order them first in step 15. 4. Route A5 corpus to узел Сц and A8-С признак to узел Пр. 5. Run E48 on final state; record metric. 6. Confirm CRITIC_R is confirmed and evidence files r5/R.md, r6/R.md reflect the state; cloud run for sync17.11 (w5/R 433071be) pending — do not merge cloud-dependent claims until it lands. Pseudo: snap = coordinator.snapshot(W14_1); roles = reconcile(snap, WAVE1); assert roles.reconciled; order = step15_order(); if not reached(A1) or not reached(A2): order.prepend([A1, A2]); e48 = measure_E48(final_text); assert e48.baseline_recorded; wait_for_cloud_run('sync17.11').",
+  "testStrategy": "pytest tests/test_r_w17_coordinator.py::test_snapshot_w14_1_roles_reconciled — asserts W14.1 snapshot exists and roles match WAVE1 with R14 mark and §6 note; red before snapshot, green after. pytest tests/test_r_w17_coordinator.py::test_a1_a2_first_in_step15_when_unreached — asserts ordering rule. pytest tests/test_r_w17_coordinator.py::test_e48_final_measurement_recorded — asserts E48 records post-change value and CRITIC_R confirmed with r5/R.md, r6/R.md evidence.",
+  "priority": "medium",
+  "dependencies": [
+    "1",
+    "2"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

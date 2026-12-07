@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-W03.3",
- "source_row": "W03",
- "row_priority": "P0",
- "order": 17,
- "title": "Assemble per-stage report with separate facts and verification links",
- "description": "Produce the acceptance report required by 'готово, когда': a report with separate facts and a link to the verification of each stage (code / integration / deploy / loaded process / device), using the in-process fingerprint from task 1 and the controlled-path evidence from task 2 as the stage facts, referencing deploy.log, echo_settings.json, and PID 12404 only as corroborating stage facts, not as code evidence.",
- "details": "1) Add `report.build_stage_report()` that collects five stage fact objects: code (exe_sha256 from fingerprint), integration (w3-integ hook result), deploy (deploy.log line + pre-deploy A8-И gate result), loaded process (process_fingerprint(pid=12404) modules), device (echo_settings.json profile tag).\n2) Each fact dict carries {stage, fact, verify} where verify is the fully-qualified pytest node id that accepts it (e.g. tests/test_fingerprint_process.py::test_fingerprint_uses_proc_not_deploy_log).\n3) Render as plain-text lines, one per stage, plus a header with source BACKLOG_ECHO.md:1142 and state 'блокер · частично'.\n4) Do not merge stages: keep facts strictly separate per the requirement.\nPseudo-code:\n  STAGES = ['code','integration','deploy','process','device']\n  def build_stage_report(pid):\n      return [{'stage': s, 'fact': collect_fact(s, pid), 'verify': VERIFY_NODE[s]} for s in STAGES]",
- "testStrategy": "pytest::tests/test_stage_report.py::test_report_has_five_separate_facts_with_verify_links — build the report and assert: exactly 5 entries, one per stage in STAGES; each entry has non-empty fact and a verify string matching r'^tests/.*::.*$'; the 'code' fact verify equals the fingerprint test node id and the 'integration' fact verify equals the controlled-path test node id; deploy.log and echo_settings.json appear only as corroborating facts, not as the code fact source. Red before: report has merged facts or missing verify links. Green after: all assertions pass.",
- "priority": "medium",
- "dependencies": [
-  "1",
-  "2"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "cancelled",
- "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге"
+  "card_id": "ROW-W03.3",
+  "source_row": "W03",
+  "row_priority": "P0",
+  "order": 17,
+  "title": "Assemble per-stage report with separate facts and verification links",
+  "description": "Produce the acceptance report required by 'готово, когда': a report with separate facts and a link to the verification of each stage (code / integration / deploy / loaded process / device), using the in-process fingerprint from task 1 and the controlled-path evidence from task 2 as the stage facts, referencing deploy.log, echo_settings.json, and PID 12404 only as corroborating stage facts, not as code evidence.",
+  "details": "1) Add `report.build_stage_report()` that collects five stage fact objects: code (exe_sha256 from fingerprint), integration (w3-integ hook result), deploy (deploy.log line + pre-deploy A8-И gate result), loaded process (process_fingerprint(pid=12404) modules), device (echo_settings.json profile tag).\n2) Each fact dict carries {stage, fact, verify} where verify is the fully-qualified pytest node id that accepts it (e.g. tests/test_fingerprint_process.py::test_fingerprint_uses_proc_not_deploy_log).\n3) Render as plain-text lines, one per stage, plus a header with source BACKLOG_ECHO.md:1142 and state 'блокер · частично'.\n4) Do not merge stages: keep facts strictly separate per the requirement.\nPseudo-code:\n  STAGES = ['code','integration','deploy','process','device']\n  def build_stage_report(pid):\n      return [{'stage': s, 'fact': collect_fact(s, pid), 'verify': VERIFY_NODE[s]} for s in STAGES]",
+  "testStrategy": "pytest::tests/test_stage_report.py::test_report_has_five_separate_facts_with_verify_links — build the report and assert: exactly 5 entries, one per stage in STAGES; each entry has non-empty fact and a verify string matching r'^tests/.*::.*$'; the 'code' fact verify equals the fingerprint test node id and the 'integration' fact verify equals the controlled-path test node id; deploy.log and echo_settings.json appear only as corroborating facts, not as the code fact source. Red before: report has merged facts or missing verify links. Green after: all assertions pass.",
+  "priority": "medium",
+  "dependencies": [
+    "1",
+    "2"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге",
+  "outcome": "row_closed"
 }

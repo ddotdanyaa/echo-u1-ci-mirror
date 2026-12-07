@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-E868.3",
- "source_row": "E868",
- "row_priority": "P0",
- "order": 18,
- "title": "Защитить test_v_E68 от регрессии и зафиксировать приёмку строки E868",
- "description": "Гарантировать, что существующий тест test_v_E68 остаётся зелёным после сужения условия в cm_kind._fast_judged, и что приёмка строки BACKLOG_ECHO.md:1206 полностью выполнена (оба теста зелёные).",
- "details": "Найти test_v_E68 (предположительно tests/test_h2_brain.py или tests/ рядом с echo_sync/). Запустить до и после правки задачи 1. Если test_v_E68 покрывает старый широкий маршрут — обновить ассерт так, чтобы он проверял именно маршрут sources/unsourced (не ломая смысл теста). Добавить в CI/локальный прогон связку: pytest tests/test_h2_brain.py::test_a_declined_question_is_not_the_topic_of_the_next_follow_up tests/test_h2_brain.py::test_v_E68. Ссылки на слова владельца ⟦OWNER_WORDS.md:N⟧ оставить как есть в комментариях теста.",
- "testStrategy": "pytest tests/test_h2_brain.py::test_v_E68 -v — до правки зелёный, после правки задачи 1 должен остаться зелёным (красный до правки недопустим — значит правка сломала E68). Финальная приёмка строки E868: оба теста зелёные в одном прогоне; красный на любом из них блокирует закрытие строки.",
- "priority": "medium",
- "dependencies": [
-  "1",
-  "2"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "cancelled",
- "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге"
+  "card_id": "ROW-E868.3",
+  "source_row": "E868",
+  "row_priority": "P0",
+  "order": 18,
+  "title": "Защитить test_v_E68 от регрессии и зафиксировать приёмку строки E868",
+  "description": "Гарантировать, что существующий тест test_v_E68 остаётся зелёным после сужения условия в cm_kind._fast_judged, и что приёмка строки BACKLOG_ECHO.md:1206 полностью выполнена (оба теста зелёные).",
+  "details": "Найти test_v_E68 (предположительно tests/test_h2_brain.py или tests/ рядом с echo_sync/). Запустить до и после правки задачи 1. Если test_v_E68 покрывает старый широкий маршрут — обновить ассерт так, чтобы он проверял именно маршрут sources/unsourced (не ломая смысл теста). Добавить в CI/локальный прогон связку: pytest tests/test_h2_brain.py::test_a_declined_question_is_not_the_topic_of_the_next_follow_up tests/test_h2_brain.py::test_v_E68. Ссылки на слова владельца ⟦OWNER_WORDS.md:N⟧ оставить как есть в комментариях теста.",
+  "testStrategy": "pytest tests/test_h2_brain.py::test_v_E68 -v — до правки зелёный, после правки задачи 1 должен остаться зелёным (красный до правки недопустим — значит правка сломала E68). Финальная приёмка строки E868: оба теста зелёные в одном прогоне; красный на любом из них блокирует закрытие строки.",
+  "priority": "medium",
+  "dependencies": [
+    "1",
+    "2"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге",
+  "outcome": "row_closed"
 }

@@ -1,19 +1,20 @@
 {
- "card_id": "ROW-U24.3",
- "source_row": "U24",
- "row_priority": "",
- "order": 123,
- "title": "Wire row U24 acceptance: end-to-end ID query over real backlog row 1664",
- "description": "Connect the graph to the actual BACKLOG_ECHO.md:1664 row so that a query by ID 'U24' finds the real files and tests referenced by that row, closing the acceptance loop.",
- "details": "Add a loader parse_row(source_path, line_no) that reads BACKLOG_ECHO.md at line 1664, extracts the row ID (U24), referenced file paths and any test identifiers mentioned in the 'готово, когда' field, and inserts them as a node with label derived from the row (ensure it is not 'hermes-echo' to avoid the uniqueness guard). Expose a single function run_query(id) -> prints/returns files and tests for that id. Keep parsing minimal (line-based, no full markdown parser). Pseudo-code: def run_query(id): g=Graph(); g.add_node('U24','row-1664',['BACKLOG_ECHO.md:1664'],['tests/test_graph_query.py::test_query_by_id_finds_files_and_tests']); return g.query(id). No new frameworks; reuse Tasks 1–2 only.",
- "testStrategy": "pytest::tests/test_e2e_u24.py::test_run_query_u24_returns_row_files_and_tests — call run_query('U24'), assert result['files'] contains 'BACKLOG_ECHO.md' and result['tests'] is non-empty (red before: loader missing/returns empty; green after: correct). pytest::tests/test_e2e_u24.py::test_run_query_u24_html_export — call to_html() on the loaded graph, assert 'U24' appears in output (red before: html export not wired; green after: present).",
- "priority": "medium",
- "dependencies": [
-  "2"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "cancelled",
- "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге"
+  "card_id": "ROW-U24.3",
+  "source_row": "U24",
+  "row_priority": "",
+  "order": 123,
+  "title": "Wire row U24 acceptance: end-to-end ID query over real backlog row 1664",
+  "description": "Connect the graph to the actual BACKLOG_ECHO.md:1664 row so that a query by ID 'U24' finds the real files and tests referenced by that row, closing the acceptance loop.",
+  "details": "Add a loader parse_row(source_path, line_no) that reads BACKLOG_ECHO.md at line 1664, extracts the row ID (U24), referenced file paths and any test identifiers mentioned in the 'готово, когда' field, and inserts them as a node with label derived from the row (ensure it is not 'hermes-echo' to avoid the uniqueness guard). Expose a single function run_query(id) -> prints/returns files and tests for that id. Keep parsing minimal (line-based, no full markdown parser). Pseudo-code: def run_query(id): g=Graph(); g.add_node('U24','row-1664',['BACKLOG_ECHO.md:1664'],['tests/test_graph_query.py::test_query_by_id_finds_files_and_tests']); return g.query(id). No new frameworks; reuse Tasks 1–2 only.",
+  "testStrategy": "pytest::tests/test_e2e_u24.py::test_run_query_u24_returns_row_files_and_tests — call run_query('U24'), assert result['files'] contains 'BACKLOG_ECHO.md' and result['tests'] is non-empty (red before: loader missing/returns empty; green after: correct). pytest::tests/test_e2e_u24.py::test_run_query_u24_html_export — call to_html() on the loaded graph, assert 'U24' appears in output (red before: html export not wired; green after: present).",
+  "priority": "medium",
+  "dependencies": [
+    "2"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге",
+  "outcome": "row_closed"
 }

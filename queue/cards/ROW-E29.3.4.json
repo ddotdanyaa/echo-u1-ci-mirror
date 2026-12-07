@@ -1,19 +1,20 @@
 {
- "card_id": "ROW-E29.3.4",
- "source_row": "E29",
- "row_priority": "P2",
- "order": 98,
- "title": "Report red cases and leave row as obligation partially if cloud run fails",
- "description": "If any case is red in the cloud run, leave the row state as 'обязательство · частично' and report the failing test path::name without closing the sentinel.",
- "details": "When the cloud run contains any red case, do not close the sentinel ID. Instead leave the row state as 'обязательство · частично' and report the failing test path::case_name exactly as shown in the cloud report. This is the else branch of the pseudo-code: report_red(test_path::case_name). Ensure the row evidence remains unclosed.",
- "testStrategy": "When a red case exists, assert the row state remains 'обязательство · частично', the sentinel ID is not marked closed, and the failing test path::name is included in the report.",
- "priority": "low",
- "dependencies": [
-  "2"
- ],
- "parent_task": "Run cloud verification and close the E29 sentinel ID",
- "origin": "task-master",
- "target": "claude/one",
- "status": "cancelled",
- "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге"
+  "card_id": "ROW-E29.3.4",
+  "source_row": "E29",
+  "row_priority": "P2",
+  "order": 98,
+  "title": "Report red cases and leave row as obligation partially if cloud run fails",
+  "description": "If any case is red in the cloud run, leave the row state as 'обязательство · частично' and report the failing test path::name without closing the sentinel.",
+  "details": "When the cloud run contains any red case, do not close the sentinel ID. Instead leave the row state as 'обязательство · частично' and report the failing test path::case_name exactly as shown in the cloud report. This is the else branch of the pseudo-code: report_red(test_path::case_name). Ensure the row evidence remains unclosed.",
+  "testStrategy": "When a red case exists, assert the row state remains 'обязательство · частично', the sentinel ID is not marked closed, and the failing test path::name is included in the report.",
+  "priority": "low",
+  "dependencies": [
+    "2"
+  ],
+  "parent_task": "Run cloud verification and close the E29 sentinel ID",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге",
+  "outcome": "row_closed"
 }

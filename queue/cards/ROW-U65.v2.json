@@ -1,101 +1,102 @@
 {
- "card_id": "ROW-U65.v2",
- "source_row": "U65",
- "title": "U65: правка кода по готовому охранному тесту test_v_U65.py (ключа brain_short нет)",
- "description": "Убрать поведенческий ключ brain_short: короткого мозга в канале нет, как и в профиле выпуска (там brain_short=off).",
- "details": "Тест: tests/verify/answer/test_v_U65.py, красный test_the_short_task_is_no_behavioural_key (прогон verify-rows 47678064963 на claude/one 1fa0169ad98b): brain_short есть в settings.DEFAULTS и в resolve. Первый тест файла (задание по умолчанию короче 1500 токенов) зелёный и должен остаться. Направление: профиль выпуска держит brain_short=off, значит убрать ключ = закрепить поведение выпуска (канал шлёт длинную политику BRAIN_POLICY и полную историю), а не включить короткий мозг; включение требует замера на модели и в эту карточку не входит. Что сделать: echo_sync/settings.py: удалить строку 138 ('brain_short' в DEFAULTS) и строку 454 (pick('brain_short', ...) в resolve); echo_sync/fast_text.py, for_call: убрать условие resolved['brain_short']=='on' в строке ~2002 (primed остаётся None, ws_stream получает instructions=BRAIN_POLICY) и ветку в строках ~2011-2012; помощники _short_brain и _short_history (около строк 1950-1968), ставшие неиспользуемыми, удалить; _optional оставить (ws_transport, reserve_text). Модуль echo_sync/brain_short.py НЕ удалять и не менять: его читают reserve_text.brief_instructions и тесты test_reserve_brief.py, test_brain_text.py, test_w9_brain.py (содержимое). Новых ключей и имён окружения не добавлять. Старые тесты, которые закрепляли ключ, перечислены в поле old_tests: менять разрешено только их и только так, как там написано; другие тесты, tests/verify/** и помощников тестов (helpers_*, answer_kit) не менять. Соседи, которые должны остаться зелёными: tests/test_reserve_brief.py, tests/test_brain_text.py, tests/test_w14_package.py, tests/test_f2_model.py, tests/test_settings.py, tests/registry/*. Прошлая попытка (PR #373) сломала соседние тесты: tests/test_h2_brain.py::test_a_prepared_job_uses_the_brain - AssertionError: assert (False). Они зелёные на claude/one и должны остаться зелёными; правка не должна менять их поведение.",
- "testStrategy": "pytest tests/verify/answer/test_v_U65.py - все тесты файла зелёные, пропусков 0; изменённые old_tests проходят",
- "affected_tests": [
-  "tests/verify/answer/test_v_U65.py"
- ],
- "old_tests": [
-  {
-   "path": "tests/test_w9_brain.py",
-   "how": "В test_w10_the_flag_puts_the_short_brain_and_history_into_the_channel убрать переменную on и все утверждения о ней (SHORT_POLICY в instructions, длина history ==3, сжатие ответов до 200 знаков). Оставить off-ветку без ключа: FT.for_call({'fast_text': 'on'}, ...) даёт instructions('q', []) == host() и history() == rows; закрыть канал. Переименовать тест в ..._the_short_brain_is_not_a_setting_the_channel_keeps_the_long_one. Остальные тесты файла (содержимое BRAIN_SHORT, длина <=0.75, hasattr variant) не трогать."
-  },
-  {
-   "path": "tests/test_w14_package.py",
-   "how": "(1) В test_for_call_with_every_flag_on_under_the_deployed_name заменить утверждение «FT.BRAIN_POLICY not in channel.instructions() and 'Ты суфлёр' in channel.instructions()» на «FT.BRAIN_POLICY in channel.instructions()»; остальное в тесте не менять. (2) В test_a_broken_optional_part_leaves_the_channel_up_and_names_itself убрать 'brain_short' из параметров parametrize (остаётся ['ws_transport']) и удалить ветку if part == 'brain_short', оставив else-ветку как единственное тело проверки."
-  },
-  {
-   "path": "tests/test_f2_model.py",
-   "how": "Удалить тест test_for_call_warms_the_socket_with_the_short_brain_when_it_is_on (стр. ~45-53) и заменить его тестом test_for_call_warms_the_socket_with_the_brain_the_jobs_send: FT.for_call({'fast_text': 'on', 'text_transport': 'ws'}, Controller(), credentials=creds) -> stream.instructions == FT.BRAIN_POLICY, job = _start('Что такое инерция?'), job.request['instructions'].startswith(stream.instructions); закрыть канал. Тест с BS.SHORT_POLICY через ws_stream(instructions=...) выше (стр. ~40) не трогать."
-  },
-  {
-   "path": "tests/test_w14_old_answer.py",
-   "how": "Из строки FLAGS убрать только элемент ',brain_short:on' (остальные флаги и строка вокруг без изменений)."
-  },
-  {
-   "path": "tests/registry/test_fn_4_10b.py",
-   "how": "Удалить тест test_b_short_brain_and_short_history_go_to_the_model_with_the_key_on (передаёт brain_short='on'); остальные тесты и xfail(strict) тест test_b_short_brain_and_short_history_go_to_the_model не менять (он остаётся красным по штатной причине)."
-  },
-  {
-   "path": "tests/registry/test_fn_1_02.py",
-   "how": "Удалить из словаря LIVE только пару 'brain_short': 'off' (в test_fn_2_02 — именованный аргумент brain_short='off', в test_fn_1_02 — пара в двойных кавычках); остальное не менять."
-  },
-  {
-   "path": "tests/registry/test_fn_1_03.py",
-   "how": "Удалить из словаря LIVE только пару 'brain_short': 'off' (в test_fn_2_02 — именованный аргумент brain_short='off', в test_fn_1_02 — пара в двойных кавычках); остальное не менять."
-  },
-  {
-   "path": "tests/registry/test_fn_1_04.py",
-   "how": "Удалить из словаря LIVE только пару 'brain_short': 'off' (в test_fn_2_02 — именованный аргумент brain_short='off', в test_fn_1_02 — пара в двойных кавычках); остальное не менять."
-  },
-  {
-   "path": "tests/registry/test_fn_2_01.py",
-   "how": "Удалить из словаря LIVE только пару 'brain_short': 'off' (в test_fn_2_02 — именованный аргумент brain_short='off', в test_fn_1_02 — пара в двойных кавычках); остальное не менять."
-  },
-  {
-   "path": "tests/registry/test_fn_2_02.py",
-   "how": "Удалить из словаря LIVE только пару 'brain_short': 'off' (в test_fn_2_02 — именованный аргумент brain_short='off', в test_fn_1_02 — пара в двойных кавычках); остальное не менять."
-  },
-  {
-   "path": "tests/registry/test_fn_2_03.py",
-   "how": "Удалить из словаря LIVE только пару 'brain_short': 'off' (в test_fn_2_02 — именованный аргумент brain_short='off', в test_fn_1_02 — пара в двойных кавычках); остальное не менять."
-  },
-  {
-   "path": "tests/registry/test_fn_2_04.py",
-   "how": "Удалить из словаря LIVE только пару 'brain_short': 'off' (в test_fn_2_02 — именованный аргумент brain_short='off', в test_fn_1_02 — пара в двойных кавычках); остальное не менять."
-  },
-  {
-   "path": "tests/registry/test_fn_2_05.py",
-   "how": "Удалить из словаря LIVE только пару 'brain_short': 'off' (в test_fn_2_02 — именованный аргумент brain_short='off', в test_fn_1_02 — пара в двойных кавычках); остальное не менять."
-  },
-  {
-   "path": "tests/registry/test_fn_2_06.py",
-   "how": "Удалить из словаря LIVE только пару 'brain_short': 'off' (в test_fn_2_02 — именованный аргумент brain_short='off', в test_fn_1_02 — пара в двойных кавычках); остальное не менять."
-  },
-  {
-   "path": "tests/registry/test_fn_2_07.py",
-   "how": "Удалить из словаря LIVE только пару 'brain_short': 'off' (в test_fn_2_02 — именованный аргумент brain_short='off', в test_fn_1_02 — пара в двойных кавычках); остальное не менять."
-  },
-  {
-   "path": "tests/registry/test_fn_2_08.py",
-   "how": "Удалить из словаря LIVE только пару 'brain_short': 'off' (в test_fn_2_02 — именованный аргумент brain_short='off', в test_fn_1_02 — пара в двойных кавычках); остальное не менять."
-  },
-  {
-   "path": "tests/registry/test_fn_2_11.py",
-   "how": "Удалить из словаря LIVE только пару 'brain_short': 'off' (в test_fn_2_02 — именованный аргумент brain_short='off', в test_fn_1_02 — пара в двойных кавычках); остальное не менять."
-  },
-  {
-   "path": "tests/registry/test_fn_2_12.py",
-   "how": "Удалить из словаря LIVE только пару 'brain_short': 'off' (в test_fn_2_02 — именованный аргумент brain_short='off', в test_fn_1_02 — пара в двойных кавычках); остальное не менять."
-  },
-  {
-   "path": "tests/registry/test_fn_2_13.py",
-   "how": "Удалить из словаря LIVE только пару 'brain_short': 'off' (в test_fn_2_02 — именованный аргумент brain_short='off', в test_fn_1_02 — пара в двойных кавычках); остальное не менять."
-  }
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 1,
- "rejected_sig": "",
- "status": "ready",
- "keep_green": [
-  "tests/test_h2_brain.py::test_a_prepared_job_uses_the_brain"
- ]
+  "card_id": "ROW-U65.v2",
+  "source_row": "U65",
+  "title": "U65: правка кода по готовому охранному тесту test_v_U65.py (ключа brain_short нет)",
+  "description": "Убрать поведенческий ключ brain_short: короткого мозга в канале нет, как и в профиле выпуска (там brain_short=off).",
+  "details": "Тест: tests/verify/answer/test_v_U65.py, красный test_the_short_task_is_no_behavioural_key (прогон verify-rows 47678064963 на claude/one 1fa0169ad98b): brain_short есть в settings.DEFAULTS и в resolve. Первый тест файла (задание по умолчанию короче 1500 токенов) зелёный и должен остаться. Направление: профиль выпуска держит brain_short=off, значит убрать ключ = закрепить поведение выпуска (канал шлёт длинную политику BRAIN_POLICY и полную историю), а не включить короткий мозг; включение требует замера на модели и в эту карточку не входит. Что сделать: echo_sync/settings.py: удалить строку 138 ('brain_short' в DEFAULTS) и строку 454 (pick('brain_short', ...) в resolve); echo_sync/fast_text.py, for_call: убрать условие resolved['brain_short']=='on' в строке ~2002 (primed остаётся None, ws_stream получает instructions=BRAIN_POLICY) и ветку в строках ~2011-2012; помощники _short_brain и _short_history (около строк 1950-1968), ставшие неиспользуемыми, удалить; _optional оставить (ws_transport, reserve_text). Модуль echo_sync/brain_short.py НЕ удалять и не менять: его читают reserve_text.brief_instructions и тесты test_reserve_brief.py, test_brain_text.py, test_w9_brain.py (содержимое). Новых ключей и имён окружения не добавлять. Старые тесты, которые закрепляли ключ, перечислены в поле old_tests: менять разрешено только их и только так, как там написано; другие тесты, tests/verify/** и помощников тестов (helpers_*, answer_kit) не менять. Соседи, которые должны остаться зелёными: tests/test_reserve_brief.py, tests/test_brain_text.py, tests/test_w14_package.py, tests/test_f2_model.py, tests/test_settings.py, tests/registry/*. Прошлая попытка (PR #373) сломала соседние тесты: tests/test_h2_brain.py::test_a_prepared_job_uses_the_brain - AssertionError: assert (False). Они зелёные на claude/one и должны остаться зелёными; правка не должна менять их поведение.",
+  "testStrategy": "pytest tests/verify/answer/test_v_U65.py - все тесты файла зелёные, пропусков 0; изменённые old_tests проходят",
+  "affected_tests": [
+    "tests/verify/answer/test_v_U65.py"
+  ],
+  "old_tests": [
+    {
+      "path": "tests/test_w9_brain.py",
+      "how": "В test_w10_the_flag_puts_the_short_brain_and_history_into_the_channel убрать переменную on и все утверждения о ней (SHORT_POLICY в instructions, длина history ==3, сжатие ответов до 200 знаков). Оставить off-ветку без ключа: FT.for_call({'fast_text': 'on'}, ...) даёт instructions('q', []) == host() и history() == rows; закрыть канал. Переименовать тест в ..._the_short_brain_is_not_a_setting_the_channel_keeps_the_long_one. Остальные тесты файла (содержимое BRAIN_SHORT, длина <=0.75, hasattr variant) не трогать."
+    },
+    {
+      "path": "tests/test_w14_package.py",
+      "how": "(1) В test_for_call_with_every_flag_on_under_the_deployed_name заменить утверждение «FT.BRAIN_POLICY not in channel.instructions() and 'Ты суфлёр' in channel.instructions()» на «FT.BRAIN_POLICY in channel.instructions()»; остальное в тесте не менять. (2) В test_a_broken_optional_part_leaves_the_channel_up_and_names_itself убрать 'brain_short' из параметров parametrize (остаётся ['ws_transport']) и удалить ветку if part == 'brain_short', оставив else-ветку как единственное тело проверки."
+    },
+    {
+      "path": "tests/test_f2_model.py",
+      "how": "Удалить тест test_for_call_warms_the_socket_with_the_short_brain_when_it_is_on (стр. ~45-53) и заменить его тестом test_for_call_warms_the_socket_with_the_brain_the_jobs_send: FT.for_call({'fast_text': 'on', 'text_transport': 'ws'}, Controller(), credentials=creds) -> stream.instructions == FT.BRAIN_POLICY, job = _start('Что такое инерция?'), job.request['instructions'].startswith(stream.instructions); закрыть канал. Тест с BS.SHORT_POLICY через ws_stream(instructions=...) выше (стр. ~40) не трогать."
+    },
+    {
+      "path": "tests/test_w14_old_answer.py",
+      "how": "Из строки FLAGS убрать только элемент ',brain_short:on' (остальные флаги и строка вокруг без изменений)."
+    },
+    {
+      "path": "tests/registry/test_fn_4_10b.py",
+      "how": "Удалить тест test_b_short_brain_and_short_history_go_to_the_model_with_the_key_on (передаёт brain_short='on'); остальные тесты и xfail(strict) тест test_b_short_brain_and_short_history_go_to_the_model не менять (он остаётся красным по штатной причине)."
+    },
+    {
+      "path": "tests/registry/test_fn_1_02.py",
+      "how": "Удалить из словаря LIVE только пару 'brain_short': 'off' (в test_fn_2_02 — именованный аргумент brain_short='off', в test_fn_1_02 — пара в двойных кавычках); остальное не менять."
+    },
+    {
+      "path": "tests/registry/test_fn_1_03.py",
+      "how": "Удалить из словаря LIVE только пару 'brain_short': 'off' (в test_fn_2_02 — именованный аргумент brain_short='off', в test_fn_1_02 — пара в двойных кавычках); остальное не менять."
+    },
+    {
+      "path": "tests/registry/test_fn_1_04.py",
+      "how": "Удалить из словаря LIVE только пару 'brain_short': 'off' (в test_fn_2_02 — именованный аргумент brain_short='off', в test_fn_1_02 — пара в двойных кавычках); остальное не менять."
+    },
+    {
+      "path": "tests/registry/test_fn_2_01.py",
+      "how": "Удалить из словаря LIVE только пару 'brain_short': 'off' (в test_fn_2_02 — именованный аргумент brain_short='off', в test_fn_1_02 — пара в двойных кавычках); остальное не менять."
+    },
+    {
+      "path": "tests/registry/test_fn_2_02.py",
+      "how": "Удалить из словаря LIVE только пару 'brain_short': 'off' (в test_fn_2_02 — именованный аргумент brain_short='off', в test_fn_1_02 — пара в двойных кавычках); остальное не менять."
+    },
+    {
+      "path": "tests/registry/test_fn_2_03.py",
+      "how": "Удалить из словаря LIVE только пару 'brain_short': 'off' (в test_fn_2_02 — именованный аргумент brain_short='off', в test_fn_1_02 — пара в двойных кавычках); остальное не менять."
+    },
+    {
+      "path": "tests/registry/test_fn_2_04.py",
+      "how": "Удалить из словаря LIVE только пару 'brain_short': 'off' (в test_fn_2_02 — именованный аргумент brain_short='off', в test_fn_1_02 — пара в двойных кавычках); остальное не менять."
+    },
+    {
+      "path": "tests/registry/test_fn_2_05.py",
+      "how": "Удалить из словаря LIVE только пару 'brain_short': 'off' (в test_fn_2_02 — именованный аргумент brain_short='off', в test_fn_1_02 — пара в двойных кавычках); остальное не менять."
+    },
+    {
+      "path": "tests/registry/test_fn_2_06.py",
+      "how": "Удалить из словаря LIVE только пару 'brain_short': 'off' (в test_fn_2_02 — именованный аргумент brain_short='off', в test_fn_1_02 — пара в двойных кавычках); остальное не менять."
+    },
+    {
+      "path": "tests/registry/test_fn_2_07.py",
+      "how": "Удалить из словаря LIVE только пару 'brain_short': 'off' (в test_fn_2_02 — именованный аргумент brain_short='off', в test_fn_1_02 — пара в двойных кавычках); остальное не менять."
+    },
+    {
+      "path": "tests/registry/test_fn_2_08.py",
+      "how": "Удалить из словаря LIVE только пару 'brain_short': 'off' (в test_fn_2_02 — именованный аргумент brain_short='off', в test_fn_1_02 — пара в двойных кавычках); остальное не менять."
+    },
+    {
+      "path": "tests/registry/test_fn_2_11.py",
+      "how": "Удалить из словаря LIVE только пару 'brain_short': 'off' (в test_fn_2_02 — именованный аргумент brain_short='off', в test_fn_1_02 — пара в двойных кавычках); остальное не менять."
+    },
+    {
+      "path": "tests/registry/test_fn_2_12.py",
+      "how": "Удалить из словаря LIVE только пару 'brain_short': 'off' (в test_fn_2_02 — именованный аргумент brain_short='off', в test_fn_1_02 — пара в двойных кавычках); остальное не менять."
+    },
+    {
+      "path": "tests/registry/test_fn_2_13.py",
+      "how": "Удалить из словаря LIVE только пару 'brain_short': 'off' (в test_fn_2_02 — именованный аргумент brain_short='off', в test_fn_1_02 — пара в двойных кавычках); остальное не менять."
+    }
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 1,
+  "rejected_sig": "",
+  "status": "done",
+  "keep_green": [
+    "tests/test_h2_brain.py::test_a_prepared_job_uses_the_brain"
+  ],
+  "outcome": "row_closed"
 }

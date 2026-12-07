@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-H31-02.1.4",
- "source_row": "H31-02",
- "row_priority": "P0",
- "order": 34,
- "title": "Связать guard теста с причиной коротких звонков 07.11",
- "description": "Обновить guard tests/verify/route/test_v_U09.py (w5/V6 9e1e88aa) и r5/V6.md, чтобы guard ссылался на новый тест причины и не блокировал приёмку H31-02.",
- "details": "В guard-файле добавить запись приёмки: guard.add_acceptance('H31-02', 'tests/verify/route/test_v_U09.py::test_short_call_ready_false_reason_logged'). В r5/V6.md зафиксировать, что причина коротких звонков 07.11 теперь логируется и guard зелёный. Организационную часть строки (состояние открыто, U09) не менять; w5/V6 хеш не менять без необходимости.",
- "testStrategy": "tests/verify/route/test_v_U09.py::test_guard_h31_02_acceptance_present — красный до правки (нет записи приёмки), зелёный после (путь к тесту через :: присутствует, r5/V6.md обновлён).",
- "priority": "high",
- "dependencies": [
-  "3"
- ],
- "parent_task": "Добавить сбор причины ready=False в лог коротких звонков",
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-H31-02.1.4",
+  "source_row": "H31-02",
+  "row_priority": "P0",
+  "order": 34,
+  "title": "Связать guard теста с причиной коротких звонков 07.11",
+  "description": "Обновить guard tests/verify/route/test_v_U09.py (w5/V6 9e1e88aa) и r5/V6.md, чтобы guard ссылался на новый тест причины и не блокировал приёмку H31-02.",
+  "details": "В guard-файле добавить запись приёмки: guard.add_acceptance('H31-02', 'tests/verify/route/test_v_U09.py::test_short_call_ready_false_reason_logged'). В r5/V6.md зафиксировать, что причина коротких звонков 07.11 теперь логируется и guard зелёный. Организационную часть строки (состояние открыто, U09) не менять; w5/V6 хеш не менять без необходимости.",
+  "testStrategy": "tests/verify/route/test_v_U09.py::test_guard_h31_02_acceptance_present — красный до правки (нет записи приёмки), зелёный после (путь к тесту через :: присутствует, r5/V6.md обновлён).",
+  "priority": "high",
+  "dependencies": [
+    "3"
+  ],
+  "parent_task": "Добавить сбор причины ready=False в лог коротких звонков",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

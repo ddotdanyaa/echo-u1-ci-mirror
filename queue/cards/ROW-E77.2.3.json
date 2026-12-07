@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-E77.2.3",
- "source_row": "E77",
- "row_priority": "P1",
- "order": 72,
- "title": "Verify guard test flips green under SIMULATED with tempo on",
- "description": "Run the E77 guard test and confirm the measured wait is 2.0 s and the replay timestamp is >= the speech-onset timestamp.",
- "details": "Execute tests/verify/portion/test_v_E77.py::test_wait_is_2s_and_not_before_speech_onset under SIMULATED with tempo on. Before the fix it must be red (3.5 s wait and/or replay before speech onset); after subtasks 1-2 it must be green. Capture the measured wait and replay timestamp from the test output and confirm both assertions pass.",
- "testStrategy": "tests/verify/portion/test_v_E77.py::test_wait_is_2s_and_not_before_speech_onset — red before, green after: measured wait == 2.0 s and replay timestamp >= speech_onset timestamp.",
- "priority": "high",
- "dependencies": [
-  "1",
-  "2"
- ],
- "parent_task": "Reduce replay wait to 2.0 s and suppress replay before the user's speech onset",
- "origin": "task-master",
- "target": "claude/one",
- "status": "cancelled",
- "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге"
+  "card_id": "ROW-E77.2.3",
+  "source_row": "E77",
+  "row_priority": "P1",
+  "order": 72,
+  "title": "Verify guard test flips green under SIMULATED with tempo on",
+  "description": "Run the E77 guard test and confirm the measured wait is 2.0 s and the replay timestamp is >= the speech-onset timestamp.",
+  "details": "Execute tests/verify/portion/test_v_E77.py::test_wait_is_2s_and_not_before_speech_onset under SIMULATED with tempo on. Before the fix it must be red (3.5 s wait and/or replay before speech onset); after subtasks 1-2 it must be green. Capture the measured wait and replay timestamp from the test output and confirm both assertions pass.",
+  "testStrategy": "tests/verify/portion/test_v_E77.py::test_wait_is_2s_and_not_before_speech_onset — red before, green after: measured wait == 2.0 s and replay timestamp >= speech_onset timestamp.",
+  "priority": "high",
+  "dependencies": [
+    "1",
+    "2"
+  ],
+  "parent_task": "Reduce replay wait to 2.0 s and suppress replay before the user's speech onset",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге",
+  "outcome": "row_closed"
 }

@@ -1,19 +1,20 @@
 {
- "card_id": "ROW-E77.3.4",
- "source_row": "E77",
- "row_priority": "P1",
- "order": 72,
- "title": "Update report r5/V4.md so the E77 card is no longer red",
- "description": "Update отчёт r5/V4.md with the E77 evidence: tempo-on replay tail <=1.2 s, wait 2.0 s, speech-onset gate, closed guard test id, and the cloud run link.",
- "details": "Edit r5/V4.md to record: tempo-on replay tail <=1.2 s, replay wait 2.0 s, speech-onset gate active, the E77 guard test id now closed (green), and the w5/V4 cloud run link from subtask 3. Ensure the E77 card in the report flips from red to green. Do not implement the E54 node-13в decision; only note it as the next action.",
- "testStrategy": "tests/verify/portion/test_v_E77.py::test_guard_test_green_and_report_reconciled — red before: r5/V4.md lacks the E77 evidence and the E77 card is red; green after: the report contains the replay tail, wait, gate, closed guard test id, and cloud run link, and the E77 card is no longer red.",
- "priority": "medium",
- "dependencies": [
-  "3"
- ],
- "parent_task": "Pair prompt_tempo=ear (Ж2м) and reconcile the E77 guard test with cloud run and report r5/V4.md",
- "origin": "task-master",
- "target": "claude/one",
- "status": "cancelled",
- "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге"
+  "card_id": "ROW-E77.3.4",
+  "source_row": "E77",
+  "row_priority": "P1",
+  "order": 72,
+  "title": "Update report r5/V4.md so the E77 card is no longer red",
+  "description": "Update отчёт r5/V4.md with the E77 evidence: tempo-on replay tail <=1.2 s, wait 2.0 s, speech-onset gate, closed guard test id, and the cloud run link.",
+  "details": "Edit r5/V4.md to record: tempo-on replay tail <=1.2 s, replay wait 2.0 s, speech-onset gate active, the E77 guard test id now closed (green), and the w5/V4 cloud run link from subtask 3. Ensure the E77 card in the report flips from red to green. Do not implement the E54 node-13в decision; only note it as the next action.",
+  "testStrategy": "tests/verify/portion/test_v_E77.py::test_guard_test_green_and_report_reconciled — red before: r5/V4.md lacks the E77 evidence and the E77 card is red; green after: the report contains the replay tail, wait, gate, closed guard test id, and cloud run link, and the E77 card is no longer red.",
+  "priority": "medium",
+  "dependencies": [
+    "3"
+  ],
+  "parent_task": "Pair prompt_tempo=ear (Ж2м) and reconcile the E77 guard test with cloud run and report r5/V4.md",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге",
+  "outcome": "row_closed"
 }

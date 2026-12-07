@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-E46.2.2",
- "source_row": "E46",
- "row_priority": "P1",
- "order": 56,
- "title": "Реализовать порог FUSE_FAST_TEXT_THRESHOLD = BASE_THRESHOLD / 2 и восстановить предохранитель",
- "description": "Восстановить/реализовать предохранитель канала fast_text в текущем коде с порогом срабатывания вдвое меньше текущего (THRESHOLD/2), не конфликтуя с R8.",
- "details": "В найденных файлах echo_sync/ ввести константу FUSE_FAST_TEXT_THRESHOLD = BASE_THRESHOLD / 2 (псевдокод из описания задачи). Подключить предохранитель в точке взвода канала fast_text так, чтобы при кратком сбое он не выключал канал на весь звонок (проверить связку с логикой R8 из Task 1: канал жив после возврата сети). Убедиться, что при длительном сбое предохранитель всё же срабатывает за время ≤ BASE_THRESHOLD/2. Оставить ссылки владельца без изменений: ⟦OWNER_WORDS.md:N⟧.",
- "testStrategy": "tests/verify/route/test_v_E46.py::test_fast_text_fuse_twice_as_fast — до правки время срабатывания ≈ BASE_THRESHOLD (assert fails), после правки ≤ BASE_THRESHOLD/2 при том же сценарии сбоя.",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": "Ускорить предохранитель канала fast_text вдвое (R5) и сверить grep логов",
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-E46.2.2",
+  "source_row": "E46",
+  "row_priority": "P1",
+  "order": 56,
+  "title": "Реализовать порог FUSE_FAST_TEXT_THRESHOLD = BASE_THRESHOLD / 2 и восстановить предохранитель",
+  "description": "Восстановить/реализовать предохранитель канала fast_text в текущем коде с порогом срабатывания вдвое меньше текущего (THRESHOLD/2), не конфликтуя с R8.",
+  "details": "В найденных файлах echo_sync/ ввести константу FUSE_FAST_TEXT_THRESHOLD = BASE_THRESHOLD / 2 (псевдокод из описания задачи). Подключить предохранитель в точке взвода канала fast_text так, чтобы при кратком сбое он не выключал канал на весь звонок (проверить связку с логикой R8 из Task 1: канал жив после возврата сети). Убедиться, что при длительном сбое предохранитель всё же срабатывает за время ≤ BASE_THRESHOLD/2. Оставить ссылки владельца без изменений: ⟦OWNER_WORDS.md:N⟧.",
+  "testStrategy": "tests/verify/route/test_v_E46.py::test_fast_text_fuse_twice_as_fast — до правки время срабатывания ≈ BASE_THRESHOLD (assert fails), после правки ≤ BASE_THRESHOLD/2 при том же сценарии сбоя.",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": "Ускорить предохранитель канала fast_text вдвое (R5) и сверить grep логов",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

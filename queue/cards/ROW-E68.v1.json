@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-E68.v1",
- "source_row": "E68",
- "title": "E68: строка по готовому охранному тесту test_v_E68.py",
- "description": "Строка E68 целиком.",
- "details": "Тест строки - готовый tests/verify/answer/test_v_E68.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one 534274704626: прошло 0, упало 2 (AssertionError @ tests/verify/answer/test_v_E68.py:18). Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
- "testStrategy": "pytest tests/verify/answer/test_v_E68.py - все тесты файла зелёные, пропусков 0",
- "affected_tests": [
-  "tests/verify/answer/test_v_E68.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 10,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-E68.v1",
+  "source_row": "E68",
+  "title": "E68: строка по готовому охранному тесту test_v_E68.py",
+  "description": "Строка E68 целиком.",
+  "details": "Тест строки - готовый tests/verify/answer/test_v_E68.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one 534274704626: прошло 0, упало 2 (AssertionError @ tests/verify/answer/test_v_E68.py:18). Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+  "testStrategy": "pytest tests/verify/answer/test_v_E68.py - все тесты файла зелёные, пропусков 0",
+  "affected_tests": [
+    "tests/verify/answer/test_v_E68.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 10,
+  "rejected_sig": "",
+  "status": "done",
+  "outcome": "row_closed"
 }

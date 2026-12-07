@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-E73.1.4",
- "source_row": "E73",
- "row_priority": "P1",
- "order": 71,
- "title": "Пометить оба теста маркером pytest.mark.guard со ссылкой на ID-страж d593f6f8 и проверить красный/зелёный сценарий",
- "description": "Добавить маркер pytest.mark.guard и ссылку на ID-страж d593f6f8 к обоим тестам (test_replay_fifteenth_count_has_answer и test_volatile_data_still_not_found). Запустить локально оба теста: до правки первый КРАСНЫЙ, второй ЗЕЛЁНЫЙ; зафиксировать поведение как страж для закрытия карточки E73.",
- "details": "В test_v_E73.py: import pytest; @pytest.mark.guard(id='d593f6f8') над каждым тестом (или guard-страж с метаданными ссылки на d593f6f8). Финальный локальный прогон: pytest tests/verify/question/test_v_E73.py — до правки test_replay_fifteenth_count_has_answer FAIL, test_volatile_data_still_not_found PASS. Результат зафиксировать как ожидаемое красное состояние стража d593f6f8.",
- "testStrategy": "pytest tests/verify/question/test_v_E73.py -v — видны маркеры guard; до правки: 1 failed (fifteenth_count), 1 passed (volatile). После правки Task 2: оба passed.",
- "priority": "high",
- "dependencies": [
-  "2",
-  "3"
- ],
- "parent_task": "Настроить реплей-тест E73 на реальном ControlledMedia",
- "origin": "task-master",
- "target": "claude/one",
- "status": "cancelled",
- "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге"
+  "card_id": "ROW-E73.1.4",
+  "source_row": "E73",
+  "row_priority": "P1",
+  "order": 71,
+  "title": "Пометить оба теста маркером pytest.mark.guard со ссылкой на ID-страж d593f6f8 и проверить красный/зелёный сценарий",
+  "description": "Добавить маркер pytest.mark.guard и ссылку на ID-страж d593f6f8 к обоим тестам (test_replay_fifteenth_count_has_answer и test_volatile_data_still_not_found). Запустить локально оба теста: до правки первый КРАСНЫЙ, второй ЗЕЛЁНЫЙ; зафиксировать поведение как страж для закрытия карточки E73.",
+  "details": "В test_v_E73.py: import pytest; @pytest.mark.guard(id='d593f6f8') над каждым тестом (или guard-страж с метаданными ссылки на d593f6f8). Финальный локальный прогон: pytest tests/verify/question/test_v_E73.py — до правки test_replay_fifteenth_count_has_answer FAIL, test_volatile_data_still_not_found PASS. Результат зафиксировать как ожидаемое красное состояние стража d593f6f8.",
+  "testStrategy": "pytest tests/verify/question/test_v_E73.py -v — видны маркеры guard; до правки: 1 failed (fifteenth_count), 1 passed (volatile). После правки Task 2: оба passed.",
+  "priority": "high",
+  "dependencies": [
+    "2",
+    "3"
+  ],
+  "parent_task": "Настроить реплей-тест E73 на реальном ControlledMedia",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге",
+  "outcome": "row_closed"
 }

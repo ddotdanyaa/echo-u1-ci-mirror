@@ -1,19 +1,20 @@
 {
- "card_id": "ROW-E78.2.2",
- "source_row": "E78",
- "row_priority": "P1",
- "order": 73,
- "title": "Интегрировать вызов detect_voice_owner в ворота перед расчётом hold",
- "description": "Вставить вызов detect_voice_owner в логику ворот echo_sync/ перед расчётом hold: определить владельца текущего кадра и по нему принимать решение о запуске подсказки или сбросе hold, а не по отсутствию паузы.",
- "details": "В модуле ворот (echo_sync/gate.py или аналогичном) перед расчётом hold добавить: owner = detect_voice_owner(frame, history). Реализовать псевдокод: если owner == INTERLOCUTOR и first_hint_pending — вызывать start_hint_over_speech() (запускать первую подсказку по факту владения голосом, не дожидаясь паузы); elif owner == LISTENER — вызывать reset_hold(). Убедиться, что существующие константы FIRST_HOLD_SECONDS=8, ONSET_HOLD_MAX_S=1.0, near_voice=off остаются значениями по умолчанию. near_voice идёт тенью (w5-near) — только логировать, не включать в активный путь. Не трогать ControlledMedia API.",
- "testStrategy": "tests/verify/kind_b/test_v_E78.py::test_voice_owner_detection — до правки ворота не различают владельца и подсказка ждёт 30 с в монологе собеседника; после правки при owner==INTERLOCUTOR первая подсказка стартует по факту владения голосом без ожидания паузы.",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": "Реализовать различение говорящего в ухе (чей голос слышит ухо) в echo_sync/",
- "origin": "task-master",
- "target": "claude/one",
- "status": "cancelled",
- "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): у строки есть готовый охранный тест verify - работу делает карточка строки ROW-<строка>.v1"
+  "card_id": "ROW-E78.2.2",
+  "source_row": "E78",
+  "row_priority": "P1",
+  "order": 73,
+  "title": "Интегрировать вызов detect_voice_owner в ворота перед расчётом hold",
+  "description": "Вставить вызов detect_voice_owner в логику ворот echo_sync/ перед расчётом hold: определить владельца текущего кадра и по нему принимать решение о запуске подсказки или сбросе hold, а не по отсутствию паузы.",
+  "details": "В модуле ворот (echo_sync/gate.py или аналогичном) перед расчётом hold добавить: owner = detect_voice_owner(frame, history). Реализовать псевдокод: если owner == INTERLOCUTOR и first_hint_pending — вызывать start_hint_over_speech() (запускать первую подсказку по факту владения голосом, не дожидаясь паузы); elif owner == LISTENER — вызывать reset_hold(). Убедиться, что существующие константы FIRST_HOLD_SECONDS=8, ONSET_HOLD_MAX_S=1.0, near_voice=off остаются значениями по умолчанию. near_voice идёт тенью (w5-near) — только логировать, не включать в активный путь. Не трогать ControlledMedia API.",
+  "testStrategy": "tests/verify/kind_b/test_v_E78.py::test_voice_owner_detection — до правки ворота не различают владельца и подсказка ждёт 30 с в монологе собеседника; после правки при owner==INTERLOCUTOR первая подсказка стартует по факту владения голосом без ожидания паузы.",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": "Реализовать различение говорящего в ухе (чей голос слышит ухо) в echo_sync/",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): у строки есть готовый охранный тест verify - работу делает карточка строки ROW-<строка>.v1",
+  "outcome": "row_closed"
 }

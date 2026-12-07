@@ -1,19 +1,20 @@
 {
- "card_id": "ROW-U07.3.2",
- "source_row": "U07",
- "row_priority": "",
- "order": 112,
- "title": "Implement test_file_written_on_stand acceptance test (red-before behavior)",
- "description": "Add the single acceptance test named test_file_written_on_stand that sets up the stand, enables pcm_record='on', triggers a call through the controlled_host/call_audio path, and asserts that a PCM file is present in the stand output directory after the call. The test must fail (red) before tasks 1-2 are merged — e.g. FileNotFoundError or an assertion on a missing file.",
- "details": "In tests/test_u07_stand_pcm.py define def test_file_written_on_stand(...): use the stand setup fixture, set pcm_record='on' on the call_audio/controlled_host config, trigger one call via the controlled_host/call_audio path, then assert os.path.exists(stand_pcm_path(call_id)) is True. Before the flag and stand wiring exist the stand_pcm_path file is absent so the assertion fails (red); after tasks 1-2 the file is written and the assertion passes (green). Do not resolve ⟦OWNER_WORDS.md:N⟧ references — keep them as plain links in any comments.",
- "testStrategy": "Run pytest tests/test_u07_stand_pcm.py::test_file_written_on_stand before tasks 1-2 are merged and confirm it fails with FileNotFoundError or an assertion error on the missing PCM file (red).",
- "priority": "medium",
- "dependencies": [
-  "1"
- ],
- "parent_task": "Add acceptance test proving the file is written on the stand",
- "origin": "task-master",
- "target": "claude/one",
- "status": "cancelled",
- "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге"
+  "card_id": "ROW-U07.3.2",
+  "source_row": "U07",
+  "row_priority": "",
+  "order": 112,
+  "title": "Implement test_file_written_on_stand acceptance test (red-before behavior)",
+  "description": "Add the single acceptance test named test_file_written_on_stand that sets up the stand, enables pcm_record='on', triggers a call through the controlled_host/call_audio path, and asserts that a PCM file is present in the stand output directory after the call. The test must fail (red) before tasks 1-2 are merged — e.g. FileNotFoundError or an assertion on a missing file.",
+  "details": "In tests/test_u07_stand_pcm.py define def test_file_written_on_stand(...): use the stand setup fixture, set pcm_record='on' on the call_audio/controlled_host config, trigger one call via the controlled_host/call_audio path, then assert os.path.exists(stand_pcm_path(call_id)) is True. Before the flag and stand wiring exist the stand_pcm_path file is absent so the assertion fails (red); after tasks 1-2 the file is written and the assertion passes (green). Do not resolve ⟦OWNER_WORDS.md:N⟧ references — keep them as plain links in any comments.",
+  "testStrategy": "Run pytest tests/test_u07_stand_pcm.py::test_file_written_on_stand before tasks 1-2 are merged and confirm it fails with FileNotFoundError or an assertion error on the missing PCM file (red).",
+  "priority": "medium",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": "Add acceptance test proving the file is written on the stand",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге",
+  "outcome": "row_closed"
 }

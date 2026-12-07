@@ -1,19 +1,20 @@
 {
- "card_id": "ROW-H31-07.3",
- "source_row": "H31-07",
- "row_priority": "P2",
- "order": 104,
- "title": "Promote test sentinel and validate regression scenarios c05 and c06 step 12",
- "description": "Remove xfail marker from tests/verify/question/test_v_H31_07.py and ensure all continuation tests are green.",
- "details": "Update tests/verify/question/test_v_H31_07.py to remove strict xfail annotation, verify cursor progression across conversational flows c05 and c06 step 12, and ensure no regressions in R4 / H31-06 related continuation logic.",
- "testStrategy": "Execute pytest -v tests/verify/question/test_v_H31_07.py verifying it transitions from xfail/red to completely passing (green).",
- "priority": "medium",
- "dependencies": [
-  "2"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "cancelled",
- "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге"
+  "card_id": "ROW-H31-07.3",
+  "source_row": "H31-07",
+  "row_priority": "P2",
+  "order": 104,
+  "title": "Promote test sentinel and validate regression scenarios c05 and c06 step 12",
+  "description": "Remove xfail marker from tests/verify/question/test_v_H31_07.py and ensure all continuation tests are green.",
+  "details": "Update tests/verify/question/test_v_H31_07.py to remove strict xfail annotation, verify cursor progression across conversational flows c05 and c06 step 12, and ensure no regressions in R4 / H31-06 related continuation logic.",
+  "testStrategy": "Execute pytest -v tests/verify/question/test_v_H31_07.py verifying it transitions from xfail/red to completely passing (green).",
+  "priority": "medium",
+  "dependencies": [
+    "2"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге",
+  "outcome": "row_closed"
 }

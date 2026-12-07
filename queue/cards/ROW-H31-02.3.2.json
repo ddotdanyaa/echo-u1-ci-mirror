@@ -1,19 +1,20 @@
 {
- "card_id": "ROW-H31-02.3.2",
- "source_row": "H31-02",
- "row_priority": "P0",
- "order": 34,
- "title": "Добавить acceptance-запись H31-02 со ссылкой на тест причины",
- "description": "В guard-файле добавить строку приёмки для H31-02, ссылающуюся на test_short_call_ready_false_reason_logged через синтаксис с ::.",
- "details": "Выполнить псевдокод: guard = load_guard('tests/verify/route/test_v_U09.py'); guard.add_acceptance('H31-02', 'tests/verify/route/test_v_U09.py::test_short_call_ready_false_reason_logged'); save_guard(guard). Не менять w5/V6 хеш без необходимости — только добавить строку приёмки. Сохранить файл, убедиться что формат записи совпадает с существующими (путь::имя_теста).",
- "testStrategy": "tests/verify/route/test_v_U09.py::test_guard_h31_02_acceptance_present — до правки красный (нет записи), после правки зелёный (запись с :: присутствует). Дополнительно grep 'H31-02' и '::test_short_call_ready_false_reason_logged' в файле.",
- "priority": "medium",
- "dependencies": [
-  "1"
- ],
- "parent_task": "Связать guard теста с причиной коротких звонков 07.11",
- "origin": "task-master",
- "target": "claude/one",
- "status": "cancelled",
- "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге"
+  "card_id": "ROW-H31-02.3.2",
+  "source_row": "H31-02",
+  "row_priority": "P0",
+  "order": 34,
+  "title": "Добавить acceptance-запись H31-02 со ссылкой на тест причины",
+  "description": "В guard-файле добавить строку приёмки для H31-02, ссылающуюся на test_short_call_ready_false_reason_logged через синтаксис с ::.",
+  "details": "Выполнить псевдокод: guard = load_guard('tests/verify/route/test_v_U09.py'); guard.add_acceptance('H31-02', 'tests/verify/route/test_v_U09.py::test_short_call_ready_false_reason_logged'); save_guard(guard). Не менять w5/V6 хеш без необходимости — только добавить строку приёмки. Сохранить файл, убедиться что формат записи совпадает с существующими (путь::имя_теста).",
+  "testStrategy": "tests/verify/route/test_v_U09.py::test_guard_h31_02_acceptance_present — до правки красный (нет записи), после правки зелёный (запись с :: присутствует). Дополнительно grep 'H31-02' и '::test_short_call_ready_false_reason_logged' в файле.",
+  "priority": "medium",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": "Связать guard теста с причиной коротких звонков 07.11",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге",
+  "outcome": "row_closed"
 }

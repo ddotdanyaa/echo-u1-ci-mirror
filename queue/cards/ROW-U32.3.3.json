@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-U32.3.3",
- "source_row": "U32",
- "row_priority": "",
- "order": 130,
- "title": "Реализовать правило эскалации: нет явной модели — escalation=coordinator, не Fable",
- "description": "В точке маршрутизации добавить проверку: если у исполнителя модель не задана явно и не находится в ROLE_MODEL по роли — НЕ подставлять Fable, а пометить обращение escalation=coordinator, отправить координатору (Fable) и записать причину в журнал.",
- "details": "В найденной на шаге 1 точке маршрутизации реализовать псевдокод: model = explicit_model(job.owner) or ROLE_MODEL.get(job.role); если model is None — return escalate(job, to=coordinator, reason=\"model_not_explicit\"), иначе assign(job, model=model). Обращение не уходит на Fable как модель исполнителя; координатор (Fable) получает его только как эскалация с пометкой escalation=coordinator. В журнал пишется причина «модель не задана». Глобальный лимит сессий/агентов и разбивку «56%/80%» не трогать.",
- "testStrategy": "tests/echo_sync/test_controlled_media_routing.py::test_no_explicit_model_escalates_not_fable — до правки красный (ночной исполнитель без явной модели получает Fable), после правки зелёный (тот же фикстур-исполнитель получает escalation=coordinator, в журнале причина model_not_explicit, assigned_model != Fable).",
- "priority": "medium",
- "dependencies": [
-  "1",
-  "2"
- ],
- "parent_task": "Правило эскалации модели в ControlledMedia и его тест",
- "origin": "task-master",
- "target": "claude/one",
- "status": "cancelled",
- "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге"
+  "card_id": "ROW-U32.3.3",
+  "source_row": "U32",
+  "row_priority": "",
+  "order": 130,
+  "title": "Реализовать правило эскалации: нет явной модели — escalation=coordinator, не Fable",
+  "description": "В точке маршрутизации добавить проверку: если у исполнителя модель не задана явно и не находится в ROLE_MODEL по роли — НЕ подставлять Fable, а пометить обращение escalation=coordinator, отправить координатору (Fable) и записать причину в журнал.",
+  "details": "В найденной на шаге 1 точке маршрутизации реализовать псевдокод: model = explicit_model(job.owner) or ROLE_MODEL.get(job.role); если model is None — return escalate(job, to=coordinator, reason=\"model_not_explicit\"), иначе assign(job, model=model). Обращение не уходит на Fable как модель исполнителя; координатор (Fable) получает его только как эскалация с пометкой escalation=coordinator. В журнал пишется причина «модель не задана». Глобальный лимит сессий/агентов и разбивку «56%/80%» не трогать.",
+  "testStrategy": "tests/echo_sync/test_controlled_media_routing.py::test_no_explicit_model_escalates_not_fable — до правки красный (ночной исполнитель без явной модели получает Fable), после правки зелёный (тот же фикстур-исполнитель получает escalation=coordinator, в журнале причина model_not_explicit, assigned_model != Fable).",
+  "priority": "medium",
+  "dependencies": [
+    "1",
+    "2"
+  ],
+  "parent_task": "Правило эскалации модели в ControlledMedia и его тест",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге",
+  "outcome": "row_closed"
 }

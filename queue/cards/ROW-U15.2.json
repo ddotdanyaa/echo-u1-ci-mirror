@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-U15.2",
- "source_row": "U15",
- "row_priority": "",
- "order": 117,
- "title": "Wire judge_order first-match and JUDGE_RULES table into the runtime path behind off/shadow flags",
- "description": "Connect the existing JUDGE_RULES table (made earlier per sync17.11) and the first-match judge_order to the live accept path, keeping flags default off/shadow, and measure analyze() count under first-match to close the open residual.",
- "details": "1) Load JUDGE_RULES from package K (r5/K.md — no changes there) into the judge at startup; do not modify K.md. 2) Bind judge_order (first-match) as the evaluation order in judge(); ensure rule evaluation stops at first match. 3) Expose flag ECHO_JUDGE_FIRST_MATCH (default off/shadow) so the stand can flip without deploy. 4) Instrument analyze(): increment a counter on each call under first-match; emit the count in the journal line for the run (closes 'число analyze() под first-match не измерено'). 5) Keep the old path reachable under flag off so the 42-journal сверка can be re-run for diff. Pseudo-code:\n\nJUDGE_RULES = load_rules('r5/K.md')  # read-only\n\ndef analyze(ctx):\n    metrics.analyze_calls += 1\n    return legacy_analyze(ctx)\n\ndef accept(ctx, ready_answer):\n    if flag('ECHO_JUDGE_FIRST_MATCH') == 'on':\n        return judge_single_decision(ctx, ready_answer)\n    return legacy_accept(ctx, ready_answer)  # off/shadow\n\n6) Verify package K is untouched (hash check).",
- "testStrategy": "pytest::tests/test_judge_order_first_match.py::test_first_match_stops_at_first_rule — craft two overlapping rules where rule 1 matches; assert rule 2 is not evaluated (spy on rule.matches). pytest::tests/test_analyze_count.py::test_analyze_count_emitted_under_first_match — run a fixed dev-corpus slice with flag on; assert journal contains analyze_calls count > 0 and equals the manual count (red before instrumentation: count missing/None; green after: present and correct). pytest::tests/test_package_k_untouched.py::test_k_md_hash_unchanged — assert sha256 of r5/K.md equals the recorded baseline hash.",
- "priority": "medium",
- "dependencies": [
-  "1"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-U15.2",
+  "source_row": "U15",
+  "row_priority": "",
+  "order": 117,
+  "title": "Wire judge_order first-match and JUDGE_RULES table into the runtime path behind off/shadow flags",
+  "description": "Connect the existing JUDGE_RULES table (made earlier per sync17.11) and the first-match judge_order to the live accept path, keeping flags default off/shadow, and measure analyze() count under first-match to close the open residual.",
+  "details": "1) Load JUDGE_RULES from package K (r5/K.md — no changes there) into the judge at startup; do not modify K.md. 2) Bind judge_order (first-match) as the evaluation order in judge(); ensure rule evaluation stops at first match. 3) Expose flag ECHO_JUDGE_FIRST_MATCH (default off/shadow) so the stand can flip without deploy. 4) Instrument analyze(): increment a counter on each call under first-match; emit the count in the journal line for the run (closes 'число analyze() под first-match не измерено'). 5) Keep the old path reachable under flag off so the 42-journal сверка can be re-run for diff. Pseudo-code:\n\nJUDGE_RULES = load_rules('r5/K.md')  # read-only\n\ndef analyze(ctx):\n    metrics.analyze_calls += 1\n    return legacy_analyze(ctx)\n\ndef accept(ctx, ready_answer):\n    if flag('ECHO_JUDGE_FIRST_MATCH') == 'on':\n        return judge_single_decision(ctx, ready_answer)\n    return legacy_accept(ctx, ready_answer)  # off/shadow\n\n6) Verify package K is untouched (hash check).",
+  "testStrategy": "pytest::tests/test_judge_order_first_match.py::test_first_match_stops_at_first_rule — craft two overlapping rules where rule 1 matches; assert rule 2 is not evaluated (spy on rule.matches). pytest::tests/test_analyze_count.py::test_analyze_count_emitted_under_first_match — run a fixed dev-corpus slice with flag on; assert journal contains analyze_calls count > 0 and equals the manual count (red before instrumentation: count missing/None; green after: present and correct). pytest::tests/test_package_k_untouched.py::test_k_md_hash_unchanged — assert sha256 of r5/K.md equals the recorded baseline hash.",
+  "priority": "medium",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

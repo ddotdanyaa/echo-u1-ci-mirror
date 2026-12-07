@@ -16,6 +16,7 @@
   "parent_task": "Implement PCM recording flag (pcm_record) in call_audio module",
   "origin": "task-master",
   "target": "claude/one",
-  "status": "deferred",
-  "triage": "exhausted"
+  "status": "done",
+  "triage": "exhausted",
+  "outcome": "row_closed"
 }

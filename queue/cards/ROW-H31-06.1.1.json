@@ -12,6 +12,7 @@
   "parent_task": "Make scene d06 green without a row in the table",
   "origin": "task-master",
   "target": "claude/one",
-  "status": "deferred",
-  "triage": "exhausted"
+  "status": "done",
+  "triage": "exhausted",
+  "outcome": "row_closed"
 }

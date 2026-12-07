@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-U138.v1",
- "source_row": "U138",
- "title": "U138: строка по готовому охранному тесту test_v_U138.py",
- "description": "Строка U138 целиком.",
- "details": "Тест строки - готовый tests/verify/memory/test_v_U138.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one d3721b33d2de: прошло 0, упало 3 (AssertionError @ tests/verify/memory/test_v_U138.py:32). Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
- "testStrategy": "pytest tests/verify/memory/test_v_U138.py - все тесты файла зелёные, пропусков 0",
- "affected_tests": [
-  "tests/verify/memory/test_v_U138.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 1,
- "rejected_sig": "",
- "status": "cancelled"
+  "card_id": "ROW-U138.v1",
+  "source_row": "U138",
+  "title": "U138: строка по готовому охранному тесту test_v_U138.py",
+  "description": "Строка U138 целиком.",
+  "details": "Тест строки - готовый tests/verify/memory/test_v_U138.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one d3721b33d2de: прошло 0, упало 3 (AssertionError @ tests/verify/memory/test_v_U138.py:32). Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+  "testStrategy": "pytest tests/verify/memory/test_v_U138.py - все тесты файла зелёные, пропусков 0",
+  "affected_tests": [
+    "tests/verify/memory/test_v_U138.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 1,
+  "rejected_sig": "",
+  "status": "done",
+  "outcome": "row_closed"
 }

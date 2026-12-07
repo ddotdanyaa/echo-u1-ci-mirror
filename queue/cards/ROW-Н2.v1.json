@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-Н2.v1",
- "source_row": "Н2",
- "title": "Н2: строка по готовому охранному тесту test_v_N2.py",
- "description": "Строка Н2 целиком.",
- "details": "Тест строки - готовый tests/verify/answer/test_v_N2.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one d3721b33d2de он уже зелёный (прошло 3): правка кода не нужна, в PR уходит сам охранный тест с китом, чтобы строка закрылась коммитом с тестом.",
- "testStrategy": "pytest tests/verify/answer/test_v_N2.py - все тесты файла зелёные, пропусков 0",
- "affected_tests": [
-  "tests/verify/answer/test_v_N2.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 2,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-Н2.v1",
+  "source_row": "Н2",
+  "title": "Н2: строка по готовому охранному тесту test_v_N2.py",
+  "description": "Строка Н2 целиком.",
+  "details": "Тест строки - готовый tests/verify/answer/test_v_N2.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one d3721b33d2de он уже зелёный (прошло 3): правка кода не нужна, в PR уходит сам охранный тест с китом, чтобы строка закрылась коммитом с тестом.",
+  "testStrategy": "pytest tests/verify/answer/test_v_N2.py - все тесты файла зелёные, пропусков 0",
+  "affected_tests": [
+    "tests/verify/answer/test_v_N2.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 2,
+  "rejected_sig": "",
+  "status": "done",
+  "outcome": "row_closed"
 }

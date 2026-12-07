@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-E29.1.v1",
- "source_row": "E29.1",
- "title": "E29.1: строка по готовому охранному тесту test_v_E29_1.py",
- "description": "Строка E29.1 целиком.",
- "details": "Тест строки - готовый tests/verify/kind_b/test_v_E29_1.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one 534274704626: прошло 14, упало 16 (AttributeError @ tests/verify/kind_b/test_v_E29_1.py:39). Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
- "testStrategy": "pytest tests/verify/kind_b/test_v_E29_1.py - все тесты файла зелёные, пропусков 0",
- "affected_tests": [
-  "tests/verify/kind_b/test_v_E29_1.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 7,
- "rejected_sig": "",
- "status": "cancelled"
+  "card_id": "ROW-E29.1.v1",
+  "source_row": "E29.1",
+  "title": "E29.1: строка по готовому охранному тесту test_v_E29_1.py",
+  "description": "Строка E29.1 целиком.",
+  "details": "Тест строки - готовый tests/verify/kind_b/test_v_E29_1.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one 534274704626: прошло 14, упало 16 (AttributeError @ tests/verify/kind_b/test_v_E29_1.py:39). Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+  "testStrategy": "pytest tests/verify/kind_b/test_v_E29_1.py - все тесты файла зелёные, пропусков 0",
+  "affected_tests": [
+    "tests/verify/kind_b/test_v_E29_1.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 7,
+  "rejected_sig": "",
+  "status": "done",
+  "outcome": "row_closed"
 }

@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-E11.1.3",
- "source_row": "E11",
- "row_priority": "P1",
- "order": 40,
- "title": "Add E11 late-repeat-vs-new-question scenario to E35 replays at node 9р including post-H2",
- "description": "Wire the E11 late-repeat-vs-new-question scenario into the E35 replay set at node 9р, and cover the currently unknown post-H2 behavior. Add a replay case where a late old-answer repeat followed by a new question at node 9р asserts the new question is deferred not dropped, plus a second case asserting the deferred question survives the H2 transition.",
- "details": "Find the E35 replay configuration (replay harness in tests/verify/question/ or echo_sync/replays) and the node labelled 9р. Add replay('E35_node_9p'): send(old_answer_repeat, late=True) then send(new_question); assert deferred queue contains the new question and it is not dropped. Add replay('E35_node_9p_post_H2'): after the H2 event, assert the deferred question survives the H2 transition and is still surfaced. Do not modify the matrix-path rule.",
- "testStrategy": "tests/verify/question/test_v_E11.py::test_e35_replay_node_9p (red before: node 9р drops the new question; green after) and test_e35_replay_post_H2 (red before: post-H2 state loses the deferred question; green after).",
- "priority": "high",
- "dependencies": [
-  "2"
- ],
- "parent_task": "Implement priority rule for late repeat of old answer vs new question in dialogue handling",
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-E11.1.3",
+  "source_row": "E11",
+  "row_priority": "P1",
+  "order": 40,
+  "title": "Add E11 late-repeat-vs-new-question scenario to E35 replays at node 9р including post-H2",
+  "description": "Wire the E11 late-repeat-vs-new-question scenario into the E35 replay set at node 9р, and cover the currently unknown post-H2 behavior. Add a replay case where a late old-answer repeat followed by a new question at node 9р asserts the new question is deferred not dropped, plus a second case asserting the deferred question survives the H2 transition.",
+  "details": "Find the E35 replay configuration (replay harness in tests/verify/question/ or echo_sync/replays) and the node labelled 9р. Add replay('E35_node_9p'): send(old_answer_repeat, late=True) then send(new_question); assert deferred queue contains the new question and it is not dropped. Add replay('E35_node_9p_post_H2'): after the H2 event, assert the deferred question survives the H2 transition and is still surfaced. Do not modify the matrix-path rule.",
+  "testStrategy": "tests/verify/question/test_v_E11.py::test_e35_replay_node_9p (red before: node 9р drops the new question; green after) and test_e35_replay_post_H2 (red before: post-H2 state loses the deferred question; green after).",
+  "priority": "high",
+  "dependencies": [
+    "2"
+  ],
+  "parent_task": "Implement priority rule for late repeat of old answer vs new question in dialogue handling",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

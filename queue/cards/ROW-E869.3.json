@@ -1,19 +1,20 @@
 {
- "card_id": "ROW-E869.3",
- "source_row": "E869",
- "row_priority": "P0",
- "order": 19,
- "title": "Regression-lock the E869 behaviour and verify no collateral across the g3 matrix",
- "description": "Add a dedicated acceptance test that encodes the owner's 'готово, когда' (tests/test_g3_matrix.py::test_dev, scene liquid, after E85.s2 rollback) and run the full g3 matrix to prove no other scene regressed.",
- "details": "1. Add tests/test_g3_matrix.py::test_e869_liquid_term_silence as a thin wrapper around the owner's acceptance: load roots/out/c2076.json scene liquid, feed 'коэффициент текущей ликвидности', assert ECHO produces no answer plan and no speech output.\n2. Add the negative control in the same test: feed 'текущий курс' (bare volatile word, not the stable term) and assert a plan IS built — proving the word 'текущий' alone is still a volatility signal and only the full term is exempt.\n3. Run the full matrix: pytest tests/test_g3_matrix.py -v and confirm the liquid scene is now 62/64 or better and no other scene dropped below its previous pass count (compare against the baseline captured in Task 1).\n4. Add a property-style check in echo_sync/tests/test_stable_terms.py::test_no_token_substring_false_positive: for every term in STABLE_TERMS, assert that no individual token of that term (e.g. 'текущий') alone causes route_need to return None when the full term is not matched.\n5. Pseudo-code for the acceptance test:\n   def test_e869_liquid_term_silence():\n       ctx = load_fixture('tests/fixtures/c2076_liquid.json')\n       assert route_need('коэффициент текущей ликвидности', ctx) is None\n       assert echo_speak('коэффициент текущей ликвидности', ctx) == ''\n       assert route_need('текущий курс', ctx) is not None\n6. Update the row evidence: mark E869 done with the test paths tests/test_g3_matrix.py::test_e869_liquid_term_silence and echo_sync/tests/test_stable_terms.py::test_no_token_substring_false_positive.",
- "testStrategy": "tests/test_g3_matrix.py::test_e869_liquid_term_silence — RED before Task 2 (ECHO answers for the term), GREEN after (silence + negative control still plans). echo_sync/tests/test_stable_terms.py::test_no_token_substring_false_positive — RED before Task 2 (token 'текущий' inside the term suppresses plan incorrectly), GREEN after (only exact full-term match suppresses). Full `pytest tests/test_g3_matrix.py` must show no scene below its Task-1 baseline.",
- "priority": "medium",
- "dependencies": [
-  "2"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "cancelled",
- "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): тест карточки нет ни в claude/one, ни в verify (card:no_independent_test)"
+  "card_id": "ROW-E869.3",
+  "source_row": "E869",
+  "row_priority": "P0",
+  "order": 19,
+  "title": "Regression-lock the E869 behaviour and verify no collateral across the g3 matrix",
+  "description": "Add a dedicated acceptance test that encodes the owner's 'готово, когда' (tests/test_g3_matrix.py::test_dev, scene liquid, after E85.s2 rollback) and run the full g3 matrix to prove no other scene regressed.",
+  "details": "1. Add tests/test_g3_matrix.py::test_e869_liquid_term_silence as a thin wrapper around the owner's acceptance: load roots/out/c2076.json scene liquid, feed 'коэффициент текущей ликвидности', assert ECHO produces no answer plan and no speech output.\n2. Add the negative control in the same test: feed 'текущий курс' (bare volatile word, not the stable term) and assert a plan IS built — proving the word 'текущий' alone is still a volatility signal and only the full term is exempt.\n3. Run the full matrix: pytest tests/test_g3_matrix.py -v and confirm the liquid scene is now 62/64 or better and no other scene dropped below its previous pass count (compare against the baseline captured in Task 1).\n4. Add a property-style check in echo_sync/tests/test_stable_terms.py::test_no_token_substring_false_positive: for every term in STABLE_TERMS, assert that no individual token of that term (e.g. 'текущий') alone causes route_need to return None when the full term is not matched.\n5. Pseudo-code for the acceptance test:\n   def test_e869_liquid_term_silence():\n       ctx = load_fixture('tests/fixtures/c2076_liquid.json')\n       assert route_need('коэффициент текущей ликвидности', ctx) is None\n       assert echo_speak('коэффициент текущей ликвидности', ctx) == ''\n       assert route_need('текущий курс', ctx) is not None\n6. Update the row evidence: mark E869 done with the test paths tests/test_g3_matrix.py::test_e869_liquid_term_silence and echo_sync/tests/test_stable_terms.py::test_no_token_substring_false_positive.",
+  "testStrategy": "tests/test_g3_matrix.py::test_e869_liquid_term_silence — RED before Task 2 (ECHO answers for the term), GREEN after (silence + negative control still plans). echo_sync/tests/test_stable_terms.py::test_no_token_substring_false_positive — RED before Task 2 (token 'текущий' inside the term suppresses plan incorrectly), GREEN after (only exact full-term match suppresses). Full `pytest tests/test_g3_matrix.py` must show no scene below its Task-1 baseline.",
+  "priority": "medium",
+  "dependencies": [
+    "2"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): тест карточки нет ни в claude/one, ни в verify (card:no_independent_test)",
+  "outcome": "row_closed"
 }

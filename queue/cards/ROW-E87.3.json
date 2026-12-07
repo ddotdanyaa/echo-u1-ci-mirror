@@ -1,19 +1,20 @@
 {
- "card_id": "ROW-E87.3",
- "source_row": "E87",
- "row_priority": "P1",
- "order": 78,
- "title": "Verify guard test, sync17.11 closure, and E87 commit reconciliation in cloud run",
- "description": "Close the administrative/evidence loop: the sync17.11 guard test was внесено (test-guard, ID not closed) and is waiting for the cloud run; there is no confirming 'E87:' commit or it is not reconciled. Red = card. Confirm the fix commit is labelled 'E87:', reconcile the guard test ID, and ensure the cloud run (w5/V2 1dd420bc, base d593f6f8) goes green. Q w6 forecast is red (Q, R fast_text) with no code change — verify the forecast flips only due to the E87 code change, not a status edit.",
- "details": "1. Locate the guard test committed in d593f6f8 and its unclosed ID; reconcile it against the E87 row (BACKLOG_ECHO.md:1278). 2. Ensure the corrective commit message starts with 'E87:' per the evidence rule; if absent, amend/re-commit with that prefix. 3. Trigger/observe the cloud run for `cloud/a2-same-question` (w5/V2 1dd420bc) and confirm the guard test transitions red → green. 4. Confirm the seam with H7 in M1: H7 п.2 softened `refusal()`, E87 tightens it — assert the tightened refusal (numbers/«не» exact) is what the cloud run exercises, and that the one-table-both-directions rule holds. 5. Update r5/V2.md with the green evidence; do not change Q w6 forecast by hand — it must reflect the code change. 6. Close the sync17.11 guard-test ID only after the cloud run is green.",
- "testStrategy": "tests/verify/question/test_v_E87.py::test_guard_id_reconciled_and_cloud_green — asserts (a) a commit beginning with 'E87:' exists and is the one that makes test_v_E87 green, (b) the guard-test ID from d593f6f8 is closed in the same task (not left внесено), (c) the cloud run report for cloud/a2-same-question shows 0 red on the E87 contrast set. Red before: no 'E87:' commit found or guard ID still open. Green after: commit present, ID closed, cloud run green.",
- "priority": "medium",
- "dependencies": [
-  "1",
-  "2"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-E87.3",
+  "source_row": "E87",
+  "row_priority": "P1",
+  "order": 78,
+  "title": "Verify guard test, sync17.11 closure, and E87 commit reconciliation in cloud run",
+  "description": "Close the administrative/evidence loop: the sync17.11 guard test was внесено (test-guard, ID not closed) and is waiting for the cloud run; there is no confirming 'E87:' commit or it is not reconciled. Red = card. Confirm the fix commit is labelled 'E87:', reconcile the guard test ID, and ensure the cloud run (w5/V2 1dd420bc, base d593f6f8) goes green. Q w6 forecast is red (Q, R fast_text) with no code change — verify the forecast flips only due to the E87 code change, not a status edit.",
+  "details": "1. Locate the guard test committed in d593f6f8 and its unclosed ID; reconcile it against the E87 row (BACKLOG_ECHO.md:1278). 2. Ensure the corrective commit message starts with 'E87:' per the evidence rule; if absent, amend/re-commit with that prefix. 3. Trigger/observe the cloud run for `cloud/a2-same-question` (w5/V2 1dd420bc) and confirm the guard test transitions red → green. 4. Confirm the seam with H7 in M1: H7 п.2 softened `refusal()`, E87 tightens it — assert the tightened refusal (numbers/«не» exact) is what the cloud run exercises, and that the one-table-both-directions rule holds. 5. Update r5/V2.md with the green evidence; do not change Q w6 forecast by hand — it must reflect the code change. 6. Close the sync17.11 guard-test ID only after the cloud run is green.",
+  "testStrategy": "tests/verify/question/test_v_E87.py::test_guard_id_reconciled_and_cloud_green — asserts (a) a commit beginning with 'E87:' exists and is the one that makes test_v_E87 green, (b) the guard-test ID from d593f6f8 is closed in the same task (not left внесено), (c) the cloud run report for cloud/a2-same-question shows 0 red on the E87 contrast set. Red before: no 'E87:' commit found or guard ID still open. Green after: commit present, ID closed, cloud run green.",
+  "priority": "medium",
+  "dependencies": [
+    "1",
+    "2"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

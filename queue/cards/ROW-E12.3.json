@@ -1,19 +1,20 @@
 {
- "card_id": "ROW-E12.3",
- "source_row": "E12",
- "row_priority": "P1",
- "order": 41,
- "title": "Перемер ACK в узле 16 и соседние фразы реплеем; зафиксировать решение владельца по timer_policy",
- "description": "Выполнить кодовую часть «следующего действия» строки ROW-E12: A4 перемер в узле 16 (n1 c14: верно 10 / неверно 4 / неизв. 1 из 15), соседние фразы реплеем A1-Р, и зафиксировать решение владельца по отказу с причиной timer_policy.py:165 «no drop» (DEF-ACK-20) в w6/K e321a060 — тест принятого поведения вместо strict xfail.",
- "details": "1. A4: добавить скрипт echo_sync/remeasure_node16.py — прогоняет 15 примеров узла 16, печатает таблицу верно/неверно/неизв. (ожидание 10/4/1) и повторы PASS (ожидание 11/21); пишет результат в artifacts/E12_node16.json.\n2. A1-Р: echo_sync/replay_neighbor_phrases.py — реплей соседних фраз через ControlledMedia, сравнивает ACK-классификацию до/после правки (должно стать: ложные 0, пропущенные раздельно).\n3. timer_policy.py:165 — заменить комментарий-маркер DEF-ACK-20 на явное решение владельца: «no drop» принят, подозрительный final пишется own_voice_suspect; удалить остаток strict xfail в w6/K (e321a060), оставить тест принятого поведения tests/verify/kind_b/test_v_E12.py::test_no_drop_accepts_suspect_final.\n4. Телефон и решение владельца (r6/K.md, r6/CRITIC_K.md п.4) — организационная часть, кодовой задачи не создаёт; ссылки оставлены как есть: ⟨OWNER_WORDS.md:N⟧.\nПсевдокод remeasure:\n  for sample in node16(15):\n    r = classify(replay(sample))\n    counts[r.label] += 1\n  assert counts == {TRUE:10, FALSE:4, UNKNOWN:1}\n  write_json(artifacts/E12_node16.json, counts)",
- "testStrategy": "tests/verify/kind_b/test_v_E12.py::test_node16_remeasure_counts — до правки красный: remeasure_node16.py отсутствует или даёт {TRUE:8, FALSE:6, UNKNOWN:1} (повторы PASS 9/21); после зелёный: 10/4/1 и PASS 11/21, файл artifacts/E12_node16.json создан. tests/verify/kind_b/test_v_E12.py::test_no_drop_accepts_suspect_final — до правки красный: strict xfail в w6/K падает на принятом подозрительном final (own_voice_suspect не пишется); после зелёный: final принят, own_voice_suspect записан, тест принятого поведения проходит. tests/verify/kind_b/test_v_E12.py::test_neighbor_phrases_replay_zero_false_ack — до правки красный: реплей соседних фраз A1-Р даёт >=1 ложный ACK; после зелёный: 0 ложных, пропущенные учтены раздельно.",
- "priority": "medium",
- "dependencies": [
-  "1",
-  "2"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-E12.3",
+  "source_row": "E12",
+  "row_priority": "P1",
+  "order": 41,
+  "title": "Перемер ACK в узле 16 и соседние фразы реплеем; зафиксировать решение владельца по timer_policy",
+  "description": "Выполнить кодовую часть «следующего действия» строки ROW-E12: A4 перемер в узле 16 (n1 c14: верно 10 / неверно 4 / неизв. 1 из 15), соседние фразы реплеем A1-Р, и зафиксировать решение владельца по отказу с причиной timer_policy.py:165 «no drop» (DEF-ACK-20) в w6/K e321a060 — тест принятого поведения вместо strict xfail.",
+  "details": "1. A4: добавить скрипт echo_sync/remeasure_node16.py — прогоняет 15 примеров узла 16, печатает таблицу верно/неверно/неизв. (ожидание 10/4/1) и повторы PASS (ожидание 11/21); пишет результат в artifacts/E12_node16.json.\n2. A1-Р: echo_sync/replay_neighbor_phrases.py — реплей соседних фраз через ControlledMedia, сравнивает ACK-классификацию до/после правки (должно стать: ложные 0, пропущенные раздельно).\n3. timer_policy.py:165 — заменить комментарий-маркер DEF-ACK-20 на явное решение владельца: «no drop» принят, подозрительный final пишется own_voice_suspect; удалить остаток strict xfail в w6/K (e321a060), оставить тест принятого поведения tests/verify/kind_b/test_v_E12.py::test_no_drop_accepts_suspect_final.\n4. Телефон и решение владельца (r6/K.md, r6/CRITIC_K.md п.4) — организационная часть, кодовой задачи не создаёт; ссылки оставлены как есть: ⟨OWNER_WORDS.md:N⟧.\nПсевдокод remeasure:\n  for sample in node16(15):\n    r = classify(replay(sample))\n    counts[r.label] += 1\n  assert counts == {TRUE:10, FALSE:4, UNKNOWN:1}\n  write_json(artifacts/E12_node16.json, counts)",
+  "testStrategy": "tests/verify/kind_b/test_v_E12.py::test_node16_remeasure_counts — до правки красный: remeasure_node16.py отсутствует или даёт {TRUE:8, FALSE:6, UNKNOWN:1} (повторы PASS 9/21); после зелёный: 10/4/1 и PASS 11/21, файл artifacts/E12_node16.json создан. tests/verify/kind_b/test_v_E12.py::test_no_drop_accepts_suspect_final — до правки красный: strict xfail в w6/K падает на принятом подозрительном final (own_voice_suspect не пишется); после зелёный: final принят, own_voice_suspect записан, тест принятого поведения проходит. tests/verify/kind_b/test_v_E12.py::test_neighbor_phrases_replay_zero_false_ack — до правки красный: реплей соседних фраз A1-Р даёт >=1 ложный ACK; после зелёный: 0 ложных, пропущенные учтены раздельно.",
+  "priority": "medium",
+  "dependencies": [
+    "1",
+    "2"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

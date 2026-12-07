@@ -1,25 +1,26 @@
 {
- "card_id": "ROW-U235.v1",
- "source_row": "U235",
- "title": "U235: часовой тик пишет настоящую запись и сверяет план с непустой КАРТА_ПРОБЛЕМ",
- "description": "В echo_sync/engine.py PR 102 и 104 оставили заглушки: write_tick(rec) - голое pass, КАРТА_ПРОБЛЕМ = {}, load_plan не читает план, запись тика без полей схемы U235.2. Нужно: каждый вызов on_tick(hour) дописывает одну строку JSON в журнал тиков; запись следует схеме (timestamp, chat_id, hour_progress, efficiency_note, repeated_classes, speedup_proposal, checked_classes); карта проблем содержит классы R37, R38, R39.",
- "details": "РЕШЕНИЕ (координатор по П2: как удобнее пользователю и как работает соседняя механика). ФАЙЛ: только echo_sync/engine.py, блок между КАРТА_ПРОБЛЕМ и class EchoEngine. 1) Заменить КАРТА_ПРОБЛЕМ = {} словарём-литералом: 'R37': {'kind': 'complaint', 'old_error': 'агент не дождался ответа и оборвал вопрос на 19-й секунде', 'variants': ['агент не дождался ответа и оборвал вопрос на двадцатой секунде']}, 'R38': {'kind': 'complaint', 'old_error': 'повтор фразы после паузы собеседника'}, 'R39': {'kind': 'complaint', 'old_error': 'перебил собеседника на полуслове'}. 2) Добавить атрибут модуля TICK_LOG = Path.home() / '.echo_sync' / 'ticks.jsonl' (Path уже импортирован в engine.py; новых имён окружения и ключей в settings.DEFAULTS не заводить); путь читается в момент вызова write_tick (тест подменяет engine.TICK_LOG). 3) write_tick(rec): создать родительскую папку, дописать в TICK_LOG одну строку json.dumps(rec, ensure_ascii=False) + '\\n' в utf-8 (режим 'a'); сбой записи не пробрасывать наружу, а писать в logger. 4) on_tick(hour): запись rec содержит ВСЕ прежние ключи (progress, repeated_classes, repeats, proposal, checked_classes, timestamp, note, repeat_found - их читает tests/test_card_row_u235_3.py) и новые: chat_id (plan['chat']), hour_progress (строка: час, число строк плана, число найденных повторов), efficiency_note (строка: что проверено и вывод), speedup_proposal (то же значение, что proposal; одно из 'быстрее', 'больше агентов', 'экономнее', 'нет'). checked_classes = scan_all_classes(КАРТА_ПРОБЛЕМ, sorted(КАРТА_ПРОБЛЕМ)) - то есть все классы карты, не зашитый кортеж. При пустых повторах note = 'повторов нет'. 5) НЕ импортировать echo_sync.tick_record: карточка ROW-H31-10.v2 удаляет этот модуль как не читаемый. Не заводить второй путь тика и новых состояний. Красный на claude/one 533d32419e5a: прогон verify-rows 47686716757 (assert на поведение, не ошибка сборки).",
- "testStrategy": "pytest tests/verify/misc/test_v_U235.py tests/test_card_row_u235_3.py - все тесты этих файлов зелёные, пропусков 0",
- "affected_tests": [
-  "tests/verify/misc/test_v_U235.py",
-  "tests/test_card_row_u235_3.py"
- ],
- "old_tests": [],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 1,
- "rejected_sig": "",
- "status": "ready",
- "affected_files": [
-  "echo_sync/engine.py"
- ]
+  "card_id": "ROW-U235.v1",
+  "source_row": "U235",
+  "title": "U235: часовой тик пишет настоящую запись и сверяет план с непустой КАРТА_ПРОБЛЕМ",
+  "description": "В echo_sync/engine.py PR 102 и 104 оставили заглушки: write_tick(rec) - голое pass, КАРТА_ПРОБЛЕМ = {}, load_plan не читает план, запись тика без полей схемы U235.2. Нужно: каждый вызов on_tick(hour) дописывает одну строку JSON в журнал тиков; запись следует схеме (timestamp, chat_id, hour_progress, efficiency_note, repeated_classes, speedup_proposal, checked_classes); карта проблем содержит классы R37, R38, R39.",
+  "details": "РЕШЕНИЕ (координатор по П2: как удобнее пользователю и как работает соседняя механика). ФАЙЛ: только echo_sync/engine.py, блок между КАРТА_ПРОБЛЕМ и class EchoEngine. 1) Заменить КАРТА_ПРОБЛЕМ = {} словарём-литералом: 'R37': {'kind': 'complaint', 'old_error': 'агент не дождался ответа и оборвал вопрос на 19-й секунде', 'variants': ['агент не дождался ответа и оборвал вопрос на двадцатой секунде']}, 'R38': {'kind': 'complaint', 'old_error': 'повтор фразы после паузы собеседника'}, 'R39': {'kind': 'complaint', 'old_error': 'перебил собеседника на полуслове'}. 2) Добавить атрибут модуля TICK_LOG = Path.home() / '.echo_sync' / 'ticks.jsonl' (Path уже импортирован в engine.py; новых имён окружения и ключей в settings.DEFAULTS не заводить); путь читается в момент вызова write_tick (тест подменяет engine.TICK_LOG). 3) write_tick(rec): создать родительскую папку, дописать в TICK_LOG одну строку json.dumps(rec, ensure_ascii=False) + '\\n' в utf-8 (режим 'a'); сбой записи не пробрасывать наружу, а писать в logger. 4) on_tick(hour): запись rec содержит ВСЕ прежние ключи (progress, repeated_classes, repeats, proposal, checked_classes, timestamp, note, repeat_found - их читает tests/test_card_row_u235_3.py) и новые: chat_id (plan['chat']), hour_progress (строка: час, число строк плана, число найденных повторов), efficiency_note (строка: что проверено и вывод), speedup_proposal (то же значение, что proposal; одно из 'быстрее', 'больше агентов', 'экономнее', 'нет'). checked_classes = scan_all_classes(КАРТА_ПРОБЛЕМ, sorted(КАРТА_ПРОБЛЕМ)) - то есть все классы карты, не зашитый кортеж. При пустых повторах note = 'повторов нет'. 5) НЕ импортировать echo_sync.tick_record: карточка ROW-H31-10.v2 удаляет этот модуль как не читаемый. Не заводить второй путь тика и новых состояний. Красный на claude/one 533d32419e5a: прогон verify-rows 47686716757 (assert на поведение, не ошибка сборки).",
+  "testStrategy": "pytest tests/verify/misc/test_v_U235.py tests/test_card_row_u235_3.py - все тесты этих файлов зелёные, пропусков 0",
+  "affected_tests": [
+    "tests/verify/misc/test_v_U235.py",
+    "tests/test_card_row_u235_3.py"
+  ],
+  "old_tests": [],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 1,
+  "rejected_sig": "",
+  "status": "done",
+  "affected_files": [
+    "echo_sync/engine.py"
+  ],
+  "outcome": "row_closed"
 }

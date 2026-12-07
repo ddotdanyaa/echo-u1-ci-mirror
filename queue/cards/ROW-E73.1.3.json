@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-E73.1.3",
- "source_row": "E73",
- "row_priority": "P1",
- "order": 71,
- "title": "Написать тест test_volatile_data_still_not_found: изменчивые данные («сейчас» в предисловии) по-прежнему дают «Не нашёл»",
- "description": "Реализовать тест, который через настоящий ControlledMedia подаёт вход с изменчивыми данными («сейчас» в предисловии) и утверждает, что результат содержит «Не нашёл», сохраняя прежнее поведение. Тест должен быть ЗЕЛЁНЫМ и до, и после правки.",
- "details": "def test_volatile_data_still_not_found(): media = ControlledMedia(); out = media.replay('сейчас в предисловии'); assert 'Не нашёл' in out. Убедиться, что тест не зависит от правки чтения суждений: изменчивые данные продолжают давать отказ «Не нашёл» (volatile-путь не сломан).",
- "testStrategy": "pytest tests/verify/question/test_v_E73.py::test_volatile_data_still_not_found — PASS до правки и PASS после правки (поведение не изменилось).",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": "Настроить реплей-тест E73 на реальном ControlledMedia",
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-E73.1.3",
+  "source_row": "E73",
+  "row_priority": "P1",
+  "order": 71,
+  "title": "Написать тест test_volatile_data_still_not_found: изменчивые данные («сейчас» в предисловии) по-прежнему дают «Не нашёл»",
+  "description": "Реализовать тест, который через настоящий ControlledMedia подаёт вход с изменчивыми данными («сейчас» в предисловии) и утверждает, что результат содержит «Не нашёл», сохраняя прежнее поведение. Тест должен быть ЗЕЛЁНЫМ и до, и после правки.",
+  "details": "def test_volatile_data_still_not_found(): media = ControlledMedia(); out = media.replay('сейчас в предисловии'); assert 'Не нашёл' in out. Убедиться, что тест не зависит от правки чтения суждений: изменчивые данные продолжают давать отказ «Не нашёл» (volatile-путь не сломан).",
+  "testStrategy": "pytest tests/verify/question/test_v_E73.py::test_volatile_data_still_not_found — PASS до правки и PASS после правки (поведение не изменилось).",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": "Настроить реплей-тест E73 на реальном ControlledMedia",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

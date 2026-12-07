@@ -1,19 +1,20 @@
 {
- "card_id": "ROW-E78.3.2",
- "source_row": "E78",
- "row_priority": "P1",
- "order": 73,
- "title": "Ограничить ожидание слушателя: 2,5 с при tempo off, старт по владельцу при tempo on",
- "description": "Изменить логику ворот так, чтобы при выключенном tempo предел ожидания слушателя в монологе собеседника был 2,5 с (ONSET_HOLD_MAX_S), а при включённом tempo первая подсказка не ждала до 30 с, а стартовала по владельцу голоса из задачи 2.",
- "details": "В модуле ворот echo_sync/gate.py заменить условие ожидания первой подсказки: при tempo off — жёсткий тайм-аут ONSET_HOLD_MAX_S = 2.5 с вместо 30 с; при tempo on — триггер старта = detect_voice_owner(frame) == INTERLOCUTOR (из voice_owner.py задачи 2), а не отсутствие паузы. Не менять константы FIRST_HOLD_SECONDS и поведение последующих подсказок. Активный аудиопуть не трогать до решения владельца и телефона.",
- "testStrategy": "tests/verify/kind_b/test_v_E78.py::test_scene_E78_limits_and_shadow — красный до правки (слушатель ждёт до 30 с в монологе), зелёный после (предел 2.5 с при tempo off; старт по владельцу при tempo on).",
- "priority": "medium",
- "dependencies": [
-  "1"
- ],
- "parent_task": "Сцена решения и ограничение ожидания слушателя (2,5 с / 30 с) с тенью near_voice",
- "origin": "task-master",
- "target": "claude/one",
- "status": "cancelled",
- "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): у строки есть готовый охранный тест verify - работу делает карточка строки ROW-<строка>.v1"
+  "card_id": "ROW-E78.3.2",
+  "source_row": "E78",
+  "row_priority": "P1",
+  "order": 73,
+  "title": "Ограничить ожидание слушателя: 2,5 с при tempo off, старт по владельцу при tempo on",
+  "description": "Изменить логику ворот так, чтобы при выключенном tempo предел ожидания слушателя в монологе собеседника был 2,5 с (ONSET_HOLD_MAX_S), а при включённом tempo первая подсказка не ждала до 30 с, а стартовала по владельцу голоса из задачи 2.",
+  "details": "В модуле ворот echo_sync/gate.py заменить условие ожидания первой подсказки: при tempo off — жёсткий тайм-аут ONSET_HOLD_MAX_S = 2.5 с вместо 30 с; при tempo on — триггер старта = detect_voice_owner(frame) == INTERLOCUTOR (из voice_owner.py задачи 2), а не отсутствие паузы. Не менять константы FIRST_HOLD_SECONDS и поведение последующих подсказок. Активный аудиопуть не трогать до решения владельца и телефона.",
+  "testStrategy": "tests/verify/kind_b/test_v_E78.py::test_scene_E78_limits_and_shadow — красный до правки (слушатель ждёт до 30 с в монологе), зелёный после (предел 2.5 с при tempo off; старт по владельцу при tempo on).",
+  "priority": "medium",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": "Сцена решения и ограничение ожидания слушателя (2,5 с / 30 с) с тенью near_voice",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): у строки есть готовый охранный тест verify - работу делает карточка строки ROW-<строка>.v1",
+  "outcome": "row_closed"
 }

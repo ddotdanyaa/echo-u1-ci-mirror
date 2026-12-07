@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-E53.1.2",
- "source_row": "E53",
- "row_priority": "P1",
- "order": 59,
- "title": "Wire real ControlledMedia instance into the test harness",
- "description": "Modify test_v_E53.py so test_v_E53_portion_after_causal_ack constructs a real ControlledMedia instance with production config, wired to the portion/act path, not a mock or stub.",
- "details": "Implement the test body per the pseudo-code: cm = ControlledMedia(...) with production config; result = cm.send_next_portion_after_causal_ack(); assert result is not None (placeholder assertion that fails until Task 2 lands the real measure). Ensure no production logic is changed — only the test file.",
- "testStrategy": "Run pytest tests/verify/portion/test_v_E53.py::test_v_E53_portion_after_causal_ack — expect RED (errors or fails assertion) because the real measure is not yet implemented.",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": "Implement real ControlledMedia-backed test harness for tests/verify/portion/test_v_E53.py",
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-E53.1.2",
+  "source_row": "E53",
+  "row_priority": "P1",
+  "order": 59,
+  "title": "Wire real ControlledMedia instance into the test harness",
+  "description": "Modify test_v_E53.py so test_v_E53_portion_after_causal_ack constructs a real ControlledMedia instance with production config, wired to the portion/act path, not a mock or stub.",
+  "details": "Implement the test body per the pseudo-code: cm = ControlledMedia(...) with production config; result = cm.send_next_portion_after_causal_ack(); assert result is not None (placeholder assertion that fails until Task 2 lands the real measure). Ensure no production logic is changed — only the test file.",
+  "testStrategy": "Run pytest tests/verify/portion/test_v_E53.py::test_v_E53_portion_after_causal_ack — expect RED (errors or fails assertion) because the real measure is not yet implemented.",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": "Implement real ControlledMedia-backed test harness for tests/verify/portion/test_v_E53.py",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

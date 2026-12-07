@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-W03.2",
- "source_row": "W03",
- "row_priority": "P0",
- "order": 17,
- "title": "Enforce owner call always goes through the controlled path (controlled_host.py w3-integ hook)",
- "description": "Guarantee that the owner's call (звонок владельца) always traverses the managed media path: hook into `controlled_host.py` item 14 `w3-integ`, with fallback to A1 handling at item 15 if the path is not reached; verify A8-И (node 17) before deploy. The 05.11 run summary already records `controlled_media_enabled` on before trials (pre.), so the hook must assert that flag is set before any media is placed.",
- "details": "1) In `controlled_host.py`, at the `w3-integ` hook point (п.14), insert `assert_controlled_media_on()` that reads the runtime flag `controlled_media_enabled` (from the process fingerprint env, not from a stale file) and raises `ControlledPathNotActive` if false.\n2) At п.15, if A1 (media placement) did not reach the controlled path, route through the fallback `route_via_controlled_host()` so the call cannot proceed unmanaged.\n3) Add pre-deploy gate `check_a8i(node=17)` that queries node 17 state and blocks deploy on failure.\n4) Emit a stage fact 'owner_call_path=controlled' with verify link in the report.\nPseudo-code:\n  def w3_integ(ctx):\n      if not ctx.flag('controlled_media_enabled'):\n          raise ControlledPathNotActive('owner call would bypass controlled path')\n      place_media(ctx)\n  def a1_fallback(ctx):\n      if not ctx.reached('controlled'):\n          return route_via_controlled_host(ctx)\n      return ctx\n  def pre_deploy_gate():n      if not check_a8i(node=17):\n          abort_deploy('A8-И node 17 not satisfied')",
- "testStrategy": "pytest::tests/test_controlled_path.py::test_owner_call_never_uncontrolled — two cases: (a) `controlled_media_enabled=False` -> calling w3_integ raises ControlledPathNotActive and no media is placed; (b) A1 misses the controlled path -> a1_fallback returns a route whose host is controlled_host (assert route.host == 'controlled_host'). Red before: call proceeds with flag off / fallback returns unmanaged route. Green after: both assertions pass and the report fact 'owner_call_path=controlled' is present.",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-W03.2",
+  "source_row": "W03",
+  "row_priority": "P0",
+  "order": 17,
+  "title": "Enforce owner call always goes through the controlled path (controlled_host.py w3-integ hook)",
+  "description": "Guarantee that the owner's call (звонок владельца) always traverses the managed media path: hook into `controlled_host.py` item 14 `w3-integ`, with fallback to A1 handling at item 15 if the path is not reached; verify A8-И (node 17) before deploy. The 05.11 run summary already records `controlled_media_enabled` on before trials (pre.), so the hook must assert that flag is set before any media is placed.",
+  "details": "1) In `controlled_host.py`, at the `w3-integ` hook point (п.14), insert `assert_controlled_media_on()` that reads the runtime flag `controlled_media_enabled` (from the process fingerprint env, not from a stale file) and raises `ControlledPathNotActive` if false.\n2) At п.15, if A1 (media placement) did not reach the controlled path, route through the fallback `route_via_controlled_host()` so the call cannot proceed unmanaged.\n3) Add pre-deploy gate `check_a8i(node=17)` that queries node 17 state and blocks deploy on failure.\n4) Emit a stage fact 'owner_call_path=controlled' with verify link in the report.\nPseudo-code:\n  def w3_integ(ctx):\n      if not ctx.flag('controlled_media_enabled'):\n          raise ControlledPathNotActive('owner call would bypass controlled path')\n      place_media(ctx)\n  def a1_fallback(ctx):\n      if not ctx.reached('controlled'):\n          return route_via_controlled_host(ctx)\n      return ctx\n  def pre_deploy_gate():n      if not check_a8i(node=17):\n          abort_deploy('A8-И node 17 not satisfied')",
+  "testStrategy": "pytest::tests/test_controlled_path.py::test_owner_call_never_uncontrolled — two cases: (a) `controlled_media_enabled=False` -> calling w3_integ raises ControlledPathNotActive and no media is placed; (b) A1 misses the controlled path -> a1_fallback returns a route whose host is controlled_host (assert route.host == 'controlled_host'). Red before: call proceeds with flag off / fallback returns unmanaged route. Green after: both assertions pass and the report fact 'owner_call_path=controlled' is present.",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

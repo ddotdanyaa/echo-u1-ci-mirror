@@ -14,6 +14,7 @@
   "parent_task": null,
   "origin": "task-master",
   "target": "claude/one",
-  "status": "deferred",
-  "triage": "no_test"
+  "status": "done",
+  "triage": "no_test",
+  "outcome": "row_closed"
 }

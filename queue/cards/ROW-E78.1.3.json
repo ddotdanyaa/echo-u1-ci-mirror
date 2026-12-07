@@ -1,19 +1,20 @@
 {
- "card_id": "ROW-E78.1.3",
- "source_row": "E78",
- "row_priority": "P1",
- "order": 73,
- "title": "Добавить утверждения о поведении подсказок при непрерывной речи и монологе",
- "description": "Добавить в тест четыре сценария поведения: первая подсказка ждёт до 30 с и играет поверх речи; последующие держатся 1,0 с и играют поверх; при выключенном tempo предел 2,5 с; в монологе собеседника слушатель не получает подсказку до 30 с.",
- "details": "Реализовать цикл for case in [first_hold, subsequent_hold, tempo_off, monologue]: run scenario(echo_sync, ControlledMedia); assert hint_delay(case) == expected; assert hint_plays_over_speech(case) == True. Сценарии используют ControlledMedia для подачи непрерывной речи собеседника без пауз и проверяют задержки и факт наложения подсказки поверх речи. Логику ворот не менять.",
- "testStrategy": "tests/verify/kind_b/test_v_E78.py::test_today_gate_behavior — красный до правки (тест отсутствует или падает на неопределённых константах), зелёный после (все четыре сценария проходят с зафиксированными значениями 8 с / 1,0 с / off).",
- "priority": "high",
- "dependencies": [
-  "1",
-  "2"
- ],
- "parent_task": "Документировать текущее поведение ворот (FIRST_HOLD_SECONDS, ONSET_HOLD_MAX_S, near_voice off)",
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-E78.1.3",
+  "source_row": "E78",
+  "row_priority": "P1",
+  "order": 73,
+  "title": "Добавить утверждения о поведении подсказок при непрерывной речи и монологе",
+  "description": "Добавить в тест четыре сценария поведения: первая подсказка ждёт до 30 с и играет поверх речи; последующие держатся 1,0 с и играют поверх; при выключенном tempo предел 2,5 с; в монологе собеседника слушатель не получает подсказку до 30 с.",
+  "details": "Реализовать цикл for case in [first_hold, subsequent_hold, tempo_off, monologue]: run scenario(echo_sync, ControlledMedia); assert hint_delay(case) == expected; assert hint_plays_over_speech(case) == True. Сценарии используют ControlledMedia для подачи непрерывной речи собеседника без пауз и проверяют задержки и факт наложения подсказки поверх речи. Логику ворот не менять.",
+  "testStrategy": "tests/verify/kind_b/test_v_E78.py::test_today_gate_behavior — красный до правки (тест отсутствует или падает на неопределённых константах), зелёный после (все четыре сценария проходят с зафиксированными значениями 8 с / 1,0 с / off).",
+  "priority": "high",
+  "dependencies": [
+    "1",
+    "2"
+  ],
+  "parent_task": "Документировать текущее поведение ворот (FIRST_HOLD_SECONDS, ONSET_HOLD_MAX_S, near_voice off)",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

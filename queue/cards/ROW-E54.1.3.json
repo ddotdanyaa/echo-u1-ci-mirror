@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-E54.1.3",
- "source_row": "E54",
- "row_priority": "P1",
- "order": 60,
- "title": "Assert 20:34 order path timing and non-audible tail before onset",
- "description": "On the 20:34 order path, assert portion_return_at >= speech_onset + 0.14 s and that the returned tail is not audible before onset, verifying the E54 timing fix end-to-end through real ControlledMedia.",
- "details": "Drive the 20:34 order path with a live-mode profile and a 15-s comma-cut replay (Р-05). Capture portion_return_at and the audible tail timestamp. Assert portion_return_at >= speech_onset + 0.14 s. Assert tail_audible_at >= speech_onset (tail never heard before onset). Assert 2.0 <= (hint_fires_at - stumble_detected_at) <= 3.0. Use the existing test_v_E54.py driver; do not add new public API surface.",
- "testStrategy": "tests/verify/portion/test_v_E54.py::test_hint_arrives_2_to_3_seconds_not_before_speech — red before fix (fires ~6 s or before onset), green after: assert fires_at >= onset and 2.0 <= fires_at - stumble_at <= 3.0 plus tail-not-before-onset assertion.",
- "priority": "high",
- "dependencies": [
-  "2"
- ],
- "parent_task": "Fix prompt timing in echo_sync so hint fires at ~2–3 s and not before user speech",
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-E54.1.3",
+  "source_row": "E54",
+  "row_priority": "P1",
+  "order": 60,
+  "title": "Assert 20:34 order path timing and non-audible tail before onset",
+  "description": "On the 20:34 order path, assert portion_return_at >= speech_onset + 0.14 s and that the returned tail is not audible before onset, verifying the E54 timing fix end-to-end through real ControlledMedia.",
+  "details": "Drive the 20:34 order path with a live-mode profile and a 15-s comma-cut replay (Р-05). Capture portion_return_at and the audible tail timestamp. Assert portion_return_at >= speech_onset + 0.14 s. Assert tail_audible_at >= speech_onset (tail never heard before onset). Assert 2.0 <= (hint_fires_at - stumble_detected_at) <= 3.0. Use the existing test_v_E54.py driver; do not add new public API surface.",
+  "testStrategy": "tests/verify/portion/test_v_E54.py::test_hint_arrives_2_to_3_seconds_not_before_speech — red before fix (fires ~6 s or before onset), green after: assert fires_at >= onset and 2.0 <= fires_at - stumble_at <= 3.0 plus tail-not-before-onset assertion.",
+  "priority": "high",
+  "dependencies": [
+    "2"
+  ],
+  "parent_task": "Fix prompt timing in echo_sync so hint fires at ~2–3 s and not before user speech",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

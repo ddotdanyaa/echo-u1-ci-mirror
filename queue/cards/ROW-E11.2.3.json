@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-E11.2.3",
- "source_row": "E11",
- "row_priority": "P1",
- "order": 40,
- "title": "Add E35_node_9p_post_H2 replay: deferred question survives H2",
- "description": "Add a second replay case exercising the state immediately after an H2 event at node 9р, asserting the deferred question survives the H2 transition and is still queued.",
- "details": "Implement replay('E35_node_9p_post_H2'): trigger(H2); assert deferred_question_still_queued(). Reuse the same node 9р harness wiring from subtask 1 and the deferred-question setup from subtask 2. Preserve owner-word literal links ⟦OWNER_WORDS.md:N⟧ in the metadata comments where they appear in the source row. Register the case as test_e35_replay_post_H2 in tests/verify/question/test_v_E11.py.",
- "testStrategy": "tests/verify/question/test_v_E11.py::test_e35_replay_post_H2 — red before (post-H2 state loses the deferred question, assert on queued contents fails); green after the H2 transition preserves the deferred question.",
- "priority": "medium",
- "dependencies": [
-  "1",
-  "2"
- ],
- "parent_task": "Add E11 scenario to E35 replays (node 9р) and verify post-H2 behavior",
- "origin": "task-master",
- "target": "claude/one",
- "status": "cancelled",
- "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): у строки есть готовый охранный тест verify - работу делает карточка строки ROW-<строка>.v1"
+  "card_id": "ROW-E11.2.3",
+  "source_row": "E11",
+  "row_priority": "P1",
+  "order": 40,
+  "title": "Add E35_node_9p_post_H2 replay: deferred question survives H2",
+  "description": "Add a second replay case exercising the state immediately after an H2 event at node 9р, asserting the deferred question survives the H2 transition and is still queued.",
+  "details": "Implement replay('E35_node_9p_post_H2'): trigger(H2); assert deferred_question_still_queued(). Reuse the same node 9р harness wiring from subtask 1 and the deferred-question setup from subtask 2. Preserve owner-word literal links ⟦OWNER_WORDS.md:N⟧ in the metadata comments where they appear in the source row. Register the case as test_e35_replay_post_H2 in tests/verify/question/test_v_E11.py.",
+  "testStrategy": "tests/verify/question/test_v_E11.py::test_e35_replay_post_H2 — red before (post-H2 state loses the deferred question, assert on queued contents fails); green after the H2 transition preserves the deferred question.",
+  "priority": "medium",
+  "dependencies": [
+    "1",
+    "2"
+  ],
+  "parent_task": "Add E11 scenario to E35 replays (node 9р) and verify post-H2 behavior",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): у строки есть готовый охранный тест verify - работу делает карточка строки ROW-<строка>.v1",
+  "outcome": "row_closed"
 }

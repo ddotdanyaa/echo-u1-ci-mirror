@@ -14,6 +14,7 @@
   "parent_task": "Persist 'приведите пример' -> original question link in history tail storage",
   "origin": "task-master",
   "target": "claude/one",
-  "status": "deferred",
-  "triage": "exhausted"
+  "status": "done",
+  "triage": "exhausted",
+  "outcome": "row_closed"
 }

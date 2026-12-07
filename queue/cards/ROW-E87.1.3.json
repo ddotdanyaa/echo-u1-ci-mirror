@@ -1,19 +1,20 @@
 {
- "card_id": "ROW-E87.1.3",
- "source_row": "E87.1",
- "row_priority": "P1",
- "order": 89,
- "title": "Evaluate and document remaining 4 contrasts of table A2",
- "description": "The row states the other 4 contrasts of table A2 are unevaluated (unknown). Add tests that pin each of the 4 contrasts so their pass/fail state is known, and record results in r6/Q.md without changing matching logic beyond task 1-2 fixes.",
- "details": "1. Enumerate the 4 remaining contrasts from table A2 (not the из/от/с vs в/до/на/к one already covered). 2. For each, add a case to tests/verify/question/test_v_E87_1.py asserting same_meaning's expected strict result (per 'No fuzzy semantic equivalence'). 3. Run locally; record observed outcomes in r6/Q.md under the E87.1 section. 4. Do not weaken the strict rule to make contrasts pass — the test pins behaviour, the doc records status. Pseudo-code: for contrast in A2_CONTRASTS: assert same_meaning(contrast.a, contrast.b, allow_handoff=False) is False.",
- "testStrategy": "tests/verify/question/test_v_E87_1.py::test_table_A2_remaining_four_contrasts — red before (unevaluated/missing cases), green after (4 cases present and asserting strict False).",
- "priority": "medium",
- "dependencies": [
-  "1",
-  "2"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-E87.1.3",
+  "source_row": "E87.1",
+  "row_priority": "P1",
+  "order": 89,
+  "title": "Evaluate and document remaining 4 contrasts of table A2",
+  "description": "The row states the other 4 contrasts of table A2 are unevaluated (unknown). Add tests that pin each of the 4 contrasts so their pass/fail state is known, and record results in r6/Q.md without changing matching logic beyond task 1-2 fixes.",
+  "details": "1. Enumerate the 4 remaining contrasts from table A2 (not the из/от/с vs в/до/на/к one already covered). 2. For each, add a case to tests/verify/question/test_v_E87_1.py asserting same_meaning's expected strict result (per 'No fuzzy semantic equivalence'). 3. Run locally; record observed outcomes in r6/Q.md under the E87.1 section. 4. Do not weaken the strict rule to make contrasts pass — the test pins behaviour, the doc records status. Pseudo-code: for contrast in A2_CONTRASTS: assert same_meaning(contrast.a, contrast.b, allow_handoff=False) is False.",
+  "testStrategy": "tests/verify/question/test_v_E87_1.py::test_table_A2_remaining_four_contrasts — red before (unevaluated/missing cases), green after (4 cases present and asserting strict False).",
+  "priority": "medium",
+  "dependencies": [
+    "1",
+    "2"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

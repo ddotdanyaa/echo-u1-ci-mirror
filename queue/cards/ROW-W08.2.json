@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-W08.2",
- "source_row": "W08",
- "row_priority": "P2",
- "order": 100,
- "title": "Сверить список 14 «не использовано» и 12 «отложено» из A05 §3–4 и зафиксировать таблицу исходов с причиной и ID",
- "description": "По требованию приёмки: таблица исходов по 14 «не использовано» и 12 «отложено» из A05 §3–4 (список не сверен). Каждый исход — adopted/partial/reject/defer/unknown — с причиной и ID.",
- "details": "1. Извлечь из A05 §3–4 перечень 78 находок и из A06 §5 доноров. 2. Сверить список: 14 записей «не использовано» и 12 «отложено». 3. Для каждой записи проставить исход из {adopted, partial, reject, defer, unknown}, причину и ID (формат как в HARVEST.md, §sync17.11). 4. Для «отложено» указать триггер (Codex 05.11 §5, L28581). 5. Для «не рассмотрено» создать задачу в бэклоге. Псевдокод: for entry in A05_entries: outcome = classify(entry); assert outcome in {adopted,partial,reject,defer,unknown}; row = {id: entry.id, outcome, reason: entry.reason, trigger: entry.trigger if outcome=='defer' else None}; table.append(row).",
- "testStrategy": "pytest::test_outcome_table_counts — проверяет, что в таблице ровно 14 записей с исходом reject/unknown и 12 с исходом defer, у каждой заполнены причина и ID; красный до правки (таблица не сверена, часть причин пуста), зелёный после (все 26 строк валидны).",
- "priority": "medium",
- "dependencies": [
-  "1"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-W08.2",
+  "source_row": "W08",
+  "row_priority": "P2",
+  "order": 100,
+  "title": "Сверить список 14 «не использовано» и 12 «отложено» из A05 §3–4 и зафиксировать таблицу исходов с причиной и ID",
+  "description": "По требованию приёмки: таблица исходов по 14 «не использовано» и 12 «отложено» из A05 §3–4 (список не сверен). Каждый исход — adopted/partial/reject/defer/unknown — с причиной и ID.",
+  "details": "1. Извлечь из A05 §3–4 перечень 78 находок и из A06 §5 доноров. 2. Сверить список: 14 записей «не использовано» и 12 «отложено». 3. Для каждой записи проставить исход из {adopted, partial, reject, defer, unknown}, причину и ID (формат как в HARVEST.md, §sync17.11). 4. Для «отложено» указать триггер (Codex 05.11 §5, L28581). 5. Для «не рассмотрено» создать задачу в бэклоге. Псевдокод: for entry in A05_entries: outcome = classify(entry); assert outcome in {adopted,partial,reject,defer,unknown}; row = {id: entry.id, outcome, reason: entry.reason, trigger: entry.trigger if outcome=='defer' else None}; table.append(row).",
+  "testStrategy": "pytest::test_outcome_table_counts — проверяет, что в таблице ровно 14 записей с исходом reject/unknown и 12 с исходом defer, у каждой заполнены причина и ID; красный до правки (таблица не сверена, часть причин пуста), зелёный после (все 26 строк валидны).",
+  "priority": "medium",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

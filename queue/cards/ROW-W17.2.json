@@ -1,19 +1,20 @@
 {
- "card_id": "ROW-W17.2",
- "source_row": "W17",
- "row_priority": "P1",
- "order": 81,
- "title": "Sweep corpus, E21 and new scene descriptions, WAVE1/WAVE8/WAVE9, N- and РП-rows for R-16 words",
- "description": "Ensure 0 matches of the section 3.3 word list in: E21 descriptions, new scene descriptions, WAVE1 and snapshot (roles, R14 mark, §6), WAVE8.md, WAVE9.md, N- and РП-rows. n1 stays frozen at 1ff0da92acec (Р-27; prior set@39c5f6a921ee in backup); file 'экзамен' keeps 6, 'собеседован' 4, 'презентац' 3 matches including n1_01_exam_accounting name for comparability. C:\\Lectures: only monologue without answer for grading; label decides nothing; признак and reviewer per section 3.1.",
- "details": "1. Freeze n1 at 1ff0da92acec; verify hash equals Р-27 (do not re-roll). 2. Grep each target surface with 3.3 word list; record matches. 3. Keep allowed residual matches: 'экзамен' file=6, 'собеседован'=4, 'презентац'=3 (incl. filename n1_01_exam_accounting) — assert counts unchanged for comparability. 4. Rewrite E21/new-scene descriptions using generic roles only; semantic check per признак 3.1 and A8-С (word search does not replace per-scene semantic check). 5. WAVE1 + snapshot: roles reconciled, R14 mark present, §6 note. 6. C:\\Lectures filter: accept only monologue with no answer-for-grade; label is non-decisive; reviewer assignment per 3.1. 7. Real чужие реплики and transcripts to cloud only after D-4, D-14 gates. Pseudo: for surface in [E21, new_scenes, WAVE1, WAVE8.md, WAVE9.md, N_rows, РП_rows]: matches = grep(surface, WORDS_3_3); assert matches == 0 or surface in ALLOWED_RESIDUAL; assert sha(n1) == '1ff0da92acec'; assert scene_semantic_check(признак_3_1, A8_C) == PASS.",
- "testStrategy": "pytest tests/test_r_w17_corpus_sweep.py::test_word_list_zero_matches_across_surfaces — asserts 0 matches of 3.3 list in E21, new scenes, WAVE1/WAVE8/WAVE9, N- and РП-rows outside owner quotes; red before sweep, green after. pytest tests/test_r_w17_corpus_sweep.py::test_n1_hash_equals_r27_and_residual_counts — asserts n1 sha == 1ff0da92acec and residual counts (6/4/3 incl. filename) unchanged. pytest tests/test_r_w17_corpus_sweep.py::test_scene_semantic_check_3_1_a8c — per-scene semantic validation (признак 3.1, A8-С) not replaced by word search.",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "cancelled",
- "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): тест карточки нет ни в claude/one, ни в verify (card:no_independent_test)"
+  "card_id": "ROW-W17.2",
+  "source_row": "W17",
+  "row_priority": "P1",
+  "order": 81,
+  "title": "Sweep corpus, E21 and new scene descriptions, WAVE1/WAVE8/WAVE9, N- and РП-rows for R-16 words",
+  "description": "Ensure 0 matches of the section 3.3 word list in: E21 descriptions, new scene descriptions, WAVE1 and snapshot (roles, R14 mark, §6), WAVE8.md, WAVE9.md, N- and РП-rows. n1 stays frozen at 1ff0da92acec (Р-27; prior set@39c5f6a921ee in backup); file 'экзамен' keeps 6, 'собеседован' 4, 'презентац' 3 matches including n1_01_exam_accounting name for comparability. C:\\Lectures: only monologue without answer for grading; label decides nothing; признак and reviewer per section 3.1.",
+  "details": "1. Freeze n1 at 1ff0da92acec; verify hash equals Р-27 (do not re-roll). 2. Grep each target surface with 3.3 word list; record matches. 3. Keep allowed residual matches: 'экзамен' file=6, 'собеседован'=4, 'презентац'=3 (incl. filename n1_01_exam_accounting) — assert counts unchanged for comparability. 4. Rewrite E21/new-scene descriptions using generic roles only; semantic check per признак 3.1 and A8-С (word search does not replace per-scene semantic check). 5. WAVE1 + snapshot: roles reconciled, R14 mark present, §6 note. 6. C:\\Lectures filter: accept only monologue with no answer-for-grade; label is non-decisive; reviewer assignment per 3.1. 7. Real чужие реплики and transcripts to cloud only after D-4, D-14 gates. Pseudo: for surface in [E21, new_scenes, WAVE1, WAVE8.md, WAVE9.md, N_rows, РП_rows]: matches = grep(surface, WORDS_3_3); assert matches == 0 or surface in ALLOWED_RESIDUAL; assert sha(n1) == '1ff0da92acec'; assert scene_semantic_check(признак_3_1, A8_C) == PASS.",
+  "testStrategy": "pytest tests/test_r_w17_corpus_sweep.py::test_word_list_zero_matches_across_surfaces — asserts 0 matches of 3.3 list in E21, new scenes, WAVE1/WAVE8/WAVE9, N- and РП-rows outside owner quotes; red before sweep, green after. pytest tests/test_r_w17_corpus_sweep.py::test_n1_hash_equals_r27_and_residual_counts — asserts n1 sha == 1ff0da92acec and residual counts (6/4/3 incl. filename) unchanged. pytest tests/test_r_w17_corpus_sweep.py::test_scene_semantic_check_3_1_a8c — per-scene semantic validation (признак 3.1, A8-С) not replaced by word search.",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): тест карточки нет ни в claude/one, ни в verify (card:no_independent_test)",
+  "outcome": "row_closed"
 }

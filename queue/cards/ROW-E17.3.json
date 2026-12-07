@@ -1,19 +1,20 @@
 {
- "card_id": "ROW-E17.3",
- "source_row": "E17",
- "row_priority": "P1",
- "order": 43,
- "title": "Различить ошибку завершения и нехватку repeat-шагов в пробе; замер доли неверных повторов по длине порции (из E12)",
- "description": "Добавить различение двух исходов завершения ответа (ошибка завершения vs нехватка repeat-шагов в пробе) и замер доли неверных повторов по длине порции, опираясь на L13321 и L11726 из E12.",
- "details": "Псевдокод: classify_completion_outcome(probe) -> 'completion_error' | 'insufficient_repeat_steps'; правило: если проба исчерпала repeat-шаги до конца ответа — 'insufficient_repeat_steps' (не дефект завершения); если ответ оборван при доступных repeat-шагах — 'completion_error'. Метрика: неверный_повтор(длина_порции) из E12 — группировать повторы по длине порции (слоги числом из задачи 2), считать долю неверных на каждую длину; выводить таблицу/метрику для отчёта r5/V4.md. Связать с тест-стражем базы d593f6f8 и облачным прогоном w5/V4 c7ccaa51; коммит помечать префиксом «E17:» для сверки.",
- "testStrategy": "tests/verify/portion/test_v_E17.py::test_completion_vs_repeat_steps — красный до правки: проба с нехваткой repeat-шагов классифицируется как ошибка завершения (assert classify_completion_outcome(probe) == 'insufficient_repeat_steps', pytest.fail при 'completion_error'). Зелёный после: два класса различаются корректно на обеих пробах (n1, 0 из 19). tests/verify/portion/test_v_E17.py::test_misrepeat_rate_by_portion_length — красный до правки: доля неверных повторов не считается по длине порции (KeyError/нет данных из E12 L13321/L11726); зелёный после: для каждой длины порции есть доля неверных повторов, сумма сходится, значения соответствуют замеру из E12.",
- "priority": "medium",
- "dependencies": [
-  "2"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "cancelled",
- "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): у строки есть готовый охранный тест verify - работу делает карточка строки ROW-<строка>.v1"
+  "card_id": "ROW-E17.3",
+  "source_row": "E17",
+  "row_priority": "P1",
+  "order": 43,
+  "title": "Различить ошибку завершения и нехватку repeat-шагов в пробе; замер доли неверных повторов по длине порции (из E12)",
+  "description": "Добавить различение двух исходов завершения ответа (ошибка завершения vs нехватка repeat-шагов в пробе) и замер доли неверных повторов по длине порции, опираясь на L13321 и L11726 из E12.",
+  "details": "Псевдокод: classify_completion_outcome(probe) -> 'completion_error' | 'insufficient_repeat_steps'; правило: если проба исчерпала repeat-шаги до конца ответа — 'insufficient_repeat_steps' (не дефект завершения); если ответ оборван при доступных repeat-шагах — 'completion_error'. Метрика: неверный_повтор(длина_порции) из E12 — группировать повторы по длине порции (слоги числом из задачи 2), считать долю неверных на каждую длину; выводить таблицу/метрику для отчёта r5/V4.md. Связать с тест-стражем базы d593f6f8 и облачным прогоном w5/V4 c7ccaa51; коммит помечать префиксом «E17:» для сверки.",
+  "testStrategy": "tests/verify/portion/test_v_E17.py::test_completion_vs_repeat_steps — красный до правки: проба с нехваткой repeat-шагов классифицируется как ошибка завершения (assert classify_completion_outcome(probe) == 'insufficient_repeat_steps', pytest.fail при 'completion_error'). Зелёный после: два класса различаются корректно на обеих пробах (n1, 0 из 19). tests/verify/portion/test_v_E17.py::test_misrepeat_rate_by_portion_length — красный до правки: доля неверных повторов не считается по длине порции (KeyError/нет данных из E12 L13321/L11726); зелёный после: для каждой длины порции есть доля неверных повторов, сумма сходится, значения соответствуют замеру из E12.",
+  "priority": "medium",
+  "dependencies": [
+    "2"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): у строки есть готовый охранный тест verify - работу делает карточка строки ROW-<строка>.v1",
+  "outcome": "row_closed"
 }

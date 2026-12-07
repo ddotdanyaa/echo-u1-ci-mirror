@@ -1,19 +1,20 @@
 {
- "card_id": "ROW-H31-06.3.2",
- "source_row": "H31-06",
- "row_priority": "P1",
- "order": 96,
- "title": "Confirm test_v_H31_06 scene d06 is green with no table row",
- "description": "Verify that test_v_H31_06 (w5/V2 1dd420bc) passes and that the table for scene d06 contains no row after the fix from tasks 1-2.",
- "details": "Check the test result for tests/verify/question/test_v_H31_06.py::test_d06 is green, then inspect the d06 table state (e.g. via the test assertion or a direct query) to confirm zero rows remain for the lost 'приведите пример' link.",
- "testStrategy": "tests/verify/question/test_v_H31_06.py::test_d06 must report green and the d06 table assertion (no row present) must hold; red before the fix, green after.",
- "priority": "medium",
- "dependencies": [
-  "1"
- ],
- "parent_task": "Verify w6 Q regression set and confirm no new reds (R4/H31-06/H31-07)",
- "origin": "task-master",
- "target": "claude/one",
- "status": "cancelled",
- "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге"
+  "card_id": "ROW-H31-06.3.2",
+  "source_row": "H31-06",
+  "row_priority": "P1",
+  "order": 96,
+  "title": "Confirm test_v_H31_06 scene d06 is green with no table row",
+  "description": "Verify that test_v_H31_06 (w5/V2 1dd420bc) passes and that the table for scene d06 contains no row after the fix from tasks 1-2.",
+  "details": "Check the test result for tests/verify/question/test_v_H31_06.py::test_d06 is green, then inspect the d06 table state (e.g. via the test assertion or a direct query) to confirm zero rows remain for the lost 'приведите пример' link.",
+  "testStrategy": "tests/verify/question/test_v_H31_06.py::test_d06 must report green and the d06 table assertion (no row present) must hold; red before the fix, green after.",
+  "priority": "medium",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": "Verify w6 Q regression set and confirm no new reds (R4/H31-06/H31-07)",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге",
+  "outcome": "row_closed"
 }

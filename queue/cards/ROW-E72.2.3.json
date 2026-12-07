@@ -1,19 +1,20 @@
 {
- "card_id": "ROW-E72.2.3",
- "source_row": "E72",
- "row_priority": "P1",
- "order": 70,
- "title": "Add w5/V1b test case for topic-without-'что такое' after a replica",
- "description": "Update tests/verify/kind_b/test_v_E72.py with a new case (w5/V1b) covering 'тема без «что такое» после реплики' and assert an answer is produced, not silence. Keep the existing [sync17.11] sentinel test intact.",
- "details": "Add test_topic_without_chto_takoye to tests/verify/kind_b/test_v_E72.py. The test must feed a user replica followed by a topic phrase that does not contain the literal 'что такое' and assert the engine classifies it as a question and emits an answer (not 'Нет ответа' / silence). Name the case w5/V1b in the test docstring/marker. Do not modify or weaken the existing [sync17.11] sentinel test in the same file; run it alongside the new test to confirm it stays green.",
- "testStrategy": "tests/verify/kind_b/test_v_E72.py::test_topic_without_chto_takoye — red before the fix (topic without 'что такое' after a replica is treated as a statement, no answer) and green after (classified as a question and answered). The existing test_h7 and the [sync17.11] sentinel test must remain green.",
- "priority": "high",
- "dependencies": [
-  "1",
-  "2"
- ],
- "parent_task": "Make topic-without-'что такое' after a replica count as a question",
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-E72.2.3",
+  "source_row": "E72",
+  "row_priority": "P1",
+  "order": 70,
+  "title": "Add w5/V1b test case for topic-without-'что такое' after a replica",
+  "description": "Update tests/verify/kind_b/test_v_E72.py with a new case (w5/V1b) covering 'тема без «что такое» после реплики' and assert an answer is produced, not silence. Keep the existing [sync17.11] sentinel test intact.",
+  "details": "Add test_topic_without_chto_takoye to tests/verify/kind_b/test_v_E72.py. The test must feed a user replica followed by a topic phrase that does not contain the literal 'что такое' and assert the engine classifies it as a question and emits an answer (not 'Нет ответа' / silence). Name the case w5/V1b in the test docstring/marker. Do not modify or weaken the existing [sync17.11] sentinel test in the same file; run it alongside the new test to confirm it stays green.",
+  "testStrategy": "tests/verify/kind_b/test_v_E72.py::test_topic_without_chto_takoye — red before the fix (topic without 'что такое' after a replica is treated as a statement, no answer) and green after (classified as a question and answered). The existing test_h7 and the [sync17.11] sentinel test must remain green.",
+  "priority": "high",
+  "dependencies": [
+    "1",
+    "2"
+  ],
+  "parent_task": "Make topic-without-'что такое' after a replica count as a question",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

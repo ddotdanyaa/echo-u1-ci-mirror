@@ -1,19 +1,20 @@
 {
- "card_id": "ROW-U07.1.2",
- "source_row": "U07",
- "row_priority": "",
- "order": 112,
- "title": "Add pcm_record flag (default off) and guard the PCM write in call_audio",
- "description": "Introduce a module-level/config-level pcm_record flag defaulting to 'off' in echo_sync/call_audio.py and wrap the existing PCM write with `if pcm_record == 'on': write_pcm(...)` so no file is written when off.",
- "details": "Add `pcm_record = config.get('pcm_record', 'off')` near the recording entry point. Replace the unconditional write_pcm call with a guarded block: when pcm_record == 'on', compute pcm_path via a stand_path_for(call_id) helper and call write_pcm(pcm_path, frames); when 'off', skip the write entirely. Do not add UI or owner-confirmation gating. Preserve the existing always-record phone-call behavior on controlled_host so test_u07_call_audio_host.py stays green.",
- "testStrategy": "Run tests/test_u07_call_audio_flag.py::test_pcm_flag_default_off with pcm_record unset; assert no PCM file is created on the stand (red before the flag exists, green once the default-off guard suppresses the write). Also run tests/test_u07_call_audio_host.py to confirm the host always-record path is unchanged.",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": "Implement PCM recording flag (pcm_record) in call_audio module",
- "origin": "task-master",
- "target": "claude/one",
- "status": "cancelled",
- "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге"
+  "card_id": "ROW-U07.1.2",
+  "source_row": "U07",
+  "row_priority": "",
+  "order": 112,
+  "title": "Add pcm_record flag (default off) and guard the PCM write in call_audio",
+  "description": "Introduce a module-level/config-level pcm_record flag defaulting to 'off' in echo_sync/call_audio.py and wrap the existing PCM write with `if pcm_record == 'on': write_pcm(...)` so no file is written when off.",
+  "details": "Add `pcm_record = config.get('pcm_record', 'off')` near the recording entry point. Replace the unconditional write_pcm call with a guarded block: when pcm_record == 'on', compute pcm_path via a stand_path_for(call_id) helper and call write_pcm(pcm_path, frames); when 'off', skip the write entirely. Do not add UI or owner-confirmation gating. Preserve the existing always-record phone-call behavior on controlled_host so test_u07_call_audio_host.py stays green.",
+  "testStrategy": "Run tests/test_u07_call_audio_flag.py::test_pcm_flag_default_off with pcm_record unset; assert no PCM file is created on the stand (red before the flag exists, green once the default-off guard suppresses the write). Also run tests/test_u07_call_audio_host.py to confirm the host always-record path is unchanged.",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": "Implement PCM recording flag (pcm_record) in call_audio module",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге",
+  "outcome": "row_closed"
 }

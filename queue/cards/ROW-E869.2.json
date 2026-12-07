@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-E869.2",
- "source_row": "E869",
- "row_priority": "P0",
- "order": 19,
- "title": "Teach route_need (dd54d941) that the stable term 'коэффициент текущей ликвидности' is NOT a volatility question",
- "description": "Change the product (not the stand wording) so that the exact multi-word term 'коэффициент текущей ликвидности' is treated as a stable-data question: no answer plan is built and ECHO stays silent, while the bare word 'текущий' inside this term must not itself be treated as a volatility trigger.",
- "details": "1. Locate the volatility classifier behind route_need (dd54d941), likely echo_sync/volatility.py or echo_sync/router.py. Do NOT touch tests/test_g3_matrix.py wording — per coordinator decision, fix the product, not the stand.\n2. Add a stable-term allowlist (exact-match, case-insensitive, Unicode-normalised NFC) that contains 'коэффициент текущей ликвидности'. Exact match must be on the whole user utterance/term after normalisation, not on token substrings.\n3. Guard against the false positive: the classifier must NOT fire on the substring 'текущий' when it appears inside the allowlisted term. Implementation order:\n   a. First check the full-utterance allowlist (exact term match).\n   b. Only if no exact term match, run the existing per-token volatility scan (which may flag 'текущий').\n   c. Never run the per-token scan on the allowlisted term.\n4. When the allowlist matches, route_need must return None / NO_PLAN and the ECHO pipeline must skip plan construction and emit no speech (silence path).\n5. Pseudo-code:\n   def route_need(term, ctx):\n       norm = unicodedata.normalize('NFC', term).casefold()\n       if norm in STABLE_TERMS:\n           return None  # dd54d941: no plan, ECHO silent\n       for token in tokenize(norm):\n           if token in VOLATILITY_TOKENS:  # 'текущий' lives here\nn               return build_plan(...)\n       return None\n6. Keep STABLE_TERMS in echo_sync/stable_terms.py as a frozenset so it is testable in isolation.\n7. Do not change the stand/fixture wording; the fix must make the existing tests/test_g3_matrix.py::test_dev (liquid) pass as-is.",
- "testStrategy": "tests/test_g3_matrix.py::test_dev — run with -k liquid; must turn GREEN after the fix (61/64 becomes 62/64 or better; ECHO silent for 'коэффициент текущей ликвидности'). echo_sync/tests/test_stable_terms.py::test_exact_term_is_not_volatility — GREEN after fix: route_need('коэффициент текущей ликвидности', ctx) is None, and route_need('текущий курс', ctx) still returns a plan (bare 'текущий' outside the term still treated as volatile). RED before fix (first assertion fails).",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-E869.2",
+  "source_row": "E869",
+  "row_priority": "P0",
+  "order": 19,
+  "title": "Teach route_need (dd54d941) that the stable term 'коэффициент текущей ликвидности' is NOT a volatility question",
+  "description": "Change the product (not the stand wording) so that the exact multi-word term 'коэффициент текущей ликвидности' is treated as a stable-data question: no answer plan is built and ECHO stays silent, while the bare word 'текущий' inside this term must not itself be treated as a volatility trigger.",
+  "details": "1. Locate the volatility classifier behind route_need (dd54d941), likely echo_sync/volatility.py or echo_sync/router.py. Do NOT touch tests/test_g3_matrix.py wording — per coordinator decision, fix the product, not the stand.\n2. Add a stable-term allowlist (exact-match, case-insensitive, Unicode-normalised NFC) that contains 'коэффициент текущей ликвидности'. Exact match must be on the whole user utterance/term after normalisation, not on token substrings.\n3. Guard against the false positive: the classifier must NOT fire on the substring 'текущий' when it appears inside the allowlisted term. Implementation order:\n   a. First check the full-utterance allowlist (exact term match).\n   b. Only if no exact term match, run the existing per-token volatility scan (which may flag 'текущий').\n   c. Never run the per-token scan on the allowlisted term.\n4. When the allowlist matches, route_need must return None / NO_PLAN and the ECHO pipeline must skip plan construction and emit no speech (silence path).\n5. Pseudo-code:\n   def route_need(term, ctx):\n       norm = unicodedata.normalize('NFC', term).casefold()\n       if norm in STABLE_TERMS:\n           return None  # dd54d941: no plan, ECHO silent\n       for token in tokenize(norm):\n           if token in VOLATILITY_TOKENS:  # 'текущий' lives here\nn               return build_plan(...)\n       return None\n6. Keep STABLE_TERMS in echo_sync/stable_terms.py as a frozenset so it is testable in isolation.\n7. Do not change the stand/fixture wording; the fix must make the existing tests/test_g3_matrix.py::test_dev (liquid) pass as-is.",
+  "testStrategy": "tests/test_g3_matrix.py::test_dev — run with -k liquid; must turn GREEN after the fix (61/64 becomes 62/64 or better; ECHO silent for 'коэффициент текущей ликвидности'). echo_sync/tests/test_stable_terms.py::test_exact_term_is_not_volatility — GREEN after fix: route_need('коэффициент текущей ликвидности', ctx) is None, and route_need('текущий курс', ctx) still returns a plan (bare 'текущий' outside the term still treated as volatile). RED before fix (first assertion fails).",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

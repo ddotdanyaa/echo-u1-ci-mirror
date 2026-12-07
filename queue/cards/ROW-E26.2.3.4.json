@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-E26.2.3.4",
- "source_row": "E26.2",
- "row_priority": "P0",
- "order": 27,
- "title": "Reference OWNER_WORDS.md:N verbatim in the E24 test docstring",
- "description": "Per the task details, reference owner words ⟦OWNER_WORDS.md:N⟧ as-is in the test docstring where the PRD cites them; do not resolve or paraphrase. Finalize the test module docstring and the test_e24_interrupt_then_end_call_device_gate_unknown docstring.",
- "details": "In tests/test_e24_row.py, add the module-level docstring and the test_e24_interrupt_then_end_call_device_gate_unknown docstring that cite ⟦OWNER_WORDS.md:N⟧ verbatim exactly where the PRD cites them — copy the owner words character-for-character, no paraphrase, no resolution. Ensure the pseudo-code from the task details (press_interrupt / assert audio_stopped / assert device_gate == 'unknown' / end_call / assert all_stopped / assert not plan_self_returned / assert device_gate == 'unknown') is reflected in the test body. Confirm no new wire protocol and no Conduit rebuild were introduced (LOCKED constraints).",
- "testStrategy": "Docstring lint: the literal owner-word string from OWNER_WORDS.md:N appears byte-identical in the test docstring. Full test run: test_e24_interrupt_then_end_call_device_gate_unknown green; test_hearing_latch.py and strict xfail tests unchanged.",
- "priority": "medium",
- "dependencies": [
-  "2",
-  "3"
- ],
- "parent_task": "Add the E24 row: Interrupt then end call, with device gate unknown before press",
- "origin": "task-master",
- "target": "claude/one",
- "status": "cancelled",
- "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге"
+  "card_id": "ROW-E26.2.3.4",
+  "source_row": "E26.2",
+  "row_priority": "P0",
+  "order": 27,
+  "title": "Reference OWNER_WORDS.md:N verbatim in the E24 test docstring",
+  "description": "Per the task details, reference owner words ⟦OWNER_WORDS.md:N⟧ as-is in the test docstring where the PRD cites them; do not resolve or paraphrase. Finalize the test module docstring and the test_e24_interrupt_then_end_call_device_gate_unknown docstring.",
+  "details": "In tests/test_e24_row.py, add the module-level docstring and the test_e24_interrupt_then_end_call_device_gate_unknown docstring that cite ⟦OWNER_WORDS.md:N⟧ verbatim exactly where the PRD cites them — copy the owner words character-for-character, no paraphrase, no resolution. Ensure the pseudo-code from the task details (press_interrupt / assert audio_stopped / assert device_gate == 'unknown' / end_call / assert all_stopped / assert not plan_self_returned / assert device_gate == 'unknown') is reflected in the test body. Confirm no new wire protocol and no Conduit rebuild were introduced (LOCKED constraints).",
+  "testStrategy": "Docstring lint: the literal owner-word string from OWNER_WORDS.md:N appears byte-identical in the test docstring. Full test run: test_e24_interrupt_then_end_call_device_gate_unknown green; test_hearing_latch.py and strict xfail tests unchanged.",
+  "priority": "medium",
+  "dependencies": [
+    "2",
+    "3"
+  ],
+  "parent_task": "Add the E24 row: Interrupt then end call, with device gate unknown before press",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге",
+  "outcome": "row_closed"
 }

@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-E59.1.2",
- "source_row": "E59.1",
- "row_priority": "P2",
- "order": 103,
- "title": "Implement T2 threshold gate: enable WS only when T2 latency >=150 ms at p<0.05, with full-call HTTP rollback on WS failure",
- "description": "Add the conditional activation logic described in the row: the WebSocket path in fast_text.py is used only if T2 reported >=150 ms at p<0.05. On any WebSocket отказ (failure) during a call, roll back to HTTP for the entire call. Parity with HTTP must be maintained (same request/response contract). This is the core of row E59.1.",
- "details": "1. Add a gate function (pseudo-code):\n   def ws_allowed(t2_result):\n       return t2_result.latency_ms >= 150 and t2_result.p_value < 0.05\n2. In fast_text.py transport selection:\n   if transport == 'ws' and feature_flags.is_enabled('ws_text_transport') and ws_allowed(t2_result):\n       try:\n           return ws_call(payload)\n       except WSFailure:\n           return http_call(payload)  # rollback for the whole call\n   return http_call(payload)\n3. The rollback covers the entire call — once WS fails, no retry on WS within the same call; fall through to HTTP immediately.\n4. Parity: ws_call must accept the same payload and return the same response shape as http_call (assert on schema, not just string).\n5. Read t2_result from a passed-in context object (do not re-run T2 inside fast_text.py).\n6. Keep the default-off flag from task 1; the gate is an additional condition, not a replacement.",
- "testStrategy": "tests/test_t2_ws.py::test_ws_gate_threshold_and_rollback — three sub-assertions: (a) with T2 latency 149 ms, WS path is not taken even when flag on (HTTP used); (b) with T2 latency 150 ms and p=0.04, WS path is taken; (c) when ws_call raises WSFailure, the same call completes via http_call and returns a valid response. Red before the gate: WS is either always on or never rolls back. Green after: all three assertions pass.",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-E59.1.2",
+  "source_row": "E59.1",
+  "row_priority": "P2",
+  "order": 103,
+  "title": "Implement T2 threshold gate: enable WS only when T2 latency >=150 ms at p<0.05, with full-call HTTP rollback on WS failure",
+  "description": "Add the conditional activation logic described in the row: the WebSocket path in fast_text.py is used only if T2 reported >=150 ms at p<0.05. On any WebSocket отказ (failure) during a call, roll back to HTTP for the entire call. Parity with HTTP must be maintained (same request/response contract). This is the core of row E59.1.",
+  "details": "1. Add a gate function (pseudo-code):\n   def ws_allowed(t2_result):\n       return t2_result.latency_ms >= 150 and t2_result.p_value < 0.05\n2. In fast_text.py transport selection:\n   if transport == 'ws' and feature_flags.is_enabled('ws_text_transport') and ws_allowed(t2_result):\n       try:\n           return ws_call(payload)\n       except WSFailure:\n           return http_call(payload)  # rollback for the whole call\n   return http_call(payload)\n3. The rollback covers the entire call — once WS fails, no retry on WS within the same call; fall through to HTTP immediately.\n4. Parity: ws_call must accept the same payload and return the same response shape as http_call (assert on schema, not just string).\n5. Read t2_result from a passed-in context object (do not re-run T2 inside fast_text.py).\n6. Keep the default-off flag from task 1; the gate is an additional condition, not a replacement.",
+  "testStrategy": "tests/test_t2_ws.py::test_ws_gate_threshold_and_rollback — three sub-assertions: (a) with T2 latency 149 ms, WS path is not taken even when flag on (HTTP used); (b) with T2 latency 150 ms and p=0.04, WS path is taken; (c) when ws_call raises WSFailure, the same call completes via http_call and returns a valid response. Red before the gate: WS is either always on or never rolls back. Green after: all three assertions pass.",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

@@ -1,19 +1,20 @@
 {
- "card_id": "ROW-E59.1.3",
- "source_row": "E59.1",
- "row_priority": "P2",
- "order": 103,
- "title": "Wire acceptance suite: T1/H1/H2 green, skeptic check, and default-off confirmation in CI",
- "description": "Ensure the full acceptance set from the row is green: tests/test_t2_ws.py plus T1, H1, H2 suites, the skeptic review, and the default-off confirmation. This task does not add new product logic; it connects the existing code/tests on base (test_t2_ws.py, test_p12_modes_host.py) to the gated implementation from tasks 1-2 and confirms no regression in the host-mode tests.",
- "details": "1. Run the existing suite and record baseline: tests/test_t2_ws.py, tests/test_p12_modes_host.py (T1/H1/H2 proxies).\n2. After tasks 1-2 land, confirm:\n   - tests/test_t2_ws.py green (flag default off, gate threshold, rollback).\n   - tests/test_p12_modes_host.py green (host modes unaffected by the new key).\n   - Default config (no text_transport key) produces byte-identical behavior to pre-change baseline (skeptic check: no socket opened, no latency regression).\n3. Add a CI gate that fails if text_transport:'ws' activates without the flag+gate (catches accidental default-on).\n4. Leave owner-word references ⟦OWNER_WORDS.md:N⟧ as-is in any doc strings touched; do not resolve them.\n5. No new product behavior in this task — only wiring, CI, and confirmation.",
- "testStrategy": "tests/test_p12_modes_host.py::test_host_modes_unchanged — run host-mode suite with default config before and after tasks 1-2; assert identical outputs and no WebSocket connections in server logs. Red before the wiring: default-on WS would alter host-mode timing/outputs. Green after: suite green and outputs identical. Additionally tests/test_t2_ws.py::test_default_config_no_socket — assert no socket syscall in strace for a default-config call.",
- "priority": "medium",
- "dependencies": [
-  "1",
-  "2"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-E59.1.3",
+  "source_row": "E59.1",
+  "row_priority": "P2",
+  "order": 103,
+  "title": "Wire acceptance suite: T1/H1/H2 green, skeptic check, and default-off confirmation in CI",
+  "description": "Ensure the full acceptance set from the row is green: tests/test_t2_ws.py plus T1, H1, H2 suites, the skeptic review, and the default-off confirmation. This task does not add new product logic; it connects the existing code/tests on base (test_t2_ws.py, test_p12_modes_host.py) to the gated implementation from tasks 1-2 and confirms no regression in the host-mode tests.",
+  "details": "1. Run the existing suite and record baseline: tests/test_t2_ws.py, tests/test_p12_modes_host.py (T1/H1/H2 proxies).\n2. After tasks 1-2 land, confirm:\n   - tests/test_t2_ws.py green (flag default off, gate threshold, rollback).\n   - tests/test_p12_modes_host.py green (host modes unaffected by the new key).\n   - Default config (no text_transport key) produces byte-identical behavior to pre-change baseline (skeptic check: no socket opened, no latency regression).\n3. Add a CI gate that fails if text_transport:'ws' activates without the flag+gate (catches accidental default-on).\n4. Leave owner-word references ⟦OWNER_WORDS.md:N⟧ as-is in any doc strings touched; do not resolve them.\n5. No new product behavior in this task — only wiring, CI, and confirmation.",
+  "testStrategy": "tests/test_p12_modes_host.py::test_host_modes_unchanged — run host-mode suite with default config before and after tasks 1-2; assert identical outputs and no WebSocket connections in server logs. Red before the wiring: default-on WS would alter host-mode timing/outputs. Green after: suite green and outputs identical. Additionally tests/test_t2_ws.py::test_default_config_no_socket — assert no socket syscall in strace for a default-config call.",
+  "priority": "medium",
+  "dependencies": [
+    "1",
+    "2"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-E29.2.2",
- "source_row": "E29",
- "row_priority": "P2",
- "order": 98,
- "title": "Implement counter-example parametrized cases (English/complete Russian must NOT be held)",
- "description": "Add parametrize data for counter-examples: English input and complete (non-incomplete) Russian input that must pass through echo_sync/ without triggering the bounded hold or veto.",
- "details": "Use pytest.mark.parametrize with sample English strings and complete Russian sentences from r5/V1b.md sample pairs. Assert that no hold flag is set, _release_wait is not invoked, and output passes through unchanged. This case must be RED before Task 1 (counter-examples are wrongly held) and GREEN after.",
- "testStrategy": "tests/verify/kind_b/test_v_E29.py::test_counterexamples_not_held — RED before Task 1 (counter-examples wrongly held/vetoed); GREEN after (they pass through without hold).",
- "priority": "medium",
- "dependencies": [
-  "1"
- ],
- "parent_task": "Add counter-example and live-Russian acceptance tests for E29",
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-E29.2.2",
+  "source_row": "E29",
+  "row_priority": "P2",
+  "order": 98,
+  "title": "Implement counter-example parametrized cases (English/complete Russian must NOT be held)",
+  "description": "Add parametrize data for counter-examples: English input and complete (non-incomplete) Russian input that must pass through echo_sync/ without triggering the bounded hold or veto.",
+  "details": "Use pytest.mark.parametrize with sample English strings and complete Russian sentences from r5/V1b.md sample pairs. Assert that no hold flag is set, _release_wait is not invoked, and output passes through unchanged. This case must be RED before Task 1 (counter-examples are wrongly held) and GREEN after.",
+  "testStrategy": "tests/verify/kind_b/test_v_E29.py::test_counterexamples_not_held — RED before Task 1 (counter-examples wrongly held/vetoed); GREEN after (they pass through without hold).",
+  "priority": "medium",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": "Add counter-example and live-Russian acceptance tests for E29",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

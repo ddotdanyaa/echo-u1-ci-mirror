@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-E47.3",
- "source_row": "E47",
- "row_priority": "P1",
- "order": 57,
- "title": "Verify audio stream termination and honest failure state in test suite",
- "description": "Finalize and enable the test guard [sync17.11] in test_v_E47.py validating sound cleanup, honest failure reporting, and final candidate deployment status.",
- "details": "Expand `tests/verify/answer/test_v_E47.py` (referencing w5/V3 4bf0432f and r5/V3.md, r6/A.md) to verify audio pipeline termination (ControlledMedia audio shutdown) and honest failure receipt during the candidate dry-run on final assembly (node 17).",
- "testStrategy": "tests/verify/answer/test_v_E47.py::test_e47_final_assembly_audio_and_honest_failure - Red before fix: audio stream stays open and failure status code is masked; Green after fix: audio stream terminates cleanly and honest failure status is validated end-to-end.",
- "priority": "medium",
- "dependencies": [
-  "1",
-  "2"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "cancelled",
- "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге"
+  "card_id": "ROW-E47.3",
+  "source_row": "E47",
+  "row_priority": "P1",
+  "order": 57,
+  "title": "Verify audio stream termination and honest failure state in test suite",
+  "description": "Finalize and enable the test guard [sync17.11] in test_v_E47.py validating sound cleanup, honest failure reporting, and final candidate deployment status.",
+  "details": "Expand `tests/verify/answer/test_v_E47.py` (referencing w5/V3 4bf0432f and r5/V3.md, r6/A.md) to verify audio pipeline termination (ControlledMedia audio shutdown) and honest failure receipt during the candidate dry-run on final assembly (node 17).",
+  "testStrategy": "tests/verify/answer/test_v_E47.py::test_e47_final_assembly_audio_and_honest_failure - Red before fix: audio stream stays open and failure status code is masked; Green after fix: audio stream terminates cleanly and honest failure status is validated end-to-end.",
+  "priority": "medium",
+  "dependencies": [
+    "1",
+    "2"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге",
+  "outcome": "row_closed"
 }

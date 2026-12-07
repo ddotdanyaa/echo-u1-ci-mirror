@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-W14.1.2",
- "source_row": "W14.1",
- "row_priority": "P1",
- "order": 84,
- "title": "Снять и зафиксировать перечень агентов на серверах с временем в срезе",
- "description": "Подзадача по состоянию строки: перечень снят 17:15, обновлён 22:53. Требуется исполняемый приёмочный тест, проверяющий, что перечень агентов (6 разовых ECHO от 16:53, старт 16:58–16:59; 7 LifeOS от 08.08 без расписания — не трогаем; планировщики u1-echo-day-resume/u1-echo-night-resume мёртвые, lecture-v5-nudge ежечасный LifeOS, hwlab-hourly/mvp2-nudge выключены; других ECHO-сессий в первых 30 строках list_sessions нет) присутствует в срезе с меткой времени.",
- "details": "Формат среза: JSON/текстовый файл cloud_context/agents_snapshot_<timestamp>.md (или .json), содержащий: время снятия (ISO 8601), перечень агентов с источником (RemoteTrigger list, list_runs, list_scheduled_tasks, list_sessions, gh api 17:15), пометку «не трогаем» для 7 LifeOS routines, статус каждого планировщика. Реализация — скрипт scripts/snapshot_agents.sh (или python), вызывающий перечисленные источники и записывающий срез. Псевдокод: sources=[RemoteTrigger list, list_runs, list_scheduled_tasks, list_sessions, gh api]; snapshot={time: now(), agents: collect(sources)}; write(cloud_context/agents_snapshot_<ts>, snapshot). Не трогать LifeOS routines и чужие планировщики. Соблюдать ссылки владельца ⟦OWNER_WORDS.md:N⟧ как есть в тексте среза.",
- "testStrategy": "tests/test_agents_snapshot.py::test_snapshot_has_timestamp_and_agent_list — до правки: файл среза отсутствует или без времени/перечня (красный); после: срез существует, содержит поле времени и перечень из 6 ECHO + 7 LifeOS (помечены «не трогаем») + статусы планировщиков, источники перечислены (зелёный).",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-W14.1.2",
+  "source_row": "W14.1",
+  "row_priority": "P1",
+  "order": 84,
+  "title": "Снять и зафиксировать перечень агентов на серверах с временем в срезе",
+  "description": "Подзадача по состоянию строки: перечень снят 17:15, обновлён 22:53. Требуется исполняемый приёмочный тест, проверяющий, что перечень агентов (6 разовых ECHO от 16:53, старт 16:58–16:59; 7 LifeOS от 08.08 без расписания — не трогаем; планировщики u1-echo-day-resume/u1-echo-night-resume мёртвые, lecture-v5-nudge ежечасный LifeOS, hwlab-hourly/mvp2-nudge выключены; других ECHO-сессий в первых 30 строках list_sessions нет) присутствует в срезе с меткой времени.",
+  "details": "Формат среза: JSON/текстовый файл cloud_context/agents_snapshot_<timestamp>.md (или .json), содержащий: время снятия (ISO 8601), перечень агентов с источником (RemoteTrigger list, list_runs, list_scheduled_tasks, list_sessions, gh api 17:15), пометку «не трогаем» для 7 LifeOS routines, статус каждого планировщика. Реализация — скрипт scripts/snapshot_agents.sh (или python), вызывающий перечисленные источники и записывающий срез. Псевдокод: sources=[RemoteTrigger list, list_runs, list_scheduled_tasks, list_sessions, gh api]; snapshot={time: now(), agents: collect(sources)}; write(cloud_context/agents_snapshot_<ts>, snapshot). Не трогать LifeOS routines и чужие планировщики. Соблюдать ссылки владельца ⟦OWNER_WORDS.md:N⟧ как есть в тексте среза.",
+  "testStrategy": "tests/test_agents_snapshot.py::test_snapshot_has_timestamp_and_agent_list — до правки: файл среза отсутствует или без времени/перечня (красный); после: срез существует, содержит поле времени и перечень из 6 ECHO + 7 LifeOS (помечены «не трогаем») + статусы планировщиков, источники перечислены (зелёный).",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

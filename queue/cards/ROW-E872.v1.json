@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-E872.v1",
- "source_row": "E872",
- "title": "E872: строка по готовому охранному тесту test_v_E872.py",
- "description": "Строка E872 целиком.",
- "details": "Тест строки - готовый tests/verify/answer/test_v_E872.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one 3509b3b7b513 он уже зелёный (прошло 7): правка кода не нужна, в PR уходит сам охранный тест с китом, чтобы строка закрылась коммитом с тестом.",
- "testStrategy": "pytest tests/verify/answer/test_v_E872.py - все тесты файла зелёные, пропусков 0",
- "affected_tests": [
-  "tests/verify/answer/test_v_E872.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 5,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-E872.v1",
+  "source_row": "E872",
+  "title": "E872: строка по готовому охранному тесту test_v_E872.py",
+  "description": "Строка E872 целиком.",
+  "details": "Тест строки - готовый tests/verify/answer/test_v_E872.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one 3509b3b7b513 он уже зелёный (прошло 7): правка кода не нужна, в PR уходит сам охранный тест с китом, чтобы строка закрылась коммитом с тестом.",
+  "testStrategy": "pytest tests/verify/answer/test_v_E872.py - все тесты файла зелёные, пропусков 0",
+  "affected_tests": [
+    "tests/verify/answer/test_v_E872.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 5,
+  "rejected_sig": "",
+  "status": "done",
+  "outcome": "row_closed"
 }

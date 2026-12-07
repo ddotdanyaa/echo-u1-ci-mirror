@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-U22.3",
- "source_row": "U22",
- "row_priority": "",
- "order": 122,
- "title": "Verify layer files match 'files by layers' acceptance and lock M0 as done",
- "description": "Confirm the acceptance 'files by layers, tests green' is literally true: each layer section file contains only its layer's code, no layer bleed, and the M0 step is recorded as complete in the U94.0 tracking so later steps can depend on it.",
- "details": "1) Add an acceptance check (not a behavior test) that asserts: every top-level symbol from the original controlled_media.py appears in exactly one layer file; no layer file imports symbols that belong to another layer's file (layer boundary integrity); file count matches the agreed layer list from U14–U20. 2) Record M0 completion marker (e.g., a line in the U94 step log / BACKLOG_ECHO.md note) so M1/M2 ordering is respected and downstream steps can proceed. 3) No code logic changes allowed in this task — only the verification and the marker. Pseudo-code: assert each_symbol_in_exactly_one_layer_file(); assert no_cross_layer_imports(); mark_step_done('U94.0 M0').",
- "testStrategy": "tests/cm_patch.py::test_m0_layer_files_acceptance — before the change: red (layer files missing or symbols duplicated across files / cross-layer imports present); after the change: green, asserting exactly-one-file-per-symbol, no cross-layer imports, and the M0 done marker exists.",
- "priority": "medium",
- "dependencies": [
-  "1",
-  "2"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "cancelled",
- "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге"
+  "card_id": "ROW-U22.3",
+  "source_row": "U22",
+  "row_priority": "",
+  "order": 122,
+  "title": "Verify layer files match 'files by layers' acceptance and lock M0 as done",
+  "description": "Confirm the acceptance 'files by layers, tests green' is literally true: each layer section file contains only its layer's code, no layer bleed, and the M0 step is recorded as complete in the U94.0 tracking so later steps can depend on it.",
+  "details": "1) Add an acceptance check (not a behavior test) that asserts: every top-level symbol from the original controlled_media.py appears in exactly one layer file; no layer file imports symbols that belong to another layer's file (layer boundary integrity); file count matches the agreed layer list from U14–U20. 2) Record M0 completion marker (e.g., a line in the U94 step log / BACKLOG_ECHO.md note) so M1/M2 ordering is respected and downstream steps can proceed. 3) No code logic changes allowed in this task — only the verification and the marker. Pseudo-code: assert each_symbol_in_exactly_one_layer_file(); assert no_cross_layer_imports(); mark_step_done('U94.0 M0').",
+  "testStrategy": "tests/cm_patch.py::test_m0_layer_files_acceptance — before the change: red (layer files missing or symbols duplicated across files / cross-layer imports present); after the change: green, asserting exactly-one-file-per-symbol, no cross-layer imports, and the M0 done marker exists.",
+  "priority": "medium",
+  "dependencies": [
+    "1",
+    "2"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге",
+  "outcome": "row_closed"
 }

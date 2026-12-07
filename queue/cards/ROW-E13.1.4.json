@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-E13.1.4",
- "source_row": "E13",
- "row_priority": "P1",
- "order": 42,
- "title": "Tag E13 commit, reconcile sentinel d593f6f8, confirm cloud run, update r5/V4.md",
- "description": "Close the verification loop for ROW-E13: tag the fixing commit with 'E13:' prefix, reconcile it against sentinel test d593f6f8, confirm the cloud run w5/V4 c7ccaa51 is green on real ControlledMedia, and update report r5/V4.md with the 'воспроизведено' confirmation for P w6.",
- "details": "After tasks 1-3 land, create a commit whose message starts with 'E13:' per the row evidence rule. Reconcile that commit against sentinel test id d593f6f8 in the DB, marking the sentinel closed only when cloud run w5/V4 c7ccaa51 reports green on real ControlledMedia. Update r5/V4.md with the run result and the 'воспроизведено' confirmation for P w6. This is a verification script/reporting change, not product code.",
- "testStrategy": "tests/verify/portion/test_v_E13.py::test_e13_sentinel_closed checks that an 'E13:' commit is reconciled with d593f6f8, the cloud run is confirmed green, and r5/V4.md contains the 'воспроизведено' confirmation; before this task red, after green.",
- "priority": "high",
- "dependencies": [
-  "1",
-  "2",
-  "3"
- ],
- "parent_task": "Implement 1-second replay recovery path in echo_sync playback start",
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-E13.1.4",
+  "source_row": "E13",
+  "row_priority": "P1",
+  "order": 42,
+  "title": "Tag E13 commit, reconcile sentinel d593f6f8, confirm cloud run, update r5/V4.md",
+  "description": "Close the verification loop for ROW-E13: tag the fixing commit with 'E13:' prefix, reconcile it against sentinel test d593f6f8, confirm the cloud run w5/V4 c7ccaa51 is green on real ControlledMedia, and update report r5/V4.md with the 'воспроизведено' confirmation for P w6.",
+  "details": "After tasks 1-3 land, create a commit whose message starts with 'E13:' per the row evidence rule. Reconcile that commit against sentinel test id d593f6f8 in the DB, marking the sentinel closed only when cloud run w5/V4 c7ccaa51 reports green on real ControlledMedia. Update r5/V4.md with the run result and the 'воспроизведено' confirmation for P w6. This is a verification script/reporting change, not product code.",
+  "testStrategy": "tests/verify/portion/test_v_E13.py::test_e13_sentinel_closed checks that an 'E13:' commit is reconciled with d593f6f8, the cloud run is confirmed green, and r5/V4.md contains the 'воспроизведено' confirmation; before this task red, after green.",
+  "priority": "high",
+  "dependencies": [
+    "1",
+    "2",
+    "3"
+  ],
+  "parent_task": "Implement 1-second replay recovery path in echo_sync playback start",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-E73.1.2",
- "source_row": "E73",
- "row_priority": "P1",
- "order": 71,
- "title": "Написать тест test_replay_fifteenth_count_has_answer: реплей «пятнадцатый счёт» даёт непустой ответ без «Не нашёл»",
- "description": "Реализовать тест, который через настоящий ControlledMedia проигрывает реплей-вход «пятнадцатый счёт» и утверждает, что результат не пустой и не содержит «Не нашёл». До правки (карточка) тест должен быть КРАСНЫМ (отказ no_source_current_data, ложное «Не нашёл» за 0,2 с).",
- "details": "def test_replay_fifteenth_count_has_answer(): media = ControlledMedia(); out = media.replay('пятнадцатый счёт'); assert out and 'Не нашёл' not in out. Запустить локально: pytest tests/verify/question/test_v_E73.py::test_replay_fifteenth_count_has_answer — до правки ожидается FAIL (красный).",
- "testStrategy": "До правки: pytest tests/verify/question/test_v_E73.py::test_replay_fifteenth_count_has_answer — FAIL (пусто или «Не нашёл»). После правки Task 2 — PASS.",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": "Настроить реплей-тест E73 на реальном ControlledMedia",
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-E73.1.2",
+  "source_row": "E73",
+  "row_priority": "P1",
+  "order": 71,
+  "title": "Написать тест test_replay_fifteenth_count_has_answer: реплей «пятнадцатый счёт» даёт непустой ответ без «Не нашёл»",
+  "description": "Реализовать тест, который через настоящий ControlledMedia проигрывает реплей-вход «пятнадцатый счёт» и утверждает, что результат не пустой и не содержит «Не нашёл». До правки (карточка) тест должен быть КРАСНЫМ (отказ no_source_current_data, ложное «Не нашёл» за 0,2 с).",
+  "details": "def test_replay_fifteenth_count_has_answer(): media = ControlledMedia(); out = media.replay('пятнадцатый счёт'); assert out and 'Не нашёл' not in out. Запустить локально: pytest tests/verify/question/test_v_E73.py::test_replay_fifteenth_count_has_answer — до правки ожидается FAIL (красный).",
+  "testStrategy": "До правки: pytest tests/verify/question/test_v_E73.py::test_replay_fifteenth_count_has_answer — FAIL (пусто или «Не нашёл»). После правки Task 2 — PASS.",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": "Настроить реплей-тест E73 на реальном ControlledMedia",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

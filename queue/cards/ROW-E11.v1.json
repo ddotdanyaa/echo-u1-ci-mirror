@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-E11.v1",
- "source_row": "E11",
- "title": "E11: строка по готовому охранному тесту test_v_E11.py",
- "description": "Строка E11 целиком. Части строки из карточек приёма:\n- Implement priority rule: defer new question when late old-answer repeat is pending in dialogue path: Add the priority decision in the echo_sync/ dialogue handler: when a new question turn arrives concurrently with a pending late old-answer repeat, enqueue/defer the new question instead of discarding it, and ensure the old-answer repeat does not overwrite the pending new question slot. Wire the deferral so the deferred question is surfaced after the repeat completes. Keep the existing matrix-path rule untouched.\n- Add E11 late-repeat-vs-new-question scenario to E35 replays at node 9р including post-H2: Wire the E11 late-repeat-vs-new-question scenario into the E35 replay set at node 9р, and cover the currently unknown post-H2 behavior. Add a replay case where a late old-answer repeat followed by a new question at node 9р asserts the new question is deferred not dropped, plus a second case asserting the deferred question survives the H2 transition.\n- Close [sync17.11] sentinel for E11 with green cloud run evidence: Produce a green cloud run of tests/verify/question/test_v_E11.py (w5/V2) and record the evidence per the row's Доказательства block to close the [sync17.11] sentinel ID, which currently waits on the cloud run. Mark the test-guard ID as closed, attach the cloud run link and the r5/V2.md evidence reference.\n- Add E35_node_9p replay: late old-answer repeat then new question: Add a new replay case at node 9р that sends a late old-answer repeat followed by a new question and asserts the new question is deferred (queued), not dropped.\n- Add E35_node_9p_post_H2 replay: deferred question survives H2: Add a second replay case exercising the state immediately after an H2 event at node 9р, asserting the deferred question survives the H2 transition and is still queued.\n- Update sentinel record to closed with evidence: Mark the [sync17.11] test-guard ID as closed, attaching the cloud run link and the r5/V2.md evidence reference in the sentinel record.",
- "details": "Тест строки - готовый tests/verify/question/test_v_E11.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one 534274704626 он уже зелёный (прошло 3): правка кода не нужна, в PR уходит сам охранный тест с китом, чтобы строка закрылась коммитом с тестом.",
- "testStrategy": "pytest tests/verify/question/test_v_E11.py - все тесты файла зелёные, пропусков 0",
- "affected_tests": [
-  "tests/verify/question/test_v_E11.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 3,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-E11.v1",
+  "source_row": "E11",
+  "title": "E11: строка по готовому охранному тесту test_v_E11.py",
+  "description": "Строка E11 целиком. Части строки из карточек приёма:\n- Implement priority rule: defer new question when late old-answer repeat is pending in dialogue path: Add the priority decision in the echo_sync/ dialogue handler: when a new question turn arrives concurrently with a pending late old-answer repeat, enqueue/defer the new question instead of discarding it, and ensure the old-answer repeat does not overwrite the pending new question slot. Wire the deferral so the deferred question is surfaced after the repeat completes. Keep the existing matrix-path rule untouched.\n- Add E11 late-repeat-vs-new-question scenario to E35 replays at node 9р including post-H2: Wire the E11 late-repeat-vs-new-question scenario into the E35 replay set at node 9р, and cover the currently unknown post-H2 behavior. Add a replay case where a late old-answer repeat followed by a new question at node 9р asserts the new question is deferred not dropped, plus a second case asserting the deferred question survives the H2 transition.\n- Close [sync17.11] sentinel for E11 with green cloud run evidence: Produce a green cloud run of tests/verify/question/test_v_E11.py (w5/V2) and record the evidence per the row's Доказательства block to close the [sync17.11] sentinel ID, which currently waits on the cloud run. Mark the test-guard ID as closed, attach the cloud run link and the r5/V2.md evidence reference.\n- Add E35_node_9p replay: late old-answer repeat then new question: Add a new replay case at node 9р that sends a late old-answer repeat followed by a new question and asserts the new question is deferred (queued), not dropped.\n- Add E35_node_9p_post_H2 replay: deferred question survives H2: Add a second replay case exercising the state immediately after an H2 event at node 9р, asserting the deferred question survives the H2 transition and is still queued.\n- Update sentinel record to closed with evidence: Mark the [sync17.11] test-guard ID as closed, attaching the cloud run link and the r5/V2.md evidence reference in the sentinel record.",
+  "details": "Тест строки - готовый tests/verify/question/test_v_E11.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one 534274704626 он уже зелёный (прошло 3): правка кода не нужна, в PR уходит сам охранный тест с китом, чтобы строка закрылась коммитом с тестом.",
+  "testStrategy": "pytest tests/verify/question/test_v_E11.py - все тесты файла зелёные, пропусков 0",
+  "affected_tests": [
+    "tests/verify/question/test_v_E11.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 3,
+  "rejected_sig": "",
+  "status": "done",
+  "outcome": "row_closed"
 }

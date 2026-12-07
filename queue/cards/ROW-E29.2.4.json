@@ -1,19 +1,20 @@
 {
- "card_id": "ROW-E29.2.4",
- "source_row": "E29",
- "row_priority": "P2",
- "order": 98,
- "title": "Implement delay case asserting hold duration <= MAX_HOLD_MS (no eternal veto)",
- "description": "Add the delay parametrized case that asserts the hold duration never exceeds MAX_HOLD_MS, proving there is no eternal veto on Russian incompleteness or short confirmations.",
- "details": "For each live-Russian sample, measure elapsed hold time from entry to _release_wait release and assert hold_duration <= MAX_HOLD_MS. Also assert that a timeout path exists (bounded: max N waits or timeout) so the veto can never be eternal. This case must be RED before Task 1 (delay unbounded) and GREEN after.",
- "testStrategy": "tests/verify/kind_b/test_v_E29.py::test_delay_max_hold_ms — RED before Task 1 (delay unbounded / no timeout path); GREEN after (hold duration <= MAX_HOLD_MS for all samples, no eternal veto).",
- "priority": "medium",
- "dependencies": [
-  "1"
- ],
- "parent_task": "Add counter-example and live-Russian acceptance tests for E29",
- "origin": "task-master",
- "target": "claude/one",
- "status": "cancelled",
- "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге"
+  "card_id": "ROW-E29.2.4",
+  "source_row": "E29",
+  "row_priority": "P2",
+  "order": 98,
+  "title": "Implement delay case asserting hold duration <= MAX_HOLD_MS (no eternal veto)",
+  "description": "Add the delay parametrized case that asserts the hold duration never exceeds MAX_HOLD_MS, proving there is no eternal veto on Russian incompleteness or short confirmations.",
+  "details": "For each live-Russian sample, measure elapsed hold time from entry to _release_wait release and assert hold_duration <= MAX_HOLD_MS. Also assert that a timeout path exists (bounded: max N waits or timeout) so the veto can never be eternal. This case must be RED before Task 1 (delay unbounded) and GREEN after.",
+  "testStrategy": "tests/verify/kind_b/test_v_E29.py::test_delay_max_hold_ms — RED before Task 1 (delay unbounded / no timeout path); GREEN after (hold duration <= MAX_HOLD_MS for all samples, no eternal veto).",
+  "priority": "medium",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": "Add counter-example and live-Russian acceptance tests for E29",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге",
+  "outcome": "row_closed"
 }

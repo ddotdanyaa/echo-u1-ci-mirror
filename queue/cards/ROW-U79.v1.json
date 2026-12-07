@@ -1,29 +1,30 @@
 {
- "card_id": "ROW-U79.v1",
- "source_row": "U79",
- "title": "U79: адрес и вход Codex описаны в одном файле echo_sync/codex_road.py",
- "description": "Маршрут Codex изолируется в один файл: подмена маршрута правит один файл. Сейчас адрес бэкенда Codex записан строкой в трёх файлах: fast_text.py, generator.py, ws_transport.py.",
- "details": "РЕШЕНИЕ (координатор по П2): изоляция идёт по адресу, как самому частому поводу подмены; логику потоков не переписывать. 1) Создать echo_sync/codex_road.py с константами: CODEX_HOST = 'chatgpt.com'; CODEX_BASE = 'https://' + CODEX_HOST + '/backend-api/codex'; FAST_URL = CODEX_BASE + '/responses'; WS_URL = 'wss://' + CODEX_HOST + '/backend-api/codex/responses'; PING_URL = 'https://' + CODEX_HOST + '/cdn-cgi/trace'; и функцией official_codex(url) (тело перенести из echo_sync/generator.py без изменения поведения: схема https, hostname == CODEX_HOST, порт None или 443, путь '/backend-api/codex', без логина и пароля). Тест считает строковые константы кода (не докстроки), содержащие 'chatgpt.com': они допустимы ТОЛЬКО в codex_road.py, поэтому в остальных файлах не писать ни f-строк, ни склеек с этим словом. 2) echo_sync/fast_text.py: строки FAST_URL (стр. ~146) и PING_URL (~168) заменить на `from .codex_road import FAST_URL, PING_URL` (имена остаются доступными из fast_text: их берёт ws_transport и тесты). 3) echo_sync/ws_transport.py: строку WS_URL (~28) заменить на импорт из .codex_road (остальные импорты из fast_text не трогать). 4) echo_sync/generator.py: функцию official_codex заменить на `from .codex_road import CODEX_BASE, CODEX_HOST, official_codex` (plugin.py импортирует official_codex из generator: имя остаётся); строку `credentials.get('base_url') or 'https://chatgpt.com/backend-api/codex'` (~299) заменить на `... or CODEX_BASE`. ТЕСТ: tests/verify/route/test_v_U79.py (красный: адрес в трёх файлах; станет зелёным, когда он только в codex_road.py). Вторая половина строки, «Codex молчит: резерв спрашивается через NEXT_ROAD_S, а не через 8,5 с», уже держится tests/test_roads_channel.py (test_a_first_road_that_hangs_gets_the_next_road_asked_at_two_seconds...): она должна остаться зелёной. Поведение не менять. Красный на claude/one 533d32419e5a: прогон verify-rows 47686111156.",
- "testStrategy": "pytest tests/verify/route/test_v_U79.py - все тесты этих файлов зелёные, пропусков 0; старые тесты, названные в keep_green, остаются зелёными",
- "affected_tests": [
-  "tests/verify/route/test_v_U79.py"
- ],
- "keep_green": [
-  "tests/test_roads_channel.py",
-  "tests/test_t2_ws.py",
-  "tests/test_generator.py",
-  "tests/test_generator_settled_stream.py",
-  "tests/test_plugin.py",
-  "tests/test_h1_fast_text.py"
- ],
- "old_tests": [],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 2,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-U79.v1",
+  "source_row": "U79",
+  "title": "U79: адрес и вход Codex описаны в одном файле echo_sync/codex_road.py",
+  "description": "Маршрут Codex изолируется в один файл: подмена маршрута правит один файл. Сейчас адрес бэкенда Codex записан строкой в трёх файлах: fast_text.py, generator.py, ws_transport.py.",
+  "details": "РЕШЕНИЕ (координатор по П2): изоляция идёт по адресу, как самому частому поводу подмены; логику потоков не переписывать. 1) Создать echo_sync/codex_road.py с константами: CODEX_HOST = 'chatgpt.com'; CODEX_BASE = 'https://' + CODEX_HOST + '/backend-api/codex'; FAST_URL = CODEX_BASE + '/responses'; WS_URL = 'wss://' + CODEX_HOST + '/backend-api/codex/responses'; PING_URL = 'https://' + CODEX_HOST + '/cdn-cgi/trace'; и функцией official_codex(url) (тело перенести из echo_sync/generator.py без изменения поведения: схема https, hostname == CODEX_HOST, порт None или 443, путь '/backend-api/codex', без логина и пароля). Тест считает строковые константы кода (не докстроки), содержащие 'chatgpt.com': они допустимы ТОЛЬКО в codex_road.py, поэтому в остальных файлах не писать ни f-строк, ни склеек с этим словом. 2) echo_sync/fast_text.py: строки FAST_URL (стр. ~146) и PING_URL (~168) заменить на `from .codex_road import FAST_URL, PING_URL` (имена остаются доступными из fast_text: их берёт ws_transport и тесты). 3) echo_sync/ws_transport.py: строку WS_URL (~28) заменить на импорт из .codex_road (остальные импорты из fast_text не трогать). 4) echo_sync/generator.py: функцию official_codex заменить на `from .codex_road import CODEX_BASE, CODEX_HOST, official_codex` (plugin.py импортирует official_codex из generator: имя остаётся); строку `credentials.get('base_url') or 'https://chatgpt.com/backend-api/codex'` (~299) заменить на `... or CODEX_BASE`. ТЕСТ: tests/verify/route/test_v_U79.py (красный: адрес в трёх файлах; станет зелёным, когда он только в codex_road.py). Вторая половина строки, «Codex молчит: резерв спрашивается через NEXT_ROAD_S, а не через 8,5 с», уже держится tests/test_roads_channel.py (test_a_first_road_that_hangs_gets_the_next_road_asked_at_two_seconds...): она должна остаться зелёной. Поведение не менять. Красный на claude/one 533d32419e5a: прогон verify-rows 47686111156.",
+  "testStrategy": "pytest tests/verify/route/test_v_U79.py - все тесты этих файлов зелёные, пропусков 0; старые тесты, названные в keep_green, остаются зелёными",
+  "affected_tests": [
+    "tests/verify/route/test_v_U79.py"
+  ],
+  "keep_green": [
+    "tests/test_roads_channel.py",
+    "tests/test_t2_ws.py",
+    "tests/test_generator.py",
+    "tests/test_generator_settled_stream.py",
+    "tests/test_plugin.py",
+    "tests/test_h1_fast_text.py"
+  ],
+  "old_tests": [],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 2,
+  "rejected_sig": "",
+  "status": "done",
+  "outcome": "row_closed"
 }

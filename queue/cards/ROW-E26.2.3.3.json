@@ -1,19 +1,20 @@
 {
- "card_id": "ROW-E26.2.3.3",
- "source_row": "E26.2",
- "row_priority": "P0",
- "order": 27,
- "title": "Implement E24 call-termination step: full stop, plan not self-returned, gate unknown",
- "description": "Implement steps (b)-(c) of the E24 sequence: call terminated -> everything stopped, plan not self-returned; assert device gate == 'unknown' when checked before the next press. Coordinate with Р-46 (coordinator) on the teardown path.",
- "details": "Extend the E24 replay fixture with call teardown via the echo_sync/ call lifecycle / ControlledMedia teardown path (task 2 dependency): on call end, stop all audio output, cancel pending response, clear input audio buffer, reset the prompt/plan scheduler so no pending plan resumes on its own. Then assert all_stopped(), not plan_self_returned(), and device_gate == 'unknown' (gate re-initialized to 'unknown' on teardown, and no next press has occurred). Keep the named strict xfail tests (test_fn_5_07, test_w3_replays) xfail strict and named per [sync17.11] and r5/S.md, r6/S.md.",
- "testStrategy": "tests/test_e24_row.py::test_e24_interrupt_then_end_call_device_gate_unknown — full sequence green (audio_stopped, all_stopped, not plan_self_returned, device_gate == 'unknown' before next press). tests/test_call_teardown.py::test_call_end_stops_everything_and_plan_does_not_self_return green. Strict xfail tests remain xfail strict.",
- "priority": "medium",
- "dependencies": [
-  "1",
-  "2"
- ],
- "parent_task": "Add the E24 row: Interrupt then end call, with device gate unknown before press",
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-E26.2.3.3",
+  "source_row": "E26.2",
+  "row_priority": "P0",
+  "order": 27,
+  "title": "Implement E24 call-termination step: full stop, plan not self-returned, gate unknown",
+  "description": "Implement steps (b)-(c) of the E24 sequence: call terminated -> everything stopped, plan not self-returned; assert device gate == 'unknown' when checked before the next press. Coordinate with Р-46 (coordinator) on the teardown path.",
+  "details": "Extend the E24 replay fixture with call teardown via the echo_sync/ call lifecycle / ControlledMedia teardown path (task 2 dependency): on call end, stop all audio output, cancel pending response, clear input audio buffer, reset the prompt/plan scheduler so no pending plan resumes on its own. Then assert all_stopped(), not plan_self_returned(), and device_gate == 'unknown' (gate re-initialized to 'unknown' on teardown, and no next press has occurred). Keep the named strict xfail tests (test_fn_5_07, test_w3_replays) xfail strict and named per [sync17.11] and r5/S.md, r6/S.md.",
+  "testStrategy": "tests/test_e24_row.py::test_e24_interrupt_then_end_call_device_gate_unknown — full sequence green (audio_stopped, all_stopped, not plan_self_returned, device_gate == 'unknown' before next press). tests/test_call_teardown.py::test_call_end_stops_everything_and_plan_does_not_self_return green. Strict xfail tests remain xfail strict.",
+  "priority": "medium",
+  "dependencies": [
+    "1",
+    "2"
+  ],
+  "parent_task": "Add the E24 row: Interrupt then end call, with device gate unknown before press",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

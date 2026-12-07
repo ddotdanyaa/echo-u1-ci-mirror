@@ -1,19 +1,20 @@
 {
- "card_id": "ROW-E11.1.4",
- "source_row": "E11",
- "row_priority": "P1",
- "order": 40,
- "title": "Close [sync17.11] sentinel for E11 with green cloud run evidence",
- "description": "Produce a green cloud run of tests/verify/question/test_v_E11.py (w5/V2) and record the evidence per the row's Доказательства block to close the [sync17.11] sentinel ID, which currently waits on the cloud run. Mark the test-guard ID as closed, attach the cloud run link and the r5/V2.md evidence reference.",
- "details": "Trigger the cloud run for tests/verify/question/test_v_E11.py (w5/V2, commit 1dd420bc baseline plus H2 fix 781c924 and the new dialogue fix). Confirm the w6 forecast (red, K, 'кода не менял') is superseded by a green result after the task 1 code change. Update the sentinel record (e.g. echo_sync/sentinels or the row's evidence block): set status='closed', attach the cloud run link and r5/V2.md reference reflecting the green outcome.",
- "testStrategy": "tests/verify/question/test_v_E11.py::test_sentinel_sync17_11_closed — red before: sentinel ID still open (cloud run red/absent, assert sentinel status == 'open'); green after: cloud run is green and sentinel record shows status='closed' with a run link, r5/V2.md reflects the green outcome.",
- "priority": "high",
- "dependencies": [
-  "2",
-  "3"
- ],
- "parent_task": "Implement priority rule for late repeat of old answer vs new question in dialogue handling",
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-E11.1.4",
+  "source_row": "E11",
+  "row_priority": "P1",
+  "order": 40,
+  "title": "Close [sync17.11] sentinel for E11 with green cloud run evidence",
+  "description": "Produce a green cloud run of tests/verify/question/test_v_E11.py (w5/V2) and record the evidence per the row's Доказательства block to close the [sync17.11] sentinel ID, which currently waits on the cloud run. Mark the test-guard ID as closed, attach the cloud run link and the r5/V2.md evidence reference.",
+  "details": "Trigger the cloud run for tests/verify/question/test_v_E11.py (w5/V2, commit 1dd420bc baseline plus H2 fix 781c924 and the new dialogue fix). Confirm the w6 forecast (red, K, 'кода не менял') is superseded by a green result after the task 1 code change. Update the sentinel record (e.g. echo_sync/sentinels or the row's evidence block): set status='closed', attach the cloud run link and r5/V2.md reference reflecting the green outcome.",
+  "testStrategy": "tests/verify/question/test_v_E11.py::test_sentinel_sync17_11_closed — red before: sentinel ID still open (cloud run red/absent, assert sentinel status == 'open'); green after: cloud run is green and sentinel record shows status='closed' with a run link, r5/V2.md reflects the green outcome.",
+  "priority": "high",
+  "dependencies": [
+    "2",
+    "3"
+  ],
+  "parent_task": "Implement priority rule for late repeat of old answer vs new question in dialogue handling",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

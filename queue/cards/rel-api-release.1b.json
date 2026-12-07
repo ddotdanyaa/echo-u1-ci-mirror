@@ -1,23 +1,24 @@
 {
- "source_row": "rel-api-release",
- "order": 0,
- "priority": "high",
- "dependencies": [
-  "rel-api-release.1a"
- ],
- "parent_task": "rel-api-release.1",
- "origin": "coordinator-contract",
- "status": "ready",
- "target": "claude/one",
- "card_id": "rel-api-release.1b",
- "title": "Проверка версии при выкладке (-StrictVersion): функция strict_version_check() в build_info.py",
- "description": "Выкладка со строгой проверкой версии сверяет SHA выложенного дерева с ожидаемым и при несовпадении откатывает. Основание (из исходной карточки): «Второй тест: выкладка с -StrictVersion сверяет SHA и при несовпадении откатывает.»",
- "details": "Строка BACKLOG_ECHO.md:3049 (rel-api-release), решение координатора 27 (цитаты владельца в строке нет). Вторая из двух карточек, на которые разрезана rel-api-release.1. Зависит от rel-api-release.1a (release_info).\n\nСКРИПТА НЕТ: в claude/one нет ни одного скрипта выкладки и нигде нет слова -StrictVersion (в дереве только echo_sync/sapi_worker.ps1). Скрипт выкладки scripts/deploy_engine_restart_serve.ps1 (параметры -DryRun -NoDeploy -NoSuite) и проверка tools/release/release_postcheck.ps1 лежат вне claude/one, в рабочей папке U1/05_WORK, и ключа -StrictVersion в них нет. Поэтому станок в этой карточке делает только проверяемую часть на Python; ключ -StrictVersion в .ps1 и откат - отдельная работа вне claude/one.\n\nТОЧНЫЙ КОНТРАКТ. Модуль echo_sync/build_info.py. Функция `strict_version_check(expected, root=None) -> dict` с ключами `ok` (bool), `expected` (str: первые 12 символов expected в нижнем регистре), `actual` (str: release_info(root)['sha']). ok истинно только если actual == expected и actual != 'unknown'. Не бросает исключений; пустой или не шестнадцатеричный expected даёт ok=False. Файл выкладки и подмена пути - как в rel-api-release.1a (root/BUILD, root=tmp_path).",
- "testStrategy": "Новый файл tests/test_strict_version.py (красный до правки: нет strict_version_check; зелёный после). Тесты: (1) BUILD='a1b2c3d4e5f6' и expected='a1b2c3d4e5f6aaaaaaaa' (полный SHA) -> ok True; (2) BUILD='a1b2c3d4e5f6', expected='ffffffffffff' -> ok False, actual == 'a1b2c3d4e5f6'; (3) нет BUILD -> ok False даже при expected='unknown'; (4) expected='' и expected='zzz' -> ok False без исключения. Соседний tests/test_release_info.py остаётся зелёным.",
- "code_files": [
-  "echo_sync/build_info.py"
- ],
- "affected_tests": [
-  "tests/test_strict_version.py"
- ]
+  "source_row": "rel-api-release",
+  "order": 0,
+  "priority": "high",
+  "dependencies": [
+    "rel-api-release.1a"
+  ],
+  "parent_task": "rel-api-release.1",
+  "origin": "coordinator-contract",
+  "status": "done",
+  "target": "claude/one",
+  "card_id": "rel-api-release.1b",
+  "title": "Проверка версии при выкладке (-StrictVersion): функция strict_version_check() в build_info.py",
+  "description": "Выкладка со строгой проверкой версии сверяет SHA выложенного дерева с ожидаемым и при несовпадении откатывает. Основание (из исходной карточки): «Второй тест: выкладка с -StrictVersion сверяет SHA и при несовпадении откатывает.»",
+  "details": "Строка BACKLOG_ECHO.md:3049 (rel-api-release), решение координатора 27 (цитаты владельца в строке нет). Вторая из двух карточек, на которые разрезана rel-api-release.1. Зависит от rel-api-release.1a (release_info).\n\nСКРИПТА НЕТ: в claude/one нет ни одного скрипта выкладки и нигде нет слова -StrictVersion (в дереве только echo_sync/sapi_worker.ps1). Скрипт выкладки scripts/deploy_engine_restart_serve.ps1 (параметры -DryRun -NoDeploy -NoSuite) и проверка tools/release/release_postcheck.ps1 лежат вне claude/one, в рабочей папке U1/05_WORK, и ключа -StrictVersion в них нет. Поэтому станок в этой карточке делает только проверяемую часть на Python; ключ -StrictVersion в .ps1 и откат - отдельная работа вне claude/one.\n\nТОЧНЫЙ КОНТРАКТ. Модуль echo_sync/build_info.py. Функция `strict_version_check(expected, root=None) -> dict` с ключами `ok` (bool), `expected` (str: первые 12 символов expected в нижнем регистре), `actual` (str: release_info(root)['sha']). ok истинно только если actual == expected и actual != 'unknown'. Не бросает исключений; пустой или не шестнадцатеричный expected даёт ok=False. Файл выкладки и подмена пути - как в rel-api-release.1a (root/BUILD, root=tmp_path).",
+  "testStrategy": "Новый файл tests/test_strict_version.py (красный до правки: нет strict_version_check; зелёный после). Тесты: (1) BUILD='a1b2c3d4e5f6' и expected='a1b2c3d4e5f6aaaaaaaa' (полный SHA) -> ok True; (2) BUILD='a1b2c3d4e5f6', expected='ffffffffffff' -> ok False, actual == 'a1b2c3d4e5f6'; (3) нет BUILD -> ok False даже при expected='unknown'; (4) expected='' и expected='zzz' -> ok False без исключения. Соседний tests/test_release_info.py остаётся зелёным.",
+  "code_files": [
+    "echo_sync/build_info.py"
+  ],
+  "affected_tests": [
+    "tests/test_strict_version.py"
+  ],
+  "outcome": "row_closed"
 }

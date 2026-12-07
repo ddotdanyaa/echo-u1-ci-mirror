@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-E26.2.1.2",
- "source_row": "E26.2",
- "row_priority": "P0",
- "order": 27,
- "title": "Route the server-side response.cancel / input_audio_buffer.clear handler to _speech_began and cut_audio_output",
- "description": "In the echo_sync/ server-side handler that receives response.cancel and input_audio_buffer.clear, call _speech_began (MAP11 §2.6, §2.8) and cut_audio_output so playback stops and the audio buffer is flushed, independent of the microphone path.",
- "details": "Create a single on_cancel_or_clear(event) handler (or extend the existing one) that invokes _speech_began() then cut_audio_output(). Verify the microphone path is not consulted — 4 of 5 judged calls have a silent mic during the prompt, so the handler must never read mic state. Keep the handler signature identical for both wire and button sources.",
- "testStrategy": "tests/test_interrupt_cuts_audio.py::test_interrupt_cuts_sound_without_microphone — red before (silent-mic Interrupt does not stop playback), green after (audio stops, _speech_began fired, mic never read).",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": "Make Interrupt cut audio via response.cancel / input_audio_buffer.clear without touching the voice path",
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-E26.2.1.2",
+  "source_row": "E26.2",
+  "row_priority": "P0",
+  "order": 27,
+  "title": "Route the server-side response.cancel / input_audio_buffer.clear handler to _speech_began and cut_audio_output",
+  "description": "In the echo_sync/ server-side handler that receives response.cancel and input_audio_buffer.clear, call _speech_began (MAP11 §2.6, §2.8) and cut_audio_output so playback stops and the audio buffer is flushed, independent of the microphone path.",
+  "details": "Create a single on_cancel_or_clear(event) handler (or extend the existing one) that invokes _speech_began() then cut_audio_output(). Verify the microphone path is not consulted — 4 of 5 judged calls have a silent mic during the prompt, so the handler must never read mic state. Keep the handler signature identical for both wire and button sources.",
+  "testStrategy": "tests/test_interrupt_cuts_audio.py::test_interrupt_cuts_sound_without_microphone — red before (silent-mic Interrupt does not stop playback), green after (audio stops, _speech_began fired, mic never read).",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": "Make Interrupt cut audio via response.cancel / input_audio_buffer.clear without touching the voice path",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

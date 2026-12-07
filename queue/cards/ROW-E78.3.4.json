@@ -1,21 +1,22 @@
 {
- "card_id": "ROW-E78.3.4",
- "source_row": "E78",
- "row_priority": "P1",
- "order": 73,
- "title": "Зафиксировать сцену в тесте tests/verify/kind_b/test_v_E78.py как исполняемую спецификацию",
- "description": "Обновить тест tests/verify/kind_b/test_v_E78.py, чтобы он кодировал новое поведение сцены E78 как исполняемую спецификацию: предел 2,5 с при tempo off, старт по владельцу при tempo on, тень near_voice логирует без влияния на выход.",
- "details": "В tests/verify/kind_b/test_v_E78.py добавить/обновить тест test_scene_E78_limits_and_shadow с тремя сценариями: (1) tempo off — слушатель в монологе собеседника получает предел 2.5 с, не 30 с; (2) tempo on — первая подсказка стартует по owner == INTERLOCUTOR из detect_voice_owner, без ожидания паузы; (3) shadow(near_voice) — near_voice_decision пишется в лог, current_output возвращается без изменений. Тест красный до правки (старое поведение 30 с, нет лога тени), зелёный после реализации подзадач 1-3.",
- "testStrategy": "tests/verify/kind_b/test_v_E78.py::test_scene_E78_limits_and_shadow — запустить до и после правки; до — падает на 30 с ожидании и отсутствии лога near_voice; после — все три сценария проходят.",
- "priority": "medium",
- "dependencies": [
-  "1",
-  "2",
-  "3"
- ],
- "parent_task": "Сцена решения и ограничение ожидания слушателя (2,5 с / 30 с) с тенью near_voice",
- "origin": "task-master",
- "target": "claude/one",
- "status": "cancelled",
- "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): у строки есть готовый охранный тест verify - работу делает карточка строки ROW-<строка>.v1"
+  "card_id": "ROW-E78.3.4",
+  "source_row": "E78",
+  "row_priority": "P1",
+  "order": 73,
+  "title": "Зафиксировать сцену в тесте tests/verify/kind_b/test_v_E78.py как исполняемую спецификацию",
+  "description": "Обновить тест tests/verify/kind_b/test_v_E78.py, чтобы он кодировал новое поведение сцены E78 как исполняемую спецификацию: предел 2,5 с при tempo off, старт по владельцу при tempo on, тень near_voice логирует без влияния на выход.",
+  "details": "В tests/verify/kind_b/test_v_E78.py добавить/обновить тест test_scene_E78_limits_and_shadow с тремя сценариями: (1) tempo off — слушатель в монологе собеседника получает предел 2.5 с, не 30 с; (2) tempo on — первая подсказка стартует по owner == INTERLOCUTOR из detect_voice_owner, без ожидания паузы; (3) shadow(near_voice) — near_voice_decision пишется в лог, current_output возвращается без изменений. Тест красный до правки (старое поведение 30 с, нет лога тени), зелёный после реализации подзадач 1-3.",
+  "testStrategy": "tests/verify/kind_b/test_v_E78.py::test_scene_E78_limits_and_shadow — запустить до и после правки; до — падает на 30 с ожидании и отсутствии лога near_voice; после — все три сценария проходят.",
+  "priority": "medium",
+  "dependencies": [
+    "1",
+    "2",
+    "3"
+  ],
+  "parent_task": "Сцена решения и ограничение ожидания слушателя (2,5 с / 30 с) с тенью near_voice",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): у строки есть готовый охранный тест verify - работу делает карточка строки ROW-<строка>.v1",
+  "outcome": "row_closed"
 }

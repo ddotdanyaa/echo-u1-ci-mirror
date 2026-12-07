@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-E87.1.2",
- "source_row": "E87.1",
- "row_priority": "P1",
- "order": 89,
- "title": "Add ear_early_ms guard and verify no-flag evidence e30dab7",
- "description": "Address the evidence that ear_early_ms=0 exists for ear-early and that flag is absent (e30dab7): add an explicit guard so a zero/absent ear_early_ms cannot silently enable the fuzzy path, and add a regression test pinning this evidence.",
- "details": "1. In the same_meaning call path, read ear_early_ms from the context. 2. If ear_early_ms == 0 or the flag is absent, force the strict (non-fuzzy) branch — no semantic equivalence fallback. 3. Add an assertion/log that the flag was explicitly provided when ear_early_ms > 0. 4. Keep the change minimal; do not rework the caller API beyond the flag added in task 1. Pseudo-code: if ctx.ear_early_ms == 0 or not allow_handoff: return False.",
- "testStrategy": "tests/verify/question/test_v_E87_1.py::test_ear_early_zero_forces_strict — red before fix (ear_early_ms=0 still reaches fuzzy path), green after (returns False / strict branch).",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-E87.1.2",
+  "source_row": "E87.1",
+  "row_priority": "P1",
+  "order": 89,
+  "title": "Add ear_early_ms guard and verify no-flag evidence e30dab7",
+  "description": "Address the evidence that ear_early_ms=0 exists for ear-early and that flag is absent (e30dab7): add an explicit guard so a zero/absent ear_early_ms cannot silently enable the fuzzy path, and add a regression test pinning this evidence.",
+  "details": "1. In the same_meaning call path, read ear_early_ms from the context. 2. If ear_early_ms == 0 or the flag is absent, force the strict (non-fuzzy) branch — no semantic equivalence fallback. 3. Add an assertion/log that the flag was explicitly provided when ear_early_ms > 0. 4. Keep the change minimal; do not rework the caller API beyond the flag added in task 1. Pseudo-code: if ctx.ear_early_ms == 0 or not allow_handoff: return False.",
+  "testStrategy": "tests/verify/question/test_v_E87_1.py::test_ear_early_zero_forces_strict — red before fix (ear_early_ms=0 still reaches fuzzy path), green after (returns False / strict branch).",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

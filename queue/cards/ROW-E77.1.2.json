@@ -1,19 +1,20 @@
 {
- "card_id": "ROW-E77.1.2",
- "source_row": "E77",
- "row_priority": "P1",
- "order": 72,
- "title": "Add tempo-on branch replaying only the missing tail capped at 1.2 s",
- "description": "Implement the tempo-on branch: when prompt_tempo='ear' and tempo is enabled (not disabled since 07:32), compute the already-heard prefix and schedule replay of only the missing tail, capped at 1.2 s, keeping tempo-off behaviour unchanged.",
- "details": "Insert the pseudo-code branch into the handler located in subtask 1: if ctx.tempo_on and ctx.prompt_tempo == 'ear', missing = ctx.portion.tail(from=ctx.last_heard_offset, max_dur=1.2); ctx.controlled_media.schedule_replay(missing); else ctx.controlled_media.schedule_replay(ctx.portion.whole()). Do not touch the 3.5 s wait constant here (reserved for task 2).",
- "testStrategy": "tests/verify/portion/test_v_E77.py::test_replay_only_missing_tail_under_tempo — red before fix (replayed segment equals whole portion or >1.2 s), green after (replayed segment is only the missing tail and duration <= 1.2 s) with a real ControlledMedia.",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": "Implement tempo-on replay of only the missing portion (≤1.2s) via real ControlledMedia",
- "origin": "task-master",
- "target": "claude/one",
- "status": "cancelled",
- "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге"
+  "card_id": "ROW-E77.1.2",
+  "source_row": "E77",
+  "row_priority": "P1",
+  "order": 72,
+  "title": "Add tempo-on branch replaying only the missing tail capped at 1.2 s",
+  "description": "Implement the tempo-on branch: when prompt_tempo='ear' and tempo is enabled (not disabled since 07:32), compute the already-heard prefix and schedule replay of only the missing tail, capped at 1.2 s, keeping tempo-off behaviour unchanged.",
+  "details": "Insert the pseudo-code branch into the handler located in subtask 1: if ctx.tempo_on and ctx.prompt_tempo == 'ear', missing = ctx.portion.tail(from=ctx.last_heard_offset, max_dur=1.2); ctx.controlled_media.schedule_replay(missing); else ctx.controlled_media.schedule_replay(ctx.portion.whole()). Do not touch the 3.5 s wait constant here (reserved for task 2).",
+  "testStrategy": "tests/verify/portion/test_v_E77.py::test_replay_only_missing_tail_under_tempo — red before fix (replayed segment equals whole portion or >1.2 s), green after (replayed segment is only the missing tail and duration <= 1.2 s) with a real ControlledMedia.",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": "Implement tempo-on replay of only the missing portion (≤1.2s) via real ControlledMedia",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге",
+  "outcome": "row_closed"
 }

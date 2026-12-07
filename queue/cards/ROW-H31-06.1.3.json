@@ -1,19 +1,20 @@
 {
- "card_id": "ROW-H31-06.1.3",
- "source_row": "H31-06",
- "row_priority": "P1",
- "order": 96,
- "title": "Run w6 Q regression set and confirm only d06 flips green",
- "description": "Execute the w6 Q forecast set (cm_question and P) to verify H31-06 is green, n2_d11 stays strict xfail, and no new reds appear in R4/H31-07.",
- "details": "After the persistence fix lands, run tests/verify/question/test_v_H31_06.py and the sibling R4/H31-07 guards across the cm_question and P suites. Confirm test_v_H31_06 (w5/V2 1dd420bc) is green and the table for scene d06 has no row. Confirm the known strict xfail n2_d11 remains xfail (no code change should flip it). Confirm no new red appears in R4/H31-07 that was not already red in the forecast. If any new red appears, bisect against the history-tail change in the previous subtask and revert only that change.",
- "testStrategy": "tests/verify/question/test_v_H31_06.py::test_d06 (green) plus the w6 Q suite entry points (e.g. test_w6_q_cm_question and test_w6_q_p) — d06 green after fix, n2_d11 stays strict xfail, no new reds in R4/H31-07.",
- "priority": "high",
- "dependencies": [
-  "1",
-  "2"
- ],
- "parent_task": "Make scene d06 green without a row in the table",
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-H31-06.1.3",
+  "source_row": "H31-06",
+  "row_priority": "P1",
+  "order": 96,
+  "title": "Run w6 Q regression set and confirm only d06 flips green",
+  "description": "Execute the w6 Q forecast set (cm_question and P) to verify H31-06 is green, n2_d11 stays strict xfail, and no new reds appear in R4/H31-07.",
+  "details": "After the persistence fix lands, run tests/verify/question/test_v_H31_06.py and the sibling R4/H31-07 guards across the cm_question and P suites. Confirm test_v_H31_06 (w5/V2 1dd420bc) is green and the table for scene d06 has no row. Confirm the known strict xfail n2_d11 remains xfail (no code change should flip it). Confirm no new red appears in R4/H31-07 that was not already red in the forecast. If any new red appears, bisect against the history-tail change in the previous subtask and revert only that change.",
+  "testStrategy": "tests/verify/question/test_v_H31_06.py::test_d06 (green) plus the w6 Q suite entry points (e.g. test_w6_q_cm_question and test_w6_q_p) — d06 green after fix, n2_d11 stays strict xfail, no new reds in R4/H31-07.",
+  "priority": "high",
+  "dependencies": [
+    "1",
+    "2"
+  ],
+  "parent_task": "Make scene d06 green without a row in the table",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

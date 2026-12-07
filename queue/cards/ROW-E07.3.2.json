@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-E07.3.2",
- "source_row": "E07.3",
- "row_priority": "P0",
- "order": 30,
- "title": "Прочитать EchoCancellingLiveVoiceAudio и hermes-conduit: определить, что закрывает микрофон во время воспроизведения и какая настройка это меняет; исследовать half-duplex в голосовом режиме iOS (W19)",
- "description": "Без владельца выполнить чтение кода: EchoCancellingLiveVoiceAudio и hermes-conduit — что закрывает микрофон во время воспроизведения и какая настройка это меняет; плюс исследование half-duplex в голосовом режиме iOS (W19). Результат — 1–2 вероятных рычага со ссылкой на код или запись. Клиент не пересобрать.",
- "details": "1) Открыть чтение EchoCancellingLiveVoiceAudio: найти место, где микрофон закрывается во время воспроизведения cue; зафиксировать имя настройки/флага, который это меняет. 2) Прочитать hermes-conduit: тот же вопрос — что закрывает микрофон во время воспроизведения, какая настройка меняет поведение. 3) Проверить ворота из доказательств: routePolicy() == .speakerSafeHalfDuplex && !input.cancelsEcho, ворота GeminiLiveConversationController.swift:1168-1177, хвост 0,35 с. 4) Исследовать half-duplex в голосовом режиме iOS (W19): как маршрут iPhone и тумблер влияют (sync17.11: «маршрут iPhone, тумблер, строка Microphone started:»). 5) Вывести 1–2 вероятных рычага, каждый со ссылкой на файл:строку кода или запись (например, GeminiLiveConversationController.swift:1168-1177). 6) Псевдокод: lever = grep('speakerSafeHalfDuplex|cancelsEcho|Microphone started', sources); report(lever.file, lever.line, lever.effect). 7) Код диагноза (mic_gap, ready_verdict, input_state) уже есть — переиспользовать, не писать заново.",
- "testStrategy": "pytest::test_e073_levers_have_code_refs — проверяет, что файл результата (E07_3_LEVERS.md) содержит 1–2 рычага и каждый имеет ссылку вида «файл:строка» (например, GeminiLiveConversationController.swift:1168-1177) или явную ссылку на запись; красный до правки: рычагов нет или ссылок нет; зелёный после: 1–2 рычага с валидными ссылками.",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-E07.3.2",
+  "source_row": "E07.3",
+  "row_priority": "P0",
+  "order": 30,
+  "title": "Прочитать EchoCancellingLiveVoiceAudio и hermes-conduit: определить, что закрывает микрофон во время воспроизведения и какая настройка это меняет; исследовать half-duplex в голосовом режиме iOS (W19)",
+  "description": "Без владельца выполнить чтение кода: EchoCancellingLiveVoiceAudio и hermes-conduit — что закрывает микрофон во время воспроизведения и какая настройка это меняет; плюс исследование half-duplex в голосовом режиме iOS (W19). Результат — 1–2 вероятных рычага со ссылкой на код или запись. Клиент не пересобрать.",
+  "details": "1) Открыть чтение EchoCancellingLiveVoiceAudio: найти место, где микрофон закрывается во время воспроизведения cue; зафиксировать имя настройки/флага, который это меняет. 2) Прочитать hermes-conduit: тот же вопрос — что закрывает микрофон во время воспроизведения, какая настройка меняет поведение. 3) Проверить ворота из доказательств: routePolicy() == .speakerSafeHalfDuplex && !input.cancelsEcho, ворота GeminiLiveConversationController.swift:1168-1177, хвост 0,35 с. 4) Исследовать half-duplex в голосовом режиме iOS (W19): как маршрут iPhone и тумблер влияют (sync17.11: «маршрут iPhone, тумблер, строка Microphone started:»). 5) Вывести 1–2 вероятных рычага, каждый со ссылкой на файл:строку кода или запись (например, GeminiLiveConversationController.swift:1168-1177). 6) Псевдокод: lever = grep('speakerSafeHalfDuplex|cancelsEcho|Microphone started', sources); report(lever.file, lever.line, lever.effect). 7) Код диагноза (mic_gap, ready_verdict, input_state) уже есть — переиспользовать, не писать заново.",
+  "testStrategy": "pytest::test_e073_levers_have_code_refs — проверяет, что файл результата (E07_3_LEVERS.md) содержит 1–2 рычага и каждый имеет ссылку вида «файл:строка» (например, GeminiLiveConversationController.swift:1168-1177) или явную ссылку на запись; красный до правки: рычагов нет или ссылок нет; зелёный после: 1–2 рычага с валидными ссылками.",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-E77.3.2",
- "source_row": "E77",
- "row_priority": "P1",
- "order": 72,
- "title": "Reconcile the E77 guard test in base d593f6f8 with the actual commit hash",
- "description": "Make the existing guard test (base d593f6f8, внесено [sync17.11]) find the 'E77:' commit produced by tasks 1-2 and flip green; record the actual commit hash in the test's expected set if not yet reconciled.",
- "details": "Run the guard test in base d593f6f8 against the wired Ж2м pair. If it reports red because the expected set lacks the matching 'E77:' commit id, capture the actual commit hash from tasks 1-2 and add it to the test's expected set so the guard flips green. Verify the test passes locally before the cloud run.",
- "testStrategy": "tests/verify/portion/test_v_E77.py::test_guard_test_green_and_report_reconciled — red before: guard test reports no matching 'E77:' commit; green after: the guard test finds the 'E77:' commit and exits green.",
- "priority": "medium",
- "dependencies": [
-  "1"
- ],
- "parent_task": "Pair prompt_tempo=ear (Ж2м) and reconcile the E77 guard test with cloud run and report r5/V4.md",
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-E77.3.2",
+  "source_row": "E77",
+  "row_priority": "P1",
+  "order": 72,
+  "title": "Reconcile the E77 guard test in base d593f6f8 with the actual commit hash",
+  "description": "Make the existing guard test (base d593f6f8, внесено [sync17.11]) find the 'E77:' commit produced by tasks 1-2 and flip green; record the actual commit hash in the test's expected set if not yet reconciled.",
+  "details": "Run the guard test in base d593f6f8 against the wired Ж2м pair. If it reports red because the expected set lacks the matching 'E77:' commit id, capture the actual commit hash from tasks 1-2 and add it to the test's expected set so the guard flips green. Verify the test passes locally before the cloud run.",
+  "testStrategy": "tests/verify/portion/test_v_E77.py::test_guard_test_green_and_report_reconciled — red before: guard test reports no matching 'E77:' commit; green after: the guard test finds the 'E77:' commit and exits green.",
+  "priority": "medium",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": "Pair prompt_tempo=ear (Ж2м) and reconcile the E77 guard test with cloud run and report r5/V4.md",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

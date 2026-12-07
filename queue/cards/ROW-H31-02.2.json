@@ -1,19 +1,20 @@
 {
- "card_id": "ROW-H31-02.2",
- "source_row": "H31-02",
- "row_priority": "P0",
- "order": 34,
- "title": "Написать исполняемый тест приёмки причины в логе",
- "description": "Создать/обновить тест приёмки, который проверяет, что причина ready=False на коротких звонках попадает в лог. Тест красный до правки задачи 1 и зелёный после.",
- "details": "Добавить в tests/verify/route/test_v_U09.py функцию test_short_call_ready_false_reason_logged: симулировать короткий звонок через ControlledMedia, прочитать agent.log, assert на наличие строки причины и её формата. Использовать фикстуру tmp_path для изоляции лога. Псевдокод: def test_...(tmp_path): run_short_call(); log_text = read_log(tmp_path/'agent.log'); assert 'ready=False reason=' in log_text. До правки кода (без логирования) тест падает — красный; после задачи 1 проходит — зелёный.",
- "testStrategy": "tests/verify/route/test_v_U09.py::test_short_call_ready_false_reason_logged — красный до правки (нет записи причины в логе), зелёный после правки задачи 1 (причина в логе присутствует и валидна).",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "cancelled",
- "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге"
+  "card_id": "ROW-H31-02.2",
+  "source_row": "H31-02",
+  "row_priority": "P0",
+  "order": 34,
+  "title": "Написать исполняемый тест приёмки причины в логе",
+  "description": "Создать/обновить тест приёмки, который проверяет, что причина ready=False на коротких звонках попадает в лог. Тест красный до правки задачи 1 и зелёный после.",
+  "details": "Добавить в tests/verify/route/test_v_U09.py функцию test_short_call_ready_false_reason_logged: симулировать короткий звонок через ControlledMedia, прочитать agent.log, assert на наличие строки причины и её формата. Использовать фикстуру tmp_path для изоляции лога. Псевдокод: def test_...(tmp_path): run_short_call(); log_text = read_log(tmp_path/'agent.log'); assert 'ready=False reason=' in log_text. До правки кода (без логирования) тест падает — красный; после задачи 1 проходит — зелёный.",
+  "testStrategy": "tests/verify/route/test_v_U09.py::test_short_call_ready_false_reason_logged — красный до правки (нет записи причины в логе), зелёный после правки задачи 1 (причина в логе присутствует и валидна).",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге",
+  "outcome": "row_closed"
 }

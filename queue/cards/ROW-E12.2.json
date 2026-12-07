@@ -1,19 +1,20 @@
 {
- "card_id": "ROW-E12.2",
- "source_row": "E12",
- "row_priority": "P1",
- "order": 41,
- "title": "Исправить профиль выпуска w3-replays: own_voice_guard=drop и микрофон на шаге 0 D-5",
- "description": "Обеспечить, чтобы на профиле выпуска w3-replays держалось требование «подсказка в микрофоне не засчитывается» при own_voice_guard=drop (settings.py:91, SETTINGS.md:102), а шаг 0 D-5 не открывал микрофон во время подсказки в живом профиле, где ключа нет. Устранить расхождение: по умолчанию shadow подсказка засчитывается, в живом профиле ключа нет.",
- "details": "1. settings.py:91 — добавить ключ own_voice_guard с явным значением для профиля выпуска: профиль w3-replays форсирует drop (перекрывает дефолт shadow). Ключ пишется в П1 координатором (см. «следующее действие» строки).\n2. Живой профиль: если ключа нет, шаг 0 D-5 (ControlledMedia.open_mic) НЕ открывает микрофон во время активного cue-окна (1.5 с после подсказки); открытие откладывается до конца окна.\n3. ControlledMedia: добавить guard_cue_window() — при own_voice_guard=drop микрофон открывается с задержкой на длину cue-окна; при shadow — немедленно (сохранить текущее поведение по умолчанию).\n4. Реплей с записанной утечкой (A5 запись утечки): на w3-replays засчёты подсказки = 0 при drop; при shadow — допускается засчёт (документированное поведение, не регрессия).\nПсевдокод:\n  open_mic(step):\n    if step == 0 and D5 and cue_active() and guard == 'drop':\n      defer_until(cue_end); return\n    super().open_mic(step)\n5. Координатор: значение ключа own_voice_guard выносится в П1 (строка 13в), чтобы живой профиль не оставался без ключа.",
- "testStrategy": "tests/verify/kind_b/test_v_E12.py::test_w3_replays_drop_holds_zero_cue_counts — до правки красный: на профиле w3-replays с own_voice_guard=drop реплей утечки L10109 даёт >=1 засчёт подсказки как ACK/вопрос; после зелёный: 0 засчётов. tests/verify/kind_b/test_v_E12.py::test_step0_d5_mic_not_opened_during_cue_live_profile — до правки красный: живой профиль без ключа открывает микрофон на шаге 0 D-5 во время подсказки (cue засчитан); после зелёный: открытие отложено, cue не засчитан. tests/test_settings_profile.py::test_own_voice_guard_key_present_in_release_profile — до правки красный: settings.py:91 не содержит ключа для w3-replays; после зелёный: ключ форсирует drop.",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "cancelled",
- "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): у строки есть готовый охранный тест verify - работу делает карточка строки ROW-<строка>.v1"
+  "card_id": "ROW-E12.2",
+  "source_row": "E12",
+  "row_priority": "P1",
+  "order": 41,
+  "title": "Исправить профиль выпуска w3-replays: own_voice_guard=drop и микрофон на шаге 0 D-5",
+  "description": "Обеспечить, чтобы на профиле выпуска w3-replays держалось требование «подсказка в микрофоне не засчитывается» при own_voice_guard=drop (settings.py:91, SETTINGS.md:102), а шаг 0 D-5 не открывал микрофон во время подсказки в живом профиле, где ключа нет. Устранить расхождение: по умолчанию shadow подсказка засчитывается, в живом профиле ключа нет.",
+  "details": "1. settings.py:91 — добавить ключ own_voice_guard с явным значением для профиля выпуска: профиль w3-replays форсирует drop (перекрывает дефолт shadow). Ключ пишется в П1 координатором (см. «следующее действие» строки).\n2. Живой профиль: если ключа нет, шаг 0 D-5 (ControlledMedia.open_mic) НЕ открывает микрофон во время активного cue-окна (1.5 с после подсказки); открытие откладывается до конца окна.\n3. ControlledMedia: добавить guard_cue_window() — при own_voice_guard=drop микрофон открывается с задержкой на длину cue-окна; при shadow — немедленно (сохранить текущее поведение по умолчанию).\n4. Реплей с записанной утечкой (A5 запись утечки): на w3-replays засчёты подсказки = 0 при drop; при shadow — допускается засчёт (документированное поведение, не регрессия).\nПсевдокод:\n  open_mic(step):\n    if step == 0 and D5 and cue_active() and guard == 'drop':\n      defer_until(cue_end); return\n    super().open_mic(step)\n5. Координатор: значение ключа own_voice_guard выносится в П1 (строка 13в), чтобы живой профиль не оставался без ключа.",
+  "testStrategy": "tests/verify/kind_b/test_v_E12.py::test_w3_replays_drop_holds_zero_cue_counts — до правки красный: на профиле w3-replays с own_voice_guard=drop реплей утечки L10109 даёт >=1 засчёт подсказки как ACK/вопрос; после зелёный: 0 засчётов. tests/verify/kind_b/test_v_E12.py::test_step0_d5_mic_not_opened_during_cue_live_profile — до правки красный: живой профиль без ключа открывает микрофон на шаге 0 D-5 во время подсказки (cue засчитан); после зелёный: открытие отложено, cue не засчитан. tests/test_settings_profile.py::test_own_voice_guard_key_present_in_release_profile — до правки красный: settings.py:91 не содержит ключа для w3-replays; после зелёный: ключ форсирует drop.",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): у строки есть готовый охранный тест verify - работу делает карточка строки ROW-<строка>.v1",
+  "outcome": "row_closed"
 }

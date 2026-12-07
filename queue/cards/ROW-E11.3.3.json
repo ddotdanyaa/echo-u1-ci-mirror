@@ -1,19 +1,20 @@
 {
- "card_id": "ROW-E11.3.3",
- "source_row": "E11",
- "row_priority": "P1",
- "order": 40,
- "title": "Update sentinel record to closed with evidence",
- "description": "Mark the [sync17.11] test-guard ID as closed, attaching the cloud run link and the r5/V2.md evidence reference in the sentinel record.",
- "details": "Load the sentinel record for ID sync17.11, set status='closed', attach the cloud run link from subtask 1 and the r5/V2.md evidence reference. Follow the row's Доказательства block format. Do not alter the A02 ПРТ-4 source text.",
- "testStrategy": "tests/verify/question/test_v_E11.py::test_sentinel_sync17_11_closed — red before (sentinel status == 'open'), green after (status='closed' with run link and r5/V2.md reference).",
- "priority": "low",
- "dependencies": [
-  "2"
- ],
- "parent_task": "Close the [sync17.11] sentinel for E11 with green cloud run evidence",
- "origin": "task-master",
- "target": "claude/one",
- "status": "cancelled",
- "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): у строки есть готовый охранный тест verify - работу делает карточка строки ROW-<строка>.v1"
+  "card_id": "ROW-E11.3.3",
+  "source_row": "E11",
+  "row_priority": "P1",
+  "order": 40,
+  "title": "Update sentinel record to closed with evidence",
+  "description": "Mark the [sync17.11] test-guard ID as closed, attaching the cloud run link and the r5/V2.md evidence reference in the sentinel record.",
+  "details": "Load the sentinel record for ID sync17.11, set status='closed', attach the cloud run link from subtask 1 and the r5/V2.md evidence reference. Follow the row's Доказательства block format. Do not alter the A02 ПРТ-4 source text.",
+  "testStrategy": "tests/verify/question/test_v_E11.py::test_sentinel_sync17_11_closed — red before (sentinel status == 'open'), green after (status='closed' with run link and r5/V2.md reference).",
+  "priority": "low",
+  "dependencies": [
+    "2"
+  ],
+  "parent_task": "Close the [sync17.11] sentinel for E11 with green cloud run evidence",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): у строки есть готовый охранный тест verify - работу делает карточка строки ROW-<строка>.v1",
+  "outcome": "row_closed"
 }

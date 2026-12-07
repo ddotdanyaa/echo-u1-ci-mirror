@@ -1,19 +1,20 @@
 {
- "card_id": "rel-api-release.1",
- "source_row": "rel-api-release",
- "order": 0,
- "title": "Ручка версии /api/echo/release в echo_sync (без неё нет первого выпуска ECHO)",
- "description": "Ручка версии `/api/echo/release` в echo_sync: GET отдаёт SHA выложенного дерева (из файла выкладки) и время запуска serve. Без неё выпуск со строгой проверкой версии (-StrictVersion) невозможен, и принятые правки ждут в claude/one без выкладки на 9131.",
- "details": "Строка BACKLOG_ECHO.md:3049 (rel-api-release, P1, Д2, станок (карточка)). Основание: day1_dag.md решения 27 и 45 — ворота повтора готовы (14 из 14 дважды на 8935360a, обе отрицательные пробы красные); выпуск ждёт только эту ручку. Цитаты владельца в строке нет: это решение координатора 27 (так в строке: «решение координатора 27, цитаты владельца нет»). Это контракт для станка, а не готовый код: ручку делает исполнитель карточкой; выкладка идёт только вне звонка, с откатом.",
- "testStrategy": "Тест через настоящий хост (ControlledMedia/serve echo_sync): GET /api/echo/release отдаёт JSON с SHA выложенного дерева (читается из файла выкладки) и временем запуска serve; красный до правки (ручки нет, 404), зелёный после. Второй тест: выкладка с -StrictVersion сверяет SHA и при несовпадении откатывает. Закрывается коммитом `rel-api-release: …` с этим тестом.",
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "coordinator-contract",
- "status": "superseded",
- "superseded_by": [
-  "rel-api-release.1a",
-  "rel-api-release.1b"
- ],
- "note": "05.12 разрезана на 1a (release_info) и 1b (strict_version_check): в карточке было две задачи и не было пути и формата файла выкладки"
+  "card_id": "rel-api-release.1",
+  "source_row": "rel-api-release",
+  "order": 0,
+  "title": "Ручка версии /api/echo/release в echo_sync (без неё нет первого выпуска ECHO)",
+  "description": "Ручка версии `/api/echo/release` в echo_sync: GET отдаёт SHA выложенного дерева (из файла выкладки) и время запуска serve. Без неё выпуск со строгой проверкой версии (-StrictVersion) невозможен, и принятые правки ждут в claude/one без выкладки на 9131.",
+  "details": "Строка BACKLOG_ECHO.md:3049 (rel-api-release, P1, Д2, станок (карточка)). Основание: day1_dag.md решения 27 и 45 — ворота повтора готовы (14 из 14 дважды на 8935360a, обе отрицательные пробы красные); выпуск ждёт только эту ручку. Цитаты владельца в строке нет: это решение координатора 27 (так в строке: «решение координатора 27, цитаты владельца нет»). Это контракт для станка, а не готовый код: ручку делает исполнитель карточкой; выкладка идёт только вне звонка, с откатом.",
+  "testStrategy": "Тест через настоящий хост (ControlledMedia/serve echo_sync): GET /api/echo/release отдаёт JSON с SHA выложенного дерева (читается из файла выкладки) и временем запуска serve; красный до правки (ручки нет, 404), зелёный после. Второй тест: выкладка с -StrictVersion сверяет SHA и при несовпадении откатывает. Закрывается коммитом `rel-api-release: …` с этим тестом.",
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "coordinator-contract",
+  "status": "done",
+  "superseded_by": [
+    "rel-api-release.1a",
+    "rel-api-release.1b"
+  ],
+  "note": "05.12 разрезана на 1a (release_info) и 1b (strict_version_check): в карточке было две задачи и не было пути и формата файла выкладки",
+  "outcome": "row_closed"
 }

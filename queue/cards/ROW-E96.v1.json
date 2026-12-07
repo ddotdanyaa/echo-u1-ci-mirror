@@ -1,26 +1,27 @@
 {
- "card_id": "ROW-E96.v1",
- "source_row": "E96",
- "title": "E96: tools/build_instant_bank.py --holdout — вопросы замера не входят в банк, хеши заморожены",
- "description": "Сборщик банка мгновенного пути принимает список вопросов замера: их нет в банке ни из какого источника, банк их не находит, в итоге печатаются хеши банка и списка.",
- "details": "ТЕСТ: tests/verify/answer/test_v_E96.py (красный: build_instant_bank отвергает аргумент --holdout, exit 2). ПРАВКА только в tools/build_instant_bank.py. (1) В main() добавить `ap.add_argument('--holdout')` — путь к текстовому файлу, один вопрос в строке. (2) В build(banks=(), pairs=(), materials=(), holdout=()) после сведения строк и до присвоения id: убрать из банка строки, у которых ключ вопроса (' '.join(q.casefold().split()), как уже считается в build) входит в множество ключей holdout; считать их число. Результат build — тот же кортеж (rows, counts); в counts добавить `holdout_removed` (число убранных строк), `bank_sha` (первые 16 hex blake2b от json.dumps(rows отсортированных по q, ensure_ascii=False, sort_keys=True) после удаления) и `holdout_sha` (то же от отсортированных ключей holdout). Без --holdout поведение и ключи counts прежние (holdout_removed=0, оба хеша считаются как обычно, для пустого списка holdout_sha от пустого списка). (3) Код `instant.py` и `pcm_cache.py` не менять. Старые тесты должны остаться зелёными: tests/test_w5_instant.py (в т.ч. test_the_build_tool_merges_checks_and_drops_conflicts), tests/test_w5_instant_wiring.py, tests/test_instant_once.py. Остаток строки E96 (таблица времён 0,5/1/1,5 с на записанных звонках, проверка риска раннего звука) требует записей звонков и в эту карточку не входит. Красный на claude/one 533d32419e5a: прогон verify-rows 47686696480.",
- "testStrategy": "pytest tests/verify/answer/test_v_E96.py - все тесты этих файлов зелёные, пропусков 0; keep_green остаются зелёными",
- "affected_tests": [
-  "tests/verify/answer/test_v_E96.py"
- ],
- "keep_green": [
-  "tests/test_w5_instant.py",
-  "tests/test_w5_instant_wiring.py",
-  "tests/test_instant_once.py"
- ],
- "old_tests": [],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 3,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-E96.v1",
+  "source_row": "E96",
+  "title": "E96: tools/build_instant_bank.py --holdout — вопросы замера не входят в банк, хеши заморожены",
+  "description": "Сборщик банка мгновенного пути принимает список вопросов замера: их нет в банке ни из какого источника, банк их не находит, в итоге печатаются хеши банка и списка.",
+  "details": "ТЕСТ: tests/verify/answer/test_v_E96.py (красный: build_instant_bank отвергает аргумент --holdout, exit 2). ПРАВКА только в tools/build_instant_bank.py. (1) В main() добавить `ap.add_argument('--holdout')` — путь к текстовому файлу, один вопрос в строке. (2) В build(banks=(), pairs=(), materials=(), holdout=()) после сведения строк и до присвоения id: убрать из банка строки, у которых ключ вопроса (' '.join(q.casefold().split()), как уже считается в build) входит в множество ключей holdout; считать их число. Результат build — тот же кортеж (rows, counts); в counts добавить `holdout_removed` (число убранных строк), `bank_sha` (первые 16 hex blake2b от json.dumps(rows отсортированных по q, ensure_ascii=False, sort_keys=True) после удаления) и `holdout_sha` (то же от отсортированных ключей holdout). Без --holdout поведение и ключи counts прежние (holdout_removed=0, оба хеша считаются как обычно, для пустого списка holdout_sha от пустого списка). (3) Код `instant.py` и `pcm_cache.py` не менять. Старые тесты должны остаться зелёными: tests/test_w5_instant.py (в т.ч. test_the_build_tool_merges_checks_and_drops_conflicts), tests/test_w5_instant_wiring.py, tests/test_instant_once.py. Остаток строки E96 (таблица времён 0,5/1/1,5 с на записанных звонках, проверка риска раннего звука) требует записей звонков и в эту карточку не входит. Красный на claude/one 533d32419e5a: прогон verify-rows 47686696480.",
+  "testStrategy": "pytest tests/verify/answer/test_v_E96.py - все тесты этих файлов зелёные, пропусков 0; keep_green остаются зелёными",
+  "affected_tests": [
+    "tests/verify/answer/test_v_E96.py"
+  ],
+  "keep_green": [
+    "tests/test_w5_instant.py",
+    "tests/test_w5_instant_wiring.py",
+    "tests/test_instant_once.py"
+  ],
+  "old_tests": [],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 3,
+  "rejected_sig": "",
+  "status": "done",
+  "outcome": "row_closed"
 }

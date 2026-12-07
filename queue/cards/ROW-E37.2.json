@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-E37.2",
- "source_row": "E37",
- "row_priority": "P0",
- "order": 5,
- "title": "R4 stop->ear-first->diverging final: pause without repeat",
- "description": "Close the R4 replay (stopped plan revives): 'stop -> ear-first -> diverging final' must yield a pause, no repeat. Land on the same integ-c15 branch guard as R1 and keep the sync17.11 test-guard ID open until cloud run passes.",
- "details": "1) Reuse the fake-clock harness from task 1. 2) Replay R4: issue 'stop', then ear-first event, then a diverging final cloud; assert the plan enters pause state and does NOT replay/repeat the stopped segment. 3) Assert no 'revive' of the stopped plan without explicit owner input. 4) Add assertion to tests/verify/legacy/test_v_E37.py alongside R1, same real ControlledMedia path. 5) Verify guard d593f6f8 and that no 'E37:' fixing commit is unverified. Pseudo: Replay.run(R4); on(stop); on(ear_first); on(final_diverge); assert Plan.state == PAUSED; assert not Plan.repeated(stopped_segment).",
- "testStrategy": "pytest::tests/verify/legacy/test_v_E37.py::test_r4_stop_ear_first_diverging_final_pauses_no_repeat — RED before fix (stopped plan revives / repeats), GREEN after (pause state held, no repeat). Same real ControlledMedia + w5/V5 8379fd1c cloud gate as task 1; guard d593f6f8 stays open until green.",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-E37.2",
+  "source_row": "E37",
+  "row_priority": "P0",
+  "order": 5,
+  "title": "R4 stop->ear-first->diverging final: pause without repeat",
+  "description": "Close the R4 replay (stopped plan revives): 'stop -> ear-first -> diverging final' must yield a pause, no repeat. Land on the same integ-c15 branch guard as R1 and keep the sync17.11 test-guard ID open until cloud run passes.",
+  "details": "1) Reuse the fake-clock harness from task 1. 2) Replay R4: issue 'stop', then ear-first event, then a diverging final cloud; assert the plan enters pause state and does NOT replay/repeat the stopped segment. 3) Assert no 'revive' of the stopped plan without explicit owner input. 4) Add assertion to tests/verify/legacy/test_v_E37.py alongside R1, same real ControlledMedia path. 5) Verify guard d593f6f8 and that no 'E37:' fixing commit is unverified. Pseudo: Replay.run(R4); on(stop); on(ear_first); on(final_diverge); assert Plan.state == PAUSED; assert not Plan.repeated(stopped_segment).",
+  "testStrategy": "pytest::tests/verify/legacy/test_v_E37.py::test_r4_stop_ear_first_diverging_final_pauses_no_repeat — RED before fix (stopped plan revives / repeats), GREEN after (pause state held, no repeat). Same real ControlledMedia + w5/V5 8379fd1c cloud gate as task 1; guard d593f6f8 stays open until green.",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

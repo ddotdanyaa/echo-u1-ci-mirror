@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-U207.2",
- "source_row": "U207",
- "row_priority": "",
- "order": 149,
- "title": "Add broken-class failure test and cloud-run timing verification for tests/test_universal_scenario.py",
- "description": "Implement an explicit test that deliberately breaks one problem class and proves the scenario test fails (red), then restores it (green). Add a timing assertion that the full scenario completes within 3–5 minutes on laptop and 1–2 minutes in the cloud run. Wire the cloud run into the existing CI so the 'needs cloud run' acceptance item is closed.",
- "details": "1. In tests/test_universal_scenario.py add a fixture that mutates one registered class (e.g. noise-handling) to a known-wrong agent response.\n2. Add test_broken_class_fails: run the scenario with the mutated class, assert pytest.fail / non-zero outcome; this is the 'falls on deliberately broken class' acceptance.\n3. Add test_scenario_timing: run the full catalog through ControlledMedia, assert wall-clock ≤ 300 s (laptop) and, when the cloud marker is present, ≤ 120 s.\n4. Add a cloud CI job (e.g. .github/workflows/echo.yml step 'cloud-universal-scenario') that runs pytest tests/test_universal_scenario.py with marker @pytest.mark.cloud and uploads the timing artifact.\n5. Update WAVES_STATE.md with the cloud timing result SHA.\nPseudo-code:\n  def test_broken_class_fails(catalog, broken_class_fixture):\n      with pytest.raises(AssertionError):\n          run_scenario(catalog, broken_class_fixture)\n\n  def test_scenario_timing():\n      t = run_scenario(catalog).elapsed\n      assert t <= 300\n      if cloud_marker(): assert t <= 120\n",
- "testStrategy": "tests/test_universal_scenario.py::test_broken_class_fails — RED before: missing fixture, test errors out; GREEN after: deliberately broken class makes the scenario fail as required. tests/test_universal_scenario.py::test_scenario_timing — RED before: no timing assertion / cloud run missing; GREEN after: passes on laptop ≤300 s and cloud ≤120 s.",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-U207.2",
+  "source_row": "U207",
+  "row_priority": "",
+  "order": 149,
+  "title": "Add broken-class failure test and cloud-run timing verification for tests/test_universal_scenario.py",
+  "description": "Implement an explicit test that deliberately breaks one problem class and proves the scenario test fails (red), then restores it (green). Add a timing assertion that the full scenario completes within 3–5 minutes on laptop and 1–2 minutes in the cloud run. Wire the cloud run into the existing CI so the 'needs cloud run' acceptance item is closed.",
+  "details": "1. In tests/test_universal_scenario.py add a fixture that mutates one registered class (e.g. noise-handling) to a known-wrong agent response.\n2. Add test_broken_class_fails: run the scenario with the mutated class, assert pytest.fail / non-zero outcome; this is the 'falls on deliberately broken class' acceptance.\n3. Add test_scenario_timing: run the full catalog through ControlledMedia, assert wall-clock ≤ 300 s (laptop) and, when the cloud marker is present, ≤ 120 s.\n4. Add a cloud CI job (e.g. .github/workflows/echo.yml step 'cloud-universal-scenario') that runs pytest tests/test_universal_scenario.py with marker @pytest.mark.cloud and uploads the timing artifact.\n5. Update WAVES_STATE.md with the cloud timing result SHA.\nPseudo-code:\n  def test_broken_class_fails(catalog, broken_class_fixture):\n      with pytest.raises(AssertionError):\n          run_scenario(catalog, broken_class_fixture)\n\n  def test_scenario_timing():\n      t = run_scenario(catalog).elapsed\n      assert t <= 300\n      if cloud_marker(): assert t <= 120\n",
+  "testStrategy": "tests/test_universal_scenario.py::test_broken_class_fails — RED before: missing fixture, test errors out; GREEN after: deliberately broken class makes the scenario fail as required. tests/test_universal_scenario.py::test_scenario_timing — RED before: no timing assertion / cloud run missing; GREEN after: passes on laptop ≤300 s and cloud ≤120 s.",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

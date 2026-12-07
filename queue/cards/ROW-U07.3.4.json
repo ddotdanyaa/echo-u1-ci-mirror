@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-U07.3.4",
- "source_row": "U07",
- "row_priority": "",
- "order": 112,
- "title": "Confirm red-before/green-after gate and document the acceptance criterion mapping",
- "description": "Validate that test_file_written_on_stand is the red-before/green-after gate for the whole row: it fails before tasks 1-2 (flag and stand wiring absent) and passes once tasks 1-2 are merged. Document in the module docstring that this single test maps directly to the row's 'готово, когда: файл пишется на стенде' criterion.",
- "details": "After tasks 1-2 are merged, run pytest tests/test_u07_stand_pcm.py::test_file_written_on_stand and confirm it passes (green) with the PCM file present in the stand output directory. Update the tests/test_u07_stand_pcm.py module docstring to state the test is the acceptance gate for 'готово, когда: файл пишется на стенде' and that it must be red before tasks 1-2 and green after. Keep ⟦OWNER_WORDS.md:N⟧ references as plain links. Ensure the test file contains exactly one acceptance test (no extra tests added to this module).",
- "testStrategy": "Run pytest tests/test_u07_stand_pcm.py::test_file_written_on_stand twice: once before tasks 1-2 (expect red: file missing/assertion fails) and once after tasks 1-2 (expect green: os.path.exists(stand_pcm_path(call_id)) is True). Also run the full tests/test_u07_call_audio_host.py suite to confirm no regression.",
- "priority": "medium",
- "dependencies": [
-  "2",
-  "3"
- ],
- "parent_task": "Add acceptance test proving the file is written on the stand",
- "origin": "task-master",
- "target": "claude/one",
- "status": "cancelled",
- "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге"
+  "card_id": "ROW-U07.3.4",
+  "source_row": "U07",
+  "row_priority": "",
+  "order": 112,
+  "title": "Confirm red-before/green-after gate and document the acceptance criterion mapping",
+  "description": "Validate that test_file_written_on_stand is the red-before/green-after gate for the whole row: it fails before tasks 1-2 (flag and stand wiring absent) and passes once tasks 1-2 are merged. Document in the module docstring that this single test maps directly to the row's 'готово, когда: файл пишется на стенде' criterion.",
+  "details": "After tasks 1-2 are merged, run pytest tests/test_u07_stand_pcm.py::test_file_written_on_stand and confirm it passes (green) with the PCM file present in the stand output directory. Update the tests/test_u07_stand_pcm.py module docstring to state the test is the acceptance gate for 'готово, когда: файл пишется на стенде' and that it must be red before tasks 1-2 and green after. Keep ⟦OWNER_WORDS.md:N⟧ references as plain links. Ensure the test file contains exactly one acceptance test (no extra tests added to this module).",
+  "testStrategy": "Run pytest tests/test_u07_stand_pcm.py::test_file_written_on_stand twice: once before tasks 1-2 (expect red: file missing/assertion fails) and once after tasks 1-2 (expect green: os.path.exists(stand_pcm_path(call_id)) is True). Also run the full tests/test_u07_call_audio_host.py suite to confirm no regression.",
+  "priority": "medium",
+  "dependencies": [
+    "2",
+    "3"
+  ],
+  "parent_task": "Add acceptance test proving the file is written on the stand",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге",
+  "outcome": "row_closed"
 }

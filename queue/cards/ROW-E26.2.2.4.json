@@ -16,6 +16,7 @@
   "parent_task": "Call termination stops everything and the plan does not self-return (replay E19.1); keep 'plan self-return after Interrupt' as strict xfail",
   "origin": "task-master",
   "target": "claude/one",
-  "status": "deferred",
-  "triage": "exhausted"
+  "status": "done",
+  "triage": "exhausted",
+  "outcome": "row_closed"
 }

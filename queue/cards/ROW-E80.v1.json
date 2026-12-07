@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-E80.v1",
- "source_row": "E80",
- "title": "E80: строка по готовому охранному тесту test_v_E80.py",
- "description": "Строка E80 целиком.",
- "details": "Тест строки - готовый tests/verify/kind_b/test_v_E80.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one 534274704626 он уже зелёный (прошло 2): правка кода не нужна, в PR уходит сам охранный тест с китом, чтобы строка закрылась коммитом с тестом.",
- "testStrategy": "pytest tests/verify/kind_b/test_v_E80.py - все тесты файла зелёные, пропусков 0",
- "affected_tests": [
-  "tests/verify/kind_b/test_v_E80.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 2,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-E80.v1",
+  "source_row": "E80",
+  "title": "E80: строка по готовому охранному тесту test_v_E80.py",
+  "description": "Строка E80 целиком.",
+  "details": "Тест строки - готовый tests/verify/kind_b/test_v_E80.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one 534274704626 он уже зелёный (прошло 2): правка кода не нужна, в PR уходит сам охранный тест с китом, чтобы строка закрылась коммитом с тестом.",
+  "testStrategy": "pytest tests/verify/kind_b/test_v_E80.py - все тесты файла зелёные, пропусков 0",
+  "affected_tests": [
+    "tests/verify/kind_b/test_v_E80.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 2,
+  "rejected_sig": "",
+  "status": "done",
+  "outcome": "row_closed"
 }

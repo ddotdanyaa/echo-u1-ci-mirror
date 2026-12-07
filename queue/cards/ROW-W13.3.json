@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-W13.3",
- "source_row": "W13",
- "row_priority": "P2",
- "order": 102,
- "title": "Enforce single server process on port 9131: count check script and second-launch refusal",
- "description": "Implement the owner's 13.11 reinforced lock: a script that checks the number of server processes on port 9131 equals 1 (a number, not a listing), and refuses to start a second server; plus branch inventory (107 branches on 13.11 09:55, night/REG_branches.md) handed to U96.",
- "details": "1. Write scripts/check_port_9131.sh (or .py) that prints exactly one integer: the count of processes listening on port 9131 (e.g., lsof -i:9131 | wc -l, or ss -ltnp 'sport = :9131' count). Output must be a bare number, not a process list.\n2. Add a pre-start guard in the server launch path (ECHO_WORK_ORDER.md п.2 context): before spawning, run the count check; if count >= 1, refuse with non-zero exit and message 'port 9131 already in use (N process(es))'; do not start.\n3. Verify the existing single process on 05.11 11:2x is not killed or restarted by the check (read-only count).\n4. Inventory branches: run git branch --list, count (expected 107 per 13.11 09:55), write night/REG_branches.md; link this artifact to U96 (do not implement U96 here).\n5. No deletions in this stage (владелец: удаления в этом этапе не нужны).\nPseudo-code:\n  count = int(run('lsof -ti:9131 | wc -l'))\n  print(count)\n  if launching and count >= 1: exit(1)\n  else: start_server()\n6. Cold-start verification of node A1 / first batch is deferred to W05 acceptance; this task only provides the guard and the count script.",
- "testStrategy": "tests/test_w13_port_lock.py::test_port_9131_count_is_one_and_second_launch_refused — in a sandbox, start one fake listener on :9131, run the count script and assert stdout is '1' (a number); then invoke the launch guard and assert it exits non-zero with the refusal message and no second process appears. Red before the guard exists (second listener starts, count prints a list); green after the script prints 1 and the guard refuses.",
- "priority": "medium",
- "dependencies": [
-  "1"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-W13.3",
+  "source_row": "W13",
+  "row_priority": "P2",
+  "order": 102,
+  "title": "Enforce single server process on port 9131: count check script and second-launch refusal",
+  "description": "Implement the owner's 13.11 reinforced lock: a script that checks the number of server processes on port 9131 equals 1 (a number, not a listing), and refuses to start a second server; plus branch inventory (107 branches on 13.11 09:55, night/REG_branches.md) handed to U96.",
+  "details": "1. Write scripts/check_port_9131.sh (or .py) that prints exactly one integer: the count of processes listening on port 9131 (e.g., lsof -i:9131 | wc -l, or ss -ltnp 'sport = :9131' count). Output must be a bare number, not a process list.\n2. Add a pre-start guard in the server launch path (ECHO_WORK_ORDER.md п.2 context): before spawning, run the count check; if count >= 1, refuse with non-zero exit and message 'port 9131 already in use (N process(es))'; do not start.\n3. Verify the existing single process on 05.11 11:2x is not killed or restarted by the check (read-only count).\n4. Inventory branches: run git branch --list, count (expected 107 per 13.11 09:55), write night/REG_branches.md; link this artifact to U96 (do not implement U96 here).\n5. No deletions in this stage (владелец: удаления в этом этапе не нужны).\nPseudo-code:\n  count = int(run('lsof -ti:9131 | wc -l'))\n  print(count)\n  if launching and count >= 1: exit(1)\n  else: start_server()\n6. Cold-start verification of node A1 / first batch is deferred to W05 acceptance; this task only provides the guard and the count script.",
+  "testStrategy": "tests/test_w13_port_lock.py::test_port_9131_count_is_one_and_second_launch_refused — in a sandbox, start one fake listener on :9131, run the count script and assert stdout is '1' (a number); then invoke the launch guard and assert it exits non-zero with the refusal message and no second process appears. Red before the guard exists (second listener starts, count prints a list); green after the script prints 1 and the guard refuses.",
+  "priority": "medium",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

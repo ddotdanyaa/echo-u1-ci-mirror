@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-W08.3",
- "source_row": "W08",
- "row_priority": "P2",
- "order": 100,
- "title": "Именовать Open Prompter, reebopensource, local-teleprompter и выровнять ACK с тестом «похожее слово дальше по тексту»",
- "description": "По требованию приёмки: Open Prompter, reebopensource, local-teleprompter (окно локальности, подтверждение большого прыжка) названы по имени; выравнивание ACK сверено с Open Prompter — тест «похожее слово дальше по тексту».",
- "details": "1. В карте повторного использования явно назвать по имени: Open Prompter, reebopensource, local-teleprompter. 2. Для local-teleprompter зафиксировать окно локальности и подтверждение большого прыжка. 3. Выравнивание ACK сверить с Open Prompter: реализовать/проверить тест «похожее слово дальше по тексту» — похожее слово, расположенное дальше по тексту, не должно ложно синхронизироваться (порядок/приоритет ближайшего совпадения). Псевдокод: def ack_align(text, probe): matches = find_similar(probe, text); chosen = nearest_in_window(matches, window=LOCALITY_WINDOW); if is_big_jump(chosen): require_confirmation(chosen); return chosen; assert chosen.position < later_similar.position.",
- "testStrategy": "pytest::test_similar_word_later_in_text — подаёт текст с похожим словом дальше по тексту и проверяет, что ACK-выравнивание выбирает ближайшее в окне локальности, а не дальнее похожее слово, и что большой прыжок требует подтверждения; красный до правки (выравнивание не сверено, тест падает), зелёный после (тест проходит, имена трёх компонентов присутствуют в карте).",
- "priority": "medium",
- "dependencies": [
-  "2"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-W08.3",
+  "source_row": "W08",
+  "row_priority": "P2",
+  "order": 100,
+  "title": "Именовать Open Prompter, reebopensource, local-teleprompter и выровнять ACK с тестом «похожее слово дальше по тексту»",
+  "description": "По требованию приёмки: Open Prompter, reebopensource, local-teleprompter (окно локальности, подтверждение большого прыжка) названы по имени; выравнивание ACK сверено с Open Prompter — тест «похожее слово дальше по тексту».",
+  "details": "1. В карте повторного использования явно назвать по имени: Open Prompter, reebopensource, local-teleprompter. 2. Для local-teleprompter зафиксировать окно локальности и подтверждение большого прыжка. 3. Выравнивание ACK сверить с Open Prompter: реализовать/проверить тест «похожее слово дальше по тексту» — похожее слово, расположенное дальше по тексту, не должно ложно синхронизироваться (порядок/приоритет ближайшего совпадения). Псевдокод: def ack_align(text, probe): matches = find_similar(probe, text); chosen = nearest_in_window(matches, window=LOCALITY_WINDOW); if is_big_jump(chosen): require_confirmation(chosen); return chosen; assert chosen.position < later_similar.position.",
+  "testStrategy": "pytest::test_similar_word_later_in_text — подаёт текст с похожим словом дальше по тексту и проверяет, что ACK-выравнивание выбирает ближайшее в окне локальности, а не дальнее похожее слово, и что большой прыжок требует подтверждения; красный до правки (выравнивание не сверено, тест падает), зелёный после (тест проходит, имена трёх компонентов присутствуют в карте).",
+  "priority": "medium",
+  "dependencies": [
+    "2"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

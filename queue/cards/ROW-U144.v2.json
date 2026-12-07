@@ -16,9 +16,10 @@
   "target": "claude/one",
   "order": 8,
   "rejected_sig": "",
-  "status": "deferred",
+  "status": "done",
   "keep_green": [
     "tests/test_r21_first_portion.py::test_the_first_portion_is_the_right_gist"
   ],
-  "triage": "exhausted"
+  "triage": "exhausted",
+  "outcome": "row_closed"
 }

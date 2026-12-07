@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-H31-07.2",
- "source_row": "H31-07",
- "row_priority": "P2",
- "order": 104,
- "title": "Fix cursor reset and continuation cache upon completion of new response",
- "description": "Ensure continuation cursor and incomplete message buffer are cleared or superseded when a new question/response completes normally.",
- "details": "Update the continuation handler in question/dialogue module to invalidate or reset stale continuation cursor offsets when a subsequent prompt generates a complete answer. Pseudo-code: on_response_completed(session): if session.active_continuation and session.last_completed_response_id != session.active_continuation.response_id: session.active_continuation = None; session.cursor = None.",
- "testStrategy": "Execute pytest tests/verify/question/test_v_H31_07.py -k test_cursor_reset without xfail to verify that the fix clears the stale unfinished output.",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-H31-07.2",
+  "source_row": "H31-07",
+  "row_priority": "P2",
+  "order": 104,
+  "title": "Fix cursor reset and continuation cache upon completion of new response",
+  "description": "Ensure continuation cursor and incomplete message buffer are cleared or superseded when a new question/response completes normally.",
+  "details": "Update the continuation handler in question/dialogue module to invalidate or reset stale continuation cursor offsets when a subsequent prompt generates a complete answer. Pseudo-code: on_response_completed(session): if session.active_continuation and session.last_completed_response_id != session.active_continuation.response_id: session.active_continuation = None; session.cursor = None.",
+  "testStrategy": "Execute pytest tests/verify/question/test_v_H31_07.py -k test_cursor_reset without xfail to verify that the fix clears the stale unfinished output.",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

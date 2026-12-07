@@ -1,21 +1,22 @@
 {
- "source_row": "rel-api-release",
- "order": 0,
- "priority": "high",
- "dependencies": [],
- "parent_task": "rel-api-release.1",
- "origin": "coordinator-contract",
- "status": "ready",
- "target": "claude/one",
- "card_id": "rel-api-release.1a",
- "title": "Версия выкладки echo_sync: функция release_info() в build_info.py (основа ручки /api/echo/release)",
- "description": "Нужна функция, которая отдаёт SHA выложенного дерева и время запуска процесса. Основание (из исходной карточки): «Ручка версии `/api/echo/release` в echo_sync: GET отдаёт SHA выложенного дерева (из файла выкладки) и время запуска serve.»",
- "details": "Строка BACKLOG_ECHO.md:3049 (rel-api-release), решение координатора 27 (цитаты владельца в строке нет). Первая из двух карточек, на которые разрезана rel-api-release.1 (в одной было две задачи: ручка и проверка при выкладке; и не было ни пути, ни формата файла выкладки).\n\nТОЧНЫЙ КОНТРАКТ.\nМодуль: echo_sync/build_info.py (уже есть: build_id(root), _build_id_at, fingerprint). Новый код только в нём. serve и controlled_host.py не трогать.\nФайл выкладки: файл `BUILD` рядом с пакетом (root/BUILD), одна строка из 12 шестнадцатеричных символов нижнего регистра = короткий SHA выложенного кандидата; его кладёт выкладка (так же его читает существующая build_id(root); так его проверяет tools/release/release_postcheck.ps1).\nФункция: `release_info(root=None) -> dict` с ровно двумя ключами: `sha` (str: первое слово из root/BUILD через уже существующую _build_id_at(root); нет файла или он пуст - 'unknown') и `started_at` (float: секунды с эпохи, момент импорта модуля build_info; задаётся один раз как константа модуля `STARTED_AT = time.time()` и не меняется между вызовами). root=None - каталог модуля, как у build_id.\nФормат ответа: `json.dumps(release_info())` даёт {\"sha\": \"a1b2c3d4e5f6\", \"started_at\": 1764900000.123}. Других ключей нет, имён из слов звонков в ответе нет.\nГде регистрируются ручки: в claude/one их НЕТ. serve(ws, api, profile, home) в echo_sync/controlled_host.py - это websocket-вход, HTTP-маршрутов в репозитории нет. Маршруты живого сервера (FastAPI APIRouter, монтируется на /api/plugins/conduit_push/) лежат в плагине панели Hermes `plugins/conduit_push/dashboard/plugin_api.py` вне этого репозитория. Поэтому эта карточка делает только функцию и её тест; подключение ручки GET /api/echo/release в панель - отдельная работа вне claude/one (не для станка этой карточки).\nКак тест подменяет путь к файлу: через аргумент root=tmp_path (никаких monkeypatch и env): в tmp_path пишется файл BUILD с содержимым 'a1b2c3d4e5f6\\n'.",
- "testStrategy": "Новый файл tests/test_release_info.py (создать, других тестов не менять; красный до правки: нет release_info; зелёный после). Три теста: (1) tmp_path/BUILD = 'a1b2c3d4e5f6\\n' -> echo_sync.build_info.release_info(root=tmp_path)['sha'] == 'a1b2c3d4e5f6'; (2) в tmp_path нет BUILD -> sha == 'unknown'; (3) started_at - float, не больше time.time(), и два вызова подряд дают одно и то же значение; set(release_info(tmp_path)) == {'sha','started_at'} и json.dumps(...) не падает. Запуск: pytest tests/test_release_info.py tests/test_w13_fingerprint.py (соседний тест fingerprint остаётся зелёным).",
- "code_files": [
-  "echo_sync/build_info.py"
- ],
- "affected_tests": [
-  "tests/test_release_info.py"
- ]
+  "source_row": "rel-api-release",
+  "order": 0,
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": "rel-api-release.1",
+  "origin": "coordinator-contract",
+  "status": "done",
+  "target": "claude/one",
+  "card_id": "rel-api-release.1a",
+  "title": "Версия выкладки echo_sync: функция release_info() в build_info.py (основа ручки /api/echo/release)",
+  "description": "Нужна функция, которая отдаёт SHA выложенного дерева и время запуска процесса. Основание (из исходной карточки): «Ручка версии `/api/echo/release` в echo_sync: GET отдаёт SHA выложенного дерева (из файла выкладки) и время запуска serve.»",
+  "details": "Строка BACKLOG_ECHO.md:3049 (rel-api-release), решение координатора 27 (цитаты владельца в строке нет). Первая из двух карточек, на которые разрезана rel-api-release.1 (в одной было две задачи: ручка и проверка при выкладке; и не было ни пути, ни формата файла выкладки).\n\nТОЧНЫЙ КОНТРАКТ.\nМодуль: echo_sync/build_info.py (уже есть: build_id(root), _build_id_at, fingerprint). Новый код только в нём. serve и controlled_host.py не трогать.\nФайл выкладки: файл `BUILD` рядом с пакетом (root/BUILD), одна строка из 12 шестнадцатеричных символов нижнего регистра = короткий SHA выложенного кандидата; его кладёт выкладка (так же его читает существующая build_id(root); так его проверяет tools/release/release_postcheck.ps1).\nФункция: `release_info(root=None) -> dict` с ровно двумя ключами: `sha` (str: первое слово из root/BUILD через уже существующую _build_id_at(root); нет файла или он пуст - 'unknown') и `started_at` (float: секунды с эпохи, момент импорта модуля build_info; задаётся один раз как константа модуля `STARTED_AT = time.time()` и не меняется между вызовами). root=None - каталог модуля, как у build_id.\nФормат ответа: `json.dumps(release_info())` даёт {\"sha\": \"a1b2c3d4e5f6\", \"started_at\": 1764900000.123}. Других ключей нет, имён из слов звонков в ответе нет.\nГде регистрируются ручки: в claude/one их НЕТ. serve(ws, api, profile, home) в echo_sync/controlled_host.py - это websocket-вход, HTTP-маршрутов в репозитории нет. Маршруты живого сервера (FastAPI APIRouter, монтируется на /api/plugins/conduit_push/) лежат в плагине панели Hermes `plugins/conduit_push/dashboard/plugin_api.py` вне этого репозитория. Поэтому эта карточка делает только функцию и её тест; подключение ручки GET /api/echo/release в панель - отдельная работа вне claude/one (не для станка этой карточки).\nКак тест подменяет путь к файлу: через аргумент root=tmp_path (никаких monkeypatch и env): в tmp_path пишется файл BUILD с содержимым 'a1b2c3d4e5f6\\n'.",
+  "testStrategy": "Новый файл tests/test_release_info.py (создать, других тестов не менять; красный до правки: нет release_info; зелёный после). Три теста: (1) tmp_path/BUILD = 'a1b2c3d4e5f6\\n' -> echo_sync.build_info.release_info(root=tmp_path)['sha'] == 'a1b2c3d4e5f6'; (2) в tmp_path нет BUILD -> sha == 'unknown'; (3) started_at - float, не больше time.time(), и два вызова подряд дают одно и то же значение; set(release_info(tmp_path)) == {'sha','started_at'} и json.dumps(...) не падает. Запуск: pytest tests/test_release_info.py tests/test_w13_fingerprint.py (соседний тест fingerprint остаётся зелёным).",
+  "code_files": [
+    "echo_sync/build_info.py"
+  ],
+  "affected_tests": [
+    "tests/test_release_info.py"
+  ],
+  "outcome": "row_closed"
 }

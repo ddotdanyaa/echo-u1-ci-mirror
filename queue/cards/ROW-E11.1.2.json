@@ -1,19 +1,20 @@
 {
- "card_id": "ROW-E11.1.2",
- "source_row": "E11",
- "row_priority": "P1",
- "order": 40,
- "title": "Implement priority rule: defer new question when late old-answer repeat is pending in dialogue path",
- "description": "Add the priority decision in the echo_sync/ dialogue handler: when a new question turn arrives concurrently with a pending late old-answer repeat, enqueue/defer the new question instead of discarding it, and ensure the old-answer repeat does not overwrite the pending new question slot. Wire the deferral so the deferred question is surfaced after the repeat completes. Keep the existing matrix-path rule untouched.",
- "details": "Insert the pseudo-code decision at the located handler: if turn.is_question and state.pending_old_answer_repeat: state.defer(turn); return DEFERRED, else existing_handle(state, turn). Implement or use a deferred queue on state, guarantee the deferred question is not lost and is surfaced after the repeat completes. Commit must touch echo_sync/ dialogue code; reference evidence IDs w5/V2 1dd420bc and H2 fix 781c924 for context only, do not re-litigate H2.",
- "testStrategy": "tests/verify/question/test_v_E11.py::test_priority_rule_on_dialogue — before fix red (new question dropped, pending_questions empty); after fix green (new question present in deferred queue and surfaced after repeat completes).",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": "Implement priority rule for late repeat of old answer vs new question in dialogue handling",
- "origin": "task-master",
- "target": "claude/one",
- "status": "cancelled",
- "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): у строки есть готовый охранный тест verify - работу делает карточка строки ROW-<строка>.v1"
+  "card_id": "ROW-E11.1.2",
+  "source_row": "E11",
+  "row_priority": "P1",
+  "order": 40,
+  "title": "Implement priority rule: defer new question when late old-answer repeat is pending in dialogue path",
+  "description": "Add the priority decision in the echo_sync/ dialogue handler: when a new question turn arrives concurrently with a pending late old-answer repeat, enqueue/defer the new question instead of discarding it, and ensure the old-answer repeat does not overwrite the pending new question slot. Wire the deferral so the deferred question is surfaced after the repeat completes. Keep the existing matrix-path rule untouched.",
+  "details": "Insert the pseudo-code decision at the located handler: if turn.is_question and state.pending_old_answer_repeat: state.defer(turn); return DEFERRED, else existing_handle(state, turn). Implement or use a deferred queue on state, guarantee the deferred question is not lost and is surfaced after the repeat completes. Commit must touch echo_sync/ dialogue code; reference evidence IDs w5/V2 1dd420bc and H2 fix 781c924 for context only, do not re-litigate H2.",
+  "testStrategy": "tests/verify/question/test_v_E11.py::test_priority_rule_on_dialogue — before fix red (new question dropped, pending_questions empty); after fix green (new question present in deferred queue and surfaced after repeat completes).",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": "Implement priority rule for late repeat of old answer vs new question in dialogue handling",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): у строки есть готовый охранный тест verify - работу делает карточка строки ROW-<строка>.v1",
+  "outcome": "row_closed"
 }

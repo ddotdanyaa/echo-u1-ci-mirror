@@ -1,19 +1,20 @@
 {
- "card_id": "ROW-E25.1.3",
- "source_row": "E25.1",
- "row_priority": "P1",
- "order": 74,
- "title": "Emit call_trace acceptance evidence and self-reported Conduit build (version + build number) on device",
- "description": "Produce the on-device acceptance artifacts required by the 'готово, когда' clause: both tests run on device with call_trace output, and the Conduit build (version and build number, e.g., 2.2.1 (244)) is named by the agent itself from its own build manifest — not from owner input. Verify the WAVES_STATE-recorded Conduit 2.2.1 (244) currency as part of this task.",
- "details": "1. Ensure call_trace is flushed to a persistent on-device sink (file or local endpoint) at the end of each test run, with entries for silence_enter, speech_resume, route_change, network_change, and a final build_report line. 2. build_report line format: `conduit_build version=<v> build=<n> source=agent_manifest currency_verified=<bool>` — the agent reads its own packaged manifest (build_info.json / Info.plist equivalent) at runtime; no owner query path exists in code. 3. Add a startup currency check: compare the manifest version/build against the WAVES_STATE record (Conduit 2.2.1 (244) as of 02.11); if mismatched, emit a `build_currency_warning` trace event but do not block the test. 4. On-device runner: a small pytest wrapper (`tests/on_device/test_echo_synchron_device.py`) that executes Test A and Test B on the target device, captures call_trace to `artifacts/call_trace_<session>.json`, and asserts the build_report line is present and non-empty. 5. Pseudo-code:\n   def test_device_acceptance():\n       run_scenario('silence_60s_then_question')\n       run_scenario('silence_120s_then_question')\n       run_scenario('20_questions_then_route_network')\n       trace = load_call_trace()\n       assert 'speech_resume' in trace.events\n       build_line = trace.find('build_report')\n       assert build_line.version and build_line.build\n       assert build_line.source == 'agent_manifest'\n   6. pytest acceptance: `tests/on_device/test_echo_synchron_device.py::test_device_call_trace_and_build_report` — red when build_report is missing or sourced from owner input, green when the agent self-reports from its manifest and both test traces are present.",
- "testStrategy": "pytest::tests/on_device/test_echo_synchron_device.py::test_device_call_trace_and_build_report — run on the target device, execute Test A and Test B scenarios, load the persisted call_trace artifact, assert both test traces (silence 60s/120s and 20-question cycle) are present and that a build_report line exists with version and build populated from the agent's own manifest (source=agent_manifest); red before the manifest reader and trace flush exist, green after.",
- "priority": "medium",
- "dependencies": [
-  "1",
-  "2"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-E25.1.3",
+  "source_row": "E25.1",
+  "row_priority": "P1",
+  "order": 74,
+  "title": "Emit call_trace acceptance evidence and self-reported Conduit build (version + build number) on device",
+  "description": "Produce the on-device acceptance artifacts required by the 'готово, когда' clause: both tests run on device with call_trace output, and the Conduit build (version and build number, e.g., 2.2.1 (244)) is named by the agent itself from its own build manifest — not from owner input. Verify the WAVES_STATE-recorded Conduit 2.2.1 (244) currency as part of this task.",
+  "details": "1. Ensure call_trace is flushed to a persistent on-device sink (file or local endpoint) at the end of each test run, with entries for silence_enter, speech_resume, route_change, network_change, and a final build_report line. 2. build_report line format: `conduit_build version=<v> build=<n> source=agent_manifest currency_verified=<bool>` — the agent reads its own packaged manifest (build_info.json / Info.plist equivalent) at runtime; no owner query path exists in code. 3. Add a startup currency check: compare the manifest version/build against the WAVES_STATE record (Conduit 2.2.1 (244) as of 02.11); if mismatched, emit a `build_currency_warning` trace event but do not block the test. 4. On-device runner: a small pytest wrapper (`tests/on_device/test_echo_synchron_device.py`) that executes Test A and Test B on the target device, captures call_trace to `artifacts/call_trace_<session>.json`, and asserts the build_report line is present and non-empty. 5. Pseudo-code:\n   def test_device_acceptance():\n       run_scenario('silence_60s_then_question')\n       run_scenario('silence_120s_then_question')\n       run_scenario('20_questions_then_route_network')\n       trace = load_call_trace()\n       assert 'speech_resume' in trace.events\n       build_line = trace.find('build_report')\n       assert build_line.version and build_line.build\n       assert build_line.source == 'agent_manifest'\n   6. pytest acceptance: `tests/on_device/test_echo_synchron_device.py::test_device_call_trace_and_build_report` — red when build_report is missing or sourced from owner input, green when the agent self-reports from its manifest and both test traces are present.",
+  "testStrategy": "pytest::tests/on_device/test_echo_synchron_device.py::test_device_call_trace_and_build_report — run on the target device, execute Test A and Test B scenarios, load the persisted call_trace artifact, assert both test traces (silence 60s/120s and 20-question cycle) are present and that a build_report line exists with version and build populated from the agent's own manifest (source=agent_manifest); red before the manifest reader and trace flush exist, green after.",
+  "priority": "medium",
+  "dependencies": [
+    "1",
+    "2"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

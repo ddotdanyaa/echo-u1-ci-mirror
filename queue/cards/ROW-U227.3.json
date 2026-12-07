@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-U227.3",
- "source_row": "U227",
- "row_priority": "",
- "order": 157,
- "title": "Собрать итоги частей и разобрать 15 ошибок сбора: покрытие без итога",
- "description": "По готовому прогону из задачи 2: каждая часть обязана вернуть итог (passed/failed/error), ошибки сбора видны, список новых падений против базы и список пропущенных проверок в ci/results; для 15 ошибок сбора на обеих версиях — какие проверки остались без покрытия. Фактическая параллельность (сколько стартовало, сколько ждёт машину) показана сразу.",
- "details": "Псевдокод: 1) for p in parts: wait итог(p) -> {passed,failed,error}; assert итог есть для всех N частей; 2) collect_errors=filter(error); assert len(collect_errors)==15 и видны обе версии; 3) uncovered=checks_without_coverage(collect_errors, base_sha=sha); emit ci/results/<sha>_uncovered.json; 4) new_fails=diff_vs_base(sha, base_sha, одинаковые условия); skipped=skipped_checks(sha); emit списки в ci/results; 5) parallelism=measure(started, waiting_for_machine) сразу после запуска, записать в итог. Не менять код продукта — только сбор/разбор и артефакты ci/results.",
- "testStrategy": "tests/test_u227_collect.py::test_all_parts_have_result_and_15_errors_uncovered — до правки красный: части без итога/ошибки сбора не дают списка непокрытых проверок (15 не сходится); после правки зелёный: N из N частей с итогом, ровно 15 ошибок сбора на обеих версиях, uncovered-список непуст и соответствует ошибкам, new_fails/skipped в ci/results, parallelism (started/waiting) записан. Красный до, зелёный после.",
- "priority": "medium",
- "dependencies": [
-  "2"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-U227.3",
+  "source_row": "U227",
+  "row_priority": "",
+  "order": 157,
+  "title": "Собрать итоги частей и разобрать 15 ошибок сбора: покрытие без итога",
+  "description": "По готовому прогону из задачи 2: каждая часть обязана вернуть итог (passed/failed/error), ошибки сбора видны, список новых падений против базы и список пропущенных проверок в ci/results; для 15 ошибок сбора на обеих версиях — какие проверки остались без покрытия. Фактическая параллельность (сколько стартовало, сколько ждёт машину) показана сразу.",
+  "details": "Псевдокод: 1) for p in parts: wait итог(p) -> {passed,failed,error}; assert итог есть для всех N частей; 2) collect_errors=filter(error); assert len(collect_errors)==15 и видны обе версии; 3) uncovered=checks_without_coverage(collect_errors, base_sha=sha); emit ci/results/<sha>_uncovered.json; 4) new_fails=diff_vs_base(sha, base_sha, одинаковые условия); skipped=skipped_checks(sha); emit списки в ci/results; 5) parallelism=measure(started, waiting_for_machine) сразу после запуска, записать в итог. Не менять код продукта — только сбор/разбор и артефакты ci/results.",
+  "testStrategy": "tests/test_u227_collect.py::test_all_parts_have_result_and_15_errors_uncovered — до правки красный: части без итога/ошибки сбора не дают списка непокрытых проверок (15 не сходится); после правки зелёный: N из N частей с итогом, ровно 15 ошибок сбора на обеих версиях, uncovered-список непуст и соответствует ошибкам, new_fails/skipped в ci/results, parallelism (started/waiting) записан. Красный до, зелёный после.",
+  "priority": "medium",
+  "dependencies": [
+    "2"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

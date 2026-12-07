@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-E42.1.2",
- "source_row": "E42",
- "row_priority": "P1",
- "order": 52,
- "title": "Add whole-speech-boundary predicate and reject 'подождите' at question start",
- "description": "Implement the whole_speech_boundary() predicate on the command context: command accepted only when the ear-silence flag is set AND no partial utterance is in flight. Ensure 'подождите' at question start is not treated as a stop command.",
- "details": "Add ctx.whole_speech_boundary() returning True iff ear_silence flag is set and no partial utterance is in flight. Wire it into on_command so any command arriving outside a whole-speech boundary returns IGNORED. Add an explicit check that rejects 'подождите' at question start (do not map it to STOP). Preserve existing ⟦OWNER_WORDS.md:N⟧ literal links in the touched code comments.",
- "testStrategy": "tests/verify/kind_b/test_v_E42.py::test_stop_only_on_whole_speech — RED before fix: a [стоп] issued mid-utterance (no ear silence) is incorrectly honored and mutes output; after fix it is ignored and playback continues.",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": "Implement [stop]/[continue] command gating on whole-speech boundaries in echo_sync/",
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-E42.1.2",
+  "source_row": "E42",
+  "row_priority": "P1",
+  "order": 52,
+  "title": "Add whole-speech-boundary predicate and reject 'подождите' at question start",
+  "description": "Implement the whole_speech_boundary() predicate on the command context: command accepted only when the ear-silence flag is set AND no partial utterance is in flight. Ensure 'подождите' at question start is not treated as a stop command.",
+  "details": "Add ctx.whole_speech_boundary() returning True iff ear_silence flag is set and no partial utterance is in flight. Wire it into on_command so any command arriving outside a whole-speech boundary returns IGNORED. Add an explicit check that rejects 'подождите' at question start (do not map it to STOP). Preserve existing ⟦OWNER_WORDS.md:N⟧ literal links in the touched code comments.",
+  "testStrategy": "tests/verify/kind_b/test_v_E42.py::test_stop_only_on_whole_speech — RED before fix: a [стоп] issued mid-utterance (no ear silence) is incorrectly honored and mutes output; after fix it is ignored and playback continues.",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": "Implement [stop]/[continue] command gating on whole-speech boundaries in echo_sync/",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

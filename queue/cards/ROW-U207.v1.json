@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-U207.v1",
- "source_row": "U207",
- "title": "U207: строка по готовому охранному тесту test_v_U207.py",
- "description": "Строка U207 целиком. Части строки из карточек приёма:\n- Extend STEP_CATALOG in tests/test_universal_scenario.py to cover ≥15 problem classes from КАРТА_ПРОБЛЕМ.md: Expand the existing scenario catalog so that the single 3–5 minute universal dialogue exercises at least 15 distinct problem classes from КАРТА_ПРОБЛЕМ.md (currently 12). Update the header list of classes in the file and the WAVES_STATE.md record (class count, time, SHA).\n- Add broken-class failure test and cloud-run timing verification for tests/test_universal_scenario.py: Implement an explicit test that deliberately breaks one problem class and proves the scenario test fails (red), then restores it (green). Add a timing assertion that the full scenario completes within 3–5 minutes on laptop and 1–2 minutes in the cloud run. Wire the cloud run into the existing CI so the 'needs cloud run' acceptance item is closed.\n- Add 3 coverage tests over the 16-step scenario and finalize WAVES_STATE.md sync17.11 record: The acceptance state mentions 3 coverage tests on top of the 16-step scenario (commits c02cd7b4, 7c03b079) that must be present and green. Add or repair these 3 coverage tests so they assert coverage of mode switches, pause/side-talk recovery, and memory-loaded presentation, then close the [sync17.11] open item in WAVES_STATE.md with the final class count, time, and SHA.",
- "details": "Тест строки - готовый tests/verify/scenario/test_v_U207.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one 3509b3b7b513: прошло 0, упало 4 (AssertionError @ tests/verify/scenario/test_v_U207.py:22). Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
- "testStrategy": "pytest tests/verify/scenario/test_v_U207.py - все тесты файла зелёные, пропусков 0",
- "affected_tests": [
-  "tests/verify/scenario/test_v_U207.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 7,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-U207.v1",
+  "source_row": "U207",
+  "title": "U207: строка по готовому охранному тесту test_v_U207.py",
+  "description": "Строка U207 целиком. Части строки из карточек приёма:\n- Extend STEP_CATALOG in tests/test_universal_scenario.py to cover ≥15 problem classes from КАРТА_ПРОБЛЕМ.md: Expand the existing scenario catalog so that the single 3–5 minute universal dialogue exercises at least 15 distinct problem classes from КАРТА_ПРОБЛЕМ.md (currently 12). Update the header list of classes in the file and the WAVES_STATE.md record (class count, time, SHA).\n- Add broken-class failure test and cloud-run timing verification for tests/test_universal_scenario.py: Implement an explicit test that deliberately breaks one problem class and proves the scenario test fails (red), then restores it (green). Add a timing assertion that the full scenario completes within 3–5 minutes on laptop and 1–2 minutes in the cloud run. Wire the cloud run into the existing CI so the 'needs cloud run' acceptance item is closed.\n- Add 3 coverage tests over the 16-step scenario and finalize WAVES_STATE.md sync17.11 record: The acceptance state mentions 3 coverage tests on top of the 16-step scenario (commits c02cd7b4, 7c03b079) that must be present and green. Add or repair these 3 coverage tests so they assert coverage of mode switches, pause/side-talk recovery, and memory-loaded presentation, then close the [sync17.11] open item in WAVES_STATE.md with the final class count, time, and SHA.",
+  "details": "Тест строки - готовый tests/verify/scenario/test_v_U207.py (охранный тест verify_all через настоящий код продукта); исполнитель кладёт его в дерево сам. На вершине claude/one 3509b3b7b513: прошло 0, упало 4 (AssertionError @ tests/verify/scenario/test_v_U207.py:22). Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+  "testStrategy": "pytest tests/verify/scenario/test_v_U207.py - все тесты файла зелёные, пропусков 0",
+  "affected_tests": [
+    "tests/verify/scenario/test_v_U207.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 7,
+  "rejected_sig": "",
+  "status": "done",
+  "outcome": "row_closed"
 }

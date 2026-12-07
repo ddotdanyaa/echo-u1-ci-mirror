@@ -1,19 +1,20 @@
 {
- "card_id": "ROW-U09.1.4",
- "source_row": "U09",
- "row_priority": "",
- "order": 114,
- "title": "Проверить тест test_close_code_and_stages_logged и зафиксировать результат",
- "description": "Прогнать тест tests/verify/route/test_v_U09.py::test_close_code_and_stages_logged, убедиться, что он зелёный после правок, и зафиксировать результат в журнале задачи.",
- "details": "Запустить pytest tests/verify/route/test_v_U09.py::test_close_code_and_stages_logged. До правки тест красный (в логах нет close_code/closer/стадий), после правки зелёный. При необходимости скорректировать формат JSON-полей в логе, чтобы утверждения теста проходили.",
- "testStrategy": "pytest tests/verify/route/test_v_U09.py::test_close_code_and_stages_logged — зелёный после правок; при красном — уточнить формат полей и повторить.",
- "priority": "high",
- "dependencies": [
-  "2",
-  "3"
- ],
- "parent_task": "Добавить запись close_code, closer и стадий до ready в ControlledMedia",
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-U09.1.4",
+  "source_row": "U09",
+  "row_priority": "",
+  "order": 114,
+  "title": "Проверить тест test_close_code_and_stages_logged и зафиксировать результат",
+  "description": "Прогнать тест tests/verify/route/test_v_U09.py::test_close_code_and_stages_logged, убедиться, что он зелёный после правок, и зафиксировать результат в журнале задачи.",
+  "details": "Запустить pytest tests/verify/route/test_v_U09.py::test_close_code_and_stages_logged. До правки тест красный (в логах нет close_code/closer/стадий), после правки зелёный. При необходимости скорректировать формат JSON-полей в логе, чтобы утверждения теста проходили.",
+  "testStrategy": "pytest tests/verify/route/test_v_U09.py::test_close_code_and_stages_logged — зелёный после правок; при красном — уточнить формат полей и повторить.",
+  "priority": "high",
+  "dependencies": [
+    "2",
+    "3"
+  ],
+  "parent_task": "Добавить запись close_code, closer и стадий до ready в ControlledMedia",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

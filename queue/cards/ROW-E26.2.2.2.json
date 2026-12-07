@@ -1,19 +1,20 @@
 {
- "card_id": "ROW-E26.2.2.2",
- "source_row": "E26.2",
- "row_priority": "P0",
- "order": 27,
- "title": "Set device_gate to 'unknown' on call end and wire the E19.1 replay fixture to the termination path",
- "description": "Extend on_call_end() to set device_gate = 'unknown' (until next press) so the Interrupt-then-terminate sequence leaves the system fully stopped with the gate unknown. Wire the E19.1 replay fixture so the 'plan self-return' assertion is exercised on the call-termination path, not the Interrupt-only path, turning the existing red test green.",
- "details": "After plan_scheduler.clear_pending() in on_call_end(), set device_gate = 'unknown' per the acceptance clause 'до нажатия device gate unknown'. Update the E19.1 replay fixture (tests/test_w3_replays.py) so the replay sequence is: (a) Interrupt button -> response.cancel/input_audio_buffer.clear, (b) call end -> on_call_end() teardown, (c) assert no playback, no auto-scheduled plan, and device_gate == 'unknown'. The 'plan does not self-return' assertion must run against the post-termination state, not the post-Interrupt-only state. Ensure the fixture does not trigger any self-return logic.",
- "testStrategy": "tests/test_call_teardown.py::test_call_end_stops_everything_and_plan_does_not_self_return — red before (plan resumes after Interrupt/call end), green after (all stopped, no self-return, device gate unknown). tests/test_w3_replays.py::test_w3_replays (E19.1 replay) — green when the assertion runs on the termination path.",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": "Call termination stops everything and the plan does not self-return (replay E19.1); keep 'plan self-return after Interrupt' as strict xfail",
- "origin": "task-master",
- "target": "claude/one",
- "status": "cancelled",
- "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге"
+  "card_id": "ROW-E26.2.2.2",
+  "source_row": "E26.2",
+  "row_priority": "P0",
+  "order": 27,
+  "title": "Set device_gate to 'unknown' on call end and wire the E19.1 replay fixture to the termination path",
+  "description": "Extend on_call_end() to set device_gate = 'unknown' (until next press) so the Interrupt-then-terminate sequence leaves the system fully stopped with the gate unknown. Wire the E19.1 replay fixture so the 'plan self-return' assertion is exercised on the call-termination path, not the Interrupt-only path, turning the existing red test green.",
+  "details": "After plan_scheduler.clear_pending() in on_call_end(), set device_gate = 'unknown' per the acceptance clause 'до нажатия device gate unknown'. Update the E19.1 replay fixture (tests/test_w3_replays.py) so the replay sequence is: (a) Interrupt button -> response.cancel/input_audio_buffer.clear, (b) call end -> on_call_end() teardown, (c) assert no playback, no auto-scheduled plan, and device_gate == 'unknown'. The 'plan does not self-return' assertion must run against the post-termination state, not the post-Interrupt-only state. Ensure the fixture does not trigger any self-return logic.",
+  "testStrategy": "tests/test_call_teardown.py::test_call_end_stops_everything_and_plan_does_not_self_return — red before (plan resumes after Interrupt/call end), green after (all stopped, no self-return, device gate unknown). tests/test_w3_replays.py::test_w3_replays (E19.1 replay) — green when the assertion runs on the termination path.",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": "Call termination stops everything and the plan does not self-return (replay E19.1); keep 'plan self-return after Interrupt' as strict xfail",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): строка уже закрыта в бэклоге",
+  "outcome": "row_closed"
 }

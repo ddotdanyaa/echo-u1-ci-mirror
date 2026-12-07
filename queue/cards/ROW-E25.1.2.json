@@ -1,18 +1,19 @@
 {
- "card_id": "ROW-E25.1.2",
- "source_row": "E25.1",
- "row_priority": "P1",
- "order": 74,
- "title": "Implement Test B: 20 consecutive questions without touch, then route and network switch (AirPods/speaker, Wi-Fi/cellular)",
- "description": "Extend the continuous listening mode to sustain 20 back-to-back question/answer cycles with no touch, then validate behavior across route changes (AirPods <-> speaker) and network changes (Wi-Fi <-> cellular) only after E19.1 is green. Version and build of Conduit must be self-determined by the agent, not asked of the owner.",
- "details": "1. Reuse the listening_hold state from Task 1; add a cycle counter that resets only on explicit session end, not on silence gaps between questions. 2. For each of the 20 cycles: detect speech -> recognize -> agent respond -> return to listening_hold; assert no touch event across all 20. 3. After 20 green cycles, run route switch matrix: AirPods -> speaker and speaker -> AirPods mid-listening; assert no audio pipeline drop and call_trace records route_change events. 4. Run network switch matrix: Wi-Fi -> cellular and cellular -> Wi-Fi mid-listening; assert session survives and call_trace records network_change events. 5. Guard route/network switches behind a feature flag `enable_route_network_switch` that is enabled only when E19.1 state is green (read from WAVES_STATE / feature store). 6. Agent self-determination of Conduit version/build: read the embedded build manifest (e.g., `conduit --version` or packaged `build_info.json`) at startup and expose via `agent.get_build()`; never prompt the owner. Pseudo-code:\n   for i in range(20):\n       await vad.simulate_speech(question_i)\n       assert recognizer.received_audio\n       assert touch_events == 0\n   if e19_1.is_green():\n       switch_route(AIRPODS, SPEAKER); trace.emit('route_change')\n       switch_network(WIFI, CELLULAR); trace.emit('network_change')\n   build = agent.get_build()  # from build_info.json, not owner\n   7. Add pytest acceptance: `tests/test_echo_synchron.py::test_20_questions_no_touch_then_route_network_switch`.",
- "testStrategy": "pytest::tests/test_echo_synchron.py::test_20_questions_no_touch_then_route_network_switch — run 20 simulated speech cycles asserting zero touch events and a valid agent response each cycle; then simulate route change (AirPods<->speaker) and network change (Wi-Fi<->cellular) with E19.1 flag green, asserting pipeline continuity and call_trace route_change/network_change entries; red before Task 1 and before the cycle counter exists, green after. A second test `tests/test_echo_synchron.py::test_route_network_switch_blocked_until_e19_green` asserts switches are skipped when E19.1 is not green.",
- "priority": "high",
- "dependencies": [
-  "1"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-E25.1.2",
+  "source_row": "E25.1",
+  "row_priority": "P1",
+  "order": 74,
+  "title": "Implement Test B: 20 consecutive questions without touch, then route and network switch (AirPods/speaker, Wi-Fi/cellular)",
+  "description": "Extend the continuous listening mode to sustain 20 back-to-back question/answer cycles with no touch, then validate behavior across route changes (AirPods <-> speaker) and network changes (Wi-Fi <-> cellular) only after E19.1 is green. Version and build of Conduit must be self-determined by the agent, not asked of the owner.",
+  "details": "1. Reuse the listening_hold state from Task 1; add a cycle counter that resets only on explicit session end, not on silence gaps between questions. 2. For each of the 20 cycles: detect speech -> recognize -> agent respond -> return to listening_hold; assert no touch event across all 20. 3. After 20 green cycles, run route switch matrix: AirPods -> speaker and speaker -> AirPods mid-listening; assert no audio pipeline drop and call_trace records route_change events. 4. Run network switch matrix: Wi-Fi -> cellular and cellular -> Wi-Fi mid-listening; assert session survives and call_trace records network_change events. 5. Guard route/network switches behind a feature flag `enable_route_network_switch` that is enabled only when E19.1 state is green (read from WAVES_STATE / feature store). 6. Agent self-determination of Conduit version/build: read the embedded build manifest (e.g., `conduit --version` or packaged `build_info.json`) at startup and expose via `agent.get_build()`; never prompt the owner. Pseudo-code:\n   for i in range(20):\n       await vad.simulate_speech(question_i)\n       assert recognizer.received_audio\n       assert touch_events == 0\n   if e19_1.is_green():\n       switch_route(AIRPODS, SPEAKER); trace.emit('route_change')\n       switch_network(WIFI, CELLULAR); trace.emit('network_change')\n   build = agent.get_build()  # from build_info.json, not owner\n   7. Add pytest acceptance: `tests/test_echo_synchron.py::test_20_questions_no_touch_then_route_network_switch`.",
+  "testStrategy": "pytest::tests/test_echo_synchron.py::test_20_questions_no_touch_then_route_network_switch — run 20 simulated speech cycles asserting zero touch events and a valid agent response each cycle; then simulate route change (AirPods<->speaker) and network change (Wi-Fi<->cellular) with E19.1 flag green, asserting pipeline continuity and call_trace route_change/network_change entries; red before Task 1 and before the cycle counter exists, green after. A second test `tests/test_echo_synchron.py::test_route_network_switch_blocked_until_e19_green` asserts switches are skipped when E19.1 is not green.",
+  "priority": "high",
+  "dependencies": [
+    "1"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "outcome": "row_closed"
 }

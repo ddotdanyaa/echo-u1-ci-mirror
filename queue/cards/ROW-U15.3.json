@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-U15.3",
- "source_row": "U15",
- "row_priority": "",
- "order": 117,
- "title": "Dev-corpus acceptance run: zero discarded ready answers on matched questions and full-stand gate",
- "description": "Run the dev-corpus acceptance check end-to-end (the 'готово, когда' gate): with the new judge path on, assert zero discarded ready answers when the question matched, then prepare the full-stand run so the unreleased u13 code can be published.",
- "details": "1) Assemble dev-corpus: all rows where question matches a ready answer (from BACKLOG_ECHO.md:1655 context and the 42 сверка journals). 2) Run accept() over the corpus with ECHO_JUDGE_SINGLE_DECISION=on and ECHO_JUDGE_FIRST_MATCH=on. 3) Assert: discarded ready answers count == 0; resolutions set identical to the baseline run (flag off); journal lines only added, none removed. 4) Record analyze() count from task 2 in the run report (closes residual). 5) If gate passes, flip flags to on for the stand and mark the u13 code (523e79d..83e8dc5) as releasable; do not publish until the full run completes (state: 'НЕ выложено (ждёт полного прогона)'). 6) Keep owner words links ⟦OWNER_WORDS.md:N⟧ as-is in any emitted report.",
- "testStrategy": "pytest::tests/test_dev_corpus_acceptance.py::test_zero_discarded_ready_answers_on_matched_question — run full dev-corpus with flags on; assert discarded_ready_count == 0 (red before fix: >0; green after: 0). pytest::tests/test_dev_corpus_acceptance.py::test_resolutions_unchanged_vs_baseline — diff resolutions vs flag-off baseline; assert sets equal. pytest::tests/test_full_stand_gate.py::test_journal_lines_only_added — assert journal line count(new) >= count(baseline) and no line removed.",
- "priority": "medium",
- "dependencies": [
-  "1",
-  "2"
- ],
- "parent_task": null,
- "origin": "task-master",
- "target": "claude/one",
- "status": "cancelled",
- "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): тест карточки нет ни в claude/one, ни в verify (card:no_independent_test)"
+  "card_id": "ROW-U15.3",
+  "source_row": "U15",
+  "row_priority": "",
+  "order": 117,
+  "title": "Dev-corpus acceptance run: zero discarded ready answers on matched questions and full-stand gate",
+  "description": "Run the dev-corpus acceptance check end-to-end (the 'готово, когда' gate): with the new judge path on, assert zero discarded ready answers when the question matched, then prepare the full-stand run so the unreleased u13 code can be published.",
+  "details": "1) Assemble dev-corpus: all rows where question matches a ready answer (from BACKLOG_ECHO.md:1655 context and the 42 сверка journals). 2) Run accept() over the corpus with ECHO_JUDGE_SINGLE_DECISION=on and ECHO_JUDGE_FIRST_MATCH=on. 3) Assert: discarded ready answers count == 0; resolutions set identical to the baseline run (flag off); journal lines only added, none removed. 4) Record analyze() count from task 2 in the run report (closes residual). 5) If gate passes, flip flags to on for the stand and mark the u13 code (523e79d..83e8dc5) as releasable; do not publish until the full run completes (state: 'НЕ выложено (ждёт полного прогона)'). 6) Keep owner words links ⟦OWNER_WORDS.md:N⟧ as-is in any emitted report.",
+  "testStrategy": "pytest::tests/test_dev_corpus_acceptance.py::test_zero_discarded_ready_answers_on_matched_question — run full dev-corpus with flags on; assert discarded_ready_count == 0 (red before fix: >0; green after: 0). pytest::tests/test_dev_corpus_acceptance.py::test_resolutions_unchanged_vs_baseline — diff resolutions vs flag-off baseline; assert sets equal. pytest::tests/test_full_stand_gate.py::test_journal_lines_only_added — assert journal line count(new) >= count(baseline) and no line removed.",
+  "priority": "medium",
+  "dependencies": [
+    "1",
+    "2"
+  ],
+  "parent_task": null,
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "done",
+  "cancel_note": "06.12 снята из очереди gh-aw (cancel-work worker_contract_obsolete): тест карточки нет ни в claude/one, ни в verify (card:no_independent_test)",
+  "outcome": "row_closed"
 }

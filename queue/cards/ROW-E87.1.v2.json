@@ -1,26 +1,27 @@
 {
- "card_id": "ROW-E87.1.v2",
- "source_row": "E87.1",
- "title": "E87.1: правка кода по готовому охранному тесту test_v_E87_1.py (ключа prefetch_same_meaning нет)",
- "description": "Убрать поведенческий ключ prefetch_same_meaning: приём задела по смыслу остаётся выключенным, как сейчас в выпуске.",
- "details": "Тест: tests/verify/question/test_v_E87_1.py, красный test_no_behaviour_key_and_no_environment_name_for_the_adoption_by_meaning (прогон 47678064963, sha 1fa0169ad98b): в settings.DEFAULTS есть prefetch_same_meaning (остальные 72 теста зелёные, включая контрастную таблицу). Направление: сейчас ключ выключен, убрать ключ = закрепить выключенное (откат), а не включить. Что сделать: echo_sync/settings.py: удалить строку 112 (ключ в DEFAULTS) и строку 435 (pick('prefetch_same_meaning', ...) в resolve); echo_sync/controlled_host.py: удалить строку 584 (wire.early.meaning=profile_settings.get('prefetch_same_meaning')=='on'), meaning остаётся False по умолчанию. Параметр meaning у EarlyLookup (native_prefetch.py:42, :110) и prefetch_meaning у NativeMediaSocket (native_media_socket.py:217, :227) оставить: на них держатся тесты приёма по смыслу (test_a3_search, test_w3_integ) и станция fault rig; same_meaning( в EarlyLookup должен остаться ровно один раз; os.environ и getenv в native_prefetch и search_identity не добавлять. Карточка идёт после ROW-U65.v1: обе правят функцию resolve и список DEFAULTS в settings.py. Старый тест, закреплявший ключ, в old_tests: менять разрешено только его и только так, как написано; другие тесты, tests/verify/** и помощников тестов не менять. Соседи, которые должны остаться зелёными: tests/test_a3_search.py, tests/test_ear_early.py, tests/test_a2_same_question.py, tests/test_native_prefetch.py, tests/test_card_row_e87_1_1.py, tests/test_c24_stand_prefetch_key.py, tests/test_w14_package.py.",
- "testStrategy": "pytest tests/verify/question/test_v_E87_1.py - все тесты файла зелёные, пропусков 0; изменённые old_tests проходят",
- "affected_tests": [
-  "tests/verify/question/test_v_E87_1.py"
- ],
- "old_tests": [
-  {
-   "path": "tests/test_w3_integ.py",
-   "how": "Тест test_e87_1_the_flag_is_a_setting_off_by_default (стр. 64-66) заменить на test_e87_1_there_is_no_setting_for_it: from echo_sync.settings import DEFAULTS, resolve; assert 'prefetch_same_meaning' not in DEFAULTS and 'prefetch_same_meaning' not in resolve({}) . Тест test_e87_1_the_flag_adopts_another_wording_of_the_same_question (параметр meaning=True у EarlyLookup) оставить как есть."
-  }
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 2,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-E87.1.v2",
+  "source_row": "E87.1",
+  "title": "E87.1: правка кода по готовому охранному тесту test_v_E87_1.py (ключа prefetch_same_meaning нет)",
+  "description": "Убрать поведенческий ключ prefetch_same_meaning: приём задела по смыслу остаётся выключенным, как сейчас в выпуске.",
+  "details": "Тест: tests/verify/question/test_v_E87_1.py, красный test_no_behaviour_key_and_no_environment_name_for_the_adoption_by_meaning (прогон 47678064963, sha 1fa0169ad98b): в settings.DEFAULTS есть prefetch_same_meaning (остальные 72 теста зелёные, включая контрастную таблицу). Направление: сейчас ключ выключен, убрать ключ = закрепить выключенное (откат), а не включить. Что сделать: echo_sync/settings.py: удалить строку 112 (ключ в DEFAULTS) и строку 435 (pick('prefetch_same_meaning', ...) в resolve); echo_sync/controlled_host.py: удалить строку 584 (wire.early.meaning=profile_settings.get('prefetch_same_meaning')=='on'), meaning остаётся False по умолчанию. Параметр meaning у EarlyLookup (native_prefetch.py:42, :110) и prefetch_meaning у NativeMediaSocket (native_media_socket.py:217, :227) оставить: на них держатся тесты приёма по смыслу (test_a3_search, test_w3_integ) и станция fault rig; same_meaning( в EarlyLookup должен остаться ровно один раз; os.environ и getenv в native_prefetch и search_identity не добавлять. Карточка идёт после ROW-U65.v1: обе правят функцию resolve и список DEFAULTS в settings.py. Старый тест, закреплявший ключ, в old_tests: менять разрешено только его и только так, как написано; другие тесты, tests/verify/** и помощников тестов не менять. Соседи, которые должны остаться зелёными: tests/test_a3_search.py, tests/test_ear_early.py, tests/test_a2_same_question.py, tests/test_native_prefetch.py, tests/test_card_row_e87_1_1.py, tests/test_c24_stand_prefetch_key.py, tests/test_w14_package.py.",
+  "testStrategy": "pytest tests/verify/question/test_v_E87_1.py - все тесты файла зелёные, пропусков 0; изменённые old_tests проходят",
+  "affected_tests": [
+    "tests/verify/question/test_v_E87_1.py"
+  ],
+  "old_tests": [
+    {
+      "path": "tests/test_w3_integ.py",
+      "how": "Тест test_e87_1_the_flag_is_a_setting_off_by_default (стр. 64-66) заменить на test_e87_1_there_is_no_setting_for_it: from echo_sync.settings import DEFAULTS, resolve; assert 'prefetch_same_meaning' not in DEFAULTS and 'prefetch_same_meaning' not in resolve({}) . Тест test_e87_1_the_flag_adopts_another_wording_of_the_same_question (параметр meaning=True у EarlyLookup) оставить как есть."
+    }
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 2,
+  "rejected_sig": "",
+  "status": "done",
+  "outcome": "row_closed"
 }
