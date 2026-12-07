@@ -98,22 +98,30 @@ jobs:
           PY
             [ $? -eq 0 ] && [ -s /tmp/new.json ] || exit 1
             new="$cid.v$((ver+1))"
+            # запись карточки в factory-gates одним коммитом (git data API, без force; 3 попытки при гонке за вершину ветки)
+            fg_put() {
+              local head base_tree blob tree cm try
+              for try in 1 2 3; do
+                head=$(gh api "repos/$GH_REPO/git/ref/heads/factory-gates" --jq .object.sha) || continue
+                base_tree=$(gh api "repos/$GH_REPO/git/commits/$head" --jq .tree.sha) || continue
+                blob=$(gh api -X POST "repos/$GH_REPO/git/blobs" -f encoding=base64 -f content="$(base64 -w0 "$2")" --jq .sha) || continue
+                tree=$(jq -n --arg b "$base_tree" --arg p "$1" --arg s "$blob" '{base_tree:$b,tree:[{path:$p,mode:"100644",type:"blob",sha:$s}]}' | gh api -X POST "repos/$GH_REPO/git/trees" --input - --jq .sha) || continue
+                cm=$(jq -n --arg m "$3" --arg t "$tree" --arg h "$head" '{message:$m,tree:$t,parents:[$h]}' | gh api -X POST "repos/$GH_REPO/git/commits" --input - --jq .sha) || continue
+                gh api -X PATCH "repos/$GH_REPO/git/refs/heads/factory-gates" -f sha="$cm" -F force=false >/dev/null && return 0
+              done
+              return 1
+            }
             if [ "$ver" -ge 2 ]; then
+              # решение «повтор не подаётся» записывается в саму карточку - её читает подача (ghaw-submit-cards: status deferred +
+              # triage exhausted в бой не идёт): 07.12 ROW-R3.v2 - здесь «эскалация», а подача через 17 мин подала ту же v2 заново
+              # (её правило по числу закрытых PR другое). Имена сломанных тестов и заметка остаются в карточке для нарезки заново
+              jq --arg id "$cid.v$ver" '.card_id = $id | .status = "deferred" | .triage = "exhausted" | .outcome = "trunk_red_twice"' /tmp/new.json > /tmp/def.json                 && fg_put "queue/cards/$cid.v$ver.json" /tmp/def.json "$cid.v$ver: в триаж - второй раз ломает соседние тесты в Trunk (PR $PR)"                 || echo "карточка $cid.v$ver не записана в триаж - подача может подать её заново"
               gh pr close "$PR" --comment "Автопочинка: карточка $cid второй раз ломает соседние тесты (см. журнал прогона trunk-ci), повтор не подаётся - эскалация координатору. <!-- trunk-fix-attempt -->"
               exit 0
             fi
             if gh api "repos/$GH_REPO/contents/queue/cards/$new.json?ref=factory-gates" >/dev/null 2>&1; then echo "$new уже есть в factory-gates"
             else
-              ok=0
-              for try in 1 2 3; do
-                head=$(gh api "repos/$GH_REPO/git/ref/heads/factory-gates" --jq .object.sha) || continue
-                base_tree=$(gh api "repos/$GH_REPO/git/commits/$head" --jq .tree.sha) || continue
-                blob=$(gh api -X POST "repos/$GH_REPO/git/blobs" -f encoding=base64 -f content="$(base64 -w0 /tmp/new.json)" --jq .sha) || continue
-                tree=$(jq -n --arg b "$base_tree" --arg p "queue/cards/$new.json" --arg s "$blob" '{base_tree:$b,tree:[{path:$p,mode:"100644",type:"blob",sha:$s}]}' | gh api -X POST "repos/$GH_REPO/git/trees" --input - --jq .sha) || continue
-                cm=$(jq -n --arg m "$new: повтор $cid.v$ver после красных тестов Trunk (keep_green)" --arg t "$tree" --arg h "$head" '{message:$m,tree:$t,parents:[$h]}' | gh api -X POST "repos/$GH_REPO/git/commits" --input - --jq .sha) || continue
-                if gh api -X PATCH "repos/$GH_REPO/git/refs/heads/factory-gates" -f sha="$cm" -F force=false >/dev/null; then ok=1; break; fi
-              done
-              [ $ok -eq 1 ] || exit 1
+              fg_put "queue/cards/$new.json" /tmp/new.json "$new: повтор $cid.v$ver после красных тестов Trunk (keep_green)" || exit 1
             fi
             gh pr close "$PR" --comment "Автопочинка: Trunk снял PR из-за красных тестов; карточка подана заново как $new с именами сломанных тестов (keep_green). <!-- trunk-fix-attempt -->"
             GH_TOKEN="$ACTIONS_TOKEN" gh workflow run ghaw-submit-cards.yml --ref main -R "$GH_REPO" -f dry_run=false -f only="$new"
