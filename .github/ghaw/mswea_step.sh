@@ -23,7 +23,9 @@ mswea_gate() {
 }
 mswea_code() {
   [ -x "$T/vm/bin/mini" ] || { echo "mswea: mini не установлен - пропуск"; return 0; }
-  local mt=$(( 3300 - SECONDS )); [ $mt -gt 2100 ] && mt=2100
+  # Предел по замеру пачки 07.12 16:16-17:39 UTC (18 карточек): оба зелёных прогона mini - 28 вызовов модели (5,5 и 13 мин); 7 красных
+  # дошли до 2100 с при 69-136 вызовах и не стали зелёными. 40 шагов = 28 x 1,4 запаса; 900 с держит и 13-минутный успех (8 мин его обрезали бы).
+  local mt=$(( 3300 - SECONDS )); [ $mt -gt 900 ] && mt=900
   [ $mt -ge 300 ] || { echo "mswea: нет времени ($mt c) - пропуск"; return 0; }
   mswea_gate || return 0
   echo "mswea: Aider не сделал тест зелёным (rc=$rc), тест красный по существу - запасной агент mini-swe-agent, срок $mt c"
@@ -36,7 +38,7 @@ mswea_code() {
     echo; echo "Порядок работы: 1) воспроизведи падение одной командой python -m pytest -x -q ${TF[*]} из корня репозитория; 2) найди место в коде (grep -n, sed -n 'N,Mp', файлы читай по частям); 3) правь файл продукта; 4) перепроверь тем же тестом."
     echo "Когда тест зелёный, отправь итог командой: echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT"; } > "$W/ms_task.txt"
   MSWEA_CONFIGURED=true MSWEA_COST_TRACKING=ignore_errors PAGER=cat timeout "$mt" "$T/vm/bin/mini" -c mini_textbased.yaml \
-    -c agent.step_limit=150 -c agent.cost_limit=0 -c model.cost_tracking=ignore_errors -y --exit-immediately -o "$W/ms_traj.json" \
+    -c agent.step_limit=40 -c agent.cost_limit=0 -c model.cost_tracking=ignore_errors -y --exit-immediately -o "$W/ms_traj.json" \
     --model-class litellm_textbased -m openai/coder -c model.model_kwargs.custom_llm_provider=openai \
     -c model.model_kwargs.api_base=http://127.0.0.1:4000/v1 -c model.model_kwargs.drop_params=true -c model.model_kwargs.timeout=300 \
     -t "$(cat "$W/ms_task.txt")" > "$W/ms.log" 2>&1; echo "mswea rc=$?"; tail -n 5 "$W/ms.log"

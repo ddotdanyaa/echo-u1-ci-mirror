@@ -130,6 +130,11 @@ litellm_settings:
 router_settings:
   routing_strategy: usage-based-routing-v2
   num_retries: 2
+  # retry_after (docs.litellm.ai/docs/proxy/config_settings: «Time to wait before retrying a request in seconds»): повтор ждёт остывания
+  # аккаунта, а не бьётся в пустой роутер. Замер пачки 07.12 16:16-17:39 UTC (строки litellm-stat): GigaChat сам отказал 3-37 раз за прогон,
+  # а RateLimitError «No deployments available» - 190-2192: первый 429 остужал аккаунт на 30 с, с двумя аккаунтами прокси пуст,
+  # Aider и mini получали мгновенные отказы сотнями и жгли шаги (прогон 47867350767: 846 отказов при 5 ответах GigaChat).
+  retry_after: 30
   allowed_fails: 2
   cooldown_time: 60      # короткий на минутный 429; суточное исчерпание - длинный cooldown_time на самом развёртывании
   allowed_fails_policy:  # поля из docs.litellm.ai/docs/proxy/config_settings

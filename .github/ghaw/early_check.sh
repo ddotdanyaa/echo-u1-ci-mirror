@@ -10,7 +10,7 @@ early_no_tests() {
   fi
 }
 
-# Сбой трубы, не вина карточки: Aider упёрся в предел времени (rc=124: 429/квоты) или pytest не собрал/не нашёл тест (rc=4). Шаг падает без итога по Claim:
+# Сбой трубы, не вина карточки: модель ни разу не ответила (ни Aider, ни mini) или pytest не собрал/не нашёл тест (rc=4). Шаг падает без итога по Claim:
 # gh-aw снимает попытку как worker_terminated (не worker_failed), и ghaw-submit-cards возвращает карточку (tries_infra не больше 3).
 # Предметный отказ (красный тест, ворота) остаётся worker_failed: подача переводит такую карточку в триаж.
 # Ошибки маршрута модели (07.12: 94 ответа 401 мёртвого ключа GigaChat сожгли попытки карточек как worker_failed): любой 401/403/429/5xx или тайм-аут
@@ -18,14 +18,16 @@ early_no_tests() {
 # потом infra_exhausted - петли нет. Проверка правила на журнале упавшего исполнителя: PIPE_ERR_RE ниже, grep -c по тексту журнала прогона.
 PIPE_ERR_RE='AuthenticationError|PermissionDeniedError|RateLimitError|ServiceUnavailableError|InternalServerError|APITimeoutError|APIConnectionError|litellm\.Timeout|status_code[=: ]+(401|403|429|5[0-9][0-9])|401 Unauthorized|(401|403).{0,40}(Unauthorized|Forbidden|Invalid)'
 infra_check() {
-  if [ "${LAST_ARC:-0}" -eq 124 ] || [ "$rc" -eq 4 ]; then fail "infra:aider_timeout_or_collect rc=$rc arc=${LAST_ARC:-0}"; fi
-  # Сбой трубы - только если модель НИ РАЗУ не ответила Aider (в llm.history Aider нет ни одной записи «LLM RESPONSE»).
-  # 07.12: ошибки, которые прокси обошёл запасным маршрутом (401 мёртвого ключа GigaChat при ответах Gemini), метили красную карточку
-  # как сбой трубы (10 из 11 упавших запусков 08-12 UTC); gh-aw всё равно списывает попытку (spec 7.4: возврата нет), а подача гоняла
-  # карточку по кругу как infra. Ответ модели был - значит отказ предметный и идёт по каскаду.
-  local ne ok; ne=$(cat "${T:-/tmp}/litellm.log" /tmp/aider/llm.history /tmp/aider/chat.history.md 2>/dev/null | grep -cE "$PIPE_ERR_RE")
-  ok=$(grep -c '^LLM RESPONSE' /tmp/aider/llm.history 2>/dev/null)
-  if [ "${ok:-0}" -eq 0 ] && [ "${ne:-0}" -gt 0 ]; then fail "infra:model_route_errors n=$ne responses=0"; fi
+  [ "$rc" -eq 4 ] && fail "infra:collect rc=4"
+  # Сбой трубы - только если модель НИ РАЗУ не ответила (ни Aider, ни mini): ответы считает прокси (строки «acompletion(model=...) 200 OK»
+  # в его журнале - и Aider, и mini ходят через него) плюс «LLM RESPONSE» Aider. Прежнее правило «Aider упёрся в 600 с (arc=124) - сбой трубы»
+  # метило предметные отказы как сбой трубы: пачка 07.12 16:16-17:39 UTC - E17.1, E43 (keep_green сломан, mini получал ответы) вернулись
+  # как infra и шли по кругу до 3 раз по ~50 мин. Ответ модели был - отказ предметный и идёт по каскаду.
+  local ne ok oa
+  ne=$(cat "${T:-/tmp}/litellm.log" /tmp/aider/llm.history /tmp/aider/chat.history.md 2>/dev/null | grep -cE "$PIPE_ERR_RE")
+  ok=$(grep -cE 'acompletion\(model=[^)]*\).{0,16}200 OK' "${T:-/tmp}/litellm.log" 2>/dev/null); oa=$(grep -c '^LLM RESPONSE' /tmp/aider/llm.history 2>/dev/null)
+  ok=$(( ${ok:-0} + ${oa:-0} ))
+  if [ "$ok" -eq 0 ]; then fail "infra:model_no_answer errors=${ne:-0} arc=${LAST_ARC:-0}"; fi
 }
 
 # Ключи моделей (07.12): в .github/litellm/config.yaml заведены места GIGACHAT_API_KEY_3 ... _12; развёртывание без секрета убирает готовый
