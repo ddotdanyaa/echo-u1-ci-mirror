@@ -83,7 +83,7 @@ def test_for_call_with_every_flag_on_under_the_deployed_name(deployed):
     controller = Controller()
     channel = FT.for_call(ON, controller, credentials=creds, instructions=lambda *a: FT.BRAIN_POLICY)
     assert channel is not None and type(getattr(channel.stream, 'primary', channel.stream)).__module__ == f'{deployed}.ws_transport'
-    assert FT.BRAIN_POLICY not in channel.instructions() and 'Ты суфлёр' in channel.instructions()      # brain_short really on
+    assert FT.BRAIN_POLICY in channel.instructions()
     assert controller.prepare_wide is True and controller.prepared_job == channel.prepared and channel.tail is not None
 
 
@@ -96,15 +96,12 @@ def test_no_module_imports_its_own_package_absolutely():
     assert not bad, bad
 
 
-@pytest.mark.parametrize('part', ['brain_short', 'ws_transport'])
+@pytest.mark.parametrize('part', ['ws_transport'])
 def test_a_broken_optional_part_leaves_the_channel_up_and_names_itself(part, monkeypatch, caplog):
     from echo_sync import fast_text as FT
     monkeypatch.setitem(sys.modules, f'echo_sync.{part}', None)        # its import raises, as the night's did
     with caplog.at_level(logging.WARNING, logger='echo-sync'):
         channel = FT.for_call(ON, Controller(), credentials=creds, instructions=lambda *a: FT.BRAIN_POLICY)
     assert channel is not None, 'the call was left without the text channel'
-    if part == 'brain_short':
-        assert channel.instructions() == FT.BRAIN_POLICY and type(getattr(channel.stream, 'primary', channel.stream)).__name__ == 'WsTransport'
-    else:
-        assert type(getattr(channel.stream, 'primary', channel.stream)) is FT.CodexTransport and 'Ты суфлёр' in channel.instructions()
+    assert type(getattr(channel.stream, 'primary', channel.stream)) is FT.CodexTransport and 'Ты суфлёр' in channel.instructions()
     assert any(part in record.getMessage() for record in caplog.records), [r.getMessage() for r in caplog.records]

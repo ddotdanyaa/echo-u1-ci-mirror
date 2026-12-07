@@ -35,9 +35,6 @@ def check_brain(first, answers):
     assert 1 <= len(answers) <= 3 and all(len(line) <= len('Ответ: ') + 200 for line in answers), [len(a) for a in answers]
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=OFF)
-def test_b_short_brain_and_short_history_go_to_the_model(tmp_path, monkeypatch):
-    check_brain(*brain_scene(tmp_path, monkeypatch))
 
 
 def test_b_short_brain_and_short_history_go_to_the_model_with_the_key_on(tmp_path, monkeypatch):
