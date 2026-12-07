@@ -32,7 +32,9 @@ model_list:
       api_base: https://api.aistudio.giga.chat/v1
       api_key: os.environ/GIGACHAT_API_KEY
       timeout: 240   # замер 05.12: 31 обрыв GigaChat ровно на 60 с за ночь; предел Aider 300 с (aider.conf.yml)
-      rpm: 2         # 25 запросов/мин на аккаунт (замер 03.12) / ~14 воркеров
+      # без rpm: предел GigaChat - 25 запросов/мин на аккаунт на ВСЕ исполнители сразу, а rpm LiteLLM считается внутри одного
+      # задания. Число «25 / ~14 исполнителей» держало GigaChat вполсилы (07.12: 7 исполнителей, 2 ключа, mini ждал по 30+ мин);
+      # теперь предел задаёт сам GigaChat ответом 429 -> развёртывание остывает cooldown_time, запрос идёт на второй ключ
       cooldown_time: 30
   - model_name: coder   # второй аккаунт GigaChat (ключ GIGACHAT_API_KEY_KIRA, проба 07.12 11:50 UTC: GigaChat-4-708B 200) - свой предел 25/мин
     litellm_params:
@@ -40,7 +42,6 @@ model_list:
       api_base: https://api.aistudio.giga.chat/v1
       api_key: os.environ/GIGACHAT_API_KEY_KIRA
       timeout: 240
-      rpm: 2
       cooldown_time: 30
 
   # giga: тот же GigaChat отдельной группой - для больших контекстов (context_window_fallbacks) и как ступень после Google.
@@ -50,7 +51,6 @@ model_list:
       api_base: https://api.aistudio.giga.chat/v1
       api_key: os.environ/GIGACHAT_API_KEY
       timeout: 240
-      rpm: 2
       cooldown_time: 30
   - model_name: giga
     litellm_params:
@@ -58,7 +58,6 @@ model_list:
       api_base: https://api.aistudio.giga.chat/v1
       api_key: os.environ/GIGACHAT_API_KEY_KIRA
       timeout: 240
-      rpm: 2
       cooldown_time: 30
 
   # Gemma 4 отдельной группой (fallback-звено и fast)
