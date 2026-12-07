@@ -1850,6 +1850,13 @@ class FastText:
         except Exception:                 # noqa: BLE001
             return None
 
+    def _degraded(self, part, error):
+        """ROW-U78.v1: a part of the job's request that is out is named in the call trace (part, the class of the exception, no text). Never raises."""
+        try:
+            self.note('degraded', part=part, error=type(error).__name__)
+        except Exception:                 # noqa: BLE001 - a degraded line can never touch a job
+            pass
+
     def _start(self, text, material='', also='', on='final', walk=None):
         self.count += 1
         depth = len({job for job in (self.job, getattr(self, 'spare', None)) if job is not None and job.outcome is None})      # E05.1: the jobs still open when this one begins; the new one not counted
@@ -1858,26 +1865,31 @@ class FastText:
                 instructions = self.instructions(text, self.history())     # w5-material: a host that picks the material by the question
             except TypeError:
                 instructions = self.instructions()
-        except Exception:                 # noqa: BLE001 - the brain alone
+        except Exception as error:                 # noqa: BLE001 - the brain alone
+            self._degraded('instructions', error)
             instructions = BRAIN_POLICY
         try:
             line = self.lang_line()          # U19-S4: the language line of the turn; '' for Russian, so the prompt stays byte-identical
             instructions = (instructions + chr(10) * 2 + line) if line else instructions
-        except Exception:                 # noqa: BLE001
+        except Exception as error:                 # noqa: BLE001
+            self._degraded('lang_line', error)
             pass
         try:
             carry = self.carry()             # U14-S8: stable for the whole call, so the prompt cache holds
             instructions = (instructions + chr(10) * 2 + carry) if carry else instructions
-        except Exception:                 # noqa: BLE001
+        except Exception as error:                 # noqa: BLE001
+            self._degraded('carry', error)
             pass
         try:
             recap = self.recap()             # U14-S10: the ledger rebuilds it only when an exchange leaves the window
             instructions = (instructions + chr(10) * 2 + recap) if recap else instructions
-        except Exception:                 # noqa: BLE001
+        except Exception as error:                 # noqa: BLE001
+            self._degraded('recap', error)
             pass
         try:
             history = self.history()
-        except Exception:                 # noqa: BLE001
+        except Exception as error:                 # noqa: BLE001
+            self._degraded('history', error)
             history = []
         if getattr(self, 'card', None): instructions, history = self.card(self, text, instructions, history)      # V6 memory (v6_memory.py, set by the host when v6_memory is shadow|on): never raises, returns both as they came when it changes nothing
         played = self._played()

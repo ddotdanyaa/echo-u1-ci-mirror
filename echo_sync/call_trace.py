@@ -25,6 +25,7 @@ One JSON object per line. ``t`` = milliseconds since the call opened (monotonic 
     fast_adopted    H7: a release took a prepared job: job, on, ms (how long it has run), ready_ms (how long its first text has been waiting)
     fast_partial    H7: a partial of the cloud stood still with the ear silent: id, text, prepared (1: it got a job, 0: the filter said no)
     fast_refused    H7: a prepared job was refused: job, rule (released, failed, old, played, numbers, words, alike, empty, broken), on, heard (its text), asked (the text it was refused for), ms (its age)
+    degraded        ROW-U78.v1: a part of the job's request that is out (instructions, lang_line, carry, recap, history): part, error (the class of the exception, no text)
     judge           U15-S2: the ``echo-sync judge`` line of the utterance judge, one per utterance: rule (which rule decided), chain (the rules it passed), analyses (how many times analyze ran), tid. Labels and numbers only
     ready           the handshake is over: the phone may send its microphone (the marker response.done without a response id)
     mic             the phone's microphone packets of ONE second: sec, n (packets), bytes (PCM), first_ms, last_ms (arrival of the first
