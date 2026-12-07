@@ -34,7 +34,11 @@ jobs:
     env: {GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}', GHAW_VERSION: v1.4.8}
     steps:
       - uses: actions/checkout@v4
-        with: {ref: factory-gates, sparse-checkout: queue/cards}
+        with:
+          ref: factory-gates
+          sparse-checkout: |
+            queue/cards
+            intake
       - uses: actions/checkout@v4   # дерево claude/one: проверка «у карточки есть готовый тест» тем же card2task.py, что у исполнителя
         with: {ref: claude/one, path: one, sparse-checkout: tests, persist-credentials: false}
       - uses: actions/checkout@v4
@@ -129,12 +133,33 @@ jobs:
             | sort -u >> /tmp/have.txt
           echo "с учётом PR: $(sort -u /tmp/have.txt | wc -l)"
           DRY='${{ inputs.dry_run }}'; ONLY='${{ inputs.only }}'
+          # бэклог - источник правды о строке: карточка закрытой строки (сделано, дубль, отказ, нужен телефон) в бой не идёт.
+          # Список закрытых - в выгрузке бэклога (intake/backlog_echo_open.md, export_backlog.py); строка карточки - source_row.
+          # 07.12: 17 из 57 запусков исполнителя кончились already_done, в т.ч. повторная подача карточек строк, уже закрытых другой карточкой.
+          python3 - > /tmp/closed_cards.txt <<'PY'
+          import glob, json, re
+          src = open("intake/backlog_echo_open.md", encoding="utf-8").read() if glob.glob("intake/backlog_echo_open.md") else ""
+          m = re.search(r"<!-- closed-rows: ([^>]*) -->", src)
+          key = lambda r: re.sub(r"[^A-Za-z0-9]+", "_", r[4:] if r.startswith("ROW-") else r).strip("_")
+          closed = {key(r) for r in (m.group(1).split() if m else [])}
+          for f in glob.glob("queue/cards/*.json"):
+              try: d = json.load(open(f, encoding="utf-8"))
+              except Exception: continue
+              sr = d.get("source_row") or ""
+              if sr and key(sr) in closed: print(d.get("card_id", ""))
+          PY
+          echo "карточек закрытых строк: $(grep -c . /tmp/closed_cards.txt)"
           ok=0; skip=0; bad=0
           : > /tmp/sel.tsv
           for f in queue/cards/*.json; do
             id=$(jq -r '.card_id // empty' "$f") || { bad=$((bad+1)); continue; }
             [ -n "$id" ] || { bad=$((bad+1)); continue; }
             [ -z "$ONLY" ] || case " $ONLY " in *" $id "*) ;; *) continue;; esac
+            if grep -qxF "$id" /tmp/closed_cards.txt && [ "$(jq -r '.status // "ready"' "$f")" != done ]; then
+              if [ "$DRY" = true ]; then echo "(dry) строка закрыта: $id"
+              else jq '.status = "done" | .outcome = "row_closed"' "$f" > /tmp/t.json && mv /tmp/t.json "$f"; echo "$id row_closed" >> /tmp/triage.log; fi
+              skip=$((skip+1)); continue
+            fi
             if grep -qxF "$id" /tmp/have.txt; then skip=$((skip+1)); continue; fi
             case "$(jq -r '.status // "ready"' "$f")" in
               done|cancelled) skip=$((skip+1)); continue;;
