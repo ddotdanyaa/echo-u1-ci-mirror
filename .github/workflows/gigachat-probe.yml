@@ -9,10 +9,14 @@ jobs:
     timeout-minutes: 5
     environment: agents
     env:
-      K: ${{ secrets.GIGACHAT_API_KEY }}
+      K1: ${{ secrets.GIGACHAT_API_KEY }}
+      K2: ${{ secrets.GIGACHAT_API_KEY_KIRA }}
     steps:
       - run: |
           set +e
+          for NAME in GIGACHAT_API_KEY GIGACHAT_API_KEY_KIRA; do
+          case $NAME in GIGACHAT_API_KEY) K="$K1";; *) K="$K2";; esac
+          echo "=== $NAME"
           echo "ключ задан: $([ -n "$K" ] && echo да || echo нет); длина ${#K}; префикс aisk_: $(case "$K" in aisk_*) echo да;; *) echo нет;; esac); пробелы/перевод строки в ключе: $(printf '%s' "$K" | grep -c '[[:space:]]')"
           echo "отпечаток ключа sha256[:12]: $(printf '%s' "$K" | sha256sum | cut -c1-12)"
           B=https://api.aistudio.giga.chat/v1
@@ -20,4 +24,5 @@ jobs:
           for m in GigaChat-4-708B-A41B GigaChat-2-Max GigaChat; do
             c=$(curl -s -o /tmp/r.json -w "%{http_code}" "$B/chat/completions" -H "Authorization: Bearer $K" -H 'content-type: application/json' -d "{\"model\":\"$m\",\"messages\":[{\"role\":\"user\",\"content\":\"ответь: ок\"}],\"max_tokens\":8}")
             echo "chat $m http=$c $(head -c 250 /tmp/r.json | tr '\n' ' ')"
+          done
           done
