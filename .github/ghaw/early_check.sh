@@ -13,6 +13,12 @@ early_no_tests() {
 # Сбой трубы, не вина карточки: Aider упёрся в предел времени (rc=124: 429/квоты) или pytest не собрал/не нашёл тест (rc=4). Шаг падает без итога по Claim:
 # gh-aw снимает попытку как worker_terminated (не worker_failed), и ghaw-submit-cards возвращает карточку (tries_infra не больше 3).
 # Предметный отказ (красный тест, ворота) остаётся worker_failed: подача переводит такую карточку в триаж.
+# Ошибки маршрута модели (07.12: 94 ответа 401 мёртвого ключа GigaChat сожгли попытки карточек как worker_failed): любой 401/403/429/5xx или тайм-аут
+# в журнале LiteLLM-прокси при красной карточке - сбой трубы, не вина карточки. Возвратов не больше 3 на карточку (tries_infra в ghaw-submit-cards),
+# потом infra_exhausted - петли нет. Проверка правила на журнале упавшего исполнителя: PIPE_ERR_RE ниже, grep -c по тексту журнала прогона.
+PIPE_ERR_RE='AuthenticationError|PermissionDeniedError|RateLimitError|ServiceUnavailableError|InternalServerError|APITimeoutError|APIConnectionError|litellm\.Timeout|status_code[=: ]+(401|403|429|5[0-9][0-9])|401 Unauthorized|(401|403).{0,40}(Unauthorized|Forbidden|Invalid)'
 infra_check() {
   if [ "${LAST_ARC:-0}" -eq 124 ] || [ "$rc" -eq 4 ]; then fail "infra:aider_timeout_or_collect rc=$rc arc=${LAST_ARC:-0}"; fi
+  local ne; ne=$(cat "${T:-/tmp}/litellm.log" /tmp/aider/llm.history /tmp/aider/chat.history.md 2>/dev/null | grep -cE "$PIPE_ERR_RE")
+  if [ "${ne:-0}" -gt 0 ]; then fail "infra:model_route_errors n=$ne"; fi
 }
