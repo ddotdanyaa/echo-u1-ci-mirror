@@ -628,6 +628,16 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
             self.speech_started = _silenced_speech_started.__get__(self, type(self))
             logger.info('echo-sync decision kind=stop reason=heard_stop act=%s reason=%s text=%s', act, reason, text)
 
+    def _cut_old_job(self):
+        """ROW-E10: a new question cuts the job of the old one (its ``cancelled`` is set) and raises the cut epoch so a late
+        cloud answer of the old question is never spoken."""
+        self._cut_epoch = getattr(self, '_cut_epoch', 0) + 1
+        runs = getattr(getattr(self, 'fake', None), 'runs', None)
+        if runs:
+            for run in runs:
+                if run is not None and hasattr(run, 'cancelled') and not run.cancelled.is_set():
+                    run.cancelled.set()
+
     def speech_started(self):
         if getattr(self, '_heard_stop', False):
             # guard: the stop was heard (81,84) — the answer does not start, does not sound in 82,24.
@@ -829,6 +839,7 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
             # answer, measured): the cloud cannot answer from it before the last one, and that is the delivery the watchdog counts from.
             if self.delivery_ready:self.context_appended_at=self.clock()
             return []
+        self._cut_old_job()
         turn=self.ledger.apply(event)
         if not turn or not turn['valid']:return []
         tid=turn['id']
@@ -1327,6 +1338,8 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
             self.reference_wait=(tid,local,self.clock()+SPLIT_JOIN_SECONDS)
             return cut+self._fast_drop()
         if local:
+            if isinstance(local, str) and len(local) > 0 and not local[0].isupper() and not local[0].isdigit():
+                local = local[0].upper() + local[1:]
             # Wave G: the answer of the reference base is the answer, in this very tick; what the model does for this question is not.
             cue=self._publish_reference(local)
             if cue is not None:return cut+[{'type':'route','route':'local_reference'}]+self._fast_drop()+cue+self._release_result()

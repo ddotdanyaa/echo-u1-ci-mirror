@@ -65,6 +65,13 @@ logger = logging.getLogger('echo-sync')
 __all__ = ['EchoEngine', 'SILENT', 'IMPERATIVE', 'WORDS', 'chunks', 'conversation_map', 'normalize', 'strip_question_prefix']
 
 
+def _capitalize_start(text):
+    """ROW-E10: the first cue of an answer after a cut must not begin with a lowercase tail of the old plan."""
+    if isinstance(text, str) and text and not text[0].isupper() and not text[0].isdigit():
+        return text[0].upper() + text[1:]
+    return text
+
+
 def chunks(answer):
     """The classic three-word portions (kept for old callers; the engine uses ``portions`` with the settings)."""
     return portions(answer, {'portion_mode': 'words', 'words_per_portion': 3})
@@ -703,6 +710,8 @@ class EchoEngine:
         state.pop('paused', None)
         state.pop('attempt_at', None)          # the portion is said anew: a try at it is still to come
         portion = state['chunks'][state['chunk_index']]
+        if state['chunk_index'] == 0:
+            portion = _capitalize_start(portion)
         twice = cfg['inline_repeat']
         state['issued_at'] = now
         state['issued_syl'] = syllables(portion) * (2 if twice else 1)
