@@ -106,10 +106,11 @@ class Brain:
         return self.fast_text.build_request(question, instructions=self.instructions(question, history), history=history, played=played)
 
     def fingerprint(self):
-        """One version of everything measured: the policy, the profile (hashes and sizes, never the material), the question set."""
+        """One version of everything measured: the import root (the repo root the modules came from), the policy, the profile (hashes and sizes, never the material), the question set."""
         ctx = self.context
         profile = {'subject': ctx.subject, 'audience': ctx.audience, 'style': ctx.style, 'material_sha256': ctx.material_sha256, 'material_chars': ctx.material_chars}
-        return {'eval': EVAL_VERSION, 'questions': question_set_sha(), 'policy_version': self.content_policy.POLICY_VERSION, 'brain_policy_sha256': _sha(self.policy)[:16],
+        root = sys.path[0] if sys.path and sys.path[0] else str(Path(__file__).resolve().parents[1])
+        return {'root': str(Path(root).resolve()), 'eval': EVAL_VERSION, 'questions': question_set_sha(), 'policy_version': self.content_policy.POLICY_VERSION, 'brain_policy_sha256': _sha(self.policy)[:16],
                 'profile_sha256': _sha(json.dumps(profile, ensure_ascii=False, sort_keys=True))[:16], 'instructions_sha256': _sha(self.instructions())[:16],
                 'subject': ctx.subject[:80], 'material_chars': ctx.material_chars}
 
@@ -182,6 +183,8 @@ def not_worse(new, base, *, margin=0):
     """E48 threshold: the new BRAIN is not worse than the base on the gold questions (and the year is right: the doubt group), BOTH measured on the same question set.
     Different fingerprints of the question set are not comparable: False."""
     if new['fingerprint']['questions'] != base['fingerprint']['questions']:
+        return False
+    if new['fingerprint'].get('root') != base['fingerprint'].get('root'):
         return False
     return (new['summary']['gold']['right'] + margin >= base['summary']['gold']['right'] and new['summary']['doubt_right'][0] + margin >= base['summary']['doubt_right'][0])
 
