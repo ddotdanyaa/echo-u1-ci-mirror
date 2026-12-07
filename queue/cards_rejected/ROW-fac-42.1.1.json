@@ -3,15 +3,15 @@
  "source_row": "fac-42",
  "row_priority": "P1",
  "order": 35,
- "title": "Create GitHub Actions Workflow Configuration",
- "description": "Establish the initial GitHub Actions workflow file in .github/workflows/ to support the research mode (R&D) automation.",
- "details": "Create the base YAML configuration file inside .github/workflows/ incorporating necessary triggers, permissions, and environment variables for gh-aw execution.",
- "testStrategy": "Validate the workflow YAML syntax using a local linter and ensure GitHub successfully parses the action.",
- "priority": "high",
+ "title": "NOT_CODE: организационная настройка R&D-режима станка на готовом средстве, не код продукта",
+ "description": "Оформить одну организационную строку бэклога для fac-42: построение режима исследований станка (R&D) на готовом средстве (gh-aw плюс Task Master, сверка цитат готовым средством) и приёмка одним вопросом с ≥10 источниками. Это workflow, карточка на gh-aw и сводка Opus, а не изменение кода продукта. Не порождать задачи по коду, не добавлять подзадачи, не писать pytest-тесты.",
+ "details": "Title начинается строго с префикса «NOT_CODE:», далее причина одной фразой. testStrategy оставить пустой (null). Ссылки вида ⟦OWNER_WORDS.md:N⟧ и ⟦слова владельца⟧ сохранить как есть, не раскрывая. Ровно одна задача, без кодовых подзадач.",
+ "testStrategy": "",
+ "priority": "medium",
  "dependencies": [],
- "parent_task": "Setup R&D Workflow and GitHub Actions Automations for Machine Research",
+ "parent_task": "NOT_CODE: организационная строка бэклога — настройка режима исследований станка (R&D) вне кода продукта",
  "origin": "task-master",
  "target": "claude/one",
  "status": "rejected",
- "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+ "reason": "не код: организационная настройка R&D-режима станка на готовом средстве, не код продукта"
 }

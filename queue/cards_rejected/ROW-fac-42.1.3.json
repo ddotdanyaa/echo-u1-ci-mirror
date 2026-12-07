@@ -3,17 +3,17 @@
  "source_row": "fac-42",
  "row_priority": "P1",
  "order": 35,
- "title": "Integrate Deterministic Quote Verification Utility",
- "description": "Build and integrate a verification utility to deterministically check extracted text directly against original source pages.",
- "details": "Develop a python module that ingests extracted quotes and source URLs, fetches or inspects the cached raw content, and validates exact or fuzzy string matches.",
- "testStrategy": "Run pytest on a test suite containing both valid and intentionally corrupted quotes to ensure high precision in quote validation.",
- "priority": "high",
+ "title": "NOT_CODE: приёмка R&D-режима одним вопросом (≥10 источников, дословная сверка, без дублей)",
+ "description": "Приёмка строки — один вопрос: ≥10 источников, каждая цитата найдена дословно на странице, дубли отброшены, итог записан в бэклог. Это проверочный прогон готового средства (сверка цитат готовым инструментом), а не правка кода продукта.",
+ "details": "Прогон выполняется вне репозитория кода: задать один вопрос, собрать ≥10 источников, сверить каждую цитату дословно на странице, отбросить дубли, записать итог в бэклог. Title с префиксом «NOT_CODE:», причина одной фразой. testStrategy пустая. Ссылки владельца оставить как есть.",
+ "testStrategy": "",
+ "priority": "medium",
  "dependencies": [
-  "2"
+  "1"
  ],
- "parent_task": "Setup R&D Workflow and GitHub Actions Automations for Machine Research",
+ "parent_task": "NOT_CODE: организационная строка бэклога — настройка режима исследований станка (R&D) вне кода продукта",
  "origin": "task-master",
  "target": "claude/one",
  "status": "rejected",
- "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+ "reason": "не код: приёмка R&D-режима одним вопросом (≥10 источников, дословная сверка, без дублей)"
 }

@@ -3,17 +3,17 @@
  "source_row": "fac-42",
  "row_priority": "P1",
  "order": 35,
- "title": "Setup Task Master Orchestrator Structure",
- "description": "Configure Task Master to coordinate between Opus posing narrow questions and free models executing searches with sources.",
- "details": "Implement the core orchestrator logic using Task Master to manage agent handoffs, structured state persistence, and communication between Opus and the free search models.",
- "testStrategy": "Write unit tests for the orchestrator state transitions and agent coordination logic using mock LLM responses.",
- "priority": "high",
+ "title": "NOT_CODE: оформление карточки на gh-aw и сверки цитат готовым средством — организационная работа",
+ "description": "Состояние строки прямо указывает: «нужна карточка на gh-aw и сверку цитат готовым средством». Создать карточку/конфигурацию на готовом средстве как организационное действие, не изменяя код продукта. Одна задача с префиксом «NOT_CODE:» и пустой testStrategy.",
+ "details": "Title начинается с «NOT_CODE:», далее причина одной фразой (оформление карточки на gh-aw и сверку цитат готовым средством — организационная работа, не код продукта). testStrategy пустая. Ссылки вида ⟦OWNER_WORDS.md:N⟧ и ⟦слова владельца⟧ сохранить как есть. Не добавлять подзадачи и pytest-тесты.",
+ "testStrategy": "",
+ "priority": "medium",
  "dependencies": [
   "1"
  ],
- "parent_task": "Setup R&D Workflow and GitHub Actions Automations for Machine Research",
+ "parent_task": "NOT_CODE: организационная строка бэклога — настройка режима исследований станка (R&D) вне кода продукта",
  "origin": "task-master",
  "target": "claude/one",
  "status": "rejected",
- "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+ "reason": "не код: оформление карточки на gh-aw и сверки цитат готовым средством — организационная работа"
 }

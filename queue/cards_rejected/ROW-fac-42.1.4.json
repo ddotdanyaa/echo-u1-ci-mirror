@@ -3,17 +3,18 @@
  "source_row": "fac-42",
  "row_priority": "P1",
  "order": 35,
- "title": "Implement End-to-End R&D Workflow Integration Test",
- "description": "Implement the complete end-to-end integration test for the R&D workflow as outlined in the test strategy.",
- "details": "Write pytest tests/test_rd_workflow.py::test_workflow_execution to verify execution of a single research question, source gathering, quote verification, and deduplication.",
- "testStrategy": "pytest tests/test_rd_workflow.py::test_workflow_execution - Verifies that the R&D workflow successfully executes a single research question, gathers >=10 sources, performs deterministic quote verification, filters duplicates, and writes the output correctly.",
- "priority": "high",
+ "title": "NOT_CODE: сводка Opus по R&D-режиму и фиксация итога в бэклоге, без изменения кода",
+ "description": "Подготовить сводку Opus по построенному R&D-режиму станка (gh-aw плюс Task Master, сверка цитат готовым средством) и зафиксировать итог приёмки в бэклоге. Организационная/исследовательская работа вне кода продукта: workflow, карточка на gh-aw, сводка — без правки кода, подзадач и pytest-тестов.",
+ "details": "Title начинается с «NOT_CODE:», далее причина одной фразой (сводка Opus и фиксация итога R&D-режима в бэклоге — организационная работа, не код продукта). testStrategy оставить пустой. Ссылки вида ⟦OWNER_WORDS.md:N⟧ и ⟦слова владельца⟧ сохранить как есть, не раскрывая. Не порождать кодовые задачи, не добавлять подзадачи, не писать pytest-тесты.",
+ "testStrategy": "",
+ "priority": "medium",
  "dependencies": [
+  "2",
   "3"
  ],
- "parent_task": "Setup R&D Workflow and GitHub Actions Automations for Machine Research",
+ "parent_task": "NOT_CODE: организационная строка бэклога — настройка режима исследований станка (R&D) вне кода продукта",
  "origin": "task-master",
  "target": "claude/one",
  "status": "rejected",
- "reason": "нет проверяемого testStrategy (нужны путь к тесту, что красное до правки, не короче 25 символов)"
+ "reason": "не код: сводка Opus по R&D-режиму и фиксация итога в бэклоге, без изменения кода"
 }
