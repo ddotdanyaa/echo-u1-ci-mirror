@@ -30,6 +30,10 @@ infra_check() {
 
 # Ключи моделей (07.12): в .github/litellm/config.yaml заведены места GIGACHAT_API_KEY_3 ... _12; развёртывание без секрета убирает готовый
 # keys_filter.py до запуска прокси (иначе пустой ключ - 401 на каждом запросе). Новый ключ = только секрет в окружении agents.
+# Файл берётся при source этого файла, пока FETCH_HEAD - main: card2task.py в early_no_tests делает git fetch factory-gates и сдвигает
+# FETCH_HEAD (07.12 15:06 UTC, прогон 47849261890: «path '.github/litellm/keys_filter.py' does not exist in 'FETCH_HEAD'» -> infra:litellm_keys).
+# Класс: всё, что шаг читает с main, читается в одном месте сразу после git fetch origin main, а не позже.
+git show FETCH_HEAD:.github/litellm/keys_filter.py > "$W/keys_filter.py" 2>/dev/null || : > "$W/keys_filter.py"
 llm_keys() {
-  git show FETCH_HEAD:.github/litellm/keys_filter.py > "$W/keys_filter.py" && "$T/vl/bin/python" -I "$W/keys_filter.py" "$W/litellm.yaml" || fail "infra:litellm_keys"
+  [ -s "$W/keys_filter.py" ] && "$T/vl/bin/python" -I "$W/keys_filter.py" "$W/litellm.yaml" || fail "infra:litellm_keys"
 }
