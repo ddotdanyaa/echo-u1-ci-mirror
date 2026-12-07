@@ -13,8 +13,9 @@ on:
     inputs:
       dry_run: {description: 'только посчитать и показать, ничего не запускать', type: boolean, default: false}
 permissions:
-  contents: read
+  contents: write      # слияние PR писателя тестов в factory-gates
   actions: write
+  pull-requests: write
 concurrency:
   group: autofeed
   cancel-in-progress: false
@@ -80,6 +81,8 @@ jobs:
           fresh_all = [r for r in nocard if r not in notcode]
           fresh = [r for r in fresh_all if key(r) in vt]
           needtest = [r for r in fresh_all if key(r) not in vt]
+          failed = {os.path.basename(f)[:-10] for f in glob.glob("intake/testwriter/*.fail.json")}   # писатель сдался (триаж с причиной) - не повторяем
+          needtest = [r for r in needtest if key(r) not in failed]
           per_row = max(0.5, ready / max(1, len(cards - {""})))
           k = 0 if need <= 0 else min(len(fresh), max(1, int(need / per_row + 0.999)))
           print("ROWS=" + ",".join("ROW-" + r for r in fresh[:k]))
@@ -116,3 +119,29 @@ jobs:
               break
             done
           fi
+          # писатель охранных тестов (ghaw-testwriter): строки из NEEDTEST пачкой на свободные места; сбой трубы строку не сжигает (триаж пишет только предметный отказ)
+          NEEDTEST=$(sed -n 's/^NEEDTEST=//p' /tmp/plan.txt)
+          if [ -n "$NEEDTEST" ] && [ "$need" -gt 0 ]; then
+            twact=0; for s in queued in_progress; do twact=$((twact + $(cnt "GHAW Testwriter" $s))); done
+            slots=$((free - twact)); [ $slots -lt 0 ] && slots=0
+            gh pr list -R "$GH_REPO" --state all --base factory-gates --limit 300 --json title --jq '.[].title' > /tmp/twprs.txt 2>/dev/null
+            tot=$(gh run list -R "$GH_REPO" -w "GHAW Testwriter" -L 100 --json databaseId --jq length 2>/dev/null || echo 0)
+            set -- $NEEDTEST; nn=$#; off=$(( tot % nn )); ROT=""; i=0
+            for r in "$@"; do [ $i -ge $off ] && ROT="$ROT $r"; i=$((i+1)); done; i=0
+            for r in "$@"; do [ $i -lt $off ] && ROT="$ROT $r"; i=$((i+1)); done
+            n=0
+            for r in $ROT; do
+              [ $n -lt $slots ] || break
+              grep -qE "^verify-test: $r(:| |$)" /tmp/twprs.txt && continue   # уже есть PR писателя на эту строку (тест или триаж)
+              if [ "$DRY" = true ]; then echo "(dry) ghaw-testwriter row=$r"; else gh workflow run ghaw-testwriter.lock.yml --ref main -R "$GH_REPO" -f row="$r" && echo "запущен ghaw-testwriter: $r"; fi
+              n=$((n+1))
+            done
+            echo "писатель тестов: свободных мест $free, идут $twact, запущено $n из $slots"
+          fi
+          # PR писателя уже проверен без модели до открытия (красный по assert): сливаем в factory-gates, затем нарезчик увидит тест
+          if [ "$DRY" != true ]; then
+            for n in $(gh pr list -R "$GH_REPO" --state open --base factory-gates --limit 100 --json number,title --jq '.[]|select(.title|startswith("verify-test: "))|.number'); do
+              gh pr merge "$n" -R "$GH_REPO" --squash --delete-branch && echo "слит PR писателя $n" || echo "PR $n не слит"
+            done
+          fi
+
