@@ -1,0 +1,102 @@
+# Автоподача без человека (строки fac-155, fac-172). Раз в 15 минут: если в очереди gh-aw готовых работ меньше, чем свободных мест
+# у исполнителей, запускается готовый облачный нарезчик intake-matrix (Task Master) на строки бэклога, у которых ещё нет карточек;
+# для строк «не код» (NOT_CODE в queue/cards_rejected) - готовая линия ghaw-research (по одной: пока предыдущая идёт, новая не стартует).
+# Источник строк - выгрузка открытых строк intake/backlog_echo_open.md в ветке factory-gates (штатное место приёма; обновляет координатор
+# одной выгрузкой из BACKLOG_ECHO.md). Своих узлов нет: счёт очереди - `gh-aw work-queue stats`, подача - gh workflow run готовых workflow.
+# Пороги не заданы числами: свободные места = потолок пула echo (20, как в диспетчере) минус идущие исполнители; нужно карточек =
+# свободные места минус ожидающие работы; строк = нужно карточек / замеренный выход карточек на строку (queue/cards).
+name: autofeed
+on:
+  schedule:
+    - cron: '4,19,34,49 * * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run: {description: 'только посчитать и показать, ничего не запускать', type: boolean, default: false}
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: autofeed
+  cancel-in-progress: false
+jobs:
+  feed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env: {GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}', GHAW_VERSION: v1.4.8, DRY: '${{ inputs.dry_run }}'}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: factory-gates
+          persist-credentials: false
+          sparse-checkout: |
+            queue/cards
+            queue/cards_rejected
+            intake
+            research
+      - name: gh-aw ${{ env.GHAW_VERSION }} (sha256 по checksums.txt релиза)
+        run: |
+          gh release download "$GHAW_VERSION" -R github/gh-aw -p linux-amd64 -p checksums.txt -D /tmp/gha
+          (cd /tmp/gha && grep " linux-amd64$" checksums.txt | sha256sum -c - >/dev/null) && install -m755 /tmp/gha/linux-amd64 /usr/local/bin/gh-aw
+      - name: счёт очереди и подача
+        run: |
+          set +e   # шелл раннера bash -e: пустой вывод gh и отказ jq не должны обрывать шаг
+          cnt() { gh run list -R "$GH_REPO" -w "$1" -s "$2" -L 100 --json databaseId --jq length 2>/dev/null || echo 0; }
+          busy=0; for s in queued in_progress; do busy=$((busy + $(cnt ghaw-echo-worker.lock.yml $s))); done
+          gh-aw work-queue --repo "$GH_REPO" stats --json > /tmp/stats.json 2> /tmp/stats.err; echo "stats rc=$?"; head -c 1500 /tmp/stats.json; head -c 300 /tmp/stats.err
+          # ожидающие работы: те, что не взяты исполнителем и не закрыты (поле выбирается по ключу, не по позиции)
+          pend=$(jq -r '[.. | objects | to_entries[] | select(.key|test("^(pending|ready|queued|unclaimed|waiting)(_works)?$")) | .value | select(type=="number")] | first // empty' /tmp/stats.json)
+          echo "исполнителей в пути: $busy; ожидающих работ по stats: ${pend:-нет поля}"
+          [ -n "$pend" ] || { echo "в stats нет числа ожидающих работ - подача не решается вслепую"; exit 0; }
+          free=$((20 - busy)); [ $free -lt 0 ] && free=0
+          need=$((free - pend))
+          echo "свободных мест $free, ожидающих $pend, нужно карточек $need"
+          # выход карточек на строку - замер по queue/cards (готовые карточки / строки с карточками)
+          python3 - "$need" > /tmp/plan.txt <<'PY'
+          import glob, json, re, sys, collections
+          need = int(sys.argv[1])
+          n = lambda s: (s or "")[4:] if (s or "").startswith("ROW-") else (s or "")
+          cards, ready = set(), 0
+          for f in glob.glob("queue/cards/*.json"):
+              try: d = json.load(open(f, encoding="utf-8"))
+              except Exception: continue
+              cards.add(n(d.get("source_row")))
+              if (d.get("status") or "ready") == "ready": ready += 1
+          rej = collections.defaultdict(list)
+          for f in glob.glob("queue/cards_rejected/*.json"):
+              try: d = json.load(open(f, encoding="utf-8"))
+              except Exception: continue
+              rej[n(d.get("source_row"))].append(str(d.get("title", "")))
+          src = open("intake/backlog_echo_open.md", encoding="utf-8").read()
+          rows = re.findall(r"(?m)^## ROW-(\S+)", src)
+          nocard = [r for r in rows if r not in cards]
+          notcode = [r for r in nocard if any(t.startswith("NOT_CODE") for t in rej.get(r, []))]
+          fresh = [r for r in nocard if r not in notcode]
+          per_row = max(0.5, ready / max(1, len(cards - {""})))
+          k = 0 if need <= 0 else min(len(fresh), max(1, int(need / per_row + 0.999)))
+          print("ROWS=" + ",".join("ROW-" + r for r in fresh[:k]))
+          print("NOTCODE=" + " ".join(notcode))
+          print("INFO=строк в выгрузке %d, без карточек %d (не код %d), выход %.2f готовых карточек на строку, берём строк %d" % (len(rows), len(nocard), len(notcode), per_row, k))
+          PY
+          cat /tmp/plan.txt | cut -c1-400
+          ROWS=$(sed -n 's/^ROWS=//p' /tmp/plan.txt); NOTCODE=$(sed -n 's/^NOTCODE=//p' /tmp/plan.txt)
+          if [ -n "$ROWS" ]; then
+            act=0; for w in intake-matrix intake; do for s in queued in_progress; do act=$((act + $(cnt $w $s))); done; done
+            if [ "$act" -gt 0 ]; then echo "нарезчик уже идёт ($act) - второй не запускаем"
+            elif [ "$DRY" = true ]; then echo "(dry) intake-matrix rows=$ROWS"
+            else gh workflow run intake-matrix.yml --ref main -R "$GH_REPO" -f rows="$ROWS" -f target=claude/one && echo "запущен intake-matrix: $ROWS"; fi
+          else echo "строк для нарезки не нужно или нет"; fi
+          # R&D-строки: по одной, пока ghaw-research не занят; готовый отчёт research/<ID>.md или открытый research-PR - не повторять
+          if [ -n "$NOTCODE" ]; then
+            ract=0; for s in queued in_progress; do ract=$((ract + $(cnt "GHAW Research" $s))); done
+            gh pr list -R "$GH_REPO" --state all --base factory-gates --limit 300 --json title --jq '.[].title' > /tmp/rprs.txt 2>/dev/null
+            for r in $NOTCODE; do
+              [ "$ract" -eq 0 ] || { echo "ghaw-research занят - R&D-строки ждут"; break; }
+              [ -e "research/$r.md" ] && continue
+              grep -qF "research: $r" /tmp/rprs.txt && continue
+              q=$(awk -v id="## ROW-$r " 'index($0,id)==1{f=1;next} f&&/^## ROW-/{exit} f&&/^(Формулировка|Задача):/{print;exit}' intake/backlog_echo_open.md | cut -c1-600)
+              a=$(awk -v id="## ROW-$r " 'index($0,id)==1{f=1;next} f&&/^## ROW-/{exit} f&&/^(Acceptance|Приёмка|Готово)/{print;exit}' intake/backlog_echo_open.md | cut -c1-600)
+              [ -n "$q" ] && [ -n "$a" ] || { echo "$r: нет вопроса или приёмки в выгрузке - пропуск"; continue; }
+              if [ "$DRY" = true ]; then echo "(dry) ghaw-research card_id=$r"; else gh workflow run ghaw-research.lock.yml --ref main -R "$GH_REPO" -f card_id="$r" -f question="$q" -f acceptance="$a" && echo "запущен ghaw-research: $r"; fi
+              break
+            done
+          fi
