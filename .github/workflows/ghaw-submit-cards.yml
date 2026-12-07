@@ -140,7 +140,9 @@ jobs:
           import glob, json, re
           src = open("intake/backlog_echo_open.md", encoding="utf-8").read() if glob.glob("intake/backlog_echo_open.md") else ""
           m = re.search(r"<!-- closed-rows: ([^>]*) -->", src)
-          key = lambda r: re.sub(r"[^A-Za-z0-9]+", "_", r[4:] if r.startswith("ROW-") else r).strip("_")
+          # \w в str-регулярке Python - буквы любого алфавита: кириллица (Н1, С8) не стирается. 07.12: ключ [^A-Za-z0-9] делал «Н2» -> «2»,
+          # и закрытые С1, С4, С6, Н2 сняли с боя карточки открытых строк Н1, Н4, Н6
+          key = lambda r: re.sub(r"[^\w]+", "_", r[4:] if r.startswith("ROW-") else r).strip("_")
           closed = {key(r) for r in (m.group(1).split() if m else [])}
           for f in glob.glob("queue/cards/*.json"):
               try: d = json.load(open(f, encoding="utf-8"))
