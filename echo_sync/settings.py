@@ -111,8 +111,8 @@ DEFAULTS = {
     'prepared_answers_file': '',     # path of the pairs file (JSON or В:/О: blocks); empty: the cache only
     # --- only the controlled route (W5): the instant path (instant.py): every partial text of the ear is looked up in one index (bank, laws, chart of accounts, material); a unique hit releases the sound at once
     'instant': 'off',                # "off" | "on"
-    # --- only the controlled route (c22-repeat, repeat_rule.py): the owner's rule of repeats: the last word of the portion or most of it said -> the next portion at once; a stumble -> on from its word; silence -> the portion again
-    'repeat_rule': 'off',            # "off" | "on"
+    # --- only the controlled route (c22-repeat, repeat_rule.py): the owner's rule of repeats: the last word of the portion said -> the next portion at once; a stumble -> on from its word; silence -> the portion again
+    'repeat_rule': 'on',            # "off" | "on"
     # --- c22-repeat: dictation: the question said, the answer written by hand, the last words of each portion said; the silence timer waits for the hand (repeat_rule.DictationPace). Also said: «диктуй медленно» / «хватит диктовать»
     'dictation': 'off',              # "off" | "on"
     'dictation_cycle': 'off',        # "off" | "on": h25: while dictating silence repeats the portion every DICTATION_CYCLE_SECONDS up to DICTATION_CYCLE_REPEATS (off: once after the learned time of the hand)
@@ -176,7 +176,7 @@ DEFAULTS = {
     # --- only the controlled route (UX): the silence auto-repeat of a portion nobody has repeated. The owner's call of 2 Nov
     # («запоздалый диктофон с таймером») had 3 s and 3 repeats; the calm default is one repeat after 6 s of silence.
     'repeat_seconds': 6.0,            # seconds of silence after a portion before it is said again on its own (1..60)
-    'max_auto_repeats': 1,            # how many times in a row it is said again on its own (0..10; 0 = never)
+    'max_auto_repeats': 3,            # how many times in a row it is said again on its own (0..10; 0 = never)
     # --- x-cap (repeat_rule.repeat_cap; not wired yet): the one cap of silent repeats
     'cycle_max_repeats': 15,          # 0..30: the cap while the dictation cycle runs (was the constant DICTATION_CYCLE_REPEATS)
     'repeat_scope': 'portion',        # "portion" | "answer": what the repeat counter counts
