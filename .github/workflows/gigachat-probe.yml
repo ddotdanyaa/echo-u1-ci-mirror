@@ -14,6 +14,7 @@ jobs:
       - run: |
           set +e
           echo "ключ задан: $([ -n "$K" ] && echo да || echo нет); длина ${#K}; префикс aisk_: $(case "$K" in aisk_*) echo да;; *) echo нет;; esac); пробелы/перевод строки в ключе: $(printf '%s' "$K" | grep -c '[[:space:]]')"
+          echo "отпечаток ключа sha256[:12]: $(printf '%s' "$K" | sha256sum | cut -c1-12)"
           B=https://api.aistudio.giga.chat/v1
           c=$(curl -s -o /tmp/m.json -w "%{http_code}" "$B/models" -H "Authorization: Bearer $K"); echo "GET /models http=$c $(head -c 300 /tmp/m.json | tr '\n' ' ')"
           for m in GigaChat-4-708B-A41B GigaChat-2-Max GigaChat; do
