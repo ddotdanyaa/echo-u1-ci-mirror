@@ -1940,7 +1940,7 @@ class FastText:
         if job.refused_over:
             self.note('fast_refused_sum', job=job.number, rules=dict(job.refused_over), last_t=job.refused_last[0], last_asked=job.refused_last[1])
         self.note('fast_job', job=job.number, on=job.on, after_ear_ms=job.after_ear, ttft_ms=ttft, chars=chars, outcome=job.outcome, reason=job.reason or '-', released=int(job.released is not None), adopted=int(job.adopted),
-                   first=job.buffer[:80], depth=job.depth, **(job.usage or {}))
+                   first=job.buffer[:80], depth=job.depth, asked=job.text[-300:], **(job.usage or {}))
         if self.roads is not None:        # always-answer: the roads own the verdict on a road (its rest, its stalls); no breaker, no count of the guard: a dead question never puts the channel out
             return      # a silent loss of a road is the owner's word (``_roads_step`` -> ``roads.lost``): an interruption, a finish or a close of the call is none
         if self.tail is not None:         # w5-tail (E55.1): a stall of the net is no failure of the channel; only the sign-in and the model's own errors put it out
