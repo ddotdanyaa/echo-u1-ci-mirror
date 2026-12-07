@@ -83,7 +83,7 @@ jobs:
             act=0; for w in intake-matrix intake; do for s in queued in_progress; do act=$((act + $(cnt $w $s))); done; done
             if [ "$act" -gt 0 ]; then echo "нарезчик уже идёт ($act) - второй не запускаем"
             elif [ "$DRY" = true ]; then echo "(dry) intake-matrix rows=$ROWS"
-            else gh workflow run intake-matrix.yml --ref main -R "$GH_REPO" -f rows="$ROWS" -f target=claude/one && echo "запущен intake-matrix: $ROWS"; fi
+            else gh workflow run intake_matrix.yml --ref main -R "$GH_REPO" -f rows="$ROWS" -f target=claude/one && echo "запущен intake-matrix: $ROWS"; fi
           else echo "строк для нарезки не нужно или нет"; fi
           # R&D-строки: по одной, пока ghaw-research не занят; готовый отчёт research/<ID>.md или открытый research-PR - не повторять
           if [ -n "$NOTCODE" ]; then
