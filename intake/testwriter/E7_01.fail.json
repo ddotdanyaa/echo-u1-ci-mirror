@@ -1,0 +1,6 @@
+{
+ "row": "E7-01",
+ "reason": "not_assert",
+ "attempts": 3,
+ "detail": "t have 0 errors; stdout={proc.stdout!r} stderr={proc.stderr!r}'\nE       AssertionError: collection of tests/break/world must have 0 errors; stdout='\\nno tests collected in 0.66s\\n' stderr='ERROR: file or directory not found: tests/break/world\\n\\n'\nE       assert 4 == 0\nE        +  where 4 = CompletedProcess(args=['/home/runner/work/_temp/vp/bin/python', '-m', 'pytest', 'tests/break/world', '--collect-only',...rncode=4, stdout='\\nno tests collected in 0.66s\\n', stderr='ERROR: file or directory not found: tests/break/world\\n\\n').returncode\n\ntests/verify/portion/test_v_E7_01.py:32: AssertionError"
+}
