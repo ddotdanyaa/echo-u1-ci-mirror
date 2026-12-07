@@ -227,6 +227,14 @@ jobs:
                          "effect_contract": {"outputs": [{"max": 1, "min": 1, "type": "create_pull_request"}], "version": 1},
                          "resource_scope": {"resources": [{"host": "github.com", "repository": "ddotdanyaa/echo-u1-ci-mirror", "repository_id": "1461611779"}], "version": 1}}
               if card.get("patch"): payload["patch_path"] = card["patch"]   # ступень 0 исполнителя берёт готовый дифф (путь R, queue/port) из factory-gates
+              # предел gh-aw на payload узла - 16384 канонических байт (resource_limit). Карточка больше предела роняла submit-graph всей пачки,
+              # а запасная подача по одной в журнал очереди не попадала: 07.12 19:53-20:08 UTC ROW-U141.v2 держала всю подачу. Такая карточка - в триаж.
+              psize = len(json.dumps(payload, separators=(",", ":"), sort_keys=True, ensure_ascii=False).encode())
+              if psize > 16000:
+                  print("! %s: payload %d байт > предела gh-aw 16384 - в триаж payload_too_big" % (cid, psize))
+                  card["status"], card["triage"] = "deferred", "payload_too_big"
+                  json.dump(card, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+                  open("/tmp/triage.log", "a", encoding="utf-8").write("%s payload_too_big %d" % (cid, psize) + chr(10)); continue
               wid = hashlib.sha256(json.dumps({"graph_id": g, "node_key": nk}, separators=(",", ":"), sort_keys=True, ensure_ascii=False).encode()).hexdigest()
               nodes.append(({"kind": "Work", "work_id": wid, "graph_id": g, "node_key": nk, "pool": "echo", "priority": int(pr),
                              "fairness_key": str(card.get("source_row") or "")[:128], "worker_profile": "ghaw-echo-worker", "payload": payload, "depends_on": []}, (cid, pr, nk, path)))
