@@ -42,7 +42,7 @@ def bank():
     if not _BANK:
         from echo_sync import instant
         rows = []
-        for path in sorted(glob.glob(str(ROOT / 'cloud_context' / 'bank' / 'merged' / '*.json'))):
+        for path in sorted(glob.glob(str(ROOT / 'cloud_context' / 'bank' / 'merged' / '*.json')) + glob.glob(str(ROOT / 'cloud_context' / 'bank' / '*.json'))):
             rows += json.loads(open(path, encoding='utf-8').read())
         rows = [r for r in (instant.clean_entry(x) for x in rows) if r]
         index = instant.Instant(rows)
@@ -116,7 +116,8 @@ class Scene(sim.Rehearsal):
                 else:
                     q = sim.classic(r, r.choice(('money', 'verb')))
             else:
-                text, row = r.choice(alts if r.random() < k['alt'] else main)
+                pool = alts if r.random() < k["alt"] and alts else main
+                text, row = r.choice(pool if pool else main or alts)
                 q = P.Fact('bank', (text,), text, row['answer'])
             out.append(q)
         return out
