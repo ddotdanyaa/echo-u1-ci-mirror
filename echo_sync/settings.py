@@ -239,9 +239,9 @@ PRESETS = {
     'semantic_short': {'portion_mode': 'syllables', 'target_syllables': 10, 'max_syllables': 14, 'max_words': 6},
     'pronunciation_short': {'portion_mode': 'syllables', 'target_syllables': 6, 'max_syllables': 9, 'max_words': 4},
     # F1 (the owner's call of 3 Nov 09:55): portions by meaning - a sentence when it fits, else whole clauses, else phrases; never
-    # across a sentence end, never inside a phrase (portioner._plan_meaning). A portion is at most 9 words / 26 syllables (a year
-    # alone is ~9 of them), a comfortable one 8-18 syllables; fewer than 3 words only when the sentence itself is that short.
-    'meaning': {'portion_mode': 'meaning', 'target_syllables': 13, 'max_syllables': 26, 'max_words': 9, 'min_words': 3},
+    # across a sentence end, never inside a phrase (portioner._plan_meaning). A portion is at most 8 words / 26 syllables (a year
+    # alone is ~9 of them), a comfortable one 8-18 syllables; fewer than 3 words only when the sentence itself is that short (and then it merges with the next sentence).
+    'meaning': {'portion_mode': 'meaning', 'target_syllables': 13, 'max_syllables': 26, 'max_words': 8, 'min_words': 3},
 }
 PRESETS['fixed_3'] = dict(PRESETS['strict_triples'])
 PRESETS['slow_assistive'] = dict(PRESETS['slow'])

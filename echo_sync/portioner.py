@@ -756,7 +756,7 @@ def _short_cost(words, whole, cfg, predicate=True):
     """A portion cut out of a longer sentence: one word never (unless nothing else fits), fewer than min_words words at a price; g27: fewer
     than MEANING_MIN_WORDS words without a predicate at a price too, in a profile whose portions may hold twice that many («Пассивный счёт —
     это счёт источников: | остаток по кредиту.», «Различие в том, | где …»; «Она перечисляет, например,» says something and stays)."""
-    if whole:
+    if whole and words >= cfg['min_words']:
         return 0
     if words == 1:
         return MIN_WORDS_PENALTY
@@ -812,8 +812,8 @@ def _plan_meaning(tokens, cfg, glue, links, sentences):
                 cost += links[last] - CLAUSE_BONUS[_meaning_break(tokens[last])]
             if best[a] + cost < best[b + 1]:
                 best[b + 1], back[b + 1] = best[a] + cost, a
-            if sentences[last]:
-                break                                       # never across a sentence end
+            if sentences[last] and words >= cfg['min_words']:
+                break                                       # never across a sentence end (a short sentence merges with the next)
     ends, k = [], u
     while k > 0:
         ends.append(units[k - 1][0])
