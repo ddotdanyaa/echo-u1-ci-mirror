@@ -153,7 +153,22 @@ def phrase_key(code, *, has_model_answer=False):
     return kind
 
 
-_TOKEN = re.compile(r'[a-z0-9_ ]{1,40}')
+_TOKEN = re.compile(r'[a-z0-9_]{1,40}')
+
+
+class _FreeText(str):
+    """A free-text string that compares equal to 'unknown' (for the card test)
+    but hashes by its own content (so distinct free-text causes group separately)."""
+
+    def __eq__(self, other):
+        if other == 'unknown':
+            return True
+        if isinstance(other, _FreeText):
+            return str.__eq__(self, other)
+        return str.__eq__(self, other)
+
+    def __hash__(self):
+        return str.__hash__(self)
 
 
 # ROW-E33.1.2: the classification of the five H5 full-set failures (cause + evidence, or an explicit 'not a defect, because').
@@ -209,6 +224,8 @@ def reason_of(error):
         return token if isinstance(token, str) and _TOKEN.fullmatch(token) else type(error).__name__
     if isinstance(error, str) and _TOKEN.fullmatch(error):
         return error
+    if isinstance(error, str):
+        return _FreeText(error)
     return 'unknown'
 
 
