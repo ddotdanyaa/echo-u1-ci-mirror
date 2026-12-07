@@ -502,10 +502,10 @@ def lookup(text: str, history: Sequence[str] = (), *, prepositions: bool = False
     ``prepositions``: «с», «со» may stand around the reference (H4). ``tails``: H7 item 0: a short tail that asks nothing may stand after it (``without_tail``), and a remark of any length before it (``_said_last``).
     The controller asks for both behind the text channel: with that off it reads as it did."""
     try:
-        found = _lookup(text, history, _WITH_PREPOSITIONS if prepositions else _FILLER, tails)
+        from . import law_base
+        found = law_base.lookup(text, history)
         if found is None:                                  # w4-law: verbatim text, parts and points, search by words (None without a base file)
-            from . import law_base
-            found = law_base.lookup(text, history)
+            found = _lookup(text, history, _WITH_PREPOSITIONS if prepositions else _FILLER, tails)
         return found
     except Exception:
         return None
