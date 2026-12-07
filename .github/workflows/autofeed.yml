@@ -82,7 +82,9 @@ jobs:
                   # 08.12 U168/U169 - охранный тест зависит от среды (корень репо, ветки git), на исполнителе зелёный, в Trunk красный;
                   # новые версии давали до 6 снятий пачек Trunk на строку, каждое перезапускало пачки за ней
                   # triage reverted - правку откатили в claude/one (координатор, бисект новых красных): строка снова открыта, это не отказ карточки
-                  if d.get("status") in ("deferred", "cancelled"): deadv[r] += 0 if d.get("triage") == "reverted" else 3 if d.get("outcome") == "trunk_red_twice" else 1
+                  # откаченная карточка строку не покрывает при любом status (08.12: подача переписала cancelled/reverted U65, U35.1 в done/row_closed)
+                  if d.get("triage") == "reverted": pass
+                  elif d.get("status") in ("deferred", "cancelled"): deadv[r] += 3 if d.get("outcome") == "trunk_red_twice" else 1
                   else: covered.add(r)
               m = re.fullmatch(r"ROW-(.+)\.v(\d+)", str(d.get("card_id", "")))
               if m: vmax[m.group(1)] = max(vmax[m.group(1)], int(m.group(2)))
