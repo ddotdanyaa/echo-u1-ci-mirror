@@ -52,7 +52,6 @@ FEATURE_FLAGS = {
     'answer_witness': 'off',         # "off" | "shadow"
     'lead_cue': 'off',               # "off" | "on"
     'tail_guard': 'off',             # "off" | "on"
-    'prepared_speech': 'off',        # "off" | "on"
     'portion_adapt': 'off',          # "off" | "on"
     'material_pick': 'off',          # "off" | "on": w5-material, the parts of the material that fit the question instead of the first 12,000 characters
     'warm_start': 'off',             # w9-warm: "off" | "on": everything the first call loads is loaded when the server starts
@@ -433,7 +432,6 @@ def resolve(raw=None):
         out['tail_guard'] = 'off'
     pick('material_pick', _choice(raw.get('material_pick', d['material_pick']), d['material_pick'], ('off', 'on')))
     pick('end_intonation', _choice(raw.get('end_intonation', d['end_intonation']), d['end_intonation'], ('off', 'fall')))
-    pick('prepared_speech', _choice(raw.get('prepared_speech', d['prepared_speech']), d['prepared_speech'], ('off', 'on')))
     pick('instant', _choice(raw.get('instant', d['instant']), d['instant'], ('off', 'on')))
     if out['fast_text'] != 'on' or out['local_ear'] != 'act':
         out['instant'] = 'off'

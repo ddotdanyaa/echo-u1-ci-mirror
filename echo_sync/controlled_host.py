@@ -456,7 +456,7 @@ async def serve(ws,*,api,profile,home):
                     if logger:logger.info('Controlled call material call=%s %s',call_id,pick.summary())
                     return text
                 call_text['fn']=brain_for
-            if profile_settings['prepared_speech']=='on':controller.prepare_speech(context.excerpt)
+            controller.prepare_speech(context.excerpt)
         except Exception as error:
             context,text=CallContext(),ANSWER_POLICY
             if logger:logger.warning('Controlled call context unavailable call=%s type=%s',call_id,type(error).__name__)
