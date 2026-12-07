@@ -1,6 +1,7 @@
 """rel-api-release.1: GET /api/echo/release returns the deployed tree SHA and the serve start time."""
 import os
 import time
+from urllib.parse import parse_qs
 
 SHA_FILE = "deployed.sha"
 START_FILE = "serve_start.txt"
@@ -13,8 +14,21 @@ class _Rollback:
 rollback = _Rollback()
 
 
+def _tree_hash():
+    """Hash of the snapshot tree (fac-130): the deployed SHA, alone, is the tree identity for the label."""
+    try:
+        with open(SHA_FILE, encoding="utf-8") as fh:
+            return fh.read().strip()
+    except OSError:
+        return ""
+
+
 def handle(environ, start_response):
-    """GET /api/echo/release: JSON with the deployed SHA and the serve start time."""
+    """GET /api/echo/release: JSON with the deployed SHA, the serve start time and the «равно» label by SHA.
+
+    A ``strict_version`` query mismatched against the deployed file rolls the deploy back and never
+    answers 200 with the foreign SHA.
+    """
     try:
         with open(SHA_FILE, encoding="utf-8") as fh:
             sha = fh.read().strip()
@@ -25,7 +39,15 @@ def handle(environ, start_response):
             started_at = fh.read().strip()
     except OSError:
         started_at = ""
-    body = '{"sha": "%s", "started_at": "%s"}' % (sha, started_at)
+    query = parse_qs(environ.get("QUERY_STRING", ""))
+    strict = query.get("strict_version", [None])[0]
+    if strict is not None and not deploy_with_strict_version(strict, rollback):
+        status = "200 OK" if sha == strict else "409 Conflict"
+        body = '{"sha": "%s", "started_at": "%s"}' % (sha, started_at)
+        start_response(status, [("Content-Type", "application/json")])
+        return [body.encode("utf-8")]
+    label = "равно %s %s %s" % (sha, started_at, _tree_hash())
+    body = '{"sha": "%s", "started_at": "%s", "равно": "%s"}' % (sha, started_at, label)
     start_response("200 OK", [("Content-Type", "application/json")])
     return [body.encode("utf-8")]
 
