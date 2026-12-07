@@ -19,6 +19,11 @@ early_no_tests() {
 PIPE_ERR_RE='AuthenticationError|PermissionDeniedError|RateLimitError|ServiceUnavailableError|InternalServerError|APITimeoutError|APIConnectionError|litellm\.Timeout|status_code[=: ]+(401|403|429|5[0-9][0-9])|401 Unauthorized|(401|403).{0,40}(Unauthorized|Forbidden|Invalid)'
 infra_check() {
   if [ "${LAST_ARC:-0}" -eq 124 ] || [ "$rc" -eq 4 ]; then fail "infra:aider_timeout_or_collect rc=$rc arc=${LAST_ARC:-0}"; fi
-  local ne; ne=$(cat "${T:-/tmp}/litellm.log" /tmp/aider/llm.history /tmp/aider/chat.history.md 2>/dev/null | grep -cE "$PIPE_ERR_RE")
-  if [ "${ne:-0}" -gt 0 ]; then fail "infra:model_route_errors n=$ne"; fi
+  # Сбой трубы - только если модель НИ РАЗУ не ответила Aider (в llm.history Aider нет ни одной записи «LLM RESPONSE»).
+  # 07.12: ошибки, которые прокси обошёл запасным маршрутом (401 мёртвого ключа GigaChat при ответах Gemini), метили красную карточку
+  # как сбой трубы (10 из 11 упавших запусков 08-12 UTC); gh-aw всё равно списывает попытку (spec 7.4: возврата нет), а подача гоняла
+  # карточку по кругу как infra. Ответ модели был - значит отказ предметный и идёт по каскаду.
+  local ne ok; ne=$(cat "${T:-/tmp}/litellm.log" /tmp/aider/llm.history /tmp/aider/chat.history.md 2>/dev/null | grep -cE "$PIPE_ERR_RE")
+  ok=$(grep -c '^LLM RESPONSE' /tmp/aider/llm.history 2>/dev/null)
+  if [ "${ok:-0}" -eq 0 ] && [ "${ne:-0}" -gt 0 ]; then fail "infra:model_route_errors n=$ne responses=0"; fi
 }
