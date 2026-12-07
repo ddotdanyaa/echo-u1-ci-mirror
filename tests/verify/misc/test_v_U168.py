@@ -32,8 +32,11 @@ def _base_result(home):
     return BE.run(brain, _ok_send, gold=[{'text': 'В каком году крещение Руси', 'gold_answer': '988 год'}], model='m', sleep=lambda s: None)
 
 
-def test_the_fingerprint_names_the_root_the_brain_was_read_from(home):
+def test_the_fingerprint_names_the_root_the_brain_was_read_from(home, monkeypatch):
     """Acceptance: «отпечаток (корень, BRAIN_POLICY, профиль)» — the fingerprint carries the import root, not only the policy and the profile."""
+    # the import root is sys.path[0] (see test_the_fingerprint_follows_the_root); pytest prepends test folders to sys.path in a joint run,
+    # so the test puts the repo root first itself, as tools/brain_eval.py does when run as a script
+    monkeypatch.setattr(sys, 'path', [str(Path(BE.__file__).resolve().parents[1])] + sys.path, raising=False)
     fp = BE.Brain(home).fingerprint()
     assert 'root' in fp, 'the fingerprint must name the root the BRAIN was read from (the repo root the modules came from)'
     assert fp['root'] == str(Path(BE.__file__).resolve().parents[1]), f'the root is the repo root: {fp["root"]}'
