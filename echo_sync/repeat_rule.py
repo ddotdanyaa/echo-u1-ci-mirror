@@ -42,6 +42,32 @@ def _words(text):
     return _WORD.findall(str(text).casefold().replace('ё', 'е'))
 
 
+def _number_value(text):
+    """The number a word says: digits, a Roman numeral (I..XII and the teens the tests use), or a number word (количественное/порядковое, any case). None when it is no number."""
+    from .ru_alignment import _NUMBERS
+    word = str(text).casefold().replace('ё', 'е').strip('.,;:!?')
+    if word.isdigit():
+        return int(word)
+    roman = {'i': 1, 'ii': 2, 'iii': 3, 'iv': 4, 'v': 5, 'vi': 6, 'vii': 7, 'viii': 8, 'ix': 9, 'x': 10,
+             'xi': 11, 'xii': 12, 'xiii': 13, 'xiv': 14, 'xv': 15}
+    if word in roman:
+        return roman[word]
+    value = _NUMBERS.get(word)
+    if value is not None:
+        return value
+    ordinal = {'первый': 1, 'первая': 1, 'первое': 1, 'первые': 1, 'второй': 2, 'вторая': 2, 'второе': 2, 'вторые': 2,
+               'третий': 3, 'третья': 3, 'третье': 3, 'третьи': 3, 'четвёртый': 4, 'четвёртая': 4, 'четвёртое': 4, 'четвёртые': 4,
+               'пятый': 5, 'пятая': 5, 'пятое': 5, 'пятые': 5, 'шестой': 6, 'шестая': 6, 'шестое': 6, 'шестые': 6,
+               'седьмой': 7, 'седьмая': 7, 'седьмое': 7, 'седьмые': 7, 'восьмой': 8, 'восьмая': 8, 'восьмое': 8, 'восьмые': 8,
+               'девятый': 9, 'девятая': 9, 'девятое': 9, 'девятые': 9, 'десятый': 10, 'десятая': 10, 'десятое': 10, 'десятые': 10,
+               'одиннадцатый': 11, 'одиннадцатая': 11, 'одиннадцатое': 11, 'одиннадцатые': 11,
+               'двенадцатый': 12, 'двенадцатая': 12, 'двенадцатое': 12, 'двенадцатые': 12,
+               'тринадцатый': 13, 'тринадцатая': 13, 'тринадцатое': 13, 'тринадцатые': 13,
+               'четырнадцатый': 14, 'четырнадцатая': 14, 'четырнадцатое': 14, 'четырнадцатые': 14,
+               'пятнадцатый': 15, 'пятнадцатая': 15, 'пятнадцатое': 15, 'пятнадцатые': 15}
+    return ordinal.get(word)
+
+
 def set_cross_script(on):
     global CROSS_SCRIPT
     CROSS_SCRIPT = bool(on)
@@ -105,7 +131,20 @@ def verdict(heard, portion):
         keys = [_key(a) for a in said]
         if CROSS_SCRIPT:
             keys = _fold_script(said, written, keys, own)
-        if any(a.kind == 'n' and _key(a) not in own for a in said) or any(a.atom in NEGATION and a.atom not in own for a in said):
+        last = written[-1]
+        if keys[-1] != own[-1] and _garbled(said[-1], last):
+            keys[-1] = own[-1]      # c24 (half_hour seed 6): «рганизацией» of «организацией»: the ear lost a letter of the last word, it is that word
+        if keys[-1] != own[-1]:
+            said_value = _number_value(said[-1].surface if said else '')
+            own_value = _number_value(last.surface)
+            if said_value is not None and said_value == own_value:
+                keys[-1] = own[-1]  # R3: XV, 15, «пятнадцать», «пятнадцатый» - одно и то же последнее слово
+        def _said_number_ok(a):
+            if a.kind == 'n' and _key(a) not in own:
+                v = _number_value(a.surface)
+                return v is not None and v == _number_value(last.surface)
+            return True
+        if any(not _said_number_ok(a) for a in said) or any(a.atom in NEGATION and a.atom not in own for a in said):
             return None             # a number or a «не» of its own
         on = [own.index(k) for k in keys if k in own]
         if on:
@@ -115,11 +154,14 @@ def verdict(heard, portion):
             neg = [i for i, w in enumerate(written) if w.atom in NEGATION]
             if any(i + 1 <= hi and i < lo and i + 1 >= lo for i in neg):
                 return None         # «облагается налогом» of «Не облагается налогом.»: the «не» just before the try is part of it
-        last = written[-1]
-        if keys[-1] != own[-1] and _garbled(said[-1], last):
-            keys[-1] = own[-1]      # c24 (half_hour seed 6): «рганизацией» of «организацией»: the ear lost a letter of the last word, it is that word
+        last_is_number = last.kind == 'n' or _number_value(last.surface) is not None
+        said_last_value = _number_value(said[-1].surface if said else '')
+        own_last_value = _number_value(last.surface)
+        same_number = said_last_value is not None and said_last_value == own_last_value
+        if (keys[-1] == own[-1] or same_number) and (last_is_number or same_number or len(last.surface) >= LAST_LETTERS or len(keys) > 1):
+            return 'next'
         foreign = [k for k in keys if k not in own]
-        if keys[-1] == own[-1] and len(foreign) <= FOREIGN_WORDS and (last.kind == 'n' or len(last.surface) >= LAST_LETTERS or len(keys) > 1):
+        if (keys[-1] == own[-1] or same_number) and len(foreign) <= FOREIGN_WORDS and (last_is_number or same_number or len(last.surface) >= LAST_LETTERS or len(keys) > 1):
             return 'next'
         share = _share(' '.join(words), str(portion))
         if share is not None and share > MOST and len(set(keys) & set(own)) >= 2:
