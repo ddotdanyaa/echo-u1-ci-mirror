@@ -97,6 +97,9 @@ pre-agent-steps:
       # (ERROR collecting tests/test_card_port_u106/u120/e90/r31_1), пачки Trunk из 8 падали и делились. Те же проверки, что
       # у пути Aider: тесты патча зелёные, ошибок сбора тестов не больше, чем на базе (HEAD~1). Красное - карточка failed, PR нет.
       fail() { echo "::warning::$1"; echo "ghaw-status port $1" | tee -a "$GITHUB_STEP_SUMMARY"; python3 -I -c 'import json;p="/tmp/gh-aw/agent/card.json";c=json.load(open(p));c["failed"]=True;json.dump(c,open(p,"w"))'; exit 0; }
+      # каскад (владелец 06.12: «отдавать конфликтный патч в Aider в режиме патч merge»): патч лёг, но его тесты красные или сбор хуже базы -
+      # не провал карточки, а ступень Aider с этим патчем-подсказкой (s0_mode=patch_merge). 07.12: 15 из 57 запусков кончались port:card_tests_red без Aider.
+      to_aider() { echo "::notice::$1 -> Aider patch_merge"; echo "ghaw-status port $1 -> aider" | tee -a "$GITHUB_STEP_SUMMARY"; git worktree remove --force /tmp/base0 2>/dev/null; B=$(git rev-parse --abbrev-ref HEAD); git reset -q --hard HEAD; git checkout -q - && git branch -q -D "$B"; echo "to_aider=1" >> "$GITHUB_OUTPUT"; exit 0; }
       pip install -q --disable-pip-version-check "pytest==9.1.1" "pytest-xdist==3.8.0" -r .echo/requirements.txt > /tmp/pip0b.txt 2>&1 || { tail -n 5 /tmp/pip0b.txt; fail "port:pip_failed"; }
       export PYTHONDONTWRITEBYTECODE=1
       mapfile -t TF < <(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- tests | grep -E '(^|/)test_[^/]*\.py$')
@@ -106,7 +109,7 @@ pre-agent-steps:
       git diff --name-only --diff-filter=MDR HEAD~1 HEAD -- tests | grep -E '(^|/)test_[^/]*\.py$' | grep -v '^tests/verify/' | grep -vxFf /tmp/old_tests.lst | grep -q . && fail "port:old_test_changed"   # готовый патч не правит существующие тесты (old_tests - только у карточек шага кода)
       if [ ${#TF[@]} -gt 0 ]; then
         timeout 900 python -m pytest -q -p no:cacheprovider -n auto "${TF[@]}" > /tmp/port_t.txt 2>&1; rc=$?; tail -n 15 /tmp/port_t.txt
-        [ $rc -eq 0 ] || fail "port:card_tests_red rc=$rc"
+        [ $rc -eq 0 ] || to_aider "port:card_tests_red rc=$rc"
       elif [ ${#HF[@]} -gt 0 ]; then
         for f in "${HF[@]}"; do
           m=${f%.py}; m=${m//\//.}
@@ -125,11 +128,11 @@ pre-agent-steps:
         E0=$(grep -cE '^ERROR ' /tmp/col0.txt 2>/dev/null); E0=${E0:-0}
       fi
       echo "ошибок сбора тестов: база $E0, с патчем $E1"
-      [ "$E1" -gt "$E0" ] && { grep -E '^ERROR ' /tmp/col1.txt | head -10; fail "port:breaks_collection $E0 -> $E1"; }
+      [ "$E1" -gt "$E0" ] && { grep -E '^ERROR ' /tmp/col1.txt | head -10; to_aider "port:breaks_collection $E0 -> $E1"; }
       echo "ghaw-status port ok" | tee -a "$GITHUB_STEP_SUMMARY"
   - name: Stage 1 - готовые LiteLLM proxy + Aider (только когда ступень 0 не применила патч)
     id: aider
-    if: steps.stage0.outputs.need_aider == '1'
+    if: steps.stage0.outputs.need_aider == '1' || steps.port.outputs.to_aider == '1'
     env:
       GIGACHAT_API_KEY: ${{ secrets.GIGACHAT_API_KEY }}
       GIGACHAT_API_KEY_KIRA: ${{ secrets.GIGACHAT_API_KEY_KIRA }}
@@ -138,7 +141,7 @@ pre-agent-steps:
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
       CARD_JSON: ${{ steps.stage0.outputs.card }}
-      S0_MODE: ${{ steps.stage0.outputs.s0_mode }}
+      S0_MODE: ${{ steps.port.outputs.to_aider == '1' && 'patch_merge' || steps.stage0.outputs.s0_mode }}
       HINT_PATCH: ${{ steps.stage0.outputs.hint }}
     run: |
       set +e; set -uo pipefail   # шелл раннера запускает bash -e: красный pytest не должен убивать шаг
