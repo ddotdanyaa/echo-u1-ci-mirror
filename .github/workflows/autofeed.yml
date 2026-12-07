@@ -151,8 +151,11 @@ jobs:
             set -- $NOTCODE; nn=$#; off=$(( tot % nn )); ROT=""; i=0
             for r in "$@"; do [ $i -ge $off ] && ROT="$ROT $r"; i=$((i+1)); done; i=0
             for r in "$@"; do [ $i -lt $off ] && ROT="$ROT $r"; i=$((i+1)); done
+            # половина свободных машин - писателю охранных тестов, если есть строки без теста (07.12 16:20-19:30: R&D брал все 2-3 места,
+            # 6 из 8 отчётов отклонил проверяющий, писатель тестов при 105 строках без теста запустил 0)
+            twkeep=0; grep -q "^NEEDTEST=." /tmp/plan.txt && twkeep=$(( slots / 2 ))
             for r in $ROT; do
-              [ $slots -gt 0 ] || { echo "свободных машин нет - R&D-строки ждут"; break; }
+              [ $slots -gt $twkeep ] || { echo "свободных машин для R&D нет (писателю тестов оставлено $twkeep) - R&D-строки ждут"; break; }
               grep -qxF "research: $r" /tmp/rprs.txt && continue
               q=$(awk -v id="## ROW-$r " 'index($0,id)==1{f=1;next} f&&/^## ROW-/{exit} f&&/^(Формулировка|Задача):/{print;exit}' intake/backlog_echo_open.md | cut -c1-600)
               a=$(awk -v id="## ROW-$r " 'index($0,id)==1{f=1;next} f&&/^## ROW-/{exit} f&&/^(Acceptance|Приёмка|Готово)/{print;exit}' intake/backlog_echo_open.md | cut -c1-600)
