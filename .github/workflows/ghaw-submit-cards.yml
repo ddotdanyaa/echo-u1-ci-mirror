@@ -175,7 +175,9 @@ jobs:
             if grep -qxF "$id" /tmp/have.txt; then skip=$((skip+1)); continue; fi
             case "$(jq -r '.status // "ready"' "$f")" in
               done|cancelled) skip=$((skip+1)); continue;;
-              deferred) if [ '${{ inputs.resubmit_exhausted }}' = true ] && jq -e '.triage | IN("exhausted","infra_exhausted")' "$f" >/dev/null 2>&1; then :; else skip=$((skip+1)); continue; fi;;
+              # отложена как предметный отказ, а журнал теперь видит у неё только сбои трубы (красные прогоны): возвращается в бой сама,
+              # счётчик tries_infra ниже держит предел 3 (07.12 15:01-15:03 UTC подача до правки run_failed записала 17 таких карточек в exhausted).
+              deferred) if { [ '${{ inputs.resubmit_exhausted }}' = true ] && jq -e '.triage | IN("exhausted","infra_exhausted")' "$f" >/dev/null 2>&1; }                          || { grep -qxF "$id" /tmp/infra.txt 2>/dev/null && jq -e '.triage == "exhausted"' "$f" >/dev/null 2>&1; }; then :; else skip=$((skip+1)); continue; fi;;
             esac
             tri=""
             if grep -qxF "$id" /tmp/subj.txt 2>/dev/null; then tri=exhausted
