@@ -207,6 +207,14 @@ class SubscriptionSource:
 _LAST_SETTINGS={}
 _SPARES={}      # W6 item 10: (helper path, python) -> helper_pool.SpareHelper, alive between calls
 
+async def join_spare_start(spare):
+    """E92: a helper the pool is starting at this moment (the first call of the process starts it as the call arrives; the end of the last call asked for the next one) is waited for,
+    not started a second time: the open takes it as a started spare. The wait is the rest of a start that is already under way, never more than starting a helper of its own, and it ends
+    with the open's own cap (``open_with_retry``). Nothing under way, or a pool of another kind: nothing is waited for. A start that failed is no spare: the open starts its own."""
+    pending=getattr(spare,'_starting',None)
+    if pending is None or not hasattr(pending,'done') or pending.done():return
+    with contextlib.suppress(Exception):await asyncio.shield(pending)
+
 def stages_of(marks):
     """U31: the stages of one open as ``name:ms,...`` for the log line (numbers and labels only)."""
     return ','.join(f'{name}:{ms}' for name,ms in marks.items()) or '-'
@@ -230,6 +238,7 @@ async def open_subscription(api,profile,helper_path,runtime,*,bridge_factory=Thr
     # addresses meanwhile and the text is awaited only where the exchange needs it.
     tries=ice_tries(api,stun_first)
     for number,stun in enumerate(tries,1):
+        if spare is not None and number==1:await join_spare_start(spare)      # E92: a start already under way is the helper of this open
         bridge=spare.take() if spare is not None and number==1 else None      # W6 item 10: a live spare helper is already started
         warm=bridge is not None
         if bridge is None:bridge=bridge_factory(helper_path,python=python,environment=environment,flags=flags)
@@ -457,10 +466,11 @@ async def serve(ws,*,api,profile,home):
                               round((time.monotonic()-reading)*1000),len(text),context.summary())
         return text
     spare=None
-    if profile_settings.get('spare_helper')=='on':     # W6 item 10: one helper of this runtime kept started between calls (helper_pool.py)
-        python,environment,flags,_=selected
-        spare=_SPARES.get((str(helper_path),python))
-        if spare is None:spare=_SPARES[(str(helper_path),python)]=SpareHelper(lambda:ThreadedHelperBridge(helper_path,python=python,environment=environment,flags=flags))
+    python,environment,flags,_=selected
+    spare=_SPARES.get((str(helper_path),python))
+    if spare is None:
+        spare=_SPARES[(str(helper_path),python)]=SpareHelper(lambda:ThreadedHelperBridge(helper_path,python=python,environment=environment,flags=flags))
+        if helper_path.is_file():spare.ensure_later()      # E92: the first call of the process (or after a restart) paid the helper start in ``offer_ms`` (5-11 s cold, 1.2 s with a started one): the spare was first asked for at the END of a call. Now it starts as the call arrives, beside the rest of the opening, and the open joins it (``join_spare_start``)
     async def connect():
         nonlocal bridge,reader
         marks={};spared={'spare':spare} if spare is not None else {}

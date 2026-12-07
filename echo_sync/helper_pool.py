@@ -26,6 +26,14 @@ class SpareHelper:
     def _fresh(self):
         return self.bridge is not None and alive(self.bridge) and self.clock()-self.born<=self.max_age_s
 
+    def ensure_later(self):
+        """E92: ask for a started helper as the call arrives (the first call of the process, or after a restart), without waiting for it.
+        The open that follows joins the start already under way (``join_spare_start``) instead of starting a second helper. A start already
+        under way, or a live spare, is not asked for again. Errors stay here: no spare is no harm."""
+        if self._fresh() or self._starting is not None:return
+        self._starting=asyncio.ensure_future(self._start())
+        self._starting.add_done_callback(lambda _:None)
+
     async def ensure(self):
         """A live spare is there after this (one start at a time); a stale one is closed first. Errors stay here: no spare is no harm."""
         if self._fresh():self._watch();return self.bridge
