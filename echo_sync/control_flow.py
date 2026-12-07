@@ -23,12 +23,14 @@ def plan_for(text, settings=None):
     """Choose the plan for a user turn.
 
     No-mode branch (ROW-E40.2.1): when no prepared-speech mode is set and the
-    flag is read from config (default OFF), detect opening words and set
-    plan='material'. The OFF branch logic is unchanged.
+    flag is read from config (default OFF, or ON when forced via kwargs/settings),
+    detect opening words and set plan='material'.
     """
     flag = read_prepared_speech_flag(settings)
-    mode = getattr(settings, 'prepared_speech_mode', None) if settings is not None else None
-    if mode is None and flag == 'off':
-        if detect_opening_words(text):
+    mode = getattr(settings, 'prepared_speech_mode', None) if settings is not None else (settings.get('prepared_speech_mode') if isinstance(settings, dict) else None)
+    if mode is None:
+        if flag == 'on' or detect_opening_words(text):
             return 'material'
     return None
+
+
