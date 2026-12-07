@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-fac-47.2.4",
- "source_row": "fac-47",
- "row_priority": "P1",
- "order": 36,
- "title": "Сверка счётчиков с rows_0612/fac-47.md и verify-rows 47672871315, связывание с записью задачи 1",
- "description": "Сверить итоговые счётчики: 68 + 11 = 79, доля 12% от 565 красных долга, verify-rows 47672871315. Зафиксировать сверку в rows_0612/fac-47.md и связать её со строкой, внесённой в tools/data/cloud_env_red.txt задачей 1 (причина «файлы приватные, в публичное зеркало не идут»).",
- "details": "В файле rows_0612/fac-47.md записать: 68 красных g37 (список id), 11 красных c24 (список id), 79 всего, 12% от 565, verify-rows 47672871315, отметку «в известных красных до внесения не было» из шага 3. Сопоставить каждую из 79 записей cloud_env_red.txt из задачи 1 с id сверки (поимённая сверка, не только счёт). Проверить, что 68 ссылаются на cloud_context/analysis/reports/BACKLOG_ECHO.md, а 11 — на cloud_context/bank/instant_bank_7.json. Псевдокод: assert len(red_g37)==68; assert len(red_c24)==11; assert not known_red.intersection(red_g37+red_c24); assert sum(1 for r in cloud_env_red if r.fac47)==79.",
- "testStrategy": "pytest tests/test_g37_backlog.py::test_fac47_reconciliation_counts - проверяет 68/11/79, отсутствие id в базе до внесения и совпадение verify-rows 47672871315; красный при расхождении любого счётчика.",
- "priority": "medium",
- "dependencies": [
-  "1",
-  "2",
-  "3"
- ],
- "parent_task": "Сверка статуса fac-47: 68 красных test_g37_backlog.py и 11 test_c24_rank2.py вне известных красных",
- "origin": "task-master",
- "target": "claude/one",
- "status": "ready"
+  "card_id": "ROW-fac-47.2.4",
+  "source_row": "fac-47",
+  "row_priority": "P1",
+  "order": 36,
+  "title": "Сверка счётчиков с rows_0612/fac-47.md и verify-rows 47672871315, связывание с записью задачи 1",
+  "description": "Сверить итоговые счётчики: 68 + 11 = 79, доля 12% от 565 красных долга, verify-rows 47672871315. Зафиксировать сверку в rows_0612/fac-47.md и связать её со строкой, внесённой в tools/data/cloud_env_red.txt задачей 1 (причина «файлы приватные, в публичное зеркало не идут»).",
+  "details": "В файле rows_0612/fac-47.md записать: 68 красных g37 (список id), 11 красных c24 (список id), 79 всего, 12% от 565, verify-rows 47672871315, отметку «в известных красных до внесения не было» из шага 3. Сопоставить каждую из 79 записей cloud_env_red.txt из задачи 1 с id сверки (поимённая сверка, не только счёт). Проверить, что 68 ссылаются на cloud_context/analysis/reports/BACKLOG_ECHO.md, а 11 — на cloud_context/bank/instant_bank_7.json. Псевдокод: assert len(red_g37)==68; assert len(red_c24)==11; assert not known_red.intersection(red_g37+red_c24); assert sum(1 for r in cloud_env_red if r.fac47)==79.",
+  "testStrategy": "pytest tests/test_g37_backlog.py::test_fac47_reconciliation_counts - проверяет 68/11/79, отсутствие id в базе до внесения и совпадение verify-rows 47672871315; красный при расхождении любого счётчика.",
+  "priority": "medium",
+  "dependencies": [
+    "1",
+    "2",
+    "3"
+  ],
+  "parent_task": "Сверка статуса fac-47: 68 красных test_g37_backlog.py и 11 test_c24_rank2.py вне известных красных",
+  "origin": "task-master",
+  "target": "claude/one",
+  "status": "deferred",
+  "triage": "exhausted"
 }
