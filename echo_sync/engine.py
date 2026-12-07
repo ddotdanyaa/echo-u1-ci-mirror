@@ -200,6 +200,11 @@ def _close_entry(state, status=None):
     chunks = entry.get('chunks') if isinstance(entry.get('chunks'), list) else []
     spoken = entry.get('spoken') if type(entry.get('spoken')) is int else 0
     entry['status'] = status or ('interrupted' if spoken < len(chunks) else 'complete')
+    if entry['status'] == 'interrupted':
+        base = state.get('spoken_base') if type(state.get('spoken_base')) is int else 0
+        confirmed = base + state.get('chunk_index', 0)
+        if spoken > confirmed:
+            entry['spoken'] = confirmed
     return entry
 
 
