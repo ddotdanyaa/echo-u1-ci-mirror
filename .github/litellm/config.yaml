@@ -31,6 +31,14 @@ model_list:
       timeout: 240   # замер 05.12: 31 обрыв GigaChat ровно на 60 с за ночь; предел Aider 300 с (aider.conf.yml)
       rpm: 2         # 25 запросов/мин на аккаунт (замер 03.12) / ~14 воркеров
       cooldown_time: 30
+  - model_name: coder   # второй аккаунт GigaChat (ключ GIGACHAT_API_KEY_KIRA, проба 07.12 11:50 UTC: GigaChat-4-708B 200) - свой предел 25/мин
+    litellm_params:
+      model: openai/GigaChat-4-708B-A41B
+      api_base: https://api.aistudio.giga.chat/v1
+      api_key: os.environ/GIGACHAT_API_KEY_KIRA
+      timeout: 240
+      rpm: 2
+      cooldown_time: 30
 
   # giga: тот же GigaChat отдельной группой - для больших контекстов (context_window_fallbacks) и как ступень после Google.
   - model_name: giga
@@ -38,6 +46,14 @@ model_list:
       model: openai/GigaChat-4-708B-A41B
       api_base: https://api.aistudio.giga.chat/v1
       api_key: os.environ/GIGACHAT_API_KEY
+      timeout: 240
+      rpm: 2
+      cooldown_time: 30
+  - model_name: giga
+    litellm_params:
+      model: openai/GigaChat-4-708B-A41B
+      api_base: https://api.aistudio.giga.chat/v1
+      api_key: os.environ/GIGACHAT_API_KEY_KIRA
       timeout: 240
       rpm: 2
       cooldown_time: 30

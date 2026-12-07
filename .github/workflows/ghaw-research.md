@@ -72,6 +72,7 @@ pre-agent-steps:
     id: research
     env:
       GIGACHAT_API_KEY: ${{ secrets.GIGACHAT_API_KEY }}
+      GIGACHAT_API_KEY_KIRA: ${{ secrets.GIGACHAT_API_KEY_KIRA }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
