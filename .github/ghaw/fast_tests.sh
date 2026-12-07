@@ -103,10 +103,15 @@ rel = lambda p: os.path.relpath(p).replace(os.sep, "/") if os.path.isabs(p) else
 g = {}
 for k, v in json.load(open(sys.argv[1], encoding="utf8")).items():
     for x in v: g.setdefault(rel(x), []).append(rel(k))   # импортируемый -> кто его импортирует
+# только прямые пользователи правки: тесты, импортирующие изменённый файл сами или через помощников tests/ (E46: тест ->
+# helpers -> код). Через другие модули продукта цепочка не идёт - иначе правка центрального модуля тянет 600+ файлов
+# (07.12: 637 и 682 файла, 13-19 мин на карточку, 451 тест красный на базе); всё остальное - полный набор Trunk с карантином
 seen, todo = set(), [l.strip() for l in open(sys.argv[2], encoding="utf8") if l.strip()]
 while todo:
     for d in g.get(todo.pop(), []):
-        if d not in seen: seen.add(d); todo.append(d)
+        if d not in seen:
+            seen.add(d)
+            if d.startswith("tests/"): todo.append(d)
 for f in sorted(seen):
     if f.startswith("tests/") and os.path.basename(f).startswith("test_") and f.endswith(".py") and os.path.isfile(f): print(f)
 PY
