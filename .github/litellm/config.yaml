@@ -99,10 +99,11 @@ model_list:
   - model_name: gemma
     litellm_params: {model: gemini/gemma-4-31b-it, api_key: os.environ/GEMINI_API_KEY_2, rpm: 3, tpm: 15000, cooldown_time: 60}
 
+  # fac-193: суточная квота на проект и модель (прогон 48160959300: quotaId GenerateRequestsPerDayPerProjectPerModel-FreeTier, gemini-3.5-flash-lite) - cooldown 21600 с, как у strong
   - model_name: gemini-flash-lite
-    litellm_params: {model: gemini/gemini-3.5-flash-lite, api_key: os.environ/GEMINI_API_KEY, rpm: 2, cooldown_time: 120}
+    litellm_params: {model: gemini/gemini-3.5-flash-lite, api_key: os.environ/GEMINI_API_KEY, rpm: 2, cooldown_time: 21600}
   - model_name: gemini-flash-lite
-    litellm_params: {model: gemini/gemini-3.5-flash-lite, api_key: os.environ/GEMINI_API_KEY_2, rpm: 2, cooldown_time: 120}
+    litellm_params: {model: gemini/gemini-3.5-flash-lite, api_key: os.environ/GEMINI_API_KEY_2, rpm: 2, cooldown_time: 21600}
 
   # Ступень сильнее (два прохода подряд без снижения красных у coder): Gemini 3.5 Flash, затем 2.5 Pro, по тем же двум ключам Google
   - model_name: strong
