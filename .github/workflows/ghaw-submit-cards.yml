@@ -48,6 +48,8 @@ jobs:
           gh release download "$GHAW_VERSION" -R github/gh-aw -p linux-amd64 -p checksums.txt -D /tmp/gha
           (cd /tmp/gha && grep " linux-amd64$" checksums.txt | sha256sum -c - >/dev/null) && install -m755 /tmp/gha/linux-amd64 /usr/local/bin/gh-aw
       - name: submit-work по карточкам, которых нет в очереди
+        # входы - через env, не ${{ }} в тексте шага: шаг с выражением GitHub ограничивает 21000 (autofeed c89d77fd: Invalid workflow file)
+        env: {IN_RX: '${{ inputs.resubmit_exhausted }}', IN_RD: '${{ inputs.recheck_already_done }}', IN_DRY: '${{ inputs.dry_run }}', IN_ONLY: '${{ inputs.only }}'}
         run: |
           set -uo pipefail
           # уже поданные карточки - из журнала самой очереди gh-aw (ветка work-queue, work-queue.jsonl хранит payload)
@@ -62,7 +64,7 @@ jobs:
           # Различает итог прогона: предметный отказ кончается зелёным заданием со status=failed, сбой трубы - красным прогоном.
           gh run list --repo "$GH_REPO" -w "GHAW Echo Worker" --status failure -L 400 --json databaseId --jq '.[].databaseId' > /tmp/wfail.txt || : > /tmp/wfail.txt
           echo "красных прогонов исполнителя (сбой трубы): $(grep -c . /tmp/wfail.txt)"
-          RX='${{ inputs.resubmit_exhausted }}' RD='${{ inputs.recheck_already_done }}' RUNID='${{ github.run_id }}' python3 - /tmp/wq.jsonl /tmp/prs.json > /tmp/have.txt <<'PY'
+          RX="$IN_RX" RD="$IN_RD" RUNID="$GITHUB_RUN_ID" python3 - /tmp/wq.jsonl /tmp/prs.json > /tmp/have.txt <<'PY'
           import json, os, re, sys
           sys.path.insert(0, "m/.github/ghaw"); import batch_cards   # fac-183: разбор ключа узла пачки (карточки работы очереди)
           prs = {}
@@ -75,6 +77,7 @@ jobs:
           # журнал gh-aw: после сжатия (agentics-maintenance -> work-queue compact) первая строка - Checkpoint, в state.works только
           # живые работы, закрытые из него выпадают (06.12: 1716 строк -> 1, 221 закрытая работа исчезла). Дальше - обычные операции.
           wc, done, canc, bundled, pipeb = {}, set(), set(), set(), set()   # wc: work_id -> список карточек работы (пачка - до K, прежняя работа - одна)
+          wrun = {}   # work_id -> прогон исполнителя, записавший Completion (артефакт улик ev-* с results.json по карточкам пачки)
           wreason, dmap = {}, {}   # причины закрытия попыток: worker_failed - предметный отказ; worker_terminated/launch_failed/run_* - сбой трубы (задание упало, не дойдя до итога)
           wfail = set(open("/tmp/wfail.txt").read().split())
           for l in open(sys.argv[1], encoding="utf-8"):
@@ -104,13 +107,16 @@ jobs:
                       if dmap.get(o.get("dispatch_id")): wreason.setdefault(dmap[o["dispatch_id"]], set()).add(o.get("reason"))
                   elif k == "Completion":
                       done.add(o.get("work_id"))
+                      if arun: wrun[o.get("work_id")] = arun
                       if arun in wfail: pipeb.add(o.get("work_id"))   # Completion красного прогона: в пачке был сбой трубы (задание pipe-flag)
                   elif k == "WorkCancellation": canc.add(o.get("work_id"))
           cards, creason = {}, {}
+          crun = {}   # карточка -> прогон Completion её пачки
           for w, cl in wc.items():
               # Completion пачки без PR у карточки - неудачная попытка этой карточки (doneB); одиночная работа без PR - already_done (done)
               stw = ("doneP" if w in pipeb else "doneB" if w in bundled else "done") if w in done else "canc" if w in canc else "live"
               for c in cl:
+                  if stw == "doneB" and w in wrun: crun[c] = wrun[w]
                   cards.setdefault(c, []).append(stw)
                   creason.setdefault(c, set()).update(wreason.get(w, set()))
           json.dump(prs, open("/tmp/prmap.json", "w", encoding="utf-8")); json.dump(cards, open("/tmp/cardstate.json", "w", encoding="utf-8"))
@@ -120,6 +126,7 @@ jobs:
           fresh = "card-r" + os.environ.get("RUNID", "0")
           nk = open("/tmp/nk.txt", "w", encoding="utf-8")
           subj, infra = open("/tmp/subj.txt", "w", encoding="utf-8"), open("/tmp/infra.txt", "w", encoding="utf-8")
+          doneb = open("/tmp/doneb.txt", "w", encoding="utf-8")
           for c in sorted(set(cards) | set(prs)):
               st, ps = cards.get(c, []), prs.get(c, [])
               if "live" in st or "OPEN" in ps or "MERGED" in ps:   # идёт или есть открытый/влитый PR
@@ -140,14 +147,26 @@ jobs:
               if "doneB" in st:   # пачка завершилась Completion, PR у карточки нет (иначе выше): её попытка не удалась; работ меньше 2 - заново, иначе в триаж
                   if len(st) < 2: nk.write(c + " " + fresh + chr(10))
                   else: subj.write(c + chr(10))
+                  if c in crun: doneb.write(c + " " + crun[c] + chr(10))   # fac-183: была ли она already_done - по results.json пачки (ниже)
                   continue
               if "done" in st:   # сделана без PR (already_done)
                   if rd: nk.write(c + " " + fresh + chr(10))
                   else: print(c)
                   continue
               # в журнале нет (новая или выпала при сжатии): обычный узел card - уже поданную gh-aw отбросит как повтор
-          nk.close(); subj.close(); infra.close()
+          nk.close(); subj.close(); infra.close(); doneb.close()
           PY
+          # fac-183: карточка пачки, у которой тест зелёный на базе (already_done), PR не даёт - журнал видит doneB, как неудачу. Итог по карточкам
+          # исполнитель кладёт в артефакт улик ev-* (results.json, card_attempt.sh batch_results). Читаем его только для doneB-карточек, ещё не
+          # отмеченных done: already_done - карточка закрывается (status done, outcome already_done), без повторного прогона.
+          : > /tmp/adone.txt
+          while read -r c run; do
+            f="queue/cards/$c.json"
+            [ -n "$f" ] && [ "$(jq -r '.status // "ready"' "$f")" = done ] && continue
+            [ -d "/tmp/evd/$run" ] || gh run download "$run" -R "$GH_REPO" -p 'ev-*' -D "/tmp/evd/$run" >/dev/null 2>&1 || mkdir -p "/tmp/evd/$run"
+            find "/tmp/evd/$run" -name results.json -exec jq -r --arg c "$c" '.[] | select(.card_id == $c and .status == "already_done") | .card_id' {} + >> /tmp/adone.txt 2>/dev/null
+          done < /tmp/doneb.txt
+          echo "карточек пачек без PR: $(grep -c . /tmp/doneb.txt), из них already_done по итогу исполнителя: $(sort -u /tmp/adone.txt | grep -c .)"
           # очередь не пуста (в ней уже были карточки): пустой список значит, что replay прочитан неверно - не подаём дубли
           [ -s /tmp/have.txt ] || { echo "в replay нет ни одного card_id - стоп, чтобы не подать дубли"; exit 1; }
           echo "в очереди уже карточек: $(wc -l < /tmp/have.txt)"
@@ -157,7 +176,7 @@ jobs:
             | sed -n 's/^\([A-Za-z0-9_.-]*\):.*/\1/p' | while read -r t; do while :; do echo "$t"; case "$t" in *.r[0-9]*) t="${t%.r*}";; *) break;; esac; done; done \
             | sort -u >> /tmp/have.txt
           echo "с учётом PR: $(sort -u /tmp/have.txt | wc -l)"
-          DRY='${{ inputs.dry_run }}'; ONLY='${{ inputs.only }}'
+          DRY="$IN_DRY"; ONLY="$IN_ONLY"
           # бэклог - источник правды о строке: карточка закрытой строки (сделано, дубль, отказ, нужен телефон) в бой не идёт.
           # Список закрытых - в выгрузке бэклога (intake/backlog_echo_open.md, export_backlog.py); строка карточки - source_row.
           # 07.12: 17 из 57 запусков исполнителя кончились already_done, в т.ч. повторная подача карточек строк, уже закрытых другой карточкой.
@@ -197,12 +216,16 @@ jobs:
               else jq '.status = "done" | .outcome = "row_closed"' "$f" > /tmp/t.json && mv /tmp/t.json "$f"; echo "$id row_closed" >> /tmp/triage.log; fi
               skip=$((skip+1)); continue
             fi
+            if grep -qxF "$id" /tmp/adone.txt; then   # fac-183: already_done внутри пачки - сделана без PR, повторный прогон не нужен
+              [ "$DRY" = true ] || { jq '.status = "done" | .outcome = "already_done"' "$f" > /tmp/t.json && mv /tmp/t.json "$f"; echo "$id already_done_in_batch" >> /tmp/triage.log; }
+              skip=$((skip+1)); continue
+            fi
             if grep -qxF "$id" /tmp/have.txt; then skip=$((skip+1)); continue; fi
             case "$(jq -r '.status // "ready"' "$f")" in
               done|cancelled) skip=$((skip+1)); continue;;
               # отложена как предметный отказ, а журнал теперь видит у неё только сбои трубы (красные прогоны): возвращается в бой сама,
               # счётчик tries_infra ниже держит предел 3 (07.12 15:01-15:03 UTC подача до правки run_failed записала 17 таких карточек в exhausted).
-              deferred) if { [ '${{ inputs.resubmit_exhausted }}' = true ] && jq -e '.triage | IN("exhausted","infra_exhausted")' "$f" >/dev/null 2>&1; }                          || { grep -qxF "$id" /tmp/infra.txt 2>/dev/null && jq -e '.triage == "exhausted"' "$f" >/dev/null 2>&1; }; then :; else skip=$((skip+1)); continue; fi;;
+              deferred) if { [ "$IN_RX" = true ] && jq -e '.triage | IN("exhausted","infra_exhausted")' "$f" >/dev/null 2>&1; }                          || { grep -qxF "$id" /tmp/infra.txt 2>/dev/null && jq -e '.triage == "exhausted"' "$f" >/dev/null 2>&1; }; then :; else skip=$((skip+1)); continue; fi;;
             esac
             tri=""
             if grep -qxF "$id" /tmp/subj.txt 2>/dev/null; then tri=exhausted
@@ -224,7 +247,7 @@ jobs:
           # исполнителей в это время падали на старте: cas_exhausted «work queue head changed on all 8 publication attempts»
           # (12 из 12 в 08:09-08:13 UTC). Готовая команда gh-aw submit-graph кладёт до 256 карточек одним коммитом.
           # work_id = NodeID gh-aw (pkg/workqueue/codec.go: sha256 канонического {"graph_id","node_key"}); неверный gh-aw отклонит сам.
-          RUNID='${{ github.run_id }}' python3 m/.github/ghaw/submit_nodes.py /tmp/sel.tsv   # сборка узлов и пачек - .github/ghaw/submit_nodes.py на main
+          RUNID="$GITHUB_RUN_ID" python3 m/.github/ghaw/submit_nodes.py /tmp/sel.tsv   # сборка узлов и пачек - .github/ghaw/submit_nodes.py на main
           for gf in /tmp/graph_*.json; do
             [ -e "$gf" ] || continue
             n=$(jq length "$gf")
