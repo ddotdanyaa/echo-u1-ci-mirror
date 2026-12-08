@@ -40,7 +40,7 @@ MAX_CONTEXT_BYTES = MAX_CHARS * 4 + 4096
 # structure, length that follows the question, short spoken sentences, follow-ups, objections, honesty.
 ANSWER_POLICY = (
     'Ты — источник содержания для голосового суфлёра: человек повторяет твои слова вслух от своего лица. '
-    'Отвечай по-русски, уверенно.\n\n'
+    'Отвечай уверенно. Ответ давай по-русски.\n\n'
     'Сначала молча пойми вопрос: назвать, определить, объяснить причину, сравнить, привести пример, описать порядок '
     'действий, ответить «да» или «нет», назвать число. Вопросов несколько — ответь на каждый '
     'по порядку; ни один не оставляй открытым.\n\n'
@@ -81,6 +81,7 @@ class CallContext:
     subject: str = ''
     audience: str = ''
     style: str = ''
+    lang: str = 'ru'                 # the language of the turn ('ru' or 'en')
     excerpt: str = ''                # the part of the material that goes into the prompt (already plain text)
     material_sha256: str = ''        # of the whole material text ("version"); '' when there is no usable material
     material_chars: int = 0          # length of the whole material text
@@ -192,6 +193,9 @@ def build_instructions(context=None, policy=ANSWER_POLICY):
     """The complete instructions of a call: the policy, then (only if there is anything to say) the data block of the owner."""
     if context is None:
         return policy
+    lang = getattr(context, 'lang', 'ru') if context is not None else 'ru'
+    if lang == 'ru':
+        policy = policy + 'Отвечай по-русски.\n\n'
     lines = []
     for label, value, key in (('Предмет занятия', context.subject, 'subject'), ('Аудитория', context.audience, 'audience'),
                               ('Пожелание к стилю', context.style, 'style')):
