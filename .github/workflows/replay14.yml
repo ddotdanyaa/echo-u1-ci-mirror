@@ -138,6 +138,7 @@ jobs:
       - name: ffmpeg from apt cache
         uses: awalsh128/cache-apt-pkgs-action@v2.0.4
         continue-on-error: true
+        timeout-minutes: 8     # 48103217860: при пустом кэше apt внутри действия висел 30 мин в 3 заданиях; по сроку - apt с повторами ниже
         with: {packages: ffmpeg, version: noble-ffmpeg-1}
       - name: recognizer (Vosk) and ffmpeg
         run: |
