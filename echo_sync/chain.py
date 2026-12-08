@@ -25,6 +25,8 @@ def _has_cloud_pass(requirement):
 def has_verifiable_link(r):
     """True only when the requirement carries a non-empty ID, a commit reference, a resolved
     test mention, and — when cloud-gated — a recorded cloud-pass artifact."""
+    if not isinstance(r, dict):
+        return False
     if not r:
         return False
     rid = r.get("id")
