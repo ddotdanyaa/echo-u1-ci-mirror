@@ -9,6 +9,11 @@ START_FILE = "serve_start.txt"
 
 class _Rollback:
     called = False
+    time = None
+
+    def __call__(self):
+        self.called = True
+        self.time = time.time()
 
 
 rollback = _Rollback()
@@ -60,6 +65,6 @@ def deploy_with_strict_version(tree_sha, rollback):
     except OSError:
         deployed = ""
     if deployed != tree_sha:
-        rollback.called = True
+        rollback()
         return False
     return True
