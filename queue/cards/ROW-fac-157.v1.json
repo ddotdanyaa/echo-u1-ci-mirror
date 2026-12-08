@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-fac-157.v1",
+ "source_row": "fac-157",
+ "title": "fac-157: строка по готовому охранному тесту test_v_fac_157.py",
+ "description": "Строка fac-157 целиком.\nИсточник: `BACKLOG_ECHO.md:3069`. ID: fac-157. Приоритет: P1. Порядок: 157.\n\nФормулировка: В tests/conftest.py на claude/one влиты autouse-заготовки модели _snapshot_agents_exists (PR 67) и _u228_sync17_11_state_recorded (PR 80): создают файлы перед каждым тестом, тест карточки проходит за счёт общего conftest. Убрать PR через Trunk (allowed-files не даёт карточке менять conftest)\nОткуда: P1\nПриоритет и причина: [открыто — сверка 06.12 19:52: код] обе заготовки в tests/conftest.py вершины на месте (строки 53 и 66); rows_0612/fac-157.md — [открыто — сверка 06.12 17:40] в claude/one tests/conftest.py ещё есть _snapshot_agents_exists (:53) и _u228_sync17_11_state_recorded (:66). Осталось: убрать обе заготовки карточкой через Trunk. — открыто\nСостояние: Д2\nПриёмка: обеих заготовок нет в conftest; тесты карточек W14.1.2 и U228.2 зелёные на артефактах в дереве\nСледующее действие: PR 67, PR 80\nДоказательства: 12 классов: 5\nколонка 8: координатор (ремонт станка, П12)\nколонка 9: — (решение координатора, цитаты владельца нет)",
+ "details": "Тест строки - готовый tests/verify/misc/test_v_fac_157.py (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+ "testStrategy": "pytest tests/verify/misc/test_v_fac_157.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/misc/test_v_fac_157.py"
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 50,
+ "rejected_sig": "",
+ "status": "ready"
+}

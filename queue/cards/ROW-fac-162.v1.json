@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-fac-162.v1",
+ "source_row": "fac-162",
+ "title": "fac-162: строка по готовому охранному тесту test_v_fac_162.py",
+ "description": "Строка fac-162 целиком.\nИсточник: `BACKLOG_ECHO.md:3074`. ID: fac-162. Приоритет: P1. Порядок: 160.\n\nФормулировка: Красные базы: 4 файла не собираются (ERROR сбора) — нет ext_why_c24.json, cloud_context/safe/review_cloud_patch.py, cloud_context/scripts/, tests/fixtures/harvest_scenes/scenes.json (test_c24_ext_why, test_w9_safe_review, test_w3_scenes, test_u14_recall_rule): положить обезличенные копии в tests/data и tests/fixtures либо перенести проверку данных в skip с причиной «нет данных …\nОткуда: fac-15 (замер 06.12), rows_0612/fac-35.md\nПриоритет и причина: P1\nСостояние: [открыто — новая 06.12 19:31, из fac-15]\nПриёмка: —\nСледующее действие: 0 ERROR сбора у этих 4 файлов в прогоне вершины",
+ "details": "Тест строки - готовый tests/verify/misc/test_v_fac_162.py (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+ "testStrategy": "pytest tests/verify/misc/test_v_fac_162.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/misc/test_v_fac_162.py"
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 50,
+ "rejected_sig": "",
+ "status": "ready"
+}
