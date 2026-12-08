@@ -5,6 +5,7 @@ on:
     inputs:
       limits: {description: 'замер типа предела: одновременные запросы, большие входы, частота', type: boolean, default: false}
       tpm: {description: 'замер устойчивого потока токенов: оба ключа параллельно, вход ~40 тыс. токенов подряд 6 мин', type: boolean, default: false}
+      ip: {description: 'предел на ключ или на адрес машины: две машины на одном ключе, рывок 12 запросов и время восстановления', type: boolean, default: false}
 permissions: {}
 jobs:
   probe:
@@ -73,3 +74,22 @@ jobs:
           for N in k1 k2; do cat /tmp/tpm_$N.txt
             awk -v N=$N '{split($2,a,":"); m=a[1]":"a[2]; h=$4; sub("http=","",h); tok=$6; sub(/.*:/,"",tok); n[m]++; if(h=="200"){ok[m]++; tk[m]+=tok}} END{for(m in n) printf "итог %s %s: запросов %d, 200 OK %d, токенов принято %d\n", N, m, n[m], ok[m], tk[m]}' /tmp/tpm_$N.txt | sort
           done
+  ip:
+    # 08.12 19:23 UTC: оба ключа с ОДНОЙ машины встали в одну секунду, каждый после 7 запросов за 20 с (дальше http=000 через 135 с).
+    # Предел на ключ или на адрес машины? Две машины (два адреса) на ОДНОМ ключе: рывок 12 коротких, затем раз в 30 с - когда отпустит.
+    if: ${{ inputs.ip }}
+    strategy: {matrix: {m: [a, b]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    environment: agents
+    env:
+      K1: ${{ secrets.GIGACHAT_API_KEY }}
+    steps:
+      - run: |
+          set +e
+          B=https://api.aistudio.giga.chat/v1
+          echo "машина ${{ matrix.m }}, адрес $(curl -s -m 10 https://api.ipify.org)"
+          python3 -c 'import json;print(json.dumps({"model":"GigaChat-4-708B-A41B","max_tokens":8,"messages":[{"role":"user","content":"ответь одним словом: ок"}]}))' > /tmp/s.json
+          one() { rm -f /tmp/r; r=$(curl -s -m $1 -o /tmp/r -w "%{http_code} %{time_total}" "$B/chat/completions" -H "Authorization: Bearer $K1" -H 'content-type: application/json' --data-binary @/tmp/s.json); echo "$(date -u +%H:%M:%S) $2 http=${r% *} t=${r#* } $(case ${r% *} in 200|000) ;; *) head -c 160 /tmp/r 2>/dev/null | tr '\n' ' ';; esac)"; }
+          for i in $(seq 1 12); do one 20 "рывок $i"; done
+          st=$SECONDS; while [ $((SECONDS-st)) -lt 540 ]; do one 20 "восстановление"; sleep 30; done
