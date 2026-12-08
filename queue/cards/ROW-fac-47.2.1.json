@@ -13,5 +13,5 @@
   "origin": "task-master",
   "target": "claude/one",
   "status": "deferred",
-  "triage": "exhausted"
+  "triage": "coord_row"
 }
