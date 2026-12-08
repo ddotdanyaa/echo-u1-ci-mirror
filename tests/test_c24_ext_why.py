@@ -7,6 +7,8 @@ import pytest
 from echo_sync import instant
 
 BANK = Path(__file__).resolve().parents[1] / 'cloud_context' / 'bank'
+if not (BANK / 'ext_why_c24.json').exists():
+    pytest.skip("cloud_context/bank/ext_why_c24.json is private (owner's call, not in the CI mirror); the test runs where the file exists", allow_module_level=True)
 B7 = {e['id']: e for e in json.load(open(BANK / 'instant_bank_7.json', encoding='utf-8'))}
 EXT = json.load(open(BANK / 'ext_why_c24.json', encoding='utf-8'))
 
