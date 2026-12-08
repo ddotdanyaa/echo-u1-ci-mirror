@@ -179,6 +179,8 @@ class MaterialCache:
 class IdleGuard:
     def __init__(self, *, clock=time.monotonic):
         self.clock, self.items, self.log = clock, {}, []
+        self._wake = threading.Event()
+        self._wake_async = asyncio.Event()
 
     def add(self, name, ping, *, idle_s, revive=None):
         self.items[name] = {'ping': ping, 'idle_s': idle_s, 'revive': revive, 'last': self.clock()}
@@ -186,6 +188,8 @@ class IdleGuard:
     def touch(self, name):
         if name in self.items:
             self.items[name]['last'] = self.clock()
+        self._wake.set()
+        self._wake_async.set()
 
     def check(self, now=None):
         now = self.clock() if now is None else now
@@ -206,12 +210,16 @@ class IdleGuard:
 
     def start(self, period=5.0):
         """Own daemon thread (the host's loop is not needed). A ping runs on its own thread, so one that hangs holds no other resource; a resource
-        whose ping is still running is not pinged again."""
+        whose ping is still running is not pinged again. Wakes on ``touch`` (an event), in idle waits no more than ``period``."""
         self._stop = threading.Event()
         self.running = set()
 
         def loop():
-            while not self._stop.wait(period):
+            while True:
+                self._wake.wait(timeout=period)
+                if self._stop.is_set():
+                    return
+                self._wake.clear()
                 now = self.clock()
                 for name, item in list(self.items.items()):
                     if name in self.running or now - item['last'] < item['idle_s']:
@@ -243,10 +251,17 @@ class IdleGuard:
         stop = getattr(self, '_stop', None)
         if stop is not None:
             stop.set()
+        wake = getattr(self, '_wake', None)
+        if wake is not None:
+            wake.set()
 
     async def run(self, period=5.0):
         while True:
-            await asyncio.sleep(period)
+            try:
+                await asyncio.wait_for(self._wake_async.wait(), timeout=period)
+            except asyncio.TimeoutError:
+                pass
+            self._wake_async.clear()
             await asyncio.to_thread(self.check)
 
 
