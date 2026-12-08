@@ -285,7 +285,7 @@ def pytest_env(deps):
 
 
 def run_pytest(directory, python, env, k, timeout, extra=()):
-    command = [python, '-m', 'pytest', '-q', '-p', 'no:cacheprovider', '-rfE', '--no-header', MODULE, *extra]
+    command = [python, '-m', 'pytest', '-v', '-p', 'no:cacheprovider', '-rfE', '--no-header', MODULE, *extra]
     if k:
         command += ['-k', k]
     started = time.time()
@@ -294,18 +294,20 @@ def run_pytest(directory, python, env, k, timeout, extra=()):
         output, code = result.stdout + result.stderr, result.returncode
     except subprocess.TimeoutExpired as error:
         output, code = (error.stdout or '') if isinstance(error.stdout, str) else '', -9
-    failed, flipped = [], []
+    failed, flipped, dummy_tests = [], [], []
     for line in re.findall(r'^(?:FAILED|ERROR) (\S+)(.*)$', output, flags=re.M):
         (flipped if 'XPASS(strict)' in line[1] else failed).append(line[0].split('::', 1)[-1])
+    for line in re.findall(r'^(\S+) PASSED.*$', output, flags=re.M):
+        dummy_tests.append(line.split('::', 1)[-1] if '::' in line else line)
     summary = (output.strip().splitlines() or [''])[-1]
-    return {'failed': failed, 'flipped': flipped, 'summary': summary, 'seconds': round(time.time() - started, 1), 'code': code,
+    return {'failed': failed, 'flipped': flipped, 'dummy_tests': dummy_tests, 'summary': summary, 'seconds': round(time.time() - started, 1), 'code': code,
             'tail': output[-1500:] if code not in (0, 1) else ''}
 
 
 def run_one(mut, args, env):
     where, error = validate(mut)
     if error:
-        return {'status': 'INVALID', 'detail': error}
+        return {'status': 'INVALID', 'detail': error, 'failed': [], 'flipped': [], 'dummy_tests': []}
     with tempfile.TemporaryDirectory(prefix='mutate-') as folder:
         folder = Path(folder)
         scratch_copy(folder)
