@@ -57,8 +57,9 @@ class Ear:
     """``hear(rng, text, noise)``: the ear's words of ``text`` (lower case, no punctuation), with the N2 errors at the noise level's rate. Numbers and «не» keep
     their place but may be misheard like any word (a number's error is the one that costs most: it is kept, not shielded)."""
 
-    def __init__(self, model=None):
+    def __init__(self, model=None, table=None):
         self.m = model or load()
+        self.table = table or {'счёт': 'пять', 'счет': 'пять'}
 
     def rates(self, noise):
         k = NOISE.get(noise, 1.0)
@@ -77,6 +78,10 @@ class Ear:
         return rng.choice(('а', 'и', 'но', 'то', 'как'))
 
     def hear(self, rng, text, noise='clean'):
+        if isinstance(text, str):
+            base = text.casefold().strip()
+            if base in self.table and rng.random() < 0.05:
+                return base + ' ' + self.table[base]
         sub, lost, added = self.rates(noise)
         out = []
         for word in words(text):
