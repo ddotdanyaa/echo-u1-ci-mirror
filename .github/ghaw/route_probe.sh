@@ -28,14 +28,16 @@ for i in $(seq 1 60); do curl -fsS -m 2 http://127.0.0.1:4000/health/liveliness 
 
 # промпт ~2000 токенов (повтор предложения), max_tokens 16
 # fac-185: размер промпта и длительность - входы пробы (боевой Aider шлёт 25-86 тыс. токенов; 220 повторов ~ 2000 токенов)
-PROMPT=$(python3 -c 'import sys;print(("Кошка сидит на подоконнике и смотрит на дождь за окном. " * int(sys.argv[1])) + " Ответь одним словом: ок.")' "${PROBE_WORDS:-220}")
+# промпт - файлом: аргумент командной строки Linux не длиннее 128 КиБ (MAX_ARG_STRLEN), 3300 повторов ~370 КиБ давали пустое тело и 400 (пробы 48182119339/48182124402)
+python3 -c 'import sys;print(("Кошка сидит на подоконнике и смотрит на дождь за окном. " * int(sys.argv[1])) + " Ответь одним словом: ок.")' "${PROBE_WORDS:-220}" > "$W/prompt.txt"
+echo "промпт: $(wc -c < "$W/prompt.txt") байт"
 START=$(date +%s); END=$((START+${PROBE_SECS:-60}))
 client() {  # $1 имя клиента, $2 группа
   local n=$1 g=$2 i=0
   while [ "$(date +%s)" -lt "$END" ]; do
     i=$((i+1))
     # свой текст на каждый запрос: кэш прокси (cache: true) не подменяет ответ модели (проба 48170869159: 0,03 с ответы из кэша)
-    jq -n --arg m "$g" --arg t "$n-$i $PROMPT" '{model:$m,messages:[{role:"user",content:$t}],max_tokens:16}' > "body_${n}_$i.json"
+    jq -n --arg m "$g" --arg id "$n-$i " --rawfile t "$W/prompt.txt" '{model:$m,messages:[{role:"user",content:($id+$t)}],max_tokens:16}' > "body_${n}_$i.json"
     o=$(curl -s -m 150 -D "h_${n}_$i.txt" -o "r_${n}_$i.json" -w "%{http_code} %{time_total}" http://127.0.0.1:4000/v1/chat/completions \
         -H "Authorization: Bearer $LITELLM_MASTER_KEY" -H 'content-type: application/json' -d @"body_${n}_$i.json")
     mid=$(grep -i '^x-litellm-model-id:' "h_${n}_$i.txt" | head -1 | tr -d '\r' | awk '{print substr($2,1,8)}')
@@ -78,3 +80,6 @@ echo "GigaChat 200 OK по минутам (прокси, лимит машины
 python3 -I -c 'import re,sys,collections as C;c=C.Counter(re.search(r"timestamp\W+[0-9-]+[T ](\d\d:\d\d)",l).group(1) for l in open(sys.argv[1],errors="replace") if "GigaChat" in l and "200 OK" in l and re.search(r"timestamp\W+[0-9-]+[T ](\d\d:\d\d)",l));[print(" ",t,n) for t,n in sorted(c.items())]' "$L"
 echo "quotaId в журнале:"; grep -oE 'quotaId[^A-Za-z]{0,8}[A-Za-z_-]+' "$L" | sort | uniq -c | sort -rn | head
 pkill -f "litellm --config" || true
+# пустой зелёный прогон запрещён (самопочинка: правда - фактический итог): ни одного 200 у coder - проба красная (09.12: 400 на всех 1 100 запросах при зелёном итоге)
+ok200=$(awk '$2=="coder" && $4 ~ /^200/' all.txt | wc -l); echo "coder 200: $ok200"
+[ "$ok200" -gt 0 ] || { echo "::error::проба: у coder нет ни одного ответа 200"; exit 1; }
