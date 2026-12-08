@@ -108,8 +108,10 @@ jobs:
                   # новые версии давали до 6 снятий пачек Trunk на строку, каждое перезапускало пачки за ней
                   # triage reverted - правку откатили в claude/one (координатор, бисект новых красных): строка снова открыта, это не отказ карточки
                   # откаченная карточка строку не покрывает при любом status (08.12: подача переписала cancelled/reverted U65, U35.1 в done/row_closed)
+                  # fac-185 (08.12 20:00 UTC): три попытки k=3 на одной машине - не три независимых провала: предел GigaChat на машину роняет
+                  # все слоты разом (пробы 48147208100, 48143706255), днём ещё и сломанный c24 базы - снятая пачка k=3 считается одной мёртвой версией
                   if d.get("triage") == "reverted": pass
-                  elif d.get("status") in ("deferred", "cancelled"): deadv[r] += 3 if d.get("outcome") == "trunk_red_twice" or d.get("slots") == 3 else 1   # slots=3: провал после трёх независимых попыток k=3 (08.12) - сразу перепись теста
+                  elif d.get("status") in ("deferred", "cancelled"): deadv[r] += 3 if d.get("outcome") == "trunk_red_twice" else 1   # slots=3: провал после трёх независимых попыток k=3 (08.12) - сразу перепись теста
                   else: covered.add(r)
               m = re.fullmatch(r"ROW-(.+)\.v(\d+)", str(d.get("card_id", "")))
               if m: vmax[m.group(1)] = max(vmax[m.group(1)], int(m.group(2)))
