@@ -51,7 +51,7 @@ jobs:
           set +e   # шелл раннера bash -e: пустой вывод gh и отказ jq не должны обрывать шаг
           # fac-191: остаток REST до и после запуска (GET /rate_limit в лимит не входит): журнал расхода под полным потоком
           rl() { gh api rate_limit --jq '.resources.core | "REST core \(.used)/\(.limit), осталось \(.remaining), сброс \(.reset | todate)"' 2>/dev/null || echo "REST: rate_limit недоступен"; }
-          echo "запуск: ${{ github.event_name }}; $(rl)"; trap 'echo "конец: $(rl)"' EXIT
+          echo "запуск: $GITHUB_EVENT_NAME; $(rl)"; trap 'echo "конец: $(rl)"' EXIT
           cnt() { gh run list -R "$GH_REPO" -w "$1" -s "$2" -L 100 --json databaseId --jq length 2>/dev/null || echo 0; }
           busy=0; for s in queued in_progress; do busy=$((busy + $(cnt ghaw-echo-worker.lock.yml $s))); done
           gh-aw work-queue --repo "$GH_REPO" stats --json > /tmp/stats.out 2> /tmp/stats.json; echo "stats rc=$? (gh-aw пишет JSON в stderr, замер 07.12)"; jq -c . /tmp/stats.json | head -c 400; echo
