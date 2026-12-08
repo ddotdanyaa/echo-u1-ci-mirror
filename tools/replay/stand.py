@@ -901,6 +901,31 @@ def describe(out, limit=30):
     return '\n'.join(lines)
 
 
+def pairwise_matrix(keys, length=10.0):
+    """U154: pairwise inclusion matrix over registry-function ``keys``.
+
+    Every unordered pair (a, b) is run on the real stand with both keys turned on; the result is a dict
+    {pair: {'conflicts': int, 'rows': list}} where each conflict is a row (code, time, text) from
+    ``out.violations``. A pair whose run crashes is recorded with the exception as one row, never raised.
+    """
+    matrix = {}
+    for i, a in enumerate(keys):
+        for b in keys[i + 1:]:
+            profile = {**profile_of(0), a: 'on', b: 'on'}
+            try:
+                out = run(0, length=length, profile=profile)
+                rows = list(getattr(out, 'violations', []) or [])
+                if hasattr(out, 'close'):
+                    out.close()
+            except Exception as e:
+                rows = [('A0', 0.0, f'{type(e).__name__}: {e}')]
+            matrix[(a, b)] = {'conflicts': len(rows), 'rows': rows}
+    return matrix
+
+
+matrix = pairwise_matrix
+
+
 def logged(seed, lo, hi, **keywords):
     """The conversation of ``seed`` with the controller's own log lines between ``lo`` and ``hi`` seconds, each with the stand's time: the way to the first cause of a finding."""
     import logging
