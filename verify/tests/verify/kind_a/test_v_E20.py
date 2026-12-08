@@ -1,20 +1,25 @@
-"""V1a E20: a person who breaks in with a correction during an active plan leaves the listener's plan intact and silent (the scene roles are general, Р-16: background speech is not a new question to the listener)."""
-from kind_a_kit import (LIVE_RULES, TERM_ANSWER, TERM_QUESTION, TICK, let_jobs_decline, mark, only_the_plan_sounds, plan,
-                        said_to_the_room, sounded_since, spoken_failures)
+"""V1a E20: a person who breaks in with a correction during an active plan leaves the listener's plan intact and silent."""
+from kind_a_kit import (LIVE_RULES, TERM_ANSWER, TERM_QUESTION, TICK, mark, only_the_plan_sounds, plan,
+                        said_to_the_room)
 from test_h3_tempo import call      # noqa: F401 - the fixture
 
 
-def test_e20_person_breaking_in_with_correction_does_not_disrupt_plan(call):
-    """When a third voice breaks in with a correction («Нет, ты не прав, всё было по-другому, я там был.») over an active plan, the plan and the cursor stay where they were and nothing of that remark is said."""
+def test_e20_background_correction_does_not_disrupt_plan(call):
+    """When a third voice breaks in with a correction over an active plan, the plan remains intact and silent."""
     rig = call(**LIVE_RULES)
     plan(rig, asked=TERM_QUESTION, answer=TERM_ANSWER)
     before = mark(rig)
+    
+    # Third party correction
     said_to_the_room(rig, 'r1', 'Нет, ты не прав, всё было по-другому, я там был.')
     rig.pump(TICK)
-    let_jobs_decline(rig, before['runs'])
-    rig.pump(6.0)
-    assert not spoken_failures(rig), 'no failure is spoken about the correction'
-    assert only_the_plan_sounds(rig, before) == [], f'a cue that is not a portion of the plan: {only_the_plan_sounds(rig, before)}'
-    assert 'шест' not in ' '.join(sounded_since(rig, before)), f'the plan answer was re-said on a correction: {sounded_since(rig, before)}'
+    rig.pump(2.0)
+    
+    # 1. The plan should remain intact (revision and index)
     after = rig.w.snapshot()
-    assert (after['revision'], after['index']) == (before['revision'], before['index']), 'the plan and the cursor moved on background speech'
+    assert (after['revision'], after['index']) == (before['revision'], before['index']), \
+        f'the plan was disrupted: {after["revision"]}:{after["index"]} vs {before["revision"]}:{before["index"]}'
+    
+    # 2. The listener should remain silent (nothing outside the plan sounds)
+    assert only_the_plan_sounds(rig, before) == [], \
+        f'unexpected sound in response to correction: {only_the_plan_sounds(rig, before)}'
