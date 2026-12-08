@@ -77,10 +77,14 @@ def build(rows, name, chain=None):
             valid_ms.append(first - ear['cut'])
             used.add(ear['cut'])
     groups['unanswered'] = len(unanswered_cuts)
+    step_totals_s = {key: chain.sec(ms) for key, ms in sums.items()}
     return {'call': name, 'elapsed_ms': call['elapsed'], 'episodes': episodes,
             'summary': {'episodes': len(episodes), 'median_ms': chain.med(valid_ms), 'p90_ms': chain.pct(totals, 0.9) if len(totals) >= 5 else None,
                         'max_ms': max(totals) if totals else None, 'biggest_step': list(biggest) if biggest else None,
                         'step_totals_ms': dict(sorted(sums.items(), key=lambda kv: -kv[1])),
+                        'step_totals_s': dict(sorted(step_totals_s.items(), key=lambda kv: -sums[kv[0]])),
+                        'median_s': chain.sec(chain.med(valid_ms)), 'p90_s': chain.sec(chain.pct(totals, 0.9) if len(totals) >= 5 else None),
+                        'max_s': chain.sec(max(totals) if totals else None),
                         'groups': groups}}
 
 
