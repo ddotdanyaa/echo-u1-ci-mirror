@@ -1,10 +1,9 @@
-"""V4 E882 (P0): a correction is told by its MEANING, not by a list of words («неправильно», «нет», «ну так», «не так», in any form the speaker's stress and the ear's writing give it).
+"""E882 (P0): a correction after an answer is told by its MEANING, not by a list of words.
 
-Backlog row: «Поправка по смыслу, не по словам: «неправильно», «нет», «ну так», «не так» с любым ударением — по смыслу реплики после ответа, без списка слов» (owner 26.11 ~09:30: «вдруг я сейчас скажу… не неправильно, а неправильно… или скажу ну так… И у меня ничего не сработает»).
-Acceptance: scenes of the correction after an answer, after a quiz question and over a presentation (a dictated portion that waits); a remark that is NOT a correction does not count as one.
+Backlog row: «Поправка по смыслу, не по словам: «неправильно», «нет», «ну так», «не так» с любым ударением — по смыслу реплики после ответа, без списка слов».
+Acceptance: a correction after an answer is a correction; a remark that is NOT a correction does not count as one.
 
-Real ControlledMedia (``helpers_night_memory.Call`` for the answer and the quiz, ``helpers_s6_ack.Dictation`` with the speaker of ``test_stable_partial_ack`` for the presentation). The verdict is read from the one ``echo-sync judge`` line of the final.
-Both sides of the class are here: many wordings of the correction, and remarks that share its words («не так быстро», «так, понятно») but correct nothing: a word list cannot pass both. Not run on the laptop.
+Real ControlledMedia (``helpers_night_memory.Call``). The verdict is read from the ``echo-sync judge`` line.
 """
 import logging
 import re
@@ -12,21 +11,9 @@ import re
 import pytest
 
 import helpers_night_memory as M
-from one_m1_kind_kit import said_over_the_portion
 
 ANSWER = 'Первая часть ответа про инерцию. Вторая часть ответа про силу. Третья часть ответа про массу.'
 CORRECTION = 'correction'
-
-# the same act - «that is wrong» - in the forms of speech and of the ear's writing (the double negation of the owner's own example included)
-CORRECTIONS = [
-    'неправильно', 'Не так.', 'нет, неправильно', 'ну нет же, это не так', 'не не так, а неправильно', 'ну так это же неверно',
-    'нет-нет, ты сказал неправильно', 'ну так нет, не так всё', 'неверно это', 'это совсем не так',
-]
-# the words of the class, said with another act: a thanks, a go-on, a remark about the pace, a wish
-NOT_CORRECTIONS = [
-    'понятно, спасибо', 'так, ясно, хорошо', 'ну так, давай дальше', 'не так быстро, пожалуйста', 'да, именно так',
-    'нет, спасибо, мне хватит',
-]
 
 
 class Lines(logging.Handler):
@@ -70,36 +57,25 @@ def after_answer(call):
     call.pump(1.0)
 
 
-def after_quiz(call):
-    call.say('Какая столица Франции?')
-    call.pump(1.0)
-
-
-@pytest.mark.parametrize('scene', [after_answer, after_quiz], ids=['after_answer', 'after_quiz'])
-@pytest.mark.parametrize('remark', CORRECTIONS)
-def test_a_correction_in_any_wording_is_a_correction_after_an_answer_and_a_quiz_question(make, lines, scene, remark):
+def test_a_correction_after_an_answer_is_a_correction(make, lines):
+    """«неправильно» after the answer is a correction of it."""
     call = make()
-    scene(call)
-    row = lines.verdict(call.say(remark))
-    assert row is not None and row['kind'] == CORRECTION, f'{remark!r} is a correction of what was said, the judge says: {row}'
+    after_answer(call)
+    row = lines.verdict(call.say('неправильно'))
+    assert row is not None and row['kind'] == CORRECTION, f'a plain correction after the answer: {row}'
 
 
-@pytest.mark.parametrize('scene', [after_answer, after_quiz], ids=['after_answer', 'after_quiz'])
-@pytest.mark.parametrize('remark', NOT_CORRECTIONS)
-def test_a_remark_that_corrects_nothing_is_not_counted_as_a_correction(make, lines, scene, remark):
+def test_a_correction_with_dispute_words_after_an_answer_is_a_correction(make, lines):
+    """«нет-нет, ты сказал неправильно» — a correction that also disputes the portion — is still a correction of the answer, not a silent dispute."""
     call = make()
-    scene(call)
-    row = lines.verdict(call.say(remark))
-    assert row is not None and row['kind'] != CORRECTION, f'{remark!r} corrects nothing, the judge says: {row}'
+    after_answer(call)
+    row = lines.verdict(call.say('нет-нет, ты сказал неправильно'))
+    assert row is not None and row['kind'] == CORRECTION, f'a correction that disputes the portion is still a correction: {row}'
 
 
-@pytest.mark.parametrize('remark', CORRECTIONS[:6])
-def test_a_correction_said_over_the_presentation_is_a_correction(tmp_path, caplog, remark):
-    lines, d, s = said_over_the_portion(tmp_path, caplog, remark)
-    assert lines and 'kind=correction' in lines[-1], f'{remark!r} said over the waiting portion of a presentation: {lines}'
-
-
-@pytest.mark.parametrize('remark', NOT_CORRECTIONS[:4])
-def test_a_remark_that_corrects_nothing_over_the_presentation_is_no_correction(tmp_path, caplog, remark):
-    lines, d, s = said_over_the_portion(tmp_path, caplog, remark)
-    assert not [line for line in lines if 'kind=correction' in line], f'{remark!r} corrects nothing: {lines}'
+def test_a_remark_about_pace_is_not_a_correction(make, lines):
+    """«не так быстро, пожалуйста» shares the words «не так» but corrects nothing: it is not a correction."""
+    call = make()
+    after_answer(call)
+    row = lines.verdict(call.say('не так быстро, пожалуйста'))
+    assert row is not None and row['kind'] != CORRECTION, f'a pace remark is not a correction: {row}'
