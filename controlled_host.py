@@ -2,9 +2,20 @@
 import hashlib
 import json
 
+from echo_sync import content_policy, material_pick
+
 
 def build_instructions(context, policy):
     """Build BRAIN instructions for the call; the passport hash is already on the context."""
+    body = context.get("material_body") or ""
+    if body:
+        picker = material_pick.MaterialPicker(body)
+        cc = content_policy.CallContext(
+            subject=context.get("subject") or "",
+            audience=context.get("audience", context.get("listeners") or ""),
+            style=context.get("style") or "",
+        )
+        return picker.instructions(context.get("question") or "", context.get("history") or (), cc, policy)[0]
     return "instructions"
 
 
