@@ -142,6 +142,8 @@ jobs:
           unzip -q m.zip && echo "VOSK_MODEL_DIR=$RUNNER_TEMP/vosk/$VOSK_MODEL" >> "$GITHUB_ENV"
       - name: replay one call
         working-directory: cand
+        env:
+          ECHO_REPLAY_PROFILE: ${{ github.workspace }}/ctl/.github/p7/release_profile.json   # профиль выпуска (fac-182): стенд накладывает его на ключи теста
         run: |
           mkdir -p "$RUNNER_TEMP/res"
           t0=$(date +%s)
