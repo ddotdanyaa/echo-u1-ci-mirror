@@ -2,9 +2,16 @@
 name: ghaw-probe-models
 on:
   workflow_dispatch:
-permissions: {}
+    inputs:
+      route:
+        description: 'fac-193: проба маршрута ключей (Gemini по ключам + 60 с нагрузки через LiteLLM)'
+        type: boolean
+        default: false
+permissions:
+  contents: read
 jobs:
   list:
+    if: ${{ !inputs.route }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment: agents
@@ -16,3 +23,28 @@ jobs:
             c=$(curl -s -o r.json -w "%{http_code}" "https://generativelanguage.googleapis.com/v1beta/models/$m:generateContent" -H "x-goog-api-key: $K1" -H 'content-type: application/json' -d '{"contents":[{"parts":[{"text":"say ok"}]}]}')
             echo "$m http=$c $(jq -r '.error.message // empty' r.json | cut -c1-120)"
           done
+  route:
+    if: ${{ inputs.route }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    environment: agents
+    env:
+      GIGACHAT_API_KEY: ${{ secrets.GIGACHAT_API_KEY }}
+      GIGACHAT_API_KEY_KIRA: ${{ secrets.GIGACHAT_API_KEY_KIRA }}
+      GIGACHAT_API_KEY_3: ${{ secrets.GIGACHAT_API_KEY_3 }}
+      GIGACHAT_API_KEY_4: ${{ secrets.GIGACHAT_API_KEY_4 }}
+      GIGACHAT_API_KEY_5: ${{ secrets.GIGACHAT_API_KEY_5 }}
+      GIGACHAT_API_KEY_6: ${{ secrets.GIGACHAT_API_KEY_6 }}
+      GIGACHAT_API_KEY_7: ${{ secrets.GIGACHAT_API_KEY_7 }}
+      GIGACHAT_API_KEY_8: ${{ secrets.GIGACHAT_API_KEY_8 }}
+      GIGACHAT_API_KEY_9: ${{ secrets.GIGACHAT_API_KEY_9 }}
+      GIGACHAT_API_KEY_10: ${{ secrets.GIGACHAT_API_KEY_10 }}
+      GIGACHAT_API_KEY_11: ${{ secrets.GIGACHAT_API_KEY_11 }}
+      GIGACHAT_API_KEY_12: ${{ secrets.GIGACHAT_API_KEY_12 }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash .github/ghaw/route_probe.sh
