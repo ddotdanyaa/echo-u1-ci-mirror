@@ -758,7 +758,6 @@ DEFECTS['DEF-T-B07'] = ('a user turn that ends with the exact portion is a confi
 
 
 @pytest.mark.parametrize('pack', T.pack_params())
-@defect('DEF-T-B07')
 def test_n07_two_voices_speaking_at_once_never_confirm_the_portion(pack):
     """The owner's turn is open (speaking); a second turn begins and ends with the exact words of the portion. Two voices at once is
     doubt: V3 says HOLD, and a false NEXT is worse than a pause."""

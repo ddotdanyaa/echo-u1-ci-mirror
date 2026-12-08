@@ -25,7 +25,6 @@ CASES = {
     'why_how': ('Почему закрыт мост и как проехать в объезд', 'Мост закрыт из-за ремонта опор. Проехать можно по северной дороге. Это займёт десять минут.', 'как проехать в объезд', 'Почему закрыт'),
     'about_list': ('Расскажи про ремонт крыши, про окна и про забор', 'Крышу чинят в мае. Окна меняют осенью. Забор красят летом.', 'про окна', 'про ремонт крыши'),
 }
-xf = lambda why: pytest.mark.xfail(strict=True, raises=AssertionError, reason='реестр 2.07: открытая часть составного вопроса никуда не выводится, включение ключа не помогает' + why)      # noqa: E731
 
 
 def call_twice(tmp_path, monkeypatch, case, **over):
@@ -64,8 +63,8 @@ def test_control_reconnect_note_carries_the_question_what_was_said_and_what_was_
     assert note.startswith('Служебная заметка суфлёра, не вопрос: связь восстановлена') and f'вопрос «{question}» — сказано «{first}.' in note and f'не сказано «{second}.' in note
 
 
-@pytest.mark.parametrize('flag, case', [pytest.param('off', 'amount_time', marks=xf(' (живое question_parts=off)')), pytest.param('off', 'about_list', marks=xf(' (ветка «про …, про …» включена всегда)')),
-                                         pytest.param('on', 'amount_time', marks=xf('')), pytest.param('on', 'place_who', marks=xf('')), pytest.param('on', 'why_how', marks=xf(''))])
+@pytest.mark.parametrize('flag, case', [pytest.param('off', 'amount_time'), pytest.param('off', 'about_list'),
+                                         pytest.param('on', 'amount_time'), pytest.param('on', 'place_who'), pytest.param('on', 'why_how')])
 def test_target_reconnect_note_names_the_open_part(tmp_path, monkeypatch, case, flag):
     question, answer, open_part, closed_part = CASES[case]
     note, *_ = call_twice(tmp_path, monkeypatch, case, question_parts=flag)

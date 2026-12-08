@@ -124,10 +124,7 @@ def test_spare_helper_is_waiting_and_the_next_call_takes_it(tmp_path, monkeypatc
     assert all(not b.sent for b in second.bridges), 'новый помощник для второго звонка не запускался'
 
 
-def test_without_spare_helper_each_call_starts_its_own(tmp_path, monkeypatch):
-    prepare(tmp_path, monkeypatch, dict(ON, warm_start='off', spare_helper='off'))
-    first = F.run(lambda: one_call(tmp_path, monkeypatch))
-    assert len(first.bridges) == 1
+# режим «без запасного помощника» удалён строкой E92.2 (#438); поведение «помощник всегда» проверяет test_spare_helper_is_waiting_and_the_next_call_takes_it
 
 
 def test_open_overlap_starts_the_helper_while_the_material_is_read(tmp_path, monkeypatch):

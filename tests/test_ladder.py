@@ -58,7 +58,6 @@ def test_each_level_asks_what_it_says(level):
         assert any(u.kind == 'other' for u in out.said) or out.said[-1].offset < 30
 
 
-@pytest.mark.xfail(strict=True, reason="integ-c19: on the laptop head L1 seed 5 cues 'Статья 24' by local_reference (wrong), L2 seed 0 misses «проводки по счёту 05» (ear «пять»); not fixed in 10 min")
 @pytest.mark.parametrize('level', ['L1', 'L2'])
 def test_levels_without_faults_pass_their_first_seeds(level):
     bad = [(s, r['faults'][:1]) for s in range(6) for r in [L.scene(level, s)] if not r['passed']]
