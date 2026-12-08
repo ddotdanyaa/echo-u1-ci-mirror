@@ -147,7 +147,7 @@ pre-agent-steps:
         batch_run
         # какая модель отвечала (журнал готового LiteLLM-прокси) - выбор лестницы моделей только по замеру, не угадыванием
         grep -oE 'acompletion\(model=[^)]+\)[^"]{0,9}(200 OK|Exception( litellm\.[A-Za-z]+)?)|RateLimitError|ServiceUnavailableError|Timeout|quotaId[^A-Za-z]{0,8}[A-Za-z_-]+|retryDelay[^0-9]{0,8}[0-9]+' "$T/litellm.log" 2>/dev/null | sort | uniq -c | sort -rn | head -14 | sed 's/^/litellm-stat /' || true
-        grep -aoE '[0-9:]{8} - LiteLLM Router.{0,90}GigaChat[^)]*\).{0,9}(200 OK|Exception)' "$T/litellm.log" 2>/dev/null | sed -E 's/^(.....).* /\1 /' | sort | uniq -c | sed 's/^/litellm-min /' || true   # ответы GigaChat по минутам UTC (fac-185)
+        python3 -I -c 'import re,sys,collections as C;c=C.Counter((t.group(1),"OK" if s.group(0)[0]=="2" else "Exception") for l in open(sys.argv[1],errors="replace") if "GigaChat" in l for s,t in [(re.search(r"200 OK|Exception",l),re.search(r"timestamp\W+[0-9-]+[T ](\d\d:\d\d)",l))] if s and t);[print("litellm-min",n,t,k) for (t,k),n in sorted(c.items())]' "$T/litellm.log" 2>/dev/null || true   # json_logs: время в поле timestamp (fac-185)
         pkill -f "litellm --config" || true
       fi
       batch_results || exit 1   # итог пачки -> results.json; сбой трубы без готовых карточек - шаг красный, попытка не списывается
