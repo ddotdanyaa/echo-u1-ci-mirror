@@ -320,7 +320,7 @@ PY
 
 # одна карточка пачки, в подоболочке внутри её worktree: ступень 0 -> 0b -> (ступень 1: лестница Aider -> strong -> mini, одна попытка; best-of-3 только по attempts=3)
 card_pipeline() {
-  set +e; D=$BUNDLE/$1; W=/tmp/ghaw-c$1; AH=/tmp/aider-c$1; export GHAW_SLOT=c$1
+  set +e; export PYTHONPYCACHEPREFIX=/tmp/pyc-c$1; D=$BUNDLE/$1; W=/tmp/ghaw-c$1; AH=/tmp/aider-c$1; export GHAW_SLOT=c$1
   ID=$(cat "$D/id"); TITLE=$(cat "$D/title"); CARD_JSON=$(cat "$D/card.json"); STATUS=; S0_MODE=; SLOT=0; BRN=ghaw/$ID; MODE=; TEST_PATH=; TF=(); CODE=(); PORT_MSG=
   mkdir -p "$AH"; cp "$D/hint.patch" "$W/hint.patch"; cp "$D/old_tests.lst" "$W/old_tests.lst"; printf '%s' "$CARD_JSON" > "$W/card.json"
   fail() { echo "::warning::$1"; case "$1" in infra:*) echo "sig=$1"; echo "$1" > "$W/status"; exit 1;; esac; echo failed > "$W/status"; exit 0; }
@@ -350,7 +350,7 @@ batch_precheck() {
 
 # все карточки пачки параллельно, по worktree на карточку (создаются по очереди: git worktree add держит замок репозитория)
 batch_run() {
-  BASE=$(git rev-parse HEAD); local i L2=()
+  BASE=$(git rev-parse HEAD); local i L2=() pids=()
   python3 -m pip install -q --disable-pip-version-check vulture > /dev/null 2>&1   # один раз до слотов: общий venv
   for i in "${LIVE[@]}"; do
     git worktree add -q --detach "/tmp/wt_c$i" "$BASE" && L2+=("$i") || { echo "карточка $i: worktree не создан"; echo failed > "/tmp/ghaw-c$i/status"; }
@@ -358,9 +358,9 @@ batch_run() {
   LIVE=("${L2[@]}")
   for i in "${LIVE[@]}"; do
     ( cd "/tmp/wt_c$i" && card_pipeline "$i" ) 2>&1 | sed -u "s/^/[c$i] /" | tee "/tmp/ghaw-c$i/slot.log" &
-    echo "карточка $i запущена: $(cat "$BUNDLE/$i/id")"
+    pids+=($!); echo "карточка $i запущена: $(cat "$BUNDLE/$i/id")"
   done
-  wait
+  wait "${pids[@]}"   # только карточки: голый wait ждал бы и прокси LiteLLM (nohup &) вечно - проба 48046887727 висела до таймаута 80 мин
   for i in "${LIVE[@]}"; do git worktree remove --force "/tmp/wt_c$i" 2>/dev/null; done   # ветки ghaw/<id> остаются в репозитории для PR
 }
 
@@ -387,6 +387,7 @@ print(cnt["ready"], cnt["already_done"], cnt["infra"], cnt["failed"], out[0]["id
 PY
 )
   read -r NR ND NI NF FIRST <<< "$out"
+  mkdir -p /tmp/ev; cp /tmp/gh-aw/agent/results.json /tmp/ev/results.json 2>/dev/null   # итог по карточкам - в артефакт улик (его читает задание pipe-flag)
   echo "ghaw-status batch ready=$NR already_done=$ND infra=$NI failed=$NF" | tee -a "$GITHUB_STEP_SUMMARY"
   local EVN="ev-$FIRST"; [ "$(cat "$BUNDLE/n")" -gt 1 ] && EVN="ev-$FIRST-b$(cat "$BUNDLE/n")"
   echo "ev_name=$EVN" >> "$GITHUB_OUTPUT"
