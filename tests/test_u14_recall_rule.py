@@ -3,10 +3,14 @@ import json
 import logging
 import pathlib
 
+import pytest
+
 from echo_sync.controlled_media import ControlledMedia
 from echo_sync.conversation_ledger import _words
 
 SCENES = pathlib.Path(__file__).parent / 'fixtures' / 'harvest_scenes' / 'scenes.json'
+if not SCENES.exists():   # текст звонков владельца: в публичное зеркало не публикуется (CLAUDE.md, LOCKED «Облако»)
+    pytest.skip('tests/fixtures/harvest_scenes/scenes.json - текст звонков, только на ноутбуке', allow_module_level=True)
 SETTINGS = {'conversation_ledger': 'memory', 'recall_words': 'on', 'words_per_portion': 30}
 S11 = next(s for s in json.loads(SCENES.read_text(encoding='utf-8'))['scenes'] if s['id'] == 'S11')['text']
 
