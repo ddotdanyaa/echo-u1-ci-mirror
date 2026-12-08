@@ -175,17 +175,17 @@ if [ -z "$STATUS" ]; then
     RC_CARD=$rc
     # правка не должна ломать сбор чужих тестов (05.12: ImportError при сборе - пачка Trunk красная в 17 частях)
     if [ $rc -eq 0 ]; then
-      col_run "$W/col1.txt"; E1=$(grep -cE '^ERROR ' "$W/col1.txt")
-      E0=0; if [ "$E1" -gt 0 ]; then on_base col_run "$W/col0.txt"; E0=$(grep -cE '^ERROR ' "$W/col0.txt" 2>/dev/null); E0=${E0:-0}; fi
+      col_run "$W/col1.txt"; E1=$(grep -cE '^ERROR [^ :]+\.py' "$W/col1.txt")
+      E0=0; if [ "$E1" -gt 0 ]; then on_base col_run "$W/col0.txt"; E0=$(grep -cE '^ERROR [^ :]+\.py' "$W/col0.txt" 2>/dev/null); E0=${E0:-0}; fi
       if [ "$E1" -gt "$E0" ]; then
         echo "card:breaks_collection $E0 -> $E1"
-        { echo "Твоя правка ломает сбор других тестов (ошибок сбора было $E0, стало $E1):"; grep -E '^ERROR ' "$W/col1.txt" | head -20
+        { echo "Твоя правка ломает сбор других тестов (ошибок сбора было $E0, стало $E1):"; grep -E '^ERROR [^ :]+\.py' "$W/col1.txt" | head -20
           echo "Исправь код так, чтобы эти тесты снова собирались, а тест карточки остался зелёным. Тесты и conftest.py не меняй."; } > "$W/fixcol.txt"
         mapfile -t ED < <(git diff --name-only | grep -v '^tests/')
         timeout 600 aider "${AOPT[@]}" "${EXTRA[@]}" --auto-test --test-cmd "python -m pytest -x -q ${TF[*]}" --message-file "$W/fixcol.txt" "${RO[@]}" "${CODE[@]}" "${ED[@]}" || echo "aider rc=$?"
         rm -rf .aider* 2>/dev/null
         python -m pytest -x -q -p no:cacheprovider "${TF[@]}" > "$W/after.txt" 2>&1; rc=$?; tail -n 5 "$W/after.txt"
-        col_run "$W/col1.txt"; E1=$(grep -cE '^ERROR ' "$W/col1.txt")
+        col_run "$W/col1.txt"; E1=$(grep -cE '^ERROR [^ :]+\.py' "$W/col1.txt")
         [ "$E1" -gt "$E0" ] && { echo "card:breaks_collection_after_fix $E0 -> $E1"; rc=9; }
       fi
     fi
@@ -260,15 +260,15 @@ stage0b_check() {
   else
     PORT_MSG="port:no_tests"; return 11
   fi
-  pytest_lock python -m pytest --collect-only -q -p no:cacheprovider tests > "$W/col1.txt" 2>&1; E1=$(grep -cE '^ERROR ' "$W/col1.txt")
+  pytest_lock python -m pytest --collect-only -q -p no:cacheprovider tests > "$W/col1.txt" 2>&1; E1=$(grep -cE '^ERROR [^ :]+\.py' "$W/col1.txt")
   E0=0
   if [ "$E1" -gt 0 ]; then
     git worktree add -q --detach "/tmp/base0-$GHAW_SLOT" HEAD~1 && (cd "/tmp/base0-$GHAW_SLOT" && pytest_lock python -m pytest --collect-only -q -p no:cacheprovider tests > "$W/col0.txt" 2>&1)
     git worktree remove --force "/tmp/base0-$GHAW_SLOT" 2>/dev/null
-    E0=$(grep -cE '^ERROR ' "$W/col0.txt" 2>/dev/null); E0=${E0:-0}
+    E0=$(grep -cE '^ERROR [^ :]+\.py' "$W/col0.txt" 2>/dev/null); E0=${E0:-0}
   fi
   echo "ошибок сбора тестов: база $E0, с патчем $E1"
-  [ "$E1" -gt "$E0" ] && { grep -E '^ERROR ' "$W/col1.txt" | head -10; PORT_MSG="port:breaks_collection $E0 -> $E1"; return 10; }
+  [ "$E1" -gt "$E0" ] && { grep -E '^ERROR [^ :]+\.py' "$W/col1.txt" | head -10; PORT_MSG="port:breaks_collection $E0 -> $E1"; return 10; }
   return 0
 }
 

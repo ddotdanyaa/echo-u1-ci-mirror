@@ -60,13 +60,13 @@ mswea_after_gates() {
     # только НОВЫЕ ошибки сбора: файлы, которые не собираются и на базе (col0.txt; без него - все считаются базовыми), в список не идут.
     # 08.12, разбор 123 ночных провалов: в 55 тест карточки был зелёным, правку отбили ворота, а mini не запускался - сюда попадал
     # базовый tests/test_c24_ext_why.py (FileNotFoundError при сборе на claude/one), и mswea_gate видел «тест не запускается»
-    grep -E '^ERROR ' "$W/col1.txt" 2>/dev/null | awk '{print $2}' | sed 's/::.*//' | grep -vxFf <(grep -E '^ERROR ' "$W/col0.txt" 2>/dev/null | awk '{print $2}' | sed 's/::.*//' | grep . || echo '^$') | { [ -s "$W/col0.txt" ] && cat || :; }; } | sed 's/\[.*$//' | grep . | LC_ALL=C sort -u | head -n 40 > "$W/broken.ids"   # без параметров: в id бывают пробелы
+    grep -E '^ERROR [^ :]+\.py' "$W/col1.txt" 2>/dev/null | awk '{print $2}' | sed 's/::.*//' | grep -vxFf <(grep -E '^ERROR [^ :]+\.py' "$W/col0.txt" 2>/dev/null | awk '{print $2}' | sed 's/::.*//' | grep . || echo '^$') | { [ -s "$W/col0.txt" ] && cat || :; }; } | sed 's/\[.*$//' | grep . | LC_ALL=C sort -u | head -n 40 > "$W/broken.ids"   # без параметров: в id бывают пробелы
   echo "ворота: сломано $(grep -c . "$W/broken.ids") тестов - ступень mini-swe-agent"
   local TF0=("${TF[@]}") BR; mapfile -t BR < "$W/broken.ids"; mapfile -t TF < <(printf '%s\n' "${TF0[@]}" "${BR[@]}" | grep . | awk '!s[$0]++')
   mswea_code
   TF=("${TF0[@]}")
   [ $rc -eq 0 ] || return 0
-  col_run "$W/col1.txt"; E1=$(grep -cE '^ERROR ' "$W/col1.txt"); [ "$E1" -gt "${E0:-0}" ] && { echo "card:breaks_collection_after_mswea"; rc=9; }
+  col_run "$W/col1.txt"; E1=$(grep -cE '^ERROR [^ :]+\.py' "$W/col1.txt"); [ "$E1" -gt "${E0:-0}" ] && { echo "card:breaks_collection_after_mswea"; rc=9; }
   [ $rc -eq 0 ] && fast_check
   [ $rc -eq 0 ] && keep_green_check
   return 0
