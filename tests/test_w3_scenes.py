@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-import w3_scenes_rig as R
+R = pytest.importorskip('w3_scenes_rig', reason='стенд читает текст звонков владельца: в публичное зеркало не публикуется')
 from echo_sync.textutil import normalize
 
 
