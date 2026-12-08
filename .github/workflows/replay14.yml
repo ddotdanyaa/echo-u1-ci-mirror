@@ -9,6 +9,7 @@ on:
       sha: {description: 'SHA кандидата (вершина claude/one после Р3)', required: true, type: string}
       tag: {description: 'тег черновика с записями', required: false, default: 'recordings-14', type: string}
       only: {description: 'проба: id одного звонка (тогда ждём 1, а не 14)', required: false, default: '', type: string}
+      pfile: {description: 'файл профиля стенда в .github/p7/ (контроль: release_profile_asis.json)', required: false, default: 'release_profile.json', type: string}
       base: {description: 'первые 12 знаков SHA родительского дерева: база подсказок .github/p7/replay_base/<s12>.json на main; пусто = только запись базы (метрика «подсказки пропали» не считается)', required: false, default: '', type: string}
   workflow_call:
     inputs:
@@ -143,7 +144,7 @@ jobs:
       - name: replay one call
         working-directory: cand
         env:
-          ECHO_REPLAY_PROFILE: ${{ github.workspace }}/ctl/.github/p7/release_profile.json   # профиль выпуска (fac-182): стенд накладывает его на ключи теста
+          ECHO_REPLAY_PROFILE: ${{ github.workspace }}/ctl/.github/p7/${{ inputs.pfile || 'release_profile.json' }}   # профиль выпуска (fac-182): стенд накладывает его на ключи теста
         run: |
           mkdir -p "$RUNNER_TEMP/res"
           t0=$(date +%s)
