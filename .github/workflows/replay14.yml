@@ -133,13 +133,19 @@ jobs:
       - name: Vosk model zip cache (key - pinned sha256)
         uses: actions/cache@v4
         with: {path: '${{ runner.temp }}/vosk-zip', key: 'vosk-${{ env.VOSK_MODEL }}-${{ env.VOSK_MODEL_SHA256 }}'}
+      # 08.12 18:48: 3 задания из 14 (48095251738) не поставили ffmpeg через apt за 3x180 c - коммит ушёл бы в красные. Готовое действие:
+      # тот же ffmpeg из apt, но из кэша Actions (как модель Vosk выше); при его сбое шаг ниже ставит apt, как раньше.
+      - name: ffmpeg from apt cache
+        uses: awalsh128/cache-apt-pkgs-action@v2.0.4
+        continue-on-error: true
+        with: {packages: ffmpeg, version: noble-ffmpeg-1}
       - name: recognizer (Vosk) and ffmpeg
         run: |
           set -euo pipefail
           # 08.12: два задания прогона 48082658155 молчали в этом шаге 30 мин до предела задания - сетевые установки были без предела.
           # Штатные пределы и повторы: timeout на команду, curl --retry/--max-time; zip модели - из кэша, хеш проверяется как раньше.
           try() { local i; for i in 1 2 3; do timeout 180 "$@" && return 0; echo "::warning::попытка $i не прошла: $*"; sleep 5; done; return 1; }
-          command -v ffmpeg >/dev/null || { try sudo apt-get update -qq && try sudo apt-get install -y -qq ffmpeg; }
+          ffmpeg -version >/dev/null 2>&1 || { try sudo apt-get update -qq && try sudo apt-get install -y -qq ffmpeg; }
           try python -m pip install --disable-pip-version-check --timeout 30 "vosk==$VOSK_VERSION"
           mkdir -p "$RUNNER_TEMP/vosk-zip" "$RUNNER_TEMP/vosk" && cd "$RUNNER_TEMP/vosk"
           [ -s "$RUNNER_TEMP/vosk-zip/m.zip" ] || curl -sSfL --retry 3 --retry-all-errors --connect-timeout 20 --max-time 300 -o "$RUNNER_TEMP/vosk-zip/m.zip" "https://alphacephei.com/vosk/models/$VOSK_MODEL.zip"
