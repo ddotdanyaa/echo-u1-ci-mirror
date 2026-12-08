@@ -16,7 +16,7 @@
   "target": "claude/one",
   "order": 2,
   "rejected_sig": "",
-  "status": "deferred",
+  "status": "done",
   "keep_green": [
     "tests/test_w13_material.py",
     "tests/test_w14_package.py",
@@ -28,5 +28,6 @@
       "how": "test_the_host_picks_whenever_the_flag_is_on: искать строку по «material_pick.for_job(», условия по ключу больше нет"
     }
   ],
-  "triage": "exhausted"
+  "triage": "exhausted",
+  "outcome": "row_closed"
 }
