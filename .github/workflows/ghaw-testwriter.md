@@ -140,6 +140,7 @@ pre-agent-steps:
       git show FETCH_HEAD:.github/litellm/keys_filter.py > "$W/keys_filter.py"; "$T/vl/bin/python" -I "$W/keys_filter.py" "$W/litellm.yaml" || { echo "сбой трубы: конфиг ключей LiteLLM"; exit 1; }
       export LITELLM_MASTER_KEY="sk-$(openssl rand -hex 16)"; echo "::add-mask::$LITELLM_MASTER_KEY"
       LITELLM_LOG=INFO nohup "$T/vl/bin/litellm" --config "$W/litellm.yaml" --host 127.0.0.1 --port 4000 > "$T/litellm.log" 2>&1 &
+      disown   # 08.12: голый wait ниже ждал и этот прокси (он не кончается) - 8 пачек из 8 висели до предела задания 90 мин; вне таблицы заданий его не ждёт никакой wait
       for i in $(seq 1 60); do curl -fsS -m 2 http://127.0.0.1:4000/health/liveliness >/dev/null 2>&1 && { echo "litellm готов за $i c"; break; }; sleep 1; done
       export OPENAI_API_KEY="$LITELLM_MASTER_KEY" OPENAI_API_BASE=http://127.0.0.1:4000/v1
       export PATH="$T/vp/bin:$PATH" PYTHONDONTWRITEBYTECODE=1
@@ -248,11 +249,13 @@ pre-agent-steps:
       }
       # все единицы параллельно (80 % времени - ожидание модели), один прокси LiteLLM
       TW_END=$(( $(date +%s) + 65*60 ))   # timeout-minutes задания 90: установка до этой строки + сдача PR после wait укладываются в остаток
+      UNITS=""
       while read -r r k rw; do
         [ -n "$k" ] || continue
         ( work_unit "$r" "$k" "$rw" > "/tmp/tw/$k/unit.log" 2>&1 < /dev/null ) &
+        UNITS="$UNITS $!"
       done < /tmp/tw_items.txt
-      wait
+      wait $UNITS   # только единицы пачки (класс «голый wait ждёт прокси», как f8f939e8 у исполнителя)
       while read -r r k rw; do [ -n "$k" ] || continue; echo "===== $r ($k) ====="; cat "/tmp/tw/$k/unit.log"; done < /tmp/tw_items.txt
       # счёт вызовов - тот же, что у исполнителя (ghaw-echo-worker.md): ответы 200 OK и отказы по модели, для замера загрузки ключей (fac-185)
       grep -oE 'acompletion\(model=[^)]+\)[^"]{0,16}|RateLimitError|ServiceUnavailableError|Timeout' "$T/litellm.log" 2>/dev/null | sort | uniq -c | sort -rn | head -14 | sed 's/^/litellm-stat /' || true
