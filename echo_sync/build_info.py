@@ -70,6 +70,7 @@ def fingerprint(settings=None):
         prompt = 'unreadable'
     flags = hashlib.sha256(json.dumps(settings, sort_keys=True, ensure_ascii=False, default=str).encode()).hexdigest()[:12] if settings is not None else ''
     out = {'build': build_id(), 'modules': modules, 'prompt': prompt, 'flags': flags}
+    out['waves'] = {w: 'NOT_RUN' for w in ['W1', 'W2', 'W3', 'W4', 'W5']}
     out['digest'] = hashlib.sha256(json.dumps(out, sort_keys=True).encode()).hexdigest()[:12]
     return out
 
