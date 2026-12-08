@@ -54,7 +54,9 @@ jobs:
           free=$((20 - busy)); [ $free -lt 0 ] && free=0
           # fac-183: машина берёт пачку до K карточек (K - .github/ghaw/batch_k на main), поэтому подача должна давать около free x K карточек
           K=$(gh api -H "Accept: application/vnd.github.raw" "repos/$GH_REPO/contents/.github/ghaw/batch_k?ref=main" 2>/dev/null | tr -d '[:space:]'); case "$K" in ''|*[!0-9]*) K=3;; esac
-          need=$((free * K - pend))
+          # pend - РАБОТЫ очереди (после пачек в работе до K карточек), free - машины; обе стороны считаем в карточках: свободные машины (free - pend) x K.
+          # Пример: free 10, pend 4 работы -> нужно (10-4) x 3 = 18 карточек (не 10x3 - 4 = 26: это перекормило бы на pend x (K-1)).
+          need=$(( (free - pend) * K ))
           echo "свободных мест $free, ожидающих $pend, нужно карточек $need"
           # выход карточек на строку - замер по queue/cards (готовые карточки / строки с карточками)
           python3 - "$need" > /tmp/plan.txt <<'PY'

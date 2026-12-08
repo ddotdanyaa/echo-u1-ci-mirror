@@ -5,6 +5,7 @@ K - один файл batch_k рядом (его же читает диспет�
 import os
 import re
 
+# K - стартовое значение, не потолок: оно перемеряется на живом потоке (П6: числа руками не задаются), замер - строка бэклога fac-185.
 K = int(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "batch_k"), encoding="utf-8").read().strip())
 PAYLOAD_LIMIT = 16000   # предел gh-aw на payload узла 16384 канонических байт, запас на разницу сериализации
 OVERHEAD = 800          # effect_contract + resource_scope пачки

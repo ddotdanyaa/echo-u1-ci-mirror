@@ -74,7 +74,7 @@ jobs:
                   t = re.sub(r"\.r[0-9]+$", "", t) if re.search(r"\.r[0-9]+$", t) else None
           # журнал gh-aw: после сжатия (agentics-maintenance -> work-queue compact) первая строка - Checkpoint, в state.works только
           # живые работы, закрытые из него выпадают (06.12: 1716 строк -> 1, 221 закрытая работа исчезла). Дальше - обычные операции.
-          wc, done, canc, bundled = {}, set(), set(), set()   # wc: work_id -> список карточек работы (пачка - до K, прежняя работа - одна)
+          wc, done, canc, bundled, pipeb = {}, set(), set(), set(), set()   # wc: work_id -> список карточек работы (пачка - до K, прежняя работа - одна)
           wreason, dmap = {}, {}   # причины закрытия попыток: worker_failed - предметный отказ; worker_terminated/launch_failed/run_* - сбой трубы (задание упало, не дойдя до итога)
           wfail = set(open("/tmp/wfail.txt").read().split())
           for l in open(sys.argv[1], encoding="utf-8"):
@@ -102,12 +102,14 @@ jobs:
                       wreason.setdefault(o.get("work_id"), set()).add(r)
                   elif k == "Release":
                       if dmap.get(o.get("dispatch_id")): wreason.setdefault(dmap[o["dispatch_id"]], set()).add(o.get("reason"))
-                  elif k == "Completion": done.add(o.get("work_id"))
+                  elif k == "Completion":
+                      done.add(o.get("work_id"))
+                      if arun in wfail: pipeb.add(o.get("work_id"))   # Completion красного прогона: в пачке был сбой трубы (задание pipe-flag)
                   elif k == "WorkCancellation": canc.add(o.get("work_id"))
           cards, creason = {}, {}
           for w, cl in wc.items():
               # Completion пачки без PR у карточки - неудачная попытка этой карточки (doneB); одиночная работа без PR - already_done (done)
-              stw = ("doneB" if w in bundled else "done") if w in done else "canc" if w in canc else "live"
+              stw = ("doneP" if w in pipeb else "doneB" if w in bundled else "done") if w in done else "canc" if w in canc else "live"
               for c in cl:
                   cards.setdefault(c, []).append(stw)
                   creason.setdefault(c, set()).update(wreason.get(w, set()))
@@ -133,6 +135,8 @@ jobs:
                   elif rx: nk.write(c + " " + fresh + chr(10))
                   else: subj.write(c + chr(10))   # предметный отказ: в триаж (status deferred, triage exhausted), не в бой; обратно - resubmit_exhausted
                   continue
+              if "doneP" in st and "doneB" not in st:   # Completion красного прогона без PR у карточки: сбой трубы, попытка не списывается (tries_infra не больше 3)
+                  nk.write(c + " " + fresh + chr(10)); infra.write(c + chr(10)); continue
               if "doneB" in st:   # пачка завершилась Completion, PR у карточки нет (иначе выше): её попытка не удалась; работ меньше 2 - заново, иначе в триаж
                   if len(st) < 2: nk.write(c + " " + fresh + chr(10))
                   else: subj.write(c + chr(10))
