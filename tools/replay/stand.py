@@ -30,7 +30,6 @@ import sys
 import threading
 from dataclasses import dataclass, field
 from pathlib import Path
-from tools.replay import contract as C
 
 ROOT = Path(__file__).resolve().parents[2]
 for _path in (str(ROOT / 'tests'), str(ROOT)):
@@ -333,7 +332,6 @@ class Outcome:
     errors: list = field(default_factory=list)
     violations: list = field(default_factory=list)      # (invariant, t, message)
     crash: str = None
-    skipped: bool = False
     log: list = field(default_factory=list)
 
 
@@ -846,47 +844,26 @@ def out_end(out):
 
 def run(seed, **keywords):
     stand = Stand(seed, **keywords)
+    completed = False
+    try:
+        try:
+            stand.play()
+            completed = True
+        except Exception as error:                     # noqa: BLE001 - a crash of the chain is a finding, not a crash of the fuzzer
+            import traceback
+            stand.out.crash = ''.join(traceback.format_exception(error))[-1500:]
+            stand.out.violations.append(('A0', round(stand.now(), 2), f'{type(error).__name__}: {error}'[:300]))
+            stand._collect()
+    finally:
+        stand.close()
+    out = stand.out
+    out.violations += check(out)
+    out.violations += _vi_violations(_read_voice_instructions())
+    # ROW-U33.2: the product persists the replay outcome in an isolated directory derived from the run identity.
     identity = dict(seed=seed, profile=stand.profile)
     out_dir = replay_output_dir(ROOT / "replay_results", **identity)
-    input_hash = hashlib.sha256(
-        json.dumps(identity, sort_keys=True, ensure_ascii=False).encode("utf-8")
-    ).hexdigest()
-    verifier_hash = C.verifier_hash(str(ROOT / "tools" / "replay" / "contract.py"))
-    version = "1"
-    flags = frozenset()
-    existing = C.load_record(str(out_dir))
-    skipped = False
-    if existing.completed and existing.verifier_hash == verifier_hash:
-        skipped = True
-    if not skipped and 'length' in keywords:
-        completed = False
-        try:
-            try:
-                stand.play()
-                completed = True
-            except Exception as error:                     # noqa: BLE001 - a crash of the chain is a finding, not a crash of the fuzzer
-                import traceback
-                stand.out.crash = ''.join(traceback.format_exception(error))[-1500:]
-                stand.out.violations.append(('A0', round(stand.now(), 2), f'{type(error).__name__}: {error}'[:300]))
-                stand._collect()
-        finally:
-            stand.close()
-    else:
-        if 'length' in keywords:
-            stand.play()
-        stand.close()
-        completed = True
-    out = stand.out
-    if not skipped and 'length' in keywords:
-        out.violations += check(out)
-    out.violations += _vi_violations(_read_voice_instructions())
-    out.skipped = skipped
-    # ROW-U33.2: the product persists the replay outcome in an isolated directory derived from the run identity.
     record = {"seed": seed, "profile": stand.profile, "violations": out.violations, "crash": out.crash}
     write_replay_result(out_dir, "result.json", record, completed=completed)
-    # ROW-U33.1: persist the comparable run record with version, profile, flags, input_hash, verifier_hash, output_dir and completed.
-    rec = C.make_record(version, str(stand.profile), flags, input_hash, verifier_hash, str(out_dir), completed)
-    C.save_record(rec, str(out_dir))
     return out
 
 
