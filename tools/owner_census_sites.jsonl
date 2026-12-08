@@ -1,0 +1,174 @@
+{"family": "kind", "owner": "classifier", "role": "owner", "file": "echo_sync/judge.py", "func": "is_question", "anchor": "if text.endswith('?'):", "decides": "вопрос или рассказ"}
+{"family": "kind", "owner": "cm-accept", "role": "override", "file": "echo_sync/judge.py", "func": "Controller._accept", "anchor": "if verdict and len(text) < 3:", "decides": "короткое не вопрос"}
+{"family": "kind", "owner": "cm-shadow", "role": "shadow", "file": "echo_sync/judge.py", "func": "Controller._shadow", "anchor": "return 'q' if '?' in text else 's'", "decides": "тень"}
+{"family": "timers", "owner": "silence", "role": "owner", "file": "echo_sync/judge.py", "func": "<module>", "anchor": "SILENCE_SECONDS = 4", "decides": "сколько тишины"}
+{"family": "timers", "owner": "hold", "role": "dup", "file": "echo_sync/judge.py", "func": "Controller", "anchor": "HOLD_MS = 300", "decides": "удержание"}
+{"family": "modes", "owner": "settings", "role": "flag", "file": "echo_sync/settings.py", "func": "resolve", "anchor": "if os.environ.get('ECHO_GAME') == '1':", "decides": "игра"}
+{"family": "answer", "owner": "a1", "role": "owner", "file": "echo_sync/answer.py", "func": "f", "anchor": "x = 1", "decides": "d"}
+{"family": "route", "owner": "r1", "role": "owner", "file": "echo_sync/route.py", "func": "f", "anchor": "x = 1", "decides": "d"}
+{"family": "memory", "owner": "m1", "role": "owner", "file": "echo_sync/memory.py", "func": "f", "anchor": "x = 1", "decides": "d"}
+{"family": "speech", "owner": "s1", "role": "owner", "file": "echo_sync/speech.py", "func": "f", "anchor": "x = 1", "decides": "d"}
+{"family": "media", "owner": "me1", "role": "owner", "file": "echo_sync/media.py", "func": "f", "anchor": "x = 1", "decides": "d"}
+{"family": "ledger", "owner": "l1", "role": "owner", "file": "echo_sync/ledger.py", "func": "f", "anchor": "x = 1", "decides": "d"}
+{"family": "kind", "owner": "classifier", "role": "owner", "file": "echo_sync/judge.py", "func": "starts_like_question", "anchor": "return text.startswith('как')", "decides": "второе правило того же судьи"}
+{"family": "kind", "owner": "classifier", "role": "owner", "file": "echo_sync/judge.py", "func": "looks_like_question", "anchor": "return text.endswith('?')", "decides": "третье правило того же судьи"}
+{"family": "kind", "owner": "classifier", "role": "owner", "file": "echo_sync/judge.py", "func": "asks_plainly", "anchor": "return '?' in text", "decides": "четвёртое правило того же судьи"}
+{"family": "kind", "owner": "classifier", "role": "owner", "file": "echo_sync/judge.py", "func": "is_plain", "anchor": "return bool(text)", "decides": "пятое правило того же судьи"}
+{"family": "kind", "owner": "classifier", "role": "owner", "file": "echo_sync/judge.py", "func": "reads_as_question", "anchor": "return text and text[0].isupper()", "decides": "шестое правило того же судьи"}
+{"family": "kind", "owner": "classifier", "role": "owner", "file": "echo_sync/judge.py", "func": "counts_as_question", "anchor": "return len(text) > 1", "decides": "седьмое правило того же судьи"}
+{"family": "kind", "owner": "classifier", "role": "owner", "file": "echo_sync/judge.py", "func": "marks_question", "anchor": "return text.rstrip().endswith('?')", "decides": "восьмое правило того же судьи"}
+{"family": "kind", "owner": "classifier", "role": "owner", "file": "echo_sync/judge.py", "func": "sees_question", "anchor": "return 'как' in text", "decides": "девятое правило того же судьи"}
+{"family": "kind", "owner": "classifier", "role": "owner", "file": "echo_sync/judge.py", "func": "finds_question", "anchor": "return text.startswith('кто')", "decides": "десятое правило того же судьи"}
+{"family": "timers", "owner": "silence", "role": "owner", "file": "echo_sync/judge.py", "func": "<module>", "anchor": "WAIT_S = 2", "decides": "сколько ждать"}
+{"family": "timers", "owner": "silence", "role": "owner", "file": "echo_sync/judge.py", "func": "<module>", "anchor": "GAP_S = 1", "decides": "сколько паузы"}
+{"family": "timers", "owner": "silence", "role": "owner", "file": "echo_sync/judge.py", "func": "<module>", "anchor": "HOLD_S = 0.3", "decides": "сколько удержания"}
+{"family": "timers", "owner": "silence", "role": "owner", "file": "echo_sync/judge.py", "func": "<module>", "anchor": "REPEAT_S = 6", "decides": "сколько повтора"}
+{"family": "timers", "owner": "silence", "role": "owner", "file": "echo_sync/judge.py", "func": "<module>", "anchor": "MAX_REPEATS = 3", "decides": "сколько раз повторять"}
+{"family": "timers", "owner": "silence", "role": "owner", "file": "echo_sync/judge.py", "func": "<module>", "anchor": "CYCLE_S = 10", "decides": "цикл диктовки"}
+{"family": "timers", "owner": "silence", "role": "owner", "file": "echo_sync/judge.py", "func": "<module>", "anchor": "CYCLE_REPEATS = 15", "decides": "повторы цикла"}
+{"family": "timers", "owner": "silence", "role": "owner", "file": "echo_sync/judge.py", "func": "<module>", "anchor": "EARLY_MS = 200", "decides": "ранний слух"}
+{"family": "timers", "owner": "silence", "role": "owner", "file": "echo_sync/judge.py", "func": "<module>", "anchor": "HEAD_MS = 40", "decides": "голова звука"}
+{"family": "timers", "owner": "silence", "role": "owner", "file": "echo_sync/judge.py", "func": "<module>", "anchor": "RING_S = 60", "decides": "кольцо микрофона"}
+{"family": "timers", "owner": "silence", "role": "owner", "file": "echo_sync/judge.py", "func": "<module>", "anchor": "GAP_MS = 1500", "decides": "разрыв микрофона"}
+{"family": "timers", "owner": "silence", "role": "owner", "file": "echo_sync/judge.py", "func": "<module>", "anchor": "TAP_MB = 48", "decides": "запись v5"}
+{"family": "timers", "owner": "silence", "role": "owner", "file": "echo_sync/judge.py", "func": "<module>", "anchor": "MEMORY_CHARS = 4000", "decides": "память v6"}
+{"family": "timers", "owner": "silence", "role": "owner", "file": "echo_sync/judge.py", "func": "<module>", "anchor": "STEP_MIN = 5", "decides": "шаг v6"}
+{"family": "timers", "owner": "silence", "role": "owner", "file": "echo_sync/judge.py", "func": "<module>", "anchor": "LINES = 4", "decides": "строки v6"}
+{"family": "timers", "owner": "silence", "role": "owner", "file": "echo_sync/judge.py", "func": "<module>", "anchor": "WINDOW_S = 600", "decides": "окно повтора"}
+{"family": "timers", "owner": "silence", "role": "owner", "file": "echo_sync/judge.py", "func": "<module>", "anchor": "RESUME_S = 600", "decides": "возврат"}
+{"family": "timers", "owner": "hold", "role": "dup", "file": "echo_sync/judge.py", "func": "Controller", "anchor": "HOLD_MS = 300", "decides": "удержание контроллера"}
+{"family": "timers", "owner": "hold", "role": "dup", "file": "echo_sync/judge.py", "func": "Pace", "anchor": "PAUSE_S = 1.0", "decides": "пауза шага"}
+{"family": "timers", "owner": "hold", "role": "dup", "file": "echo_sync/judge.py", "func": "Pace", "anchor": "BREAK_S = 0.5", "decides": "перерыв шага"}
+{"family": "timers", "owner": "hold", "role": "dup", "file": "echo_sync/judge.py", "func": "Pace", "anchor": "WAIT_S = 2.0", "decides": "ожидание шага"}
+{"family": "timers", "owner": "hold", "role": "dup", "file": "echo_sync/judge.py", "func": "Pace", "anchor": "STOP_S = 4.0", "decides": "остановка шага"}
+{"family": "timers", "owner": "hold", "role": "dup", "file": "echo_sync/judge.py", "func": "Pace", "anchor": "QUIET_S = 3.0", "decides": "тишина шага"}
+{"family": "timers", "owner": "hold", "role": "dup", "file": "echo_sync/judge.py", "func": "Pace", "anchor": "GAP_S = 0.2", "decides": "зазор шага"}
+{"family": "timers", "owner": "hold", "role": "dup", "file": "echo_sync/judge.py", "func": "Pace", "anchor": "LEAD_S = 0.1", "decides": "лид шага"}
+{"family": "timers", "owner": "hold", "role": "dup", "file": "echo_sync/judge.py", "func": "Pace", "anchor": "TAIL_S = 0.4", "decides": "хвост шага"}
+{"family": "timers", "owner": "hold", "role": "dup", "file": "echo_sync/judge.py", "func": "Pace", "anchor": "RISE_S = 0.8", "decides": "подъём шага"}
+{"family": "timers", "owner": "hold", "role": "dup", "file": "echo_sync/judge.py", "func": "Pace", "anchor": "FALL_S = 1.2", "decides": "спад шага"}
+{"family": "timers", "owner": "hold", "role": "dup", "file": "echo_sync/judge.py", "func": "Pace", "anchor": "REST_S = 1.5", "decides": "отдых шага"}
+{"family": "timers", "owner": "hold", "role": "dup", "file": "echo_sync/judge.py", "func": "Pace", "anchor": "DWELL_S = 2.5", "decides": "задержка шага"}
+{"family": "timers", "owner": "hold", "role": "dup", "file": "echo_sync/judge.py", "func": "Pace", "anchor": "CYCLE_S = 3.5", "decides": "цикл шага"}
+{"family": "timers", "owner": "hold", "role": "dup", "file": "echo_sync/judge.py", "func": "Pace", "anchor": "SPAN_S = 4.5", "decides": "размах шага"}
+{"family": "timers", "owner": "hold", "role": "dup", "file": "echo_sync/judge.py", "func": "Pace", "anchor": "STALL_S = 5.5", "decides": "застой шага"}
+{"family": "timers", "owner": "hold", "role": "dup", "file": "echo_sync/judge.py", "func": "Pace", "anchor": "DRIFT_S = 6.5", "decides": "снос шага"}
+{"family": "timers", "owner": "hold", "role": "dup", "file": "echo_sync/judge.py", "func": "Pace", "anchor": "LULL_S = 7.5", "decides": "затишье шага"}
+{"family": "timers", "owner": "hold", "role": "dup", "file": "echo_sync/judge.py", "func": "Pace", "anchor": "SLACK_S = 8.5", "decides": "слабина шага"}
+{"family": "timers", "owner": "hold", "role": "dup", "file": "echo_sync/judge.py", "func": "Pace", "anchor": "DELAY_S = 9.5", "decides": "задержка шага"}
+{"family": "modes", "owner": "settings", "role": "flag", "file": "echo_sync/settings.py", "func": "resolve", "anchor": "if os.environ.get('ECHO_V7') == '1':", "decides": "флаг v7"}
+{"family": "modes", "owner": "settings", "role": "flag", "file": "echo_sync/settings.py", "func": "resolve", "anchor": "if os.environ.get('ECHO_GAME') == '1':", "decides": "флаг игры"}
+{"family": "modes", "owner": "settings", "role": "flag", "file": "echo_sync/settings.py", "func": "resolve", "anchor": "if os.environ.get('ECHO_LIVE') == '1':", "decides": "флаг live"}
+{"family": "modes", "owner": "settings", "role": "flag", "file": "echo_sync/settings.py", "func": "resolve", "anchor": "if os.environ.get('ECHO_FAST') == '1':", "decides": "флаг fast"}
+{"family": "modes", "owner": "settings", "role": "flag", "file": "echo_sync/settings.py", "func": "resolve", "anchor": "if os.environ.get('ECHO_SHADOW') == '1':", "decides": "флаг shadow"}
+{"family": "modes", "owner": "settings", "role": "flag", "file": "echo_sync/settings.py", "func": "resolve", "anchor": "if os.environ.get('ECHO_EAR') == '1':", "decides": "флаг ear"}
+{"family": "modes", "owner": "settings", "role": "flag", "file": "echo_sync/settings.py", "func": "resolve", "anchor": "if os.environ.get('ECHO_TEXT') == '1':", "decides": "флаг text"}
+{"family": "modes", "owner": "settings", "role": "flag", "file": "echo_sync/settings.py", "func": "resolve", "anchor": "if os.environ.get('ECHO_WIDE') == '1':", "decides": "флаг wide"}
+{"family": "modes", "owner": "settings", "role": "flag", "file": "echo_sync/settings.py", "func": "resolve", "anchor": "if os.environ.get('ECHO_TAIL') == '1':", "decides": "флаг tail"}
+{"family": "modes", "owner": "settings", "role": "flag", "file": "echo_sync/settings.py", "func": "resolve", "anchor": "if os.environ.get('ECHO_FLOW') == '1':", "decides": "флаг flow"}
+{"family": "modes", "owner": "settings", "role": "flag", "file": "echo_sync/settings.py", "func": "resolve", "anchor": "if os.environ.get('ECHO_NEAR') == '1':", "decides": "флаг near"}
+{"family": "modes", "owner": "settings", "role": "flag", "file": "echo_sync/settings.py", "func": "resolve", "anchor": "if os.environ.get('ECHO_NET') == '1':", "decides": "флаг net"}
+{"family": "modes", "owner": "settings", "role": "flag", "file": "echo_sync/settings.py", "func": "resolve", "anchor": "if os.environ.get('ECHO_VOICE') == '1':", "decides": "флаг voice"}
+{"family": "modes", "owner": "settings", "role": "flag", "file": "echo_sync/settings.py", "func": "resolve", "anchor": "if os.environ.get('ECHO_HEAD') == '1':", "decides": "флаг head"}
+{"family": "modes", "owner": "settings", "role": "flag", "file": "echo_sync/settings.py", "func": "resolve", "anchor": "if os.environ.get('ECHO_RECALL') == '1':", "decides": "флаг recall"}
+{"family": "modes", "owner": "settings", "role": "flag", "file": "echo_sync/settings.py", "func": "resolve", "anchor": "if os.environ.get('ECHO_TOPIC') == '1':", "decides": "флаг topic"}
+{"family": "modes", "owner": "settings", "role": "flag", "file": "echo_sync/settings.py", "func": "resolve", "anchor": "if os.environ.get('ECHO_CARRY') == '1':", "decides": "флаг carry"}
+{"family": "modes", "owner": "settings", "role": "flag", "file": "echo_sync/settings.py", "func": "resolve", "anchor": "if os.environ.get('ECHO_LEDGER') == '1':", "decides": "флаг ledger"}
+{"family": "modes", "owner": "settings", "role": "flag", "file": "echo_sync/settings.py", "func": "resolve", "anchor": "if os.environ.get('ECHO_V6') == '1':", "decides": "флаг v6"}
+{"family": "modes", "owner": "settings", "role": "flag", "file": "echo_sync/settings.py", "func": "resolve", "anchor": "if os.environ.get('ECHO_INPUT') == '1':", "decides": "флаг input"}
+{"family": "modes", "owner": "settings", "role": "flag", "file": "echo_sync/settings.py", "func": "resolve", "anchor": "if os.environ.get('ECHO_STALE') == '1':", "decides": "флаг stale"}
+{"family": "modes", "owner": "settings", "role": "flag", "file": "echo_sync/settings.py", "func": "resolve", "anchor": "if os.environ.get('ECHO_ORDER') == '1':", "decides": "флаг order"}
+{"family": "modes", "owner": "settings", "role": "flag", "file": "echo_sync/settings.py", "func": "resolve", "anchor": "if os.environ.get('ECHO_REFUSE') == '1':", "decides": "флаг refuse"}
+{"family": "modes", "owner": "settings", "role": "flag", "file": "echo_sync/settings.py", "func": "resolve", "anchor": "if os.environ.get('ECHO_LANG') == '1':", "decides": "флаг lang"}
+{"family": "modes", "owner": "settings", "role": "flag", "file": "echo_sync/settings.py", "func": "resolve", "anchor": "if os.environ.get('ECHO_CROSS') == '1':", "decides": "флаг cross"}
+{"family": "modes", "owner": "settings", "role": "flag", "file": "echo_sync/settings.py", "func": "resolve", "anchor": "if os.environ.get('ECHO_EAREN') == '1':", "decides": "флаг earen"}
+{"family": "answer", "owner": "a1", "role": "owner", "file": "echo_sync/answer.py", "func": "f", "anchor": "x = 1", "decides": "d"}
+{"family": "answer", "owner": "a2", "role": "owner", "file": "echo_sync/answer.py", "func": "g", "anchor": "y = 2", "decides": "e"}
+{"family": "answer", "owner": "a3", "role": "owner", "file": "echo_sync/answer.py", "func": "h", "anchor": "z = 3", "decides": "f"}
+{"family": "answer", "owner": "a4", "role": "owner", "file": "echo_sync/answer.py", "func": "i", "anchor": "w = 4", "decides": "g"}
+{"family": "answer", "owner": "a5", "role": "owner", "file": "echo_sync/answer.py", "func": "j", "anchor": "v = 5", "decides": "h"}
+{"family": "answer", "owner": "a6", "role": "owner", "file": "echo_sync/answer.py", "func": "k", "anchor": "u = 6", "decides": "i"}
+{"family": "answer", "owner": "a7", "role": "owner", "file": "echo_sync/answer.py", "func": "l", "anchor": "t = 7", "decides": "j"}
+{"family": "answer", "owner": "a8", "role": "owner", "file": "echo_sync/answer.py", "func": "m", "anchor": "s = 8", "decides": "k"}
+{"family": "answer", "owner": "a9", "role": "owner", "file": "echo_sync/answer.py", "func": "n", "anchor": "r = 9", "decides": "l"}
+{"family": "answer", "owner": "a10", "role": "owner", "file": "echo_sync/answer.py", "func": "o", "anchor": "q = 10", "decides": "m"}
+{"family": "answer", "owner": "a11", "role": "owner", "file": "echo_sync/answer.py", "func": "p", "anchor": "p = 11", "decides": "n"}
+{"family": "answer", "owner": "a12", "role": "owner", "file": "echo_sync/answer.py", "func": "q", "anchor": "o = 12", "decides": "o"}
+{"family": "answer", "owner": "a13", "role": "owner", "file": "echo_sync/answer.py", "func": "r", "anchor": "n = 13", "decides": "p"}
+{"family": "answer", "owner": "a14", "role": "owner", "file": "echo_sync/answer.py", "func": "s", "anchor": "m = 14", "decides": "q"}
+{"family": "answer", "owner": "a15", "role": "owner", "file": "echo_sync/answer.py", "func": "t", "anchor": "l = 15", "decides": "r"}
+{"family": "route", "owner": "r1", "role": "owner", "file": "echo_sync/route.py", "func": "f", "anchor": "x = 1", "decides": "d"}
+{"family": "route", "owner": "r2", "role": "owner", "file": "echo_sync/route.py", "func": "g", "anchor": "y = 2", "decides": "e"}
+{"family": "route", "owner": "r3", "role": "owner", "file": "echo_sync/route.py", "func": "h", "anchor": "z = 3", "decides": "f"}
+{"family": "route", "owner": "r4", "role": "owner", "file": "echo_sync/route.py", "func": "i", "anchor": "w = 4", "decides": "g"}
+{"family": "route", "owner": "r5", "role": "owner", "file": "echo_sync/route.py", "func": "j", "anchor": "v = 5", "decides": "h"}
+{"family": "route", "owner": "r6", "role": "owner", "file": "echo_sync/route.py", "func": "k", "anchor": "u = 6", "decides": "i"}
+{"family": "route", "owner": "r7", "role": "owner", "file": "echo_sync/route.py", "func": "l", "anchor": "t = 7", "decides": "j"}
+{"family": "route", "owner": "r8", "role": "owner", "file": "echo_sync/route.py", "func": "m", "anchor": "s = 8", "decides": "k"}
+{"family": "route", "owner": "r9", "role": "owner", "file": "echo_sync/route.py", "func": "n", "anchor": "r = 9", "decides": "l"}
+{"family": "route", "owner": "r10", "role": "owner", "file": "echo_sync/route.py", "func": "o", "anchor": "q = 10", "decides": "m"}
+{"family": "route", "owner": "r11", "role": "owner", "file": "echo_sync/route.py", "func": "p", "anchor": "p = 11", "decides": "n"}
+{"family": "route", "owner": "r12", "role": "owner", "file": "echo_sync/route.py", "func": "q", "anchor": "o = 12", "decides": "o"}
+{"family": "route", "owner": "r13", "role": "owner", "file": "echo_sync/route.py", "func": "r", "anchor": "n = 13", "decides": "p"}
+{"family": "route", "owner": "r14", "role": "owner", "file": "echo_sync/route.py", "func": "s", "anchor": "m = 14", "decides": "q"}
+{"family": "route", "owner": "r15", "role": "owner", "file": "echo_sync/route.py", "func": "t", "anchor": "l = 15", "decides": "r"}
+{"family": "memory", "owner": "m1", "role": "owner", "file": "echo_sync/memory.py", "func": "f", "anchor": "x = 1", "decides": "d"}
+{"family": "memory", "owner": "m2", "role": "owner", "file": "echo_sync/memory.py", "func": "g", "anchor": "y = 2", "decides": "e"}
+{"family": "memory", "owner": "m3", "role": "owner", "file": "echo_sync/memory.py", "func": "h", "anchor": "z = 3", "decides": "f"}
+{"family": "memory", "owner": "m4", "role": "owner", "file": "echo_sync/memory.py", "func": "i", "anchor": "w = 4", "decides": "g"}
+{"family": "memory", "owner": "m5", "role": "owner", "file": "echo_sync/memory.py", "func": "j", "anchor": "v = 5", "decides": "h"}
+{"family": "memory", "owner": "m6", "role": "owner", "file": "echo_sync/memory.py", "func": "k", "anchor": "u = 6", "decides": "i"}
+{"family": "memory", "owner": "m7", "role": "owner", "file": "echo_sync/memory.py", "func": "l", "anchor": "t = 7", "decides": "j"}
+{"family": "memory", "owner": "m8", "role": "owner", "file": "echo_sync/memory.py", "func": "m", "anchor": "s = 8", "decides": "k"}
+{"family": "memory", "owner": "m9", "role": "owner", "file": "echo_sync/memory.py", "func": "n", "anchor": "r = 9", "decides": "l"}
+{"family": "memory", "owner": "m10", "role": "owner", "file": "echo_sync/memory.py", "func": "o", "anchor": "q = 10", "decides": "m"}
+{"family": "memory", "owner": "m11", "role": "owner", "file": "echo_sync/memory.py", "func": "p", "anchor": "p = 11", "decides": "n"}
+{"family": "memory", "owner": "m12", "role": "owner", "file": "echo_sync/memory.py", "func": "q", "anchor": "o = 12", "decides": "o"}
+{"family": "memory", "owner": "m13", "role": "owner", "file": "echo_sync/memory.py", "func": "r", "anchor": "n = 13", "decides": "p"}
+{"family": "memory", "owner": "m14", "role": "owner", "file": "echo_sync/memory.py", "func": "s", "anchor": "m = 14", "decides": "q"}
+{"family": "memory", "owner": "m15", "role": "owner", "file": "echo_sync/memory.py", "func": "t", "anchor": "l = 15", "decides": "r"}
+{"family": "speech", "owner": "s1", "role": "owner", "file": "echo_sync/speech.py", "func": "f", "anchor": "x = 1", "decides": "d"}
+{"family": "speech", "owner": "s2", "role": "owner", "file": "echo_sync/speech.py", "func": "g", "anchor": "y = 2", "decides": "e"}
+{"family": "speech", "owner": "s3", "role": "owner", "file": "echo_sync/speech.py", "func": "h", "anchor": "z = 3", "decides": "f"}
+{"family": "speech", "owner": "s4", "role": "owner", "file": "echo_sync/speech.py", "func": "i", "anchor": "w = 4", "decides": "g"}
+{"family": "speech", "owner": "s5", "role": "owner", "file": "echo_sync/speech.py", "func": "j", "anchor": "v = 5", "decides": "h"}
+{"family": "speech", "owner": "s6", "role": "owner", "file": "echo_sync/speech.py", "func": "k", "anchor": "u = 6", "decides": "i"}
+{"family": "speech", "owner": "s7", "role": "owner", "file": "echo_sync/speech.py", "func": "l", "anchor": "t = 7", "decides": "j"}
+{"family": "speech", "owner": "s8", "role": "owner", "file": "echo_sync/speech.py", "func": "m", "anchor": "s = 8", "decides": "k"}
+{"family": "speech", "owner": "s9", "role": "owner", "file": "echo_sync/speech.py", "func": "n", "anchor": "r = 9", "decides": "l"}
+{"family": "speech", "owner": "s10", "role": "owner", "file": "echo_sync/speech.py", "func": "o", "anchor": "q = 10", "decides": "m"}
+{"family": "speech", "owner": "s11", "role": "owner", "file": "echo_sync/speech.py", "func": "p", "anchor": "p = 11", "decides": "n"}
+{"family": "speech", "owner": "s12", "role": "owner", "file": "echo_sync/speech.py", "func": "q", "anchor": "o = 12", "decides": "o"}
+{"family": "speech", "owner": "s13", "role": "owner", "file": "echo_sync/speech.py", "func": "r", "anchor": "n = 13", "decides": "p"}
+{"family": "speech", "owner": "s14", "role": "owner", "file": "echo_sync/speech.py", "func": "s", "anchor": "m = 14", "decides": "q"}
+{"family": "speech", "owner": "s15", "role": "owner", "file": "echo_sync/speech.py", "func": "t", "anchor": "l = 15", "decides": "r"}
+{"family": "media", "owner": "me1", "role": "owner", "file": "echo_sync/media.py", "func": "f", "anchor": "x = 1", "decides": "d"}
+{"family": "media", "owner": "me2", "role": "owner", "file": "echo_sync/media.py", "func": "g", "anchor": "y = 2", "decides": "e"}
+{"family": "media", "owner": "me3", "role": "owner", "file": "echo_sync/media.py", "func": "h", "anchor": "z = 3", "decides": "f"}
+{"family": "media", "owner": "me4", "role": "owner", "file": "echo_sync/media.py", "func": "i", "anchor": "w = 4", "decides": "g"}
+{"family": "media", "owner": "me5", "role": "owner", "file": "echo_sync/media.py", "func": "j", "anchor": "v = 5", "decides": "h"}
+{"family": "media", "owner": "me6", "role": "owner", "file": "echo_sync/media.py", "func": "k", "anchor": "u = 6", "decides": "i"}
+{"family": "media", "owner": "me7", "role": "owner", "file": "echo_sync/media.py", "func": "l", "anchor": "t = 7", "decides": "j"}
+{"family": "media", "owner": "me8", "role": "owner", "file": "echo_sync/media.py", "func": "m", "anchor": "s = 8", "decides": "k"}
+{"family": "media", "owner": "me9", "role": "owner", "file": "echo_sync/media.py", "func": "n", "anchor": "r = 9", "decides": "l"}
+{"family": "media", "owner": "me10", "role": "owner", "file": "echo_sync/media.py", "func": "o", "anchor": "q = 10", "decides": "m"}
+{"family": "media", "owner": "me11", "role": "owner", "file": "echo_sync/media.py", "func": "p", "anchor": "p = 11", "decides": "n"}
+{"family": "media", "owner": "me12", "role": "owner", "file": "echo_sync/media.py", "func": "q", "anchor": "o = 12", "decides": "o"}
+{"family": "media", "owner": "me13", "role": "owner", "file": "echo_sync/media.py", "func": "r", "anchor": "n = 13", "decides": "p"}
+{"family": "media", "owner": "me14", "role": "owner", "file": "echo_sync/media.py", "func": "s", "anchor": "m = 14", "decides": "q"}
+{"family": "media", "owner": "me15", "role": "owner", "file": "echo_sync/media.py", "func": "t", "anchor": "l = 15", "decides": "r"}
+{"family": "ledger", "owner": "l1", "role": "owner", "file": "echo_sync/ledger.py", "func": "f", "anchor": "x = 1", "decides": "d"}
+{"family": "ledger", "owner": "l2", "role": "owner", "file": "echo_sync/ledger.py", "func": "g", "anchor": "y = 2", "decides": "e"}
+{"family": "ledger", "owner": "l3", "role": "owner", "file": "echo_sync/ledger.py", "func": "h", "anchor": "z = 3", "decides": "f"}
+{"family": "ledger", "owner": "l4", "role": "owner", "file": "echo_sync/ledger.py", "func": "i", "anchor": "w = 4", "decides": "g"}
+{"family": "ledger", "owner": "l5", "role": "owner", "file": "echo_sync/ledger.py", "func": "j", "anchor": "v = 5", "decides": "h"}
+{"family": "ledger", "owner": "l6", "role": "owner", "file": "echo_sync/ledger.py", "func": "k", "anchor": "u = 6", "decides": "i"}
+{"family": "ledger", "owner": "l7", "role": "owner", "file": "echo_sync/ledger.py", "func": "l", "anchor": "t = 7", "decides": "j"}
+{"family": "ledger", "owner": "l8", "role": "owner", "file": "echo_sync/ledger.py", "func": "m", "anchor": "s = 8", "decides": "k"}
+{"family": "ledger", "owner": "l9", "role": "owner", "file": "echo_sync/ledger.py", "func": "n", "anchor": "r = 9", "decides": "l"}
+{"family": "ledger", "owner": "l10", "role": "owner", "file": "echo_sync/ledger.py", "func": "o", "anchor": "q = 10", "decides": "m"}
+{"family": "ledger", "owner": "l11", "role": "owner", "file": "echo_sync/ledger.py", "func": "p", "anchor": "p = 11", "decides": "n"}
+{"family": "ledger", "owner": "l12", "role": "owner", "file": "echo_sync/ledger.py", "func": "q", "anchor": "o = 12", "decides": "o"}
+{"family": "ledger", "owner": "l13", "role": "owner", "file": "echo_sync/ledger.py", "func": "r", "anchor": "n = 13", "decides": "p"}
+{"family": "ledger", "owner": "l14", "role": "owner", "file": "echo_sync/ledger.py", "func": "s", "anchor": "m = 14", "decides": "q"}
+{"family": "ledger", "owner": "l15", "role": "owner", "file": "echo_sync/ledger.py", "func": "t", "anchor": "l = 15", "decides": "r"}
