@@ -94,7 +94,7 @@ jobs:
                   # triage reverted - правку откатили в claude/one (координатор, бисект новых красных): строка снова открыта, это не отказ карточки
                   # откаченная карточка строку не покрывает при любом status (08.12: подача переписала cancelled/reverted U65, U35.1 в done/row_closed)
                   if d.get("triage") == "reverted": pass
-                  elif d.get("status") in ("deferred", "cancelled"): deadv[r] += 3 if d.get("outcome") == "trunk_red_twice" else 1
+                  elif d.get("status") in ("deferred", "cancelled"): deadv[r] += 3 if d.get("outcome") == "trunk_red_twice" or d.get("slots") == 3 else 1   # slots=3: провал после трёх независимых попыток k=3 (08.12) - сразу перепись теста
                   else: covered.add(r)
               m = re.fullmatch(r"ROW-(.+)\.v(\d+)", str(d.get("card_id", "")))
               if m: vmax[m.group(1)] = max(vmax[m.group(1)], int(m.group(2)))
@@ -164,8 +164,10 @@ jobs:
           elif [ -n "$GEN" ]; then echo "(dry) карточки по готовому тесту: $GEN"; fi
           # подача заново при свободных местах: расписание ghaw-submit-cards (cron 7,27,47) GitHub почти не запускает - 07.12 за сутки 3 запуска из 72,
           # станок стоял с 16:24 до 19:30 UTC при свободных машинах; autofeed будит задача ECHO_autofeed_kick, поэтому подачу зовёт он (она идемпотентна)
-          if [ -z "$GEN" ] && [ "${need:-0}" -gt 0 ] && [ "$DRY" != true ]; then
-            gh workflow run ghaw-submit-cards.yml --ref main -R "$GH_REPO" && echo "подача заново: свободных мест $need" || echo "подача заново не запущена"
+          # полный проход подачи - каждый цикл, не только при свободных местах: триаж проваленных карточек (deferred exhausted) делает только он;
+          # 08.12 при очереди 42 (need<0) проваленные k=3 карточки U21, fac-167 оставались ready - строка «покрыта», до переписи теста не доходила
+          if [ -z "$GEN" ] && [ "$DRY" != true ]; then
+            gh workflow run ghaw-submit-cards.yml --ref main -R "$GH_REPO" && echo "подача заново и триаж: свободных мест ${need:-0}" || echo "подача заново не запущена"
           fi
           # места считаются по ВСЕМ идущим и стоящим запускам репозитория: 07.12 10:20 двадцать писателей заняли все 20 машин,
           # исполнители, нарезчик и подача стояли в очереди, станок встал. Свободные машины берут сначала R&D, затем писатель тестов

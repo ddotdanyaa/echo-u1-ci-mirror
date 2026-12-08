@@ -186,7 +186,7 @@ jobs:
                  && [ "$(jq -r .mode /tmp/meta.json)" = none ]; then tri=no_test; fi   # без готового теста карточка в бой не идёт (31 % отказов воркера, замер 06.12)
             if [ -n "$tri" ]; then
               if [ "$DRY" = true ]; then echo "(dry) триаж $id: $tri"
-              else jq --arg r "$tri" '.status = "deferred" | .triage = $r' "$f" > /tmp/t.json && mv /tmp/t.json "$f"; echo "$id $tri" >> /tmp/triage.log; fi
+              else jq --arg r "$tri" '.status = "deferred" | .triage = $r | (if $r == "exhausted" then .slots = 3 else . end)' "$f" > /tmp/t.json && mv /tmp/t.json "$f"; echo "$id $tri" >> /tmp/triage.log; fi
               continue
             fi
             if grep -qxF "$id" /tmp/infra.txt 2>/dev/null && [ "$DRY" != true ]; then jq '.tries_infra = ((.tries_infra // 0) + 1)' "$f" > /tmp/t.json && mv /tmp/t.json "$f"; echo "$id infra_retry" >> /tmp/triage.log; fi
