@@ -2,21 +2,22 @@ import json
 import os
 from pathlib import Path
 
-
-def chain_report():
-    return "chain report: r5/I11.md"
+from .chain import has_verifiable_link
 
 
-def _has_verifiable_link(req):
-    if isinstance(req, dict):
-        return bool(req.get('verifiable')) or bool(req.get('correspondence'))
-    return bool(getattr(req, 'verifiable', None)) or bool(getattr(req, 'correspondence', None))
+def chain_report(reqs=None):
+    if reqs is None:
+        return "chain report: no verifiable link (no requirements checked)"
+    broken = [r.get('id', '') if isinstance(r, dict) else str(r) for r in reqs if not has_verifiable_link(r)]
+    if broken:
+        return "chain report: no verifiable link for " + ", ".join(broken)
+    return "chain report: all requirements have a verifiable link"
 
 
 def verify_correspondence(reqs):
     if not reqs:
         return True
-    return all(_has_verifiable_link(r) for r in reqs)
+    return all(has_verifiable_link(r) for r in reqs)
 
 
 def boost_priority_at_repeat(repeat):
