@@ -254,7 +254,8 @@ pre-agent-steps:
       done < /tmp/tw_items.txt
       wait
       while read -r r k rw; do [ -n "$k" ] || continue; echo "===== $r ($k) ====="; cat "/tmp/tw/$k/unit.log"; done < /tmp/tw_items.txt
-      grep -oE 'RateLimitError|ServiceUnavailableError|Timeout' "$T/litellm.log" 2>/dev/null | sort | uniq -c | sed 's/^/litellm-stat /'
+      # счёт вызовов - тот же, что у исполнителя (ghaw-echo-worker.md): ответы 200 OK и отказы по модели, для замера загрузки ключей (fac-185)
+      grep -oE 'acompletion\(model=[^)]+\)[^"]{0,16}|RateLimitError|ServiceUnavailableError|Timeout' "$T/litellm.log" 2>/dev/null | sort | uniq -c | sort -rn | head -14 | sed 's/^/litellm-stat /' || true
       pkill -f "litellm --config" || true
       # после wait - по очереди: ветка verify-<KEY> от исходного коммита, файл теста или учёт, коммит
       BASE=$(cat /tmp/tw_base.txt); : > /tmp/tw_pr.txt
