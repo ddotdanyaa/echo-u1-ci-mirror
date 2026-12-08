@@ -134,7 +134,7 @@ jobs:
         run: |
           echo "pytest=$T uploader=$U trunk_on=$TRUNK_ON"
           # pytest оборван пределом шага - junit нет; загрузчик без упавших тестов мог бы дать успех (класс fac-178): нет junit при красном pytest - осколок красный
-          if [ "$T" != success ] && ! ls out/junit-*.xml >/dev/null 2>&1; then echo "нет junit: pytest не дошёл до конца (предел шага или падение процесса)"; exit 1; fi
+          if [ "$T" != success ] && [ ! -f "out/junit-${{ matrix.shard }}.xml" ]; then echo "нет junit: pytest не дошёл до конца (предел шага или падение процесса)"; exit 1; fi
           if [ "$TRUNK_ON" = true ]; then [ "$U" = success ] || exit 1; else [ "$T" = success ] || exit 1; fi
   verdict:
     name: verdict
