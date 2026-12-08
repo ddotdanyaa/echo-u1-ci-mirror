@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-U168.v1",
- "source_row": "U168",
- "title": "U168: строка по готовому охранному тесту test_v_U168.py",
- "description": "Строка U168 целиком.\nИсточник: `BACKLOG_ECHO.md:1825`. ID: U168. Приоритет: P1. Порядок: 137.\n\nЭтап: Ж Codex чаты 15.11 (M7 пробы, M8)\nЗадача: Один проверяемый набор: измеритель, BRAIN_POLICY и профиль фиксируются вместе, опыт берёт тот же BRAIN, что и выпуск. exp_text_brain.py:22, exp_brain_commands.py:13 подключают 05_WORK/addon_dev (master): опыт не видит BRAIN ветки; правки scripts/ вне git не привязаны к SHA, результат «SHA eaee5d2» невоспроизводим\nЗакрывает: P1\nГотово, когда: [открыто — сверка 06.12 19:33: код] отпечатка и INVALID в claude/one нет; коммит 99d9cbc2 только в CLOUD_REPO; tools/brain_eval.py на вершине занят build_probe_text (835bf39c) — отпечаток класть в другой путь; rows_0612/U168.md — [открыто — сверка 06.12 13:05: работа] Проверить отпечаток (корень, BRAIN_POLICY, профиль), INVALID при подмене корня, добавить тест — новая (15.11, …\nСостояние: отчёт опыта пишет корень импорта, hash BRAIN_POLICY, checker_id, отпечаток кода измерителя; корень ≠ корню выпуска даёт INVALID, не PASS; тест: подмена корня даёт INVALID; новых ключей настроек нет\nколонка 6: CODEX_MORNING_AUDIT_20261105/00_MORNING_FINDINGS.md §3; E38, E48 · [sync17.11] внесено, ждёт облачного прогона: w5/I5 99d9cbc2: один отпечаток (версия набора вопросов + BRAIN_POLICY + хеш профиля) в каждом отчёте, not_worse отказывает при разном наборе; tests/test_i5_brain_eval.py (проверка инструмента, не звонок); r5/I5.md",
- "details": "Тест строки - готовый tests/verify/misc/test_v_U168.py (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
- "testStrategy": "pytest tests/verify/misc/test_v_U168.py - все тесты файла зелёные, пропусков 0",
- "affected_tests": [
-  "tests/verify/misc/test_v_U168.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 50,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-U168.v1",
+  "source_row": "U168",
+  "title": "U168: строка по готовому охранному тесту test_v_U168.py",
+  "description": "Строка U168 целиком.\nИсточник: `BACKLOG_ECHO.md:1825`. ID: U168. Приоритет: P1. Порядок: 137.\n\nЭтап: Ж Codex чаты 15.11 (M7 пробы, M8)\nЗадача: Один проверяемый набор: измеритель, BRAIN_POLICY и профиль фиксируются вместе, опыт берёт тот же BRAIN, что и выпуск. exp_text_brain.py:22, exp_brain_commands.py:13 подключают 05_WORK/addon_dev (master): опыт не видит BRAIN ветки; правки scripts/ вне git не привязаны к SHA, результат «SHA eaee5d2» невоспроизводим\nЗакрывает: P1\nГотово, когда: [открыто — сверка 06.12 19:33: код] отпечатка и INVALID в claude/one нет; коммит 99d9cbc2 только в CLOUD_REPO; tools/brain_eval.py на вершине занят build_probe_text (835bf39c) — отпечаток класть в другой путь; rows_0612/U168.md — [открыто — сверка 06.12 13:05: работа] Проверить отпечаток (корень, BRAIN_POLICY, профиль), INVALID при подмене корня, добавить тест — новая (15.11, …\nСостояние: отчёт опыта пишет корень импорта, hash BRAIN_POLICY, checker_id, отпечаток кода измерителя; корень ≠ корню выпуска даёт INVALID, не PASS; тест: подмена корня даёт INVALID; новых ключей настроек нет\nколонка 6: CODEX_MORNING_AUDIT_20261105/00_MORNING_FINDINGS.md §3; E38, E48 · [sync17.11] внесено, ждёт облачного прогона: w5/I5 99d9cbc2: один отпечаток (версия набора вопросов + BRAIN_POLICY + хеш профиля) в каждом отчёте, not_worse отказывает при разном наборе; tests/test_i5_brain_eval.py (проверка инструмента, не звонок); r5/I5.md",
+  "details": "Тест строки - готовый tests/verify/misc/test_v_U168.py (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+  "testStrategy": "pytest tests/verify/misc/test_v_U168.py - все тесты файла зелёные, пропусков 0",
+  "affected_tests": [
+    "tests/verify/misc/test_v_U168.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 50,
+  "rejected_sig": "",
+  "status": "done",
+  "outcome": "row_closed"
 }

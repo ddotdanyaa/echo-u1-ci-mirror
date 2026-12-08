@@ -18,7 +18,8 @@
   "target": "claude/one",
   "order": 5,
   "rejected_sig": "",
-  "status": "deferred",
+  "status": "done",
   "patch": "queue/patches/ROW-U167.v1.patch",
-  "triage": "exhausted"
+  "triage": "exhausted",
+  "outcome": "row_closed"
 }
