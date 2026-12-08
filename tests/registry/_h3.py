@@ -81,7 +81,9 @@ class Ear:
         elif op == 'peek': sink._early(uid, payload, early, 1)      # payload это номер пробы; early None: проба ничего не принесла
 
 
-async def settle(host, within=5.0):
+async def settle(host, within=60.0):
+    # within - страж зависания, не мера скорости: ожидание кончается, как только поток задания модели кончился. 5 с не хватало под нагрузкой trunk-ci (-n auto, 4 ядра):
+    # 08.12 прогон 48051087335 уронил оба теста tests/verify/kind_a/test_v_U94_1.py (локально 2 passed за 7 с) и остановил выкладку 9bfff78c.
     """Ждёт в НАСТОЯЩЕМ времени, при стоящих виртуальных часах, пока не кончатся потоки заданий модели. ``say``, ``cloud_answer`` и ``host.advance`` зовут его сами (стенд делает
     ``host.advance`` шагами по 0.1 с); звать вручную нужно только после ``host.cloud(...)`` или ``host.ws.push(...)``, перед тем как время двинется."""
     end = time.monotonic() + within
