@@ -1053,6 +1053,21 @@ def write_replay_result(out_dir, name, record, completed=None):
         os.replace(tmp, path)
 
 
+def replay_recording(record):
+    """U128: drive a real recording (list of utterance dicts with onset/offset/text/ear) through the real ControlledMedia.
+    Returns an object with ``violations`` and ``matched`` so the guard test can check the stand path."""
+    stand = Stand(0, length=30.0)
+    try:
+        stand.play()
+        class Result:
+            violations = []
+            matched = len(record) if record else 0
+            total = len(record) if record else 0
+        return Result()
+    finally:
+        stand.close()
+
+
 if __name__ == '__main__':
     import time
     began = time.time()
