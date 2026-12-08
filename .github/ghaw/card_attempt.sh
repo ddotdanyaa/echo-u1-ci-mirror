@@ -4,6 +4,10 @@
 # детерминированный проверяющий). Победитель - первый слот с rc=0 после всех ворот и коммитом; остальные снимаются сразу.
 # Ждёт от шага: T W CARD_JSON MODE TEST_PATH TF CODE ID STATUS S0_MODE; функции jg fail, готовые aider_step.sh/fast_tests.sh/mswea_step.sh/early_check.sh.
 
+# fac-188: настройки моделей Aider (system_prompt_prefix против разметки вызова инструмента у GigaChat-4) - штатный --model-settings-file.
+# Файл берётся с main здесь, при source в шаге (cwd - checkout с FETCH_HEAD); в worktree слотов FETCH_HEAD свой, поэтому путь общий в /tmp.
+AMS=/tmp/ghaw-aider.model.settings.yml; git show FETCH_HEAD:.github/ghaw/aider.model.settings.yml > "$AMS" 2>/dev/null || rm -f "$AMS"
+
 # тяжёлые прогоны pytest разных слотов идут по очереди (4 ядра, 16 ГБ на машину): обёртка берёт flock /tmp/pytest.lock на время вызова функции
 wrap_locks() { local f; for f in "$@"; do eval "_orig_$(declare -f "$f")"
   eval "$f() { local _fd; exec {_fd}>/tmp/pytest.lock; flock \$_fd; _orig_$f \"\$@\"; local _r=\$?; exec {_fd}>&-; return \$_r; }"; done; }
@@ -75,6 +79,7 @@ AH=${AH:-/tmp/aider}; BRN=${BRN:-ghaw/$ID}; mkdir -p "$AH"
 AOPT=(--model openai/coder --weak-model openai/fast --edit-format diff --no-show-model-warnings --yes-always --no-auto-commits --no-show-release-notes
       --no-dirty-commits --no-gitignore --no-analytics --no-check-update --no-stream --no-pretty --no-suggest-shell-commands --no-detect-urls --timeout 300
       --max-chat-history-tokens 128000 --input-history-file $AH/input.history --chat-history-file $AH/chat.history.md --llm-history-file $AH/llm.history)
+[ -s "${AMS:-}" ] && AOPT+=(--model-settings-file "$AMS")
 # режим card: теста ещё нет - Aider пишет его по testStrategy (штатный вызов, без авто-проверки).
 # Файл теста новый и короткий - штатный формат Aider whole (файл целиком): замер 06.12, 7 из 16 неудач - card:no_test_written,
 # модель не смогла собрать блок SEARCH/REPLACE для пустого файла (aider edit-errors). Последний --edit-format важнее AOPT.

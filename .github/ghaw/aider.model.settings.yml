@@ -1,0 +1,15 @@
+# fac-188: штатный файл настроек моделей Aider 0.86.2 (--model-settings-file; docs: aider/website/docs/config/adv-model-settings.md).
+# GigaChat-4 (группы coder и giga в .github/litellm/config.yaml) иногда отвечает своей разметкой вызова инструмента
+# (<｜DSML｜tool_calls><｜DSML｜invoke name="search_replace">...) вместо правки в формате Aider: Aider такой ответ не разбирает,
+# правки нет, карточка уходит в брак (замер утра 08.12: 8 прогонов, 20 таких ответов). Инструментов в запросе Aider нет -
+# system_prompt_prefix (поле ModelSettings) первым абзацем системного промпта говорит модели об этом, reminder: user повторяет
+# правила формата в последнем сообщении пользователя (штатный способ Aider держать формат). edit_format здесь не задаётся:
+# его выбирает вызов (--edit-format diff / whole / udiff в card_attempt.sh), текст промпта годится для любого.
+- name: openai/coder
+  reminder: user
+  examples_as_sys_msg: false
+  system_prompt_prefix: "Tools and function calls are NOT available in this session. Never emit tool-call markup of any kind (no <｜DSML｜tool_calls>, no invoke or parameter tags, no JSON tool calls). Write every file change only in the edit format described below."
+- name: openai/giga
+  reminder: user
+  examples_as_sys_msg: false
+  system_prompt_prefix: "Tools and function calls are NOT available in this session. Never emit tool-call markup of any kind (no <｜DSML｜tool_calls>, no invoke or parameter tags, no JSON tool calls). Write every file change only in the edit format described below."
