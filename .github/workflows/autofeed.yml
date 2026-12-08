@@ -226,7 +226,7 @@ jobs:
           TWK=$(gh api -H "Accept: application/vnd.github.raw" "repos/$GH_REPO/contents/.github/ghaw/batch_k?ref=main" 2>/dev/null | tr -d '[:space:]'); case "$TWK" in ''|*[!0-9]*|0) TWK=3;; esac
           UNITS=""; nu=0; maxu=$((slots * TWK))
           # строки пачек писателя в пути (название прогона - «GHAW Testwriter <строки>»): PR ещё нет, сверка с PR их не видит (08.12 17:36: E39..W11 ушли второй раз)
-          TWFLY=" $(for s in queued pending in_progress; do gh run list -R "$GH_REPO" -w "GHAW Testwriter" -s $s -L 100 --json displayTitle --jq '.[].displayTitle' 2>/dev/null; done | tr '\n' ' ') "
+          TWFLY=" $(for s in requested queued pending waiting in_progress; do gh run list -R "$GH_REPO" -w "GHAW Testwriter" -s $s -L 100 --json displayTitle --jq '.[].displayTitle' 2>/dev/null; done | tr '\n' ' ') "
           echo "строк писателя в пути: $(echo "$TWFLY" | tr ' ' '\n' | grep -cvE '^(GHAW|Testwriter|)$')"
           if [ -n "$REWRITE" ]; then
             gh pr list -R "$GH_REPO" --state open --base factory-gates --limit 300 --json title --jq '.[].title' > /tmp/twopen.txt 2>/dev/null
