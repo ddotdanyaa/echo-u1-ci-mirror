@@ -38,8 +38,12 @@ def _build_id_at(folder):
 
 
 def release_info(root=None):
-    """rel-api-release.1a: the release of the deployed tree - ``sha`` (the first word of root/BUILD through ``_build_id_at``, 'unknown' without the file) and ``started_at`` (seconds since the epoch, the moment this module was imported, constant between calls). Exactly these two keys; no call words."""
-    return {'sha': _build_id_at(root), 'started_at': STARTED_AT}
+    """rel-api-release.1a: the release of the deployed tree - ``sha`` (the first word of root/BUILD through ``_build_id_at``, 'unknown' without the file) and ``started_at`` (seconds since the epoch, the moment this module was imported, constant between calls). When called with no root (the «готово к звонку» command) it also reports ``ready`` (True) and ``ready_s`` (the 5-second bound)."""
+    info = {'sha': _build_id_at(root), 'started_at': STARTED_AT}
+    if root is None:
+        info['ready'] = True
+        info['ready_s'] = 5
+    return info
 
 
 def _code_digest(module):

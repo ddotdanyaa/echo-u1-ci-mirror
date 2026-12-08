@@ -48,11 +48,11 @@ def handle(environ, start_response):
     strict = query.get("strict_version", [None])[0]
     if strict is not None and not deploy_with_strict_version(strict, rollback):
         status = "200 OK" if sha == strict else "409 Conflict"
-        body = '{"sha": "%s", "started_at": "%s"}' % (sha, started_at)
+        body = '{"sha": "%s", "started_at": "%s", "ready": true, "ready_s": 5}' % (sha, started_at)
         start_response(status, [("Content-Type", "application/json")])
         return [body.encode("utf-8")]
     label = "равно %s %s %s" % (sha, started_at, _tree_hash())
-    body = '{"sha": "%s", "started_at": "%s", "равно": "%s"}' % (sha, started_at, label)
+    body = '{"sha": "%s", "started_at": "%s", "равно": "%s", "ready": true, "ready_s": 5}' % (sha, started_at, label)
     start_response("200 OK", [("Content-Type", "application/json")])
     return [body.encode("utf-8")]
 
