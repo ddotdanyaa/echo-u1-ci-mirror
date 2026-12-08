@@ -23,7 +23,7 @@ LIVE = {
     'material_pick': 'on', 'warm_start': 'on', 'quick_math': 'on', 'instant': 'on', 'repeat_rule': 'on', 'dictation': 'off', 'dictation_cycle': 'on', 'stumble_place': 'on', 'resume_word': 'on', 'instant_rank': 'on',
     'instant_rank2': 'on', 'two_witnesses': 'on', 'fast_private': 'off', 'stop_in_flight': 'on', 'gate_text': 'off', 
     'bank_rejoin': 'on', 'brain_short': 'off', 'ear_command_early': 'off', 'pcm_cache_mb': 800, 'pcm_record': 'on', 'pcm_record_calls': 200, 'pcm_record_mb': 8192, 'pcm_record_call_mb': 1200, 'facts_journal': 'on',
-    'v5_answer_gate': 'shadow', 'adopt_missing_words': 1, 'spare_helper': 'on', 'near_voice': 'off', 'voice_gain': 4.0, 'voice_presence': 3.0, 'open_overlap': 'on', 'echo_guard': False,
+    'v5_answer_gate': 'shadow', 'adopt_missing_words': 1, 'near_voice': 'off', 'voice_gain': 4.0, 'voice_presence': 3.0, 'open_overlap': 'on', 'echo_guard': False,
     'inline_repeat': False, 'max_auto_repeats': 3, 'record_mode': 'earned', 'local_onset': 'on', 'local_fallback': 'on', 'conversation_ledger': 'memory', 'recall_words': 'on', 'input_state': 'on',
     'lang_turn': 'shadow', 'repeat_cover': 0.8, 'attempt_extra_words': 3}
 # вариант: (вопрос в банке и порции, ответ, число словами, промах в номер, поправка, новый вопрос, строка банка нового номера); числа и слова придуманы, не из живых звонков

@@ -83,7 +83,6 @@ def test_3_a_question_in_the_tail_of_a_long_speech_is_asked_and_answered(tmp_pat
     assert out['spoken'][-1] == SECOND and not out['errors'], out
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason='реестр 2.03: известный остаток U47 - реплика о том, что подходит очередь говорить, остаётся вопросом по слову «что»')
 def test_4_a_remark_that_my_turn_to_speak_comes_is_no_question(tmp_path, monkeypatch, caplog):
     out = say(tmp_path, monkeypatch, caplog, 'Что ж, теперь моя очередь говорить', waiting=False, answer=None)
     assert out['judged'] and not any(kind == 'question' for kind, _ in out['judged']), out
