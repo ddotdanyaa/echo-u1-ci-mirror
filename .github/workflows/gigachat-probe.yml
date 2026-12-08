@@ -4,11 +4,12 @@ on:
   workflow_dispatch:
     inputs:
       limits: {description: 'замер типа предела: одновременные запросы, большие входы, частота', type: boolean, default: false}
+      tpm: {description: 'замер устойчивого потока токенов: оба ключа параллельно, вход ~40 тыс. токенов подряд 6 мин', type: boolean, default: false}
 permissions: {}
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 25
     environment: agents
     env:
       K1: ${{ secrets.GIGACHAT_API_KEY }}
@@ -54,4 +55,21 @@ jobs:
             done
             echo "  итог C: 200=$ok 429=$n429 прочие=$other за $((SECONDS-st)) c"
             sleep 61
+          done
+      - name: замер устойчивого потока токенов (fac-185, 08.12)
+        if: ${{ inputs.tpm }}
+        # 08.12 19:06-19:15 UTC: после 130 тыс. токенов за 20 с ключ 1 перестал отвечать (http=000 через 135 с, не 429);
+        # запросы Aider 57-180 тыс. токенов - предел, видимо, по токенам в минуту. Здесь: каждый ключ своим потоком подряд, вход ~40 тыс.
+        run: |
+          set +e
+          B=https://api.aistudio.giga.chat/v1
+          python3 -c 'import json;print(json.dumps({"model":"GigaChat-4-708B-A41B","max_tokens":8,"messages":[{"role":"user","content":" ".join("x%d = %d + y;" % (i, i) for i in range(3000)) + " Ответь одним словом: ок"}]}))' > /tmp/t.json
+          run() { local K=$1 N=$2 st=$SECONDS i=0
+            while [ $((SECONDS-st)) -lt 360 ]; do i=$((i+1))
+              r=$(curl -s -m 150 -o /tmp/r_$N -w "%{http_code} %{time_total}" "$B/chat/completions" -H "Authorization: Bearer $K" -H 'content-type: application/json' --data-binary @/tmp/t.json)
+              echo "$N $(date -u +%H:%M:%S) n=$i http=${r% *} t=${r#* } $(grep -oE '"prompt_tokens":[0-9]+' /tmp/r_$N) $(case ${r% *} in 200) ;; *) head -c 160 /tmp/r_$N | tr '\n' ' ';; esac)"
+            done > /tmp/tpm_$N.txt; }
+          run "$K1" k1 & run "$K2" k2 & wait
+          for N in k1 k2; do cat /tmp/tpm_$N.txt
+            awk -v N=$N '{split($2,a,":"); m=a[1]":"a[2]; h=$4; sub("http=","",h); tok=$6; sub(/.*:/,"",tok); n[m]++; if(h=="200"){ok[m]++; tk[m]+=tok}} END{for(m in n) printf "итог %s %s: запросов %d, 200 OK %d, токенов принято %d\n", N, m, n[m], ok[m], tk[m]}' /tmp/tpm_$N.txt | sort
           done
