@@ -44,7 +44,7 @@ card_main() {
   [ $prc -ne 0 ] || { echo "pre: тест карточки зелёный на базе - одна попытка (already_done)"; SLOT=0 AH=${AH:-/tmp/aider} BRN=ghaw/$ID card_attempt; return; }
   python3 -m pip install -q --disable-pip-version-check vulture > /dev/null 2>&1   # один раз до слотов: общий venv
   local S Wn BASE MAIN; MAIN=$(pwd); BASE=$(git rev-parse HEAD); declare -gA SLOT_PID SLOT_DESC
-  SLOT_DESC=([1]="Aider coder -> strong -> mini" [2]="mini-swe-agent сразу" [3]="Aider giga udiff")
+  SLOT_DESC=([1]="Aider coder -> strong -> mini" [2]="mini-swe-agent сразу" [3]="Aider coder udiff")
   for S in 1 2 3; do Wn=/tmp/ghaw-w$S; mkdir -p "$Wn"; cp -p "$W"/* "$Wn"/ 2>/dev/null; rm -f "$Wn/status"
     git worktree add -q --detach "/tmp/wt_$S" "$BASE" || { echo "slot$S: worktree не создан"; echo "failed" > "$Wn/status"; continue; }
     git ls-files -m -o --exclude-standard -z | xargs -0 -r cp --parents -t "/tmp/wt_$S"   # наложенные подсказкой тесты и файлы verify
@@ -152,10 +152,10 @@ if [ -z "$STATUS" ]; then
          echo "slot2: mini-swe-agent сразу, без Aider"; echo "Tokens: slot2 без Aider" > "$W/aider_all.log"
          mapfile -t TIMP < <(python3 -I "$W/test_imports.py" "${TF[@]}" 2>/dev/null); CODE=("${CODE0[@]}")
          for f in "${TIMP[@]}"; do f=${f//[[:cntrl:]]/}; [ -n "$f" ] || continue; case " ${CODE[*]} " in *" $f "*) ;; *) CODE+=("$f");; esac; done ;;
-      3) # попытка 3: Aider на группе giga (только GigaChat, без Gemma-хвоста coder), другой формат правки и карта репозитория
-         NO_MSWEA=1; FIRST_MODEL=giga; EXTRA=(--map-tokens 1024)
+      3) # попытка 3: Aider на coder (GigaChat order 1; группа giga на тех же ключах убрана 09.12), другой формат правки и карта репозитория
+         NO_MSWEA=1; FIRST_MODEL=coder; EXTRA=(--map-tokens 1024)
          for i in "${!AOPT[@]}"; do [ "${AOPT[i]}" = diff ] && AOPT[i]=udiff; done
-         echo "slot3: Aider giga, edit-format udiff, map-tokens 1024"; code_step ;;
+         echo "slot3: Aider coder, edit-format udiff, map-tokens 1024"; code_step ;;
       *) code_step ;;
     esac
     # запасной исполнитель: только режим patch и только когда Aider (coder + strong) не довёл тест до зелёного; дальше прежняя цепочка

@@ -3,6 +3,7 @@
 Замеры, на которых стоят пороги: GigaChat ~25 запросов/мин на ключ (все машины), ~10/мин на машину (адрес) по всем
 ключам, превышение = зависание машины 7-11 мин; Gemini - квота на проект и модель (прогон 48160959300: quotaId
 GenerateRequestsPerDayPerProjectPerModel-FreeTier и GenerateContentInputTokensPerModelPerMinute-FreeTier).
+09.12 проба 48184100369: rpm 3 на ключ x 3 ключа = 9 ответов/мин с машины 5 минут, вход ~333 КБ, своих 429 GigaChat 0.
 """
 import collections
 import pathlib
@@ -41,6 +42,11 @@ def _giga_rpm_per_key():
     for _, p in GIGA:
         s[_key_env(p)] += p["rpm"]
     return s
+
+
+def test_gigachat_keys_in_one_group():
+    # 09.12: вторая группа на тех же ключах (бывшая giga) складывала свои rpm с coder и выводила ключ за предел машины
+    assert {g for g, _ in GIGA} == {"coder"}, sorted({g for g, _ in GIGA})
 
 
 def test_gigachat_per_key_all_machines_within_account_limit():

@@ -47,7 +47,7 @@ client() {  # $1 имя клиента, $2 группа
   done
 }
 for i in $(seq 1 "${PROBE_CODER:-3}"); do client c$i coder & done
-if [ "${PROBE_GEMINI:-1}" = 1 ]; then client g1 gemma & client f1 gemini-flash-lite & client s1 strong & client p1 strong-pro & else client k1 giga & fi
+if [ "${PROBE_GEMINI:-1}" = 1 ]; then client g1 gemma & client f1 gemini-flash-lite & client s1 strong & client p1 strong-pro & fi
 wait   # прокси отвязан (disown), ждём только клиентов
 cat res_*.txt > all.txt 2>/dev/null
 echo "--- ответы клиентов (клиент группа t_с код время_с model-id api-base)"; cat all.txt

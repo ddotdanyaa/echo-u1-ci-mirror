@@ -11,7 +11,7 @@ on:
       words: {description: 'fac-185: повторов фразы в промпте (220 ~ 2 тыс. токенов, 3300 ~ 30 тыс.)', type: string, default: '220'}
       coder: {description: 'fac-185: клиентов группы coder', type: string, default: '3'}
       rpm: {description: 'fac-185: rpm развёртываний GigaChat в coder (пусто - как в config.yaml)', type: string, default: ''}
-      gemini: {description: 'fac-185: 1 - клиенты Gemini, 0 - только GigaChat (coder + giga)', type: string, default: '1'}
+      gemini: {description: 'fac-185: 1 - клиенты Gemini, 0 - только GigaChat (coder)', type: string, default: '1'}
 permissions:
   contents: read
 jobs:
