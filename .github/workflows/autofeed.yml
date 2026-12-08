@@ -221,35 +221,45 @@ jobs:
             done
           fi
           # писатель охранных тестов (ghaw-testwriter): строки из NEEDTEST пачкой на свободные места; сбой трубы строку не сжигает (триаж пишет только предметный отказ)
+          # fac-189: машина берёт пачку до K единиц (K - .github/ghaw/batch_k на main), единицы идут параллельно; одна группа из K = один запуск = одна машина из slots
           NEEDTEST=$(sed -n 's/^NEEDTEST=//p' /tmp/plan.txt)
           # перепись охранных тестов ESCALATE (улики мёртвых версий) - раньше новых строк: она возвращает в работу строки, уже прошедшие очередь
           REWRITE=$(sed -n 's/^REWRITE=//p' /tmp/plan.txt)
+          TWK=$(gh api -H "Accept: application/vnd.github.raw" "repos/$GH_REPO/contents/.github/ghaw/batch_k?ref=main" 2>/dev/null | tr -d '[:space:]'); case "$TWK" in ''|*[!0-9]*|0) TWK=3;; esac
+          UNITS=""; nu=0; maxu=$((slots * TWK))
           if [ -n "$REWRITE" ]; then
             gh pr list -R "$GH_REPO" --state open --base factory-gates --limit 300 --json title --jq '.[].title' > /tmp/twopen.txt 2>/dev/null
             for x in $REWRITE; do
-              [ "$slots" -gt 0 ] || { echo "перепись: свободных машин нет - ждёт"; break; }
-              r=${x%%=*}; a=${x#*=}
+              [ $nu -lt $maxu ] || { echo "перепись: свободных машин нет - ждёт"; break; }
+              r=${x%%=*}
               grep -qE "^verify-test: $r(:| |$)" /tmp/twopen.txt && continue
-              if [ "$DRY" = true ]; then echo "(dry) ghaw-testwriter row=$r rewrite=$a"; else gh workflow run ghaw-testwriter.lock.yml --ref main -R "$GH_REPO" -f row="$r" -f rewrite="$a" && echo "запущена перепись теста: $r ($a)"; fi
-              slots=$((slots - 1))
+              UNITS="$UNITS $x"; nu=$((nu+1))
             done
           fi
           if [ -n "$NEEDTEST" ]; then   # предел - свободные машины (slots); прежнее условие need>0 глушило писателя при любой очереди карточек
             twact=0; for s in queued in_progress; do twact=$((twact + $(cnt "GHAW Testwriter" $s))); done
-            echo "писателей в пути $twact, свободных машин после R&D $slots"
+            echo "писателей в пути $twact, свободных машин после R&D $slots, строк в пачке до $TWK"
             gh pr list -R "$GH_REPO" --state all --base factory-gates --limit 300 --json title --jq '.[].title' > /tmp/twprs.txt 2>/dev/null
             tot=$(gh run list -R "$GH_REPO" -w "GHAW Testwriter" -L 100 --json databaseId --jq length 2>/dev/null || echo 0)
             set -- $NEEDTEST; nn=$#; off=$(( tot % nn )); ROT=""; i=0
             for r in "$@"; do [ $i -ge $off ] && ROT="$ROT $r"; i=$((i+1)); done; i=0
             for r in "$@"; do [ $i -lt $off ] && ROT="$ROT $r"; i=$((i+1)); done
-            n=0
             for r in $ROT; do
-              [ $n -lt $slots ] || break
+              [ $nu -lt $maxu ] || break
               grep -qE "^verify-test: $r(:| |$)" /tmp/twprs.txt && continue   # уже есть PR писателя на эту строку (тест или триаж)
-              if [ "$DRY" = true ]; then echo "(dry) ghaw-testwriter row=$r"; else gh workflow run ghaw-testwriter.lock.yml --ref main -R "$GH_REPO" -f row="$r" && echo "запущен ghaw-testwriter: $r"; fi
-              n=$((n+1))
+              UNITS="$UNITS $r"; nu=$((nu+1))
             done
-            echo "писатель тестов: свободных мест $free, идут $twact, запущено $n из $slots"
+          fi
+          if [ -n "$UNITS" ]; then
+            set -- $UNITS; n=0; g=0
+            while [ $# -gt 0 ] && [ $slots -gt 0 ]; do
+              batch=""; c=0
+              while [ $# -gt 0 ] && [ $c -lt $TWK ]; do batch="$batch $1"; c=$((c+1)); shift; done
+              batch=${batch# }
+              if [ "$DRY" = true ]; then echo "(dry) ghaw-testwriter row=$batch"; else gh workflow run ghaw-testwriter.lock.yml --ref main -R "$GH_REPO" -f row="$batch" && echo "запущена пачка писателя: $batch"; fi
+              slots=$((slots - 1)); n=$((n + c)); g=$((g+1))
+            done
+            echo "писатель тестов: запущено единиц $n в $g пачках"
           fi
           # PR писателя уже проверен без модели до открытия (красный по assert): сливаем в factory-gates, затем нарезчик увидит тест
           if [ "$DRY" != true ]; then
