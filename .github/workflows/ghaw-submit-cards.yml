@@ -169,13 +169,23 @@ jobs:
           # и закрытые С1, С4, С6, Н2 сняли с боя карточки открытых строк Н1, Н4, Н6
           key = lambda r: re.sub(r"[^\w]+", "_", r[4:] if r.startswith("ROW-") else r).strip("_")
           closed = {key(r) for r in (m.group(1).split() if m else [])}
+          # fac-192: строка карточки - самый длинный префикс source_row по точкам, который есть в выгрузке (открытые «## ROW-…» + closed-rows):
+          # E59.1.1 без своей строки при закрытой E59.1 отсеивается, открытая строка E26.2.2.2 при закрытой E26 - своя задача и подаётся.
+          known = closed | {key(r) for r in re.findall(r"^## ROW-(\S+) ", src, re.M)}
+          def row_of(sr):
+              p = (sr[4:] if sr.startswith("ROW-") else sr).split(".")
+              return next((key(".".join(p[:i])) for i in range(len(p), 0, -1) if key(".".join(p[:i])) in known), None)
+          anc = 0
           for f in glob.glob("queue/cards/*.json"):
               try: d = json.load(open(f, encoding="utf-8"))
               except Exception: continue
               sr = d.get("source_row") or ""
-              if sr and key(sr) in closed: print(d.get("card_id", ""))
+              r = row_of(sr) if sr else None
+              if r in closed:
+                  print(d.get("card_id", "")); anc += r != key(sr)
+          open("/tmp/anc_closed.txt", "w").write(str(anc))
           PY
-          echo "карточек закрытых строк: $(grep -c . /tmp/closed_cards.txt)"
+          echo "карточек закрытых строк: $(grep -c . /tmp/closed_cards.txt) (из них без своей строки, предок закрыт: $(cat /tmp/anc_closed.txt))"
           ok=0; skip=0; bad=0
           : > /tmp/sel.tsv
           for f in queue/cards/*.json; do
