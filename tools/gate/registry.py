@@ -14,6 +14,8 @@ LINK = re.compile(r'\]\(([^)#\s]+)(?:#[^)]*)?\)')
 PATH = re.compile(r'`((?:[\w.-]+/)+[\w.-]+\.(?:py|md|json|jsonl|csv|ps1|txt|sh|diff|patch))`')
 DATE = re.compile(r'(?<!\d)(\d{2})\.(\d{2})(?:\.\d{2,4})?\s+(\d{2}):(\d{2})')
 ANY_PREFIX = re.compile(r'^[EW]')
+SNAPSHOT_BANNER = re.compile(r'СНИМОК.*не\s+очередь', re.IGNORECASE)
+REGISTRY_WORD = re.compile(r'реестр', re.IGNORECASE)
 
 
 def check_registry(path, root=None, strict_refs=('E', 'W')):
@@ -21,6 +23,9 @@ def check_registry(path, root=None, strict_refs=('E', 'W')):
     root = Path(root) if root else path.parent
     lines = path.read_text(encoding='utf-8').splitlines()
     defined, problems = {}, []
+    head = lines[:15]
+    if not any(SNAPSHOT_BANNER.search(l) for l in head) and any(REGISTRY_WORD.search(l) for l in head):
+        problems.append({'kind': 'no_snapshot_banner', 'what': str(path), 'line': 1})
     for n, line in enumerate(lines, 1):
         m = ROW.match(line)
         if m:
