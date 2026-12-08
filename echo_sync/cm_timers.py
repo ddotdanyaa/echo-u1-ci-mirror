@@ -11,6 +11,7 @@ class TimersMixin:
     def begin_call(self):
         """``_begin_call``; then M1-e2: the start of the conversation the memory counts from (``memory_began``, the engine's clock). ``call_began`` is decided by the age of the last
         portion spoken; the memory goes on with the conversation when the line came back within CONVERSATION_GAP_S of the last thing the ledger holds (said, answered, played)."""
+        self.call_open()
         try:return self._begin_call()
         finally:
             self._convo_ans=None      # U94.9: один список сброса — новый звонок начинает цепочку ответов ledger заново
