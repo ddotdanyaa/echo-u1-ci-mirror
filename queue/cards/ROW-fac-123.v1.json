@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-fac-123.v1",
+ "source_row": "fac-123",
+ "title": "fac-123: строка по готовому охранному тесту test_v_fac_123.py",
+ "description": "Строка fac-123 целиком.\nИсточник: `BACKLOG_ECHO.md:3035`. ID: fac-123. Приоритет: P1. Порядок: 136.\n\nФормулировка: v5 (04.12 19:46): factory_release остаётся — это поезд дня 1 (fac-129); factory_bisect не нужен; остальное — как ниже. Вывод старых скриптов и workflow (раздел 00.8). Перенос в C:\\agent-factory\\_retired_0412\\, не удаление: run_loop.sh, run_self_loop.sh, restart_loop.sh (включает платный ключ — самый опасный), builders\\run.py, chain.py, мелкие скрипты строителей, …\nОткуда: P1\nПриоритет и причина: [открыто — сверка 06.12 19:52: владелец] 6 из 7 старых workflow выключены; перенос run_loop.sh, restart_loop.sh, run_self_loop.sh и builders в _retired_0412 — решение владельца (перемещение файлов); rows_0612/fac-123.md — [открыто — сверка 06.12 17:40] вывод старого: _retired_0412 не создан, run_loop.sh, restart_loop.sh, builders\\ на месте; public-runner-smoke.yml всё ещё on …\nСостояние: —\nПриёмка: —\nСледующее действие: Число: 7 workflow; ≈2,5 ГБ старого (code\\<sha> 153 МБ, builders\\mirror 816 МБ, builders\\out 378 МБ, состояние echo\\ 1,2 ГБ) удаляется только отдельным «да» (00.13 №9)\nДоказательства: 12 классов: 1 (самописка рядом с готовым), 8 (restart_loop.sh включает платный ключ)\nколонка 8: координатор после «да»\nколонка 9: ⟦слова владельца⟧ (OWNER_WORDS.md:32979)",
+ "details": "Тест строки - готовый tests/verify/misc/test_v_fac_123.py (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+ "testStrategy": "pytest tests/verify/misc/test_v_fac_123.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/misc/test_v_fac_123.py"
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 50,
+ "rejected_sig": "",
+ "status": "ready"
+}
