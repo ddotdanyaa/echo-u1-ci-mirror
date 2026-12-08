@@ -115,7 +115,7 @@ def test_the_whole_repeat_moves_on_at_once_and_its_final_moves_nothing(call, hea
     rig = photosynthesis(call)
     utter(rig, heard, speech=1.8, turn='u2', final=heard + '.')
     rig.pump(1.0)
-    # integ-c17: the whole repeat (last word included) moves on; most of the portion without the last word is a stumble, helped from the word stopped at
+    # integ-c17: «свет падает» (another real word) was no step (w8-repeat); the owner's rule of 06.11 (4babaaf, ``most_said``): most of the portion said goes on
     assert rig.said() == [P1, P2], rig.said()
 
 

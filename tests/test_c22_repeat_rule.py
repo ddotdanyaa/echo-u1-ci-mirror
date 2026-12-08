@@ -16,14 +16,14 @@ def test_the_last_word_said_moves_on(heard):
 
 @pytest.mark.parametrize('heard', ['свет попадает на хлорофилл', 'свет попадает хлорофилл'], ids=['three_of_four', 'a_function_word_lost'])
 def test_most_of_the_portion_moves_on(heard):
-    assert verdict(heard, P) is None
+    assert verdict(heard, P) == 'next'
 
 
 @pytest.mark.parametrize('heard,portion', [('ее измеряют индексом', 'Её измеряют индексом потребительских цен.'), ('заявление подают в', 'Заявление подают в налоговую инспекцию.')],
                          ids=['pronoun_first', 'preposition_last'])
 def test_most_is_counted_in_words_as_people_count_them(heard, portion):
-    """Three words of five: no last word, no move on."""
-    assert verdict(heard, portion) is None
+    """Three words of five: «большая часть», whatever share of them the pronoun or the preposition is."""
+    assert verdict(heard, portion) == 'next'
 
 
 @pytest.mark.parametrize('heard', ['свет', 'свет попадает', 'свет попадает на'], ids=['one', 'half', 'half_and_a_preposition'])

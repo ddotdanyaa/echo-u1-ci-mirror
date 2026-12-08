@@ -39,15 +39,15 @@ def test_the_settings_are_off_but_the_stumble_reader_that_ran_before_and_the_hos
 
 
 # -- the rule -----------------------------------------------------------------------------------------------------------------------------
-@pytest.mark.parametrize('heard', ['листьях', 'в листьях', 'хлорофилл в листьях', 'свет попадает на хлорофилл в листьях'],
-                         ids=['last_word', 'last_two', 'last_three', 'whole'])
+@pytest.mark.parametrize('heard', ['листьях', 'в листьях', 'хлорофилл в листьях', 'свет попадает на хлорофилл', 'свет попадает на хлорофилл в листьях'],
+                         ids=['last_word', 'last_two', 'last_three', 'most', 'whole'])
 def test_the_last_word_or_most_of_the_portion_gives_the_next_one_at_once_and_once(call, heard):
     rig = walk(call, **RULE)
     assert after(rig, heard) == [P2]
 
 
-@pytest.mark.parametrize('heard,rest', [('свет', 'попадает на хлорофилл в листьях.'), ('свет попадает', 'на хлорофилл в листьях.'), ('свет попадает э-э', 'на хлорофилл в листьях.'), ('свет попадает на хлорофилл', 'в листьях.')],
-                         ids=['one_word', 'half', 'filler', 'most'])
+@pytest.mark.parametrize('heard,rest', [('свет', 'попадает на хлорофилл в листьях.'), ('свет попадает', 'на хлорофилл в листьях.'), ('свет попадает э-э', 'на хлорофилл в листьях.')],
+                         ids=['one_word', 'half', 'filler'])
 def test_a_stumble_goes_on_from_the_word_it_stopped_at(call, heard, rest):
     rig = walk(call, **RULE)
     assert after(rig, heard, wait=1.8) == [rest]
