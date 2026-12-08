@@ -11,11 +11,9 @@ name: autofeed
 on:
   schedule:
     - cron: '4,19,34,49 * * * *'   # страховка; основной запуск - конец прогона исполнителя (fac-191)
-  # fac-191: штатное событие workflow_run - машина освободилась, склад пополняется сразу, без ожидания тика cron (пачка K=3
-  # опустошает склад быстрее 15 мин). concurrency ниже без отмены: идёт один запуск, следующий ждёт, лишние ожидающие GitHub сливает в один.
-  workflow_run:
-    workflows: ["GHAW Echo Worker"]
-    types: [completed]
+  # fac-191: машина освободилась - склад пополняется сразу: задание kick-dispatcher исполнителя (ghaw-echo-worker.md) зовёт
+  # workflow_dispatch этого файла. workflow_run снят: от прогонов github-actions[bot] (GITHUB_TOKEN) GitHub событий не создаёт (08.12 14:30 UTC).
+  # concurrency ниже без отмены: идёт один запуск, следующий ждёт, лишние ожидающие GitHub заменяет сам.
   workflow_dispatch:
     inputs:
       dry_run: {description: 'только посчитать и показать, ничего не запускать', type: boolean, default: false}

@@ -231,6 +231,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: gh workflow run ghaw-toy-dispatcher.lock.yml --ref main
+      # fac-191: машина освободилась - автоподача пополняет склад сразу. workflow_run в autofeed не срабатывал: прогон исполнителя
+      # запускает github-actions[bot] (GITHUB_TOKEN), а GitHub не создаёт событий от таких прогонов (защита от рекурсии; замер 08.12 14:30 UTC);
+      # workflow_dispatch - штатное исключение. Лишние запуски схлопывает concurrency autofeed (один идёт, один ждёт).
+      - name: Kick autofeed (workflow_dispatch by GITHUB_TOKEN)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run autofeed.yml --ref main
 concurrency:
   group: "gh-aw-ghaw-echo-worker-${{ github.run_id }}"
   cancel-in-progress: false
