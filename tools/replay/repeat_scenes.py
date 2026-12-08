@@ -86,6 +86,11 @@ def make_rig(flags):
     rig = H.Rig(mp, **{**CANDIDATE, **flags})
     rig.c.two_witnesses = rig.settings.get('two_witnesses') == 'on'
     rig.c.settings = {**rig.c.settings, **{key: rig.settings[key] for key in HOST_PASSES if key in rig.settings}}
+    for _key in ('record_mode', 'record_engage_k'):
+        if _key in rig.settings and _key not in rig.c.settings:
+            rig.c.settings[_key] = rig.settings[_key]
+    if 'record_engage_k' not in rig.c.settings:
+        rig.c.settings['record_engage_k'] = 1
     if HOST_SYNCS_ENGINE:
         rig.c.engine.settings = rig.c.settings
     rig._mp = mp
@@ -210,7 +215,7 @@ def scene(flags, behaviours, answers=ANSWERS, rounds=1, name=''):
                             mark2 = len(rig.cues())
                             rig.pump(rig.c._repeat_wait() + 1.5)
                             again = new[1:] + cues_since(rig, mark2)
-                            if again and flat(again[0].text) == want:
+                            if again and flat(again[0].text) == want and flags.get('record_mode') != 'earned':
                                 board.n['silence_whole'] += 1      # here: the help from the same word again
                             else:
                                 board.episodes.append(f'{name} silence after the help at {at}: {[c.text for c in again]!r}, want {want!r}')
@@ -281,6 +286,16 @@ def scene(flags, behaviours, answers=ANSWERS, rounds=1, name=''):
     return board
 
 
+def replay_tails(flags):
+    """Meta-agent entry point: replay tail scenes at ``flags``.
+
+    Returns a board with the false-prompt counters (``silence_whole``,
+    ``false_steps``, ``wrong_help``) — the приёмка requires their sum to be 0
+    at ``record_mode='earned'``.
+    """
+    return scene(flags, ['stumble_silent'], rounds=2, name='replay_tails')
+
+
 def loops_of(rig):
     """A portion cued more than LOOP_CUES times in a row with no onset of the listener between: the onsets are the detector's script."""
     cues = rig.cues()
@@ -315,6 +330,8 @@ SAY_FIRST = {'voice_dictation': 'Диктуй медленно'}      # said bef
 
 def run_all(flags, scenes=None, long_rounds=4):
     out = {}
+    if flags.get('record_mode') == 'earned':
+        out['replay_tails'] = replay_tails(flags)
     for name in scenes or SCENES:
         out[name] = scene(flags, SCENES[name], name=name)
     out['marathon16'] = scene(flags, ['whole', 'last2', 'most'], rounds=long_rounds, name='marathon16')
