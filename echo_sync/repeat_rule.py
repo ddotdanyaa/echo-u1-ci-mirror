@@ -1,7 +1,7 @@
 """c22-repeat: the owner's rule of repeats (setting ``repeat_rule``) and dictation (setting ``dictation``). Pure: no clock, no I/O.
 
 The rule (the owner, c22-repeat): the system follows how far the owner got repeating the cue.
-  1. the last word of the portion said (whatever came before it, the words of the portion or nothing): the next portion at once;
+  1. the last word of the portion said (whatever came before it, the words of the portion or nothing), or most of the portion (more than half of what it says): the next portion at once;
   2. a stumble: on from the word they stopped at, not from the start (``ControlledMedia._started``, ``stumble_place``: the controller's own readers);
   3. silence, nothing said: the portion again from its start (the controller's silence timer; its bound is ``repeat_cap``: ``max_auto_repeats``, or ``cycle_max_repeats`` while the owner is dictating in the cycle).
 ``verdict`` reads 1; 2 and 3 stay the controller's. A wrong number or «не» is never said past: such a try is no verdict (the controller's own rules then).
@@ -15,6 +15,7 @@ from .stumble_place import ASKING, NEGATION
 
 CROSS_SCRIPT = False        # U19-S6: the profile's ``cross_script`` ("on" only; shadow = off here); on: a word of the ear in the other script that sounds like a word of the portion is that word. Off = as before
 
+MOST = 0.5                  # more than this share of what the portion says is «большая часть»
 FOREIGN_WORDS = 1           # words of its own a try that ends the portion may carry («ну», a word the ear misheard)
 LAST_LETTERS = 3            # a last word said alone is a word, not a sound: three letters at least (a number always)
 DICTATION_START_SECONDS = 4.0      # a stop inside the portion while dictating: help after this (TEMPO_START_SECONDS otherwise): it may be the pen
@@ -149,6 +150,14 @@ def dictation_command(text):
     return None
 
 
+def _share(heard, portion):
+    try:
+        from .fast_text import said_share
+        return said_share(heard, portion)
+    except Exception:          # noqa: BLE001 - not sure: no verdict
+        return None
+
+
 def verdict(heard, portion):
     """'next' when ``heard`` (the fillers told off by the caller) moves on by the rule: it ends on the portion's last word, or says most of it. Else None (a stumble, other speech, a wrong
     number or «не»: the controller's own rules)."""
@@ -181,6 +190,11 @@ def verdict(heard, portion):
         last_is_number = bool(own) and str(own[-1]).startswith('#')
         if keys[-1] == own[-1] and len(foreign) <= FOREIGN_WORDS and (last_is_number or last.kind == 'n' or len(last.surface) >= LAST_LETTERS or len(keys) > 1):
             return 'next'
+        share = _share(' '.join(words), str(portion))
+        if share is not None and share > MOST and len(set(keys) & set(own)) >= 2:
+            return 'next'
+        if not foreign and _in_order(keys, own) / len(own) > MOST and _in_order(keys, own) >= 2:
+            return 'next'           # more than half of its words, in order, as people count them («её измеряют индексом» of five)
         return None
     except ImportError:
         return None
@@ -198,6 +212,16 @@ def _garbled(heard, written):
         return False
     from rapidfuzz.distance import Levenshtein
     return Levenshtein.distance(a, b) <= 1
+
+
+def _in_order(keys, own):
+    """How many words of the portion ``keys`` says in its order."""
+    at, n = 0, 0
+    for key in keys:
+        if key in own[at:]:
+            at = own.index(key, at) + 1
+            n += 1
+    return n
 
 
 def record_on(record_mode):
