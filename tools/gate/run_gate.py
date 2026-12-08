@@ -20,6 +20,8 @@ def summarize(text):
     counts = {k: 0 for k in KEYS}
     for n, k in re.findall(r'(\d+) (passed|failed|errors?|skipped|xfailed|xpassed|deselected)', tail[-1] if tail else ''):
         counts['error' if k.startswith('error') else k] = int(n)
+    ran = any(counts[k] > 0 for k in KEYS) and 'no tests ran' not in (tail[-1] if tail else '')
+    counts['runnable'] = ran
     return counts
 
 
