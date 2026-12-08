@@ -25,3 +25,11 @@ def test_pattern_takes_collection_errors_and_skips_log_lines():
     assert rx.match("ERROR tests/test_c24_ext_why.py")
     assert not rx.match("ERROR    asyncio:base_events.py:1833 Task was destroyed but it is pending!")
     assert not rx.match("ERROR    echo-sync:helper_bridge.py:88 echo-sync helper write failure reason=helper_queue_full")
+
+
+def test_gates_run_last_after_every_model_repair_round():
+    # 08.12 ROW-U252.v1 (PR 789): круг исправления fast_check позвал Aider после «ворота правки: пройдены», Aider ослабил тест карточки
+    text = (ROOT / "card_attempt.sh").read_text(encoding="utf-8")
+    final = text.rindex("{ stub_check && diff_gate_check; }")
+    for repair in ("keep_green_check", "mswea_after_gates", "fast_check"):
+        assert text.rindex(repair) < final, repair

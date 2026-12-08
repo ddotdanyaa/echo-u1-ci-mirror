@@ -193,6 +193,10 @@ if [ -z "$STATUS" ]; then
     [ $rc -eq 0 ] && fast_check
     [ $rc -eq 0 ] && keep_green_check   # keep_green: соседние тесты прошлой попытки остаются зелёными (aider_step.sh)
     [ $RC_CARD -eq 0 ] && [ $rc -ne 0 ] && [ "$MODE" = patch ] && [ -z "${NO_MSWEA:-}" ] && { source "$W/mswea_step.sh"; mswea_after_gates; }   # ворота не пройдены - ступень mini
+    # ворота - последним шагом перед коммитом: круги исправления (fast_check, keep_green_check, stub_check, ступень mini) зовут модель уже после
+    # ворот, а Aider с --yes сам добавляет в чат файл «только для чтения» и правит его (08.12 ROW-U252.v1, PR 789: тест карточки ослаблен
+    # 3000 -> 22000 мс в круге fast_check после «ворота правки: пройдены»). diff_gate_check возвращает файлы verify из factory-gates и гонит тест заново.
+    [ $rc -eq 0 ] && { stub_check && diff_gate_check; }
     # файлы вне allowed-files (safe-outputs отклоняет весь PR: аудит 06.12 - 3 из 9 готовых правок потеряны) - вернуть до коммита;
     # маски те же, что в safe-outputs.create-pull-request.allowed-files выше
     if [ $rc -eq 0 ]; then
