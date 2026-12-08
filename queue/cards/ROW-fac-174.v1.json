@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-fac-174.v1",
+ "source_row": "fac-174",
+ "title": "fac-174: строка по готовому охранному тесту test_v_fac_174.py",
+ "description": "Строка fac-174 целиком.\nИсточник: `BACKLOG_ECHO.md:3085`. ID: fac-174. Приоритет: P0. Порядок: 170.\n\nФормулировка: PR Fix и CI Doctor (githubnext/agentics) на бесплатных ключах: движок агента через штатный engine.env gh-aw на GigaChat AI Studio (api.aistudio.giga.chat/v1, формат OpenAI) или LiteLLM-мост /v1/responses (Pi/Codex ходят только Responses API; Copilot BYOK — completions). Сейчас PR Fix отключён с 06.12 (Gemini: суточный предел 20), красный PR Trunk закрывается и карточка …\nОткуда: владелец 07.12 09:55 (OWNER_WORDS.md: ⟦слова владельца⟧)\nПриоритет и причина: P0\nСостояние: [открыто — новая 07.12, аудит координатора: не сделано]\nПриёмка: —\nСледующее действие: —",
+ "details": "Тест строки - готовый tests/verify/route/test_v_fac_174.py (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+ "testStrategy": "pytest tests/verify/route/test_v_fac_174.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/route/test_v_fac_174.py"
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 50,
+ "rejected_sig": "",
+ "status": "ready"
+}
