@@ -135,7 +135,7 @@ pre-agent-steps:
       python3 -m venv "$T/vl"; python3 -m venv "$T/vm"; python3 -m venv "$T/vp"
       "$T/vl/bin/pip" install -q --disable-pip-version-check "litellm[proxy]==1.112.2" & p1=$!
       "$T/vm/bin/pip" install -q --disable-pip-version-check "mini-swe-agent==2.4.6" & p3=$!
-      # pytest и pytest-timeout - только из требований продукта (одна правда; свой закреп 2.3.1 против 2.4.0 продукта ронял установку)
+      # pytest и pytest-timeout - из требований продукта
       "$T/vp/bin/pip" install -q --disable-pip-version-check -r one/.echo/requirements.txt > "$W/pipp.txt" 2>&1 & p4=$!
       wait $p1 && wait $p3 && wait $p4 || { tail -n 5 "$W/pipp.txt"; echo "сбой трубы: установка пакетов не прошла - строки не сожжены"; exit 1; }
       git show FETCH_HEAD:.github/litellm/keys_filter.py > "$W/keys_filter.py"; "$T/vl/bin/python" -I "$W/keys_filter.py" "$W/litellm.yaml" || { echo "сбой трубы: конфиг ключей LiteLLM"; exit 1; }
@@ -207,7 +207,7 @@ pre-agent-steps:
           echo "Тест гонит НАСТОЯЩИЙ ControlledMedia или хост через те фикстуры и помощники (rig call и подобные), проверяет ПОВЕДЕНИЕ из приёмки строки (что звонок сказал или сделал), а не наличие строки кода и не текст исходника."
           echo "Тест обязан быть КРАСНЫМ на текущем коде и падать на assert поведения (AssertionError), а не на ImportError, NameError, AttributeError, TypeError или отсутствующей фикстуре. Не используй skip, xfail, importorskip."
           echo "Импортируй только то, что есть в дереве (проверь python -c 'import ...'). Других файлов не создавай и не меняй. Запусти свой тест: python -m pytest -x -q <файл> и убедись, что он падает на assert по смыслу приёмки."
-          # база плохих тестов (разбор 123 ночных провалов 08.12): невыполнимые требования - главная причина брака исполнителя
+          # база плохих тестов (123 ночных провала 08.12)
           echo "Тест потом сделает зелёным дешёвая модель правкой ТОЛЬКО файлов echo_sync/ и tools/ (и данных cloud_context/bank/*.json|txt). Поэтому тест НЕ требует файлов в scripts/, nodes/, artifacts/, cloud_context/reports/, .github/, в корне репозитория, отчётов .md, веток git, бэклога и workflow - такие тесты невыполнимы."
           echo "Проверяй поведение через существующие входы продукта (фикстуры кита, ControlledMedia, хост), а не наличие нового метода или атрибута с придуманным именем. Одно поведение приёмки - один тест; точный текст длинной фразы проверяй, только если приёмка задаёт его дословно; не требуй сразу десятки сценариев с порогом процента."
           if [ -s "$U/old_test.py" ]; then
@@ -222,7 +222,7 @@ pre-agent-steps:
             -c agent.step_limit=120 -c agent.cost_limit=0 -c model.cost_tracking=ignore_errors -y --exit-immediately -o "$U/traj.json" \
             --model-class litellm_textbased -m openai/coder -c model.model_kwargs.custom_llm_provider=openai \
             -c model.model_kwargs.api_base=http://127.0.0.1:4000/v1 -c model.model_kwargs.drop_params=true -c model.model_kwargs.timeout=300 \
-            -t "$(cat "$1")" > "$U/mini.log" 2>&1); echo "mini rc=$?"; tail -n 4 "$U/mini.log"
+            -t "$(cat "$1")" > "$U/mini.log" 2>&1); local rc=$?; echo "mini rc=$rc"; tail -n 4 "$U/mini.log"; return $rc
         }
         local VERDICT='{"ok":false,"reason":"not_run"}' ATT=0 INFRA=0 STAT
         cp "$U/task.txt" "$U/task_cur.txt"
@@ -232,13 +232,13 @@ pre-agent-steps:
           if [ $REM -lt 300 ]; then echo "срок пачки: осталось $REM c - новых попыток нет"; [ $ATT -gt 0 ] || INFRA=1; break; fi
           MT=$(( REM - 120 )); [ $MT -le 1800 ] || MT=1800
           ATT=$((ATT+1)); echo "== попытка $ATT (срок mini $MT c)"
-          run_mini "$U/task_cur.txt" $MT
-          STAT=$(grep -cE 'RateLimitError|ServiceUnavailableError|Timeout|APIConnectionError' "$T/litellm.log" 2>/dev/null)
+          run_mini "$U/task_cur.txt" $MT; MRC=$?
+          STAT=$(grep -cE 'RateLimitError|ServiceUnavailableError|InternalServerError|Timeout|APIConnectionError' "$T/litellm.log" 2>/dev/null)
           VERDICT=$("$T/vp/bin/python" -I "$W/check.py" "$KEY" "$U/one" 2>/dev/null || echo '{"ok":false,"reason":"checker_crash"}')
           echo "проверка: $VERDICT" | cut -c1-600
           python3 -I -c 'import json,sys;sys.exit(0 if json.loads(sys.argv[1])["ok"] else 1)' "$VERDICT" && break
-          # сбой трубы (429, тайм-аут) и файла нет - строка не сжигается (счёт по общему журналу litellm: осознанно консервативно)
-          if [ "${STAT:-0}" -gt 0 ] && python3 -I -c 'import json,sys;sys.exit(0 if json.loads(sys.argv[1])["reason"]=="no_file" else 1)' "$VERDICT"; then INFRA=1; echo "сбой трубы: litellm-ошибок $STAT, файла нет"; break; fi
+          # сбой трубы не сжигает строку: ошибки litellm и нет файла, или mini снят сроком (rc 124) с нетронутым тестом (08.12: 72 из 72)
+          if [ "${STAT:-0}" -gt 0 ] && python3 -I -c 'import json,sys;r=json.loads(sys.argv[1])["reason"];sys.exit(0 if r=="no_file" or (r=="unchanged" and sys.argv[2]=="124") else 1)' "$VERDICT" "$MRC"; then INFRA=1; echo "сбой трубы: litellm-ошибок $STAT, mini rc $MRC"; break; fi
           { cat "$U/task.txt"; echo; echo "Прошлая попытка отклонена проверкой: $(python3 -I -c 'import json,sys;d=json.loads(sys.argv[1]);print(d["reason"])' "$VERDICT")."
             python3 -I -c 'import json,sys;print(json.loads(sys.argv[1]).get("detail",""))' "$VERDICT"
             echo "Исправь файл tests/verify/<кат>/test_v_$KEY.py (или создай его, если его нет) и снова проверь: он должен падать на assert поведения. Других файлов не меняй."; } > "$U/task_cur.txt"
@@ -255,7 +255,7 @@ pre-agent-steps:
       done < /tmp/tw_items.txt
       wait $UNITS   # только единицы, не прокси (как f8f939e8)
       while read -r r k rw; do [ -n "$k" ] || continue; echo "===== $r ($k) ====="; cat "/tmp/tw/$k/unit.log"; done < /tmp/tw_items.txt
-      # счёт вызовов - тот же, что у исполнителя (ghaw-echo-worker.md): ответы 200 OK и отказы по модели, для замера загрузки ключей (fac-185)
+      # счёт вызовов как у исполнителя (fac-185)
       grep -oE 'acompletion\(model=[^)]+\)[^"]{0,9}(200 OK|Exception( litellm\.[A-Za-z]+)?)|RateLimitError|ServiceUnavailableError|Timeout' "$T/litellm.log" 2>/dev/null | sort | uniq -c | sort -rn | head -14 | sed 's/^/litellm-stat /' || true
       grep -aoE '[0-9:]{8} - LiteLLM Router.{0,90}GigaChat[^)]*\).{0,9}(200 OK|Exception)' "$T/litellm.log" 2>/dev/null | sed -E 's/^(.....).* /\1 /' | sort | uniq -c | sed 's/^/litellm-min /' || true   # ответы GigaChat по минутам UTC (fac-185)
       pkill -f "litellm --config" || true
@@ -274,11 +274,11 @@ pre-agent-steps:
           F=$(python3 -I -c 'import json,sys;print(json.loads(sys.argv[1])["file"])' "$VERDICT")
           mkdir -p "verify/$(dirname "$F")"; cp "$U/one/$F" "verify/$F"
           mkdir -p intake/testwriter
-          # перепись: учёт в intake/testwriter/<KEY>.rw.json - автоподача считает мёртвые версии карточек заново только после удачной переписи
+          # перепись: учёт в intake/testwriter/<KEY>.rw.json (автоподача считает версии заново после удачной)
           [ -n "$REWRITE" ] && python3 -I -c 'import json,sys;json.dump({"row":sys.argv[1],"n":int(sys.argv[2].split(":")[0]),"after_v":int(sys.argv[2].split(":")[1]),"ok":True},open("intake/testwriter/"+sys.argv[3]+".rw.json","w",encoding="utf-8"),ensure_ascii=False)' "$ROW_ID" "$REWRITE" "$KEY" && git add "intake/testwriter/$KEY.rw.json"
           git add "verify/$F" && git commit -q -m "verify: test_v_$KEY.py (писатель на claude/one $(cut -c1-19 /tmp/tw_sha.txt | cut -d= -f2), красный по assert${REWRITE:+, перепись $REWRITE})" && MODE=test
         elif [ -n "$REWRITE" ] && [ $INFRA = 0 ]; then
-          # неудачная перепись тоже считается (не больше 2 переписей на строку), старый тест остаётся, строка ждёт следующей переписи или координатора
+          # неудачная перепись считается (до 2 на строку), старый тест остаётся
           mkdir -p intake/testwriter
           python3 -I -c 'import json,sys;json.dump({"row":sys.argv[1],"n":int(sys.argv[2].split(":")[0]),"after_v":int(sys.argv[2].split(":")[1]),"ok":False,"reason":sys.argv[4]},open("intake/testwriter/"+sys.argv[3]+".rw.json","w",encoding="utf-8"),ensure_ascii=False)' "$ROW_ID" "$REWRITE" "$KEY" "$REASON"
           git add "intake/testwriter/$KEY.rw.json" && git commit -q -m "verify: перепись $ROW_ID не удалась ($REASON)" && MODE=triage
