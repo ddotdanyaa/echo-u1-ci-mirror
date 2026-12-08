@@ -16,7 +16,7 @@
   "target": "claude/one",
   "order": 3,
   "rejected_sig": "",
-  "status": "deferred",
+  "status": "done",
   "keep_green": [
     "tests/test_cl2_notes.py",
     "tests/test_cl2_settings.py",
@@ -30,5 +30,6 @@
       "how": "снять marks=xf(...) с параметров amount_time/place_who/why_how у test_target_reconnect_note_names_the_open_part: после правки они проходят, strict xfail иначе краснит"
     }
   ],
-  "triage": "exhausted"
+  "triage": "exhausted",
+  "outcome": "row_closed"
 }
