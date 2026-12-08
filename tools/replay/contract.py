@@ -10,7 +10,7 @@ import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from tools.harvest import manifest, words
+from tools.harvest import manifest, words, read, checks
 
 BORDER = 'controller bound only'
 
@@ -141,4 +141,20 @@ def verifier_hash(*paths):
 def corpus(folder=None):
     """The one manifest every acceptance cites: the journals, the hash of the set and of this verifier."""
     got = manifest(folder) if folder else manifest()
-    return dict(got, verifier_sha256=verifier_hash(__file__))
+    got = dict(got, verifier_sha256=verifier_hash(__file__))
+    if folder:
+        journals = {}
+        for jid in got.get('ids', []):
+            path = str(Path(folder) / (jid + '.jsonl'))
+            try:
+                rows = read(path)
+                c = checks(rows)
+                journals[jid] = {
+                    'repeats': c.get('repeats', 0),
+                    'back': c.get('back', 0),
+                    'longest_stop': c.get('longest_stop', 0),
+                }
+            except Exception:
+                journals[jid] = {'repeats': 0, 'back': 0, 'longest_stop': 0}
+        got['journals'] = journals
+    return got
