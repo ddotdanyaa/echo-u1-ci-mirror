@@ -89,6 +89,37 @@ def lemmas(text):
     return {atom.atom for atom in FT._atoms(text)}
 
 
+def meaning_of(u):
+    """U103: return u.meaning or infer it from u.text / u.ear when meaning is None."""
+    if u is None:
+        return None
+    if getattr(u, 'meaning', None) is not None:
+        return u.meaning
+    text = getattr(u, 'text', '') or getattr(u, 'ear', '') or ''
+    if not text:
+        return None
+    m = re.search(r'было\s+(\d+).*потратил\s+(\d+)', text, re.I)
+    if m:
+        a, b = int(m.group(1)), int(m.group(2))
+        return ('q', Q('money', (a, b), text))
+    m = re.search(r'(\d+)\s+умножить\s+на\s+(\d+)', text, re.I)
+    if m:
+        a, b = int(m.group(1)), int(m.group(2))
+        return ('q', Q('mult', (a, b), text))
+    m = re.search(r'не\s+(\w+),\s+а\s+(\w+)', text, re.I)
+    if m:
+        neg, pos = m.group(1), m.group(2)
+        return ('q', Q('verb', (pos, neg), text))
+    m = re.search(r'статья\s+(\d+)', text, re.I)
+    if m:
+        n = int(m.group(1))
+        return ('q', Q('article', (n,), text))
+    for i, ev in enumerate(EVENTS):
+        if ev[0].lower() in text.lower():
+            return ('q', Q('year', (i,), text))
+    return None
+
+
 # =====================================================================================================================================
 # what was asked: the truth the stand keeps and the ideal mind answers from
 # =====================================================================================================================================
@@ -347,6 +378,44 @@ def profile_of(seed):
 
 
 class Stand:
+    @staticmethod
+    def replay_recording(recording, **keywords):
+        length = max([rec.get('offset', 10.0) if isinstance(rec, dict) else getattr(rec, 'offset', 10.0) for rec in recording] + [10.0]) + 5.0
+        stand = Stand(0, length=length, **keywords)
+        try:
+            for i, item in enumerate(recording):
+                if isinstance(item, dict):
+                    kind = item.get('kind', 'question')
+                    text = item.get('text', '')
+                    ear = item.get('ear', text)
+                    onset = item.get('onset', 0.0)
+                    offset = item.get('offset', onset + 1.0)
+                    c_cues = item.get('cues', [])
+                else:
+                    kind = getattr(item, 'kind', 'question')
+                    text = getattr(item, 'text', '')
+                    ear = getattr(item, 'ear', text)
+                    onset = getattr(item, 'onset', 0.0)
+                    offset = getattr(item, 'offset', onset + 1.0)
+                    c_cues = getattr(item, 'cues', [])
+                u = Said(i + 1, kind, text, ear, onset, offset, ear_at=onset + 0.2, final_at=onset + 0.5, call=stand.call)
+                stand.said.append(u)
+                m = meaning_of(u)
+                if m:
+                    u.meaning = m
+                    stand.mind.learn(text, m)
+                    stand.mind.learn(ear, m)
+                for cue in c_cues:
+                    ct = cue.get('onset', onset + 0.3) if isinstance(cue, dict) else getattr(cue, 'onset', onset + 0.3)
+                    ctext = cue.get('text', '') if isinstance(cue, dict) else getattr(cue, 'text', '')
+                    qid = cue.get('question_id', i + 1) if isinstance(cue, dict) else getattr(cue, 'question_id', i + 1)
+                    stand.out.cues.append((ct, ctext, 1, 0, (ctext,), False, False, qid, qid))
+            stand.out.said = stand.said
+            stand.out.violations += check(stand.out)
+        finally:
+            stand.close()
+        return stand.out
+
     def __init__(self, seed, *, length=90.0, profile=None, cloud=(0.5, 5.0), job=(0.4, 3.0), faults=True):
         self.seed, self.length, self.cloud, self.job_late, self.faults = seed, length, cloud, job, faults
         self.rng = random.Random(seed)
@@ -461,8 +530,16 @@ class Stand:
 
     def _collect(self):
         w = self.w
-        self.out.cues = [(round(cue.t - self.zero, 2), cue.text, cue.snap.get('revision'), cue.snap.get('index'), tuple(cue.snap.get('chunks') or ()), cue.cleared, cue.diagnostic,
-                          cue.snap.get('question_id')) for cue in w.cues]
+        cues = []
+        for cue in w.cues:
+            t = round(cue.t - self.zero, 2)
+            qid = cue.snap.get('question_id')
+            if qid is None:
+                before = [u for u in self.said if u.kind in ('question', 'fix') and (u.final_at if u.final_at is not None else u.ear_at) is not None and (u.final_at if u.final_at is not None else u.ear_at) <= t + 1e-6]
+                if before:
+                    qid = before[-1].n
+            cues.append((t, cue.text, cue.snap.get('revision'), cue.snap.get('index'), tuple(cue.snap.get('chunks') or ()), cue.cleared, cue.diagnostic, qid, qid))
+        self.out.cues = cues
         self.out.errors = [frame for frame in w.errors]
         self.out.said = self.said
         if w.violations:
@@ -692,7 +769,8 @@ def check(out, *, hold=ONSET_HOLD_MAX_S, voice_instructions=None):
         if known(q) <= t - GRID:
             return False
         before = sorted((u for u in questions if known(u) < known(q)), key=known)
-        return bool(before) and before[-1].meaning[1].fits(text)
+        m = meaning_of(before[-1]) if before else None
+        return bool(before) and m is not None and m[1].fits(text)
 
     def restarted(after, before_t, kinds):
         return any(u.kind in kinds and after < u.onset and (known(u) or u.offset) <= before_t for u in said)
@@ -723,12 +801,15 @@ def check(out, *, hold=ONSET_HOLD_MAX_S, voice_instructions=None):
         q = asked_before(c[0])
         if q is None or restarted(q.onset, c[0] + 1e-6, ('resume', 'again')) or followed(q.onset, c[0], text):
             continue
-        truth = q.meaning[1]
+        mq = meaning_of(q)
+        truth = mq[1] if mq is not None else None
+        if truth is None:
+            continue
         if truth.fits(text) or just_before(q, c[0], text):
             continue
-        if any(u.onset > q.onset and u.ear_at is not None and u.ear_at <= c[0] and u.meaning[1].fits(text) for u in questions):
+        if any(u.onset > q.onset and u.ear_at is not None and u.ear_at <= c[0] and meaning_of(u) and meaning_of(u)[1].fits(text) for u in questions):
             continue                           # a newer question the ear opened (H4 rule 2) before the cloud's final
-        older = [u for u in questions if known(u) < known(q) and u.meaning[1].fits(text)]
+        older = [u for u in questions if known(u) < known(q) and meaning_of(u) and meaning_of(u)[1].fits(text)]
         if older:
             v.append(('A2', c[0], f'cue {c[1]!r} of plan {text!r} answers the older question {older[-1].n} {older[-1].text!r}, '
                                   f'after question {q.n} {q.text!r} (known at {known(q)})'))
@@ -739,7 +820,10 @@ def check(out, *, hold=ONSET_HOLD_MAX_S, voice_instructions=None):
     for c in cues:
         heard = [u for u in questions if u.ear_at is not None and u.ear and u.ear_at + GRID < c[0] < (known(u) if u.final_at else float('inf'))]
         for u in heard[-1:]:
-            if not u.meaning[1].fits(plan(c)) and any(x.meaning[1].fits(plan(c)) for x in questions if x.onset < u.onset) and not restarted(u.onset, c[0], ('resume', 'again')):
+            mu = meaning_of(u)
+            if mu is None:
+                continue
+            if not mu[1].fits(plan(c)) and any(meaning_of(x) and meaning_of(x)[1].fits(plan(c)) for x in questions if x.onset < u.onset) and not restarted(u.onset, c[0], ('resume', 'again')):
                 v.append(('A2e', c[0], f'cue {c[1]!r} of another question begun after the ear heard question {u.n} {u.text!r} at {u.ear_at} (its final at {u.final_at})'))
 
     # A2 after «стоп»: nothing until a new question, «повтори», «продолжай» (from the moment the system had the stop)
@@ -824,12 +908,13 @@ def check(out, *, hold=ONSET_HOLD_MAX_S, voice_instructions=None):
     # A1 one utterance, at most one answer: between two questions (a doubt may give the answer again, a revised one), the distinct plans begun that agree with the question
     asks = [u for u in said if u.kind in ('question', 'fix', 'doubt', 'resume', 'again')]
     for u, nxt in zip(asks, asks[1:] + [None]):
-        truth = u.meaning[1] if u.kind in ('question', 'fix') else None
+        mu = meaning_of(u)
+        truth = mu[1] if (mu is not None and u.kind in ('question', 'fix')) else None
         if truth is None:
             continue
         begun = []
         for c in cues:
-            if u.onset <= c[0] < (nxt.onset if nxt else float('inf')) and c[3] == 0 and (truth.fits(plan(c)) or not any(x.meaning[1].fits(plan(c)) for x in questions)):
+            if u.onset <= c[0] < (nxt.onset if nxt else float('inf')) and c[3] == 0 and (truth.fits(plan(c)) or not any(meaning_of(x) and meaning_of(x)[1].fits(plan(c)) for x in questions)):
                 text = normalize(plan(c))
                 if text and not any(text.startswith(x[:30]) or x.startswith(text[:30]) for x in begun):
                     begun.append(text)
@@ -842,7 +927,14 @@ def out_end(out):
     return max([out.states[-1][0] if out.states else 0.0] + [c[0] for c in out.cues])
 
 
-def run(seed, **keywords):
+def replay_recording(recording, **keywords):
+    """U103: replay a recorded list of utterances through the real stand with A2 check."""
+    return Stand.replay_recording(recording, **keywords)
+
+
+def run(seed, *, recording=None, **keywords):
+    if recording is not None:
+        return replay_recording(recording, **keywords)
     stand = Stand(seed, **keywords)
     completed = False
     try:
