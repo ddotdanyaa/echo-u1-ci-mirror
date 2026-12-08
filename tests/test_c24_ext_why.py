@@ -1,4 +1,4 @@
-"""C24-d: ``cloud_context/bank/ext_why_c24.json`` — «почему/зачем» candidates, each made only of what verified bank rows already say. Not merged into the bank (the owner's call)."""
+"""C24-d: ``tests/data/c24/ext_why_c24.json`` (anonymized fixture of the private bank file) — «почему/зачем» candidates, each made only of what verified bank rows already say. Not merged into the bank (the owner's call)."""
 import json
 from pathlib import Path
 
@@ -6,11 +6,9 @@ import pytest
 
 from echo_sync import instant
 
-BANK = Path(__file__).resolve().parents[1] / 'cloud_context' / 'bank'
-if not (BANK / 'ext_why_c24.json').exists():
-    pytest.skip("cloud_context/bank/ext_why_c24.json is private (owner's call, not in the CI mirror); the test runs where the file exists", allow_module_level=True)
-B7 = {e['id']: e for e in json.load(open(BANK / 'instant_bank_7.json', encoding='utf-8'))}
-EXT = json.load(open(BANK / 'ext_why_c24.json', encoding='utf-8'))
+DATA = Path(__file__).resolve().parent / 'data' / 'c24'  # anonymized fixture: bank_subset.json + ext_why_c24.json
+B7 = {e['id']: e for e in json.load(open(DATA / 'bank_subset.json', encoding='utf-8'))}
+EXT = json.load(open(DATA / 'ext_why_c24.json', encoding='utf-8'))
 
 
 def test_every_row_is_marked_a_candidate_and_names_its_source():
