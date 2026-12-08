@@ -25,7 +25,15 @@ infra_check() {
   # как infra и шли по кругу до 3 раз по ~50 мин. Ответ модели был - отказ предметный и идёт по каскаду.
   local ne ok oa
   ne=$(cat "${T:-/tmp}/litellm.log" ${AH:-/tmp/aider}/llm.history ${AH:-/tmp/aider}/chat.history.md 2>/dev/null | grep -cE "$PIPE_ERR_RE")
-  ok=$(grep -cE 'acompletion\(model=[^)]*\).{0,16}200 OK' "${T:-/tmp}/litellm.log" 2>/dev/null); oa=$(grep -c '^LLM RESPONSE' ${AH:-/tmp/aider}/llm.history 2>/dev/null)
+  oa=$(grep -c '^LLM RESPONSE' ${AH:-/tmp/aider}/llm.history 2>/dev/null)
+  if [ -n "${GHAW_SLOT:-}" ]; then
+    # слот машины (пачка fac-183 или три попытки): прокси один на машину, его журнал - ответы ВСЕХ слотов. Прогон 48152491658 (08.12 20:23 UTC):
+    # c1 и c2 без единого ответа модели (sig=mswea_skip:no_model_reply) списаны как card:tests_red_or_no_diff, потому что прокси отвечал слоту c3.
+    # Ответы этого слота - только его Aider (llm.history) и его mini (api_calls в $W/ms_traj.json).
+    ok=$(python3 -I -c 'import json,sys;print(((json.load(open(sys.argv[1])).get("info") or {}).get("model_stats") or {}).get("api_calls") or 0)' "$W/ms_traj.json" 2>/dev/null)
+  else
+    ok=$(grep -cE 'acompletion\(model=[^)]*\).{0,16}200 OK' "${T:-/tmp}/litellm.log" 2>/dev/null)
+  fi
   ok=$(( ${ok:-0} + ${oa:-0} ))
   if [ "$ok" -eq 0 ]; then fail "infra:model_no_answer errors=${ne:-0} arc=${LAST_ARC:-0}"; fi
 }
