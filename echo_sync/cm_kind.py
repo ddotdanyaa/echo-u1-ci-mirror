@@ -418,11 +418,11 @@ class KindMixin:
             if mode == 'off' or not isinstance(text, str) or (not text.strip()):
                 return (record, False)
             lang = self.turn_lang.lang
-            if lang == 'en' and resolve(self.settings).get('ear_en') == 'on':
-                return (record, False)
             lex = self.ear_lexicon
             known = (lambda word: True) if lex is None else lex if callable(lex) else lambda word: word in lex
             c = lang_counts(text)
+            if resolve(self.settings).get('ear_en') == 'on' and (lang == 'en' or c['en'] > 0):
+                return (record, False)
             why = 'turn_en' if lang != 'ru' and c['ru'] + c['en'] else 'ear_foreign' if ear_foreign(text, known) else None
             if why is None:
                 return (record, False)
