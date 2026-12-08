@@ -143,6 +143,15 @@ diff_gate_check() {
   git add -A -N -- . ':!*__pycache__*' ':!*.pyc' 2>/dev/null; git diff HEAD -- "${ps[@]}" > "$W/card.diff"; git reset -q 2>/dev/null
   [ -f "$W/old_tests.lst" ] || : > "$W/old_tests.lst"   # старые тесты карточки (поле old_tests): ворота разрешают их правку и удаление, остальные существующие тесты вне tests/verify - отказ tests_scope
   PYTHONPATH="$W/fg/py${PYTHONPATH:+:$PYTHONPATH}" GATE_TOOLS="$W/fg" python3 "$W/fg/gate/diff_gate.py" --diff "$W/card.diff" --base HEAD --require-ruff --old-tests "$W/old_tests.lst" > "$W/gate.txt" 2>&1; local g=$?
+  # tests_scope: правка задела существующий тест вне old_tests карточки (08.12, разбор 123 ночных провалов: 11 таких, тест карточки
+  # при этом зелёный) - не отказ, а откат этих тестов к базе, повтор теста карточки и ворот (один раз)
+  if [ $g -eq 1 ] && grep -q '"rule": "tests_scope"' "$W/gate.txt" && [ -z "${TS_RETRY:-}" ]; then
+    TS_RETRY=1; echo "card:diff_gate tests_scope -> откат чужих тестов к базе"
+    git diff --name-only HEAD -- tests | grep -E '(^|/)test_[^/]*\.py$' | grep -v '^tests/verify/' | grep -vxFf "$W/old_tests.lst" \
+      | while IFS= read -r q; do git checkout -q HEAD -- "$q" 2>/dev/null && echo "card:tests_scope_reverted $q"; done
+    timeout 900 python -m pytest -x -q -p no:cacheprovider "${TF[@]}" > "$W/after.txt" 2>&1 || { echo "card:tests_scope_revert_red"; tail -n 5 "$W/after.txt"; rc=10; return 1; }
+    diff_gate_check; return $?
+  fi
   if [ $g -eq 1 ]; then echo "card:diff_gate $(head -c 400 "$W/gate.txt")"; rc=10; return 1; fi
   if [ $g -eq 0 ]; then echo "ворота правки: пройдены"; else echo "ворота правки: не запустились (код $g)"; tail -n 3 "$W/gate.txt"; fi
   return 0

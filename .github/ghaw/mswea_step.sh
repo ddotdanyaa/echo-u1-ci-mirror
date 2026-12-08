@@ -56,7 +56,10 @@ mswea_code() {
 mswea_after_gates() {
   { [ -s "$W/new.ids" ] && cat "$W/new.ids"
     python3 -I -c 'import json,sys;v=json.load(open(sys.argv[1])).get("keep_green") or [];print(chr(10).join(v if isinstance(v,list) else [v]))' "$W/meta.json" 2>/dev/null
-    grep -E '^ERROR ' "$W/col1.txt" 2>/dev/null | awk '{print $2}' | sed 's/::.*//'; } | sed 's/\[.*$//' | grep . | LC_ALL=C sort -u | head -n 40 > "$W/broken.ids"   # без параметров: в id бывают пробелы
+    # только НОВЫЕ ошибки сбора: файлы, которые не собираются и на базе (col0.txt; без него - все считаются базовыми), в список не идут.
+    # 08.12, разбор 123 ночных провалов: в 55 тест карточки был зелёным, правку отбили ворота, а mini не запускался - сюда попадал
+    # базовый tests/test_c24_ext_why.py (FileNotFoundError при сборе на claude/one), и mswea_gate видел «тест не запускается»
+    grep -E '^ERROR ' "$W/col1.txt" 2>/dev/null | awk '{print $2}' | sed 's/::.*//' | grep -vxFf <(grep -E '^ERROR ' "$W/col0.txt" 2>/dev/null | awk '{print $2}' | sed 's/::.*//' | grep . || echo '^$') | { [ -s "$W/col0.txt" ] && cat || :; }; } | sed 's/\[.*$//' | grep . | LC_ALL=C sort -u | head -n 40 > "$W/broken.ids"   # без параметров: в id бывают пробелы
   echo "ворота: сломано $(grep -c . "$W/broken.ids") тестов - ступень mini-swe-agent"
   local TF0=("${TF[@]}") BR; mapfile -t BR < "$W/broken.ids"; mapfile -t TF < <(printf '%s\n' "${TF0[@]}" "${BR[@]}" | grep . | awk '!s[$0]++')
   mswea_code
