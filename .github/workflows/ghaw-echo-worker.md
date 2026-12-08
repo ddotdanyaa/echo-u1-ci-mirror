@@ -146,7 +146,8 @@ pre-agent-steps:
         # карточки пачки идут параллельно, по worktree и ядру на карточку; шаг кода и ворота - .github/ghaw/card_attempt.sh на main
         batch_run
         # какая модель отвечала (журнал готового LiteLLM-прокси) - выбор лестницы моделей только по замеру, не угадыванием
-        grep -oE 'acompletion\(model=[^)]+\)[^"]{0,16}|RateLimitError|ServiceUnavailableError|Timeout|quotaId[^A-Za-z]{0,8}[A-Za-z_-]+|retryDelay[^0-9]{0,8}[0-9]+' "$T/litellm.log" 2>/dev/null | sort | uniq -c | sort -rn | head -14 | sed 's/^/litellm-stat /' || true
+        grep -oE 'acompletion\(model=[^)]+\)[^"]{0,9}(200 OK|Exception( litellm\.[A-Za-z]+)?)|RateLimitError|ServiceUnavailableError|Timeout|quotaId[^A-Za-z]{0,8}[A-Za-z_-]+|retryDelay[^0-9]{0,8}[0-9]+' "$T/litellm.log" 2>/dev/null | sort | uniq -c | sort -rn | head -14 | sed 's/^/litellm-stat /' || true
+        grep -aoE '[0-9:]{8} - LiteLLM Router.{0,90}GigaChat[^)]*\).{0,9}(200 OK|Exception)' "$T/litellm.log" 2>/dev/null | sed -E 's/^(.....).* /\1 /' | sort | uniq -c | sed 's/^/litellm-min /' || true   # ответы GigaChat по минутам UTC (fac-185)
         pkill -f "litellm --config" || true
       fi
       batch_results || exit 1   # итог пачки -> results.json; сбой трубы без готовых карточек - шаг красный, попытка не списывается
