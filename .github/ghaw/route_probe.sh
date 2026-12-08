@@ -18,7 +18,7 @@ echo "=== B) прокси LiteLLM ==="
 python3 -m venv "$T/vl" && "$T/vl/bin/pip" install -q --disable-pip-version-check "litellm[proxy]==1.112.2" || { echo "pip не прошёл"; exit 1; }
 cp "$GITHUB_WORKSPACE/.github/litellm/config.yaml" "$W/litellm.yaml"
 # fac-185 (09.12): проба предела GigaChat на машину под боевой нагрузкой - rpm развёртываний coder GigaChat из входа пробы (по умолчанию как в config.yaml)
-[ -n "${PROBE_RPM:-}" ] && sed -i -E "/model_name: coder/{n;s/(GigaChat-4-708B-A41B.*rpm: )[0-9]+/${PROBE_RPM}/}" "$W/litellm.yaml"
+[ -n "${PROBE_RPM:-}" ] && sed -i -E "s/timeout: 240, rpm: [0-9]+, cooldown_time: 15, order: 1/timeout: 240, rpm: ${PROBE_RPM}, cooldown_time: 15, order: 1/" "$W/litellm.yaml"
 grep -A1 'model_name: coder' "$W/litellm.yaml" | grep -oE 'GIGACHAT_API_KEY[_A-Z0-9]*, timeout: [0-9]+, rpm: [0-9]+' | head -3
 "$T/vl/bin/python" -I "$GITHUB_WORKSPACE/.github/litellm/keys_filter.py" "$W/litellm.yaml" || { echo "keys_filter не прошёл"; exit 1; }
 export LITELLM_MASTER_KEY="sk-$(openssl rand -hex 16)"; echo "::add-mask::$LITELLM_MASTER_KEY"
