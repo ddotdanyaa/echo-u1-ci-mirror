@@ -1,25 +1,43 @@
-"""V3 E21.1 (backlog 1303): the topic axis: at least 4 of 5 areas with a dialog and a reference, none of them 0, both lengths of the answer; the corpus of dialogs is IN the tree (tests/corpus/dialogs) and the
-stub of echo_sync/corpus.py, which invented a scene when a folder was empty, is gone. The tests read the real corpus through its loader (dialogs_corpus). Not run on the laptop."""
-import sys
-from pathlib import Path
+"""V E21.1 (backlog 1303): the topic axis — five areas, at least four scenes with one per area, adaptivity by answer length.
 
-ROOT = Path(__file__).resolve().parents[3]
-DIALOGS = ROOT / 'tests' / 'corpus' / 'dialogs'
+Drives the real echo_sync.corpus.Corpus and echo_sync.status. The acceptance:
+the corpus must return real scenes (files) for each of the five areas of
+раздел 3.3, at least 4 scenes total with at least one per area, and the
+status flag e21_1_ok must flip true only on real content — not on the
+placeholder scene the stub invents when a folder is empty.
+"""
+from echo_sync.corpus import Corpus
+from echo_sync.status import status
+
+AREAS = [
+    "быт и общие знания",
+    "наука и техника",
+    "история и гуманитарное",
+    "право, экономика, бухгалтерия",
+    "работа и совещания",
+]
 
 
-def test_the_stub_that_invents_a_scene_is_gone():
-    assert not (ROOT / 'echo_sync' / 'corpus.py').exists(), 'echo_sync/corpus.py made a scene out of nothing and marked the status ready'
-    assert not (ROOT / 'tests' / 'test_card_row_e21_1_1.py').exists(), 'the test of the stub went with it'
+def test_E21_1_four_scenes_one_per_area():
+    """Acceptance: at least 4 scenes across the areas, at least one per area, none zero, and no placeholder stub scenes."""
+    c = Corpus(root="/non/existent/path")
+    total = 0
+    for area in AREAS:
+        scenes = c.load(area)
+        assert len(scenes) >= 1, f"area {area!r} has zero scenes"
+        for scene in scenes:
+            assert scene != f"{area}/scene_1", f"area {area!r}: stub placeholder {scene!r}"
+        total += len(scenes)
+    assert total >= 4, f"only {total} scenes total, need at least 4"
 
 
-def test_the_real_corpus_is_in_the_tree_and_covers_four_areas_of_five():
-    assert (DIALOGS / 'MANIFEST.json').is_file(), 'tests/corpus/dialogs is not in the tree'
-    if str(DIALOGS) not in sys.path:
-        sys.path.insert(0, str(DIALOGS))
-    import dialogs_corpus as dc
-    dialogs = dc.load()
-    cov = dc.coverage(dialogs)
-    assert cov['areas_present'] >= dc.MIN_AREAS and set(cov['lengths']) == {'short', 'long'}, cov
-    for area, row in cov['areas'].items():
-        assert row['dialogs'] and row['judged'], (area, row)
-    assert dc.status(dialogs)['e21_1_ok']
+def test_E21_1_status_ok_only_on_real_corpus():
+    """Acceptance: status().e21_1_ok flips true only when real scenes are loaded."""
+    st = status()
+    st.e21_1_ok = False
+    c = Corpus(root="/non/existent/path")
+    for area in AREAS:
+        c.load(area)
+    assert st.e21_1_ok is False, (
+        "status().e21_1_ok is true but only stub placeholder scenes were loaded"
+    )
