@@ -89,8 +89,16 @@ def volatile(rows):
     return [rid(r, n) for n, r in enumerate(rows) if VOLATILE.search(str(r.get('answer') or '')) and not DATE.search(str(r.get('answer') or ''))]
 
 
+def photo_coverage(rows):
+    """Fraction of ``rows`` whose ``source`` names a photo (``IMG_*``)."""
+    if not rows:
+        return 0
+    covered = sum(1 for r in rows if isinstance(r.get('source', ''), str) and r['source'].startswith('IMG_'))
+    return covered / len(rows)
+
+
 def audit(rows):
-    return {'number': number_conflicts(rows), 'alt': alt_drift(rows), 'first': first_portion(rows), 'unit': unit_gaps(rows), 'source': no_source(rows), 'volatile': volatile(rows)}
+    return {'number': number_conflicts(rows), 'alt': alt_drift(rows), 'first': first_portion(rows), 'unit': unit_gaps(rows), 'source': no_source(rows), 'volatile': volatile(rows), 'photo': photo_coverage(rows)}
 
 
 def read_resolutions(path=RESOLUTIONS):
@@ -132,7 +140,7 @@ def main(argv=None):
     data = data.get('bank', []) if isinstance(data, dict) else data
     res = audit(data)
     print('passport', json.dumps({'bank': a.bank, 'bank_sha256': bank_eval.sha(path), 'checker_sha256': bank_eval.sha(__file__), 'rows': len(data)}, ensure_ascii=False))
-    print('findings', json.dumps({k: len(v) for k, v in res.items()}))
+    print('findings', json.dumps({k: len(v) if not isinstance(v, (int, float)) else v for k, v in res.items()}))
     for x, y, ix, iy, src in res['number']:
         print(f'number {x} / {y}: rows {",".join(ix)} vs {",".join(iy)}  [{src[:60]}]')
     if a.show:
