@@ -89,6 +89,10 @@ jobs:
       - name: pytest
         id: t
         continue-on-error: true
+        # 08.12: зависший тест держал осколок 3 ч (PR 702/703/704, прогоны 48044259894, 48051361252, 48055556287 - каждый раз другой осколок),
+        # очередь Trunk стояла: --timeout=120 с timeout_func_only не ловит зависание в фикстуре/уборке, предела шага не было (6 ч по умолчанию).
+        # Обычный осколок идёт 8-14 мин; предел - страж зависания. faulthandler_timeout печатает стеки всех потоков зависшего теста (штатно в pytest).
+        timeout-minutes: 30
         shell: bash
         run: |
           S=${{ matrix.shard }}
@@ -97,7 +101,7 @@ jobs:
           # два повтора давали 360 с на машине (test_g3_matrix в самых долгих частях). Остальные падения повторяются как раньше.
           # Ошибки определения теста hypothesis (FlakyStrategyDefinition, Unsatisfiable) повтор не лечит: 06.12 05:42
           # test_s6_state_machine (215 с) с двумя повторами растянул осколок до 587 с при остальных 188-325 с.
-          args=(--reruns 2 --rerun-except 'from pytest-timeout' --rerun-except '^(FlakyStrategyDefinition|Unsatisfiable): ' --timeout=120 -o timeout_func_only=true)
+          args=(--reruns 2 --rerun-except 'from pytest-timeout' --rerun-except '^(FlakyStrategyDefinition|Unsatisfiable): ' --timeout=120 -o timeout_func_only=true -o faulthandler_timeout=300)
           P=(python -m pytest -q -p no:cacheprovider --tb=short --continue-on-collection-errors)
           rc=0
           if [ "$S" = g3 ]; then
@@ -129,6 +133,8 @@ jobs:
           U: ${{ steps.up.outcome }}
         run: |
           echo "pytest=$T uploader=$U trunk_on=$TRUNK_ON"
+          # pytest оборван пределом шага - junit нет; загрузчик без упавших тестов мог бы дать успех (класс fac-178): нет junit при красном pytest - осколок красный
+          if [ "$T" != success ] && ! ls out/junit-*.xml >/dev/null 2>&1; then echo "нет junit: pytest не дошёл до конца (предел шага или падение процесса)"; exit 1; fi
           if [ "$TRUNK_ON" = true ]; then [ "$U" = success ] || exit 1; else [ "$T" = success ] || exit 1; fi
   verdict:
     name: verdict
