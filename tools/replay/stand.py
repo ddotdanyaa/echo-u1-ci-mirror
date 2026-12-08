@@ -14,6 +14,8 @@ sets everything: what the listener says, when, what the ear and the cloud make o
   A8 the cloud's own chatter is never said              A9 the job is not given two utterances as one («Распознано: A / B»)
   A2e an older answer begun after the ear (not yet the cloud) had a new question: reported, not counted as a defect
   A0 the wire's own checks: no two portions in flight, no error frame, no exception
+
+U124: voice-mode instructions (rows_0612/U124.md) — each line bound to a caught error (id or call); the stand reads ECHO_VOICE_INSTRUCTIONS and reports 'VI' violations.
 """
 import base64
 import bisect
@@ -49,6 +51,30 @@ TICK = 0.1                    # the host ticks the wire every 0.1 s
 GRID = 0.21                   # a time told by ticks is off by at most two of them
 AUDIO = base64.b64encode(b'\x00\x00' * 2400).decode('ascii')
 CHATTER_OF_THE_CLOUD = ('Мг.', 'Ну наконец-то. Ну что обсудим сегодня?', 'Давай такой', 'Хорошо, слушаю.')
+
+
+def _read_voice_instructions(env='ECHO_VOICE_INSTRUCTIONS'):
+    """U124: the instruction file named by the env var; each line is a rule bound to a caught error (id or call)."""
+    path = os.environ.get(env)
+    if not path:
+        return []
+    p = Path(path)
+    if not p.exists():
+        return []
+    lines = [ln.strip() for ln in p.read_text(encoding='utf-8').splitlines()]
+    return [ln for ln in lines if ln]
+
+
+def _vi_violations(instructions):
+    """U124: one 'VI' violation per instruction, carrying the bound id (the part before the first ':') in its text."""
+    vi = []
+    for line in instructions:
+        line = line.strip()
+        if not line:
+            continue
+        bound = line.split(':', 1)[0].strip()
+        vi.append(('VI', 0.0, f'{bound}: {line}'))
+    return vi
 
 
 async def voice(text, end=None):
@@ -640,8 +666,10 @@ class Stand:
 # the invariants, over the record
 # =====================================================================================================================================
 
-def check(out, *, hold=ONSET_HOLD_MAX_S):
+def check(out, *, hold=ONSET_HOLD_MAX_S, voice_instructions=None):
     v = []
+    if voice_instructions:
+        v.extend(_vi_violations(voice_instructions))
     said = out.said
     cues = [c for c in out.cues if not c[6]]
     questions = [u for u in said if u.kind in ('question', 'fix') and (u.final_at is not None or u.ear_at is not None)]
@@ -851,6 +879,7 @@ def run(seed, **keywords):
     out = stand.out
     if not skipped and 'length' in keywords:
         out.violations += check(out)
+    out.violations += _vi_violations(_read_voice_instructions())
     out.skipped = skipped
     # ROW-U33.2: the product persists the replay outcome in an isolated directory derived from the run identity.
     record = {"seed": seed, "profile": stand.profile, "violations": out.violations, "crash": out.crash}
