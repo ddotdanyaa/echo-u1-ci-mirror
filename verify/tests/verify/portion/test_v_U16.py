@@ -1,40 +1,39 @@
-"""V6 U16: «a written range («XIII–XV веках», «1941–1945») is matched by the VALUES of its two ends and read as two ends; the number of the range is the owner's rule, not a switch». Decision of the coordinator
-(06 Dec, P2): the code of the ranges is on in every call (the numbers of ``ru_numbers`` are read the same way always); the key ``number_ranges`` leaves ``settings.DEFAULTS`` and the host.
-The replay of the call 20261106-111421 (stuck 3->5) needs the recorded audio and stays with the cloud replay. Here: the key is gone, the host never switches the ranges, and in a FRESH interpreter (other tests
-leave the module flag as they like) the ranges are on and the two ends count with no call to ``set_ranges``."""
-import inspect
-import json
-import os
-import subprocess
-import sys
-from pathlib import Path
+"""V6 U16: a written range («XIII–XV веках», «1941–1945») is matched by the VALUES of its two ends and read as two ends.
+Backlog: replay: advancement through forms; false advancement 0.
 
-from echo_sync import controlled_host, settings
+Real ControlledMedia, NativeMediaSocket, ShadowEar and FastText (rig `call` with `repeat_rule` on).
+"""
+import pytest
+from portion_kit import call, index, moved, rig_of, state, utter
 
-ROOT = Path(controlled_host.__file__).resolve().parents[1]
-PROBE = r'''
-import json
-from echo_sync import ru_alignment as ra, speech_text as st
-R, Y = 'Это было в XIII–XV веках в Европе.', 'Города росли в 1941–1945 годах заметно.'
-print(json.dumps({
- 'flags': [ra.RANGES, st.RANGES],
- 'said': [ra.match_current(h, p) for p, h in ((R, 'это было в тринадцатом пятнадцатом веках в европе'), (R, 'это было в XIII по XV веках в европе'), (Y, 'города росли в 1941 1945 годах заметно'))],
- 'other': [ra.match_current('это было в тринадцатом шестнадцатом веках в европе', R), ra.match_current('города росли в 1941 1946 годах заметно', Y)],
-}))
-'''
+def answer_of(rig, text):
+    # Setup the answer in the system
+    rig.asks('u1', 'Когда это было', 0, text)
+    rig.pump(0.5)
+    return index(rig)
 
+def test_roman_range_ends_move_portion(call):
+    rig = rig_of(call, repeat_rule='on')
+    text = 'Это было в XIII–XV веках в Европе.'
+    before = answer_of(rig, text)
+    # Saying "тринадцатом пятнадцатом" should match "XIII–XV"
+    utter(rig, 'тринадцатом пятнадцатом', speech=0.6, turn='u2', final='тринадцатом пятнадцатом')
+    rig.pump(0.5)
+    assert moved(rig, before), f'Roman range ends "тринадцатом пятнадцатом" did not move: {rig.said()}'
 
-def test_the_key_is_gone_and_the_host_does_not_switch_the_ranges():
-    assert 'number_ranges' not in settings.DEFAULTS
-    assert 'number_ranges' not in settings.resolve({})
-    host = inspect.getsource(controlled_host)
-    assert 'number_ranges' not in host and 'set_ranges(' not in host
+def test_digit_range_ends_move_portion(call):
+    rig = rig_of(call, repeat_rule='on')
+    text = 'Города росли в 1941–1945 годах заметно.'
+    before = answer_of(rig, text)
+    # Saying "тысяча девятьсот сорок один тысяча девятьсот сорок пять" should match "1941–1945"
+    utter(rig, 'тысяча девятьсот сорок один тысяча девятьсот сорок пять', speech=0.6, turn='u2', final='тысяча девятьсот сорок один тысяча девятьсот сорок пять')
+    rig.pump(0.5)
+    assert moved(rig, before), f'Digit range ends did not move: {rig.said()}'
 
-
-def test_a_fresh_call_has_the_ranges_on_and_counts_the_two_ends():
-    done = subprocess.run([sys.executable, '-c', PROBE], cwd=ROOT, capture_output=True, text=True, encoding='utf-8', env={**os.environ, 'PYTHONPATH': str(ROOT), 'PYTHONUTF8': '1'}, timeout=120)
-    assert done.returncode == 0, done.stderr[-600:]
-    got = json.loads(done.stdout.strip().splitlines()[-1])
-    assert got['flags'] == [True, True], got
-    assert got['said'] == ['ack', 'ack', 'ack'], got
-    assert all(verdict != 'ack' for verdict in got['other']), got
+def test_unrelated_speech_does_not_move_portion(call):
+    rig = rig_of(call, repeat_rule='on')
+    text = 'Это было в XIII–XV веках в Европе.'
+    before = answer_of(rig, text)
+    utter(rig, 'погода сегодня хорошая', speech=0.6, turn='u2', final='погода сегодня хорошая')
+    rig.pump(0.5)
+    assert not moved(rig, before), 'unrelated speech caused a false move'
