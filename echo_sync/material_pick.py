@@ -213,12 +213,14 @@ class MaterialPicker:
 
     def _subjects(self):
         """For every part the stems of the title of its subject (the last heading of level 1 before it), or ``None``; stems common to all subjects are dropped."""
-        titles, out, current = [], [], None
-        for m in _HEADING.finditer(self.body):
-            if len(m.group(1)) == 1:
-                titles.append((m.start(), frozenset(_content_stems(m.group(2)))))
+        titles = [(m.start(), frozenset(_content_stems(m.group(2)))) for m in _HEADING.finditer(self.body) if len(m.group(1)) == 1]
+        out, pos = [], 0
         for part in self.parts:
-            at = self.body.find(part.split('\n', 1)[-1][:80])
+            first_line = part.split('\n', 1)[0]
+            at = self.body.find(first_line, pos)
+            if at == -1:
+                at = self.body.find(first_line)
+            pos = at + len(part)
             current = None
             for start, stems_ in titles:
                 if start <= at:
