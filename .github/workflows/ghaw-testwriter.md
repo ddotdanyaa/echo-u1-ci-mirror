@@ -140,13 +140,13 @@ pre-agent-steps:
       git show FETCH_HEAD:.github/litellm/keys_filter.py > "$W/keys_filter.py"; "$T/vl/bin/python" -I "$W/keys_filter.py" "$W/litellm.yaml" || { echo "сбой трубы: конфиг ключей LiteLLM"; exit 1; }
       export LITELLM_MASTER_KEY="sk-$(openssl rand -hex 16)"; echo "::add-mask::$LITELLM_MASTER_KEY"
       LITELLM_LOG=INFO nohup "$T/vl/bin/litellm" --config "$W/litellm.yaml" --host 127.0.0.1 --port 4000 > "$T/litellm.log" 2>&1 &
+      disown   # иначе wait ждёт и прокси (08.12: 8 пачек из 8 висели 90 мин)
       for i in $(seq 1 60); do curl -fsS -m 2 http://127.0.0.1:4000/health/liveliness >/dev/null 2>&1 && { echo "litellm готов за $i c"; break; }; sleep 1; done
       export OPENAI_API_KEY="$LITELLM_MASTER_KEY" OPENAI_API_BASE=http://127.0.0.1:4000/v1
       export PATH="$T/vp/bin:$PATH" PYTHONDONTWRITEBYTECODE=1
       DIRS=$(ls one/tests/verify | grep -v __pycache__ | tr '\n' ' ')
-      # детерминированная проверка (без модели): один файл теста на ЧИСТОМ дереве claude/one (+ охранные тесты factory-gates),
-      # красный по assert, без skip/xfail. Прочие файлы, которые модель создала или поменяла, в PR не идут и на итог не влияют
-      # fac-189: аргументы - ключ и корень дерева единицы (/tmp/tw/<KEY>/one); чистое дерево и junit - свои у каждой единицы
+      # проверка без модели: один файл теста на чистом дереве claude/one (+ factory-gates), красный по assert, без skip/xfail;
+      # прочие файлы модели в PR не идут. Аргументы: ключ и корень дерева единицы /tmp/tw/<KEY>/one
       cat > "$W/check.py" <<'PY'
       import glob, json, os, re, shutil, subprocess, sys
       import xml.etree.ElementTree as ET
@@ -167,8 +167,7 @@ pre-agent-steps:
       os.makedirs(os.path.dirname(os.path.join(C, want[0])), exist_ok=True); shutil.copy(root + "/" + want[0], os.path.join(C, want[0]))
       os.chdir(C)
       if re.search(r"pytest\.(mark\.)?(skip|xfail|importorskip)|\bxfail\b", src): out(False, "skip_xfail", "в файле skip/xfail/importorskip")
-      # исполнитель правит только дерево зеркала (ворота diff_gate, правило keep_path: echo_sync/, tools/, tests/, cloud_context/bank/*.json|txt):
-      # тест, который требует файлов в scripts/, nodes/, artifacts/, cloud_context/reports, .github или отчётов, невыполним (08.12: 11 провалов keep_path)
+      # исполнитель правит только echo_sync/, tools/, tests/, cloud_context/bank/*.json|txt (diff_gate keep_path): тест на прочие файлы невыполним
       OUT = re.findall(r"""['"](?:\./)?((?:scripts|nodes|artifacts|\.github|_retired\w*)(?:/[\w./-]*)?|cloud_context/(?!bank/)[\w./-]+|[\w-]+\.md)['"]""", src)
       if OUT: out(False, "path_outside_tree", "тест требует файлы вне дерева, которое правит исполнитель (можно только echo_sync/, tools/, tests/, cloud_context/bank/*.json|txt): " + ", ".join(sorted(set(OUT))[:8]))
       if os.path.exists(OLDT) and re.sub(r"\s+", "", open(OLDT, encoding="utf-8").read()) == re.sub(r"\s+", "", src):
@@ -227,8 +226,7 @@ pre-agent-steps:
         local VERDICT='{"ok":false,"reason":"not_run"}' ATT=0 INFRA=0 STAT
         cp "$U/task.txt" "$U/task_cur.txt"
         while [ $ATT -lt 3 ]; do
-          # fac-189: пачка - всё или ничего: задание режется на 90 мин, и тогда PR не получает ни одна единица. Срок TW_END общий:
-          # попытка не начинается без 5 мин запаса и не длится дольше остатка; срез первой попытки - сбой трубы (строка не сжигается)
+          # срок TW_END общий (срез задания = ни одного PR): попытка не начинается без 5 мин запаса; срез первой - сбой трубы
           REM=$(( TW_END - $(date +%s) ))
           if [ $REM -lt 300 ]; then echo "срок пачки: осталось $REM c - новых попыток нет"; [ $ATT -gt 0 ] || INFRA=1; break; fi
           MT=$(( REM - 120 )); [ $MT -le 1800 ] || MT=1800
@@ -248,11 +246,13 @@ pre-agent-steps:
       }
       # все единицы параллельно (80 % времени - ожидание модели), один прокси LiteLLM
       TW_END=$(( $(date +%s) + 65*60 ))   # timeout-minutes задания 90: установка до этой строки + сдача PR после wait укладываются в остаток
+      UNITS=""
       while read -r r k rw; do
         [ -n "$k" ] || continue
         ( work_unit "$r" "$k" "$rw" > "/tmp/tw/$k/unit.log" 2>&1 < /dev/null ) &
+        UNITS="$UNITS $!"
       done < /tmp/tw_items.txt
-      wait
+      wait $UNITS   # только единицы, не прокси (как f8f939e8)
       while read -r r k rw; do [ -n "$k" ] || continue; echo "===== $r ($k) ====="; cat "/tmp/tw/$k/unit.log"; done < /tmp/tw_items.txt
       # счёт вызовов - тот же, что у исполнителя (ghaw-echo-worker.md): ответы 200 OK и отказы по модели, для замера загрузки ключей (fac-185)
       grep -oE 'acompletion\(model=[^)]+\)[^"]{0,16}|RateLimitError|ServiceUnavailableError|Timeout' "$T/litellm.log" 2>/dev/null | sort | uniq -c | sort -rn | head -14 | sed 's/^/litellm-stat /' || true
