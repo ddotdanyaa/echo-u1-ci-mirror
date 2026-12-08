@@ -267,7 +267,7 @@ TEMPO_PAUSE_SECONDS=4.0     # g25: «секунду», «сейчас», «да�
 # H6 item 6: see HOLD_BOUNDS. No final EAR_FINAL_SECONDS after the speech: the job runs on the ear's text (the cloud's final came up to 3.7 s behind the ear on the phone), and its first text has FIRST_TEXT_S: so a hold after speech ends at TEMPO_HOLD_SECONDS.
 EAR_FINAL_SECONDS=4.0
 TEMPO_HOLD_SECONDS=EAR_FINAL_SECONDS+FIRST_TEXT_S
-EAR_SPEECH_SECONDS=5.0
+EAR_SPEECH_SECONDS=8.0
 FIRST_HOLD_SECONDS=8.0
 TEMPO_ANNOUNCE_SECONDS=4.0
 TEMPO_TEXT_SECONDS=1.5
