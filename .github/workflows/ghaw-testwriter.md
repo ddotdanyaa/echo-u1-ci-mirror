@@ -218,7 +218,7 @@ pre-agent-steps:
           echo "Когда файл готов, отправь итог командой: echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT"
         } > "$U/task.txt"
         run_mini() {   # $1 - файл с текстом задания
-          (cd "$U/one" && MSWEA_CONFIGURED=true MSWEA_COST_TRACKING=ignore_errors PAGER=cat timeout 1800 "$T/vm/bin/mini" -c mini_textbased.yaml \
+          (cd "$U/one" && MSWEA_CONFIGURED=true MSWEA_COST_TRACKING=ignore_errors PAGER=cat timeout "${2:-1800}" "$T/vm/bin/mini" -c mini_textbased.yaml \
             -c agent.step_limit=120 -c agent.cost_limit=0 -c model.cost_tracking=ignore_errors -y --exit-immediately -o "$U/traj.json" \
             --model-class litellm_textbased -m openai/coder -c model.model_kwargs.custom_llm_provider=openai \
             -c model.model_kwargs.api_base=http://127.0.0.1:4000/v1 -c model.model_kwargs.drop_params=true -c model.model_kwargs.timeout=300 \
@@ -227,8 +227,13 @@ pre-agent-steps:
         local VERDICT='{"ok":false,"reason":"not_run"}' ATT=0 INFRA=0 STAT
         cp "$U/task.txt" "$U/task_cur.txt"
         while [ $ATT -lt 3 ]; do
-          ATT=$((ATT+1)); echo "== попытка $ATT"
-          run_mini "$U/task_cur.txt"
+          # fac-189: пачка - всё или ничего: задание режется на 90 мин, и тогда PR не получает ни одна единица. Срок TW_END общий:
+          # попытка не начинается без 5 мин запаса и не длится дольше остатка; срез первой попытки - сбой трубы (строка не сжигается)
+          REM=$(( TW_END - $(date +%s) ))
+          if [ $REM -lt 300 ]; then echo "срок пачки: осталось $REM c - новых попыток нет"; [ $ATT -gt 0 ] || INFRA=1; break; fi
+          MT=$(( REM - 120 )); [ $MT -le 1800 ] || MT=1800
+          ATT=$((ATT+1)); echo "== попытка $ATT (срок mini $MT c)"
+          run_mini "$U/task_cur.txt" $MT
           STAT=$(grep -cE 'RateLimitError|ServiceUnavailableError|Timeout|APIConnectionError' "$T/litellm.log" 2>/dev/null)
           VERDICT=$("$T/vp/bin/python" -I "$W/check.py" "$KEY" "$U/one" 2>/dev/null || echo '{"ok":false,"reason":"checker_crash"}')
           echo "проверка: $VERDICT" | cut -c1-600
@@ -242,6 +247,7 @@ pre-agent-steps:
         echo "$VERDICT" > "$U/verdict.json"; echo "$ATT $INFRA" > "$U/state.txt"
       }
       # все единицы параллельно (80 % времени - ожидание модели), один прокси LiteLLM
+      TW_END=$(( $(date +%s) + 65*60 ))   # timeout-minutes задания 90: установка до этой строки + сдача PR после wait укладываются в остаток
       while read -r r k rw; do
         [ -n "$k" ] || continue
         ( work_unit "$r" "$k" "$rw" > "/tmp/tw/$k/unit.log" 2>&1 < /dev/null ) &
