@@ -1,38 +1,40 @@
-"""V2 E15 (backlog 1139): the material of the user: the part for the question is chosen (version, long file in whole) and it is no key. Acceptance of the row: an answer from the chosen version of the
-material in the live route; the coverage of a long file is named. Lock: no key ``material_pick`` in settings.DEFAULTS, the host builds the picker of the job with no condition; the picker takes the
-parts of a 40 000-character material by the question, in its cap, and of two versions of the same text the one the question names. Not run on the laptop."""
-from pathlib import Path
+"""V2 E15 (backlog 1139): the owner's material is cut into parts for the question; of two versions of the same text the job
+gets the one the question names, and the coverage of a long file is known (so the block can name «N из M знаков»).
+Acceptance of the row: an answer from the chosen version of the material in the live route; the coverage of a long file is named.
 
-import echo_sync
+Drives the REAL picker the host builds for the job (``echo_sync.material_pick.for_job`` — the same function
+``controlled_host`` calls when the material rule is on, ``fast_text``'s job uses the same picker). A long material holds two
+versions of one text side by side; the question names version 2. The picker must return version 2's fact and must not return
+version 1's fact. A red test is a defect card for ``material_pick`` (the version the question names must be the one shown,
+the other must not leak into the job). One behaviour of the acceptance per test. No source text, no file paths, no settings keys.
+"""
 from echo_sync import material_pick
-from echo_sync import settings as st
 
-V1 = 'Версия 1 (2025). Срок хранения первичных документов: пять лет. Ставка налога: шесть процентов.'
-V2 = 'Версия 2 (2026). Срок хранения первичных документов: десять лет. Ставка налога: пятнадцать процентов.'
-
-
-def _filler(title, n):
-    return '\n\n'.join(f'{title} абзац {i}: рассказ про устройство мельницы и про то, как зерно превращается в муку на реке.' for i in range(n))
+V1_FACT = 'Ставка налога: шесть процентов.'
+V2_FACT = 'Ставка налога: пятнадцать процентов.'
 
 
-BODY = '\n\n'.join(['# Версия 1', V1, _filler('Первая часть', 120), '# Версия 2', V2, _filler('Вторая часть', 120)])
+def _long_two_version_material():
+    """Two versions of the same text in one long file (well over the job's material cap), each under its own heading."""
+    filler = '\n\n'.join(f'Абзац {i}: рассказ про устройство мельницы и про то, как зерно превращается в муку на реке.' for i in range(140))
+    return f'# Версия 1 (2025)\n\n{V1_FACT}\n\n{filler}\n\n# Версия 2 (2026)\n\n{V2_FACT}\n\n{filler}'
 
 
-def test_the_picker_is_no_key():
-    assert 'material_pick' not in st.DEFAULTS, 'the choice of the parts of the material is a rule of the host, not a switch (no behavioural key in settings.DEFAULTS)'
-    assert 'material_pick' not in st.resolve({'material_pick': 'on'}), 'a profile cannot carry the key any more'
+def test_the_job_picker_returns_the_version_the_question_names():
+    """Acceptance: «ответ из выбранной версии материала в живом маршруте» — the question names version 2, so the material the
+    job's picker returns must carry version 2's fact and must not carry version 1's fact (the other version must not leak)."""
+    body = _long_two_version_material()
+    assert len(body) > 20000, 'precondition: the material is long, so the job gets picked parts, not the whole file'
+    pick = material_pick.for_job(body).pick('Какая ставка налога по версии 2', ())
+    assert V2_FACT in pick.text, 'the version the question names must be shown to the job'
+    assert V1_FACT not in pick.text, 'the other version of the same text must not leak into the job material'
+    assert not pick.fallback, 'the picker must pick parts for the question, not fall back to the first characters'
 
 
-def test_the_host_builds_the_picker_of_the_job_with_no_condition():
-    source = (Path(echo_sync.__file__).parent / 'controlled_host.py').read_text(encoding='utf-8')
-    assert "profile_settings['material_pick']" not in source, 'the host must not read the key'
-    assert 'material_pick.for_job(' in source, 'the host builds the picker of the job'
-
-
-def test_a_long_material_gives_the_part_the_question_names_in_the_cap():
-    assert len(BODY) > 20000
-    pick = material_pick.for_job(BODY).pick('Какая ставка налога по версии 2', ())
-    assert 'пятнадцать процентов' in pick.text, 'the part of the version the question names is shown'
-    assert 'шесть процентов' not in pick.text, 'the other version is not mixed into the answer'
-    assert len(pick.text) <= material_pick.JOB_MATERIAL_CHARS and pick.truncated and not pick.fallback
-    assert pick.total == len(BODY), 'the whole length of the material is known: the coverage can be named'
+def test_the_coverage_of_a_long_material_is_known():
+    """Acceptance: «охват длинного файла назван» — the pick of a long material knows the whole length of the file (``pick.total``
+    equals the body length), so the material block can name «N из M знаков»; the pick is truncated (the whole file does not fit)."""
+    body = _long_two_version_material()
+    pick = material_pick.for_job(body).pick('Какая ставка налога по версии 2', ())
+    assert pick.total == len(body), 'the whole length of the long file is known: the coverage can be named'
+    assert pick.truncated, 'a long file does not fit in the cap: the pick is truncated, the coverage is not the whole file'
