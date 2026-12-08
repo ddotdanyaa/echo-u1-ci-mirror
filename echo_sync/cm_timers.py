@@ -13,6 +13,7 @@ class TimersMixin:
         portion spoken; the memory goes on with the conversation when the line came back within CONVERSATION_GAP_S of the last thing the ledger holds (said, answered, played)."""
         try:return self._begin_call()
         finally:
+            self._convo_ans=None      # U94.9: один список сброса — новый звонок начинает цепочку ответов ledger заново
             if self.convo is not None:self.memory_began=self.convo.conversation(self.call_began,CONVERSATION_GAP_S)
     def _age_of(self,state):
         """Seconds since the portion of ``state`` was last spoken (the engine's clock); ``None`` when the state does not say."""
