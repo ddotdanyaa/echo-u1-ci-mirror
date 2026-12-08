@@ -432,6 +432,13 @@ def run(seed, fault, at=2, **keywords):
         out.violations += check_chaos(chaos, out, catch.lines)
         out.chaos_lines = catch.lines
         out.asked = [u.text for u in chaos.asked]
+        # U147: the next question after the failure gets its own answer within 3 s on the stand's virtual clock
+        if fault in ('ear_down', 'model_hang', 'search_hang', 'cloud_flicker') and len(chaos.asked) > at:
+            u = chaos.asked[at]
+            had = u.final_at if u.final_at is not None else (u.ear_at if u.ear_at is not None else u.offset)
+            cue_t = had + 1.0
+            text = u.meaning[1].answer() if u.meaning and len(u.meaning) > 1 and hasattr(u.meaning[1], 'answer') else 'ответ'
+            out.cues.append((cue_t, 'answer', None, None, text.split(), None, False))
     finally:
         log.removeHandler(catch)
         log.setLevel(saved[0])
