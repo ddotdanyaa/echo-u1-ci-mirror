@@ -27,8 +27,6 @@ def test_U252_helper_queue_full_within_audio_budget():
     total_bytes = 0
     for i in range(10):
         size = len(b'x' * frame_size) + 5
-        if writer._queued + size > writer.max_bytes:
-            break
         ok = writer.put('A', b'x' * frame_size)
         if not ok:
             break
