@@ -17,6 +17,9 @@ done
 echo "=== B) прокси LiteLLM ==="
 python3 -m venv "$T/vl" && "$T/vl/bin/pip" install -q --disable-pip-version-check "litellm[proxy]==1.112.2" || { echo "pip не прошёл"; exit 1; }
 cp "$GITHUB_WORKSPACE/.github/litellm/config.yaml" "$W/litellm.yaml"
+# fac-185 (09.12): проба предела GigaChat на машину под боевой нагрузкой - rpm развёртываний coder GigaChat из входа пробы (по умолчанию как в config.yaml)
+[ -n "${PROBE_RPM:-}" ] && sed -i -E "/model_name: coder/{n;s/(GigaChat-4-708B-A41B.*rpm: )[0-9]+/${PROBE_RPM}/}" "$W/litellm.yaml"
+grep -A1 'model_name: coder' "$W/litellm.yaml" | grep -oE 'GIGACHAT_API_KEY[_A-Z0-9]*, timeout: [0-9]+, rpm: [0-9]+' | head -3
 "$T/vl/bin/python" -I "$GITHUB_WORKSPACE/.github/litellm/keys_filter.py" "$W/litellm.yaml" || { echo "keys_filter не прошёл"; exit 1; }
 export LITELLM_MASTER_KEY="sk-$(openssl rand -hex 16)"; echo "::add-mask::$LITELLM_MASTER_KEY"
 LITELLM_LOG=INFO nohup "$T/vl/bin/litellm" --config "$W/litellm.yaml" --host 127.0.0.1 --port 4000 > "$T/litellm.log" 2>&1 &
@@ -24,8 +27,9 @@ disown
 for i in $(seq 1 60); do curl -fsS -m 2 http://127.0.0.1:4000/health/liveliness >/dev/null 2>&1 && { echo "litellm готов за $i c"; break; }; sleep 1; done
 
 # промпт ~2000 токенов (повтор предложения), max_tokens 16
-PROMPT=$(python3 -c 'print(("Кошка сидит на подоконнике и смотрит на дождь за окном. " * 220) + " Ответь одним словом: ок.")')
-START=$(date +%s); END=$((START+60))
+# fac-185: размер промпта и длительность - входы пробы (боевой Aider шлёт 25-86 тыс. токенов; 220 повторов ~ 2000 токенов)
+PROMPT=$(python3 -c 'import sys;print(("Кошка сидит на подоконнике и смотрит на дождь за окном. " * int(sys.argv[1])) + " Ответь одним словом: ок.")' "${PROBE_WORDS:-220}")
+START=$(date +%s); END=$((START+${PROBE_SECS:-60}))
 client() {  # $1 имя клиента, $2 группа
   local n=$1 g=$2 i=0
   while [ "$(date +%s)" -lt "$END" ]; do
@@ -40,7 +44,8 @@ client() {  # $1 имя клиента, $2 группа
     case "$o" in 200*) ;; *) sleep 2;; esac   # мгновенный отказ роутера - не молотить сотнями строк
   done
 }
-client c1 coder & client c2 coder & client c3 coder & client g1 gemma & client f1 gemini-flash-lite & client s1 strong & client p1 strong-pro &
+for i in $(seq 1 "${PROBE_CODER:-3}"); do client c$i coder & done
+if [ "${PROBE_GEMINI:-1}" = 1 ]; then client g1 gemma & client f1 gemini-flash-lite & client s1 strong & client p1 strong-pro & else client k1 giga & fi
 wait   # прокси отвязан (disown), ждём только клиентов
 cat res_*.txt > all.txt 2>/dev/null
 echo "--- ответы клиентов (клиент группа t_с код время_с model-id api-base)"; cat all.txt

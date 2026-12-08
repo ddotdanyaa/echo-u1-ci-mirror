@@ -7,6 +7,11 @@ on:
         description: 'fac-193: проба маршрута ключей (Gemini по ключам + 60 с нагрузки через LiteLLM)'
         type: boolean
         default: false
+      secs: {description: 'fac-185: длительность нагрузки, с', type: string, default: '60'}
+      words: {description: 'fac-185: повторов фразы в промпте (220 ~ 2 тыс. токенов, 3300 ~ 30 тыс.)', type: string, default: '220'}
+      coder: {description: 'fac-185: клиентов группы coder', type: string, default: '3'}
+      rpm: {description: 'fac-185: rpm развёртываний GigaChat в coder (пусто - как в config.yaml)', type: string, default: ''}
+      gemini: {description: 'fac-185: 1 - клиенты Gemini, 0 - только GigaChat (coder + giga)', type: string, default: '1'}
 permissions:
   contents: read
 jobs:
@@ -26,7 +31,7 @@ jobs:
   route:
     if: ${{ inputs.route }}
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 25
     environment: agents
     env:
       GIGACHAT_API_KEY: ${{ secrets.GIGACHAT_API_KEY }}
@@ -48,3 +53,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: bash .github/ghaw/route_probe.sh
+        env:
+          PROBE_SECS: ${{ inputs.secs }}
+          PROBE_WORDS: ${{ inputs.words }}
+          PROBE_CODER: ${{ inputs.coder }}
+          PROBE_RPM: ${{ inputs.rpm }}
+          PROBE_GEMINI: ${{ inputs.gemini }}
