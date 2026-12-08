@@ -164,9 +164,9 @@ def _about(question, cue):
 
 def checks(rows):
     """Counters of a journal: what it holds and what is wrong in it, numbers only."""
-    got = dict.fromkeys(('finals', 'ear', 'cues', 'jobs', 'decisions', 'questions', 'repeats') + FINDINGS, 0)
+    got = dict.fromkeys(('finals', 'ear', 'cues', 'jobs', 'decisions', 'questions', 'repeats', 'longest_stop') + FINDINGS, 0)
     episodes = []                      # each: {'question': the final that opened it, 'texts': {text: plays}, 'sound': bool}
-    newest, last_final, final_since, cue_revision, last_cue, repeated = None, None, False, None, None, None
+    newest, last_final, final_since, cue_revision, last_cue, repeated, last_cue_t = None, None, False, None, None, None, None
     plays = 1 + AUTO_REPEATS
     for row in rows:
         ev = row['ev']
@@ -231,6 +231,15 @@ def checks(rows):
                 got['loops'] += 1
             here['sound'] = True
             last_cue = {'text': text, 'episode': here}
+            _t = _num(row.get('t'))
+            if _t is not None and last_cue_t is not None:
+                gap = _s(_t - last_cue_t)
+                if gap > got['longest_stop']:
+                    got['longest_stop'] = gap
+            if _t is not None:
+                last_cue_t = _t
+            else:
+                last_cue_t = None
     got['questions'] = len(episodes)
     got['silent'] = sum(1 for episode in episodes if not episode['sound'])
     return got
@@ -422,6 +431,8 @@ def passport(made, rows, refs=None, manifest_sha=None):
     """The counters of the events, numbers only, with what they were counted against: the call's minutes, its source and the source of the cap. U06-S6: ``latency_proxy``
     (every question; the cue shares a content word with it) and ``latency_ref`` (only the questions with a reference in ``refs``; the cue shares a word with the expected
     answer) are never merged, each with its own n of N; the header carries the manifest hash and the checker's own."""
+    if isinstance(made, dict):
+        made = made.get('events', [])
     header = next((row for row in rows if row['ev'] == 'call_open'), {})
     caps = {event['cap_source'] for event in made if 'cap_source' in event}
     got = {'minutes': round(max((row['t'] for row in rows), default=0) / 60000, 2), 'source': header.get('source'), 'events_total': len(made),
