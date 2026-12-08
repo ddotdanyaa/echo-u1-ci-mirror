@@ -299,7 +299,8 @@ def clean_entry(row, trust='Д'):
     core = core if core and len(core.split()) <= CORE_WORDS and answer.startswith(core.rstrip(',.;:')) else core_of(answer)
     t = row.get('trust') if row.get('trust') in TRUST else trust
     return {'id': str(row.get('id') or ''), 'q': q, 'alt': alt, 'core': core, 'answer': answer, 'source': _clean(row.get('source'), 200),
-            'subject': _clean(row.get('subject'), 100), 'trust': t}
+            'subject': _clean(row.get('subject'), 100), 'origin': _clean(row.get('origin'), 200),
+            'sem_elements': _clean(row.get('sem_elements'), 200), 'date': _clean(row.get('date'), 200), 'trust': t}
 
 
 def load_bank(path, trust='Д'):
