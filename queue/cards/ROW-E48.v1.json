@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-E48.v1",
- "source_row": "E48",
- "title": "E48: строка по готовому охранному тесту test_v_E48.py",
- "description": "Строка E48 целиком.\nИсточник: `BACKLOG_ECHO.md:1173`. ID: E48. Приоритет: P1. Порядок: 16.\n\nФормулировка: Мозг BRAIN после H5: прогон exp_text_brain.py на вопросах с эталоном, включая год; BRAIN_KEEP, трёхстрочный ввод, NO_SOURCE_BRAIN не мерены; как озвучиваются «144 000», «1998», «20 %» (правка и критерий — E89)\nOrigin: A02 ПОТ-9; A01 риск 8; H6B.9\nПриоритет: причина: P1\nСостояние: [открыто — сверка 06.12 13:26:10: работа] открыто: прогон exp_text_brain.py --gold-only --limit 40 на отпечатке выпуска, затем группы DECLINE, ASK, DOUBT, exp_brain_commands.py — блокер · действует: H6 и H7 п.0e (1214bbb) изменили BRAIN, ни один опыт этого не видел; мерить текст с правкой W17, иначе замер для выпуска недействителен\nЗависит: п.14 w3-integ (W17), H7 п.0e\nAcceptance: прогон; отчёт; порог: не хуже H5 на эталонах, вопрос о годе верен; текст, идущий в TTS, звучит верно по таблице E89\nСледующее действие: A7, один владелец (бриф H7 отдавал запуск координатору): E48а --gold-only --limit 40 = 47 запросов на отпечатке 2, после 02:33; E48б группы DECLINE, ASK, DOUBT = 60; E48в exp_brain_commands.py = 78; порядок — раздел 9.3; если BRAIN менялся после узла 10, E48а ещё раз: +47 запросов, строка в 9.3\nEvidence: A02 ПОТ-9 (док.) +Codex 05.11 09:42 (§3): exp_text_brain.py:22 и exp_brain_commands.py:13 кладут в sys.path 05_WORK/addon_dev (BRAIN master), поэтому опыт до слияния не видит BRAIN ветки; см. U168. · [sync17.11] открыто: частично: tools/brain_eval.py (w5/I5 99d9cbc2; запрос пробы строится теми же функциями",
- "details": "Тест строки - готовый tests/verify/answer/test_v_E48.py (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
- "testStrategy": "pytest tests/verify/answer/test_v_E48.py - все тесты файла зелёные, пропусков 0",
- "affected_tests": [
-  "tests/verify/answer/test_v_E48.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 50,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-E48.v1",
+  "source_row": "E48",
+  "title": "E48: строка по готовому охранному тесту test_v_E48.py",
+  "description": "Строка E48 целиком.\nИсточник: `BACKLOG_ECHO.md:1173`. ID: E48. Приоритет: P1. Порядок: 16.\n\nФормулировка: Мозг BRAIN после H5: прогон exp_text_brain.py на вопросах с эталоном, включая год; BRAIN_KEEP, трёхстрочный ввод, NO_SOURCE_BRAIN не мерены; как озвучиваются «144 000», «1998», «20 %» (правка и критерий — E89)\nOrigin: A02 ПОТ-9; A01 риск 8; H6B.9\nПриоритет: причина: P1\nСостояние: [открыто — сверка 06.12 13:26:10: работа] открыто: прогон exp_text_brain.py --gold-only --limit 40 на отпечатке выпуска, затем группы DECLINE, ASK, DOUBT, exp_brain_commands.py — блокер · действует: H6 и H7 п.0e (1214bbb) изменили BRAIN, ни один опыт этого не видел; мерить текст с правкой W17, иначе замер для выпуска недействителен\nЗависит: п.14 w3-integ (W17), H7 п.0e\nAcceptance: прогон; отчёт; порог: не хуже H5 на эталонах, вопрос о годе верен; текст, идущий в TTS, звучит верно по таблице E89\nСледующее действие: A7, один владелец (бриф H7 отдавал запуск координатору): E48а --gold-only --limit 40 = 47 запросов на отпечатке 2, после 02:33; E48б группы DECLINE, ASK, DOUBT = 60; E48в exp_brain_commands.py = 78; порядок — раздел 9.3; если BRAIN менялся после узла 10, E48а ещё раз: +47 запросов, строка в 9.3\nEvidence: A02 ПОТ-9 (док.) +Codex 05.11 09:42 (§3): exp_text_brain.py:22 и exp_brain_commands.py:13 кладут в sys.path 05_WORK/addon_dev (BRAIN master), поэтому опыт до слияния не видит BRAIN ветки; см. U168. · [sync17.11] открыто: частично: tools/brain_eval.py (w5/I5 99d9cbc2; запрос пробы строится теми же функциями",
+  "details": "Тест строки - готовый tests/verify/answer/test_v_E48.py (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+  "testStrategy": "pytest tests/verify/answer/test_v_E48.py - все тесты файла зелёные, пропусков 0",
+  "affected_tests": [
+    "tests/verify/answer/test_v_E48.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 50,
+  "rejected_sig": "",
+  "status": "done",
+  "outcome": "row_closed"
 }

@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-fac-138.v1",
- "source_row": "fac-138",
- "title": "fac-138: строка по готовому охранному тесту test_v_fac_138.py",
- "description": "Строка fac-138 целиком.\nИсточник: `BACKLOG_ECHO.md:3050`. ID: fac-138. Приоритет: P0. Порядок: 156.\n\nФормулировка: Самопочинка станка: 6 классов сбоев, лестница ремонта, учения (план 00.18). П4. Смотрели: gh-aw ci-doctor.md и pr-fix.md (githubnext/agentics; проверено gh api 05.12) — берём целиком; встроенное GitHub (timeout-minutes, concurrency, gh run rerun --failed); git-теги для station-lkg; LiteLLM fallbacks/cooldown (уже в плане); анализ сбоев Trunk (включён в настройках организации, …\nОткуда: P0\nПриоритет и причина: [открыто — сверка 06.12 19:52: работа] узлы ремонта есть, учений по 6 классам нет; ci-doctor и pr-fix: 200 из 200 запусков skipped; rows_0612/fac-138.md — [открыто — сверка 06.12 17:40] ci-doctor.md, pr-fix.md, gate/lkg.py, gate/watchdog.py, ghaw-queue-admin.yml есть; учений по 6 классам на игрушечном проекте со ссылками на прогоны не нахожу. Осталось: учения. — в плане …\nСостояние: —\nПриёмка: учения на игрушечном проекте: каждый из 6 классов чинится сам без человека; ссылки на прогоны\nСледующее действие: CLAUDE.md П12; план 00.18\nДоказательства: 12 классов: 1, 2, 8\nколонка 8: координатор\nколонка 9: слова владельца: ⟦слова владельца⟧ (OWNER_WORDS.md:33135)",
- "details": "Тест строки - готовый tests/verify/misc/test_v_fac_138.py (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
- "testStrategy": "pytest tests/verify/misc/test_v_fac_138.py - все тесты файла зелёные, пропусков 0",
- "affected_tests": [
-  "tests/verify/misc/test_v_fac_138.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 50,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-fac-138.v1",
+  "source_row": "fac-138",
+  "title": "fac-138: строка по готовому охранному тесту test_v_fac_138.py",
+  "description": "Строка fac-138 целиком.\nИсточник: `BACKLOG_ECHO.md:3050`. ID: fac-138. Приоритет: P0. Порядок: 156.\n\nФормулировка: Самопочинка станка: 6 классов сбоев, лестница ремонта, учения (план 00.18). П4. Смотрели: gh-aw ci-doctor.md и pr-fix.md (githubnext/agentics; проверено gh api 05.12) — берём целиком; встроенное GitHub (timeout-minutes, concurrency, gh run rerun --failed); git-теги для station-lkg; LiteLLM fallbacks/cooldown (уже в плане); анализ сбоев Trunk (включён в настройках организации, …\nОткуда: P0\nПриоритет и причина: [открыто — сверка 06.12 19:52: работа] узлы ремонта есть, учений по 6 классам нет; ci-doctor и pr-fix: 200 из 200 запусков skipped; rows_0612/fac-138.md — [открыто — сверка 06.12 17:40] ci-doctor.md, pr-fix.md, gate/lkg.py, gate/watchdog.py, ghaw-queue-admin.yml есть; учений по 6 классам на игрушечном проекте со ссылками на прогоны не нахожу. Осталось: учения. — в плане …\nСостояние: —\nПриёмка: учения на игрушечном проекте: каждый из 6 классов чинится сам без человека; ссылки на прогоны\nСледующее действие: CLAUDE.md П12; план 00.18\nДоказательства: 12 классов: 1, 2, 8\nколонка 8: координатор\nколонка 9: слова владельца: ⟦слова владельца⟧ (OWNER_WORDS.md:33135)",
+  "details": "Тест строки - готовый tests/verify/misc/test_v_fac_138.py (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+  "testStrategy": "pytest tests/verify/misc/test_v_fac_138.py - все тесты файла зелёные, пропусков 0",
+  "affected_tests": [
+    "tests/verify/misc/test_v_fac_138.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 50,
+  "rejected_sig": "",
+  "status": "deferred",
+  "triage": "exhausted"
 }

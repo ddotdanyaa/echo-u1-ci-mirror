@@ -14,6 +14,7 @@
   "parent_task": "Завести таблицу волн W1–W5 на одном fingerprint с полями статуса NOT_RUN/LIVE_PASS",
   "origin": "task-master",
   "target": "claude/one",
-  "status": "deferred",
-  "triage": "no_test"
+  "status": "done",
+  "triage": "no_test",
+  "outcome": "row_closed"
 }

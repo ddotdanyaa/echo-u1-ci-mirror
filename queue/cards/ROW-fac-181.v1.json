@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-fac-181.v1",
- "source_row": "fac-181",
- "title": "fac-181: строка по готовому охранному тесту test_v_fac_181.py",
- "description": "Строка fac-181 целиком.\nИсточник: `BACKLOG_ECHO.md:3093`. ID: fac-181. Приоритет: P0. Порядок: 157.\n\nФормулировка: Провалы исполнителя с одной попытки: 14:50–15:02 UTC 7 из 8 карточек — worker_failed → attempts_exhausted (stub_code, breaks_fast_tests, breaks_keep_green); ступень 1 до 52 мин на карточку (ROW-E08.v1, прогон 47838086090); метка mswea_skip:test_not_runnable pytest_rc=1 неверна — rc=1 значит «тесты упали», это предметный отказ, его берёт mini-swe-agent, а не триаж Замер 07.12 …\nОткуда: владелец 07.12 17:36 (OWNER_WORDS.md): ⟦слова владельца⟧\nПриоритет и причина: P0\nСостояние: [открыто — новая 07.12]\nПриёмка: —\nСледующее действие: —\n\n<!-- closed-rows: E33 E34 E37 E38 E41 E07 E07.1 E09 E09.1 E14 W01 W02 W03 E06 E06.1 E11 E12 E13 E16 E17 E19 E21 E23 E24 E26 E31 E42 E44 E45 E46 E47 E49 E50 E51 E52 E53 E54 E55 E56 W04 W05 W06 W07 W12 E29 E29.1 E32 E58.1 E59 E62 E63 E68 E868 E869 E872 E874 E875 E880 fac-43 fac-44 fac-45 fac-46 fac-48 fac-49 fac-40 fac-41 fac-37 fac-38 fac-39 W08 W09 W10 W13 E69 E65 E64 E67 E72 E73 E74 E75 E76 E77 E78 E33.1 E07.2 E15.1 E17.1 E22.1 E25.1 E26.1 E49.1 E79 E80 E81 E82.1 E84 E85 E87 W01.1 W14 W15 E26.2 E42.1 E55.1 E59.1 E88 W16 W17 E07.3 E19.1 E72.1 E89 E90 W14.1 W18 W19 W19.1 W20 E31.1 E32.1 E33.3 E87.1 E91 E91.1 E92.1 E92.2 E93 E96 W21 E35.1 E37.1 E43.1 W22 С1 С2 С3 С4 С6 С8 С9 Н1 Н2 Н3 Н4 Н5 Н6 С10 H31-01 H31-02 H31-03 H31-04 H31-06 H31-07 H31-08 H31-09 H31-11 H31-12 H31-13 R31-0 R3 R4 R5 R6 R9 R31-2 R31-4 R31-5 U01 U02 U03 U04 U05 U06 U07 U09 U10 U11 U12 U13 U14",
- "details": "Тест строки - готовый tests/verify/misc/test_v_fac_181.py (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
- "testStrategy": "pytest tests/verify/misc/test_v_fac_181.py - все тесты файла зелёные, пропусков 0",
- "affected_tests": [
-  "tests/verify/misc/test_v_fac_181.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 50,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-fac-181.v1",
+  "source_row": "fac-181",
+  "title": "fac-181: строка по готовому охранному тесту test_v_fac_181.py",
+  "description": "Строка fac-181 целиком.\nИсточник: `BACKLOG_ECHO.md:3093`. ID: fac-181. Приоритет: P0. Порядок: 157.\n\nФормулировка: Провалы исполнителя с одной попытки: 14:50–15:02 UTC 7 из 8 карточек — worker_failed → attempts_exhausted (stub_code, breaks_fast_tests, breaks_keep_green); ступень 1 до 52 мин на карточку (ROW-E08.v1, прогон 47838086090); метка mswea_skip:test_not_runnable pytest_rc=1 неверна — rc=1 значит «тесты упали», это предметный отказ, его берёт mini-swe-agent, а не триаж Замер 07.12 …\nОткуда: владелец 07.12 17:36 (OWNER_WORDS.md): ⟦слова владельца⟧\nПриоритет и причина: P0\nСостояние: [открыто — новая 07.12]\nПриёмка: —\nСледующее действие: —\n\n<!-- closed-rows: E33 E34 E37 E38 E41 E07 E07.1 E09 E09.1 E14 W01 W02 W03 E06 E06.1 E11 E12 E13 E16 E17 E19 E21 E23 E24 E26 E31 E42 E44 E45 E46 E47 E49 E50 E51 E52 E53 E54 E55 E56 W04 W05 W06 W07 W12 E29 E29.1 E32 E58.1 E59 E62 E63 E68 E868 E869 E872 E874 E875 E880 fac-43 fac-44 fac-45 fac-46 fac-48 fac-49 fac-40 fac-41 fac-37 fac-38 fac-39 W08 W09 W10 W13 E69 E65 E64 E67 E72 E73 E74 E75 E76 E77 E78 E33.1 E07.2 E15.1 E17.1 E22.1 E25.1 E26.1 E49.1 E79 E80 E81 E82.1 E84 E85 E87 W01.1 W14 W15 E26.2 E42.1 E55.1 E59.1 E88 W16 W17 E07.3 E19.1 E72.1 E89 E90 W14.1 W18 W19 W19.1 W20 E31.1 E32.1 E33.3 E87.1 E91 E91.1 E92.1 E92.2 E93 E96 W21 E35.1 E37.1 E43.1 W22 С1 С2 С3 С4 С6 С8 С9 Н1 Н2 Н3 Н4 Н5 Н6 С10 H31-01 H31-02 H31-03 H31-04 H31-06 H31-07 H31-08 H31-09 H31-11 H31-12 H31-13 R31-0 R3 R4 R5 R6 R9 R31-2 R31-4 R31-5 U01 U02 U03 U04 U05 U06 U07 U09 U10 U11 U12 U13 U14",
+  "details": "Тест строки - готовый tests/verify/misc/test_v_fac_181.py (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+  "testStrategy": "pytest tests/verify/misc/test_v_fac_181.py - все тесты файла зелёные, пропусков 0",
+  "affected_tests": [
+    "tests/verify/misc/test_v_fac_181.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 50,
+  "rejected_sig": "",
+  "status": "done",
+  "outcome": "row_closed"
 }

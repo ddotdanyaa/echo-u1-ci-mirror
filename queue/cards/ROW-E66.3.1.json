@@ -12,6 +12,7 @@
   "parent_task": "Облачный прогон w5/I9 aae309f5 и разбор skipped-тестов без банка 11 и law.sqlite",
   "origin": "task-master",
   "target": "claude/one",
-  "status": "deferred",
-  "triage": "no_test"
+  "status": "done",
+  "triage": "no_test",
+  "outcome": "row_closed"
 }

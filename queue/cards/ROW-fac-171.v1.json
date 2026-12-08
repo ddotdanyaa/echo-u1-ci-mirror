@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-fac-171.v1",
- "source_row": "fac-171",
- "title": "fac-171: строка по готовому охранному тесту test_v_fac_171.py",
- "description": "Строка fac-171 целиком.\nИсточник: `BACKLOG_ECHO.md:3083`. ID: fac-171. Приоритет: P0. Порядок: 168.\n\nФормулировка: Синтетическая голосовая проба после каждой выкладки (готовый postdeploy_check.ps1, SAPI по сокету телефона): строки «звонок» закрываются по ней; владельцу — только финальный список строк, проверяемых лишь на iPhone\nОткуда: владелец 07.12 ~09:00 (OWNER_WORDS.md, сообщение 07.12)\nПриоритет и причина: P0\nСостояние: [открыто — новая 07.12, строка для станка]\nПриёмка: —\nСледующее действие: —",
- "details": "Тест строки - готовый tests/verify/route/test_v_fac_171.py (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
- "testStrategy": "pytest tests/verify/route/test_v_fac_171.py - все тесты файла зелёные, пропусков 0",
- "affected_tests": [
-  "tests/verify/route/test_v_fac_171.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 50,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-fac-171.v1",
+  "source_row": "fac-171",
+  "title": "fac-171: строка по готовому охранному тесту test_v_fac_171.py",
+  "description": "Строка fac-171 целиком.\nИсточник: `BACKLOG_ECHO.md:3083`. ID: fac-171. Приоритет: P0. Порядок: 168.\n\nФормулировка: Синтетическая голосовая проба после каждой выкладки (готовый postdeploy_check.ps1, SAPI по сокету телефона): строки «звонок» закрываются по ней; владельцу — только финальный список строк, проверяемых лишь на iPhone\nОткуда: владелец 07.12 ~09:00 (OWNER_WORDS.md, сообщение 07.12)\nПриоритет и причина: P0\nСостояние: [открыто — новая 07.12, строка для станка]\nПриёмка: —\nСледующее действие: —",
+  "details": "Тест строки - готовый tests/verify/route/test_v_fac_171.py (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+  "testStrategy": "pytest tests/verify/route/test_v_fac_171.py - все тесты файла зелёные, пропусков 0",
+  "affected_tests": [
+    "tests/verify/route/test_v_fac_171.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 50,
+  "rejected_sig": "",
+  "status": "deferred",
+  "triage": "exhausted"
 }

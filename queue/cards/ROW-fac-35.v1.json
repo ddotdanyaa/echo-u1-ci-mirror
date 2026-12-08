@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-fac-35.v1",
- "source_row": "fac-35",
- "title": "fac-35: строка по готовому охранному тесту test_v_fac_35.py",
- "description": "Строка fac-35 целиком.\nИсточник: `BACKLOG_ECHO.md:2178`. ID: fac-35. Приоритет: P0. Порядок: 133.\n\nФормулировка: Станок: 230 «никогда не зелёных» тестов красные в облаке, потому что дерево собирается без данных (cloud_context/bank, classes/catalog.json, SETTINGS.md); публиковать можно только перечень файлов после проверки приватности, слова владельца и журналы — никогда; либо обезличенные данные в tests/data; tools/echo_cloud.py\nOrigin: roots/out/cnever.json\nПриоритет: причина: P0\nСостояние: [открыто — сверка 06.12 19:21: работа] замер: из-за отсутствующих данных красны 224 из 230 тестов «с данными» базы и 23 из 54 failed базы (bank/merged, ext_why_c24, safe/, scripts/, harvest_scenes); публикация обезличенных в tests/data — строки fac-161, fac-162; rows_0612/fac-35.md — [открыто — сверка 06.12 13:26:10: работа] РАБОТА: проверить, сколько красных базы из-за …\nЗависит: решение координатора",
- "details": "Тест строки - готовый tests/verify/misc/test_v_fac_35.py (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
- "testStrategy": "pytest tests/verify/misc/test_v_fac_35.py - все тесты файла зелёные, пропусков 0",
- "affected_tests": [
-  "tests/verify/misc/test_v_fac_35.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 50,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-fac-35.v1",
+  "source_row": "fac-35",
+  "title": "fac-35: строка по готовому охранному тесту test_v_fac_35.py",
+  "description": "Строка fac-35 целиком.\nИсточник: `BACKLOG_ECHO.md:2178`. ID: fac-35. Приоритет: P0. Порядок: 133.\n\nФормулировка: Станок: 230 «никогда не зелёных» тестов красные в облаке, потому что дерево собирается без данных (cloud_context/bank, classes/catalog.json, SETTINGS.md); публиковать можно только перечень файлов после проверки приватности, слова владельца и журналы — никогда; либо обезличенные данные в tests/data; tools/echo_cloud.py\nOrigin: roots/out/cnever.json\nПриоритет: причина: P0\nСостояние: [открыто — сверка 06.12 19:21: работа] замер: из-за отсутствующих данных красны 224 из 230 тестов «с данными» базы и 23 из 54 failed базы (bank/merged, ext_why_c24, safe/, scripts/, harvest_scenes); публикация обезличенных в tests/data — строки fac-161, fac-162; rows_0612/fac-35.md — [открыто — сверка 06.12 13:26:10: работа] РАБОТА: проверить, сколько красных базы из-за …\nЗависит: решение координатора",
+  "details": "Тест строки - готовый tests/verify/misc/test_v_fac_35.py (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+  "testStrategy": "pytest tests/verify/misc/test_v_fac_35.py - все тесты файла зелёные, пропусков 0",
+  "affected_tests": [
+    "tests/verify/misc/test_v_fac_35.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 50,
+  "rejected_sig": "",
+  "status": "deferred",
+  "triage": "exhausted"
 }

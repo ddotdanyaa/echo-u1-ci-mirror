@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-fac-164.v1",
- "source_row": "fac-164",
- "title": "fac-164: строка по готовому охранному тесту test_v_fac_164.py",
- "description": "Строка fac-164 целиком.\nИсточник: `BACKLOG_ECHO.md:3076`. ID: fac-164. Приоритет: P2. Порядок: 140.\n\nФормулировка: Красные базы: test_fn_2_01 тест 8c (3 теста с русскими параметрами) — прочитать причину падения в junit, исполнитель — одна карточка\nОткуда: fac-15 (замер 06.12)\nПриоритет и причина: P2\nСостояние: [открыто — R 06.12 22:15: карточка] причина: XPASS(strict) test_8c в test_fn_2_01.py (trunk-ci 47669282606), «Подскажи мне…» уже работает; нужна карточка снять xfail — [открыто — новая 06.12 19:31, из fac-15]\nПриёмка: —\nСледующее действие: причина названа; тест зелёный на вершине",
- "details": "Тест строки - готовый tests/verify/question/test_v_fac_164.py (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
- "testStrategy": "pytest tests/verify/question/test_v_fac_164.py - все тесты файла зелёные, пропусков 0",
- "affected_tests": [
-  "tests/verify/question/test_v_fac_164.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 50,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-fac-164.v1",
+  "source_row": "fac-164",
+  "title": "fac-164: строка по готовому охранному тесту test_v_fac_164.py",
+  "description": "Строка fac-164 целиком.\nИсточник: `BACKLOG_ECHO.md:3076`. ID: fac-164. Приоритет: P2. Порядок: 140.\n\nФормулировка: Красные базы: test_fn_2_01 тест 8c (3 теста с русскими параметрами) — прочитать причину падения в junit, исполнитель — одна карточка\nОткуда: fac-15 (замер 06.12)\nПриоритет и причина: P2\nСостояние: [открыто — R 06.12 22:15: карточка] причина: XPASS(strict) test_8c в test_fn_2_01.py (trunk-ci 47669282606), «Подскажи мне…» уже работает; нужна карточка снять xfail — [открыто — новая 06.12 19:31, из fac-15]\nПриёмка: —\nСледующее действие: причина названа; тест зелёный на вершине",
+  "details": "Тест строки - готовый tests/verify/question/test_v_fac_164.py (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+  "testStrategy": "pytest tests/verify/question/test_v_fac_164.py - все тесты файла зелёные, пропусков 0",
+  "affected_tests": [
+    "tests/verify/question/test_v_fac_164.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 50,
+  "rejected_sig": "",
+  "status": "deferred",
+  "triage": "exhausted"
 }

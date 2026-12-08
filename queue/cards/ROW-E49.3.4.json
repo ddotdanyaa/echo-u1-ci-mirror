@@ -16,6 +16,7 @@
   "parent_task": "Независимый финальный аудит релизного контура по RC из 10 условий",
   "origin": "task-master",
   "target": "claude/one",
-  "status": "deferred",
-  "triage": "no_test"
+  "status": "done",
+  "triage": "no_test",
+  "outcome": "row_closed"
 }

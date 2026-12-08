@@ -16,6 +16,7 @@
   "parent_task": "Extend push_guard forbidden_path and mask rules to hide dashboard password and block venv paths",
   "origin": "task-master",
   "target": "claude/one",
-  "status": "deferred",
-  "triage": "exhausted"
+  "status": "done",
+  "triage": "exhausted",
+  "outcome": "row_closed"
 }

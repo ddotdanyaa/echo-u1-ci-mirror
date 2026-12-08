@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-fac-175.v1",
- "source_row": "fac-175",
- "title": "fac-175: строка по готовому охранному тесту test_v_fac_175.py",
- "description": "Строка fac-175 целиком.\nИсточник: `BACKLOG_ECHO.md:3086`. ID: fac-175. Приоритет: P1. Порядок: 171.\n\nФормулировка: Кэш окружений исполнителя вместо холодной установки: LiteLLM, Aider, mini-swe-agent ставятся pip с нуля в каждом прогоне (замер 07.12: 70–90 с на прогон); готовое actions/cache или astral-sh/setup-uv с кэшем\nОткуда: владелец 06.12 (OWNER_WORDS.md, 3-й стык: «холодная переустановка пакетов вместо кэширования»)\nПриоритет и причина: P1\nСостояние: [открыто — 07.12 18:10: штатный кэш pip у setup-python в исполнителе и verify-rows, main 27457de6; приёмка — попадание кэша на живом прогоне] — [открыто — новая 07.12, аудит координатора: не сделано]\nПриёмка: —\nСледующее действие: —",
- "details": "Тест строки - готовый tests/verify/misc/test_v_fac_175.py (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
- "testStrategy": "pytest tests/verify/misc/test_v_fac_175.py - все тесты файла зелёные, пропусков 0",
- "affected_tests": [
-  "tests/verify/misc/test_v_fac_175.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 50,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-fac-175.v1",
+  "source_row": "fac-175",
+  "title": "fac-175: строка по готовому охранному тесту test_v_fac_175.py",
+  "description": "Строка fac-175 целиком.\nИсточник: `BACKLOG_ECHO.md:3086`. ID: fac-175. Приоритет: P1. Порядок: 171.\n\nФормулировка: Кэш окружений исполнителя вместо холодной установки: LiteLLM, Aider, mini-swe-agent ставятся pip с нуля в каждом прогоне (замер 07.12: 70–90 с на прогон); готовое actions/cache или astral-sh/setup-uv с кэшем\nОткуда: владелец 06.12 (OWNER_WORDS.md, 3-й стык: «холодная переустановка пакетов вместо кэширования»)\nПриоритет и причина: P1\nСостояние: [открыто — 07.12 18:10: штатный кэш pip у setup-python в исполнителе и verify-rows, main 27457de6; приёмка — попадание кэша на живом прогоне] — [открыто — новая 07.12, аудит координатора: не сделано]\nПриёмка: —\nСледующее действие: —",
+  "details": "Тест строки - готовый tests/verify/misc/test_v_fac_175.py (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+  "testStrategy": "pytest tests/verify/misc/test_v_fac_175.py - все тесты файла зелёные, пропусков 0",
+  "affected_tests": [
+    "tests/verify/misc/test_v_fac_175.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 50,
+  "rejected_sig": "",
+  "status": "deferred",
+  "triage": "exhausted"
 }

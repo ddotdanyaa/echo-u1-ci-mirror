@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-fac-161.v1",
- "source_row": "fac-161",
- "title": "fac-161: строка по готовому охранному тесту test_v_fac_161.py",
- "description": "Строка fac-161 целиком.\nИсточник: `BACKLOG_ECHO.md:3073`. ID: fac-161. Приоритет: P1. Порядок: 159.\n\nФормулировка: Красные базы: нет данных cloud_context/bank/merged в зеркале (test_go_on_property 10 failed + 122 flaky, test_resume_word, test_stumble_kinds, test_context_followup): решение fac-35 — обезличенный банк в tests/data и путь в этих 4 тестах через одну константу; исполняет карточка станка\nОткуда: fac-15 (замер 06.12), rows_0612/fac-15.md\nПриоритет и причина: P1\nСостояние: [открыто — новая 06.12 19:31, из fac-15]\nПриёмка: —\nСледующее действие: test_go_on_property, test_resume_word, test_stumble_kinds, test_context_followup на вершине зелёные в облаке, assert cases не падает",
- "details": "Тест строки - готовый tests/verify/misc/test_v_fac_161.py (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
- "testStrategy": "pytest tests/verify/misc/test_v_fac_161.py - все тесты файла зелёные, пропусков 0",
- "affected_tests": [
-  "tests/verify/misc/test_v_fac_161.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 50,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-fac-161.v1",
+  "source_row": "fac-161",
+  "title": "fac-161: строка по готовому охранному тесту test_v_fac_161.py",
+  "description": "Строка fac-161 целиком.\nИсточник: `BACKLOG_ECHO.md:3073`. ID: fac-161. Приоритет: P1. Порядок: 159.\n\nФормулировка: Красные базы: нет данных cloud_context/bank/merged в зеркале (test_go_on_property 10 failed + 122 flaky, test_resume_word, test_stumble_kinds, test_context_followup): решение fac-35 — обезличенный банк в tests/data и путь в этих 4 тестах через одну константу; исполняет карточка станка\nОткуда: fac-15 (замер 06.12), rows_0612/fac-15.md\nПриоритет и причина: P1\nСостояние: [открыто — новая 06.12 19:31, из fac-15]\nПриёмка: —\nСледующее действие: test_go_on_property, test_resume_word, test_stumble_kinds, test_context_followup на вершине зелёные в облаке, assert cases не падает",
+  "details": "Тест строки - готовый tests/verify/misc/test_v_fac_161.py (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+  "testStrategy": "pytest tests/verify/misc/test_v_fac_161.py - все тесты файла зелёные, пропусков 0",
+  "affected_tests": [
+    "tests/verify/misc/test_v_fac_161.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 50,
+  "rejected_sig": "",
+  "status": "deferred",
+  "triage": "exhausted"
 }

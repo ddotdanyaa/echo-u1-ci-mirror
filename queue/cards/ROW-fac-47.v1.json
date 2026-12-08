@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-fac-47.v1",
- "source_row": "fac-47",
- "title": "fac-47: строка по готовому охранному тесту test_v_fac_47.py",
- "description": "Строка fac-47 целиком.\nИсточник: `BACKLOG_ECHO.md:1223`. ID: fac-47. Приоритет: P1. Порядок: 31.\n\nФормулировка: Станок (класс К25 «ложные красные полного прогона», общий узел — состав облачного стенда tools/echo_cloud.py TOP_DIRS/BANK_RE): 68 из 69 красных tests/test_g37_backlog.py (test_the_proof_files_exist[N] и 2 соседних) падают в облаке FileNotFoundError на cloud_context/analysis\nOrigin: material\nПриоритет: причина: reports/.md, cloud_context/BACKLOG_ECHO.md — файлы есть в git продукта, зеркало их не берёт (автор wf_62572b2a-c7a, база 9cfdb142). Это 12 % из 565 красных долга. Решение координатора (П2): тексты cloud_context содержат слова владельца и в публичное зеркало не идут; эти тесты — проверка документов, не поведения: id вносятся в tools/data/cloud_env_red.txt с причиной «файлы …\nСостояние: P1\nЗависит: [открыто — сверка 06.12 19:33: код] tests/test_g37_backlog.py на вершине: 68 красных из 210 (нет cloud_context/analysis, reports, BACKLOG_ECHO.md), в известных красных их нет; test_w3_scenes падает при сборе (нет scenario_common); verify-rows 47672871315; rows_0612/fac-47.md — [открыто — сверка 06.12 13:26:10: работа] работа: внести 79 тестов, читающих приватные файлы, в базу …\nAcceptance: 27.11 01:55 пульс 02:30: ещё 11 (весь tests/test_c24_rank2.py) — FileNotFoundError cloud_context/bank/instant_bank_7.json; instant_bank_7 сознательно исключён из зеркала (echo_cloud.py:51 «никогда файл с именем человека»), поэтому эти 11 — тоже cloud_env_red с той же причиной (либо банку 7 нужна обезличе",
- "details": "Тест строки - готовый tests/verify/misc/test_v_fac_47.py (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
- "testStrategy": "pytest tests/verify/misc/test_v_fac_47.py - все тесты файла зелёные, пропусков 0",
- "affected_tests": [
-  "tests/verify/misc/test_v_fac_47.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 50,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-fac-47.v1",
+  "source_row": "fac-47",
+  "title": "fac-47: строка по готовому охранному тесту test_v_fac_47.py",
+  "description": "Строка fac-47 целиком.\nИсточник: `BACKLOG_ECHO.md:1223`. ID: fac-47. Приоритет: P1. Порядок: 31.\n\nФормулировка: Станок (класс К25 «ложные красные полного прогона», общий узел — состав облачного стенда tools/echo_cloud.py TOP_DIRS/BANK_RE): 68 из 69 красных tests/test_g37_backlog.py (test_the_proof_files_exist[N] и 2 соседних) падают в облаке FileNotFoundError на cloud_context/analysis\nOrigin: material\nПриоритет: причина: reports/.md, cloud_context/BACKLOG_ECHO.md — файлы есть в git продукта, зеркало их не берёт (автор wf_62572b2a-c7a, база 9cfdb142). Это 12 % из 565 красных долга. Решение координатора (П2): тексты cloud_context содержат слова владельца и в публичное зеркало не идут; эти тесты — проверка документов, не поведения: id вносятся в tools/data/cloud_env_red.txt с причиной «файлы …\nСостояние: P1\nЗависит: [открыто — сверка 06.12 19:33: код] tests/test_g37_backlog.py на вершине: 68 красных из 210 (нет cloud_context/analysis, reports, BACKLOG_ECHO.md), в известных красных их нет; test_w3_scenes падает при сборе (нет scenario_common); verify-rows 47672871315; rows_0612/fac-47.md — [открыто — сверка 06.12 13:26:10: работа] работа: внести 79 тестов, читающих приватные файлы, в базу …\nAcceptance: 27.11 01:55 пульс 02:30: ещё 11 (весь tests/test_c24_rank2.py) — FileNotFoundError cloud_context/bank/instant_bank_7.json; instant_bank_7 сознательно исключён из зеркала (echo_cloud.py:51 «никогда файл с именем человека»), поэтому эти 11 — тоже cloud_env_red с той же причиной (либо банку 7 нужна обезличе",
+  "details": "Тест строки - готовый tests/verify/misc/test_v_fac_47.py (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+  "testStrategy": "pytest tests/verify/misc/test_v_fac_47.py - все тесты файла зелёные, пропусков 0",
+  "affected_tests": [
+    "tests/verify/misc/test_v_fac_47.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 50,
+  "rejected_sig": "",
+  "status": "deferred",
+  "triage": "exhausted"
 }
