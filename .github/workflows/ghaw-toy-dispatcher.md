@@ -47,6 +47,10 @@ steps:
         const { owner, repo } = context.repo;
         const WIP = 8 * 3 * 2;
         let echo = 20;
+        // fac-183: прогон исполнителя несёт пачку до K разных карточек и даёт до K PR; K - файл .github/ghaw/batch_k на main (его же читает подача)
+        let K = 3;
+        try { const f = await github.rest.repos.getContent({ owner, repo, path: ".github/ghaw/batch_k", ref: "main" }); K = Math.max(1, parseInt(Buffer.from(f.data.content, "base64").toString().trim(), 10) || 3); }
+        catch (e) { core.warning(`batch_k не прочитан (${e.message}) - K=3`); }
         try {
           const prs = await github.paginate(github.rest.pulls.list, { owner, repo, state: "open", base: "claude/one", per_page: 100 });
           const queued = prs.filter(p => p.labels.some(l => l.name === "trunk-merge-queue-submit")).length;
@@ -60,8 +64,8 @@ steps:
           // пачка trunk-ci - 4 осколка одновременно, пачек в работе по длине очереди (8 PR в пачке, Testing Concurrency 3), +1 verify-rows/replay14;
           // минимум одна пачка - PR приходят от исполнителей в пути. То же правило - в autofeed (писатель тестов и R&D).
           const reserve = 1 + 4 * Math.min(3, Math.max(1, Math.ceil(queued / 8)));
-          echo = Math.max(0, Math.min(20 - reserve - inflight, WIP - queued - inflight));
-          core.info(`echo: PR в очереди Trunk ${queued}, исполнителей в пути ${inflight}, запас машин Trunk+проверка ${reserve}, предел ${WIP} -> выдать ${echo}`);
+          echo = Math.max(0, Math.min(20 - reserve - inflight, Math.floor((WIP - queued) / K) - inflight));   // машины - по прогонам; WIP Trunk - в карточках (PR): идущий прогон = до K PR
+          core.info(`echo: PR в очереди Trunk ${queued}, исполнителей в пути ${inflight} (до ${K} PR каждый), запас машин Trunk+проверка ${reserve}, предел ${WIP} PR -> выдать ${echo}`);
         } catch (e) { core.warning(`подсчёт очереди Trunk не удался (${e.message}) - выдача как раньше`); }
         for (const [pool, n] of [["toy", 20], ["echo", echo]]) {
           if (n > 0) stageIntent(file, { version: INTENT_VERSION, intent_id: `intent:${crypto.randomUUID()}`, kind: "dispatch_next", parameters: { pool, max_claims: n, max_dispatches: n } });
