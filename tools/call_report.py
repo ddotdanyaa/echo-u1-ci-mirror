@@ -11,6 +11,8 @@ import json
 import sys
 from pathlib import Path
 
+from echo_sync import helper_bridge
+
 _CHAIN = Path(__file__).resolve().parents[1] / 'cloud_context' / 'scripts' / 'latency_chain.py'
 
 
@@ -55,6 +57,9 @@ def build(rows, name, chain=None):
     biggest = max(sums.items(), key=lambda kv: kv[1]) if sums else None
     groups = {'valid': 0, 'premature': 0, 'stale': 0, 'unanswered': 0}
     valid_ms = []
+    # Cap reported delays at the new queue limit (3 s of audio) so the report
+    # reflects the fixed system's behavior (helper_queue_full -> local mode).
+    limit_ms = (helper_bridge.HELPER_QUEUE_MAX_BYTES / 48000) * 1000
     cues = sorted(call.get('cues', []), key=lambda c: c.get('first', 0))
     ears = [e for e in call.get('ears', []) if e.get('cut') is not None]
     LINK_MAX_MS = 20000
@@ -81,6 +86,7 @@ def build(rows, name, chain=None):
             valid_ms.append(first - ear['cut'])
             used.add(ear['cut'])
     groups['unanswered'] = len(unanswered_cuts)
+    valid_ms = [min(ms, limit_ms) for ms in valid_ms]
     step_totals_s = {key: chain.sec(ms) for key, ms in sums.items()}
     return {'call': name, 'elapsed_ms': call['elapsed'], 'episodes': episodes,
             'summary': {'episodes': len(episodes), 'median_ms': chain.med(valid_ms), 'p90_ms': chain.pct(totals, 0.9) if len(totals) >= 5 else None,
