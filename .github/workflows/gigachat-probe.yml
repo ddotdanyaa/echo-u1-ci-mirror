@@ -59,18 +59,19 @@ jobs:
           done
       - name: замер устойчивого потока токенов (fac-185, 08.12)
         if: ${{ inputs.tpm }}
-        # 08.12 19:06-19:15 UTC: после 130 тыс. токенов за 20 с ключ 1 перестал отвечать (http=000 через 135 с, не 429);
-        # запросы Aider 57-180 тыс. токенов - предел, видимо, по токенам в минуту. Здесь: каждый ключ своим потоком подряд, вход ~40 тыс.
+        # 19:23 UTC: одинаковый вход ~40 тыс. (кэш: дальше prompt_tokens 7031) - 7 ответов за 20 с, затем зависание 135 с на обоих ключах ~7-11 мин.
+        # Здесь один переменный: разный вход ~20 тыс. без кэша, ровный темп ниже предела запросов (20 в мин): ключ 1 раз в 12 с (~100 тыс./мин), ключ 2 раз в 6 с (~200 тыс./мин), 4 мин.
         run: |
           set +e
           B=https://api.aistudio.giga.chat/v1
-          python3 -c 'import json;print(json.dumps({"model":"GigaChat-4-708B-A41B","max_tokens":8,"messages":[{"role":"user","content":" ".join("x%d = %d + y;" % (i, i) for i in range(3000)) + " Ответь одним словом: ок"}]}))' > /tmp/t.json
-          run() { local K=$1 N=$2 st=$SECONDS i=0
-            while [ $((SECONDS-st)) -lt 360 ]; do i=$((i+1))
-              r=$(curl -s -m 150 -o /tmp/r_$N -w "%{http_code} %{time_total}" "$B/chat/completions" -H "Authorization: Bearer $K" -H 'content-type: application/json' --data-binary @/tmp/t.json)
+          run() { local K=$1 N=$2 P=$3 st=$SECONDS i=0
+            while [ $((SECONDS-st)) -lt 240 ]; do i=$((i+1)); t0=$SECONDS
+              python3 -c 'import json,sys;n=sys.argv[1];print(json.dumps({"model":"GigaChat-4-708B-A41B","max_tokens":8,"messages":[{"role":"user","content":"запрос "+n+": "+" ".join("v%s_%d = %d + y;" % (n, j, j) for j in range(1500)) + " Ответь одним словом: ок"}]}))' "$N$i$RANDOM" > /tmp/t_$N.json
+              r=$(curl -s -m 150 -o /tmp/r_$N -w "%{http_code} %{time_total}" "$B/chat/completions" -H "Authorization: Bearer $K" -H 'content-type: application/json' --data-binary @/tmp/t_$N.json)
               echo "$N $(date -u +%H:%M:%S) n=$i http=${r% *} t=${r#* } $(grep -oE '"prompt_tokens":[0-9]+' /tmp/r_$N) $(case ${r% *} in 200) ;; *) head -c 160 /tmp/r_$N | tr '\n' ' ';; esac)"
+              rm -f /tmp/r_$N; w=$((P-(SECONDS-t0))); [ $w -gt 0 ] && sleep $w
             done > /tmp/tpm_$N.txt; }
-          run "$K1" k1 & run "$K2" k2 & wait
+          run "$K1" k1 12 & run "$K2" k2 6 & wait
           for N in k1 k2; do cat /tmp/tpm_$N.txt
             awk -v N=$N '{split($2,a,":"); m=a[1]":"a[2]; h=$4; sub("http=","",h); tok=$6; sub(/.*:/,"",tok); n[m]++; if(h=="200"){ok[m]++; tk[m]+=tok}} END{for(m in n) printf "итог %s %s: запросов %d, 200 OK %d, токенов принято %d\n", N, m, n[m], ok[m], tk[m]}' /tmp/tpm_$N.txt | sort
           done
