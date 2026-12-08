@@ -6,7 +6,7 @@ T="${RUNNER_TEMP:-/tmp}"; W=/tmp/route; mkdir -p "$W"; cd "$W"
 echo "=== A) Gemini по ключам напрямую ==="
 for kn in GEMINI_API_KEY GEMINI_API_KEY_2; do
   K="${!kn:-}"; [ -n "$K" ] || { echo "$kn: пусто"; continue; }
-  for m in gemini-3.5-flash-lite gemini-3.5-flash gemini-3.1-flash-lite gemini-flash-lite-latest gemini-flash-latest gemini-3-flash-preview gemma-4-31b-it gemma-4-26b-a4b-it gemini-2.5-flash-lite gemini-2.5-pro; do
+  for m in gemini-3.5-flash-lite gemini-3.5-flash gemini-3.1-flash-lite gemini-3-flash-preview gemini-3.8-flash gemini-3.6-flash gemma-4-31b-it gemma-4-26b-a4b-it; do
     c=$(curl -s -m 60 -o r.json -w "%{http_code}" "https://generativelanguage.googleapis.com/v1beta/models/$m:generateContent" -H "x-goog-api-key: $K" -H 'content-type: application/json' -d '{"contents":[{"parts":[{"text":"say ok"}]}]}')
     q=""; [ "$c" = 429 ] && q=$(jq -r '[.error.details[]?.violations[]? | "quotaId=\(.quotaId) quotaValue=\(.quotaValue // "-")"] | unique | join("; ")' r.json 2>/dev/null)
     echo "A $kn $m http=$c $(jq -r '.error.message // empty' r.json 2>/dev/null | tr '\n' ' ' | cut -c1-120) $q"
@@ -25,26 +25,26 @@ for i in $(seq 1 60); do curl -fsS -m 2 http://127.0.0.1:4000/health/liveliness 
 
 # промпт ~2000 токенов (повтор предложения), max_tokens 16
 PROMPT=$(python3 -c 'print(("Кошка сидит на подоконнике и смотрит на дождь за окном. " * 220) + " Ответь одним словом: ок.")')
-for g in coder gemma gemini-flash-lite; do
-  jq -n --arg m "$g" --arg t "$PROMPT" '{model:$m,messages:[{role:"user",content:$t}],max_tokens:16}' > "body_$g.json"
-done
 START=$(date +%s); END=$((START+60))
 client() {  # $1 имя клиента, $2 группа
   local n=$1 g=$2 i=0
   while [ "$(date +%s)" -lt "$END" ]; do
     i=$((i+1))
+    # свой текст на каждый запрос: кэш прокси (cache: true) не подменяет ответ модели (проба 48170869159: 0,03 с ответы из кэша)
+    jq -n --arg m "$g" --arg t "$n-$i $PROMPT" '{model:$m,messages:[{role:"user",content:$t}],max_tokens:16}' > "body_${n}_$i.json"
     o=$(curl -s -m 150 -D "h_${n}_$i.txt" -o "r_${n}_$i.json" -w "%{http_code} %{time_total}" http://127.0.0.1:4000/v1/chat/completions \
-        -H "Authorization: Bearer $LITELLM_MASTER_KEY" -H 'content-type: application/json' -d @"body_$g.json")
+        -H "Authorization: Bearer $LITELLM_MASTER_KEY" -H 'content-type: application/json' -d @"body_${n}_$i.json")
     mid=$(grep -i '^x-litellm-model-id:' "h_${n}_$i.txt" | head -1 | tr -d '\r' | awk '{print substr($2,1,8)}')
     ab=$(grep -i '^x-litellm-model-api-base:' "h_${n}_$i.txt" | head -1 | tr -d '\r' | awk '{print $2}')
     echo "$n $g $(( $(date +%s) - START )) $o ${mid:--} ${ab:--}" >> "res_$n.txt"
+    case "$o" in 200*) ;; *) sleep 2;; esac   # мгновенный отказ роутера - не молотить сотнями строк
   done
 }
-client c1 coder & client c2 coder & client c3 coder & client g1 gemma & client f1 gemini-flash-lite &
+client c1 coder & client c2 coder & client c3 coder & client g1 gemma & client f1 gemini-flash-lite & client s1 strong & client p1 strong-pro &
 wait   # прокси отвязан (disown), ждём только клиентов
 cat res_*.txt > all.txt 2>/dev/null
 echo "--- ответы клиентов (клиент группа t_с код время_с model-id api-base)"; cat all.txt
-echo "--- пример тела ошибки по группам"; for g in coder gemma gemini-flash-lite; do f=$(grep " $g " all.txt | grep -v ' 200 ' | head -1 | awk '{print $1}'); [ -n "$f" ] && { echo "$g:"; head -c 300 "$(ls -t r_${f}_*.json | tail -1)"; echo; }; done
+echo "--- пример тела ошибки по группам"; for g in coder gemma gemini-flash-lite strong strong-pro; do f=$(grep " $g " all.txt | grep -v ' 200 ' | head -1 | awk '{print $1}'); [ -n "$f" ] && { echo "$g:"; head -c 300 "$(ls -t r_${f}_*.json | tail -1)"; echo; }; done
 python3 - <<'PY'
 import collections, statistics
 rows = [l.split() for l in open("all.txt") if l.strip()]

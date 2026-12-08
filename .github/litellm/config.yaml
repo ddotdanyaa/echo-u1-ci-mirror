@@ -66,6 +66,10 @@ model_list:
     litellm_params: {model: gemini/gemma-4-31b-it, api_key: os.environ/GEMINI_API_KEY, rpm: 3, tpm: 15000, cooldown_time: 60, order: 2}
   - model_name: coder
     litellm_params: {model: gemini/gemma-4-31b-it, api_key: os.environ/GEMINI_API_KEY_2, rpm: 3, tpm: 15000, cooldown_time: 60, order: 2}
+  - model_name: coder
+    litellm_params: {model: gemini/gemma-4-26b-a4b-it, api_key: os.environ/GEMINI_API_KEY, rpm: 3, tpm: 15000, cooldown_time: 60, order: 2}
+  - model_name: coder
+    litellm_params: {model: gemini/gemma-4-26b-a4b-it, api_key: os.environ/GEMINI_API_KEY_2, rpm: 3, tpm: 15000, cooldown_time: 60, order: 2}
 
   # giga: GigaChat отдельной группой (context_window_fallbacks и ступень после strong).
   - model_name: giga
@@ -98,22 +102,39 @@ model_list:
     litellm_params: {model: gemini/gemma-4-31b-it, api_key: os.environ/GEMINI_API_KEY, rpm: 3, tpm: 15000, cooldown_time: 60}
   - model_name: gemma
     litellm_params: {model: gemini/gemma-4-31b-it, api_key: os.environ/GEMINI_API_KEY_2, rpm: 3, tpm: 15000, cooldown_time: 60}
+  - model_name: gemma
+    litellm_params: {model: gemini/gemma-4-26b-a4b-it, api_key: os.environ/GEMINI_API_KEY, rpm: 3, tpm: 15000, cooldown_time: 60}
+  - model_name: gemma
+    litellm_params: {model: gemini/gemma-4-26b-a4b-it, api_key: os.environ/GEMINI_API_KEY_2, rpm: 3, tpm: 15000, cooldown_time: 60}
 
   # fac-193: суточная квота на проект и модель (прогон 48160959300: quotaId GenerateRequestsPerDayPerProjectPerModel-FreeTier, gemini-3.5-flash-lite) - cooldown 21600 с, как у strong
   - model_name: gemini-flash-lite
     litellm_params: {model: gemini/gemini-3.5-flash-lite, api_key: os.environ/GEMINI_API_KEY, rpm: 2, cooldown_time: 21600}
   - model_name: gemini-flash-lite
     litellm_params: {model: gemini/gemini-3.5-flash-lite, api_key: os.environ/GEMINI_API_KEY_2, rpm: 2, cooldown_time: 21600}
+  - model_name: gemini-flash-lite
+    litellm_params: {model: gemini/gemini-3.1-flash-lite, api_key: os.environ/GEMINI_API_KEY, rpm: 1, cooldown_time: 21600}
+  - model_name: gemini-flash-lite
+    litellm_params: {model: gemini/gemini-3.1-flash-lite, api_key: os.environ/GEMINI_API_KEY_2, rpm: 1, cooldown_time: 21600}
 
-  # Ступень сильнее (два прохода подряд без снижения красных у coder): Gemini 3.5 Flash, затем 2.5 Pro, по тем же двум ключам Google
+  # Ступень сильнее (два прохода подряд без снижения красных у coder): Gemini 3.5 Flash и 3 Flash Preview, затем 3.8 Flash, по тем же двум ключам Google
+  # fac-193 (проба 48170869159, 08.12 22:00 UTC, оба проекта): 3.5-flash-lite и 3.5-flash выбрали сутки (quotaValue 500 и 20), 2.5-pro и 2.5-flash-lite - 404
+  # «no longer available to new users» (по странице моделей Google 2.5-pro заменён на 3.8-flash); отвечают 3.1-flash-lite, 3-flash-preview, gemma-4-31b,
+  # gemma-4-26b. Суточная квота - на проект И модель (quotaId ...PerDayPerProjectPerModel), поэтому каждая живая модель в каждом проекте - свои запросы в сутки.
+  # Минутные пределы free tier Google не публикует (страница отсылает в AI Studio, а он с адреса ноутбука недоступен по региону): rpm 1 на машину x 9 машин
+  # = 9 в минуту на проект и модель - ниже любого известного минутного предела Flash; суточное исчерпание гасит развёртывание на 21600 с.
   - model_name: strong
     litellm_params: {model: gemini/gemini-3.5-flash, api_key: os.environ/GEMINI_API_KEY, rpm: 1, cooldown_time: 21600}
   - model_name: strong
     litellm_params: {model: gemini/gemini-3.5-flash, api_key: os.environ/GEMINI_API_KEY_2, rpm: 1, cooldown_time: 21600}
+  - model_name: strong
+    litellm_params: {model: gemini/gemini-3-flash-preview, api_key: os.environ/GEMINI_API_KEY, rpm: 1, cooldown_time: 21600}
+  - model_name: strong
+    litellm_params: {model: gemini/gemini-3-flash-preview, api_key: os.environ/GEMINI_API_KEY_2, rpm: 1, cooldown_time: 21600}
   - model_name: strong-pro
-    litellm_params: {model: gemini/gemini-2.5-pro, api_key: os.environ/GEMINI_API_KEY, rpm: 1, cooldown_time: 21600}
+    litellm_params: {model: gemini/gemini-3.8-flash, api_key: os.environ/GEMINI_API_KEY, rpm: 1, cooldown_time: 21600}
   - model_name: strong-pro
-    litellm_params: {model: gemini/gemini-2.5-pro, api_key: os.environ/GEMINI_API_KEY_2, rpm: 1, cooldown_time: 21600}
+    litellm_params: {model: gemini/gemini-3.8-flash, api_key: os.environ/GEMINI_API_KEY_2, rpm: 1, cooldown_time: 21600}
 
   # Хвост: суточные лимиты (около 50 и около 30 запросов)
   - model_name: openrouter-free
@@ -131,6 +152,10 @@ model_list:
     litellm_params: {model: gemini/gemma-4-31b-it, api_key: os.environ/GEMINI_API_KEY, rpm: 3, tpm: 15000, cooldown_time: 60}
   - model_name: fast
     litellm_params: {model: gemini/gemma-4-31b-it, api_key: os.environ/GEMINI_API_KEY_2, rpm: 3, tpm: 15000, cooldown_time: 60}
+  - model_name: fast
+    litellm_params: {model: gemini/gemma-4-26b-a4b-it, api_key: os.environ/GEMINI_API_KEY, rpm: 3, tpm: 15000, cooldown_time: 60}
+  - model_name: fast
+    litellm_params: {model: gemini/gemma-4-26b-a4b-it, api_key: os.environ/GEMINI_API_KEY_2, rpm: 3, tpm: 15000, cooldown_time: 60}
 
 litellm_settings:
   drop_params: true            # лишние параметры (reasoning_effort, thinking, ...) молча отбрасываются, а не роняют вызов

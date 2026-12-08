@@ -198,6 +198,11 @@ jobs:
           # строки станка fac-* - вне продуктового конвейера (как COORD в autofeed): исполнитель правит только дерево claude/one,
           # приёмка fac-* - workflow, ветки, отчёты (08.12: 26 из 123 провалов; пачка 48075129312 - ROW-fac-167.v1 заняла слот)
           coord = open("/tmp/coord_cards.txt", "w")
+          # fac-195: охранный тест карточки требует файлы вне дерева исполнителя (та же проверка path_outside_tree, что у писателя тестов,
+          # ghaw-testwriter.md check.py): карточка не выполнима (08.12 U130/U135 - 15 мин и ~30 запросов GigaChat в брак) - в бой не идёт;
+          # строку берёт перепись теста (autofeed REWRITE, fac-189)
+          OUTP = re.compile(r"""['"](?:\./)?((?:scripts|nodes|artifacts|\.github|_retired\w*)(?:/[\w./-]*)?|cloud_context/(?!bank/)[\w./-]+|[\w-]+\.md)['"]""")
+          oot = open("/tmp/oot_cards.txt", "w")
           for f in glob.glob("queue/cards/*.json"):
               try: d = json.load(open(f, encoding="utf-8"))
               except Exception: continue
@@ -206,7 +211,10 @@ jobs:
               if r in closed:
                   print(d.get("card_id", "")); anc += r != key(sr)
               elif (sr[4:] if sr.startswith("ROW-") else sr).startswith("fac-"): coord.write(d.get("card_id", "") + chr(10))
-          coord.close()
+              elif not d.get("patch") and any(glob.glob("verify/" + t) and OUTP.search(open("verify/" + t, encoding="utf-8", errors="replace").read())
+                                              for t in (d.get("affected_tests") or [])):
+                  oot.write(d.get("card_id", "") + chr(10))
+          coord.close(); oot.close()
           open("/tmp/anc_closed.txt", "w").write(str(anc))
           PY
           echo "карточек закрытых строк: $(grep -c . /tmp/closed_cards.txt) (из них без своей строки, предок закрыт: $(cat /tmp/anc_closed.txt))"
@@ -225,6 +233,12 @@ jobs:
               case "$(jq -r '(.status // "ready") + "/" + (.triage // "")' "$f")" in done/*|cancelled/*|deferred/coord_row) ;;
                 *) if [ "$DRY" = true ]; then echo "(dry) строка станка: $id"
                    else jq '.status = "deferred" | .triage = "coord_row"' "$f" > /tmp/t.json && mv /tmp/t.json "$f"; echo "$id coord_row" >> /tmp/triage.log; fi;; esac
+              skip=$((skip+1)); continue
+            fi
+            if grep -qxF "$id" /tmp/oot_cards.txt; then   # fac-195: тест вне дерева исполнителя - в бой не идёт, триаж один раз
+              case "$(jq -r '(.status // "ready") + "/" + (.triage // "")' "$f")" in done/*|cancelled/*|deferred/path_outside_tree) ;;
+                *) if [ "$DRY" = true ]; then echo "(dry) тест вне дерева: $id"
+                   else jq '.status = "deferred" | .triage = "path_outside_tree"' "$f" > /tmp/t.json && mv /tmp/t.json "$f"; echo "$id path_outside_tree" >> /tmp/triage.log; fi;; esac
               skip=$((skip+1)); continue
             fi
             if grep -qxF "$id" /tmp/adone.txt; then   # fac-183: already_done внутри пачки - сделана без PR, повторный прогон не нужен

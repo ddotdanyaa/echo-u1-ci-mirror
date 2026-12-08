@@ -82,6 +82,11 @@ jobs:
           guard = {}   # ключ строки -> путь охранного теста в дереве продукта (tests/verify/<кат>/test_v_<строка>.py)
           for f in sorted(glob.glob("verify/tests/verify/**/test_v_*.py", recursive=True)):
               guard.setdefault(key(os.path.basename(f)[7:-3]), f[len("verify/"):].replace(os.sep, "/"))
+          # fac-195: охранный тест, которому нужны файлы вне дерева исполнителя (та же проверка path_outside_tree, что у писателя тестов,
+          # ghaw-testwriter.md check.py), карточкой не решается: 08.12 U130/U135 - 15 мин и ~30 запросов GigaChat в брак. Её карточки строку не
+          # покрывают (подача снимает их триажем path_outside_tree), строка сразу идёт на перепись теста (fac-189), без трёх мёртвых версий
+          OUTP = re.compile(r"""['"](?:\./)?((?:scripts|nodes|artifacts|\.github|_retired\w*)(?:/[\w./-]*)?|cloud_context/(?!bank/)[\w./-]+|[\w-]+\.md)['"]""")
+          oot = {k for k, g in guard.items() if OUTP.search(open("verify/" + g, encoding="utf-8", errors="replace").read())}
           # строку покрывает только карточка с её охранным тестом: старые куски нарезки без теста строку не закрывают
           # (07.12: 44 открытые строки с влитыми кусками ROW-E36.1/E36.2... стояли вне подачи, потому что «карточка есть»)
           # снятая карточка (deferred - предметный отказ после всех попыток, cancelled) строку не покрывает: 08.12 00:30 МСК 43 открытые строки
@@ -110,7 +115,7 @@ jobs:
                   # откаченная карточка строку не покрывает при любом status (08.12: подача переписала cancelled/reverted U65, U35.1 в done/row_closed)
                   # fac-185 (08.12 20:00 UTC): три попытки k=3 на одной машине - не три независимых провала: предел GigaChat на машину роняет
                   # все слоты разом (пробы 48147208100, 48143706255), днём ещё и сломанный c24 базы - снятая пачка k=3 считается одной мёртвой версией
-                  if d.get("triage") == "reverted": pass
+                  if d.get("triage") == "reverted" or key(r) in oot: pass
                   elif d.get("status") in ("deferred", "cancelled"): deadv[r] += 3 if d.get("outcome") == "trunk_red_twice" else 1   # slots=3: провал после трёх независимых попыток k=3 (08.12) - сразу перепись теста
                   else: covered.add(r)
               m = re.fullmatch(r"ROW-(.+)\.v(\d+)", str(d.get("card_id", "")))
@@ -122,7 +127,7 @@ jobs:
               rej[n(d.get("source_row"))].append(str(d.get("title", "")))
           src = open("intake/backlog_echo_open.md", encoding="utf-8").read()
           rows = re.findall(r"(?m)^## ROW-(\S+)", src)
-          esc0 = [r for r in rows if r not in covered and deadv[r] >= 3]
+          esc0 = [r for r in rows if r not in covered and (deadv[r] >= 3 or key(r) in oot)]
           # маршрут после ESCALATE (08.12: 32 строки стояли без маршрута; разбор 123 провалов - невыполнимые тесты): до 2 переписей теста
           # писателем с уликами; после второй - ESCALATE координатору. Строки станка fac-* - вне продуктового конвейера (координатор):
           # исполнитель правит только дерево зеркала, а их приёмка - workflow, ветки, отчёты (08.12: 26 из 123 провалов)
@@ -166,6 +171,7 @@ jobs:
           print("ESCALATE=" + " ".join(esc))
           print("REWRITE=" + " ".join(rewrite))
           print("COORD=" + " ".join(coord))
+          print("OOT=" + " ".join(sorted(r for r in rows if key(r) in oot)))
           print("INFO=строк в выгрузке %d, покрыты карточкой с охранным тестом %d, новых карточек по готовому тесту %d, не код (R&D) %d, без охранного теста (писатель тестов) %d" % (len(rows), len(rows) - len(open_rows), len(gen), len(notcode), len(needtest)))
           PY
           cat /tmp/plan.txt | cut -c1-400
