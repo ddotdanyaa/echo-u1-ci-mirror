@@ -68,3 +68,11 @@ def test_node_key_length_limits_batch():
     out = bc.group_cards([item(long + "1"), item(long + "2"), item(long + "3")], run="123456789")
     assert all(len(bc.node_key("123456789", [x["id"] for x in b]).encode()) <= bc.MAX_KEY for b in out)
     assert len(out) >= 2
+
+
+def test_row_family_and_product_file_never_together():
+    a, b, c = item("A", row="E40.1"), item("B", row="E40.2"), item("C", row="U1")
+    assert ids(bc.group_cards([a, b, c])) == [["A", "C"], ["B"]]
+    x = item("X", row="R1"); x["card"]["description"] = "правка echo_sync/controlled_media.py"
+    y = item("Y", row="R2"); y["card"]["details"] = "файл echo_sync/controlled_media.py, функция f"
+    assert ids(bc.group_cards([x, y])) == [["X"], ["Y"]]

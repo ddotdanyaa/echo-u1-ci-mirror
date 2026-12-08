@@ -10,6 +10,17 @@ PAYLOAD_LIMIT = 16000   # предел gh-aw на payload узла 16384 кан�
 OVERHEAD = 800          # effect_contract + resource_scope пачки
 MAX_KEY = 240           # node_key gh-aw: до 256 байт, запас
 _TEST_RE = re.compile(r"tests/[\w./-]+\.py")
+_FILE_RE = re.compile(r"(?:echo_sync|scripts|tools|nodes)/[\w./-]+\.py")
+
+
+def family(card):
+    """Семья строки: E40.1 и E40.2 - одна семья E40 (соседние подстроки правят общий код и дают CONFLICTING в Trunk)."""
+    return re.split(r"[._]", re.sub(r"^ROW-", "", str(card.get("source_row") or card.get("card_id") or "")))[0]
+
+
+def files_of(card):
+    """Файлы продукта, названные в тексте карточки: две карточки пачки не правят один файл (горячие echo_sync/controlled_media.py)."""
+    return set(_FILE_RE.findall(" ".join(str(card.get(k) or "") for k in ("description", "details", "testStrategy", "title"))))
 
 
 def node_key(run, ids):
@@ -35,10 +46,10 @@ def estimate_size(batch):
 
 
 def _compatible(batch, it, run):
-    row = str(it["card"].get("source_row") or it["id"])
     tests = tests_of(it["card"])
     for o in batch:
-        if str(o["card"].get("source_row") or o["id"]) == row: return False   # разные строки бэклога
+        if family(o["card"]) == family(it["card"]): return False              # разные строки и семьи строк бэклога
+        if files_of(it["card"]) & files_of(o["card"]): return False           # один файл продукта - в разные пачки
         if it["id"] in o["deps"] or o["id"] in it["deps"]: return False       # ни одна не зависит от другой
         if tests & tests_of(o["card"]): return False                          # тесты не пересекаются
     if estimate_size(batch + [it]) > PAYLOAD_LIMIT: return False

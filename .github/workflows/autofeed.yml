@@ -52,7 +52,9 @@ jobs:
           echo "исполнителей в пути: $busy; ожидающих работ по stats: ${pend:-нет поля}"
           [ -n "$pend" ] || { echo "в stats нет числа ожидающих работ - подача не решается вслепую"; exit 0; }
           free=$((20 - busy)); [ $free -lt 0 ] && free=0
-          need=$((free - pend))
+          # fac-183: машина берёт пачку до K карточек (K - .github/ghaw/batch_k на main), поэтому подача должна давать около free x K карточек
+          K=$(gh api -H "Accept: application/vnd.github.raw" "repos/$GH_REPO/contents/.github/ghaw/batch_k?ref=main" 2>/dev/null | tr -d '[:space:]'); case "$K" in ''|*[!0-9]*) K=3;; esac
+          need=$((free * K - pend))
           echo "свободных мест $free, ожидающих $pend, нужно карточек $need"
           # выход карточек на строку - замер по queue/cards (готовые карточки / строки с карточками)
           python3 - "$need" > /tmp/plan.txt <<'PY'
