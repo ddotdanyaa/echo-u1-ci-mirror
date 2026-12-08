@@ -96,7 +96,10 @@ def measure(out, cuts, length):
     missed = sum(1 for u in asked if not any(u.onset < t <= u.offset + WAIT for t in jobs))
     delays = [min((t for t in cues if t > u.offset), default=None) for u in asked]
     delays = [round(t - u.offset, 2) for t, u in zip(delays, asked) if t is not None and t - u.offset < WAIT]
-    return {'splits': len(cuts), 'false': false, 'prepared': prepared, 'asked': len(asked), 'missed': missed, 'delays': delays, 'crash': bool(out.crash)}
+    strangers = [u for u in out.said if getattr(u, 'kind', None) == 'stranger']
+    false_stranger = sum(1 for u in strangers if any(u.onset < t <= u.offset for t in cues))
+    return {'splits': len(cuts), 'false': false, 'prepared': prepared, 'asked': len(asked), 'missed': missed, 'delays': delays, 'crash': bool(out.crash),
+            'strangers': len(strangers), 'false_stranger': false_stranger}
 
 
 def pct(values, q):
@@ -107,8 +110,8 @@ def pct(values, q):
 def table(rows):
     by = {}
     for r in rows:
-        a = by.setdefault(r['config'], {'splits': 0, 'false': 0, 'prepared': 0, 'asked': 0, 'missed': 0, 'delays': [], 'crash': 0})
-        for k in ('splits', 'false', 'prepared', 'asked', 'missed', 'crash'):
+        a = by.setdefault(r['config'], {'splits': 0, 'false': 0, 'prepared': 0, 'asked': 0, 'missed': 0, 'delays': [], 'crash': 0, 'strangers': 0, 'false_stranger': 0})
+        for k in ('splits', 'false', 'prepared', 'asked', 'missed', 'crash', 'strangers', 'false_stranger'):
             a[k] += r[k]
         a['delays'] += r['delays']
     out = []
@@ -116,14 +119,15 @@ def table(rows):
         a = by.get(name)
         if a:
             out.append({'config': name, 'splits': a['splits'], 'false_rate': a['false'] / max(1, a['splits']), 'prepared_rate': a['prepared'] / max(1, a['splits']), 'asked': a['asked'], 'miss_rate': a['missed'] / max(1, a['asked']),
-                        'delay_p50': pct(a['delays'], .5), 'delay_p90': pct(a['delays'], .9), 'crashes': a['crash']})
+                        'delay_p50': pct(a['delays'], .5), 'delay_p90': pct(a['delays'], .9), 'crashes': a['crash'],
+                        'strangers': a['strangers'], 'false_stranger_rate': a['false_stranger'] / max(1, a['strangers'])})
     return out
 
 
 def markdown(rows, seeds, length):
     lines = [f'{seeds} seeds x {len(CONFIGS)} configs, {length:.0f} s of conversation each (stand a1-fuzz, real ControlledMedia).', '',
-             '| окно | разрезанных вопросов | ложный старт (звук до конца вопроса) | подготовка до второй части | вопросов | пропуск | задержка p50, с | p90, с | падений |', '|---|---|---|---|---|---|---|---|---|']
-    lines += [f"| {r['config']} | {r['splits']} | {r['false_rate']:.1%} | {r['prepared_rate']:.1%} | {r['asked']} | {r['miss_rate']:.1%} | {r['delay_p50']:.2f} | {r['delay_p90']:.2f} | {r['crashes']} |" for r in rows]
+             '| окно | разрезанных вопросов | ложный старт (звук до конца вопроса) | ложные на чужих | подготовка до второй части | вопросов | пропуск | задержка p50, с | p90, с | падений |', '|---|---|---|---|---|---|---|---|---|---|']
+    lines += [f"| {r['config']} | {r['splits']} | {r['false_rate']:.1%} | {r['false_stranger_rate']:.1%} | {r['prepared_rate']:.1%} | {r['asked']} | {r['miss_rate']:.1%} | {r['delay_p50']:.2f} | {r['delay_p90']:.2f} | {r['crashes']} |" for r in rows]
     return '\n'.join(lines)
 
 
