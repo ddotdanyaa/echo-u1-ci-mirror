@@ -1531,20 +1531,9 @@ Origin: roots/out/cnever.json
 Приёмка: —
 Следующее действие: —
 
-## ROW-fac-182 — строка бэклога 3094
-
-Источник: `BACKLOG_ECHO.md:3094`. ID: fac-182. Приоритет: P0. Порядок: 134.
-
-Формулировка: Проверки выпуска идут не на том режиме, что на сервере. replay14 (.github/p7/gate/replay/test_replay_recorded.py:18 в main) гоняет 14 звонков с call(fast_text='on', max_auto_repeats=3), остальное — DEFAULTS; живой профиль (materials/echo_settings.json, правка 16.11 22:05) отличается от DEFAULTS claude/one в ~45 ключах (local_ear=act, ear_release, two_witnesses, instant, …
-Откуда: владелец 14.11 (CLAUDE.md «Сдавать результат…»): «Довнедрять: … выключенные и сломанные функции»; строка С8 «Выключенные наработки не бросать: оптимизировать и довнедрять»; 08.12 00:33 (OWNER_WORDS.md): ⟦слова владельца⟧
-Приоритет и причина: P0
-Состояние: [частично — координатор 08.12 14:03: один источник .github/p7/release_profile.json (64 ключа, main 75422e0) = живой echo_settings.json (сверено: 0 расхождений); replay14 на нём 48041634706 14/14, контроль 48042793731 14/14; в живом профиле prepare_wide off→on, conversation_ledger memory→disk (копия echo_settings.json.bak-0812-fac182); auto_close читает живой файл …
-Приёмка: —
-Следующее действие: —
-
 ## ROW-fac-183 — строка бэклога 3095
 
-Источник: `BACKLOG_ECHO.md:3095`. ID: fac-183. Приоритет: P0. Порядок: 135.
+Источник: `BACKLOG_ECHO.md:3095`. ID: fac-183. Приоритет: P0. Порядок: 134.
 
 Формулировка: Исполнитель: 3 РАЗНЫЕ карточки на одну машину (по ядру на карточку), а не 3 попытки одной. Сейчас (main ca3451a3…9ce98375) три слота работают над ОДНОЙ карточкой (best-of-3): 1 машина = 1 строка, квота ×3. Нужно: карточка 1 из activation + последовательный добор ещё двух через gh-aw work-queue claim под замком; у каждого слота свой worktree и свои кэши pytest; pytest под общим …
 Откуда: владелец 08.12 13:10: ⟦слова владельца⟧; 08.12 11:23 — вставка Gemini, п. 1
@@ -1555,7 +1544,7 @@ Origin: roots/out/cnever.json
 
 ## ROW-fac-185 — строка бэклога 3097
 
-Источник: `BACKLOG_ECHO.md:3097`. ID: fac-185. Приоритет: P1. Порядок: 136.
+Источник: `BACKLOG_ECHO.md:3097`. ID: fac-185. Приоритет: P1. Порядок: 135.
 
 Формулировка: Замер двух ключей GigaChat (50 запросов в минуту) на новом потоке: после перехода на 3 разные карточки на машину снять по журналам LiteLLM исполнителей запросы в минуту на ключ, долю 429 и «No deployments available», простой. Приёмка: таблица за 30 мин живого потока, загрузка ключей и причина недогруза.
 Откуда: владелец 08.12 00:33: ⟦слова владельца⟧; 08.12 11:23 — вставка Gemini, п. 4
@@ -1564,20 +1553,9 @@ Origin: roots/out/cnever.json
 Приёмка: —
 Следующее действие: —
 
-## ROW-fac-186 — строка бэклога 3098
-
-Источник: `BACKLOG_ECHO.md:3098`. ID: fac-186. Приоритет: P2. Порядок: 137.
-
-Формулировка: Выкладка: сбой трубы не списывает вершину, откат доводится до конца. 08.12 13:49 auto_deploy получил verify_live_deployment exit 2, пока сервер перезапускал другой агент. Откат отказан (deploy_engine_restart_serve.ps1 exit 9 «идёт другой перезапуск»), вершина 5f827d3d записана в отклонённые. Живой код остался новым, а addon_dev стоит на 671d2fee — смешанное состояние без …
-Откуда: владелец 08.12 00:33: ⟦слова владельца⟧
-Приоритет и причина: P2
-Состояние: [открыто — координатор 08.12 13:55] [код готов — координатор 08.12 14:45: ожидание чужого перезапуска через deploy_engine_restart_serve.ps1 -BusyCheck (до 15 мин) и повтор verify; повтор перезапуска при exit 9 (15/30 мин); тревога runuto_deploy_alarm.txt → morning_report; замок auto_deploy.lock → exit 10 для чужих перезапусков; test_auto_deploy.py 9 passed (6 красных до …
-Приёмка: WAVES_STATE срез 08.12 13:55
-Следующее действие: —
-
 ## ROW-fac-189 — строка бэклога 3101
 
-Источник: `BACKLOG_ECHO.md:3101`. ID: fac-189. Приоритет: P1. Порядок: 138.
+Источник: `BACKLOG_ECHO.md:3101`. ID: fac-189. Приоритет: P1. Порядок: 136.
 
 Формулировка: Перепись кривых тестов (testwriter) пачкой, а не по одной строке на машину. Сейчас ghaw-testwriter берёт одну строку на прогон; 27 строк ждут переписи (fac-184). Нужно: тот же механизм пачки, что у исполнителя fac-183 (до K строк в одной заявке, свой worktree и кэши на строку, общий замок pytest, отдельный итог и PR на строку); счётчик версий теста на строку — проверить, есть …
 Откуда: владелец 08.12 14:19 (OWNER_WORDS.md:34991), вставка Gemini, п. 2: ⟦слова владельца⟧; 08.12 11:23, вставка Gemini: ⟦слова владельца⟧
@@ -1588,7 +1566,7 @@ Origin: roots/out/cnever.json
 
 ## ROW-fac-190 — строка бэклога 3102
 
-Источник: `BACKLOG_ECHO.md:3102`. ID: fac-190. Приоритет: P1. Порядок: 139.
+Источник: `BACKLOG_ECHO.md:3102`. ID: fac-190. Приоритет: P1. Порядок: 137.
 
 Формулировка: LiteLLM под 12 ключей GigaChat (10 новых). Сейчас конфиг исполнителя знает 2 ключа (GIGACHAT_API_KEY, GIGACHAT_API_KEY_KIRA), предел — 25 запросов в минуту на аккаунт; у каждой машины свой LiteLLM, счётчики машин не общие (общий счётчик готового LiteLLM — только через внешний Redis, П15). Нужно: ключи одним списком в секрете (заводит владелец), конфиг LiteLLM собирается из …
 Откуда: владелец 08.12 14:19 (OWNER_WORDS.md:34991), вставка Gemini, п. 3: ⟦слова владельца⟧
@@ -1597,4 +1575,4 @@ Origin: roots/out/cnever.json
 Приёмка: —
 Следующее действие: —
 
-<!-- closed-rows: E33 E34 E35 E37 E38 E41 E07 E07.1 E09 E09.1 E14 E15 W01 W02 W03 E05 E05.1 E06 E06.1 E11 E12 E13 E16 E17 E19 E21 E23 E24 E26 E27 E31 E42 E44 E45 E46 E48 E49 E50 E51 E52 E53 E54 E55 E56 E57 W04 W05 W06 W07 W12 E29 E32 E58.1 E59 E62 E63 E66 E68 E868 E869 E872 E874 E880 fac-42 fac-43 fac-44 fac-45 fac-46 fac-48 fac-49 fac-40 fac-41 fac-37 fac-38 fac-39 W08 W09 W10 W13 E69 E65 E64 E67 E72 E73 E74 E75 E76 E77 E78 E33.1 E07.2 E15.1 E17.1 E22.1 E25.1 E26.1 E49.1 E79 E80 E81 E82.1 E84 E87 W01.1 W14 W15 E22.2 E26.2 E42.1 E55.1 E59.1 E88 W16 W17 E07.3 E19.1 E72.1 E89 E90 W14.1 W18 W19 W19.1 W20 E31.1 E32.1 E33.3 E87.1 E91 E91.1 E92 E92.1 E92.2 E93 E96 W21 E35.1 E37.1 E43.1 W22 С1 С2 С3 С4 С6 С8 С9 Н1 Н2 Н3 Н4 Н6 С10 H31-01 H31-02 H31-03 H31-04 H31-06 H31-07 H31-08 H31-09 H31-11 H31-12 H31-13 R31-0 R1 R3 R4 R5 R6 R9 R31-2 R31-4 R31-5 U01 U02 U03 U04 U05 U06 U07 U09 U10 U11 U12 U13 U14 U15 U17 U18 U19 U20 U22 U23 U24 U25 U26 U27 U28 U29 U32 U34 U35 U37 U38 U39 U40 U42 U43 U44 U45 U46 U47 U48 U49 U50 U51 U52 U53 U54 U55 U56 U56.9 U57 U58 U61 U62 U63 U66 U67 U68 U69 U70 U70.9 U71 U72 U74 U75 U76 U77 U78 U79 U81 U82 U83 U84 U85 U88 U89 U90 U91 U92 U93.9 U94.0 U94.1 U94.2 U94.5 U94.7 U94.9 U94.11 U96 U97 U98 U99 U101 U103 U104 U104.1 U104.2 U104.3 U104.4 U105 U108 U110 U112 U113 U116 U117 U118 U119 U120 U121 U122 U123 U124 U125 U126 U127 U128 U131 U132 U133 U136 U138 U139 U142 U147 U149 U150 U152 U153 U154 U155 U156 U158 U160 U164 U166 U167 U168 U169 U171 U172 U173 U175 U176 U177 U178 U179 U180 U181 U182 U183 U184 U185 U186 U187 U188 U190 U191 U192 U193 U194 U195 U196 U197 U198 U199 U200 U201 U202 U203 U204 U205 U206 U207 U208 U209 U210 U211 U212 U213 U214 U215 U216 U217 U219 U220 U221 U222 U223 U224 U225 U226 U227 U228 U229 U233 U234 U235 U238 U239 U240 U241 U242 U03-01 U03-02 U03-03 U03-06 U03-07 E7-04 E7-29 E7-35 fac-1 fac-2 fac-3 fac-4 fac-50 fac-5 fac-51 fac-52 fac-53 fac-54 fac-55 fac-56 fac-58 fac-59 fac-60 fac-61 fac-62 fac-63 fac-64 fac-65 fac-66 fac-67 fac-68 fac-69 fac-70 fac-71 fac-72 fac-73 fac-74 fac-75 fac-76 fac-77 fac-78 fac-79 fac-80 fac-81 fac-82 fac-83 fac-84 fac-85 fac-86 fac-87 fac-88 fac-89 fac-90 fac-91 fac-92 fac-93 fac-94 fac-95 fac-96 fac-6 fac-7 fac-8 fac-9 fac-97 fac-98 fac-99 fac-100 fac-101 fac-102 fac-103 fac-104 fac-105 fac-106 fac-107 fac-108 fac-109 fac-110 fac-111 fac-112 fac-10 fac-11 fac-12 fac-13 fac-14 fac-15 fac-16 fac-17 fac-18 fac-19 fac-20 fac-21 fac-22 fac-23 fac-24 fac-25 fac-26 fac-27 fac-28 fac-29 fac-30 fac-31 fac-32 fac-33 fac-34 fac-36 E01 E02 E03 E04 E22 E25 E28 E28.1 E30 E70 E71 — E82 W02.1 U243 U244 U245 U247 fac-113 fac-114 fac-115 fac-116 fac-117 fac-118 fac-119 fac-120 fac-121 fac-122 fac-125 fac-126 fac-128 fac-129 fac-131 fac-132 fac-134 fac-135 fac-136 fac-137 fac-139 fac-140 fac-141 fac-142 fac-143 fac-144 fac-145 fac-146 fac-147 fac-148 fac-149 fac-150 fac-151 fac-152 fac-153 fac-154 fac-156 fac-158 fac-160 fac-165 fac-168 fac-175 fac-177 fac-178 fac-179 fac-180 fac-181 fac-184 fac-187 fac-188 fac-191 fac-192 rel-api-release -->
+<!-- closed-rows: E33 E34 E35 E37 E38 E41 E07 E07.1 E09 E09.1 E14 E15 W01 W02 W03 E05 E05.1 E06 E06.1 E11 E12 E13 E16 E17 E19 E21 E23 E24 E26 E27 E31 E42 E44 E45 E46 E48 E49 E50 E51 E52 E53 E54 E55 E56 E57 W04 W05 W06 W07 W12 E29 E32 E58.1 E59 E62 E63 E66 E68 E868 E869 E872 E874 E880 fac-42 fac-43 fac-44 fac-45 fac-46 fac-48 fac-49 fac-40 fac-41 fac-37 fac-38 fac-39 W08 W09 W10 W13 E69 E65 E64 E67 E72 E73 E74 E75 E76 E77 E78 E33.1 E07.2 E15.1 E17.1 E22.1 E25.1 E26.1 E49.1 E79 E80 E81 E82.1 E84 E87 W01.1 W14 W15 E22.2 E26.2 E42.1 E55.1 E59.1 E88 W16 W17 E07.3 E19.1 E72.1 E89 E90 W14.1 W18 W19 W19.1 W20 E31.1 E32.1 E33.3 E87.1 E91 E91.1 E92 E92.1 E92.2 E93 E96 W21 E35.1 E37.1 E43.1 W22 С1 С2 С3 С4 С6 С8 С9 Н1 Н2 Н3 Н4 Н6 С10 H31-01 H31-02 H31-03 H31-04 H31-06 H31-07 H31-08 H31-09 H31-11 H31-12 H31-13 R31-0 R1 R3 R4 R5 R6 R9 R31-2 R31-4 R31-5 U01 U02 U03 U04 U05 U06 U07 U09 U10 U11 U12 U13 U14 U15 U17 U18 U19 U20 U22 U23 U24 U25 U26 U27 U28 U29 U32 U34 U35 U37 U38 U39 U40 U42 U43 U44 U45 U46 U47 U48 U49 U50 U51 U52 U53 U54 U55 U56 U56.9 U57 U58 U61 U62 U63 U66 U67 U68 U69 U70 U70.9 U71 U72 U74 U75 U76 U77 U78 U79 U81 U82 U83 U84 U85 U88 U89 U90 U91 U92 U93.9 U94.0 U94.1 U94.2 U94.5 U94.7 U94.9 U94.11 U96 U97 U98 U99 U101 U103 U104 U104.1 U104.2 U104.3 U104.4 U105 U108 U110 U112 U113 U116 U117 U118 U119 U120 U121 U122 U123 U124 U125 U126 U127 U128 U131 U132 U133 U136 U138 U139 U142 U147 U149 U150 U152 U153 U154 U155 U156 U158 U160 U164 U166 U167 U168 U169 U171 U172 U173 U175 U176 U177 U178 U179 U180 U181 U182 U183 U184 U185 U186 U187 U188 U190 U191 U192 U193 U194 U195 U196 U197 U198 U199 U200 U201 U202 U203 U204 U205 U206 U207 U208 U209 U210 U211 U212 U213 U214 U215 U216 U217 U219 U220 U221 U222 U223 U224 U225 U226 U227 U228 U229 U233 U234 U235 U238 U239 U240 U241 U242 U03-01 U03-02 U03-03 U03-06 U03-07 E7-04 E7-29 E7-35 fac-1 fac-2 fac-3 fac-4 fac-50 fac-5 fac-51 fac-52 fac-53 fac-54 fac-55 fac-56 fac-58 fac-59 fac-60 fac-61 fac-62 fac-63 fac-64 fac-65 fac-66 fac-67 fac-68 fac-69 fac-70 fac-71 fac-72 fac-73 fac-74 fac-75 fac-76 fac-77 fac-78 fac-79 fac-80 fac-81 fac-82 fac-83 fac-84 fac-85 fac-86 fac-87 fac-88 fac-89 fac-90 fac-91 fac-92 fac-93 fac-94 fac-95 fac-96 fac-6 fac-7 fac-8 fac-9 fac-97 fac-98 fac-99 fac-100 fac-101 fac-102 fac-103 fac-104 fac-105 fac-106 fac-107 fac-108 fac-109 fac-110 fac-111 fac-112 fac-10 fac-11 fac-12 fac-13 fac-14 fac-15 fac-16 fac-17 fac-18 fac-19 fac-20 fac-21 fac-22 fac-23 fac-24 fac-25 fac-26 fac-27 fac-28 fac-29 fac-30 fac-31 fac-32 fac-33 fac-34 fac-36 E01 E02 E03 E04 E22 E25 E28 E28.1 E30 E70 E71 — E82 W02.1 U243 U244 U245 U247 fac-113 fac-114 fac-115 fac-116 fac-117 fac-118 fac-119 fac-120 fac-121 fac-122 fac-125 fac-126 fac-128 fac-129 fac-131 fac-132 fac-134 fac-135 fac-136 fac-137 fac-139 fac-140 fac-141 fac-142 fac-143 fac-144 fac-145 fac-146 fac-147 fac-148 fac-149 fac-150 fac-151 fac-152 fac-153 fac-154 fac-156 fac-158 fac-160 fac-165 fac-168 fac-175 fac-177 fac-178 fac-179 fac-180 fac-181 fac-182 fac-184 fac-186 fac-187 fac-188 fac-191 fac-192 rel-api-release -->
