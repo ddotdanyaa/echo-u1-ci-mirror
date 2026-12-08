@@ -130,13 +130,20 @@ jobs:
       - name: install product dependencies
         working-directory: cand
         run: python -m pip install --disable-pip-version-check -r "$REQ_FILE"
+      - name: Vosk model zip cache (key - pinned sha256)
+        uses: actions/cache@v4
+        with: {path: '${{ runner.temp }}/vosk-zip', key: 'vosk-${{ env.VOSK_MODEL }}-${{ env.VOSK_MODEL_SHA256 }}'}
       - name: recognizer (Vosk) and ffmpeg
         run: |
           set -euo pipefail
-          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
-          python -m pip install --disable-pip-version-check "vosk==$VOSK_VERSION"
-          mkdir -p "$RUNNER_TEMP/vosk" && cd "$RUNNER_TEMP/vosk"
-          curl -sSfL -o m.zip "https://alphacephei.com/vosk/models/$VOSK_MODEL.zip"
+          # 08.12: два задания прогона 48082658155 молчали в этом шаге 30 мин до предела задания - сетевые установки были без предела.
+          # Штатные пределы и повторы: timeout на команду, curl --retry/--max-time; zip модели - из кэша, хеш проверяется как раньше.
+          try() { local i; for i in 1 2 3; do timeout 180 "$@" && return 0; echo "::warning::попытка $i не прошла: $*"; sleep 5; done; return 1; }
+          command -v ffmpeg >/dev/null || { try sudo apt-get update -qq && try sudo apt-get install -y -qq ffmpeg; }
+          try python -m pip install --disable-pip-version-check --timeout 30 "vosk==$VOSK_VERSION"
+          mkdir -p "$RUNNER_TEMP/vosk-zip" "$RUNNER_TEMP/vosk" && cd "$RUNNER_TEMP/vosk"
+          [ -s "$RUNNER_TEMP/vosk-zip/m.zip" ] || curl -sSfL --retry 3 --retry-all-errors --connect-timeout 20 --max-time 300 -o "$RUNNER_TEMP/vosk-zip/m.zip" "https://alphacephei.com/vosk/models/$VOSK_MODEL.zip"
+          cp "$RUNNER_TEMP/vosk-zip/m.zip" m.zip
           h=$(sha256sum m.zip | cut -d' ' -f1); echo "vosk model sha256: $h"
           if [ -n "$VOSK_MODEL_SHA256" ] && [ "$h" != "$VOSK_MODEL_SHA256" ]; then echo "хэш модели не совпал"; exit 1; fi
           [ -n "$VOSK_MODEL_SHA256" ] || echo "::warning::хэш модели не закреплён"
