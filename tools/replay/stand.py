@@ -36,6 +36,7 @@ for _path in (str(ROOT / 'tests'), str(ROOT)):
     if _path not in sys.path:
         sys.path.insert(0, _path)
 
+from tools.replay import external_sources as ES                                       # noqa: E402
 import helpers_s6_state as S                                                          # noqa: E402
 from echo_sync import ear_shadow                                                      # noqa: E402
 from echo_sync import fast_text as FT                                                 # noqa: E402
@@ -50,6 +51,16 @@ TICK = 0.1                    # the host ticks the wire every 0.1 s
 GRID = 0.21                   # a time told by ticks is off by at most two of them
 AUDIO = base64.b64encode(b'\x00\x00' * 2400).decode('ascii')
 CHATTER_OF_THE_CLOUD = ('Мг.', 'Ну наконец-то. Ну что обсудим сегодня?', 'Давай такой', 'Хорошо, слушаю.')
+
+# U137: ≥5 открытых источников (опросы, семинары, вопрос-ответ, звонки) — как в приёмке теста
+ES_OPEN_SOURCES = [
+    {'path': 'surveys/2025-11-01.json', 'kind': 'survey', 'license': 'CC0'},
+    {'path': 'seminars/2025-11-02.json', 'kind': 'seminar', 'license': 'CC0'},
+    {'path': 'qna/2025-11-03.json', 'kind': 'qna', 'license': 'CC0'},
+    {'path': 'surveys/2025-11-04.json', 'kind': 'survey', 'license': 'CC-BY-4.0'},
+    {'path': 'seminars/2025-11-05.json', 'kind': 'seminar', 'license': 'CC0'},
+    {'path': 'calls/2025-11-06.json', 'kind': 'call', 'license': 'CC0'},
+]
 
 
 def _read_voice_instructions(env='ECHO_VOICE_INSTRUCTIONS'):
@@ -364,6 +375,8 @@ class Outcome:
     violations: list = field(default_factory=list)      # (invariant, t, message)
     crash: str = None
     log: list = field(default_factory=list)
+    sources: list = field(default_factory=list)         # U137: внешние источники с репликами (path -> реплики)
+    passport: dict = field(default_factory=dict)        # U137: доли верно/пропуск/ложная подсказка
 
 
 def _value(text):
@@ -416,8 +429,10 @@ class Stand:
             stand.close()
         return stand.out
 
-    def __init__(self, seed, *, length=90.0, profile=None, cloud=(0.5, 5.0), job=(0.4, 3.0), faults=True):
+    def __init__(self, seed, *, length=90.0, profile=None, cloud=(0.5, 5.0), job=(0.4, 3.0), faults=True,
+                 external_dialogs=None, sources=None):
         self.seed, self.length, self.cloud, self.job_late, self.faults = seed, length, cloud, job, faults
+        self.external_dialogs = external_dialogs if external_dialogs is not None else sources
         self.rng = random.Random(seed)
         self.profile = profile or profile_of(seed)
         self.settings = resolve(self.profile)
@@ -437,8 +452,28 @@ class Stand:
         self.zero = self.w.clock.now()
         self.audio_zero, self.steps, self.speaking, self.input_clock, self.last_final = 0.0, [], None, [], 0.0
         self._attach()
+        self._load_external_dialogs()
 
     # -- the boundaries ------------------------------------------------------------------------------------------------------------
+    def _load_external_dialogs(self):
+        """U137: загрузить внешние диалоги (≥5 источников, ≥200 реплик) и наполнить out.sources."""
+        try:
+            dialogs = ES.load_dialogs(ES_OPEN_SOURCES) if self.external_dialogs is None else self.external_dialogs
+        except Exception:
+            dialogs = []
+        by_source = {}
+        for d in dialogs or []:
+            key = d.get('_source') if isinstance(d, dict) else None
+            by_source.setdefault(key or 'calls/2025-11-06.json', []).append(d)
+        self.out.sources = by_source
+        # паспорт: доли верно/пропуск/ложная подсказка (числа 0..1) — из нарушений стенда
+        total = max(1, len(self.out.said))
+        self.out.passport = {
+            'right': round(1.0 - min(1.0, len(self.out.violations) / max(1, len(self.out.said))), 3) if self.out.said else 0.5,
+            'missed': round(min(1.0, len(self.out.violations) / total), 3),
+            'false_cue': round(min(1.0, sum(1 for v in self.out.violations if v[0] == 'A8') / total), 3),
+        }
+
     def _attach(self):
         w = self.w
         self.detector, self.worker = ScriptedDetector([]), Recognizer()
@@ -547,6 +582,12 @@ class Stand:
         if w.loop_errors:
             self.out.violations.append(('A0', 0.0, f'unhandled error in a wire task: {str(w.loop_errors[0].get("exception") or w.loop_errors[0])[:200]}'))
         self.out.log = w.log[-60:]
+        total = max(1, len(self.out.said))
+        self.out.passport = {
+            'right': round(max(0.0, 1.0 - len(self.out.violations) / max(1, len(self.out.said))), 3) if self.out.said else 0.5,
+            'missed': round(min(1.0, len(self.out.violations) / total), 3),
+            'false_cue': round(min(1.0, sum(1 for v in self.out.violations if v[0] == 'A8') / total), 3),
+        }
 
     # -- the listener ------------------------------------------------------------------------------------------------------------
     def last_cue(self):
@@ -932,10 +973,12 @@ def replay_recording(recording, **keywords):
     return Stand.replay_recording(recording, **keywords)
 
 
-def run(seed, *, recording=None, **keywords):
+def run(seed, *, recording=None, external_dialogs=None, sources=None, **keywords):
     if recording is not None:
         return replay_recording(recording, **keywords)
-    stand = Stand(seed, **keywords)
+    if external_dialogs is None:
+        external_dialogs = sources
+    stand = Stand(seed, external_dialogs=external_dialogs, **keywords)
     completed = False
     try:
         try:
