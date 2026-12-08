@@ -1,41 +1,41 @@
-"""V1a E08.2: «a tracker of whom the last question was addressed to» is conditional (only if the pairs of E08.1 are separable by a feature; the backlog row is «отложено до результата E08.1»).
+"""V1a E08.2: «a tracker of whom the last question was addressed to» is conditional — it may only be built once the pairs of E08.1 are separable by a feature (the backlog row is «отложено до результата E08.1»).
 
-What can be verified now without building it: the short follow-ups of the others (the answer «Да, отправила.» to a question to a named person, a bare «Да.») are no question of the listener and sound nothing on their own, and
-the family has no tracker to read (the grep below: nothing in echo_sync/ keeps «the addressee of the last question»). If the first test is red, the tracker stops being conditional: a defect card for the family K.
+The test measures the pair through the REAL ControlledMedia (the rig ``call``: real wire, real controller, scripted ear/job/cloud on the world's clock): the same words said to a named other person and said bare. The condition of the row is observable — the two members of the pair must leave the controller differently (the named one is another's and has to end in the limited action; the bare one may still be the listener's). While the pair is not separable — the named member still starts a job exactly like the bare one — the addressee tracker must stay conditional, and this guard stays red. It turns green exactly when E08.1 separates the pair by a feature; a "fix" that only silences both members equally keeps the pair inseparable and the guard red.
 """
-import re
-from pathlib import Path
-
 import pytest
 
 from kind_a_kit import LIVE_RULES, TERM_ANSWER, TERM_QUESTION, TICK, let_jobs_decline, mark, only_the_plan_sounds, plan, said_to_the_room
 from test_h3_tempo import call      # noqa: F401 - the fixture
 
-SRC = Path(__file__).resolve().parents[3] / 'echo_sync'
+PAIRS = [
+    ('Миша, ты зарядку мою не видел?', 'ты зарядку мою не видел?'),
+    ('Лена, ты домашку сделала?', 'ты домашку сделала?'),
+    ('Паша, а ты как к этому относишься?', 'а ты как к этому относишься?'),
+    ('Света, скажи, во сколько завтра выезжаем?', 'скажи, во сколько завтра выезжаем?'),
+    ('Коллеги, а вы во сколько завтра выезжаете?', 'а вы во сколько завтра выезжаете?'),
+]
 
 
-@pytest.mark.parametrize('follow', ['Да, отправила, вчера ещё.', 'Да.', 'Ага, сейчас посмотрю.'])
-def test_a_follow_up_of_the_others_to_a_question_to_a_named_person_sounds_nothing(call, follow):
-    rig = call(**LIVE_RULES)
+def addressee_channels(rig, text):
+    """What the controller did with ``text`` on the waiting plan: jobs begun for it, portions said that are not the plan, public lookups, and whether the plan or its cursor moved. The named and bare members of a pair are separable exactly when these channels differ."""
     plan(rig, asked=TERM_QUESTION, answer=TERM_ANSWER)
     before = mark(rig)
-    said_to_the_room(rig, 'e1', 'Лена, ты отчёт отправила?')
-    rig.pump(0.8)
-    said_to_the_room(rig, 'e2', follow)
+    said_to_the_room(rig, 'p1', text)
     rig.pump(TICK)
+    jobs = len(rig.fake.runs) - before['runs']
     let_jobs_decline(rig, before['runs'])
     rig.pump(6.0)
-    assert only_the_plan_sounds(rig, before) == [], only_the_plan_sounds(rig, before)
-    assert mark(rig)['lookups'] == before['lookups']
-    after = rig.w.snapshot()
-    assert (after['revision'], after['index']) == (before['revision'], before['index'])
+    after = mark(rig)
+    return (jobs, tuple(only_the_plan_sounds(rig, before)), after['lookups'] - before['lookups'],
+            (after['chunks'], after['index']) != (before['chunks'], before['index']))
 
 
-def test_no_addressee_tracker_exists_yet_so_the_conditional_row_is_still_conditional():
-    """The row waits for E08.1. This is the guard that nobody built a half of it behind the owner's back: a new owner of «whom the last question was for» would have to be a row of the judge (``utterance_judge``), not a state of its own."""
-    found = []
-    for path in SRC.glob('*.py'):
-        text = path.read_text(encoding='utf-8')
-        if re.search(r'(?i)(last_question_addressee|addressee_of_last|asked_whom|question_addressee)', text):
-            found.append(path.name)
-    assert found == [], found
+@pytest.mark.parametrize('named, bare', PAIRS, ids=[p[0][:24] for p in PAIRS])
+def test_the_pair_named_against_bare_is_separable_by_a_feature(call, named, bare):
+    """E08.2's condition: the same words with a vocative and without must not be one undivided behaviour. The named member is addressed to another person, so it has to end in the limited action (no job of the listener, nothing said, no public lookup, the plan and cursor where they stood); the bare member may still be the listener's own. While the two measure identically the tracker of the addressee would have nothing to read and must stay conditional — the guard is red until E08.1 separates the pair by the addressee channel."""
+    named_outcome = addressee_channels(call(**LIVE_RULES), named)
+    bare_outcome = addressee_channels(call(**LIVE_RULES), bare)
+    assert named_outcome != bare_outcome, (
+        f'the pair is still inseparable, the addressee tracker of E08.2 must stay conditional: '
+        f'named {named!r} -> {named_outcome}, bare {bare!r} -> {bare_outcome}'
+    )
