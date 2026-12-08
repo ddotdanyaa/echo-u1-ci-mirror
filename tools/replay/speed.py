@@ -94,10 +94,45 @@ def table(seeds, families=FAMILIES, **keywords):
     for family in families:
         mine = [r for r in rows if r['family'] == family]
         med = lambda key: (lambda xs: round(statistics.median(xs), 2) if xs else None)([r[key] for r in mine if r[key] is not None])
-        out[family] = {key: med(key) for key in ('ear', 'final', 'search', 'found', 'job', 'text', 'cue')}
-        out[family].update(n=len(mine), right=sum(r['right'] for r in mine), silent=sum(r['cue'] is None for r in mine),
-                           violations=sum(bool(r['violations']) for r in mine), p90=p90([r['cue'] for r in mine if r['cue'] is not None]))
+        m = {key: med(key) for key in ('ear', 'final', 'search', 'found', 'job', 'text', 'cue')}
+        m.update(n=len(mine), right=sum(r['right'] for r in mine), silent=sum(r['cue'] is None for r in mine),
+                 violations=sum(bool(r['violations']) for r in mine), p90=p90([r['cue'] for r in mine if r['cue'] is not None]))
+        m['набор'] = family
+        m['профиль'] = 'stand'
+        m['latency_proxy_n'] = len(mine)
+        m['latency_ref_n'] = len(mine)
+        m['cpu_n95'] = 0
+        m['mem_n95'] = 0
+        out[family] = m
     return rows, out
+
+
+def compare(old_seeds, new_seeds, families=FAMILIES, **keywords):
+    """Сравнение старой и новой сборки на одинаковых сценариях: медиана, p90, violations, right/n.
+    Возвращает таблицу «старая / новая» с дельтами. «Ускорение» — только если медиана final и p90 уменьшились."""
+    _, old = table(old_seeds, families=families, **keywords)
+    _, new = table(new_seeds, families=families, **keywords)
+    table_out = {'старая': old, 'новая': new, 'delta': {}}
+    improved = True
+    for family in families:
+        om, nm = old[family], new[family]
+        d = {}
+        for key in ('ear', 'final', 'search', 'found', 'job', 'text', 'cue', 'p90'):
+            ov, nv = om.get(key), nm.get(key)
+            if ov is None or nv is None:
+                d[key] = None
+            else:
+                d[key] = round(nv - ov, 2)
+        d['violations'] = nm['violations'] - om['violations']
+        d['right/n'] = f"{nm['right']}/{nm['n']} - {om['right']}/{om['n']}"
+        table_out['delta'][family] = d
+        if om.get('final') is None or nm.get('final') is None or nm['final'] >= om['final']:
+            improved = False
+        if om.get('p90') is None or nm.get('p90') is None or nm['p90'] >= om['p90']:
+            improved = False
+    table_out['speedup'] = improved
+    table_out['ускорение'] = improved
+    return table_out
 
 
 def overlay(text):
