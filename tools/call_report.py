@@ -40,8 +40,12 @@ def build(rows, name, chain=None):
     for ep in chain.phone_episodes(call):
         if ep.get('segments') is None:
             continue
+        steps = [[_label(key), round(ms)] for key, ms in ep['segments']]
+        mark = ep.get('cue_end_mark_ms')
+        if mark:
+            steps.append(['cue_end', round(mark)])
         episodes.append({'class': ep['class'], 'path': ep.get('path'), 'pcm_ms': round(ep['pcm_ms']), 'cue_status': ep.get('cue_status'),
-                         'steps': [[_label(key), round(ms)] for key, ms in ep['segments']],
+                         'steps': steps,
                          'marks': {k: round(v) for k, v in (ep.get('marks') or {}).items()}})
     totals = [e['pcm_ms'] for e in episodes]
     sums = {}
