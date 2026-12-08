@@ -1,20 +1,21 @@
 {
- "card_id": "ROW-U94.9.v1",
- "source_row": "U94.9",
- "title": "U94.9: строка по готовому охранному тесту test_v_U94_9.py",
- "description": "Строка U94.9 целиком.\nИсточник: `BACKLOG_ECHO.md:1745`. ID: U94.9. Приоритет: P2. Порядок: 78.\n\nЭтап: М9 memory\nЗадача: М9: память разговора. Журнал разговора (ledger) единственное хранилище, один список сброса в движке; дубли памяти удалить. Связано: U88 (ветка v6-m1-memory)\nЗакрывает: P2\nГотово, когда: [открыто — сверка 06.12 13:51: код] на вершине 4 модуля памяти (cm_memory, conversation_ledger, conversation_memory, v6_memory); единое хранилище и один список сброса не сделаны — не начато\nСостояние: запросы к модели в повторе побайтно равны базе; дублей памяти в коде 0\nколонка 6: эпик U94; night/КАРТА_РЕШЕНИЙ.md §4, §8; night/CALL_0811_causes.md",
- "details": "Тест строки - готовый tests/verify/memory/test_v_U94_9.py (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
- "testStrategy": "pytest tests/verify/memory/test_v_U94_9.py - все тесты файла зелёные, пропусков 0",
- "affected_tests": [
-  "tests/verify/memory/test_v_U94_9.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 50,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-U94.9.v1",
+  "source_row": "U94.9",
+  "title": "U94.9: строка по готовому охранному тесту test_v_U94_9.py",
+  "description": "Строка U94.9 целиком.\nИсточник: `BACKLOG_ECHO.md:1745`. ID: U94.9. Приоритет: P2. Порядок: 78.\n\nЭтап: М9 memory\nЗадача: М9: память разговора. Журнал разговора (ledger) единственное хранилище, один список сброса в движке; дубли памяти удалить. Связано: U88 (ветка v6-m1-memory)\nЗакрывает: P2\nГотово, когда: [открыто — сверка 06.12 13:51: код] на вершине 4 модуля памяти (cm_memory, conversation_ledger, conversation_memory, v6_memory); единое хранилище и один список сброса не сделаны — не начато\nСостояние: запросы к модели в повторе побайтно равны базе; дублей памяти в коде 0\nколонка 6: эпик U94; night/КАРТА_РЕШЕНИЙ.md §4, §8; night/CALL_0811_causes.md",
+  "details": "Тест строки - готовый tests/verify/memory/test_v_U94_9.py (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+  "testStrategy": "pytest tests/verify/memory/test_v_U94_9.py - все тесты файла зелёные, пропусков 0",
+  "affected_tests": [
+    "tests/verify/memory/test_v_U94_9.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 50,
+  "rejected_sig": "",
+  "status": "done",
+  "outcome": "row_closed"
 }
