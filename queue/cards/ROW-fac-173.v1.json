@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-fac-173.v1",
+ "source_row": "fac-173",
+ "title": "fac-173: строка по готовому охранному тесту test_v_fac_173.py",
+ "description": "Строка fac-173 целиком.\nИсточник: `BACKLOG_ECHO.md:3088`. ID: fac-173. Приоритет: P0. Порядок: 171.\n\nФормулировка: 4 теста не собираются в облачном зеркале (нет файлов: tests/scenario_common.py, tests/fixtures/harvest_scenes/scenes.json, cloud_context/bank/ext_why_c24.json, cloud_context/safe/review_cloud_patch.py): test_w3_scenes, test_u14_recall_rule, test_c24_ext_why, test_w9_safe_review. Падают на любом SHA; 07.12 после выключения монитора Failure Count роняли каждую пачку Trunk (0 …\nОткуда: координатор 07.12 (разбор простоя очереди)\nПриоритет и причина: P0\nСостояние: [открыто — новая 07.12, строка для станка]\nПриёмка: —\nСледующее действие: —",
+ "details": "Тест строки - готовый tests/verify/misc/test_v_fac_173.py (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+ "testStrategy": "pytest tests/verify/misc/test_v_fac_173.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/misc/test_v_fac_173.py"
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 50,
+ "rejected_sig": "",
+ "status": "ready"
+}
