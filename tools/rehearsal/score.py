@@ -143,6 +143,11 @@ def total(rows):
         red.insert(0, 'crash')
     if agg['questions'] and not agg['answered']:
         red.insert(0, 'nothing_answered')
+    # a canary that missed the line mark turns the board red even when everything else is green
+    missed = any(getattr(r, 'canary', None) for r in rows) and b['to_cue_p90'] is not None and b['to_cue_p90'] > RED['to_cue_p90']
+    b['canary_miss'] = missed
+    if missed and 'canary_miss' not in red:
+        red.append('canary_miss')
     b['red'] = red
     return b
 

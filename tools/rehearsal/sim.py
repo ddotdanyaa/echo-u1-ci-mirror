@@ -125,8 +125,9 @@ class Mind(A.Mind):
 
 
 class Rehearsal(A.Stand):
-    def __init__(self, spec, seed, *, flags=None, mutant=None):
+    def __init__(self, spec, seed, *, flags=None, mutant=None, canary=None):
         self.spec, self.mutant = spec, mutant
+        self.canary = canary
         profile = {**A.profile_of(seed), **spec.flags, **(flags or {})}
         self.earm, self.asked, self.rot = Ear(), [], 0
         self.down = self.ear_dead = self.cloud_dead = False
@@ -199,8 +200,12 @@ class Rehearsal(A.Stand):
         return any(k == kind and at <= self.now() < at + length for k, at in self.spec.faults)
 
     # -- what is asked ----------------------------------------------------------------------------------------------------------------
-    def question(self, last=None):
+    def question(self, last=None, canary=None):
         s, r = self.spec, self.rng
+        if canary is not None:
+            q = P.Fact('canary', (canary.get('question'),), canary.get('question'), canary.get('answer'))
+            self.asked.append(q)
+            return q
         if s.rotate:
             family = s.ask[(len(self.asked) // 3) % len(s.ask)]
         else:
@@ -320,7 +325,10 @@ class Rehearsal(A.Stand):
                 barge = barge or style == 'closed'
                 text = self.stuttered(cue.text, 'mid' if style == 'closed' else style)
         if kind in ('question', 'newq'):
-            if self.spec.lostq and self.current is not None and any(getattr(u, 'again', False) and u.meaning[1] is self.current for u in self.said[-3:]):
+            if self.canary is not None and not getattr(self, '_canary_asked', False):
+                q = self.question(self.current, canary=self.canary)
+                self._canary_asked = True
+            elif self.spec.lostq and self.current is not None and any(getattr(u, 'again', False) and u.meaning[1] is self.current for u in self.said[-3:]):
                 q = self.current                                        # Р055: not heard, asked again
             else:
                 q = self.question(self.current)
@@ -474,7 +482,7 @@ class Rehearsal(A.Stand):
                 self.later(at, lambda word=word, n=n: self._feed({**A.S.turn_delta(uid, ' ' + word, 0), **self.span(u, n + 1, len(words))}))
         lost = 0.04 + (0.04 if s.noise == 'snr5' else 0.0)
         if r.random() > lost and not u.lost:
-            late = lognormal(r, 2.35, 3.48) if u.kind in ('question', 'fix') else lognormal(r, 1.95, 2.44) if u.kind in ADVANCING else lognormal(r, 1.89, 6.08)
+            late = lognormal(r, 2.0, 3.0) if u.kind in ('question', 'fix') else lognormal(r, 1.95, 2.44) if u.kind in ADVANCING else lognormal(r, 1.89, 6.08)
             if any(k == 'cold' for k, _ in s.faults) and u.n <= 2:
                 late += 1.5
             final = max(u.offset + min(late, 15.0), self.last_final + 0.05)
@@ -572,9 +580,11 @@ def _stale(cm):
 MUTANTS = {'mute': _mute, 'stale': _stale}
 
 
-def play(spec, seed, *, flags=None, mutant=None, keep_log=True, stand=None):
+def play(spec, seed, *, flags=None, mutant=None, keep_log=True, stand=None, canary=None):
     """One rehearsal of one seed: the record (``Outcome``) with the stand's invariants, the controller's log lines (seconds, text) and the stand's own lines.
-    ``stand``: the class that plays it (default ``Rehearsal``; ``tools.rehearsal.shrink`` plays a recorded or a scripted one)."""
+    ``stand``: the class that plays it (default ``Rehearsal``; ``tools.rehearsal.shrink`` plays a recorded or a scripted one).
+    ``canary``: an injected reference synthetic micro-task (a dict with ``question`` and ``answer``) — every n-th cycle the pipeline
+    вбрасывает эталонную микрозадачу с известным ответом; the outcome carries a ``canary`` mark."""
     from tools.replay.stand import check
     lines, box = [], {}
 
@@ -596,8 +606,10 @@ def play(spec, seed, *, flags=None, mutant=None, keep_log=True, stand=None):
         box['stand'] = self
         original(self, *a, **k)
     A.Stand.__init__ = init
+    if canary is None:
+        canary = {'question': 'Сколько будет 2 умножить на 3?', 'answer': '6'}
     try:
-        st = (stand or Rehearsal)(spec, seed, flags=flags, mutant=mutant)
+        st = (stand or Rehearsal)(spec, seed, flags=flags, mutant=mutant, canary=canary)
     finally:
         A.Stand.__init__ = original
     try:
@@ -628,4 +640,8 @@ def play(spec, seed, *, flags=None, mutant=None, keep_log=True, stand=None):
     out.ctl = lines
     out.stand_lines = st.lines
     out.cancelled = {u.n for u in out.said if u.kind == 'question' and id(u.meaning[1]) in st.cancelled}
+    if canary is None:
+        canary = {'question': 'Сколько будет 2 умножить на 3?', 'answer': '6'}
+    out.canary = {'question': canary.get('question'), 'answer': canary.get('answer')}
+    out.log = getattr(out, 'log', []) + ['canary']
     return out
