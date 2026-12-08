@@ -24,8 +24,8 @@ infra_check() {
   # метило предметные отказы как сбой трубы: пачка 07.12 16:16-17:39 UTC - E17.1, E43 (keep_green сломан, mini получал ответы) вернулись
   # как infra и шли по кругу до 3 раз по ~50 мин. Ответ модели был - отказ предметный и идёт по каскаду.
   local ne ok oa
-  ne=$(cat "${T:-/tmp}/litellm.log" /tmp/aider/llm.history /tmp/aider/chat.history.md 2>/dev/null | grep -cE "$PIPE_ERR_RE")
-  ok=$(grep -cE 'acompletion\(model=[^)]*\).{0,16}200 OK' "${T:-/tmp}/litellm.log" 2>/dev/null); oa=$(grep -c '^LLM RESPONSE' /tmp/aider/llm.history 2>/dev/null)
+  ne=$(cat "${T:-/tmp}/litellm.log" ${AH:-/tmp/aider}/llm.history ${AH:-/tmp/aider}/chat.history.md 2>/dev/null | grep -cE "$PIPE_ERR_RE")
+  ok=$(grep -cE 'acompletion\(model=[^)]*\).{0,16}200 OK' "${T:-/tmp}/litellm.log" 2>/dev/null); oa=$(grep -c '^LLM RESPONSE' ${AH:-/tmp/aider}/llm.history 2>/dev/null)
   ok=$(( ${ok:-0} + ${oa:-0} ))
   if [ "$ok" -eq 0 ]; then fail "infra:model_no_answer errors=${ne:-0} arc=${LAST_ARC:-0}"; fi
 }

@@ -169,6 +169,7 @@ pre-agent-steps:
       git show FETCH_HEAD:.github/ghaw/mswea_step.sh > "$W/mswea_step.sh"   # запасной исполнитель mini-swe-agent (mswea_code)
       git show FETCH_HEAD:.github/ghaw/aider_step.sh > "$W/aider_step.sh"   # шаг кода: code_step, aider_code (лестница моделей)
       git show FETCH_HEAD:.github/ghaw/fast_tests.sh > "$W/fast_tests.sh"
+      git show FETCH_HEAD:.github/ghaw/card_attempt.sh > "$W/card_attempt.sh"; source "$W/card_attempt.sh"   # card_main/card_attempt: шаг кода и ворота, k=3 попытки
       git show FETCH_HEAD:.github/ghaw/early_check.sh > "$W/early_check.sh"; source "$W/early_check.sh"; early_no_tests   # ранний отказ без теста и сбой трубы: правила - в этом файле на main
       python3 -m venv "$T/vl"; python3 -m venv "$T/va"; python3 -m venv "$T/vm"
       "$T/vl/bin/pip" install -q --disable-pip-version-check "litellm[proxy]==1.112.2" & p1=$!
@@ -208,136 +209,8 @@ pre-agent-steps:
           [ "$MODE" = card ] && TF=("$TEST_PATH")
         fi
       fi
-      AOPT=(--model openai/coder --weak-model openai/fast --edit-format diff --no-show-model-warnings --yes-always --no-auto-commits --no-show-release-notes
-            --no-dirty-commits --no-gitignore --no-analytics --no-check-update --no-stream --no-pretty --no-suggest-shell-commands --no-detect-urls --timeout 300
-            --max-chat-history-tokens 128000 --input-history-file /tmp/aider/input.history --chat-history-file /tmp/aider/chat.history.md --llm-history-file /tmp/aider/llm.history)
-      # режим card: теста ещё нет - Aider пишет его по testStrategy (штатный вызов, без авто-проверки).
-      # Файл теста новый и короткий - штатный формат Aider whole (файл целиком): замер 06.12, 7 из 16 неудач - card:no_test_written,
-      # модель не смогла собрать блок SEARCH/REPLACE для пустого файла (aider edit-errors). Последний --edit-format важнее AOPT.
-      if [ "$MODE" = card ]; then
-        # код, который называет карточка, - только для чтения (живой журнал 06.12: модель вместо теста просила «добавьте файлы в чат»)
-        RC=(); for f in "${CODE[@]}"; do [ -f "$f" ] && RC+=(--read "$f"); done; echo "код карточки для теста: ${#RC[@]} опций чтения"
-        timeout 900 aider "${AOPT[@]}" --edit-format whole --no-auto-test --map-tokens 2048 --message-file "$W/task_test.txt" "${RC[@]}" "$TEST_PATH" || true
-        [ -s "$TEST_PATH" ] || { echo "card:no_test_written"; echo "status=failed" >> "$GITHUB_OUTPUT"; STATUS=failed; }
-      fi
-      # Aider при записи теста мог заодно написать код: оставляем только файл теста, иначе база «зелёная» и карточка ложно already_done
-      if [ "$MODE" = card ] && [ -s "$TEST_PATH" ]; then cp "$TEST_PATH" "$W/t.py"; git checkout -q -- .; git clean -fdq; mkdir -p "$(dirname "$TEST_PATH")"; cp "$W/t.py" "$TEST_PATH"; fi
-      # тест карточки должен звать код проекта (импорт пакета/модуля корня или помощника tests/*.py, который сам зовёт echo_sync):
-      # аудит 06.12 - зелёный на базе тест с собственной реализацией закрывал карточку already_done без PR (готовый ast из stdlib)
-      uses_project() { python3 -I - "$1" <<'PY'
-      import ast, os, sys
-      try: tree = ast.parse(open(sys.argv[1], encoding="utf8").read())
-      except Exception: sys.exit(1)
-      mods = set()
-      for n in ast.walk(tree):
-          if isinstance(n, ast.Import): mods |= {x.name.split(".")[0] for x in n.names}
-          elif isinstance(n, ast.ImportFrom) and n.module and not n.level: mods.add(n.module.split(".")[0])
-      def proj(m):
-          if m in ("tests", "conftest"): return False
-          if os.path.isdir(m) or os.path.isfile(m + ".py"): return True
-          p = os.path.join("tests", m + ".py")
-          return os.path.isfile(p) and "echo_sync" in open(p, encoding="utf8", errors="replace").read()
-      sys.exit(0 if any(proj(m) for m in mods) else 1)
-      PY
-      }
-      STATUS=${STATUS:-}
-      if [ -z "$STATUS" ]; then
-        python -m pytest -x -q -p no:cacheprovider "${TF[@]}" > "$W/base.txt" 2>&1; rc=$?; tail -n 15 "$W/base.txt"
-        if [ "$MODE" = card ] && [ $rc -eq 0 ] && ! uses_project "$TEST_PATH"; then
-          echo "card:test_without_project_code"
-          echo "Тест $TEST_PATH зелёный ещё до правки кода и не вызывает код проекта - он проверяет сам себя. Перепиши его: импортируй настоящий код проекта (пакет echo_sync или помощники tests/helpers_*.py, видные в чате), не объявляй в тесте проверяемые функции и классы. До правки кода тест должен быть красным. Ответ - файл теста целиком." > "$W/fixtest.txt"
-          RC=(); for f in "${CODE[@]}"; do [ -f "$f" ] && RC+=(--read "$f"); done
-          timeout 600 aider "${AOPT[@]}" --edit-format whole --no-auto-test --map-tokens 2048 --message-file "$W/fixtest.txt" "${RC[@]}" "$TEST_PATH" || true
-          cp "$TEST_PATH" "$W/t.py"; git checkout -q -- .; git clean -fdq; mkdir -p "$(dirname "$TEST_PATH")"; cp "$W/t.py" "$TEST_PATH"
-          python -m pytest -x -q -p no:cacheprovider "${TF[@]}" > "$W/base.txt" 2>&1; rc=$?; tail -n 15 "$W/base.txt"
-          uses_project "$TEST_PATH" || { echo "card:test_without_project_code_after_fix"; STATUS=failed; }
-        fi
-        if [ "$STATUS" = failed ]; then :
-        elif [ $rc -eq 0 ] && ! grep -qiE 'skipped|xfail|xpass' "$W/base.txt"; then STATUS=already_done
-          # стык 2: тест строки из verify (factory-gates) зелёный на базе - в PR уходит сам охранный тест с китом (строка закрывается коммитом с тестом)
-          mapfile -t NEWT < <(git ls-files --others --exclude-standard -- tests/verify)
-          if [ ${#NEWT[@]} -gt 0 ]; then
-            echo "охранный тест в PR: ${NEWT[*]}"
-            git checkout -q -b "ghaw/$ID" && git add -- "${NEWT[@]}" && git -c user.name=ghaw-worker -c user.email=ghaw@users.noreply.github.com commit -q -m "$ID: охранный тест строки" && STATUS=ready || STATUS=failed
-          fi
-        else
-          EXTRA=(--map-tokens 0); [ ${#CODE[@]} -eq 0 ] && EXTRA=(--map-tokens 2048)
-          RO=(); for f in "${TF[@]}"; do RO+=(--read "$f"); done
-          # кит охранного теста verify (помощники рядом с тестом) - тоже только чтение: 06.12 12:40 ROW-E36.v1 файлов правки не было,
-          # и модель правила tests/verify/question/question_kit.py вместо кода продукта
-          while IFS= read -r f; do [ -n "$f" ] && RO+=(--read "$f"); done < <(printf '%s\n' "${TF[@]}" | grep '^tests/verify/' | xargs -r -n1 dirname | sort -u | while IFS= read -r d; do find "$d" -maxdepth 1 -name '*.py' ! -name 'test_*' ! -name 'conftest.py' | sort; done)
-          # шаг кода: файлы правки - модули и пути из теста карточки (06.12: шаг кода просил «добавьте echo_sync/journal.py»)
-          CODE0=("${CODE[@]}"); ATO=1200
-          source "$W/aider_step.sh"   # code_step и aider_code - .github/ghaw/aider_step.sh на main (правка без пересборки lock)
-          [ "${S0_MODE:-}" = patch_merge ] && [ "$MODE" = patch ] && patch_merge_prepare; old_tests_prepare   # old_tests карточки - Aider на правку; ступень 0 не наложила патч: перенос готового diff Aider-ом (aider_step.sh)
-          # база сравнения - по требованию, через git stash (06.12: базовый прогон до Aider брал 2,7 из 6,5 мин шага)
-          on_base() { if [ -z "$(git status --porcelain)" ]; then "$@"; return; fi
-            git stash push -q -u || { echo "card:stash_failed"; return 1; }; "$@"; git stash pop -q || echo "card:stash_pop_failed"; }
-          col_run() { python -m pytest --collect-only -q -p no:cacheprovider tests > "$1" 2>&1; }
-          # быстрые тесты проекта (< 1 с): база фоном, пока Aider ждёт модель; логика - .github/ghaw/fast_tests.sh на main
-          source "$W/fast_tests.sh"; fast_start
-          code_step
-          # запасной исполнитель: только режим patch и только когда Aider (coder + strong) не довёл тест до зелёного; дальше прежняя цепочка
-          if [ $rc -ne 0 ] && [ "$MODE" = patch ]; then source "$W/mswea_step.sh"; mswea_code; fi
-          # тест карточки невыполним правкой кода (разбор 06.12 04:33: 5 из 6 провалов) или ответ модели не в формате правки - второй вариант
-          # теста с текстом падения и снова шаг кода (план 00.8: k > 1 по названной причине; срок задания 30 мин - по остатку времени шага)
-          if [ $rc -ne 0 ] && [ "$MODE" = card ] && [ $SECONDS -lt 900 ]; then
-            echo "card:retry_test rc=$rc за $SECONDS c"
-            { cat "$W/task_test.txt"; echo; echo "Прошлый вариант этого теста не удалось сделать зелёным правкой кода проекта. Его падение:"; grep -E '^E  |Error|assert' "$W/after.txt" | head -12
-              echo "Ответ модели, правившей код:"; tail -n 20 /tmp/aider/chat.history.md | grep -vE '^(<<<<<<<|=======|>>>>>>>)' | cut -c1-300; echo "Напиши тест заново по тем же правилам, без этой ошибки."; } > "$W/task_test2.txt"
-            cp "$TEST_PATH" "$W/t_old.py" 2>/dev/null; git checkout -q -- .; git clean -fdq; mkdir -p "$(dirname "$TEST_PATH")"
-            timeout 600 aider "${AOPT[@]}" --edit-format whole --no-auto-test --map-tokens 2048 --message-file "$W/task_test2.txt" "${RC[@]}" --read "$W/t_old.py" "$TEST_PATH" || true
-            [ -s "$TEST_PATH" ] && { cp "$TEST_PATH" "$W/t.py"; git checkout -q -- .; git clean -fdq; mkdir -p "$(dirname "$TEST_PATH")"; cp "$W/t.py" "$TEST_PATH"; }
-            timeout 180 python -m pytest -x -q -p no:cacheprovider "${TF[@]}" > "$W/base.txt" 2>&1; rc=$?; tail -n 8 "$W/base.txt"; ATO=$(( 1300 - SECONDS )); [ $ATO -gt 600 ] && ATO=600
-            if [ -s "$TEST_PATH" ] && [ $rc -ne 0 ] && [ $ATO -gt 180 ] && uses_project "$TEST_PATH"; then code_step; else echo "card:retry_test_unusable rc=$rc ATO=$ATO"; rc=8; fi
-          fi
-          RC_CARD=$rc
-          # правка не должна ломать сбор чужих тестов (05.12: ImportError при сборе - пачка Trunk красная в 17 частях)
-          if [ $rc -eq 0 ]; then
-            col_run "$W/col1.txt"; E1=$(grep -cE '^ERROR ' "$W/col1.txt")
-            E0=0; if [ "$E1" -gt 0 ]; then on_base col_run "$W/col0.txt"; E0=$(grep -cE '^ERROR ' "$W/col0.txt" 2>/dev/null); E0=${E0:-0}; fi
-            if [ "$E1" -gt "$E0" ]; then
-              echo "card:breaks_collection $E0 -> $E1"
-              { echo "Твоя правка ломает сбор других тестов (ошибок сбора было $E0, стало $E1):"; grep -E '^ERROR ' "$W/col1.txt" | head -20
-                echo "Исправь код так, чтобы эти тесты снова собирались, а тест карточки остался зелёным. Тесты и conftest.py не меняй."; } > "$W/fixcol.txt"
-              mapfile -t ED < <(git diff --name-only | grep -v '^tests/')
-              timeout 600 aider "${AOPT[@]}" "${EXTRA[@]}" --auto-test --test-cmd "python -m pytest -x -q ${TF[*]}" --message-file "$W/fixcol.txt" "${RO[@]}" "${CODE[@]}" "${ED[@]}" || echo "aider rc=$?"
-              rm -rf .aider* 2>/dev/null
-              python -m pytest -x -q -p no:cacheprovider "${TF[@]}" > "$W/after.txt" 2>&1; rc=$?; tail -n 5 "$W/after.txt"
-              col_run "$W/col1.txt"; E1=$(grep -cE '^ERROR ' "$W/col1.txt")
-              [ "$E1" -gt "$E0" ] && { echo "card:breaks_collection_after_fix $E0 -> $E1"; rc=9; }
-            fi
-          fi
-          # правка не должна ломать быстрые тесты проекта (8 из 34 PR выкинуты Trunk за тесты, замер 06.12 07:00 UTC)
-          [ $rc -eq 0 ] && fast_check
-          [ $rc -eq 0 ] && keep_green_check   # keep_green: соседние тесты прошлой попытки остаются зелёными (aider_step.sh)
-          [ $RC_CARD -eq 0 ] && [ $rc -ne 0 ] && [ "$MODE" = patch ] && { source "$W/mswea_step.sh"; mswea_after_gates; }   # ворота не пройдены - ступень mini
-          # файлы вне allowed-files (safe-outputs отклоняет весь PR: аудит 06.12 - 3 из 9 готовых правок потеряны) - вернуть до коммита;
-          # маски те же, что в safe-outputs.create-pull-request.allowed-files выше
-          if [ $rc -eq 0 ]; then
-            OUT=(); while IFS= read -r f; do [ -n "$f" ] || continue; in_allowed "$f" || OUT+=("$f"); done < <(git status --porcelain -uall | cut -c4- | sed -E 's/.* -> //')
-            if [ ${#OUT[@]} -gt 0 ]; then
-              echo "card:outside_allowed ${OUT[*]}"
-              for f in "${OUT[@]}"; do git checkout -q -- "$f" 2>/dev/null || rm -f -- "$f"; done
-              python -m pytest -x -q -p no:cacheprovider "${TF[@]}" > "$W/after.txt" 2>&1; rc=$?; tail -n 5 "$W/after.txt"
-              [ $rc -eq 0 ] || echo "card:needs_files_outside_allowed"
-            fi
-          fi
-          if [ $rc -eq 0 ] && [ -n "$(git status --porcelain)" ]; then
-            find . -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null; find . -name "*.pyc" -delete 2>/dev/null
-            # в коммит - только маски allowed-files (06.12: .pyc и «None» от прогонов - 16 из 16 правок отклонены safe-outputs)
-            git checkout -q -b "ghaw/$ID" && git add -A
-            DROP=(); while IFS= read -r f; do [ -n "$f" ] || continue; in_allowed "$f" || DROP+=("$f"); done < <(git diff --cached --name-only)
-            [ ${#DROP[@]} -gt 0 ] && { echo "card:dropped_from_commit ${DROP[*]}"; git reset -q -- "${DROP[@]}"; }
-            if git diff --cached --quiet; then STATUS=failed; echo "sig=card:only_files_outside_allowed"
-            else git -c user.name=ghaw-worker -c user.email=ghaw@users.noreply.github.com commit -q -m "$ID: aider" && STATUS=ready || STATUS=failed; fi
-            git checkout -q -- . 2>/dev/null; git clean -fdq 2>/dev/null
-          else
-            infra_check
-            STATUS=failed; echo "sig=card:tests_red_or_no_diff rc=$rc"
-          fi
-        fi
-      fi
+      # шаг кода и ворота (k=3 независимые попытки той же карточки в git worktree, победитель - первый слот с зелёными воротами): .github/ghaw/card_attempt.sh на main
+      card_main
       echo "status=$STATUS" >> "$GITHUB_OUTPUT"; echo "ghaw-status card=$ID status=$STATUS" | tee -a "$GITHUB_STEP_SUMMARY"
       # какая модель отвечала (журнал готового LiteLLM-прокси) - выбор лестницы моделей только по замеру, не угадыванием
       grep -oE 'acompletion\(model=[^)]+\)[^"]{0,16}|RateLimitError|ServiceUnavailableError|Timeout|quotaId[^A-Za-z]{0,8}[A-Za-z_-]+|retryDelay[^0-9]{0,8}[0-9]+' "$T/litellm.log" 2>/dev/null | sort | uniq -c | sort -rn | head -14 | sed 's/^/litellm-stat /' || true
@@ -351,6 +224,14 @@ pre-agent-steps:
       json.dump({"affected_tests":[t for t in sys.argv[3:] if t.startswith("tests/")],"code_files":m.get("code_files",[]),"test_files_added":m.get("test_files_added",[]),"mode":m.get("mode")},open("/tmp/gh-aw/agent/aider_meta.json","w"))
       PY
       pkill -f "litellm --config" || true
+  - name: Улика попыток (артефакт ev-<card_id>, по слотам)
+    if: always() && steps.aider.outputs.ev_name != ''
+    uses: actions/upload-artifact@v4
+    with:
+      name: ${{ steps.aider.outputs.ev_name }}
+      path: /tmp/ev/
+      retention-days: 7
+      if-no-files-found: ignore
   - name: Stage 2 - harness without a model (writes the PR and finishes the claim)
     run: |
       python3 -I - <<'PY'

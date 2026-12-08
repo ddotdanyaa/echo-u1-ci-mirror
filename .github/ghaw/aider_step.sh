@@ -16,7 +16,7 @@ code_step() { CODE=("${CODE0[@]}")
     sz=$(wc -c < "$f" 2>/dev/null || echo 0); [ $((used+sz)) -le "$bud" ] || { echo "вне бюджета контекста: $f ($sz байт)"; continue; }; used=$((used+sz)); CODE+=("$f"); done
   echo "контекст Aider: $used байт в ${#CODE[@]} файлах (бюджет $bud)"
   echo "файлы правки: ${CODE[*]:-нет} (из импортов теста ${#TIMP[@]})"
-  aider_code coder "$ATO" "$W/task_code.txt"
+  aider_code "${FIRST_MODEL:-coder}" "$ATO" "$W/task_code.txt"
   # лестница моделей роутера (.github/litellm/config.yaml, «ступень сильнее»): тест красный после coder - один проход strong
   # (Gemini Flash -> Pro -> хвост) поверх правок, с текстом падения; квоты и отказы - штатные fallbacks/cooldown LiteLLM
   # coder упёрся в предел времени (rc=124: квоты/429, а не красный тест) - такой же второй проход strong не запускаем (замер: 2 x 600 с впустую)
