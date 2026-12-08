@@ -75,7 +75,9 @@ def build_probe_text(group='ask', text=None, extra=None):
     if group == 'doubt':
         q, a, d, _ = text if isinstance(text, tuple) else ('', '', '', '')
         return f'Вопрос: {q}\nТвой ответ: {a}\nСейчас прозвучало: {d}'
-    return text
+    from echo_sync.controlled_host import spoken_form
+
+    return spoken_form(text)
 
 
 def question_set_sha():
