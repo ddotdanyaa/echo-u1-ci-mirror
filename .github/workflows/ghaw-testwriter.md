@@ -1,5 +1,6 @@
 ---
 name: GHAW Testwriter
+run-name: "GHAW Testwriter ${{ inputs.row }}"   # строки пачки в названии прогона: подача (autofeed) не раздаёт их второй раз, пока пачка в пути
 description: Писатель охранных тестов строк бэклога - копия ghaw-research (mini-swe-agent через LiteLLM, harness без модели, PR в factory-gates); задание - тест verify/tests/verify/<кат>/test_v_<ID>.py, проверка - красный на claude/one по assert
 on:
   workflow_dispatch:
