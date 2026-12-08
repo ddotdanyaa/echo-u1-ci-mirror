@@ -195,6 +195,9 @@ jobs:
               p = (sr[4:] if sr.startswith("ROW-") else sr).split(".")
               return next((key(".".join(p[:i])) for i in range(len(p), 0, -1) if key(".".join(p[:i])) in known), None)
           anc = 0
+          # строки станка fac-* - вне продуктового конвейера (как COORD в autofeed): исполнитель правит только дерево claude/one,
+          # приёмка fac-* - workflow, ветки, отчёты (08.12: 26 из 123 провалов; пачка 48075129312 - ROW-fac-167.v1 заняла слот)
+          coord = open("/tmp/coord_cards.txt", "w")
           for f in glob.glob("queue/cards/*.json"):
               try: d = json.load(open(f, encoding="utf-8"))
               except Exception: continue
@@ -202,6 +205,8 @@ jobs:
               r = row_of(sr) if sr else None
               if r in closed:
                   print(d.get("card_id", "")); anc += r != key(sr)
+              elif (sr[4:] if sr.startswith("ROW-") else sr).startswith("fac-"): coord.write(d.get("card_id", "") + chr(10))
+          coord.close()
           open("/tmp/anc_closed.txt", "w").write(str(anc))
           PY
           echo "карточек закрытых строк: $(grep -c . /tmp/closed_cards.txt) (из них без своей строки, предок закрыт: $(cat /tmp/anc_closed.txt))"
@@ -214,6 +219,12 @@ jobs:
             if grep -qxF "$id" /tmp/closed_cards.txt && [ "$(jq -r '.status // "ready"' "$f")" != done ]; then
               if [ "$DRY" = true ]; then echo "(dry) строка закрыта: $id"
               else jq '.status = "done" | .outcome = "row_closed"' "$f" > /tmp/t.json && mv /tmp/t.json "$f"; echo "$id row_closed" >> /tmp/triage.log; fi
+              skip=$((skip+1)); continue
+            fi
+            if grep -qxF "$id" /tmp/coord_cards.txt; then   # строка станка fac-* (список выше): в бой не идёт, триаж coord_row один раз
+              case "$(jq -r '(.status // "ready") + "/" + (.triage // "")' "$f")" in done/*|cancelled/*|deferred/coord_row) ;;
+                *) if [ "$DRY" = true ]; then echo "(dry) строка станка: $id"
+                   else jq '.status = "deferred" | .triage = "coord_row"' "$f" > /tmp/t.json && mv /tmp/t.json "$f"; echo "$id coord_row" >> /tmp/triage.log; fi;; esac
               skip=$((skip+1)); continue
             fi
             if grep -qxF "$id" /tmp/adone.txt; then   # fac-183: already_done внутри пачки - сделана без PR, повторный прогон не нужен
