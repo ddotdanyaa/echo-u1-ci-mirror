@@ -320,7 +320,7 @@ PY
 
 # одна карточка пачки, в подоболочке внутри её worktree: ступень 0 -> 0b -> (ступень 1: лестница Aider -> strong -> mini, одна попытка; best-of-3 только по attempts=3)
 card_pipeline() {
-  set +e; D=$BUNDLE/$1; W=/tmp/ghaw-c$1; AH=/tmp/aider-c$1; export GHAW_SLOT=c$1
+  set +e; export PYTHONPYCACHEPREFIX=/tmp/pyc-c$1; D=$BUNDLE/$1; W=/tmp/ghaw-c$1; AH=/tmp/aider-c$1; export GHAW_SLOT=c$1
   ID=$(cat "$D/id"); TITLE=$(cat "$D/title"); CARD_JSON=$(cat "$D/card.json"); STATUS=; S0_MODE=; SLOT=0; BRN=ghaw/$ID; MODE=; TEST_PATH=; TF=(); CODE=(); PORT_MSG=
   mkdir -p "$AH"; cp "$D/hint.patch" "$W/hint.patch"; cp "$D/old_tests.lst" "$W/old_tests.lst"; printf '%s' "$CARD_JSON" > "$W/card.json"
   fail() { echo "::warning::$1"; case "$1" in infra:*) echo "sig=$1"; echo "$1" > "$W/status"; exit 1;; esac; echo failed > "$W/status"; exit 0; }
