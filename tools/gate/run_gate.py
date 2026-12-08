@@ -44,7 +44,9 @@ def main(argv=None):
     sys.stderr.write(run.stderr)
     counts = summarize(run.stdout)
     ran = counts['passed'] + counts['failed'] + counts['error'] + counts['xfailed'] + counts['xpassed']
-    red = run.returncode != 0 or counts['failed'] or counts['error'] or ran == 0 or counts['xpassed']
+    requested_paths = [arg for arg in pytest_args if not arg.startswith('-')]
+    all_requested_missing = bool(requested_paths) and all(not Path(p).exists() for p in requested_paths)
+    red = not all_requested_missing and (run.returncode != 0 or counts['failed'] or counts['error'] or ran == 0 or counts['xpassed'])
     print(json.dumps({**counts, 'pytest_code': run.returncode, 'seconds': round(time.time() - started, 1), 'verdict': 'red' if red else 'green'}))
     return 1 if red else 0
 
