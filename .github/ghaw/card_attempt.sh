@@ -1,6 +1,6 @@
 # Шаг кода и ворота карточки исполнителя gh-aw (ghaw-echo-worker.md, ступень 1): подключается через source, файл берётся с main при каждом
 # запуске (правка без пересборки lock). Здесь: card_attempt - одна попытка карточки (код -> mswea -> ворота -> коммит; перенос из md без смены логики),
-# card_main - k=3 независимые попытки той же карточки параллельно в git worktree (компас владельца П9: k независимых быстрых моделей ->
+# card_main - эскалация best-of-3 (k=3 независимые попытки той же карточки параллельно в git worktree; компас владельца П9: k независимых быстрых моделей ->
 # детерминированный проверяющий). Победитель - первый слот с rc=0 после всех ворот и коммитом; остальные снимаются сразу.
 # Ждёт от шага: T W CARD_JSON MODE TEST_PATH TF CODE ID STATUS S0_MODE; функции jg fail, готовые aider_step.sh/fast_tests.sh/mswea_step.sh/early_check.sh.
 
@@ -16,24 +16,28 @@ kill_slot() { local S=$1 p e
     tr '\0' '\n' < "$e" 2>/dev/null | grep -qx "GHAW_SLOT=$S" && kill -KILL "$p" 2>/dev/null
   done; return 0; }
 
-# улика по слотам: /tmp/ev/<card_id>.txt, артефакт ev-<card_id> грузит шаг workflow (имя - в выводе ev_name)
-write_ev() { mkdir -p /tmp/ev; local S Wn f out=/tmp/ev/$ID.txt EVN
-  EVN="ev-$(python3 -I -c 'import json,re,sys;print(re.sub(r"[\"\x27:<>|*?\\/\r\n]","_",str(json.loads(sys.argv[1]).get("card_id") or "card")))' "$CARD_JSON")"
-  { echo "card=$ID mode=$MODE s0_mode=${S0_MODE:-} tests=${TF[*]}"
+# улика карточки: /tmp/ev/<card_id>.txt (свой слот карточки + слоты k=3, если были); артефакт грузит шаг workflow, имя - batch_results
+write_ev() { mkdir -p /tmp/ev; local S Wn f out=/tmp/ev/$ID.txt
+  ev_dir() { local Wd=$1 desc=$2
+    echo; echo "=== $desc status=$(cat "$Wd/status" 2>/dev/null || echo none) ==="
+    grep -hE 'sig=|card:|port:|ghaw-status' "$Wd/slot.log" 2>/dev/null | head -n 20
+    echo "--- тест карточки, хвост падения (до 60 строк)"; { [ -s "$Wd/after.txt" ] && tail -n 60 "$Wd/after.txt" || tail -n 60 "$Wd/base.txt"; } 2>/dev/null
+    echo "--- mini-swe-agent, 40 строк"; tail -n 40 "$Wd/ms.log" 2>/dev/null | cut -c1-300; }
+  { echo "card=$ID mode=${MODE:-} s0_mode=${S0_MODE:-} status=${STATUS:-} tests=${TF[*]:-}"
+    ev_dir "$W" "карточка"
+    echo "--- история Aider карточки, 40 строк"; tail -n 40 "${AH:-/tmp/aider}/chat.history.md" 2>/dev/null | grep -vE '^(<<<<<<<|=======|>>>>>>>)' | cut -c1-300
     for S in 1 2 3; do Wn=/tmp/ghaw-w$S; [ -d "$Wn" ] || continue
-      echo; echo "=== slot $S (${SLOT_DESC[$S]:-}) status=$(cat "$Wn/status" 2>/dev/null || echo none) ==="
-      grep -hE 'sig=|card:|port:' "$Wn/slot.log" 2>/dev/null | head -n 20
-      echo "--- тест карточки, хвост падения (до 60 строк)"; { [ -s "$Wn/after.txt" ] && tail -n 60 "$Wn/after.txt" || tail -n 60 "$Wn/base.txt"; } 2>/dev/null
+      ev_dir "$Wn" "slot $S (${SLOT_DESC[$S]:-})"
       echo "--- история Aider слота, 40 строк"; tail -n 40 "/tmp/aider$S/chat.history.md" 2>/dev/null | grep -vE '^(<<<<<<<|=======|>>>>>>>)' | cut -c1-300
-      echo "--- mini-swe-agent слота, 40 строк"; tail -n 40 "$Wn/ms.log" 2>/dev/null | cut -c1-300
     done; } > "$out"
-  echo "ev_name=$EVN" >> "$GITHUB_OUTPUT"; echo "улика: $out ($(wc -l < "$out") строк), артефакт $EVN"; }
+  echo "улика: $out ($(wc -l < "$out") строк)"; }
 
-# card_main: одна попытка (карточка без готового теста, тест уже зелёный, режим не patch) или k=3 параллельно
+# card_main: эскалация best-of-3 (fac-183: теперь только пачка из одной карточки с полем attempts=3): одна попытка (карточка без готового теста,
+# тест уже зелёный, режим не patch) или k=3 независимые попытки той же карточки параллельно
 card_main() {
-  if [ -n "${STATUS:-}" ] || [ "$MODE" != patch ] || [ ${#TF[@]} -eq 0 ] || [ -n "${GHAW_SINGLE:-}" ]; then SLOT=0 AH=/tmp/aider BRN=ghaw/$ID card_attempt; return; fi
+  if [ -n "${STATUS:-}" ] || [ "$MODE" != patch ] || [ ${#TF[@]} -eq 0 ] || [ -n "${GHAW_SINGLE:-}" ]; then SLOT=0 AH=${AH:-/tmp/aider} BRN=ghaw/$ID card_attempt; return; fi
   timeout 600 python -m pytest -x -q -p no:cacheprovider "${TF[@]}" > "$W/pre.txt" 2>&1; local prc=$?
-  [ $prc -ne 0 ] || { echo "pre: тест карточки зелёный на базе - одна попытка (already_done)"; SLOT=0 AH=/tmp/aider BRN=ghaw/$ID card_attempt; return; }
+  [ $prc -ne 0 ] || { echo "pre: тест карточки зелёный на базе - одна попытка (already_done)"; SLOT=0 AH=${AH:-/tmp/aider} BRN=ghaw/$ID card_attempt; return; }
   python3 -m pip install -q --disable-pip-version-check vulture > /dev/null 2>&1   # один раз до слотов: общий venv
   local S Wn BASE MAIN; MAIN=$(pwd); BASE=$(git rev-parse HEAD); declare -gA SLOT_PID SLOT_DESC
   SLOT_DESC=([1]="Aider coder -> strong -> mini" [2]="mini-swe-agent сразу" [3]="Aider giga udiff")
@@ -55,7 +59,6 @@ card_main() {
     [ -n "$WIN" ] && break; [ $alive -eq 0 ] && break; sleep 5
   done
   for S in 1 2 3; do [ "$S" = "$WIN" ] && continue; kill_slot "$S"; [ -f "/tmp/ghaw-w$S/status" ] || echo "killed_loser" > "/tmp/ghaw-w$S/status"; done
-  write_ev
   for S in 1 2 3; do echo "ghaw-status slot$S $(cat "/tmp/ghaw-w$S/status" 2>/dev/null)" | tee -a "$GITHUB_STEP_SUMMARY"; done
   if [ -n "$WIN" ]; then
     echo "победитель: слот $WIN (${SLOT_DESC[$WIN]}), ветка $(cat "/tmp/ghaw-w$WIN/branch")"
@@ -211,4 +214,182 @@ if [ -z "$STATUS" ]; then
     fi
   fi
 fi
+}
+
+# ===== Пачка (fac-183, владелец 08.12 13:10: «на 3 ядрах разные задачи»): до K РАЗНЫХ карточек на одной машине, по ядру на карточку =====
+# Заявка gh-aw одна на прогон (Claim), поэтому пачка - один Work с payload {"bundle": [...]}; прежняя нагрузка из одной карточки = пачка из одной.
+# Шаг workflow кладёт карточки в $BUNDLE/<i>/ (card.json id title order old_tests.lst hint.patch), n и attempts - в $BUNDLE/n, $BUNDLE/attempts.
+# Каждая карточка - свой git worktree от базы claude/one, своя ветка ghaw/<id>, свои W=/tmp/ghaw-c<i> и Aider AH=/tmp/aider-c<i>; общие на машину:
+# pip-кэш, venv (vl/va/vm), один прокси LiteLLM :4000, pytest под flock /tmp/pytest.lock. Кэшей pytest нет (-p no:cacheprovider), байткод не пишется
+# (PYTHONDONTWRITEBYTECODE=1 у шага), поэтому общего изменяемого состояния между слотами нет.
+BUNDLE=/tmp/gh-aw/agent/bundle
+GIT_ID=(-c user.name=ghaw-worker -c user.email=ghaw@users.noreply.github.com)
+pytest_lock() { flock /tmp/pytest.lock "$@"; }
+jg() { python3 -I -c 'import json,sys;v=json.load(open(sys.argv[1]))[sys.argv[2]];print(v if isinstance(v,str) else chr(10).join(v))' "$W/meta.json" "$1"; }
+
+# вернуть worktree карточки на базу и убрать ветку ступени 0
+stage0_reset() { git reset -q --hard; git clean -fdq; git checkout -q --detach "$BASE"; git branch -q -D "ghaw/$ID" 2>/dev/null; return 0; }
+
+# ступень 0b: проверка готового патча до PR (тесты патча, сбор не хуже базы, старые тесты не правятся). 0 - ок, 10 - патч уходит в Aider (patch_merge), 11 - отказ карточки
+# путь R (06.12 12:10 UTC): патч ступени 0 открывал PR без единой проверки - тесты PORT не собирались на claude/one, пачки Trunk из 8 падали и делились.
+# каскад (владелец 06.12: «отдавать конфликтный патч в Aider в режиме патч merge»): красные тесты патча или сбор хуже базы - не провал, а ступень Aider с патчем-подсказкой.
+stage0b_check() {
+  local TF0 HF f m rc E0 E1
+  mapfile -t TF0 < <(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- tests | grep -E '(^|/)test_[^/]*\.py$')
+  # патч только помощника тестов (кит tests/verify/<семья>/*_kit.py, файлов test_*.py нет): импорт помощника + сбор тестов ниже
+  mapfile -t HF < <(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- tests | grep -E '\.py$' | grep -vE '(^|/)(test_[^/]*|conftest)\.py$')
+  echo "тесты патча: ${TF0[*]:-нет}; помощники тестов: ${HF[*]:-нет}"
+  if git diff --name-only --diff-filter=MDR HEAD~1 HEAD -- tests | grep -E '(^|/)test_[^/]*\.py$' | grep -v '^tests/verify/' | grep -vxFf "$W/old_tests.lst" | grep -q .; then
+    PORT_MSG="port:old_test_changed"; return 11; fi   # готовый патч не правит существующие тесты (old_tests - только у карточек шага кода)
+  if [ ${#TF0[@]} -gt 0 ]; then
+    pytest_lock timeout 900 python -m pytest -q -p no:cacheprovider -n auto "${TF0[@]}" > "$W/port_t.txt" 2>&1; rc=$?; tail -n 15 "$W/port_t.txt"
+    [ $rc -eq 0 ] || { PORT_MSG="port:card_tests_red rc=$rc"; return 10; }
+  elif [ ${#HF[@]} -gt 0 ]; then
+    for f in "${HF[@]}"; do
+      m=${f%.py}; m=${m//\//.}
+      python -c 'import importlib,sys; sys.path.insert(0,"."); importlib.import_module(sys.argv[1])' "$m" > "$W/imp0b.txt" 2>&1 || { tail -n 8 "$W/imp0b.txt"; PORT_MSG="port:helper_import $f"; return 11; }
+      echo "импорт помощника $m: ok"
+    done
+  elif [ -n "$(git diff --name-only --diff-filter=D HEAD~1 HEAD)" ]; then
+    echo "патч удаляет файлы, тестов в нём нет: проверка - сбор тестов не хуже базы (ниже)"   # ROW-H31-10.v2, ROW-fac-165.v2
+  else
+    PORT_MSG="port:no_tests"; return 11
+  fi
+  pytest_lock python -m pytest --collect-only -q -p no:cacheprovider tests > "$W/col1.txt" 2>&1; E1=$(grep -cE '^ERROR ' "$W/col1.txt")
+  E0=0
+  if [ "$E1" -gt 0 ]; then
+    git worktree add -q --detach "/tmp/base0-$GHAW_SLOT" HEAD~1 && (cd "/tmp/base0-$GHAW_SLOT" && pytest_lock python -m pytest --collect-only -q -p no:cacheprovider tests > "$W/col0.txt" 2>&1)
+    git worktree remove --force "/tmp/base0-$GHAW_SLOT" 2>/dev/null
+    E0=$(grep -cE '^ERROR ' "$W/col0.txt" 2>/dev/null); E0=${E0:-0}
+  fi
+  echo "ошибок сбора тестов: база $E0, с патчем $E1"
+  [ "$E1" -gt "$E0" ] && { grep -E '^ERROR ' "$W/col1.txt" | head -10; PORT_MSG="port:breaks_collection $E0 -> $E1"; return 10; }
+  return 0
+}
+
+# ступень 0: готовый патч карточки без модели (git apply --3way) + ступень 0b. 0 - STATUS=ready, 1 - дальше ступень 1 (S0_MODE=patch_merge), 2 - STATUS=failed
+stage0_try() {
+  local r
+  if ! { git checkout -q -b "ghaw/$ID" && git apply --index --3way "$W/hint.patch" && git "${GIT_ID[@]}" commit -q -m "$ID: ${TITLE//\"/}"; }; then
+    # конфликт со свежими вливаниями: готовый патч - в Aider на перенос на текущую базу
+    stage0_reset; S0_MODE=patch_merge; echo "stage0=patch_merge: git apply --3way не принял готовый патч, он уйдёт в Aider на перенос на текущую базу"; return 1; fi
+  PORT_MSG=; stage0b_check; r=$?
+  case $r in
+    0) echo "ghaw-status port ok card=$ID" | tee -a "$GITHUB_STEP_SUMMARY"; STATUS=ready; return 0;;
+    10) echo "::notice::$PORT_MSG -> Aider patch_merge"; echo "ghaw-status port $PORT_MSG -> aider card=$ID" | tee -a "$GITHUB_STEP_SUMMARY"; stage0_reset; S0_MODE=patch_merge; return 1;;
+    *) echo "::warning::$PORT_MSG"; echo "ghaw-status port $PORT_MSG card=$ID" | tee -a "$GITHUB_STEP_SUMMARY"; stage0_reset; STATUS=failed; return 2;;
+  esac
+}
+
+# ступень 1, подготовка: карточка -> тексты задач и файлы теста (готовый card2task.py, как есть). 0 - можно в код; иначе STATUS=failed
+card_prepare() {
+  flock /tmp/card2task.lock python3 -I "$W/card2task.py" --card "$W/card.json" --tree . --hint "$W/hint.patch" --task-test "$W/task_test.txt" --task-code "$W/task_code.txt" --meta "$W/meta.json" || { echo "card:bad_card"; STATUS=failed; return 1; }
+  MODE=$(jg mode); TEST_PATH=$(jg test_path); mapfile -t TF < <(jg test_files | grep .); mapfile -t CODE < <(jg code_files | grep .)
+  [ "$MODE" = card ] && TF=("$TEST_PATH")
+  [ ${#TF[@]} -eq 0 ] && { echo "card:no_tests"; STATUS=failed; return 1; }
+  # тесты из подсказки (новые файлы тестов патча-подсказки)
+  if [ -s "$W/hint.patch" ] && [ "$MODE" = patch ]; then
+    local inc=() f; for f in $(jg test_files_added); do inc+=("--include=$f"); done
+    [ ${#inc[@]} -gt 0 ] && git apply "${inc[@]}" "$W/hint.patch" || true
+  fi
+  # тесты режима patch могли не приехать (патч-подсказка не лёг на новую базу, замер 05.12: 7 из 28 неудач - pytest rc=4
+  # «file not found»): тогда это карточка без готового теста - тот же card2task без подсказки даёт режим card
+  if [ "$MODE" = patch ]; then
+    local miss=0; for f in "${TF[@]}"; do [ -e "${f%%::*}" ] || miss=1; done
+    if [ $miss = 1 ]; then
+      echo "patch:tests_missing -> card"; : > "$W/nohint"
+      flock /tmp/card2task.lock python3 -I "$W/card2task.py" --card "$W/card.json" --tree . --hint "$W/nohint" --task-test "$W/task_test.txt" --task-code "$W/task_code.txt" --meta "$W/meta.json" || { echo "card:bad_card"; STATUS=failed; return 1; }
+      MODE=$(jg mode); TEST_PATH=$(jg test_path); mapfile -t TF < <(jg test_files | grep .); mapfile -t CODE < <(jg code_files | grep .)
+      [ "$MODE" = card ] && TF=("$TEST_PATH")
+    fi
+  fi
+  return 0
+}
+
+# итог карточки в файлы $W/{status,branch,files,aider_meta.json}: их читает batch_results
+card_finish() {
+  echo "${STATUS:-failed}" > "$W/status"
+  [ "$STATUS" = ready ] && { git rev-parse --abbrev-ref HEAD > "$W/branch"; git diff --name-only "$BASE" HEAD > "$W/files"; }
+  [ -f "$W/meta.json" ] && python3 -I - "$W" "${TF[@]}" <<'PY'
+import json, sys
+w = sys.argv[1]; m = json.load(open(w + "/meta.json"))
+json.dump({"affected_tests": [t for t in sys.argv[2:] if t.startswith("tests/")], "code_files": m.get("code_files", []), "test_files_added": m.get("test_files_added", []), "mode": m.get("mode")}, open(w + "/aider_meta.json", "w"))
+PY
+  write_ev
+}
+
+# одна карточка пачки, в подоболочке внутри её worktree: ступень 0 -> 0b -> (ступень 1: лестница Aider -> strong -> mini, одна попытка; best-of-3 только по attempts=3)
+card_pipeline() {
+  set +e; D=$BUNDLE/$1; W=/tmp/ghaw-c$1; AH=/tmp/aider-c$1; export GHAW_SLOT=c$1
+  ID=$(cat "$D/id"); TITLE=$(cat "$D/title"); CARD_JSON=$(cat "$D/card.json"); STATUS=; S0_MODE=; SLOT=0; BRN=ghaw/$ID; MODE=; TEST_PATH=; TF=(); CODE=(); PORT_MSG=
+  mkdir -p "$AH"; cp "$D/hint.patch" "$W/hint.patch"; cp "$D/old_tests.lst" "$W/old_tests.lst"; printf '%s' "$CARD_JSON" > "$W/card.json"
+  fail() { echo "::warning::$1"; case "$1" in infra:*) echo "sig=$1"; echo "$1" > "$W/status"; exit 1;; esac; echo failed > "$W/status"; exit 0; }
+  local r=1
+  [ -s "$W/hint.patch" ] && { stage0_try; r=$?; }
+  if [ $r -eq 1 ]; then
+    if card_prepare; then
+      if [ "${ATTEMPTS:-1}" -ge 3 ]; then card_main; else SLOT=0 card_attempt; fi
+    fi
+  fi
+  card_finish
+}
+
+# до установки aider/litellm: карточки без готового патча и без готового теста отказываются сразу (ранний отказ early_check.sh), остальные - в LIVE
+batch_precheck() {
+  N=$(cat "$BUNDLE/n"); ATTEMPTS=$(cat "$BUNDLE/attempts"); LIVE=(); local i Wc
+  [ "$N" -gt 1 ] && ATTEMPTS=1   # best-of-3 - эскалация только для пачки из одной карточки
+  for i in $(seq 1 "$N"); do Wc=/tmp/ghaw-c$i; mkdir -p "$Wc"; cp -p "$W"/* "$Wc"/ 2>/dev/null; rm -f "$Wc/status"
+    if [ ! -s "$BUNDLE/$i/hint.patch" ]; then
+      ( W=$Wc; CARD_JSON=$(cat "$BUNDLE/$i/card.json"); HINT_PATCH=; fail() { echo "$1"; exit 3; }; early_no_tests )
+      [ $? -eq 3 ] && { echo failed > "$Wc/status"; echo "карточка $i ($(cat "$BUNDLE/$i/id")): ранний отказ без теста"; continue; }
+    fi
+    LIVE+=("$i")
+  done
+  echo "в пачке карточек: $N, в работу: ${#LIVE[@]}, попыток на карточку: $ATTEMPTS"
+}
+
+# все карточки пачки параллельно, по worktree на карточку (создаются по очереди: git worktree add держит замок репозитория)
+batch_run() {
+  BASE=$(git rev-parse HEAD); local i L2=()
+  python3 -m pip install -q --disable-pip-version-check vulture > /dev/null 2>&1   # один раз до слотов: общий venv
+  for i in "${LIVE[@]}"; do
+    git worktree add -q --detach "/tmp/wt_c$i" "$BASE" && L2+=("$i") || { echo "карточка $i: worktree не создан"; echo failed > "/tmp/ghaw-c$i/status"; }
+  done
+  LIVE=("${L2[@]}")
+  for i in "${LIVE[@]}"; do
+    ( cd "/tmp/wt_c$i" && card_pipeline "$i" ) 2>&1 | sed -u "s/^/[c$i] /" | tee "/tmp/ghaw-c$i/slot.log" &
+    echo "карточка $i запущена: $(cat "$BUNDLE/$i/id")"
+  done
+  wait
+  for i in "${LIVE[@]}"; do git worktree remove --force "/tmp/wt_c$i" 2>/dev/null; done   # ветки ghaw/<id> остаются в репозитории для PR
+}
+
+# итог пачки: results.json для обвязки (Stage 2), имя артефакта улик. 1 - в пачке нет ни одной готовой карточки, а часть упала по сбою трубы:
+# шаг красный, попытка не списывается (сбой трубы никогда не списывает попытку карточки)
+batch_results() {
+  local out cnt
+  out=$(python3 -I - "$BUNDLE" /tmp/gh-aw/agent/results.json <<'PY'
+import json, os, sys
+b, res = sys.argv[1], sys.argv[2]; n = int(open(b + "/n").read()); out = []; cnt = {"ready": 0, "already_done": 0, "infra": 0, "failed": 0}
+rd = lambda p, d="": open(p, encoding="utf-8").read().strip() if os.path.exists(p) else d
+for i in range(1, n + 1):
+    w, d = "/tmp/ghaw-c%d" % i, "%s/%d" % (b, i)
+    st = rd(w + "/status", "failed") or "failed"
+    r = {"card_id": rd(d + "/raw_id"), "id": rd(d + "/id"), "title": rd(d + "/title"), "order": int(rd(d + "/order", "0") or 0), "status": st}
+    if st == "ready":
+        r["branch"] = rd(w + "/branch"); r["files"] = rd(w + "/files").split()
+        try: r["meta"] = json.load(open(w + "/aider_meta.json"))
+        except Exception: r["meta"] = {}
+    cnt["infra" if st.startswith("infra:") else st if st in cnt else "failed"] += 1
+    out.append(r)
+json.dump(out, open(res, "w"), ensure_ascii=False)
+print(cnt["ready"], cnt["already_done"], cnt["infra"], cnt["failed"], out[0]["id"] if out else "card")
+PY
+)
+  read -r NR ND NI NF FIRST <<< "$out"
+  echo "ghaw-status batch ready=$NR already_done=$ND infra=$NI failed=$NF" | tee -a "$GITHUB_STEP_SUMMARY"
+  local EVN="ev-$FIRST"; [ "$(cat "$BUNDLE/n")" -gt 1 ] && EVN="ev-$FIRST-b$(cat "$BUNDLE/n")"
+  echo "ev_name=$EVN" >> "$GITHUB_OUTPUT"
+  if [ "${NR:-0}" -eq 0 ] && [ "${ND:-0}" -eq 0 ] && [ "${NI:-0}" -gt 0 ]; then echo "sig=infra:batch_no_answer"; return 1; fi
+  return 0
 }

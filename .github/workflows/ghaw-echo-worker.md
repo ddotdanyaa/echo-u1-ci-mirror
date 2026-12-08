@@ -1,6 +1,6 @@
 ---
 name: GHAW Echo Worker
-description: Worker очереди gh-aw для claude/one - ступень 0 (patch без модели), ступень 1 готовые LiteLLM proxy + Aider, PR на claude/one пишет скрипт без модели
+description: Worker очереди gh-aw для claude/one - пачка до K разных карточек за прогон - ступень 0 (patch без модели), 0b проверка порта, ступень 1 готовые LiteLLM proxy + Aider, по PR на карточку пишет скрипт без модели
 on:
   workflow_dispatch:
 permissions:
@@ -47,10 +47,11 @@ safe-outputs:
       - 'ANALYSIS_20261105/**'
       - 'Final file:tests/**'
       - 'file:tests/**'
+    max: 3   # fac-183: до K PR за прогон (пачка из K разных карточек); K - .github/ghaw/batch_k
     labels: [trunk-merge-queue-submit]
     github-token: ${{ secrets.GH_AW_GITHUB_TOKEN }}
 pre-agent-steps:
-  - name: Stage 0 - apply card patch without a model
+  - name: Stage 0 - bundle of cards from the claim (до K разных карточек; прежняя нагрузка из одной карточки = пачка из одной)
     id: stage0
     env:
       GH_AW_ACTIONS_DIR: ${{ runner.temp }}/gh-aw/actions
@@ -61,28 +62,29 @@ pre-agent-steps:
       const fs = require("node:fs"), path = require("node:path"), cp = require("node:child_process");
       const { readClaimScopeContext } = require(path.join(process.env.GH_AW_ACTIONS_DIR, "work_queue_claim_scope.cjs"));
       const a = readClaimScopeContext().assignment;
-      const w = a.claims[0].work;
-      fs.mkdirSync("/tmp/gh-aw/agent", { recursive: true });
+      const claim = a.claims[0], w = claim.work;
+      const items = Array.isArray(w.bundle) && w.bundle.length ? w.bundle : [w];   // fac-183: заявка одна, карточек в ней до K; старая нагрузка - пачка из одной
+      const B = "/tmp/gh-aw/agent/bundle";
+      fs.mkdirSync(B, { recursive: true });
       const sh = c => cp.execSync(c, { stdio: "inherit" });
-      const card0 = w.card || { card_id: w.card_id, title: w.title, description: w.description || w.title, testStrategy: w.test_strategy || "" };
-      const card = Object.assign({}, card0, { card_id: w.card_id, title: w.title, target: "claude/one" });
-      fs.writeFileSync("/tmp/old_tests.lst", (card.old_tests || []).map(o => o && o.path).filter(Boolean).join("\n") + "\n");   // old_tests карточки: ступень 0b разрешает правку и удаление этих старых тестов патчем
-      fs.writeFileSync("/tmp/gh-aw/agent/card.json", JSON.stringify({ claim_handle: a.claims[0].handle, card_id: w.card_id, title: w.title, order: w.order || 0 }));
-      let patch = "";
-      if (w.patch_b64) patch = Buffer.from(w.patch_b64, "base64").toString("utf8");
-      else if (w.patch_path) { try { sh("git fetch -q origin factory-gates"); patch = cp.execSync(`git show FETCH_HEAD:${w.patch_path}`, { maxBuffer: 64 << 20 }).toString("utf8"); } catch (e) { patch = ""; } }
-      let ok = false, s0 = "";
-      if (patch) {
-        fs.writeFileSync("/tmp/card.patch", patch);
-        try { sh(`git checkout -q -b ghaw/${w.card_id}`); sh("git apply --index --3way /tmp/card.patch");
-          sh(`git -c user.name=ghaw-worker -c user.email=ghaw@users.noreply.github.com commit -q -m "${w.card_id}: ${w.title.replace(/"/g, "")}"`); ok = true; } catch (e) { sh("git reset -q --hard HEAD"); sh("git checkout -q -"); try { sh(`git branch -D ghaw/${w.card_id}`); } catch (e2) {}
-          // конфликт со свежими вливаниями: раньше ступень молча сдавалась и карточка шла в LLM-шаг как «подсказка». Теперь готовый патч - в Aider на перенос
-          s0 = "patch_merge"; console.log("stage0=patch_merge: git apply --3way не принял готовый патч, он уйдёт в Aider на перенос на текущую базу"); }
-      }
-      const base = cp.execSync("git rev-parse HEAD").toString().trim();
-      const o = process.env.GITHUB_OUTPUT;
-      fs.appendFileSync(o, `need_aider=${ok ? "" : "1"}\ns0_mode=${s0}\nbase_sha=${base}\ncard=${JSON.stringify(card)}\n`);
-      fs.appendFileSync(o, `hint<<GHAW_EOF\n${patch}\nGHAW_EOF\n`);
+      if (items.some(it => !it.patch_b64 && it.patch_path)) { try { sh("git fetch -q origin +refs/heads/factory-gates:refs/ghaw/fg"); } catch (e) {} }
+      const put = (f, v) => fs.writeFileSync(f, v);
+      items.forEach((it, k) => {
+        const d = `${B}/${k + 1}`; fs.mkdirSync(d, { recursive: true });
+        const card0 = it.card || { card_id: it.card_id, title: it.title, description: it.description || it.title, testStrategy: it.test_strategy || "" };
+        const card = Object.assign({}, card0, { card_id: it.card_id, title: it.title, target: "claude/one" });
+        put(`${d}/card.json`, JSON.stringify(card));
+        put(`${d}/raw_id`, String(it.card_id)); put(`${d}/title`, String(it.title).replace(/\n/g, " ")); put(`${d}/order`, String(it.order || 0));
+        put(`${d}/id`, String(it.card_id).replace(/[^A-Za-z0-9._-]/gu, "_").slice(0, 80));   // как в card2task.py: имя ветки и артефакта
+        put(`${d}/old_tests.lst`, (card.old_tests || []).map(o => o && o.path).filter(Boolean).join("\n") + "\n");   // old_tests карточки: ступень 0b разрешает правку и удаление этих старых тестов патчем
+        let patch = "";
+        if (it.patch_b64) patch = Buffer.from(it.patch_b64, "base64").toString("utf8");
+        else if (it.patch_path) { try { patch = cp.execSync(`git show refs/ghaw/fg:${it.patch_path}`, { maxBuffer: 64 << 20 }).toString("utf8"); } catch (e) { patch = ""; } }
+        put(`${d}/hint.patch`, patch);
+      });
+      put(`${B}/n`, String(items.length)); put(`${B}/attempts`, String(items.length === 1 ? (Number(w.attempts) || 1) : 1));   // best-of-3 - эскалация: только пачка из одной карточки с attempts=3
+      put("/tmp/gh-aw/agent/claim.json", JSON.stringify({ claim_handle: claim.handle, n: items.length }));
+      console.log(`bundle: ${items.length} карточек, claim ${claim.handle}`);
       JS
   - name: Python 3.12 для aider-chat (на образе раннера python3 новее 3.12, aider 0.86.2 его не ставится)
     uses: actions/setup-python@v5
@@ -92,51 +94,8 @@ pre-agent-steps:
       # исполнителе (замер 07.12, прогон 47839125774: установка 76 с из 90 с подготовки ступени 1). Кэш общий для всех venv задания.
       cache: pip
       cache-dependency-path: .echo/requirements.txt
-  - name: Stage 0b - проверка готового патча до PR (тесты карточки, сбор тестов не хуже базы)
-    id: port
-    if: steps.stage0.outputs.need_aider != '1'
-    run: |
-      set +e
-      # путь R (06.12 12:10 UTC): патч ступени 0 открывал PR без единой проверки - тесты PORT не собирались на claude/one
-      # (ERROR collecting tests/test_card_port_u106/u120/e90/r31_1), пачки Trunk из 8 падали и делились. Те же проверки, что
-      # у пути Aider: тесты патча зелёные, ошибок сбора тестов не больше, чем на базе (HEAD~1). Красное - карточка failed, PR нет.
-      fail() { echo "::warning::$1"; echo "ghaw-status port $1" | tee -a "$GITHUB_STEP_SUMMARY"; python3 -I -c 'import json;p="/tmp/gh-aw/agent/card.json";c=json.load(open(p));c["failed"]=True;json.dump(c,open(p,"w"))'; exit 0; }
-      # каскад (владелец 06.12: «отдавать конфликтный патч в Aider в режиме патч merge»): патч лёг, но его тесты красные или сбор хуже базы -
-      # не провал карточки, а ступень Aider с этим патчем-подсказкой (s0_mode=patch_merge). 07.12: 15 из 57 запусков кончались port:card_tests_red без Aider.
-      to_aider() { echo "::notice::$1 -> Aider patch_merge"; echo "ghaw-status port $1 -> aider" | tee -a "$GITHUB_STEP_SUMMARY"; git worktree remove --force /tmp/base0 2>/dev/null; B=$(git rev-parse --abbrev-ref HEAD); git reset -q --hard HEAD; git checkout -q - && git branch -q -D "$B"; echo "to_aider=1" >> "$GITHUB_OUTPUT"; exit 0; }
-      pip install -q --disable-pip-version-check "pytest==9.1.1" "pytest-xdist==3.8.0" -r .echo/requirements.txt > /tmp/pip0b.txt 2>&1 || { tail -n 5 /tmp/pip0b.txt; fail "port:pip_failed"; }
-      export PYTHONDONTWRITEBYTECODE=1
-      mapfile -t TF < <(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- tests | grep -E '(^|/)test_[^/]*\.py$')
-      # патч только помощника тестов (кит tests/verify/<семья>/*_kit.py, файлов test_*.py нет): импорт помощника + сбор тестов ниже
-      mapfile -t HF < <(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- tests | grep -E '\.py$' | grep -vE '(^|/)(test_[^/]*|conftest)\.py$')
-      echo "тесты патча: ${TF[*]:-нет}; помощники тестов: ${HF[*]:-нет}"
-      git diff --name-only --diff-filter=MDR HEAD~1 HEAD -- tests | grep -E '(^|/)test_[^/]*\.py$' | grep -v '^tests/verify/' | grep -vxFf /tmp/old_tests.lst | grep -q . && fail "port:old_test_changed"   # готовый патч не правит существующие тесты (old_tests - только у карточек шага кода)
-      if [ ${#TF[@]} -gt 0 ]; then
-        timeout 900 python -m pytest -q -p no:cacheprovider -n auto "${TF[@]}" > /tmp/port_t.txt 2>&1; rc=$?; tail -n 15 /tmp/port_t.txt
-        [ $rc -eq 0 ] || to_aider "port:card_tests_red rc=$rc"
-      elif [ ${#HF[@]} -gt 0 ]; then
-        for f in "${HF[@]}"; do
-          m=${f%.py}; m=${m//\//.}
-          python -c 'import importlib,sys; sys.path.insert(0,"."); importlib.import_module(sys.argv[1])' "$m" > /tmp/imp0b.txt 2>&1 || { tail -n 8 /tmp/imp0b.txt; fail "port:helper_import $f"; }
-          echo "импорт помощника $m: ok"
-        done
-      elif [ -n "$(git diff --name-only --diff-filter=D HEAD~1 HEAD)" ]; then
-        echo "патч удаляет файлы, тестов в нём нет: проверка - сбор тестов не хуже базы (ниже)"   # ROW-H31-10.v2, ROW-fac-165.v2
-      else
-        fail "port:no_tests"
-      fi
-      python -m pytest --collect-only -q -p no:cacheprovider tests > /tmp/col1.txt 2>&1; E1=$(grep -cE '^ERROR ' /tmp/col1.txt)
-      E0=0
-      if [ "$E1" -gt 0 ]; then
-        git worktree add -q /tmp/base0 HEAD~1 && (cd /tmp/base0 && python -m pytest --collect-only -q -p no:cacheprovider tests > /tmp/col0.txt 2>&1)
-        E0=$(grep -cE '^ERROR ' /tmp/col0.txt 2>/dev/null); E0=${E0:-0}
-      fi
-      echo "ошибок сбора тестов: база $E0, с патчем $E1"
-      [ "$E1" -gt "$E0" ] && { grep -E '^ERROR ' /tmp/col1.txt | head -10; to_aider "port:breaks_collection $E0 -> $E1"; }
-      echo "ghaw-status port ok" | tee -a "$GITHUB_STEP_SUMMARY"
-  - name: Stage 1 - готовые LiteLLM proxy + Aider (только когда ступень 0 не применила патч)
+  - name: Stage 0/0b/1 - карточки пачки параллельно (ступень 0 патч без модели, 0b проверка порта, ступень 1 готовые LiteLLM proxy + Aider + mini)
     id: aider
-    if: steps.stage0.outputs.need_aider == '1' || steps.port.outputs.to_aider == '1'
     env:
       GIGACHAT_API_KEY: ${{ secrets.GIGACHAT_API_KEY }}
       GIGACHAT_API_KEY_KIRA: ${{ secrets.GIGACHAT_API_KEY_KIRA }}
@@ -154,13 +113,10 @@ pre-agent-steps:
       GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
-      CARD_JSON: ${{ steps.stage0.outputs.card }}
-      S0_MODE: ${{ steps.port.outputs.to_aider == '1' && 'patch_merge' || steps.stage0.outputs.s0_mode }}
-      HINT_PATCH: ${{ steps.stage0.outputs.hint }}
     run: |
       set +e; set -uo pipefail   # шелл раннера запускает bash -e: красный pytest не должен убивать шаг
       T="${RUNNER_TEMP:-/tmp}"; W=/tmp/ghaw-w; mkdir -p "$W" /tmp/aider
-      fail() { case "$1" in infra:*) echo "::warning::$1"; echo "sig=$1"; exit 1;; esac; echo "::warning::$1"; echo "status=failed" >> "$GITHUB_OUTPUT"; python3 -I -c 'import json;p="/tmp/gh-aw/agent/card.json";c=json.load(open(p));c["failed"]=True;json.dump(c,open(p,"w"))'; exit 0; }
+      fail() { case "$1" in infra:*) echo "::warning::$1"; echo "sig=$1"; exit 1;; esac; echo "::warning::$1"; exit 0; }
       git fetch -q origin main
       echo '__pycache__/' >> .git/info/exclude; echo '*.pyc' >> .git/info/exclude   # байткод прогонов не виден git: готовый exclude вместо своего отсева
       git show FETCH_HEAD:.github/litellm/config.yaml > "$W/litellm.yaml"
@@ -170,61 +126,31 @@ pre-agent-steps:
       git show FETCH_HEAD:.github/ghaw/aider_step.sh > "$W/aider_step.sh"   # шаг кода: code_step, aider_code (лестница моделей)
       git show FETCH_HEAD:.github/ghaw/fast_tests.sh > "$W/fast_tests.sh"
       git show FETCH_HEAD:.github/ghaw/card_attempt.sh > "$W/card_attempt.sh"; source "$W/card_attempt.sh"   # card_main/card_attempt: шаг кода и ворота, k=3 попытки
-      git show FETCH_HEAD:.github/ghaw/early_check.sh > "$W/early_check.sh"; source "$W/early_check.sh"; early_no_tests   # ранний отказ без теста и сбой трубы: правила - в этом файле на main
-      python3 -m venv "$T/vl"; python3 -m venv "$T/va"; python3 -m venv "$T/vm"
-      "$T/vl/bin/pip" install -q --disable-pip-version-check "litellm[proxy]==1.112.2" & p1=$!
-      "$T/va/bin/pip" install -q --disable-pip-version-check "aider-chat==0.86.2" "pytest==9.1.1" "ruff==0.12.12" "pytest-xdist==3.8.0" & p2=$!
-      "$T/vm/bin/pip" install -q --disable-pip-version-check "mini-swe-agent==2.4.6" & p3=$!
-      wait $p1 && wait $p2 || fail "infra:pip_install_failed"
-      llm_keys
-      wait $p3 || echo "mswea: установка mini-swe-agent не удалась - запасной агент выключен"
-      [ -f .echo/requirements.txt ] && "$T/va/bin/pip" install -q --disable-pip-version-check -r .echo/requirements.txt
-      export LITELLM_MASTER_KEY="sk-$(openssl rand -hex 16)"; echo "::add-mask::$LITELLM_MASTER_KEY"
-      LITELLM_LOG=INFO nohup "$T/vl/bin/litellm" --config "$W/litellm.yaml" --host 127.0.0.1 --port 4000 > "$T/litellm.log" 2>&1 &
-      LREADY=0; for i in $(seq 1 60); do curl -fsS -m 2 http://127.0.0.1:4000/health/liveliness >/dev/null 2>&1 && { echo "litellm готов за $i c"; LREADY=1; break; }; sleep 1; done
-      [ "$LREADY" = 1 ] || fail "infra:litellm_not_ready"
-      export PYTHONDONTWRITEBYTECODE=1
-      export PATH="$T/va/bin:$PATH" OPENAI_API_KEY="$LITELLM_MASTER_KEY" OPENAI_API_BASE=http://127.0.0.1:4000/v1
-      # карточка -> тексты задач и файлы теста (готовый card2task.py, как есть)
-      printf '%s' "$CARD_JSON" > "$W/card.json"; printf '%s' "$HINT_PATCH" > "$W/hint.patch"
-      python3 -I "$W/card2task.py" --card "$W/card.json" --tree . --hint "$W/hint.patch" --task-test "$W/task_test.txt" --task-code "$W/task_code.txt" --meta "$W/meta.json" || fail card:bad_card
-      jg() { python3 -I -c 'import json,sys;v=json.load(open(sys.argv[1]))[sys.argv[2]];print(v if isinstance(v,str) else chr(10).join(v))' "$W/meta.json" "$1"; }
-      STATUS=; MODE=$(jg mode); TEST_PATH=$(jg test_path); mapfile -t TF < <(jg test_files | grep .); mapfile -t CODE < <(jg code_files | grep .)
-      [ "$MODE" = card ] && TF=("$TEST_PATH")
-      [ ${#TF[@]} -eq 0 ] && { echo "card:no_tests"; echo "status=failed" >> "$GITHUB_OUTPUT"; STATUS=failed; }
-      ID=$(jg id)
-      # тесты из подсказки (новые файлы тестов патча-подсказки)
-      if [ -s "$W/hint.patch" ] && [ "$MODE" = patch ]; then
-        inc=(); for f in $(jg test_files_added); do inc+=("--include=$f"); done
-        [ ${#inc[@]} -gt 0 ] && git apply "${inc[@]}" "$W/hint.patch" || true
+      git show FETCH_HEAD:.github/ghaw/early_check.sh > "$W/early_check.sh"; source "$W/early_check.sh"   # ранний отказ без теста (early_no_tests, зовёт batch_precheck) и сбой трубы: правила - в этом файле на main
+      batch_precheck   # до установки: карточки без патча и без теста отказываются сразу; в LIVE - остальные
+      if [ "${#LIVE[@]}" -gt 0 ]; then
+        python3 -m venv "$T/vl"; python3 -m venv "$T/va"; python3 -m venv "$T/vm"
+        "$T/vl/bin/pip" install -q --disable-pip-version-check "litellm[proxy]==1.112.2" & p1=$!
+        "$T/va/bin/pip" install -q --disable-pip-version-check "aider-chat==0.86.2" "pytest==9.1.1" "ruff==0.12.12" "pytest-xdist==3.8.0" & p2=$!
+        "$T/vm/bin/pip" install -q --disable-pip-version-check "mini-swe-agent==2.4.6" & p3=$!
+        wait $p1 && wait $p2 || fail "infra:pip_install_failed"
+        llm_keys
+        wait $p3 || echo "mswea: установка mini-swe-agent не удалась - запасной агент выключен"
+        [ -f .echo/requirements.txt ] && "$T/va/bin/pip" install -q --disable-pip-version-check -r .echo/requirements.txt
+        export LITELLM_MASTER_KEY="sk-$(openssl rand -hex 16)"; echo "::add-mask::$LITELLM_MASTER_KEY"
+        LITELLM_LOG=INFO nohup "$T/vl/bin/litellm" --config "$W/litellm.yaml" --host 127.0.0.1 --port 4000 > "$T/litellm.log" 2>&1 &
+        LREADY=0; for i in $(seq 1 60); do curl -fsS -m 2 http://127.0.0.1:4000/health/liveliness >/dev/null 2>&1 && { echo "litellm готов за $i c"; LREADY=1; break; }; sleep 1; done
+        [ "$LREADY" = 1 ] || fail "infra:litellm_not_ready"
+        export PATH="$T/va/bin:$PATH" OPENAI_API_KEY="$LITELLM_MASTER_KEY" OPENAI_API_BASE=http://127.0.0.1:4000/v1
+        export PYTHONDONTWRITEBYTECODE=1
+        # карточки пачки идут параллельно, по worktree и ядру на карточку; шаг кода и ворота - .github/ghaw/card_attempt.sh на main
+        batch_run
+        # какая модель отвечала (журнал готового LiteLLM-прокси) - выбор лестницы моделей только по замеру, не угадыванием
+        grep -oE 'acompletion\(model=[^)]+\)[^"]{0,16}|RateLimitError|ServiceUnavailableError|Timeout|quotaId[^A-Za-z]{0,8}[A-Za-z_-]+|retryDelay[^0-9]{0,8}[0-9]+' "$T/litellm.log" 2>/dev/null | sort | uniq -c | sort -rn | head -14 | sed 's/^/litellm-stat /' || true
+        pkill -f "litellm --config" || true
       fi
-      # тесты режима patch могли не приехать (патч-подсказка не лёг на новую базу, замер 05.12: 7 из 28 неудач - pytest rc=4
-      # «file not found»): тогда это карточка без готового теста - тот же card2task без подсказки даёт режим card
-      if [ "$MODE" = patch ] && [ -z "$STATUS" ]; then
-        miss=0; for f in "${TF[@]}"; do [ -e "${f%%::*}" ] || miss=1; done
-        if [ $miss = 1 ]; then
-          echo "patch:tests_missing -> card"; : > "$W/nohint"
-          python3 -I "$W/card2task.py" --card "$W/card.json" --tree . --hint "$W/nohint" --task-test "$W/task_test.txt" --task-code "$W/task_code.txt" --meta "$W/meta.json" || fail card:bad_card
-          MODE=$(jg mode); TEST_PATH=$(jg test_path); mapfile -t TF < <(jg test_files | grep .); mapfile -t CODE < <(jg code_files | grep .)
-          [ "$MODE" = card ] && TF=("$TEST_PATH")
-        fi
-      fi
-      # шаг кода и ворота (k=3 независимые попытки той же карточки в git worktree, победитель - первый слот с зелёными воротами): .github/ghaw/card_attempt.sh на main
-      card_main
-      echo "status=$STATUS" >> "$GITHUB_OUTPUT"; echo "ghaw-status card=$ID status=$STATUS" | tee -a "$GITHUB_STEP_SUMMARY"
-      # какая модель отвечала (журнал готового LiteLLM-прокси) - выбор лестницы моделей только по замеру, не угадыванием
-      grep -oE 'acompletion\(model=[^)]+\)[^"]{0,16}|RateLimitError|ServiceUnavailableError|Timeout|quotaId[^A-Za-z]{0,8}[A-Za-z_-]+|retryDelay[^0-9]{0,8}[0-9]+' "$T/litellm.log" 2>/dev/null | sort | uniq -c | sort -rn | head -14 | sed 's/^/litellm-stat /' || true
-      python3 - "$STATUS" "$W/meta.json" "${TF[@]}" <<'PY'
-      import json,sys
-      p="/tmp/gh-aw/agent/card.json"; c=json.load(open(p)); st=sys.argv[1]
-      if st=="failed": c["failed"]=True
-      if st=="already_done": c["already_done"]=True
-      json.dump(c,open(p,"w"))
-      m=json.load(open(sys.argv[2]))
-      json.dump({"affected_tests":[t for t in sys.argv[3:] if t.startswith("tests/")],"code_files":m.get("code_files",[]),"test_files_added":m.get("test_files_added",[]),"mode":m.get("mode")},open("/tmp/gh-aw/agent/aider_meta.json","w"))
-      PY
-      pkill -f "litellm --config" || true
-  - name: Улика попыток (артефакт ev-<card_id>, по слотам)
+      batch_results || exit 1   # итог пачки -> results.json; сбой трубы без готовых карточек - шаг красный, попытка не списывается
+  - name: Улика попыток (артефакт ev-<первая card_id>[-bN], файлы по карточкам)
     if: always() && steps.aider.outputs.ev_name != ''
     uses: actions/upload-artifact@v4
     with:
@@ -232,35 +158,34 @@ pre-agent-steps:
       path: /tmp/ev/
       retention-days: 7
       if-no-files-found: ignore
-  - name: Stage 2 - harness without a model (writes the PR and finishes the claim)
+  - name: Stage 2 - harness without a model (writes the PRs, one per ready card, and finishes the claim)
     run: |
       python3 -I - <<'PY'
-      import json, shlex, base64, subprocess, os
-      c = json.load(open("/tmp/gh-aw/agent/card.json"))
+      import json, shlex, base64, os
+      c = json.load(open("/tmp/gh-aw/agent/claim.json"))
+      try: res = json.load(open("/tmp/gh-aw/agent/results.json"))
+      except Exception: res = []   # шаг ступени 1 не дошёл до итога без сбоя трубы: все карточки - предметный отказ
       fin = lambda outcome: "work-queue work_queue_claim_finish " + shlex.quote(json.dumps({"claim_handle": c["claim_handle"], "outcome": outcome}))
       lines = ["#!/bin/bash", "set -u"]
-      if c.get("failed"):
-          lines.append(fin("failed"))
-      elif c.get("already_done"):
-          lines.append(fin("completed"))   # already_done: тест карточки зелёный на базе, PR не нужен
-      else:
-          # ветка PR - та, в которую ступень 0/1 сделала коммит (правда дерева); имя из card_id расходилось с очищенным ID
-          # ступени 1 (07.12: ROW-Н1.v1 -> коммит в ghaw/ROW-_1.v1, PR просил ghaw/ROW-Н1.v1 - 4 карточки «ready» без PR)
-          branch = subprocess.run(["git", "rev-parse", "--abbrev-ref", "HEAD"], capture_output=True, text=True).stdout.strip()
-          files = subprocess.run(["git", "diff", "--name-only", "HEAD~1", "HEAD"], capture_output=True, text=True).stdout.split()
-          meta = {}
-          try: meta = json.load(open("/tmp/gh-aw/agent/aider_meta.json"))
-          except Exception: pass
-          meta.update({"id": c["card_id"], "order": c.get("order", 0)})
-          meta.setdefault("affected_tests", [f for f in files if f.startswith("tests/") and f.endswith(".py")])
-          body = c["title"] + "\n\nMETA " + base64.b64encode(json.dumps(meta, ensure_ascii=False).encode()).decode()
-          pr = {"title": c["card_id"] + ": " + c["title"], "body": body, "branch": branch}
-          if branch.startswith("ghaw/") and files:
+      prs = done = 0
+      for r in res:
+          if r["status"] == "already_done":
+              done += 1   # тест карточки зелёный на базе, PR не нужен
+          elif r["status"] == "ready":
+              # ветка PR - та, в которую ступень 0/1 сделала коммит (правда дерева); имя из card_id расходилось с очищенным ID
+              # ступени 1 (07.12: ROW-Н1.v1 -> коммит в ghaw/ROW-_1.v1, PR просил ghaw/ROW-Н1.v1 - 4 карточки «ready» без PR)
+              if not (r.get("branch", "").startswith("ghaw/") and r.get("files")):   # «ready» без коммита в ветке ghaw/ - дефект обвязки, не успех
+                  print("ghaw-status harness:ready_without_branch card=" + r["id"]); continue
+              meta = dict(r.get("meta") or {})
+              meta.update({"id": r["card_id"], "order": r.get("order", 0)})
+              meta.setdefault("affected_tests", [f for f in r["files"] if f.startswith("tests/") and f.endswith(".py")])
+              body = r["title"] + "\n\nMETA " + base64.b64encode(json.dumps(meta, ensure_ascii=False).encode()).decode()   # тот же формат, что читают verify-rows и auto_close
+              pr = {"title": r["card_id"] + ": " + r["title"], "body": body, "branch": r["branch"]}
+              lines.append("git checkout -q " + shlex.quote(r["branch"]))   # worktrees карточек уже сняты, ветки целы
               lines.append("safeoutputs create_pull_request " + shlex.quote(json.dumps(pr, ensure_ascii=False)))
-              lines.append(fin("completed"))
-          else:   # «ready» без коммита в ветке ghaw/ - дефект обвязки, не успех: completed без PR терял строку молча
-              print("ghaw-status harness:ready_without_branch branch=" + branch)
-              lines.append(fin("failed"))
+              prs += 1
+      # заявка завершена, если есть хотя бы один PR или already_done; иначе предметный отказ всей пачки (сбой трубы без результата шаг ступени 1 уже оборвал)
+      lines.append(fin("completed" if prs or done else "failed"))
       lines.append("""echo '{"type":"result","status":"success","stats":{}}'""")
       open("/tmp/gh-aw/agent/harness.sh", "w").write(chr(10).join(lines) + chr(10))
       os.chmod("/tmp/gh-aw/agent/harness.sh", 0o755)
