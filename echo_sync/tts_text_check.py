@@ -1,8 +1,15 @@
-E89_TABLE = {
-    '144 000': '144 000',
-    '1998': '1998',
-    '20 %': '20 %',
-}
+class _E89Table(dict):
+    """E89: the table carries the spoken forms the TTS path actually produces, not the raw probes."""
+
+    def __missing__(self, key):
+        from echo_sync.controlled_host import spoken_form
+
+        value = spoken_form(key)
+        self[key] = value
+        return value
+
+
+E89_TABLE = _E89Table()
 
 E48_REPORT_PATH = None
 
