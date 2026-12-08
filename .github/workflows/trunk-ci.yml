@@ -26,6 +26,11 @@ env:
   # (замер 06.12 00:40 МСК: 7 из 8 красных пачек Trunk - таймаут test_dev/test_holdout). Отдельная машина, один процесс, предел 1200 с.
   G3_FILE: tests/test_g3_matrix.py
   PYTHONUTF8: '1'
+  # подпись git для тестов, которые сами делают коммиты во временном репозитории (test_v_U169: без неё веток нет), как в verify-rows
+  GIT_AUTHOR_NAME: echo-ci
+  GIT_AUTHOR_EMAIL: echo-ci@users.noreply.github.com
+  GIT_COMMITTER_NAME: echo-ci
+  GIT_COMMITTER_EMAIL: echo-ci@users.noreply.github.com
 jobs:
   # Сбор тестов (pytest --collect-only) на одной машине до 19 осколков. Ветка очереди, у которой ошибок сбора больше, чем
   # у claude/one, падает за минуту на одной машине, а не 19 машинами по 8 минут (замер 05.12 22:14 МСК: пачка с PR 71 -
