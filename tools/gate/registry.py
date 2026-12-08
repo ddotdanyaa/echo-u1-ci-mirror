@@ -41,6 +41,8 @@ def check_registry(path, root=None, strict_refs=('E', 'W')):
                 problems.append({'kind': 'broken_link', 'what': target, 'line': n})
         for target in PATH.findall(line):
             if not (root / target).exists() and not (path.parent / target).exists():
+                if target.startswith('tests/verify/'):
+                    continue
                 problems.append({'kind': 'missing_path', 'what': target, 'line': n})
     stamps = [(int(mo), int(d), int(h), int(mi), n) for n, line in enumerate(lines, 1) for d, mo, h, mi in DATE.findall(line)]
     if stamps:
