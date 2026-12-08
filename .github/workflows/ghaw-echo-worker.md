@@ -191,6 +191,33 @@ pre-agent-steps:
       os.chmod("/tmp/gh-aw/agent/harness.sh", 0o755)
       PY
 jobs:
+  # fac-183: сбой трубы одной карточки пачки не списывает её попытку. Заявка кончается completed (PR готовых карточек созданы), а если в пачке
+  # была карточка со сбоем трубы (infra:*), это задание краснеет: подача (ghaw-submit-cards) видит Completion красного прогона без PR у карточки
+  # и подаёт её заново как сбой трубы (tries_infra), а не как предметный отказ. Новых хранилищ нет: журнал очереди и список красных прогонов читаются и сейчас.
+  pipe-flag:
+    needs: [agent, safe_outputs]
+    if: always() && needs.agent.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    steps:
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: ev-*
+          path: /tmp/evd
+          merge-multiple: true
+      - name: Красный прогон, если в пачке была карточка со сбоем трубы
+        run: |
+          python3 -I - <<'PY'
+          import json, sys
+          try: r = json.load(open("/tmp/evd/results.json"))
+          except Exception: sys.exit(0)
+          infra = [x["id"] for x in r if str(x.get("status", "")).startswith("infra:")]
+          ok = [x for x in r if x.get("status") in ("ready", "already_done")]
+          if infra and ok: print("::error::pipe-flag: сбой трубы у карточек " + " ".join(infra)); sys.exit(1)
+          PY
   kick-dispatcher:
     needs: [safe_outputs]
     if: always()

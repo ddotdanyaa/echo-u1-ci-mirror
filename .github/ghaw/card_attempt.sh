@@ -387,6 +387,7 @@ print(cnt["ready"], cnt["already_done"], cnt["infra"], cnt["failed"], out[0]["id
 PY
 )
   read -r NR ND NI NF FIRST <<< "$out"
+  mkdir -p /tmp/ev; cp /tmp/gh-aw/agent/results.json /tmp/ev/results.json 2>/dev/null   # итог по карточкам - в артефакт улик (его читает задание pipe-flag)
   echo "ghaw-status batch ready=$NR already_done=$ND infra=$NI failed=$NF" | tee -a "$GITHUB_STEP_SUMMARY"
   local EVN="ev-$FIRST"; [ "$(cat "$BUNDLE/n")" -gt 1 ] && EVN="ev-$FIRST-b$(cat "$BUNDLE/n")"
   echo "ev_name=$EVN" >> "$GITHUB_OUTPUT"
