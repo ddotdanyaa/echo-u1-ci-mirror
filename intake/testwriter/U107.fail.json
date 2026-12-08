@@ -1,0 +1,6 @@
+{
+ "row": "U107",
+ "reason": "not_assert",
+ "attempts": 3,
+ "detail": ", f'U107: get_usage after the call must return a dict, got {type(after)}'\n        before_total = sum(v for v in before.values() if isinstance(v, (int, float)))\n        after_total = sum(v for v in after.values() if isinstance(v, (int, float)))\n>       assert after_total > before_total, f'U107: get_usage did not grow after a real answer (before={before_total}, after={after_total}); usage was not measured'\nE       AssertionError: U107: get_usage did not grow after a real answer (before=0, after=0); usage was not measured\nE       assert 0 > 0\n\ntests/verify/answer/test_v_U107.py:48: AssertionError"
+}
