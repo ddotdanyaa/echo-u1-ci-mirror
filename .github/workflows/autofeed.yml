@@ -240,7 +240,11 @@ jobs:
           # PR писателя уже проверен без модели до открытия (красный по assert): сливаем в factory-gates, затем нарезчик увидит тест
           if [ "$DRY" != true ]; then
             for n in $(gh pr list -R "$GH_REPO" --state open --base factory-gates --limit 100 --json number,title --jq '.[]|select(.title|startswith("verify-test: "))|.number'); do
-              gh pr merge "$n" -R "$GH_REPO" --squash --delete-branch && echo "слит PR писателя $n" || echo "PR $n не слит"
+              if gh pr merge "$n" -R "$GH_REPO" --squash --delete-branch; then echo "слит PR писателя $n"
+              elif [ "$(gh pr view "$n" -R "$GH_REPO" --json mergeable --jq .mergeable)" = CONFLICTING ]; then
+                # тест этой строки уже влит другим прогоном писателя (08.12: PR 598/600 - дубли слитых 604/608) - дубль закрываем
+                gh pr close "$n" -R "$GH_REPO" --delete-branch -c "Конфликт с factory-gates: тест строки уже влит другим прогоном писателя." && echo "закрыт дубль PR писателя $n"
+              else echo "PR $n не слит"; fi
             done
             # PR исследования прошёл проверяющего без модели до открытия (пути и числа сверены с claude/one): с машинным «Итогом» -
             # сливаем в factory-gates (строку отмечает auto_close или берёт писатель тестов); без «Итога» (старый формат) - закрываем,
