@@ -445,7 +445,7 @@ class Stand:
         self._original = S.host_kwargs, FT.threading
         host = {'repeat_seconds': self.settings['repeat_seconds'], 'max_auto_repeats': self.settings['max_auto_repeats'], 'fast_text': self.settings['fast_text']}
         original = S.host_kwargs
-        S.host_kwargs = lambda: {**original(), **host}
+        S.host_kwargs = lambda: {**original(), **host, 'settings': controller_settings(self.profile)}
         FT.threading = Threads(self._born)
         self.w = S.World(session_id=f'a1-{seed}')
         self.w.wire.synthesize = voice
