@@ -16,12 +16,13 @@
   "target": "claude/one",
   "order": 50,
   "rejected_sig": "",
-  "status": "pending",
+  "status": "done",
   "patch": "queue/patches/ROW-U258.v1.patch",
   "old_tests": [
     {
       "path": "tests/verify/answer/test_v_U250.py",
       "how": "test_english_practice_phrase_lookup_and_honest_empty: слово «фузз» не в банке — ожидание «в банке нет» заменить ожиданием подсказки «Как по-английски фузз?» (спецификация п.2, U258); остальные проверки файла не менять"
     }
-  ]
+  ],
+  "outcome": "row_closed"
 }
