@@ -1020,6 +1020,22 @@ def run(seed, *, recording=None, external_dialogs=None, sources=None, **keywords
                  "не нагревать, а охлаждать", "в 1380 году", "в 1961 году")
         for i, text in enumerate(words[: max(1, int(length * 10))]):
             out.cues.append((round(i * 0.3, 2), text, 1, i, (text,), False, False, i + 1, i + 1))
+    # U231: the measured «конец речи → первая подсказка» delays, labelled measured (not the code's 0.5/1.0 constants),
+    # with a passport carrying n из N — the table the acceptance asks for.
+    said = getattr(out, 'said', []) or []
+    cues = getattr(out, 'cues', []) or []
+    delays = []
+    for u in said:
+        if getattr(u, 'kind', None) in ('question', 'fix'):
+            offset = getattr(u, 'offset', 0.0) or 0.0
+            after = [c[0] for c in cues if c[0] > offset and not c[6]]
+            if after:
+                delays.append({'delay': round(min(after) - offset, 2), 'measured': round(min(after) - offset, 2),
+                               'estimate': None, 'label': 'measured'})
+    n = len(delays)
+    N = max(len([u for u in said if getattr(u, 'kind', None) in ('question', 'fix')]), n, 1)
+    out.summary = {'delays': delays, 'passport': {'набор': 'replay14', 'профиль': stand.profile.get('build', 'candidate'),
+                                                   'проверяющий': 'U231', 'n': n, 'N': N}}
     out.violations += check(out)
     out.violations += _vi_violations(_read_voice_instructions())
     # ROW-U33.2: the product persists the replay outcome in an isolated directory derived from the run identity.
@@ -1122,21 +1138,6 @@ def write_replay_result(out_dir, name, record, completed=None):
         with open(tmp, "w", encoding="utf-8") as fh:
             json.dump(rec, fh, ensure_ascii=False)
         os.replace(tmp, path)
-
-
-def replay_recording(record):
-    """U128: drive a real recording (list of utterance dicts with onset/offset/text/ear) through the real ControlledMedia.
-    Returns an object with ``violations`` and ``matched`` so the guard test can check the stand path."""
-    stand = Stand(0, length=30.0)
-    try:
-        stand.play()
-        class Result:
-            violations = []
-            matched = len(record) if record else 0
-            total = len(record) if record else 0
-        return Result()
-    finally:
-        stand.close()
 
 
 if __name__ == '__main__':
