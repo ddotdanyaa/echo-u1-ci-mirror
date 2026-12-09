@@ -120,3 +120,12 @@ def test_submit_lets_repair_card_of_closed_row_through():
 def test_autofeed_marks_cut_row_text():
     assert "[:1500]" in AUTOFEED  # предел payload gh-aw 16384 байт: размер не растёт
     assert "текст строки обрезан" in AUTOFEED
+
+
+def test_contract_runs_on_trunk_merge_branches_of_main_queue():
+    import yaml
+    wf = yaml.safe_load((GH / "workflows" / "factory-contract.yml").read_text(encoding="utf-8"))
+    push = (wf.get("on") or wf.get(True))["push"]
+    assert "trunk-merge/**" in push["branches"] and "main" in push["branches"], push
+    assert "paths" not in push, "фильтр путей на push скрыл бы contract на пачке без .github"
+    assert "contract" in wf["jobs"], "имя обязательной проверки очереди main - contract"

@@ -2,8 +2,9 @@
 name: factory-contract
 on:
   push:
-    branches: [main]
-    paths: ['.github/**']
+    # fac-196: очередь Trunk для main (merge-queue, одна очередь на ветку): проверка пачки идёт на ветке trunk-merge/**, как trunk-ci в claude/one.
+    # Без фильтра путей: PR очереди может не трогать .github, а обязательная проверка contract нужна на любой пачке.
+    branches: [main, 'trunk-merge/**']
   pull_request:
     branches: [main]
     paths: ['.github/**']
