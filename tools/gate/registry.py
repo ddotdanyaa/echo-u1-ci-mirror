@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 ID = r'(?:[EWDTRNНС]\d{1,3}(?:\.\d+)?)'
-ROW = re.compile(r'^\|\s*(' + ID + r')\s*\|')
+ROW = re.compile(r'^\|(?:[^|]*\|)*?\s*(' + ID + r')\s*\|')
 TOKEN = re.compile(r'(?<![\w.`/-])(' + ID + r')(?![\w])')
 LINK = re.compile(r'\]\(([^)#\s]+)(?:#[^)]*)?\)')
 PATH = re.compile(r'`((?:[\w.-]+/)+[\w.-]+\.(?:py|md|json|jsonl|csv|ps1|txt|sh|diff|patch))`')
