@@ -17,5 +17,6 @@
   "order": 50,
   "rejected_sig": "",
   "status": "pending",
-  "patch": "queue/patches/ROW-U254.v1.patch"
+  "patch": "queue/patches/ROW-U254.v1.patch",
+  "tries_infra": 1
 }
