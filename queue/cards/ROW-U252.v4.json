@@ -16,7 +16,7 @@
  "target": "claude/one",
  "order": 50,
  "rejected_sig": "",
- "status": "deferred",
+ "status": "ready",
  "old_tests": [
   {
    "path": "tests/test_helper_writer.py",
@@ -26,10 +26,5 @@
    "path": "tests/test_helper_pipe_real.py",
    "how": "test_a_real_child_that_never_reads_is_a_stall_and_its_bridge_still_closes: 12 x 60000 Б = 720 кБ сразу превышают новый предел очереди (~3 с звука, U252), поэтому первая причина теперь helper_queue_full, а не helper_write_stalled (Trunk, PR 810: assert ['helper_queue_full'] == ['helper_write_stalled']). Смысл теста сохранить: глухой дочерний процесс - сбой, мост всё равно закрывается. Либо подавать меньше предела очереди и ждать helper_write_stalled после тайм-аута, либо оставить 720 кБ и ждать helper_queue_full (проверка stalled_after >= 1.0 - только для helper_write_stalled)."
   }
- ],
- "keep_green": [
-  "tests/test_helper_pipe_real.py::test_a_real_child_that_never_reads_is_a_stall_and_its_bridge_still_closes"
- ],
- "triage": "exhausted",
- "outcome": "trunk_red_twice"
+ ]
 }
