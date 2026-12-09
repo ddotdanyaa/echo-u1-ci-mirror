@@ -4,23 +4,41 @@ This test ensures that when a user asks a question in two turns, the system comb
 correctly without losing the head, even if a plan is waiting.
 """
 import pytest
-from question_kit import ACCOUNT, MATERIALS, LIVE_RULES, call, plan, user_turn
+import helpers_s6_state as S
+from question_kit import ACCOUNT, MATERIALS, LIVE_RULES, call, plan, job_text
 
-def test_split_question_preserves_head(call):
-    """Test that a split question preserves the head during a plan."""
+def test_split_question_preserves_head_over_plan(call):
+    """A question split by the provider must preserve its head part,
+    even if a plan is waiting.
+    """
     rig = call(**LIVE_RULES)
+    
+    # Establish a context with a plan
     plan(rig, asked=ACCOUNT, answer=MATERIALS)
+    rig.pump(1.0)
     
-    # Simulate split question turns
-    user_turn(rig, 'u1', 'Что такое')
-    user_turn(rig, 'u2', 'налоговый вычет')
+    # User asks a split question
+    # Turn 1: Head
+    rig.w.feed(S.turn_created('u1', 'user', ''))
+    rig.pump(0.3)
+    rig.w.feed(S.turn_done('u1', 'user', 'Что такое'))
+    rig.pump(0.5)
     
-    # Pump to let processing happen
+    # Turn 2: Tail
+    rig.w.feed(S.turn_created('u2', 'user', ''))
+    rig.pump(0.3)
+    rig.w.feed(S.turn_done('u2', 'user', 'налоговый вычет'))
     rig.pump(2.0)
     
-    # Check the latest question asked to the job
+    # Check that a job was asked
     assert rig.fake.runs, "No job was asked"
-    asked = rig.fake.runs[-1].question
     
-    assert 'Что такое' in asked, f"Head lost in: {asked}"
-    assert 'налоговый вычет' in asked, f"Tail lost in: {asked}"
+    # Use job_text to get the actual question sent to the job
+    # The last run should be the one for the combined question
+    asked = job_text(rig, -1)
+    
+    assert 'Что такое' in asked, f"Head 'Что такое' lost. Job got: {asked!r}"
+    assert 'налоговый вычет' in asked, f"Tail 'налоговый вычет' lost. Job got: {asked!r}"
+    # Ensure it didn't just use the ACCOUNT text as the head
+    # ACCOUNT = 'Как отразить покупку материалов'
+    assert ACCOUNT not in asked, f"Context used as head: {asked!r}"
