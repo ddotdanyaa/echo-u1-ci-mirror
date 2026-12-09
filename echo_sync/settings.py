@@ -230,6 +230,7 @@ DEFAULTS = {
     'stale_return_guard': 'shadow',    # U15-S10: "off" | "shadow" (an older answer that comes back by itself over a newer question is only told as stale_return_guard=) | "on" (only an explicit «продолжай» brings it back)
     'order_guard': 'shadow',           # U20-S5: "off" | "shadow" (a spoken refusal that breaks OrderLedger O1-O4 is logged as order_violation, still spoken) | "on" (and not spoken)
     'refuse_anchor': 'job',            # U20-S6: "job" (the refusal counts 8 s from the start of the job, as before; the drop_before_refusal monitor logs) | "question" (due 0.5 s before the question's drop deadline: final + 7.5); needs tail_guard on
+    'agent_schema': None,             # U03-05: the agent schema chosen for the call (e.g. "1-6-6", "2-3-2"); kept in the controller settings
 }
 
 DEFAULTS.update(FEATURE_FLAGS)
@@ -260,7 +261,7 @@ PRESETS['slow_assistive'] = dict(PRESETS['slow'])
 CALL_SETTINGS = {'preset': 'meaning', 'ack_match': 'ru_aligned', 'on_mismatch': 'silent'}
 
 # ROOT-1: the ONE way a call's controller gets its settings, before it is built (moved here from controlled_host: one builder, the same rule).
-CONTROLLER_KEYS=('gate_text','end_intonation','ack_garble','repeat_rule','dictation','dictation_cycle','cycle_max_repeats','repeat_scope','record_mode','input_state','stumble_place','bank_why','resume_word','number_ranges')
+CONTROLLER_KEYS=('gate_text','end_intonation','ack_garble','repeat_rule','dictation','dictation_cycle','cycle_max_repeats','repeat_scope','record_mode','input_state','stumble_place','bank_why','resume_word','number_ranges','agent_schema')
 
 def controller_settings(profile_settings):
     out=dict(CALL_SETTINGS)
@@ -531,6 +532,7 @@ def resolve(raw=None):
     pick('stale_return_guard', _choice(raw.get('stale_return_guard', d['stale_return_guard']), d['stale_return_guard'], ('off', 'shadow', 'on')))
     pick('order_guard', _choice(raw.get('order_guard', d['order_guard']), d['order_guard'], ('off', 'shadow', 'on')))
     pick('refuse_anchor', _choice(raw.get('refuse_anchor', d['refuse_anchor']), d['refuse_anchor'], ('job', 'question')))
+    pick('agent_schema', raw.get('agent_schema', d['agent_schema']) if isinstance(raw.get('agent_schema', d['agent_schema']), str) else d['agent_schema'])
     pick('lang_turn', _choice(raw.get('lang_turn', d['lang_turn']), d['lang_turn'], ('off', 'shadow', 'on')))
     pick('cross_script', _choice(raw.get('cross_script', d['cross_script']), d['cross_script'], ('off', 'shadow', 'on')))
     pick('ear_en', _choice(raw.get('ear_en', d['ear_en']), d['ear_en'], ('off', 'on')))
