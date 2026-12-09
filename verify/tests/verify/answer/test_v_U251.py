@@ -1,19 +1,39 @@
-"""V U251 (backlog 3027): a single Latin word in a Russian phrase is read with the Russian voice (Irina), not the English one (Zira).
+"""V U251 (backlog 3027): English voice for English words, Russian voice for Russian words.
 
-Acceptance:
-- a single Latin word inside a Russian phrase stays a Russian-voice SSML section (no xml:lang="en-US" span);
-- the English voice is still used for genuinely English text.
+Row U251: in the English practice mode (U249) the English answer is read by the en-US voice (Zira) always, even a single word
+(«Salary»); outside the mode a single Latin word inside a Russian phrase is still read by the Russian voice.
+Owner 09.12 00:45: «не забывай про озвучку, да, чтобы английская работала».
+
+Seen on claude/one 049477b2 (coordinator, 09.12): lang_ssml('Salary') -> Zira (right), but lang_ssml('Зарплата — salary.') and
+lang_ssml('Ваша salary.') put the Russian word into the Zira element too, so Zira reads «Зарплата». PR 838 (ROW-U251.v1) did the
+opposite of the row - it turned the lone 'Salary' Russian - and was closed.
 """
+import re
+
+import pytest
+
 from echo_sync.sapi_worker import lang_ssml
 
-
-def test_single_latin_word_in_russian_phrase_is_russian_voice():
-    """U251: «Ваша salary.» is a Russian phrase — no en-US Zira span should be produced."""
-    ssml = lang_ssml("Ваша salary.")
-    assert ssml is None or 'xml:lang="en-US"' not in ssml, f"U251: single Latin word got en-US voice: {ssml!r}"
+EN_ELEMENT = re.compile(r'<voice[^>]*xml:lang="en-US"[^>]*>(.*?)</voice>', re.S)
+CYRILLIC = re.compile(r'[А-Яа-яЁё]')
 
 
-def test_genuinely_english_text_still_gets_en_us_voice():
-    """Sanity: a real English phrase still receives the en-US Zira span."""
-    ssml = lang_ssml("Your salary is ready.")
-    assert ssml is not None and 'xml:lang="en-US"' in ssml, f"U251: English text lost en-US voice: {ssml!r}"
+def english_parts(text):
+    ssml = lang_ssml(text)
+    return [] if ssml is None else EN_ELEMENT.findall(ssml)
+
+
+@pytest.mark.parametrize('answer', ['Salary', 'Salary.', 'Big dream'])
+def test_the_english_answer_of_the_mode_is_read_by_the_english_voice(answer):
+    parts = english_parts(answer)
+    assert parts and answer.rstrip('.') in ' '.join(parts), f'U251: {answer!r} is not in an en-US voice element: {lang_ssml(answer)!r}'
+
+
+@pytest.mark.parametrize('text', ['Зарплата — salary.', 'Ваша salary.', 'Salary — это зарплата.', 'Скажи: big dream, понимаешь?'])
+def test_a_russian_word_is_never_read_by_the_english_voice(text):
+    for part in english_parts(text):
+        assert not CYRILLIC.search(part), f'U251: the English voice would read Russian words {part!r} in {lang_ssml(text)!r}'
+
+
+def test_a_single_latin_word_in_a_russian_phrase_stays_russian():
+    assert lang_ssml('Ссылка в Excel.') is None
