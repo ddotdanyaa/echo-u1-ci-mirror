@@ -6,7 +6,30 @@ from __future__ import annotations
 import json
 import re
 
-_PREFIXES = ('как по английски', 'как будет', 'как сказать', 'переведи')
+_PREFIXES = ('как по английски', 'как же будет', 'как будет', 'как сказать', 'переведи')
+
+# U256: words that carry no meaning of their own and the tail «на английском (это)» are stripped from a реплика
+# so the bank entry underneath is found (the general filler rule shared with U254; the list is the engine's DEFAULT_FILLERS).
+_FILLERS = frozenset(('так', 'ну', 'а', 'вот', 'итак', 'слушай', 'слушайте', 'скажи', 'скажите', 'подскажи',
+                      'подскажите', 'пожалуйста', 'ладно', 'хорошо', 'окей', 'ок', 'эм', 'э', 'и'))
+_TAIL = 'на английском'
+
+
+def _strip(said):
+    """Drop the leading filler words and the trailing «на английском (это)»/«но» that wrap the bank entry."""
+    words = said.split()
+    while words and words[0] in _FILLERS:
+        words.pop(0)
+    while words and words[-1] in _FILLERS:
+        words.pop()
+    if len(words) >= 2 and words[-2] == 'на' and words[-1] == 'английском':
+        words = words[:-2]
+    if len(words) >= 3 and words[-3] == 'на' and words[-2] == 'английском' and words[-1] in ('это', 'но'):
+        words = words[:-3]
+    while words and words[-1] in _FILLERS:
+        words.pop()
+    return ' '.join(words)
+
 
 # U255: the mode command is the WHOLE utterance after case/space/trailing-punctuation
 # normalization - words inside a longer реплика never toggle the mode.
@@ -25,12 +48,14 @@ def command(text):
 
 
 def normalize(text):
-    """casefold, ё->е, no punctuation, one space between words, no question prefix."""
+    """casefold, ё->е, no punctuation, one space between words, no filler words, no «на английском (это)» tail, no question prefix."""
     folded = re.sub(r'[^\w\s]|_', ' ', str(text or '').casefold().replace('ё', 'е').replace('-', ' '))
     folded = ' '.join(folded.split())
+    folded = _strip(folded)
     for prefix in _PREFIXES:
         if folded.startswith(prefix + ' '):
-            return folded[len(prefix) + 1:]
+            folded = folded[len(prefix) + 1:]
+            break
     return folded
 
 
