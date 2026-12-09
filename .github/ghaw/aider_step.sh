@@ -13,6 +13,10 @@ code_step() { CODE=("${CODE0[@]}")
   for f in "${CODE[@]}"; do sz=$(wc -c < "$f" 2>/dev/null || echo 0); used=$((used+sz)); done
   echo "контекст Aider: $used байт в ${#CODE[@]} файлах (бюджет $bud)"
   echo "файлы правки: ${CODE[*]:-нет} (из импортов теста ${#TIMP[@]})"
+  # fac-203: текст падения (assert, ожидаемое и фактическое) - в первое сообщение coder: task_code.txt (card2task.py) даёт только имена файлов
+  # теста, падение шло к модели после первой правки (замер 09.12: «Since I can't see the actual test failures»). Тест и кит - --read вне бюджета.
+  timeout 120 python -m pytest -x -q -p no:cacheprovider "${TF[@]}" > "$W/first_fail.txt" 2>&1
+  { echo; echo "Падение теста карточки сейчас (pytest -x -q, последние строки: assert, ожидаемое и фактическое):"; grep -E '^E  |^>|Error|assert|FAILED' "$W/first_fail.txt" | tail -n 30; } >> "$W/task_code.txt"
   aider_code "${FIRST_MODEL:-coder}" "$ATO" "$W/task_code.txt"
   # лестница моделей роутера (.github/litellm/config.yaml, «ступень сильнее»): тест красный после coder - один проход strong
   # (Gemini Flash -> Pro -> хвост) поверх правок, с текстом падения; квоты и отказы - штатные fallbacks/cooldown LiteLLM
