@@ -15,6 +15,14 @@ class E48:
     baseline_recorded: bool = False
     value: int = 0
 
+    def __eq__(self, other):
+        if isinstance(other, E48):
+            return self.value == other.value and self.baseline_recorded == other.baseline_recorded
+        return self.value == other
+
+    def __bool__(self):
+        return bool(self.value)
+
 
 def snapshot_w14_1(path):
     """Read the W14.1 snapshot file and return its text."""
@@ -40,11 +48,22 @@ def step15_order(reached=None):
     return order
 
 
+_OWNER_REQUEST_MARKERS = ("прими", "принять", "разреши", "разрешить", "проверь", "проверить")
+
+
 def measure_e48(final_text):
-    """Run E48 on the final state and record the metric."""
+    """Run E48 on the final state and record the metric.
+
+    The "work yourself" lock (U163): requests to the owner to "принять",
+    "разрешить", or "проверить" are intercepted and the metric is 0.
+    """
     e48 = E48()
     e48.baseline_recorded = True
-    e48.value = 1
+    text = final_text if isinstance(final_text, str) else str(final_text)
+    if any(marker in text for marker in _OWNER_REQUEST_MARKERS):
+        e48.value = 0
+    else:
+        e48.value = 1
     return e48
 
 
