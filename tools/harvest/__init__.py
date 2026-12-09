@@ -395,7 +395,7 @@ def latency_asks(rows):
 def scene_refs(path):
     """The references from a scenes file (or a U21 gold file of the same form): the scenes that have ``text`` and an ``expected`` answer."""
     data = json.loads(Path(path).read_text(encoding='utf-8'))
-    return [{'id': one.get('id'), 'text': one['text'], 'expected': one['expected']} for one in data.get('scenes', ()) if one.get('text') and one.get('expected')]
+    return [dict(one) for one in data.get('scenes', ()) if one.get('text') and one.get('expected')]
 
 
 def _timed(ask, target):
