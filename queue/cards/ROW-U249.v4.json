@@ -16,6 +16,7 @@
  "round": 0,
  "target": "claude/one",
  "order": 50,
- "status": "ready",
- "patch": "queue/patches/ROW-U249.v4.patch"
+ "status": "cancelled",
+ "patch": "queue/patches/ROW-U249.v4.patch",
+ "outcome": "port_no_tests_superseded_by_v5"
 }

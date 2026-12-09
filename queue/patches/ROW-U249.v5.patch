@@ -1,0 +1,297 @@
+diff --git a/echo_sync/cm_kind.py b/echo_sync/cm_kind.py
+index 275b970..8d3c210 100644
+--- a/echo_sync/cm_kind.py
++++ b/echo_sync/cm_kind.py
+@@ -1,4 +1,5 @@
+ """The kind methods of ``ControlledMedia`` (cut from controlled_media.py by tools/split_controlled_media.py). Imports from cm_base, never from controlled_media."""
++from . import english_practice
+ from .cm_base import ACK, ANSWER_WAIT_SECONDS, ASK_ANSWER_STEMS, ASK_ANSWER_WORDS, COMMAND_SAID, CORRECTION, DICTATION_START_SECONDS, Decision, EAR_ANNOUNCE_MAX_SECONDS, EAR_ANNOUNCE_SLACK_SECONDS, EAR_BIND_SECONDS, EAR_COMMAND_SETTLE_SECONDS, EAR_FINAL_SECONDS, EAR_FIRST_BIND_SECONDS, EAR_JOIN_GAP_SECONDS, EAR_JOIN_PIECES, EAR_PIECE_GRID_MS, EAR_PIECE_SECONDS, EAR_PILE_SECONDS, EAR_SAID_PIECES, EAR_START_SLACK_MS, EAR_STRONG_FORMS, EAR_TAIL_WORDS, ECHO_MIN_LAG_SECONDS, FAST_HEAD_WORDS, FAST_MARK_SECONDS, FAST_TAIL_SECONDS, FIGURE_STILL_SECONDS, FIRST_HOLD_CAP_SECONDS, FIRST_HOLD_SECONDS, FIRST_TEXT_S, FUNCTION_WORDS, GREETING, HESITATION_WORDS, INPUT_CLOCK_SLACK_MS, InputMeter, JUDGE_RULES, LANDMARK_SECONDS, LIVE_MIN_WORDS, LONG_TALK_WORDS, MERGE_PATIENCE_SECONDS, MORE_DETAIL, NEXT, NO_AFTER_CUE_SECONDS, NO_HOLD_SECONDS, NUMBER_WORDS, OTHER_LANGUAGE, PACE_HELP_SECONDS, PACE_QUIET_SECONDS, PREPARE_MIN_WORDS, PREPARE_WORDS, QUESTION, QUESTION_WORDS, QUIET, READ_USER_WINDOW_S, READ_WINDOW_S, RECORD_PAUSE_SECONDS, REFERENCE_HISTORY, REFUSAL, REMARK_REASONS, REPEAT, REPEAT_SAID, REPLAY, RESUME, SAID_ALREADY_SHARE, SAID_BACK_SHARE, SAID_LEAD_WORDS, SAID_MEMORY, SILENT, SOURCES_DIFFER, SPEECH_LEADS, SPEECH_STARTS, SPEECH_WORDS, STAMPED_SLOTS, STOOD_MORE_STEMS, STOP, STOPWORDS, TAIL_HEAD_WORDS, TEMPO_ANNOUNCE_SECONDS, TEMPO_BLANK, TEMPO_BLANK_WORDS, TEMPO_FILLER_SECONDS, TEMPO_FRAGMENT_WORDS, TEMPO_HOLD_SECONDS, TEMPO_PAUSE_SECONDS, TEMPO_SEEKING, TEMPO_START_SECONDS, TEMPO_TEXT_SECONDS, TEMPO_TWICE_SECONDS, TRY_FINAL_SECONDS, UTTERANCE_FIX_WORDS, UTTERANCE_TAIL_WORDS, WORDS, _ABBREVIATIONS, _AFTER_SCALE, _ENDS_SENTENCE, _FIX_ONLY, _FIX_START, _FOR_THE_BRAIN, _HESITATES, _HYPHENS, _INVERTS, _JOINS, _LEAD_PREPOSITION, _MAY_ANSWER, _NOT_THIS_BUT, _NO_EVIDENCE, _NO_HEADS, _NO_REAL, _NO_SUBSTANCE, _NO_WORDS, _OPTIONAL_STEMS, _ORDER_SHAPE, _REQUEST_STEMS, _SPOKEN_SENTENCE, _STALLS, _TRIES, _UNITS, _YES_NO_HEADS, _atoms, _by_value, _chatter, _content, _holds_a_number, _known, _lemma, _like_a_try, _protected, _protected_word, _readings, _said_within, _segment_start, _stems, about_itself, adds_nothing, analyze, answer_keeps, asked_tail, brain_answer, brain_command, caught_up, command_ruling, doubts, drop_process_sentences, ear_disputes, ear_foreign, ends_like, first_match, fold_asr, going_on, hearing_repair, instant, is_confirmation_tag, is_followup, is_repeat_request, landmark, landmark_command, lang_counts, logger, match_current, most_said, needs_current_data, norm_words, normalize, not_addressed, of_the_answer, open_tail, pause_split, probe, question_part, quick_answer, quick_asked, re, reads_out, reads_text, reason_of, recall_parse, recall_resolve, record_on, reference_lookup, remark_ruling, resolve, resume_window, rule_verdict, said_share, said_within, same_question, same_start, self_corrected, shares, stale_slots, stem, strip_fillers, strip_process_prefix, stumble_place, stumble_tail_of, talks_about_itself, two_witnesses, waiting_portion, whole_portions, why_journal, wide_refusal, without_repeats, word_problem, written_to
+ 
+ class KindMixin:
+@@ -717,6 +718,8 @@ class KindMixin:
+     def _rule_recall(self, c):
+         """U14-S6 (``recall_words`` on, the ledger on): «повтори мои последние 20 слов» of a final runs before every other rule: the verdict is a question whose
+         local answer (``c.local``) is the verbatim words, opened by ``_open_question(local=...)``. Nothing to repeat, or no recall: the other rules judge it."""
++        if getattr(self, 'english_bank', None) is not None and c.turn.get('final') and not c.tail and self._english_practice(c):
++            return
+         if getattr(self, 'recall_words', 'off') != 'on' or self.convo is None or (not c.turn.get('final')) or c.tail or c.utterance:
+             return
+         words = self._recall_opens(c.text, c.tid)
+@@ -727,6 +730,22 @@ class KindMixin:
+         c.spoke('recall')
+         logger.info('echo-sync recall tid=%s words=%s', c.tid, len(words))
+ 
++    def _english_practice(self, c):
++        """U249/U250: the English practice mode (bank from ``english_practice_file``): «тренировка английского» turns it on, «…завершена» off; while on a
++        Russian word or phrase is answered from the bank, or with «в банке нет» (the model is not asked). True when the turn was spoken for."""
++        said = english_practice.normalize(c.text)
++        if 'тренировка английского' in said:
++            ended = any(stem in said for stem in ('заверш', 'законч', 'стоп'))
++            self.english_on = not ended
++            c.local = 'Тренировка английского завершена' if ended else 'Тренировка английского: говорите слово по-русски'
++        elif getattr(self, 'english_on', False):
++            c.local = english_practice.answer(self.english_bank, c.text) or 'в банке нет'
++        else:
++            return False
++        c.decision = Decision(QUESTION, 'english', c.text, None)
++        c.spoke('english')
++        return True
++
+     def _recall_opens(self, text, tid=None):
+         """U14-S6: the verbatim words of a recall command (``recall.parse``) from the ledger, the command's own final left out; [] when ``text`` is none."""
+         try:
+diff --git a/echo_sync/controlled_host.py b/echo_sync/controlled_host.py
+index ef5a16a..125687e 100644
+--- a/echo_sync/controlled_host.py
++++ b/echo_sync/controlled_host.py
+@@ -344,6 +344,8 @@ async def serve(ws,*,api,profile,home):
+     from .prepared_answers import PreparedAnswers,load as load_prepared      # W2: prepared answers without the model (prepared_answers.py): the owner's list, when a file is set, and the long cache
+     cache=home/'echo-sync/prepared-answers-cache.json';listing=profile_settings['prepared_answers_file']
+     controller.prepared=load_prepared(listing,cache_path=cache) if listing else PreparedAnswers(cache_path=cache)
++    from . import english_practice      # U249: the English practice bank of the owner (a missing or broken file: no mode, the call goes on)
++    controller.english_bank=english_practice.load(profile_settings['english_practice_file']) if profile_settings['english_practice_file'] else None
+     if profile_settings['instant']=='on':     # W5: the bank, the laws, the chart and the material in one index, built off the loop; the call does not wait for it
+         async def build_instant():
+             controller.instant=await asyncio.to_thread(instant.for_home,profile_settings,home)
+diff --git a/echo_sync/controlled_media.py b/echo_sync/controlled_media.py
+index f460636..8dd0af3 100644
+--- a/echo_sync/controlled_media.py
++++ b/echo_sync/controlled_media.py
+@@ -1335,6 +1335,8 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
+         private=self.fast_private and not self._split_after(tid) and not self.public_lookup_allowed(part) and not needs_verification(part,history) and not (self.fast_call and needs_current_data(part,history))      # G38 cut 3 (after G32): the gate refuses its lookup at once and ``no_search`` releases the job: the one prepared stays; c24-b: not when the cloud opened a turn after it (seed 1029: «Нет, не 40, а 50.» got the job of the question before, A7)
+         return cut+[{'type':'lookup','epoch':self.epoch,'question':part,'lookup_question':lookup_question,'input_turn_id':tid}]+([] if private else self._fast_drop())
+ 
++    english_bank=None     # U249: ``english_practice.load`` bank (controlled_host sets it); None: no English practice mode
++    english_on=False      # U249: the mode is on by voice «тренировка английского», off by «…завершена»
+     prepared=None         # W2: ``prepared_answers.PreparedAnswers`` (controlled_host sets it): the owner's list and the long cache are a hit of the base too
+     lead_cue=False        # W5-lead: set from the profile's ``lead_cue`` = "on" (controlled_host), like ``quick_math``
+     quick_math=False      # Q1: set from the profile's ``quick_math`` = "on" (controlled_host): a plain sum, product, quotient or percent is a hit of the base too (``quick_math.answer``)
+diff --git a/echo_sync/english_practice.py b/echo_sync/english_practice.py
+new file mode 100644
+index 0000000..c288f65
+--- /dev/null
++++ b/echo_sync/english_practice.py
+@@ -0,0 +1,50 @@
++"""U249/U250: English practice mode. The owner's bank (profile key ``english_practice_file``, JSON
++``{"english": {"words": [{"en", "ru"}], "sentences": [...]}}``) maps a Russian word or phrase to its English form; entries with
++``ru: null`` are reading examples and are never translated. The mode itself (on/off by voice) lives in ``cm_kind._rule_recall``."""
++from __future__ import annotations
++
++import json
++import re
++
++_PREFIXES = ('как по английски', 'как будет', 'как сказать', 'переведи')
++
++
++def normalize(text):
++    """casefold, ё->е, no punctuation, one space between words, no question prefix."""
++    folded = re.sub(r'[^\w\s]|_', ' ', str(text or '').casefold().replace('ё', 'е').replace('-', ' '))
++    folded = ' '.join(folded.split())
++    for prefix in _PREFIXES:
++        if folded.startswith(prefix + ' '):
++            return folded[len(prefix) + 1:]
++    return folded
++
++
++def load(path):
++    """The bank {normalized ru: en}; None when the file is missing or broken (the call goes on without the mode)."""
++    try:
++        with open(path, encoding='utf-8') as handle:
++            data = json.load(handle)
++        section = data['english']
++        bank = {}
++        for kind in ('words', 'sentences'):
++            for entry in section.get(kind) or []:
++                ru, en = entry.get('ru'), entry.get('en')
++                if ru and en:
++                    bank.setdefault(normalize(ru), en)
++        return bank
++    except Exception:
++        import logging
++        logging.getLogger(__name__).warning('echo-sync english practice bank not loaded: %s', path, exc_info=True)
++        return None
++
++
++def answer(bank, text):
++    """The English form of a spoken Russian word or phrase: the exact entry, else the only entry holding all the spoken words; or None."""
++    if not bank:
++        return None
++    said = normalize(text)
++    if said in bank:
++        return bank[said]
++    words = set(said.split())
++    found = {en for ru, en in bank.items() if words and words <= set(ru.split())}
++    return found.pop() if len(found) == 1 else None
+diff --git a/echo_sync/settings.py b/echo_sync/settings.py
+index abefafe..3953f34 100644
+--- a/echo_sync/settings.py
++++ b/echo_sync/settings.py
+@@ -146,6 +146,7 @@ DEFAULTS = {
+     # --- only the controlled route (E76): the end of an answer is heard. The last word of the LAST portion is spoken a little lower (SSML <prosody pitch>
+     # through the SAPI worker, sapi_worker.END_STYLES), so the voice falls where the answer ends and nowhere else. Nobody has listened to it yet: off.
+     # --- only the controlled route (W2): prepared answers without the model (prepared_answers.py): the owner's list of question-answer pairs (prepared_answers_file) and the long cache of settled answers. Always on; with no file the long cache alone.
++    'english_practice_file': '',      # U249: path of the English practice bank (JSON, english.words/sentences); empty: no practice mode
+     'prepared_answers_file': '',     # path of the pairs file (JSON or В:/О: blocks); empty: the cache only
+     # --- only the controlled route (W5): the instant path (instant.py): every partial text of the ear is looked up in one index (bank, laws, chart of accounts, material); a unique hit releases the sound at once
+     # --- only the controlled route (c22-repeat, repeat_rule.py): the owner's rule of repeats: the last word of the portion or most of it said -> the next portion at once; a stumble -> on from its word; silence -> the portion again
+@@ -471,7 +472,7 @@ def resolve(raw=None):
+         pick(key, _choice(raw.get(key, d[key]), d[key], ('off', 'on')))
+         if out['ear_job'] != 'on':
+             out[key] = 'off'                           # c22-speed: both read the job on the ear's text
+-    for key in ('prepared_answers_file', 'instant_bank_file', 'pcm_cache_dir'):
++    for key in ('prepared_answers_file', 'english_practice_file', 'instant_bank_file', 'pcm_cache_dir'):
+         value = raw.get(key, '')
+         out[key] = value.strip()[:500] if isinstance(value, str) and '\n' not in value else ''
+     pick('pcm_cache_mb', _number(raw.get('pcm_cache_mb', d['pcm_cache_mb']), d['pcm_cache_mb'], 1, 5000, integer=True))
+diff --git a/tests/verify/answer/test_v_U249.py b/tests/verify/answer/test_v_U249.py
+new file mode 100644
+index 0000000..16da7b0
+--- /dev/null
++++ b/tests/verify/answer/test_v_U249.py
+@@ -0,0 +1,65 @@
++"""V1 U249 (backlog 3025): English practice mode — «тренировка английского» turns the mode on, a Russian word is looked up in the owner's bank and the English word is said; «тренировка английского завершена» turns the mode off and the word is no longer translated."""
++import json
++
++import pytest
++
++import helpers_s6_state as S
++from answer_kit import call
++
++BANK = {"english": {"words": [{"en": "Salary", "ru": "Зарплата"}, {"en": "Apple", "ru": None}]}}
++
++
++def _with_bank(rig, path):
++    """The stand call() does not run the host: the bank goes on the controller as the host puts it (controlled_host.py, next to
++    prepared_answers_file at :340-342, from the profile key english_practice_file)."""
++    try:
++        from echo_sync import english_practice
++    except ImportError:
++        pytest.fail('U249: no module echo_sync/english_practice.py with load(path) -> the bank of the English practice mode')
++    rig.c.english_bank = english_practice.load(str(path))
++    return rig
++
++
++def _feed(rig, uid, text):
++    rig.w.feed(S.turn_created(uid, 'user', text.split()[0]))
++    rig.w.feed(S.turn_done(uid, 'user', text))
++    rig.pump(2.0)
++
++
++def test_english_practice_mode_translates_and_respects_off(call, tmp_path):
++    bank_file = tmp_path / 'practice.json'
++    bank_file.write_text(json.dumps(BANK), encoding='utf-8')
++
++    rig = _with_bank(call(), bank_file)
++
++    # Turn the mode on
++    _feed(rig, 'u1', 'тренировка английского')
++
++    # Ask a word that is in the bank
++    before = len(rig.said())
++    _feed(rig, 'u2', 'зарплата')
++    new_said = rig.said()[before:]
++    assert 'Salary' in new_said, f'U249: expected "Salary" in {new_said}'
++
++    # A word whose ru is None must not be translated
++    before = len(rig.said())
++    _feed(rig, 'u3', 'яблоко')
++    new_said = rig.said()[before:]
++    assert 'Apple' not in new_said, f'U249: "Apple" must not be said for a ru:null entry, got {new_said}'
++
++    # Turn the mode off
++    _feed(rig, 'u4', 'тренировка английского завершена')
++
++    # The word must no longer be translated
++    before = len(rig.said())
++    _feed(rig, 'u5', 'зарплата')
++    new_said = rig.said()[before:]
++    assert 'Salary' not in new_said, f'U249: "Salary" must not be said outside the mode, got {new_said}'
++
++
++def test_the_profile_key_reaches_the_host():
++    from echo_sync.settings import resolve
++    assert resolve({'english_practice_file': 'bank.json'}).get('english_practice_file') == 'bank.json',         'U249: english_practice_file is not a profile key (settings.DEFAULTS next to prepared_answers_file, and the path-key tuple settings.py:474)'
++    import inspect
++    import echo_sync.controlled_host as H
++    assert 'english_practice_file' in inspect.getsource(H),         'U249: the host does not load the English bank from the profile (next to prepared_answers_file, controlled_host.py:340-342)'
+diff --git a/tests/verify/answer/test_v_U250.py b/tests/verify/answer/test_v_U250.py
+new file mode 100644
+index 0000000..afc37fb
+--- /dev/null
++++ b/tests/verify/answer/test_v_U250.py
+@@ -0,0 +1,75 @@
++"""V U250 (backlog 3026): English practice mode — phrase lookup and honest «в банке нет» for words absent from the bank.
++
++Acceptance: тест через ControlledMedia в режиме: «большая мечта» → «A big dream»; «как по-английски зарплата» → «Salary»; «переведи принять условия» → «Accept terms»; слово, которого нет в банке, → ответ «в банке нет» без перевода от модели.
++"""
++import json
++
++import pytest
++
++import helpers_s6_state as S
++from answer_kit import call
++
++BANK = {
++    "english": {
++        "words": [
++            {"en": "Salary", "ru": "Зарплата"},
++            {"en": "Accept terms", "ru": "принять условия"},
++        ],
++        "sentences": [
++            {"en": "A big dream", "ru": "большая мечта"},
++        ],
++    }
++}
++
++
++def _with_bank(rig, path):
++    """The stand call() does not run the host: the bank goes on the controller as the host puts it (controlled_host.py, next to
++    prepared_answers_file at :340-342, from the profile key english_practice_file)."""
++    try:
++        from echo_sync import english_practice
++    except ImportError:
++        pytest.fail('U249: no module echo_sync/english_practice.py with load(path) -> the bank of the English practice mode')
++    rig.c.english_bank = english_practice.load(str(path))
++    return rig
++
++
++def _feed(rig, uid, text):
++    rig.w.feed(S.turn_created(uid, 'user', text.split()[0]))
++    rig.w.feed(S.turn_done(uid, 'user', text))
++    rig.pump(2.0)
++
++
++def test_english_practice_phrase_lookup_and_honest_empty(call, tmp_path):
++    bank_file = tmp_path / 'practice.json'
++    bank_file.write_text(json.dumps(BANK), encoding='utf-8')
++
++    rig = _with_bank(call(), bank_file)
++
++    # Turn the mode on
++    _feed(rig, 'u1', 'тренировка английского')
++
++    # A multi-word phrase found in english.sentences
++    before = len(rig.said())
++    _feed(rig, 'u2', 'большая мечта')
++    new_said = rig.said()[before:]
++    assert 'A big dream' in new_said, f'U250: expected "A big dream" in {new_said}'
++
++    # A word with a prefix («как по-английски») still resolves to the bank entry
++    before = len(rig.said())
++    _feed(rig, 'u3', 'как по-английски зарплата')
++    new_said = rig.said()[before:]
++    assert 'Salary' in new_said, f'U250: expected "Salary" in {new_said}'
++
++    # A phrase with a prefix («переведи») still resolves
++    before = len(rig.said())
++    _feed(rig, 'u4', 'переведи принять условия')
++    new_said = rig.said()[before:]
++    assert 'Accept terms' in new_said, f'U250: expected "Accept terms" in {new_said}'
++
++    # A word that is NOT in the bank: honest «в банке нет», no model fabrication
++    before = len(rig.said())
++    _feed(rig, 'u5', 'фузз')
++    new_said = rig.said()[before:]
++    assert 'в банке нет' in new_said, f'U250: expected "в банке нет" in {new_said}'
++    assert 'Salary' not in new_said and 'A big dream' not in new_said and 'Accept terms' not in new_said, \
++        f'U250: unknown word must not produce a translation, got {new_said}'
