@@ -7,6 +7,9 @@ import json
 import re
 
 _PREFIXES = ('как по английски', 'как будет', 'как сказать', 'переведи')
+_FILLERS = ('так', 'ну', 'а', 'вот', 'итак', 'слушай', 'слушайте', 'скажи', 'скажите', 'подскажи',
+            'подскажите', 'пожалуйста', 'ладно', 'хорошо', 'окей', 'ок', 'эм', 'э', 'и', 'но', 'это')
+_TAIL = ('на английском это', 'на английском')
 
 # U255: the mode command is the WHOLE utterance after case/space/trailing-punctuation
 # normalization - words inside a longer реплика never toggle the mode.
@@ -25,13 +28,26 @@ def command(text):
 
 
 def normalize(text):
-    """casefold, ё->е, no punctuation, one space between words, no question prefix."""
+    """casefold, ё->е, no punctuation, one space between words, no leading fillers, no question prefix, no trailing fillers, no «на английском» tail."""
     folded = re.sub(r'[^\w\s]|_', ' ', str(text or '').casefold().replace('ё', 'е').replace('-', ' '))
     folded = ' '.join(folded.split())
+    words = folded.split()
+    while words and words[0] in _FILLERS:
+        words.pop(0)
+    folded = ' '.join(words)
     for prefix in _PREFIXES:
         if folded.startswith(prefix + ' '):
-            return folded[len(prefix) + 1:]
-    return folded
+            folded = folded[len(prefix) + 1:]
+            break
+    words = folded.split()
+    while words and words[-1] in _FILLERS:
+        words.pop()
+    joined = ' '.join(words)
+    for tail in _TAIL:
+        if joined.endswith(' ' + tail):
+            joined = joined[:-(len(tail) + 1)].rstrip()
+            break
+    return joined
 
 
 def load(path):
@@ -75,6 +91,8 @@ def answer(bank, text):
         return value
     words = set(said.split())
     found = {en for ru, en in bank.items() if words and words <= set(ru.split())}
+    if not found:
+        found = {en for ru, en in bank.items() if ru and set(ru.split()) <= words}
     if len(found) == 1:
         return found.pop()
     if len(found) > 1:
