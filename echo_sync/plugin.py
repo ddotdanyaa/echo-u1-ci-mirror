@@ -87,6 +87,9 @@ class EchoPlugin:
         except Exception:
             logger.warning('Echo turn failed locally; refusing provider fall-through')
             return raw_response(SILENT, model)
+        finally:
+            with self._lock:
+                self._texts.pop((session_id, turn_id), None)
 
 
 def register(ctx):
