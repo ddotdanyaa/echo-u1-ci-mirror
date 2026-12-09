@@ -732,14 +732,20 @@ class KindMixin:
 
     def _english_practice(self, c):
         """U249/U250: the English practice mode (bank from ``english_practice_file``): «тренировка английского» turns it on, «…завершена» off; while on a
-        Russian word or phrase is answered from the bank, or with «в банке нет» (the model is not asked). True when the turn was spoken for."""
+        Russian word or phrase is answered from the bank; a single unknown word gets the hint «Как по-английски …?»; an ordinary question goes the usual route. True when the turn was spoken for."""
         said = english_practice.normalize(c.text)
         if 'тренировка английского' in said:
             ended = any(stem in said for stem in ('заверш', 'законч', 'стоп'))
             self.english_on = not ended
             c.local = 'Тренировка английского завершена' if ended else 'Тренировка английского: говорите слово по-русски'
         elif getattr(self, 'english_on', False):
-            c.local = english_practice.answer(self.english_bank, c.text) or 'в банке нет'
+            ans = english_practice.answer(self.english_bank, c.text)
+            if ans:
+                c.local = ans
+            elif len(said.split()) == 1:
+                c.local = f'Как по-английски {said}?'
+            else:
+                return False
         else:
             return False
         c.decision = Decision(QUESTION, 'english', c.text, None)
