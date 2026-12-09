@@ -1,20 +1,22 @@
 {
- "card_id": "ROW-E73.1.v5",
- "source_row": "E73.1",
- "title": "E73.1: строка по готовому охранному тесту test_v_E73_1.py",
- "description": "Строка E73.1 целиком.\nИсточник: `BACKLOG_ECHO.md:1295`. ID: E73.1. Приоритет: P2. Порядок: 28.\n\nФормулировка: question_part — правило формы. «Нынешний закон о бухучёте, какой год принятия» читается как «какой год принятия», маршрут уходит в память; история теперь хранит часть, а не реплику, и follow-up видит меньше\nOrigin: h7-report «NOT done»\nПриоритет: причина: P2: другой ответ на вопрос с предисловием\nСостояние: [открыто — сверка 06.12 13:26:10: код] Открыто (06.12): добавить пару с предисловием-сутью и реплей follow-up через ControlledMedia (контекст не потерян) — улучшение · действует\nЗависит: E73\nAcceptance: таблица пар с предисловием-сутью; реплей follow-up: контекст не потерян\nСледующее действие: одна строка реплея A1-Р в 9р, правка за выпуском\nEvidence: h7-report (док.) · [sync17.11] внесено, ждёт облачного прогона: w6/Q (4060a2f9; в w6-int1: 2997985a, ffda9fc4 «classifier reads Part.subject»; тег w6-int3-248d9c78); тесты tests/test_q_subject.py, tests/verify/question/test_v_E73_1.py; CRITIC_int1: составной вопрос не покрыт (низкий приоритет, в бэклог); r6/Q.md, r6/CRITIC_int1.md, r6/INT1.md",
- "details": "Тест строки - готовый tests/verify/question/test_v_E73_1.py (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
- "testStrategy": "pytest tests/verify/question/test_v_E73_1.py - все тесты файла зелёные, пропусков 0",
- "affected_tests": [
-  "tests/verify/question/test_v_E73_1.py"
- ],
- "priority": "low",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 50,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-E73.1.v5",
+  "source_row": "E73.1",
+  "title": "E73.1: строка по готовому охранному тесту test_v_E73_1.py",
+  "description": "Строка E73.1 целиком.\nИсточник: `BACKLOG_ECHO.md:1295`. ID: E73.1. Приоритет: P2. Порядок: 28.\n\nФормулировка: question_part — правило формы. «Нынешний закон о бухучёте, какой год принятия» читается как «какой год принятия», маршрут уходит в память; история теперь хранит часть, а не реплику, и follow-up видит меньше\nOrigin: h7-report «NOT done»\nПриоритет: причина: P2: другой ответ на вопрос с предисловием\nСостояние: [открыто — сверка 06.12 13:26:10: код] Открыто (06.12): добавить пару с предисловием-сутью и реплей follow-up через ControlledMedia (контекст не потерян) — улучшение · действует\nЗависит: E73\nAcceptance: таблица пар с предисловием-сутью; реплей follow-up: контекст не потерян\nСледующее действие: одна строка реплея A1-Р в 9р, правка за выпуском\nEvidence: h7-report (док.) · [sync17.11] внесено, ждёт облачного прогона: w6/Q (4060a2f9; в w6-int1: 2997985a, ffda9fc4 «classifier reads Part.subject»; тег w6-int3-248d9c78); тесты tests/test_q_subject.py, tests/verify/question/test_v_E73_1.py; CRITIC_int1: составной вопрос не покрыт (низкий приоритет, в бэклог); r6/Q.md, r6/CRITIC_int1.md, r6/INT1.md",
+  "details": "Тест строки - готовый tests/verify/question/test_v_E73_1.py (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+  "testStrategy": "pytest tests/verify/question/test_v_E73_1.py - все тесты файла зелёные, пропусков 0",
+  "affected_tests": [
+    "tests/verify/question/test_v_E73_1.py"
+  ],
+  "priority": "low",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 50,
+  "rejected_sig": "",
+  "status": "deferred",
+  "triage": "exhausted",
+  "slots": 3
 }
