@@ -1,30 +1,32 @@
 {
- "card_id": "ROW-U258.v2",
- "source_row": "U258",
- "title": "U258: Тренировка английского: обычный вопрос идёт штатным путём, одно незнакомое слово получает подсказку «Как по-английски …?» (охранный тест test_v_U258.py)",
- "description": "Спецификация владельца п.2: «Если незнакомая реплика состоит из одного слова, подскажи формулировку «Как по-английски …?». Обычный вопрос идёт по штатному маршруту и сохраняет выбранный режим.» Сейчас любая реплика режима получает перевод или «в банке нет» («Сколько времени?» до штатного пути не доходит).\nПриёмка: tests/verify/answer/test_v_U258.py зелёный целиком.",
- "details": "Тест строки - готовый tests/verify/answer/test_v_U258.py (охранный тест через настоящий код продукта, стенд call()); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй. Тесты U248..U252 и test_v_U249/U250 должны остаться зелёными. Порядок правок одного файла english_practice/cm_kind: U253 → U255 → U256 → U257 → U258 → U259; каждая карточка не должна ломать зелёные тесты соседей. Прошлая попытка (PR #951) сломала соседние тесты: tests/verify/answer/test_v_U250.py::test_english_practice_phrase_lookup_and_honest_empty - AssertionError: U250: expected \"в банке нет\" in ['Как по-английски фузз?']. Они зелёные на claude/one и должны остаться зелёными; правка не должна менять их поведение.",
- "testStrategy": "pytest tests/verify/answer/test_v_U258.py - все тесты файла зелёные, пропусков 0",
- "affected_tests": [
-  "tests/verify/answer/test_v_U258.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 50,
- "rejected_sig": "",
- "status": "pending",
- "patch": "queue/patches/ROW-U258.v1.patch",
- "old_tests": [
-  {
-   "path": "tests/verify/answer/test_v_U250.py",
-   "how": "test_english_practice_phrase_lookup_and_honest_empty: слово «фузз» не в банке — ожидание «в банке нет» заменить ожиданием подсказки «Как по-английски фузз?» (спецификация п.2, U258); остальные проверки файла не менять"
-  }
- ],
- "keep_green": [
-  "tests/verify/answer/test_v_U250.py::test_english_practice_phrase_lookup_and_honest_empty"
- ]
+  "card_id": "ROW-U258.v2",
+  "source_row": "U258",
+  "title": "U258: Тренировка английского: обычный вопрос идёт штатным путём, одно незнакомое слово получает подсказку «Как по-английски …?» (охранный тест test_v_U258.py)",
+  "description": "Спецификация владельца п.2: «Если незнакомая реплика состоит из одного слова, подскажи формулировку «Как по-английски …?». Обычный вопрос идёт по штатному маршруту и сохраняет выбранный режим.» Сейчас любая реплика режима получает перевод или «в банке нет» («Сколько времени?» до штатного пути не доходит).\nПриёмка: tests/verify/answer/test_v_U258.py зелёный целиком.",
+  "details": "Тест строки - готовый tests/verify/answer/test_v_U258.py (охранный тест через настоящий код продукта, стенд call()); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй. Тесты U248..U252 и test_v_U249/U250 должны остаться зелёными. Порядок правок одного файла english_practice/cm_kind: U253 → U255 → U256 → U257 → U258 → U259; каждая карточка не должна ломать зелёные тесты соседей. Прошлая попытка (PR #951) сломала соседние тесты: tests/verify/answer/test_v_U250.py::test_english_practice_phrase_lookup_and_honest_empty - AssertionError: U250: expected \"в банке нет\" in ['Как по-английски фузз?']. Они зелёные на claude/one и должны остаться зелёными; правка не должна менять их поведение. Прошлая попытка (PR #966) сломала соседние тесты: tests/verify/answer/test_v_U250.py::test_english_practice_phrase_lookup_and_honest_empty - AssertionError: U250: expected \"в банке нет\" in ['Как по-английски фузз?']. Они зелёные на claude/one и должны остаться зелёными; правка не должна менять их поведение.",
+  "testStrategy": "pytest tests/verify/answer/test_v_U258.py - все тесты файла зелёные, пропусков 0",
+  "affected_tests": [
+    "tests/verify/answer/test_v_U258.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 50,
+  "rejected_sig": "",
+  "status": "deferred",
+  "patch": "queue/patches/ROW-U258.v1.patch",
+  "old_tests": [
+    {
+      "path": "tests/verify/answer/test_v_U250.py",
+      "how": "test_english_practice_phrase_lookup_and_honest_empty: слово «фузз» не в банке — ожидание «в банке нет» заменить ожиданием подсказки «Как по-английски фузз?» (спецификация п.2, U258); остальные проверки файла не менять"
+    }
+  ],
+  "keep_green": [
+    "tests/verify/answer/test_v_U250.py::test_english_practice_phrase_lookup_and_honest_empty"
+  ],
+  "triage": "exhausted",
+  "outcome": "trunk_red_twice"
 }
