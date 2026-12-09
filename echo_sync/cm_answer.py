@@ -657,8 +657,9 @@ class AnswerMixin:
         return [{'type':'fast','op':'drop'}] if self.fast_on else []
     def _fast_routed(self,asked):
         """Would the model-knowledge route take this question: no lookup, no data that changes?"""
+        if not self.cloud_up: return False
         history=(self.state() or {}).get('history',())
-        return (self.fast_private or self.public_lookup_allowed(asked)) and not needs_verification(asked,history) and not needs_current_data(asked,history)      # G38 cut 3: «у меня» keeps a question from the public search, not from the job its final goes to
+        return (self.fast_private or self.public_search_allowed(asked)) and not needs_verification(asked,history) and not needs_current_data(asked,history)      # G38 cut 3: «у меня» keeps a question from the public search, not from the job its final goes to
     def _fast_preparable(self,asked):
         """Is this a question of at least three words that the model-knowledge route would take?"""
         return len(norm_words(asked))>=PREPARE_MIN_WORDS and self._fast_routed(asked) and not self._reference(asked)      # A8-2: the base or the code answers it
