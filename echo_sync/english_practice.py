@@ -7,16 +7,32 @@ import json
 import re
 
 _PREFIXES = ('как по английски', 'как будет', 'как сказать', 'переведи')
+# U256: the tail «на английском (это)» and the filler words around the bank entry are stripped so the entry is found.
+_TAIL = re.compile(r'\bна английском\b(?:\s+это)?\s*$', re.UNICODE)
+
+
+def _fillers():
+    try:
+        from .settings import DEFAULT_FILLERS
+        return tuple(DEFAULT_FILLERS)
+    except Exception:
+        return ('так', 'ну', 'а', 'вот', 'итак', 'слушай', 'слушайте', 'скажи', 'скажите', 'подскажи',
+                'подскажите', 'пожалуйста', 'ладно', 'хорошо', 'окей', 'ок', 'эм', 'э', 'и')
 
 
 def normalize(text):
-    """casefold, ё->е, no punctuation, one space between words, no question prefix."""
+    """casefold, ё->е, no punctuation, one space between words, no question prefix, no «на английском» tail, no filler words."""
     folded = re.sub(r'[^\w\s]|_', ' ', str(text or '').casefold().replace('ё', 'е').replace('-', ' '))
     folded = ' '.join(folded.split())
     for prefix in _PREFIXES:
         if folded.startswith(prefix + ' '):
-            return folded[len(prefix) + 1:]
-    return folded
+            folded = folded[len(prefix) + 1:]
+            break
+    folded = _TAIL.sub('', folded)
+    words = folded.split()
+    fillers = _fillers()
+    kept = [w for w in words if w not in fillers]
+    return ' '.join(kept)
 
 
 def load(path):
@@ -38,11 +54,28 @@ def load(path):
         return None
 
 
+def _tail(text):
+    return re.sub(r'\bна английском\b(?:\s+это)?\s*$', '', text, flags=re.UNICODE)
+
+
+def _clean(said, bank):
+    """U256: drop the «на английском (это)» tail and every word that is not part of a bank entry (fillers and other noise around the entry)."""
+    said = _tail(said)
+    if not bank:
+        return said
+    entry_words = set()
+    for ru in bank:
+        entry_words.update(ru.split())
+    words = said.split()
+    kept = [w for w in words if w in entry_words]
+    return ' '.join(kept) if kept else said
+
+
 def answer(bank, text):
     """The English form of a spoken Russian word or phrase: the exact entry, else the only entry holding all the spoken words; or None."""
     if not bank:
         return None
-    said = normalize(text)
+    said = _clean(normalize(text), bank)
     if said in bank:
         return bank[said]
     words = set(said.split())
