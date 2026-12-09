@@ -1,0 +1,6 @@
+{
+ "row": "U249",
+ "reason": "not_assert",
+ "attempts": 3,
+ "detail": " Activate mode\n            user_turn(rig, 'u1', 'тренировка английского')\n            rig.pump(1.0)\n    \n            # 2. Test translation of a valid word\n            user_turn(rig, 'u1', 'зарплата')\n            rig.pump(1.0)\n>           assert heard(rig, 'Salary'), 'Expected \"Salary\" as translation for \"зарплата\" in training mode'\nE           AssertionError: Expected \"Salary\" as translation for \"зарплата\" in training mode\nE           assert False\nE            +  where False = heard(<test_h3_tempo.Rig object at 0x7094e99924b0>, 'Salary')\n\ntests/verify/question/test_v_U249.py:50: AssertionError"
+}
