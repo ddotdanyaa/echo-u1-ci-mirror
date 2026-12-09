@@ -13,8 +13,11 @@ import re
 import time
 from pathlib import Path
 
+from . import ru_numbers
 from .fast_text import _atoms, _words, same_question
 from .generator import needs_current_data, needs_verification
+from .ru_alignment import _ORDINALS
+from .textutil import STOPWORDS
 
 TTL_S = 30 * 86400
 MAX_ENTRIES = 500
@@ -23,6 +26,72 @@ MAX_QUESTION = 300
 MAX_ANSWER = 1200
 MAX_HEARD_WORDS = 40
 _REFERRING = re.compile(r'\b(?:это|этот|эта|эти|он|она|они|его|ее|её|их|там|выше|предыдущ\w*|данн\w*|тот|та|те)\b|^(?:а|и|ну)\s+(?:почему|как|что|сколько)\b', re.I)
+
+
+# -- U254: the owner asks in his own words ---------------------------------------------------------------------------------
+# The strict path above (``same_question``) takes the words of the pair. This one is its fallback for a question that holds a SUBJECT (a name, a number by value, a year) and finds the pair by meaning:
+# the subject must be exactly the pair's (names by pymorphy3 lemma, «Пётр 2» = «Петра II» = «Пётр Второй» by value, «Александр Третий» is never «Александр Второй»), and the rest of the words (what is asked) must be the
+# same words by lemma, near-equal by RapidFuzz. A year asked inside a range the bank holds («кто правил в 1812 году») is answered from the ranges of the bank's own pairs («кто правил с 1801 по 1825»): its ruler,
+# or both at a year of change. Nothing is answered when the subject is unknown, ambiguous or only partly said.
+_NEAR = 85                                                    # RapidFuzz ratio of two lemmas that are one word (an ending, a slip of the ear)
+_TOKEN = re.compile(r'\d+|[a-zа-яё]+')
+_SUFFIX = re.compile(r'(\d+)-(?:й|я|е|го|му|ой|ом|ый|ого|х|м)(?![a-zа-яё])')
+_NEUTRAL = frozenset('год когда какой назвать сказать подсказать пожалуйста быть ли хотеть мочь знать узнать нужно'.split())      # said around any question: they tell no question from another
+# What the sources say in other words: the lemmas of one meaning (a lemma is looked up among all the readings pymorphy3 gives a word: «правил» is also the plural of «правило»).
+_SAME = {'REIGN': 'править правление царствовать царствование царь император государь правитель царица императрица', 'LIFE': 'жить жизнь'}
+_CONCEPT = {lemma: key for key, lemmas in _SAME.items() for lemma in lemmas.split()}
+_MORPH = None
+
+
+def _readings(word):
+    """The lemmas pymorphy3 reads in ``word`` (the likely first) with a flag for a name or a place."""
+    global _MORPH
+    if _MORPH is None:
+        import pymorphy3
+        _MORPH = pymorphy3.MorphAnalyzer()
+    parsed = _MORPH.parse(word)
+    lemmas = [p.normal_form.replace('ё', 'е') for p in parsed if p.score >= 0.005] or [word]
+    first = parsed[0].tag if parsed else None
+    kind = 'name' if first is not None and ({'Name', 'Surn', 'Patr'} & set(first.grammemes)) else 'place' if first is not None and 'Geox' in first.grammemes else None
+    return lemmas, kind
+
+
+def _terms(text):
+    """``(names, ordinals, years, words)`` of a question: name lemmas, ordinals by value (a figure, a Roman numeral, a word), four-digit years, and the other meaningful words (concept or lemma)."""
+    names, ordinals, years, words, places = set(), set(), [], set(), set()
+    for raw in _TOKEN.findall(_SUFFIX.sub(r'\1', str(text or '').casefold().replace('ё', 'е'))):
+        if raw.isdigit():
+            number = int(raw)
+            if 1000 <= number <= 2999:
+                years.append(number)
+            elif 1 <= number <= 39:
+                ordinals.add(number)
+            else:
+                words.add('#' + raw)
+        elif raw.isascii() and ru_numbers.roman_value(raw) is not None:
+            ordinals.add(ru_numbers.roman_value(raw))
+        else:
+            lemmas, kind = _readings(raw)
+            if lemmas[0] in _ORDINALS:
+                ordinals.add(_ORDINALS[lemmas[0]])
+            elif kind == 'name':
+                names.add(lemmas[0])
+            elif kind == 'place':
+                places.add(lemmas[0])
+            elif not (set(lemmas) & STOPWORDS or lemmas[0] in _NEUTRAL):
+                words.add(next((_CONCEPT[lemma] for lemma in lemmas if lemma in _CONCEPT), lemmas[0]))
+    return frozenset(names), frozenset(ordinals), tuple(years), frozenset(words), frozenset(places)
+
+
+def _same_words(heard, asked):
+    """Are the words of the two questions the same words, each one near-equal (by RapidFuzz) to one of the other side's?"""
+    from rapidfuzz import fuzz
+    near = lambda one, other: one == other or (not one.isupper() and not other.isupper() and fuzz.ratio(one, other) >= _NEAR)      # noqa: E731
+    return bool(heard) and all(any(near(h, a) for a in asked) for h in heard) and all(any(near(h, a) for h in heard) for a in asked)
+
+
+def _who(names):
+    return ' и '.join(name.rstrip('.') for name in names) + '.'
 
 
 def _clean(value, limit):
@@ -107,6 +176,7 @@ class PreparedAnswers:
         self._prepared = []          # (question, answer)
         self._cached = []            # dicts: q, a, t, h
         self._index = None
+        self._facts = None
         try:
             for q, a in pairs:
                 kept = _stable(q, a)
@@ -157,6 +227,7 @@ class PreparedAnswers:
             self._cached.append({'q': q, 'a': a, 't': self.clock(), 'h': _digest(q, a)})
             del self._cached[:-self.max_entries]
             self._index = None
+            self._facts = None
             self._write_cache()
             return True
         except Exception:            # noqa: BLE001
@@ -194,4 +265,36 @@ class PreparedAnswers:
             answers = found.get(prepared)
             if answers:
                 return next(iter(answers)) if len(answers) == 1 else None
-        return None
+        return self._by_meaning(text)
+
+    # -- U254: by meaning ----------------------------------------------------------------------------------------------------
+
+    def _meaning(self):
+        """Per pair: its subject and asked words; the ranges of the bank (a question with two years answered by a name): ``(first, last, name, words, places)``."""
+        if self._facts is None:
+            pairs, ranges = [], []
+            for question, answer in self._prepared + [(row['q'], row['a']) for row in self._cached]:
+                names, ordinals, years, words, places = _terms(question)
+                pairs.append((names, ordinals, years, words, answer))
+                if len(years) == 2 and years[0] < years[1] and not names and not re.search(r'\d', answer):
+                    ranges.append((years[0], years[1], answer, words, places))
+            self._facts = (pairs, sorted(ranges))
+        return self._facts
+
+    def _by_meaning(self, text):
+        names, ordinals, years, words, places = _terms(text)
+        pairs, ranges = self._meaning()
+        if names and not years:
+            found = {answer for bank_names, bank_ordinals, bank_years, bank_words, answer in pairs
+                     if bank_names and not bank_years and ordinals == bank_ordinals and names <= bank_names and _same_words(words, bank_words)}
+            subjects = {(bank_names, bank_ordinals) for bank_names, bank_ordinals, bank_years, bank_words, answer in pairs
+                        if bank_names and not bank_years and ordinals == bank_ordinals and names <= bank_names}
+            return next(iter(found)) if len(found) == 1 and len(subjects) == 1 else None
+        if names or ordinals or not years or len(years) > 2:
+            return None
+        rows = [row for row in ranges if _same_words(words, row[3]) and places <= row[4]]
+        if len(years) == 2:
+            hit = [row[2] for row in rows if (row[0], row[1]) == years]
+            return hit[0] if len(hit) == 1 else None
+        hit = [row for row in rows if row[0] <= years[0] <= row[1]]
+        return _who([row[2] for row in hit]) if 0 < len(hit) <= 2 else None
