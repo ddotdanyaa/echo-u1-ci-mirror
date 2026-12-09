@@ -163,6 +163,18 @@ diff_gate_check() {
   return 0
 }
 
+# fac-205 (круг 4: E7-36.v8 - 222 id повтор 126 с последовательно; U94.6.v9 - 2856 id, повтор rc=4 без итога, всё красное): повтор новых красных идёт параллельно (xdist, как первый прогон);
+# rc=4 (pytest не принял список id) - повтор по файлам этих id, в итог берутся только исходные id. 0 - итог pytest есть и $W/new.ids пересчитан, иначе 1 (список прежний)
+repeat_new() {
+  timeout 600 "${PYT[@]}" -n auto --dist worksteal @"$W/new.ids" > "$W/new1.txt" 2>&1; local r=$?
+  if [ $r -eq 4 ]; then cut -d: -f1 "$W/new.ids" | LC_ALL=C sort -u > "$W/new.files"
+    mapfile -t _nf < "$W/new.files"; timeout 600 "${PYT[@]}" -n auto --dist worksteal "${_nf[@]}" > "$W/new1.txt" 2>&1; r=$?
+    ids_of "$W/new1.txt" | LC_ALL=C comm -12 - <(LC_ALL=C sort -u "$W/new.ids") > "$W/new1.ids"
+  else ids_of "$W/new1.txt" > "$W/new1.ids"; fi
+  if [ $r -ne 124 ] && grep -qE '[0-9]+ (passed|failed|error)' "$W/new1.txt"; then cp "$W/new1.ids" "$W/new.ids"; return 0; fi
+  return 1
+}
+
 # правка не должна ломать быстрые тесты: новые красные = упавшие после правки и зелёные на базе; повтор после правки
 # отсеивает нестабильные; исправление - один круг того же Aider со штатным --auto-test по этим тестам.
 # Предел задания 80 мин (timeout-minutes воркера): детектор - до 50 мин, круг исправления - до 65 мин, позже отказ карточки без PR.
@@ -189,11 +201,10 @@ fast_check() {
     LC_ALL=C comm -23 "$W/fast1.txt.ids" <(ids_of "$W/fast0.txt") > "$W/new.ids"
   fi
   if [ -s "$W/new.ids" ]; then
-    timeout 300 "${PYT[@]}" @"$W/new.ids" > "$W/new1.txt" 2>&1; r1=$?; tidy "$st0"
+    repeat_new; r1=$?; tidy "$st0"
     # повтор оборван (timeout 124) или без итога pytest - упавшие остаются новыми красными. 08.12: U230 (PR 486) - 2 новых красных,
     # повтор шёл 300 с, timeout стёр итог, пустой список дал «новых красных нет», PR уронил tests/test_h7.py в пачке Trunk
-    if [ $r1 -ne 124 ] && grep -qE '[0-9]+ (passed|failed|error)' "$W/new1.txt"; then ids_of "$W/new1.txt" > "$W/new.ids"
-    else echo "быстрые тесты: повтор новых красных без итога pytest (rc=$r1) - они считаются красными"; fi
+    [ $r1 -eq 0 ] || echo "быстрые тесты: повтор новых красных без итога pytest - они считаются красными"
   fi
   [ -s "$W/new.ids" ] || { echo "быстрые тесты: новых красных нет"; return 0; }
   n=$(wc -l < "$W/new.ids"); echo "card:breaks_fast_tests $n"; head -n 20 "$W/new.ids"

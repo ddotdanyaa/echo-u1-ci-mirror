@@ -11,9 +11,12 @@
 mswea_gate() {
   [ -f "$W/old_tests.lst" ] || : > "$W/old_tests.lst"
   if ! grep -qs 'Tokens:' "$W/aider_all.log"; then echo "sig=mswea_skip:no_model_reply (Aider не получил ни одного ответа модели: квота/прокси/сеть/таймаут запроса)"; return 1; fi
-  # код продукта - к базе (правки Aider красные); тесты, помощники и охранные тесты остаются
-  git diff --name-only | grep -vE '^(tests/|conftest\.py)' | xargs -r git checkout -q --
-  git ls-files --others --exclude-standard | grep -vE '^tests/' | xargs -r rm -f --
+  # код продукта - к базе (правки Aider красные); тесты, помощники и охранные тесты остаются.
+  # fac-205: ступень после ворот (MSWEA_KEEP_TREE=1) стартует от дерева coder - тест карточки у него зелёный, надо исправить регрессию, а не писать всё заново
+  if [ -z "${MSWEA_KEEP_TREE:-}" ]; then
+    git diff --name-only | grep -vE '^(tests/|conftest\.py)' | xargs -r git checkout -q --
+    git ls-files --others --exclude-standard | grep -vE '^tests/' | xargs -r rm -f --
+  fi
   python -m pytest -x -q -p no:cacheprovider "${TF[@]}" > "$W/ms_full.txt" 2>&1; local prc=$?
   tail -n 30 "$W/ms_full.txt" > "$W/ms_fail.txt"
   if [ $prc -eq 0 ]; then echo "sig=mswea_skip:base_green (тест карточки на базе зелёный)"; return 1; fi
@@ -31,6 +34,7 @@ mswea_code() {
   echo "mswea: Aider не сделал тест зелёным (rc=$rc), тест красный по существу - запасной агент mini-swe-agent, срок $mt c"
   { echo "В репозитории $(pwd) (рабочая папка, все команды запускай из неё, cd не нужен) красный тест: python -m pytest -x -q ${TF[*]}"
     echo "Задача: правкой кода продукта только в echo_sync/ и tools/ (новый модуль - тоже туда; файлы в корне репозитория и в других папках ворота отклонят) исправь поведение, которое проверяет этот тест, так, чтобы он стал зелёным."
+    [ -n "${MSWEA_KEEP_TREE:-}" ] && echo "В рабочем дереве уже лежит правка прошлой ступени: тест карточки с ней зелёный, но она ломает другие тесты из списка. Не откатывай её целиком: исправь поломку (git diff покажет правку), тест карточки должен остаться зелёным."
     echo "Правка должна исправлять причину падения по смыслу теста (прочти его докстринг), а не подгонять код под формальный признак теста."
     echo "Тесты, conftest.py и всё в tests/ не трогай и не создавай. Не запускай весь набор тестов, только этот тест. Резервных копий файлов (.bak) не создавай."
     echo; echo "Падение теста сейчас (последние 30 строк pytest -x -q):"; cat "$W/ms_fail.txt"
@@ -55,6 +59,8 @@ mswea_code() {
 # Ступень после проваленных ворот (вызов из шага 1 исполнителя): Aider сделал тест карточки зелёным, но правка ломает сбор, быстрые
 # соседние тесты или keep_green - предметный отказ, следующая ступень каскада mini-swe-agent от базы: тест карточки и сломанные
 # соседи зелёные. 07.12, пачка 20: первые 4 провала - breaks_* после зелёного теста карточки, mini не звался (ждал только красный тест).
+# fac-205 (круг 4, ROW-U94.6.v9: 2856 id в задании mini, LimitsExceeded): в задание идёт не больше 30 id сломанных тестов
+mswea_cap_ids() { [ "$(wc -l < "$1")" -gt 30 ] && { head -n 30 "$1" > "$1.cap"; mv "$1.cap" "$1"; }; return 0; }
 mswea_after_gates() {
   { [ -s "$W/new.ids" ] && cat "$W/new.ids"
     python3 -I -c 'import json,sys;v=json.load(open(sys.argv[1])).get("keep_green") or [];print(chr(10).join(v if isinstance(v,list) else [v]))' "$W/meta.json" 2>/dev/null
@@ -62,9 +68,10 @@ mswea_after_gates() {
     # 08.12, разбор 123 ночных провалов: в 55 тест карточки был зелёным, правку отбили ворота, а mini не запускался - сюда попадал
     # базовый tests/test_c24_ext_why.py (FileNotFoundError при сборе на claude/one), и mswea_gate видел «тест не запускается»
     grep -E '^ERROR [^ :]+\.py' "$W/col1.txt" 2>/dev/null | awk '{print $2}' | sed 's/::.*//' | grep -vxFf <(grep -E '^ERROR [^ :]+\.py' "$W/col0.txt" 2>/dev/null | awk '{print $2}' | sed 's/::.*//' | grep . || echo '^$') | { [ -s "$W/col0.txt" ] && cat || :; }; } | sed 's/\[.*$//' | grep . | LC_ALL=C sort -u | head -n 40 > "$W/broken.ids"   # без параметров: в id бывают пробелы
-  echo "ворота: сломано $(grep -c . "$W/broken.ids") тестов - ступень mini-swe-agent"
+  echo "ворота: сломано $(grep -c . "$W/broken.ids") тестов - ступень mini-swe-agent (от дерева coder, в задании не больше 30 id)"
+  mswea_cap_ids "$W/broken.ids"; export MSWEA_KEEP_TREE=1
   local TF0=("${TF[@]}") BR; mapfile -t BR < "$W/broken.ids"; mapfile -t TF < <(printf '%s\n' "${TF0[@]}" "${BR[@]}" | grep . | awk '!s[$0]++')
-  mswea_code
+  mswea_code; unset MSWEA_KEEP_TREE
   TF=("${TF0[@]}")
   [ $rc -eq 0 ] || return 0
   col_run "$W/col1.txt"; E1=$(grep -cE '^ERROR [^ :]+\.py' "$W/col1.txt"); [ "$E1" -gt "${E0:-0}" ] && { echo "card:breaks_collection_after_mswea"; rc=9; }
