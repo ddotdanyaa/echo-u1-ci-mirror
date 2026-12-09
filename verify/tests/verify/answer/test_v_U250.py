@@ -4,6 +4,8 @@ Acceptance: тест через ControlledMedia в режиме: «больша�
 """
 import json
 
+import pytest
+
 import helpers_s6_state as S
 from answer_kit import call
 
@@ -20,6 +22,17 @@ BANK = {
 }
 
 
+def _with_bank(rig, path):
+    """The stand call() does not run the host: the bank goes on the controller as the host puts it (controlled_host.py, next to
+    prepared_answers_file at :340-342, from the profile key english_practice_file)."""
+    try:
+        from echo_sync import english_practice
+    except ImportError:
+        pytest.fail('U249: no module echo_sync/english_practice.py with load(path) -> the bank of the English practice mode')
+    rig.c.english_bank = english_practice.load(str(path))
+    return rig
+
+
 def _feed(rig, uid, text):
     rig.w.feed(S.turn_created(uid, 'user', text.split()[0]))
     rig.w.feed(S.turn_done(uid, 'user', text))
@@ -30,7 +43,7 @@ def test_english_practice_phrase_lookup_and_honest_empty(call, tmp_path):
     bank_file = tmp_path / 'practice.json'
     bank_file.write_text(json.dumps(BANK), encoding='utf-8')
 
-    rig = call(english_practice_file=str(bank_file))
+    rig = _with_bank(call(), bank_file)
 
     # Turn the mode on
     _feed(rig, 'u1', 'тренировка английского')
