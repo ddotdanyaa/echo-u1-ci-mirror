@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import re
+from . import lang_hint
 
 _PREFIXES = ('как по английски', 'как будет', 'как сказать', 'переведи')
 
@@ -20,17 +21,18 @@ def normalize(text):
 
 
 def load(path):
-    """The bank {normalized ru: en}; None when the file is missing or broken (the call goes on without the mode)."""
+    """The bank with 'ru' and 'en' mappings; None when the file is missing or broken (the call goes on without the mode)."""
     try:
         with open(path, encoding='utf-8') as handle:
             data = json.load(handle)
         section = data['english']
-        bank = {}
+        bank = {'ru': {}, 'en': {}}
         for kind in ('words', 'sentences'):
             for entry in section.get(kind) or []:
                 ru, en = entry.get('ru'), entry.get('en')
                 if ru and en:
-                    bank.setdefault(normalize(ru), en)
+                    bank['ru'].setdefault(normalize(ru), en)
+                    bank['en'].setdefault(normalize(en), ru)
         return bank
     except Exception:
         import logging
@@ -39,12 +41,27 @@ def load(path):
 
 
 def answer(bank, text):
-    """The English form of a spoken Russian word or phrase: the exact entry, else the only entry holding all the spoken words; or None."""
+    """The translated form of a spoken word or phrase: the exact entry, else the only entry holding all the spoken words; or None."""
     if not bank:
         return None
+    lang = lang_hint.lang_hint(text)
+    is_en = (lang == 'en' or (lang == 'none' and bool(re.search(r'[A-Za-z]', str(text)))))
+    sub_bank = bank.get('en' if is_en else 'ru', {})
+    if not sub_bank:
+        if isinstance(bank, dict) and 'ru' not in bank:
+            sub_bank = bank
+            is_en = False
+        else:
+            return None
+
     said = normalize(text)
-    if said in bank:
-        return bank[said]
+    if said in sub_bank:
+        return sub_bank[said]
     words = set(said.split())
-    found = {en for ru, en in bank.items() if words and words <= set(ru.split())}
+    if not words:
+        return None
+    if is_en:
+        found = {ru for en_key, ru in sub_bank.items() if words <= set(en_key.split())}
+    else:
+        found = {en for ru_key, en in sub_bank.items() if words <= set(ru_key.split())}
     return found.pop() if len(found) == 1 else None
