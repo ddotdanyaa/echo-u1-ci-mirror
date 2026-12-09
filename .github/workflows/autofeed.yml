@@ -58,7 +58,7 @@ jobs:
           echo "исполнителей в пути: $busy; ожидающих работ по stats: ${pend:-нет поля}"
           [ -n "$pend" ] || { echo "в stats нет числа ожидающих работ - подача не решается вслепую"; exit 0; }
           # fac-185 (пробы 08.12 ~20:00 UTC): GigaChat держит ~10 запросов/мин на машину и 20-25 на ключ на все машины; LiteLLM даёт машине rpm 3 на ключ (09.12, проба 48184100369: 9/мин с машины 5 мин без своих 429),
-          # поэтому машин с моделью (исполнители + писатель тестов + R&D) не больше model_machines (.github/ghaw/model_machines на main; 9 x 3 = 27 на ключ)
+          # поэтому машин с моделью (исполнители + писатель тестов + R&D) не больше model_machines (.github/ghaw/model_machines на main; 13 x 2 = 26 на ключ)
           MM=$(gh api -H "Accept: application/vnd.github.raw" "repos/$GH_REPO/contents/.github/ghaw/model_machines?ref=main" 2>/dev/null | tr -d '[:space:]'); case "$MM" in ''|*[!0-9]*|0) MM=20;; esac
           twb=0; for s in queued in_progress; do twb=$((twb + $(cnt ghaw-testwriter.lock.yml $s))); done
           free=$((MM - busy - twb)); [ $free -lt 0 ] && free=0
