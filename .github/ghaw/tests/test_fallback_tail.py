@@ -65,6 +65,7 @@ def test_tail_group_exists_and_chains_bounded():
 
 
 def _mock_router(**over):
+    os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")   # без сети: таблица цен из пакета, а не с raw.githubusercontent.com
     litellm = pytest.importorskip("litellm")
     models = []
     for g, p in DEPS:
@@ -144,3 +145,10 @@ def test_results_json_failed_card_has_trail_but_no_winner(tmp_path):
     r = _run_results(tmp_path, "failed", "coder timeout\nstrong skip\nmini red\nfinal failed\n")
     assert r["stages"] == ["coder:timeout", "strong:skip", "mini:red", "final:failed"]
     assert r["won_by"] == ""
+
+
+@pytest.mark.parametrize("group", ["openrouter-free", "cohere"])
+def test_daily_tail_groups_do_not_wait_for_minute_window(group):
+    # хвост до coder: у групп с суточным пределом (около 50 и 30 запросов) ожидание окна минуты (6 x retry_after 10 с) ничего не вернёт -
+    # без нулевых повторов запрос стоял бы 60 с на каждом из них до того, как дойдёт до GigaChat (проба fallbacks на моках, 09.12)
+    assert RS["model_group_retry_policy"][group]["RateLimitErrorRetries"] == 0

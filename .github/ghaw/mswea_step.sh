@@ -27,7 +27,7 @@ mswea_code() {
   # дошли до 2100 с при 69-136 вызовах и не стали зелёными. 40 шагов = 28 x 1,4 запаса; 900 с держит и 13-минутный успех (8 мин его обрезали бы).
   local mt=$(( 3300 - SECONDS )); [ $mt -gt 900 ] && mt=900
   [ $mt -ge 300 ] || { echo "mswea: нет времени ($mt c) - пропуск"; return 0; }
-  mswea_gate || return 0
+  mswea_gate || { declare -F stage_mark >/dev/null && stage_mark mini skip; return 0; }   # fac-197
   echo "mswea: Aider не сделал тест зелёным (rc=$rc), тест красный по существу - запасной агент mini-swe-agent, срок $mt c"
   { echo "В репозитории $(pwd) (рабочая папка, все команды запускай из неё, cd не нужен) красный тест: python -m pytest -x -q ${TF[*]}"
     echo "Задача: правкой кода продукта только в echo_sync/ и tools/ (новый модуль - тоже туда; файлы в корне репозитория и в других папках ворота отклонят) исправь поведение, которое проверяет этот тест, так, чтобы он стал зелёным."
@@ -49,6 +49,7 @@ mswea_code() {
   git diff --name-only | grep -E '^(tests/|conftest\.py)' | grep -vxFf "$W/old_tests.lst" | xargs -r git checkout -q --   # старые тесты карточки (old_tests) правит Aider - не откатывать
   find . -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null
   python -m pytest -x -q -p no:cacheprovider "${TF[@]}" > "$W/after.txt" 2>&1; rc=$?; tail -n 15 "$W/after.txt"
+  declare -F stage_mark >/dev/null && stage_mark mini "$([ $rc -eq 0 ] && echo green || echo red)"   # fac-197
 }
 
 # Ступень после проваленных ворот (вызов из шага 1 исполнителя): Aider сделал тест карточки зелёным, но правка ломает сбор, быстрые
