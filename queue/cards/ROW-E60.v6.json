@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E60.v6",
+ "source_row": "E60",
+ "title": "E60: строка по готовому охранному тесту test_v_E60.py",
+ "description": "Строка E60 целиком.\nИсточник: `BACKLOG_ECHO.md:1200`. ID: E60. Приоритет: P2. Порядок: 14.\n\nФормулировка: Job на тексте уха без формы вопроса; словарь уха из материала и базы; текст уха на ранней тишине 120–150 мс\nOrigin: A08 С2, С6, С7\nПриоритет: причина: P2\nСостояние: [открыто — сверка 06.12 19:20: работа] в итоге replay14 нет доли принятых заделов и CPU уха (metrics_open — другое); нужны счётчики ear_prefetch в summary и getrusage в run_one.py; rows_0612/E60.md — [открыто — сверка 06.12 13:26:10: работа] открыто: замерить долю принятых заделов и CPU на записанных звонках в облаке — улучшение · реализовано за prepare_wide: H7 п.4 d25f928 (С2), отчёт 16:40; С6, С7 после, ear-early в облаке, за выпуском\nЗависит: E57\nAcceptance: доля принятых заделов; CPU\nСледующее действие: Sonnet\nEvidence: A08 (пред.) · [sync17.11] внесено, ждёт облачного прогона: уже в базе d593f6f8 (w5/EA 40a5016a), tests/test_ea_ear_base.py (настоящие ControlledMedia и ухо, for_call); CRITIC_EA: принять как «в базе»; второй читатель context.md (ear_shadow.BaseTerms и controlled_host:366) передан H; r5/EA.md, r6/EA.md",
+ "details": "Тест строки - готовый tests/verify/answer/test_v_E60.py (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+ "testStrategy": "pytest tests/verify/answer/test_v_E60.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/answer/test_v_E60.py"
+ ],
+ "priority": "low",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 50,
+ "rejected_sig": "",
+ "status": "ready"
+}
