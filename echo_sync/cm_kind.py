@@ -732,7 +732,7 @@ class KindMixin:
 
     def _english_practice(self, c):
         """U249/U250: the English practice mode (bank from ``english_practice_file``): «тренировка английского» turns it on, «…завершена» off; while on a
-        Russian word or phrase is answered from the bank one unknown word gets the hint «Как по-английски …?»; an ordinary question goes the usual way and the mode stays. True when the turn was spoken for.
+        Russian word or phrase is answered from the bank (an English one, its Russian form); one unknown word gets the hint «Как по-английски …?»; an ordinary question goes the usual way and the mode stays. True when the turn was spoken for.
         U255: the command is the WHOLE utterance after case/space/trailing-punctuation normalization - words inside a longer реплика never toggle the mode."""
         command = english_practice.command(c.text)
         if command == 'on':
@@ -746,21 +746,28 @@ class KindMixin:
         elif getattr(self, 'english_on', False):
             held = getattr(self, 'english_held', None)
             joined = ' '.join(filter(None, [held, c.text])) if held else c.text
-            ans = english_practice.answer(self.english_bank, joined)
-            if ans is not None:
+            if english_practice.is_english(c.text):        # U260: an English word or phrase gets its Russian form from the same bank, else the usual route (the mode stays)
                 self.english_held = None
-                c.local = ans
-            elif english_practice.prefix(self.english_bank, joined):
-                self.english_held = joined
-                c.decision = Decision(QUESTION, 'english', c.text, None)
-                c.spoke('english')
-                return True
-            else:
-                # U258: one unknown word is told how to ask for it; anything longer is an ordinary question for the usual route (the mode stays)
-                self.english_held = None
-                if len(english_practice.normalize(c.text).split()) != 1:
+                ans = english_practice.translate_back(self.english_bank, c.text)
+                if ans is None:
                     return False
-                c.local = english_practice.hint(c.text)
+                c.local = ans
+            else:
+                ans = english_practice.answer(self.english_bank, joined)
+                if ans is not None:
+                    self.english_held = None
+                    c.local = ans
+                elif english_practice.prefix(self.english_bank, joined):
+                    self.english_held = joined
+                    c.decision = Decision(QUESTION, 'english', c.text, None)
+                    c.spoke('english')
+                    return True
+                else:
+                    # U258: one unknown word is told how to ask for it; anything longer is an ordinary question for the usual route (the mode stays)
+                    self.english_held = None
+                    if len(english_practice.normalize(c.text).split()) != 1:
+                        return False
+                    c.local = english_practice.hint(c.text)
         else:
             return False
         c.decision = Decision(QUESTION, 'english', c.text, None)

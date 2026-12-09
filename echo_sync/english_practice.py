@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import re
 
+from . import lang_hint as _lang
 
 _PREFIXES = ('как по английски', 'как же будет', 'как будет', 'как сказать', 'переведи')
 
@@ -60,6 +61,32 @@ def normalize(text):
     return folded
 
 
+class Bank(dict):
+    """The bank {normalized ru: en or [en, ...]} (U260: ``back`` is the other direction, {normalized en: [ru as the owner wrote it]}, one bank for both)."""
+
+    def __init__(self):
+        super().__init__()
+        self.back = {}
+
+
+def _english_key(text):
+    return ' '.join(re.sub(r"[^a-z0-9'\s]|_", ' ', str(text or '').casefold()).split())
+
+
+def is_english(text):
+    """U260: is the utterance English: the product's own alphabet-and-words verdict (``lang_hint``), at least one Latin letter, none of the other kind (a mixed utterance is the Russian kind)."""
+    text = str(text or '')
+    return bool(re.search(r'[A-Za-z]', text)) and _lang.lang_hint(text) in ('en', 'none')
+
+
+def translate_back(bank, text):
+    """U260: the Russian form of an English word or phrase of the bank (several: a question naming them); None when the bank has none."""
+    found = bank.back.get(_english_key(text)) if bank and hasattr(bank, 'back') else None
+    if not found:
+        return None
+    return found[0] if len(found) == 1 else ' или '.join(found) + '?'
+
+
 def hint(text):
     """U258: what a single word the bank does not know is told: how to ask for it."""
     return f'Как по-английски {normalize(text)}?'
@@ -71,11 +98,14 @@ def load(path):
         with open(path, encoding='utf-8') as handle:
             data = json.load(handle)
         section = data['english']
-        bank = {}
+        bank = Bank()
         for kind in ('words', 'sentences'):
             for entry in section.get(kind) or []:
                 ru, en = entry.get('ru'), entry.get('en')
                 if ru and en:
+                    ru_forms = bank.back.setdefault(_english_key(en), [])
+                    if str(ru).strip() not in ru_forms:
+                        ru_forms.append(str(ru).strip())
                     key = normalize(ru)
                     if key in bank:
                         existing = bank[key]
