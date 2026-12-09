@@ -246,7 +246,7 @@ async def open_subscription(api,profile,helper_path,runtime,*,bridge_factory=Thr
         tried=clock()
         try:
             if not warm:await bridge.start()
-            mark('spare' if warm else 'helper')
+            mark('spare' if spare is not None else 'helper')
             await bridge.send('C',json.dumps({'input_rate':24000,'output_rate':24000,'stun':list(stun)}).encode())
             offer=await bridge.receive(20)
             if not offer or offer[0]!='O':raise RuntimeError('No media offer')
@@ -473,13 +473,13 @@ async def serve(ws,*,api,profile,home):
         return text
     spare=None
     python,environment,flags,_=selected
-    spare=_SPARES.get((str(helper_path),python))
+    spare=_SPARES.get((str(helper_path),python)); had_spare = spare is not None
     if spare is None:
         spare=_SPARES[(str(helper_path),python)]=SpareHelper(lambda:ThreadedHelperBridge(helper_path,python=python,environment=environment,flags=flags))
         if helper_path.is_file():spare.ensure_later()      # E92: the first call of the process (or after a restart) paid the helper start in ``offer_ms`` (5-11 s cold, 1.2 s with a started one): the spare was first asked for at the END of a call. Now it starts as the call arrives, beside the rest of the opening, and the open joins it (``join_spare_start``)
     async def connect():
         nonlocal bridge,reader
-        marks={};spared={'spare':spare} if spare is not None else {}
+        marks={};spared={'spare':spare} if had_spare else {}
         try:
             if profile_settings.get('open_overlap')!='on':
                 bridge=await open_subscription(api,profile,helper_path,selected,instructions=await instructions_for_call(),stun_first=stun_first,marks=marks,**spared)
