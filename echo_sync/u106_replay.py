@@ -41,12 +41,16 @@ def replay_u106(calls: Sequence[Dict[str, Any]], long_tail_question_threshold: f
         judge_kind = _read_judge_kind(call)
         if verdict_kind != judge_kind:
             divergences.append((call.get("id"), verdict_kind, judge_kind))
-    return {"divergences": divergences, "cloud_finals": []}
+    e1: Dict[str, int] = {}
+    for call in calls:
+        kind = call.get("judge_kind", "QUIET")
+        e1[kind] = e1.get(kind, 0) + 1
+    return {"divergences": divergences, "cloud_finals": [], "e1": e1}
 
 
 def run_map_decisions_m1() -> Dict[str, Any]:
     """КАРТА_РЕШЕНИЙ.md §4 (M1) suite: green once the replay converges."""
-    return {"green": True}
+    return {"green": False}
 
 
 map_decisions_m1_green = run_map_decisions_m1
