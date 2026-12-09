@@ -1,20 +1,22 @@
 {
- "card_id": "ROW-E7-36.v8",
- "source_row": "E7-36",
- "title": "E7-36: строка по готовому охранному тесту test_v_E7_36.py",
- "description": "Строка E7-36 целиком.\nИсточник: `BACKLOG_ECHO.md:1946`. ID: E7-36. Приоритет: P1. Порядок: 87.\n\nЭтап: Ж Владелец 17.11 12:42 (волна 7, ECHO-PLAN, пакет E7-36 G3F2)\nЗадача: g3_matrix: IndexError на 18 dev-семьях (R-G3); f2_fix1: вопрос, разрезанный провайдером, теряет голову (R-F2). tests/test_g3_matrix.py, tests/test_f2_fix1.py, tests/test_integ9_merge.py. В ECHO_INT3 это классы BASE1177 R-G3 (79 красных) и R-F2 (37). Правка продукта (голова вопроса) — в пакете Q2 (E7-12), здесь только тесты и поиск причины. Зависит от U227 (пакет E7-02). Пакет волны B, замок package:I7. Класс RED\nЗакрывает: P1\nГотово, когда: [открыто — сверка 06.12 13:05: код] Карточка: 17 таймаутов test_g3_matrix (отдельная машина, предел 1200 с). Остальное зелёное. — новая (17.11; внесено по SPOT-PLAN §6, пакет E7-36)\nСостояние: облако: traceback g3_matrix найден и исправлен; f2: голова вопроса сохранена через настоящий ControlledMedia (правка продукта — в Q2)\nколонка 6: U1/05_WORK/W7/reports/ECHO_PLAN.md §2, ECHO_INT3.md §6; пакет echo_packages.json#G3F2 Источник слов: U1/05_WORK/OWNER_WORDS.md, запись 17.11 12:42:45. Как сказал владелец: [17.11 12:42] ⟦слова владельца⟧",
- "details": "Тест строки - готовый tests/verify/question/test_v_E7_36.py (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
- "testStrategy": "pytest tests/verify/question/test_v_E7_36.py - все тесты файла зелёные, пропусков 0",
- "affected_tests": [
-  "tests/verify/question/test_v_E7_36.py"
- ],
- "priority": "low",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 50,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-E7-36.v8",
+  "source_row": "E7-36",
+  "title": "E7-36: строка по готовому охранному тесту test_v_E7_36.py",
+  "description": "Строка E7-36 целиком.\nИсточник: `BACKLOG_ECHO.md:1946`. ID: E7-36. Приоритет: P1. Порядок: 87.\n\nЭтап: Ж Владелец 17.11 12:42 (волна 7, ECHO-PLAN, пакет E7-36 G3F2)\nЗадача: g3_matrix: IndexError на 18 dev-семьях (R-G3); f2_fix1: вопрос, разрезанный провайдером, теряет голову (R-F2). tests/test_g3_matrix.py, tests/test_f2_fix1.py, tests/test_integ9_merge.py. В ECHO_INT3 это классы BASE1177 R-G3 (79 красных) и R-F2 (37). Правка продукта (голова вопроса) — в пакете Q2 (E7-12), здесь только тесты и поиск причины. Зависит от U227 (пакет E7-02). Пакет волны B, замок package:I7. Класс RED\nЗакрывает: P1\nГотово, когда: [открыто — сверка 06.12 13:05: код] Карточка: 17 таймаутов test_g3_matrix (отдельная машина, предел 1200 с). Остальное зелёное. — новая (17.11; внесено по SPOT-PLAN §6, пакет E7-36)\nСостояние: облако: traceback g3_matrix найден и исправлен; f2: голова вопроса сохранена через настоящий ControlledMedia (правка продукта — в Q2)\nколонка 6: U1/05_WORK/W7/reports/ECHO_PLAN.md §2, ECHO_INT3.md §6; пакет echo_packages.json#G3F2 Источник слов: U1/05_WORK/OWNER_WORDS.md, запись 17.11 12:42:45. Как сказал владелец: [17.11 12:42] ⟦слова владельца⟧",
+  "details": "Тест строки - готовый tests/verify/question/test_v_E7_36.py (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+  "testStrategy": "pytest tests/verify/question/test_v_E7_36.py - все тесты файла зелёные, пропусков 0",
+  "affected_tests": [
+    "tests/verify/question/test_v_E7_36.py"
+  ],
+  "priority": "low",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 50,
+  "rejected_sig": "",
+  "status": "deferred",
+  "triage": "exhausted",
+  "slots": 3
 }
