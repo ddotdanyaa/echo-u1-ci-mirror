@@ -14,7 +14,7 @@ The window opens when a cue ends (``cue_end``) or the controller resets it (``re
 ``repeat_action`` reads it: hold (no repeat, not counted), defer (half duplex: the listener has not had HALF_LISTEN_S of real sound yet), unconfirmed (repeat, but counted on the cap after unplaced speech), repeat."""
 from collections import namedtuple
 
-from .call_trace import DUPLEX_MIN_CUE_S, DUPLEX_MIN_PACKETS, PCM_BYTES_PER_SECOND, DuplexMeter
+from .call_trace import DUPLEX_MIN_PACKETS, PCM_BYTES_PER_SECOND, DuplexMeter
 
 NO_PACKET_GAP_S = 1.0           # no packet this long = the channel is lost
 DEAD_INPUT_S = 2.0              # digital zero this long = the microphone is muted

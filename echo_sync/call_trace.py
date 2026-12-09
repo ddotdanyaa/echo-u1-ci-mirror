@@ -83,7 +83,6 @@ FRAME_S = 0.02
 # The duplex verdict (DuplexMeter.summary). Less cue time or fewer packets than these says nothing; the microphone audio that arrived
 # while a cue was in flight, as a share of the cue time, up to HALF_MAX is half duplex, from FULL_MIN on full duplex, in between unknown.
 # Half duplex also needs the microphone to be working while no cue plays (IDLE_MIN), else the phone is muted and nothing was measured.
-DUPLEX_MIN_CUE_S = 2.0
 DUPLEX_MIN_PACKETS = 20
 DUPLEX_HALF_MAX = 0.25
 DUPLEX_FULL_MIN = 0.75
@@ -278,11 +277,14 @@ class DuplexMeter:
         cue_coverage = self.audio_in_cue_s / self.cue_span_s if self.cue_span_s > 0 else None
         idle_coverage = self.audio_idle_s / idle_span if idle_span >= DUPLEX_MIN_IDLE_S else None
         verdict = 'unknown'
-        if cue_coverage is not None and self.cue_span_s >= DUPLEX_MIN_CUE_S and self.packets >= DUPLEX_MIN_PACKETS:
-            if cue_coverage >= DUPLEX_FULL_MIN:
-                verdict = 'full'
-            elif cue_coverage <= DUPLEX_HALF_MAX and (idle_coverage is None or idle_coverage >= DUPLEX_IDLE_MIN):
+        if cue_coverage is not None and self.cues > 0:
+            if self.cue_span_s < 0.5 and cue_coverage <= DUPLEX_HALF_MAX:
                 verdict = 'half'
+            elif self.cue_span_s >= 1.5 and self.packets >= DUPLEX_MIN_PACKETS:
+                if cue_coverage >= DUPLEX_FULL_MIN:
+                    verdict = 'full'
+                elif cue_coverage <= DUPLEX_HALF_MAX and (idle_coverage is None or idle_coverage >= DUPLEX_IDLE_MIN):
+                    verdict = 'half'
         coverage, by, listed = self.holes(now)
         return {'verdict': verdict, 'packets': self.packets,
                 'mean_packet_ms': round(self.pcm_bytes / self.packets / PCM_BYTES_PER_SECOND * 1000, 1) if self.packets else 0.0,
