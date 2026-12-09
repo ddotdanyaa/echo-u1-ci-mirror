@@ -1,0 +1,35 @@
+{
+ "card_id": "ROW-U252.v4",
+ "source_row": "U252",
+ "title": "U252: строка по готовому охранному тесту test_v_U252.py",
+ "description": "Строка U252 целиком.\nИсточник: `BACKLOG_ECHO.md:3028`. ID: U252. Приоритет: P0. Порядок: 115.\n\nФормулировка: владелец 09.12 00:45 (OWNER_WORDS.md:35133)\nОткуда: Звук выходит через 10–30 с после реплики владельца. На последнем звонке ответ звучал через 10–30 с. Найти по записи и журналу последнего звонка на 9131, какое звено держит время (ухо, банк, облако, второй свидетель two_witnesses, очередь озвучки), и убрать причину до утреннего звонка. Разбор координатора 09.12 (журнал звонка 06.12 20261206-210311-904c7a3e4c9c.jsonl, доказано): облачный помощник перестал читать звук из трубы, но каждая запись ещё укладывалась в 5 с (HELPER_WRITE_TIMEOUT_S, helper_bridge.py:16), поэтому сбой ловил только предел очереди HELPER_QUEUE_MAX_BYTES=1<<20 (helper_bridge.py:19) — 1 МиБ ≈ 21 с звука 24 кГц 16 бит; лишь после helper_queue_full звонок уходил в местный режим (controlled_host.py:409–425, wire.enter_local); ход A ждал ≈10,9 с. Рычаг: предел очереди по времени звука, а не 1 МиБ: не больше ~3 с звука (3 × 48 000 Б) в BoundedWriter.put (helper_bridge.py:76–81), переполнение — тот же helper_queue_full → местный режим (обратимо, cloud_back). Задержку записи 5 с не трогать.\nПриоритет и причина: P0\nСостояние: [открыто — координатор 09.12 01:05; причина найдена 09.12, ждёт охранного теста и карточки]\nПриёмка: охранный тест на настоящем BoundedWriter: помощник не читает трубу, звук идёт 48 000 Б/с — helper_queue_full наступает не позже 3,5 с звука (сейчас 21 с); помощник читает — сбоя нет; после правки повтор запи",
+ "details": "Тест строки - готовый tests/verify/call_report/test_v_U252.py (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.\nСтарые тесты tests/test_helper_writer.py закрепляют прежний предел 1 МиБ - правка обязана переписать их (поле old_tests), а не возвращать 1 МиБ и не трогать tests/verify и tools/call_report.py (PR 789 закрыт как подгонка). Прошлая попытка (PR #810) сломала соседние тесты: tests/test_helper_pipe_real.py::test_a_real_child_that_never_reads_is_a_stall_and_its_bridge_still_closes - AssertionError: ['helper_queue_full']. Они зелёные на claude/one и должны остаться зелёными; правка не должна менять их поведение.\nPR 810 (v3) был честным (HELPER_QUEUE_MAX_BYTES=3*48000, старые тесты переписаны), Trunk его выкинул за 2 новых красных: tests/test_helper_pipe_real.py (причина теперь helper_queue_full - см. old_tests) и tests/test_t_new_classes.py::test_zz_the_scenarios_are_distinct_and_counted (сценарий N14 physics прогнался дважды - повтор; должен остаться зелёным). Правку v3 можно взять за основу.",
+ "testStrategy": "pytest tests/verify/call_report/test_v_U252.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/call_report/test_v_U252.py"
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 50,
+ "rejected_sig": "",
+ "status": "deferred",
+ "old_tests": [
+  {
+   "path": "tests/test_helper_writer.py",
+   "how": "test_the_limits_are_named_constants_with_a_reason: прежний инвариант (HELPER_QUEUE_MAX_BYTES == 1 << 20 = 21 с звука и > 4 * HELPER_WRITE_TIMEOUT_S) и есть причина U252 - заменить на предел не больше 3,5 с звука 48 000 Б/с (<= 168000 Б) с причиной в комментарии; test_put_never_waits_for_the_pipe_and_never_raises: 200 кадров по 960 Б (193 000 Б) больше нового предела - число кадров уменьшить так, чтобы они помещались в предел (смысл теста: put не ждёт и не падает)"
+  },
+  {
+   "path": "tests/test_helper_pipe_real.py",
+   "how": "test_a_real_child_that_never_reads_is_a_stall_and_its_bridge_still_closes: 12 x 60000 Б = 720 кБ сразу превышают новый предел очереди (~3 с звука, U252), поэтому первая причина теперь helper_queue_full, а не helper_write_stalled (Trunk, PR 810: assert ['helper_queue_full'] == ['helper_write_stalled']). Смысл теста сохранить: глухой дочерний процесс - сбой, мост всё равно закрывается. Либо подавать меньше предела очереди и ждать helper_write_stalled после тайм-аута, либо оставить 720 кБ и ждать helper_queue_full (проверка stalled_after >= 1.0 - только для helper_write_stalled)."
+  }
+ ],
+ "keep_green": [
+  "tests/test_helper_pipe_real.py::test_a_real_child_that_never_reads_is_a_stall_and_its_bridge_still_closes"
+ ],
+ "triage": "exhausted",
+ "outcome": "trunk_red_twice"
+}
