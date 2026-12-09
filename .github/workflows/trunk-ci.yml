@@ -111,7 +111,10 @@ jobs:
             # roads - на машине g3 перед матрицей, тоже одним процессом: отдельная машина roads работала 34-41 с,
             # а место для неё пачка ждала наравне с осколками (06.12 при 20 местах на всё)
             "${P[@]}" "${args[@]}" "$ROADS_FILE" --junitxml=out/junit-roads.xml || rc=$?
-            args+=(--timeout=1200 "$G3_FILE")   # последний --timeout побеждает; без -n: матрица считается один раз
+            # faulthandler_timeout выше предела матрицы: снимок стеков на 300-й с (поток снимка читает чужие кадры без GIL) ронял python 3.12
+            # с кодом 139 уже на зелёной матрице - 09.12 00:59-01:38 UTC три прогона из шести (48200872342, 48205547772), PR 828 и 840 выкинуты.
+            # Успешная матрица идёт до 8,5 мин; зависание по-прежнему ловит --timeout=1200 (pytest-timeout), последний -o побеждает.
+            args+=(--timeout=1200 -o faulthandler_timeout=1260 "$G3_FILE")   # последний --timeout побеждает; без -n: матрица считается один раз
           else
             args+=(tests --ignore="$ROADS_FILE" --ignore="$G3_FILE" --splits "$SPLITS" --group "$S" --splitting-algorithm least_duration --durations-path "$DURATIONS_PATH" -n auto --dist worksteal)
           fi
