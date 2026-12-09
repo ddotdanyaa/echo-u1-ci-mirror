@@ -3,11 +3,11 @@
 # fac-183: до K разных карточек - один узел-пачка; вход - /tmp/sel.tsv (id, приоритет, node_key, путь карточки), выход - /tmp/graph_NNN.json и .tsv.
 import glob, hashlib, json, sys
 rows = [l.rstrip("\n").split("\t") for l in open(sys.argv[1], encoding="utf-8") if l.strip()]
-status = {}
+status, bycard = {}, {}
 for p in glob.glob("queue/cards/*.json"):
     try: c = json.load(open(p, encoding="utf-8"))
     except Exception: continue
-    status[c.get("card_id")] = c.get("status") or "ready"
+    status[c.get("card_id")] = c.get("status") or "ready"; bycard[c.get("card_id")] = c
 prs = json.load(open("/tmp/prmap.json", encoding="utf-8")); st = json.load(open("/tmp/cardstate.json", encoding="utf-8"))
 def dep_id(card, d):
     d = str(d).strip()
@@ -44,6 +44,10 @@ def node(g, key, prio, fair, payload):
     wid = hashlib.sha256(json.dumps({"graph_id": g, "node_key": key}, separators=(",", ":"), sort_keys=True, ensure_ascii=False).encode()).hexdigest()
     return {"kind": "Work", "work_id": wid, "graph_id": g, "node_key": key, "pool": "echo", "priority": int(prio),
             "fairness_key": str(fair)[:128], "worker_profile": "ghaw-echo-worker", "payload": payload, "depends_on": []}
+# G7 (09.12): карточки одного файла - по очереди: файл правит живая карточка очереди или карточка этого прохода - ждёт (подача идёт каждые 15 минут и по освобождению машины)
+live = [bycard[c] for c, s in st.items() if "live" in s and c in bycard]
+items, wait_file = batch_cards.hold_same_file(items, live)
+for x in wait_file: held += 1; print("ждёт слияния соседа по файлу %s" % x["id"])
 nodes = []   # (узел, [строки tsv карточек])
 # fac-183: до K РАЗНЫХ карточек в одну заявку (одна машина, по ядру на карточку, по PR на карточку). Пачка из одной - прежняя нагрузка без bundle.
 for batch in sorted(batch_cards.group_cards(items, run=RUNID), key=lambda b: min(x["pr"] for x in b)):
