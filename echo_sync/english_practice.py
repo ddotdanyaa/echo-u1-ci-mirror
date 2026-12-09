@@ -89,7 +89,9 @@ def load(path):
 
 def answer(bank, text):
     """The English form of a spoken Russian word or phrase: the exact entry, else the only entry holding exactly the spoken words.
-    When several translations match, a short question asking for the context ('Job или work?'); None when none matches."""
+    When several translations match, a short question asking for the context ('Job или work?').
+    A single unknown word (one word, not in the bank) gets the hint «Как по-английски …?» (U258).
+    None when nothing matches and it is not a single word (an ordinary question goes the usual route)."""
     if not bank:
         return None
     said = normalize(text)
@@ -98,13 +100,17 @@ def answer(bank, text):
         if isinstance(value, list):
             return ' или '.join(value) + '?'
         return value
-    words = set(said.split())
-    found = {en for ru, en in bank.items() if words and words == set(ru.split())}
+    words = said.split()
+    if len(words) == 1:
+        if prefix(bank, text):
+            return None
+        return f'Как по-английски {words[0]}?'
+    found = {en for ru, en in bank.items() if set(said.split()) and set(said.split()) == set(ru.split())}
     if len(found) == 1:
         return found.pop()
     if len(found) > 1:
         return ' или '.join(sorted(found)) + '?'
-    return None
+    return ''
 
 
 def prefix(bank, text):
