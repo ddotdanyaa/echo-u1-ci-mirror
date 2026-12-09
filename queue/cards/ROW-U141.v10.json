@@ -1,20 +1,22 @@
 {
- "card_id": "ROW-U141.v10",
- "source_row": "U141",
- "title": "U141: строка по готовому охранному тесту test_v_U141.py",
- "description": "Строка U141 целиком.\nИсточник: `BACKLOG_ECHO.md:1798`. ID: U141. Приоритет: P0. Порядок: 70.\n\nЭтап: Е владелец 14.11\nЗадача: Письменный режим: цикл повтора порции, пока владелец пишет; различать «пишу» и «говорю» по речи, без команд\nЗакрывает: P0\nГотово, когда: [открыто — сверка 06.12 13:05: код] Влить цикл повтора порции от речи владельца (dictation_cycle удалить как ключ), test_u141_writing_cycle.py через ControlledMedia — новая (14.11, из разбора всех сообщений владельца) [уровень 1]\nСостояние: Реплей с листом: порция повторяется до сказанного последнего слова и продвигается дальше; ложных продвижений 0 на 20 вопросах\nколонка 6: U1/05_WORK/OWNER_REQUIREMENTS_20261114.md, U-new-11 · [sync17.11] внесено, ждёт облачного прогона: w5/P 49db044f и w5/fixU141 66b5c308 (ключ dictation_cycle удалён, цикл от речи владельца); tests/test_u141_writing_cycle.py; CRITIC_int п.2 ловил второй источник решения, снят fixU141; ключа dictation_cycle в echo_sync нет (r6/P.md); в базе d593f6f8",
- "details": "Тест строки - готовый tests/verify/portion/test_v_U141.py (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
- "testStrategy": "pytest tests/verify/portion/test_v_U141.py - все тесты файла зелёные, пропусков 0",
- "affected_tests": [
-  "tests/verify/portion/test_v_U141.py"
- ],
- "priority": "low",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 50,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-U141.v10",
+  "source_row": "U141",
+  "title": "U141: строка по готовому охранному тесту test_v_U141.py",
+  "description": "Строка U141 целиком.\nИсточник: `BACKLOG_ECHO.md:1798`. ID: U141. Приоритет: P0. Порядок: 70.\n\nЭтап: Е владелец 14.11\nЗадача: Письменный режим: цикл повтора порции, пока владелец пишет; различать «пишу» и «говорю» по речи, без команд\nЗакрывает: P0\nГотово, когда: [открыто — сверка 06.12 13:05: код] Влить цикл повтора порции от речи владельца (dictation_cycle удалить как ключ), test_u141_writing_cycle.py через ControlledMedia — новая (14.11, из разбора всех сообщений владельца) [уровень 1]\nСостояние: Реплей с листом: порция повторяется до сказанного последнего слова и продвигается дальше; ложных продвижений 0 на 20 вопросах\nколонка 6: U1/05_WORK/OWNER_REQUIREMENTS_20261114.md, U-new-11 · [sync17.11] внесено, ждёт облачного прогона: w5/P 49db044f и w5/fixU141 66b5c308 (ключ dictation_cycle удалён, цикл от речи владельца); tests/test_u141_writing_cycle.py; CRITIC_int п.2 ловил второй источник решения, снят fixU141; ключа dictation_cycle в echo_sync нет (r6/P.md); в базе d593f6f8",
+  "details": "Тест строки - готовый tests/verify/portion/test_v_U141.py (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+  "testStrategy": "pytest tests/verify/portion/test_v_U141.py - все тесты файла зелёные, пропусков 0",
+  "affected_tests": [
+    "tests/verify/portion/test_v_U141.py"
+  ],
+  "priority": "low",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 50,
+  "rejected_sig": "",
+  "status": "deferred",
+  "triage": "exhausted",
+  "slots": 3
 }

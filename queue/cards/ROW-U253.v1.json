@@ -16,8 +16,9 @@
   "target": "claude/one",
   "order": 50,
   "rejected_sig": "",
-  "status": "deferred",
+  "status": "done",
   "patch": "queue/patches/ROW-U253.v1.patch",
   "triage": "exhausted",
-  "slots": 3
+  "slots": 3,
+  "outcome": "row_closed"
 }
