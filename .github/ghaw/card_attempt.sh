@@ -12,6 +12,12 @@ AMS=/tmp/ghaw-aider.model.settings.yml; git show FETCH_HEAD:.github/ghaw/aider.m
 wrap_locks() { local f; for f in "$@"; do eval "_orig_$(declare -f "$f")"
   eval "$f() { local _fd; exec {_fd}>/tmp/pytest.lock; flock \$_fd; _orig_$f \"\$@\"; local _r=\$?; exec {_fd}>&-; return \$_r; }"; done; }
 
+# fac-197: разметка исхода по ступеням (port / coder / strong / mini): строка «ступень исход» в $W/stages; исходы green | red | timeout | skip | merge.
+# Читают card_finish (строка ghaw-status stages в журнале и улике) и batch_results (results.json: stages, won_by): по ним решают, где теряется выход (П8).
+stage_mark() {
+  echo "$1 $2" >> "${W:-/tmp}/stages"
+}
+
 # снять все процессы слота: подоболочка слота и любой потомок с GHAW_SLOT=N в окружении (timeout уводит aider в свою группу процессов - kill группы не берёт)
 kill_slot() { local S=$1 p e
   [ -n "${SLOT_PID[$S]:-}" ] && kill -KILL "${SLOT_PID[$S]}" 2>/dev/null
@@ -289,13 +295,13 @@ stage0_try() {
   local r
   if ! { git checkout -q -b "ghaw/$ID" && git apply --index --3way "$W/hint.patch" && git "${GIT_ID[@]}" commit -q -m "$ID: ${TITLE//\"/}"; }; then
     # конфликт со свежими вливаниями: готовый патч - в Aider на перенос на текущую базу
-    stage0_reset; S0_MODE=patch_merge; echo "stage0=patch_merge: git apply --3way не принял готовый патч, он уйдёт в Aider на перенос на текущую базу"; return 1; fi
+    stage_mark port merge; stage0_reset; S0_MODE=patch_merge; echo "stage0=patch_merge: git apply --3way не принял готовый патч, он уйдёт в Aider на перенос на текущую базу"; return 1; fi
   PORT_MSG=; stage0b_check; r=$?
   git clean -fdq -- tests/verify   # файлы verify, наложенные для проверки (в коммите патча их нет)
   case $r in
-    0) echo "ghaw-status port ok card=$ID" | tee -a "$GITHUB_STEP_SUMMARY"; STATUS=ready; return 0;;
-    10) echo "::notice::$PORT_MSG -> Aider patch_merge"; echo "ghaw-status port $PORT_MSG -> aider card=$ID" | tee -a "$GITHUB_STEP_SUMMARY"; stage0_reset; S0_MODE=patch_merge; return 1;;
-    *) echo "::warning::$PORT_MSG"; echo "ghaw-status port $PORT_MSG card=$ID" | tee -a "$GITHUB_STEP_SUMMARY"; stage0_reset; STATUS=failed; return 2;;
+    0) stage_mark port green; echo "ghaw-status port ok card=$ID" | tee -a "$GITHUB_STEP_SUMMARY"; STATUS=ready; return 0;;
+    10) stage_mark port red; echo "::notice::$PORT_MSG -> Aider patch_merge"; echo "ghaw-status port $PORT_MSG -> aider card=$ID" | tee -a "$GITHUB_STEP_SUMMARY"; stage0_reset; S0_MODE=patch_merge; return 1;;
+    *) stage_mark port red; echo "::warning::$PORT_MSG"; echo "ghaw-status port $PORT_MSG card=$ID" | tee -a "$GITHUB_STEP_SUMMARY"; stage0_reset; STATUS=failed; return 2;;
   esac
 }
 
@@ -327,6 +333,8 @@ card_prepare() {
 # итог карточки в файлы $W/{status,branch,files,aider_meta.json}: их читает batch_results
 card_finish() {
   echo "${STATUS:-failed}" > "$W/status"
+  stage_mark final "${STATUS:-failed}"; echo "ghaw-status stages card=$ID trail=$(tr ' 
+' ': ' < "$W/stages")" | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"   # fac-197
   [ "$STATUS" = ready ] && { git rev-parse --abbrev-ref HEAD > "$W/branch"; git diff --name-only "$BASE" HEAD > "$W/files"; }
   [ -f "$W/meta.json" ] && python3 -I - "$W" "${TF[@]}" <<'PY'
 import json, sys
@@ -394,6 +402,8 @@ for i in range(1, n + 1):
     w, d = "/tmp/ghaw-c%d" % i, "%s/%d" % (b, i)
     st = rd(w + "/status", "failed") or "failed"
     r = {"card_id": rd(d + "/raw_id"), "id": rd(d + "/id"), "title": rd(d + "/title"), "order": int(rd(d + "/order", "0") or 0), "status": st}
+    sg = [l.strip().replace(" ", ":", 1) for l in rd(w + "/stages").splitlines() if l.strip()]   # fac-197: ступени и исходы попытки
+    r["stages"] = sg; r["won_by"] = next((s.split(":")[0] for s in reversed(sg) if s.endswith(":green")), "") if st == "ready" else ""
     if st == "ready":
         r["branch"] = rd(w + "/branch"); r["files"] = rd(w + "/files").split()
         try: r["meta"] = json.load(open(w + "/aider_meta.json"))
