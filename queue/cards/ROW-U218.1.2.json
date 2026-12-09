@@ -14,6 +14,7 @@
   "parent_task": "Implement flag_compare.py --table/--overlay and tests/test_i4_build_compare.py self-build baseline",
   "origin": "task-master",
   "target": "claude/one",
-  "status": "deferred",
-  "triage": "no_test"
+  "status": "done",
+  "triage": "no_test",
+  "outcome": "row_closed"
 }
