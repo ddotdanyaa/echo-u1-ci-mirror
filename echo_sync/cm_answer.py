@@ -725,7 +725,7 @@ class AnswerMixin:
         """Rule 4: the answer is whole and it is a repair (``fast_text.revises``): the answer before it stays in the history as 'revised' and the plan it replaced never comes back.
         A doubt that confirms changes nothing: the answer was said once more, as an answer."""
         played,self.fast_played=self.fast_played,None
-        if played and revises(played[1],self.fast_said,heard=self.question_tail or self.question_text,question=played[0],disputed=self.question_kind==CORRECTION):
+        if played and revises(played[1],self.fast_said,heard=self.question_tail or self.question_text,question=played[0],disputed=False):
             self.engine.revised(self.session_id,played[0],played[1]);self.suspended=None
     def _fast_no_search(self,uid):
         """The job declined this final and the model had asked for a search on it: it is told there is none, on its item, so that its wait ends (DEF-T-B15). It stays the fallback of
