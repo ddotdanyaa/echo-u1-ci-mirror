@@ -34,7 +34,7 @@ code_step() { CODE=("${CODE0[@]}")
 pick_code_files() {
   local bud=$1 f ALL=("${CODE[@]}") CR=()
   for f in "${TIMP[@]}"; do f=${f//[[:cntrl:]]/}; [ -n "$f" ] || continue; case " ${ALL[*]} " in *" $f "*) ;; *) ALL+=("$f");; esac; done
-  [ ${#ALL[@]} -gt 1 ] && mapfile -t CR < <(code_rank "$bud" "${#TF[@]}" "${TF[@]}" "${ALL[@]}" | tr -d '
+  [ ${#ALL[@]} -gt 1 ] && mapfile -t CR < <(code_rank "$bud" "${#TF[@]}" "${#CODE[@]}" "${TF[@]}" "${ALL[@]}" | tr -d '
 ')
   if [ ${#CR[@]} -gt 0 ]; then CODE=("${CR[@]}"); else CODE=("${ALL[@]}"); fi
 }
@@ -42,26 +42,15 @@ pick_code_files() {
 # code_rank: отбор файлов карточки в бюджет контекста (зовёт code_step)
 code_rank() { python3 -I - "$@" <<'PY'
 # Файлы карточки для Aider в пределах бюджета контекста (aider_step.sh, code_step). Вход: бюджет_байт N тест_1..тест_N файл_1..файл_K.
-# Всё помещается - список как есть. Иначе порядок: продукт раньше tests/, больше совпадений имён (def/class файла, которые упоминают тест
-# и модули рядом с ним, кроме test_*), при равенстве - порядок карточки; файлы берутся, пока сумма в бюджете, первый - всегда. Выход: файлы по строке; отброшенные - в stderr.
-import ast, glob, os, sys
+# Всё помещается - список как есть. Иначе порядок: продукт раньше tests/, файлы самой карточки (первые K) раньше импортов теста, затем класс из текста теста
+# только у файла, который целиком помещается в бюджет, затем порядок кандидатов; файлы берутся, пока сумма в бюджете, первый - всегда.
+# Выход: файлы по строке; отброшенные - в stderr. Вход: бюджет_байт N K тест_1..тест_N файл_1..файл_M (K файлов карточки первыми).
+# fac-204 (замер 09.12, 17 влитых ROW-PR): вес +3 за класс из текста теста (fac-200) без учёта размера и карточки - охранные тесты пишут «through the real
+# ControlledMedia» почти всегда, и фасад в 170 КБ занимал весь бюджет вместо файлов карточки: в чат попадало 8 из 26 изменённых файлов, теперь 15 из 26, выбор в бюджете.
+import ast, os, sys
 
-bud, n = int(sys.argv[1]), int(sys.argv[2])
-tests, code = sys.argv[3:3 + n], sys.argv[3 + n:]
-
-
-def tree(p):
-    try:
-        return ast.parse(open(p, encoding="utf8").read())
-    except Exception:
-        return None
-
-
-used = set()
-src = set(tests)
-for t in tests:
-    src |= {p for p in glob.glob(os.path.join(os.path.dirname(t) or ".", "*.py")) if not os.path.basename(p).startswith("test_")}
-
+bud, n, k = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3])
+tests, code = sys.argv[4:4 + n], sys.argv[4 + n:]
 
 def raw(p):
     try:
@@ -70,18 +59,16 @@ def raw(p):
         return ""
 
 
-# fac-200: класс, названный в тексте самого теста (докстринг «through the real ControlledMedia», комментарии, строки), - там решение, которое тест проверяет;
-# вес 3 за класс: по именам из кода одним лишь упоминанием фикстуры наверх выходил fast_text.py, а не controlled_media.py (E08.1)
+# класс, названный в тексте теста («through the real ControlledMedia»), - вес только у файла, который целиком помещается в бюджет (fac-204): фасад больше бюджета не вытесняет остальных
 said = " ".join(raw(t) for t in tests)
 
 
 def score(p):
-    tr = tree(p)
-    if not tr:
+    try:
+        tr = ast.parse(raw(p))
+    except Exception:
         return 0
-    defs = {x.name for x in ast.walk(tr) if isinstance(x, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))}
-    named = {x.name for x in ast.walk(tr) if isinstance(x, ast.ClassDef) and x.name in said}
-    return len(defs & used) + 3 * len(named)
+    return 3 * len({x.name for x in ast.walk(tr) if isinstance(x, ast.ClassDef) and x.name in said}) if os.path.getsize(p) <= bud else 0
 
 
 size = {p: os.path.getsize(p) if os.path.isfile(p) else 0 for p in code}
@@ -90,10 +77,10 @@ if sum(size.values()) <= bud:
 else:
     # один отбор и для продукта, и для старых тестов карточки (E58 07.12: 6 старых тестов по 50-100 КБ); не взятое Aider добавит сам по упоминанию
     out, tot = [], 0
-    # сначала продукт (правка карточки - в продукте; кит теста может брать помощников из старых тестов - E58), затем имена, затем порядок карточки
-    for i, p in enumerate(sorted(code, key=lambda p: (p.startswith("tests/"), -score(p), code.index(p)))):
+    # сначала продукт (правка карточки - в продукте; кит теста может брать помощников из старых тестов - E58), затем порядок карточки
+    for i, p in enumerate(sorted(code, key=lambda p: (p.startswith("tests/"), code.index(p) >= k, -score(p) if code.index(p) >= k else 0, code.index(p)))):
         if i and tot + size[p] > bud:
-            print("вне бюджета контекста (файл карточки): %s (%d байт, имён из теста %d)" % (p, size[p], score(p)), file=sys.stderr)
+            print("вне бюджета контекста (файл карточки): %s (%d байт)" % (p, size[p]), file=sys.stderr)
             continue
         out.append(p)
         tot += size[p]

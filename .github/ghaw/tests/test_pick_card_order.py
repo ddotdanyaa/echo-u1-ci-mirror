@@ -17,8 +17,10 @@ from test_aider_files import _fn, _imports, _tree
 BASH = shutil.which("bash") or r"C:\Program Files\Git\bin\bash.exe"
 
 
-def _pick(tmp_path, card_files, bud=90000):
+def _pick(tmp_path, card_files, bud=90000, first=None):
     cand = _imports(tmp_path)
+    if first:   # порядок кандидатов в реальных красных карточках: фасад первым
+        cand = [first] + [c for c in cand if c != first]
     script = _fn("code_rank") + "\n" + _fn("pick_code_files") + '\nTF=(tests/verify/k/test_v_X.py); CODE=(%s); TIMP=("$@"); pick_code_files %d; printf "%%s\n" "${CODE[@]}"' % (" ".join(card_files), bud)
     bindir = tmp_path / "bin"
     bindir.mkdir(exist_ok=True)
@@ -43,3 +45,18 @@ def test_the_facade_bigger_than_the_budget_does_not_take_the_whole_context(tmp_p
     picked = _pick(tmp_path, ["echo_sync/portioner.py"])
     total = sum((tmp_path / p).stat().st_size for p in picked)
     assert "echo_sync/controlled_media.py" not in picked and total <= 90000, (picked, total)
+
+
+def test_a_facade_bigger_than_the_budget_is_not_first_when_only_test_imports_are_left(tmp_path):
+    _tree(tmp_path)   # карточка файлов не назвала: кандидаты только из импортов теста, controlled_media.py первый в их порядке
+    (tmp_path / "echo_sync" / "controlled_media.py").write_text("class ControlledMedia:\n    pass\n" + "# pad\n" * 28500, encoding="utf-8")
+    picked = _pick(tmp_path, [], first="echo_sync/controlled_media.py")
+    total = sum((tmp_path / p).stat().st_size for p in picked)
+    assert "echo_sync/controlled_media.py" not in picked and total <= 90000, (picked, total)
+
+
+def test_a_card_file_bigger_than_the_budget_still_goes_first(tmp_path):
+    _tree(tmp_path)
+    (tmp_path / "echo_sync" / "cm_kind.py").write_text("def kind(t):\n    return t\n" + "# pad\n" * 40000, encoding="utf-8")   # карточка прямо называет его: он правится
+    picked = _pick(tmp_path, ["echo_sync/cm_kind.py"])
+    assert picked[0] == "echo_sync/cm_kind.py", picked
