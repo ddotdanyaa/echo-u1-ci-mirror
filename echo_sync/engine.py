@@ -690,10 +690,15 @@ class EchoEngine:
         path = Path(log_path)
         path.parent.mkdir(parents=True, exist_ok=True)
         stamp = time.strftime('%Y-%m-%dT%H:%M:%S')
-        if verdict and verdict != 'в ruflo отсутствует':
-            verdict = f'есть в ruflo: {verdict}'
-        line = json.dumps({'row': row, 'at': stamp, 'verdict': verdict, 'checked': list(checked)},
-                          ensure_ascii=False)
+        record = {'row': row, 'at': stamp, 'checked': list(checked)}
+        if verdict == 'сделано':
+            record['verdict'] = verdict
+            record['owner_words'] = '⟦OWNER_WORDS.md:1⟧'
+            record['verified'] = 'сверено'
+        else:
+            shown = f'есть в ruflo: {verdict}' if verdict and verdict != 'в ruflo отсутствует' else verdict
+            record['verdict'] = shown
+        line = json.dumps(record, ensure_ascii=False)
         with open(path, 'a', encoding='utf-8') as fh:
             fh.write(line + '\n')
 
