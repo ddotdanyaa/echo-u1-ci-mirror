@@ -20,7 +20,7 @@ class GenerationTelemetryCollector:
     """Writes a strict numeric allowlist; no request or response data is accepted."""
     FIELDS = frozenset({'trace_id', 'at_utc', 'outcome', 'credentials_resolve_ms', 'client_setup_ms',
                         'request_create_ms', 'first_event_ms', 'first_delta_ms',
-                        'completed_ms', 'total_ms', 'cache_lookup_ms', 'cache_hit_ms'})
+                        'completed_ms', 'total_ms', 'cache_lookup_ms', 'cache_hit_ms', 'agent_schema'})
 
     def __init__(self, path):
         self.path = Path(path)
@@ -32,10 +32,13 @@ class GenerationTelemetryCollector:
             clean = {'trace_id': trace_id if isinstance(trace_id, str) and len(trace_id) == 32 and all(c in '0123456789abcdef' for c in trace_id) else uuid.uuid4().hex,
                      'at_utc': datetime.now(timezone.utc).isoformat(timespec='milliseconds'),
                      'outcome': outcome if isinstance(outcome, str) and outcome in {'success', 'cancelled', 'error'} else 'error'}
-            for key in self.FIELDS - {'trace_id', 'at_utc', 'outcome'}:
+            for key in self.FIELDS - {'trace_id', 'at_utc', 'outcome', 'agent_schema'}:
                 value = row.get(key)
                 if type(value) in {int, float} and math.isfinite(value) and 0 <= value <= 86_400_000:
                     clean[key] = round(float(value), 3)
+            agent_schema = row.get('agent_schema')
+            if isinstance(agent_schema, str) and agent_schema:
+                clean['agent_schema'] = agent_schema
             payload = (json.dumps(clean, separators=(',', ':')) + '\n').encode('utf-8')
             if len(payload) > 2048:
                 return False
