@@ -742,7 +742,15 @@ class KindMixin:
             self.english_on = False
             c.local = 'Тренировка английского завершена'
         elif getattr(self, 'english_on', False):
-            c.local = english_practice.answer(self.english_bank, c.text) or 'в банке нет'
+            ans = english_practice.answer(self.english_bank, c.text)
+            if ans is not None:
+                c.local = ans
+            else:
+                folded = re.sub(r'[^\w\s]|_', ' ', str(c.text or '').casefold().replace('ё', 'е').replace('-', ' '))
+                folded = ' '.join(folded.split())
+                if any(folded.startswith(prefix + ' ') for prefix in english_practice._PREFIXES):
+                    return False
+                c.local = 'в банке нет'
         else:
             return False
         c.decision = Decision(QUESTION, 'english', c.text, None)
