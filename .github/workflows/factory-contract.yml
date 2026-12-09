@@ -20,5 +20,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install pytest pyyaml
+      - run: pip install pytest pyyaml litellm==1.112.2   # G8: поведенческие тесты Router (test_fallback_tail.py) без litellm пропускались
       - run: pytest -q .github/ghaw/tests
