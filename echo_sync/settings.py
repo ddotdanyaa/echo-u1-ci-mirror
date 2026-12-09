@@ -261,7 +261,7 @@ PRESETS['slow_assistive'] = dict(PRESETS['slow'])
 CALL_SETTINGS = {'preset': 'meaning', 'ack_match': 'ru_aligned', 'on_mismatch': 'silent'}
 
 # ROOT-1: the ONE way a call's controller gets its settings, before it is built (moved here from controlled_host: one builder, the same rule).
-CONTROLLER_KEYS=('gate_text','end_intonation','ack_garble','repeat_rule','dictation','dictation_cycle','cycle_max_repeats','repeat_scope','record_mode','input_state','stumble_place','bank_why','resume_word','number_ranges','agent_schema')
+CONTROLLER_KEYS=('gate_text','end_intonation','ack_garble','repeat_rule','dictation','dictation_cycle','cycle_max_repeats','repeat_scope','record_mode','input_state','stumble_place','bank_why','resume_word','number_ranges','agent_schema','own_voice_guard')
 
 def controller_settings(profile_settings):
     out=dict(CALL_SETTINGS)

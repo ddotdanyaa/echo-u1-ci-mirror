@@ -388,7 +388,7 @@ def _value(text):
 def profile_of(seed):
     rng = random.Random(f'profile-{seed}')
     extra = {key: _value(value) for key, value in (item.split('=', 1) for item in os.environ.get('ECHO_REPLAY_FLAGS', '').split(',') if '=' in item)}      # w6-integ: the candidate's flags on top (k=v,k=v)
-    return {'local_ear': 'act', 'prompt_tempo': 'ear', 'fast_text': 'on', 'ear_release': rng.choice(('on', 'off')), 'quick_math': rng.choice(('on', 'off')), **extra}
+    return {'local_ear': 'act', 'prompt_tempo': 'ear', 'fast_text': 'on', 'ear_release': rng.choice(('on', 'off')), 'quick_math': rng.choice(('on', 'off')), 'own_voice_guard': 'shadow', **extra}
 
 
 class Stand:
