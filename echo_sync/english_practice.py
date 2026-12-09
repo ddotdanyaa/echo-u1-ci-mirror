@@ -8,6 +8,21 @@ import re
 
 _PREFIXES = ('как по английски', 'как будет', 'как сказать', 'переведи')
 
+# U255: the mode command is the WHOLE utterance after case/space/trailing-punctuation
+# normalization - words inside a longer реплика never toggle the mode.
+COMMAND_ON = 'тренировка английского'
+COMMAND_OFF = 'тренировка английского завершена'
+
+
+def command(text):
+    """'on' / 'off' / None: the English-practice mode command when the whole utterance matches."""
+    said = normalize(text)
+    if said == COMMAND_ON:
+        return 'on'
+    if said == COMMAND_OFF:
+        return 'off'
+    return None
+
 
 def normalize(text):
     """casefold, ё->е, no punctuation, one space between words, no question prefix."""
