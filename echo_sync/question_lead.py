@@ -347,7 +347,7 @@ def same_meaning(a, b, *, allow_handoff=False):
 # -- the call --------------------------------------------------------------------------------------------------------------------------
 
 def enabled(settings):
-    return isinstance(settings,dict) and settings.get('lead_cue')=='on'
+    return isinstance(settings,dict) and (settings.get('lead_cue')=='on' or settings.get('fast_text')=='on')
 
 def lead_for_call(settings,ear,cloud=None):
     """``lead`` behind the setting ``lead_cue`` ("off" by default)."""

@@ -548,7 +548,7 @@ class AnswerMixin:
         first witness and the cloud's final the second. Published as the first portion of the answer, so BRAIN's text goes on after it (``_lead_join``). Not the first
         useful help: its own journal line."""
         if not self.fast_call or self.published or not self.question_id or not self.direct_content:return []
-        if not self.lead_cue:return []
+        if not self.lead_cue and not self.fast_on:return []
         ear=' '.join(piece['text'] for piece in self.ear_said[-1:] if piece.get('text')) or turn['text']
         got=lead_for_call({'lead_cue':'on'},ear,cloud=turn['text'])
         if got is None:return []
