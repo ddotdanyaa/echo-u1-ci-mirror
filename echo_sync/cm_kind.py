@@ -783,7 +783,24 @@ class KindMixin:
             logger.debug('echo-sync recall failed', exc_info=True)
             return []
 
+    def _gate_text_context(self):
+        """E08.1: the recent turns (oldest first) as ``{'text', 'kind'}`` dicts for ``gate_text.decide``:
+        'answer' for an assistant turn, 'speech' for anything else (what the gate reads as the conversation so far)."""
+        out = []
+        for turn in self.ledger.history():
+            if not turn.get('valid') or not isinstance(turn.get('text'), str):
+                continue
+            out.append({'text': turn['text'], 'kind': 'answer' if turn.get('role') == 'assistant' else 'speech'})
+        return out[-4:]
+
     def _rule_base(self, c):
+        from .gate_text import TALK as GATE_TALK, decide as gate_decide
+        verdict = gate_decide(c.text, self._gate_text_context())
+        if verdict.kind == GATE_TALK:
+            c.decision = Decision(QUIET, 'gate_talk', c.text, None)
+            c.spoke('gate_talk')
+            logger.info('echo-sync decision kind=silent reason=gate_text revision=%s', (c.state or {}).get('revision'))
+            return c
         c.decision = self._analyze(c, c.text, self._heard_with(c.state))
         self._dictation_heard(c.decision.reason)
 

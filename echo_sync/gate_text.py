@@ -222,12 +222,22 @@ def _statement(text,context,ws):
 
 def _to_person(text,context,ws):
     """N23, N32, E08: вопрос человеку о нём самом или о делах (ты, вы, ваш, обращение по имени, «кто-нибудь»), без знания, просьбы,
-    сомнения и глаголов «знаешь, можешь, объясни»: молчать. После ответа «в игре» не судим: «Ты уверена?» значит ответу."""
-    if _answer_in_play(context):return None
+    сомнения и глаголов «знаешь, можешь, объясни»: молчать. После ответа «в игре» не судим: «Ты уверена?» значит ответу.
+    E08.1: реплика, начатая обращением к другому человеку/группе («Миша, …», «Коллеги, …»), молчит и при ответе в игре:
+    обращение по имени снимает ранний выход, а глагол просьбы после него («Света, скажи, …») молчание не снимает."""
+    addressed=_vocative(text)
+    if addressed:
+        # E08.1: обращение по имени (или к группе) в начале реплики — слова адресованы другому человеку, не слушателю:
+        # молчание (без задачи, без озвучивания, без публичного поиска) и при ответе «в игре»; глагол просьбы после обращения
+        # («Света, скажи, …») и «ты/вы» в тексте его не снимают.
+        return 'to_person'
+    if _answer_in_play(context):
+        # без имени после ответа реплика адресована ассистенту («Ты уверена?»): решает модель, не молчание
+        return None
     joined=' '.join(ws)
-    if _KNOW.search(joined) or _KNOW_NOUN.search(joined) or _NUM.search(joined):return None
     if any(w in _IMPER or (w.startswith(_PERSON_BLOCK) and not (w=='сколько' and i and ws[i-1]=='во')) for i,w in enumerate(ws)):return None
-    if not (any(w in _YOU for w in ws) or _vocative(text) or any(w.startswith(('кто-нибудь','кого-нибудь','кто-то')) for w in ws)):return None
+    if _KNOW.search(joined) or _KNOW_NOUN.search(joined) or _NUM.search(joined):return None
+    if not (any(w in _YOU for w in ws) or any(w.startswith(('кто-нибудь','кого-нибудь','кто-то')) for w in ws)):return None
     return 'to_person'
 
 def _self_answered(text,context,ws):
