@@ -146,6 +146,7 @@ DEFAULTS = {
     # --- only the controlled route (E76): the end of an answer is heard. The last word of the LAST portion is spoken a little lower (SSML <prosody pitch>
     # through the SAPI worker, sapi_worker.END_STYLES), so the voice falls where the answer ends and nowhere else. Nobody has listened to it yet: off.
     # --- only the controlled route (W2): prepared answers without the model (prepared_answers.py): the owner's list of question-answer pairs (prepared_answers_file) and the long cache of settled answers. Always on; with no file the long cache alone.
+    'english_practice_file': '',      # U249: path of the English practice bank (JSON, english.words/sentences); empty: no practice mode
     'prepared_answers_file': '',     # path of the pairs file (JSON or В:/О: blocks); empty: the cache only
     # --- only the controlled route (W5): the instant path (instant.py): every partial text of the ear is looked up in one index (bank, laws, chart of accounts, material); a unique hit releases the sound at once
     # --- only the controlled route (c22-repeat, repeat_rule.py): the owner's rule of repeats: the last word of the portion or most of it said -> the next portion at once; a stumble -> on from its word; silence -> the portion again
@@ -471,7 +472,7 @@ def resolve(raw=None):
         pick(key, _choice(raw.get(key, d[key]), d[key], ('off', 'on')))
         if out['ear_job'] != 'on':
             out[key] = 'off'                           # c22-speed: both read the job on the ear's text
-    for key in ('prepared_answers_file', 'instant_bank_file', 'pcm_cache_dir'):
+    for key in ('prepared_answers_file', 'english_practice_file', 'instant_bank_file', 'pcm_cache_dir'):
         value = raw.get(key, '')
         out[key] = value.strip()[:500] if isinstance(value, str) and '\n' not in value else ''
     pick('pcm_cache_mb', _number(raw.get('pcm_cache_mb', d['pcm_cache_mb']), d['pcm_cache_mb'], 1, 5000, integer=True))
