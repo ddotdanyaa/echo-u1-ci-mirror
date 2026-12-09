@@ -32,7 +32,8 @@ def _tree(root):
     w("echo_sync/controlled_media.py", "class ControlledMedia:\n    def decide(self, text):\n        return 0\n" + "# pad\n" * 12000)
     w("tests/test_h3_tempo.py", "import pytest\nfrom echo_sync.controlled_media import ControlledMedia\n\n@pytest.fixture\ndef call():\n    return ControlledMedia()\n\nTICK = 1\n")
     w("tests/verify/k/kit.py", "from echo_sync.textutil import normalize\nfrom test_h3_tempo import TICK\n")
-    w("tests/verify/k/test_v_X.py", "from kit import TICK\nfrom test_h3_tempo import call  # noqa\nfrom echo_sync.settings import DEFAULTS\n\ndef test_x(call):\n    assert call.decide('a') == 1, DEFAULTS\n")
+    src = '"""The words through the real ControlledMedia."""\nfrom kit import TICK\nfrom test_h3_tempo import call  # noqa\nfrom echo_sync.settings import DEFAULTS\n\ndef test_x(call):\n    assert call.decide("a") == 1, DEFAULTS\n'
+    w("tests/verify/k/test_v_X.py", src)
 
 
 def _imports(root):
