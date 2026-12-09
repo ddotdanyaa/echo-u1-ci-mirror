@@ -20,7 +20,7 @@ class RouteMixin:
         question=decision.question or text or user['text']
         if decision.kind not in (QUESTION,CORRECTION) or len(question.split())<3:return None
         if not self.public_search_allowed(question) or self._context_followup(question):return None
-        if self.lookup_policy=='required' and not needs_verification(question,(self.state() or {}).get('history',())):return None
+        if self.lookup_policy=='required' and not text and not needs_verification(question,(self.state() or {}).get('history',())):return None
         if self._reference(question):return None       # the base or the code answers it: there is nothing to search
         return user['id'],question
     def _wire_predecessor(self,tid):
