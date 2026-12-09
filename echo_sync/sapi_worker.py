@@ -93,6 +93,12 @@ def lang_ssml(text: str) -> Optional[str]:
     what lies between the runs (spaces, marks) stays outside the elements. Language wins over the end intonation: the caller prefers this."""
     from .lang_hint import lang_spans
     spans = lang_spans(text)
+    # U251: a lone Latin word inside a Russian phrase stays Russian — a single-word English
+    # run that is not the whole text is folded into the surrounding run, so no en-US Zira span is produced for it.
+    if len(spans) > 1:
+        en_lone = [s for s in spans if s[0] == 'en' and len(_TOKEN.findall(text[s[1]:s[2]])) == 1]
+        if len(en_lone) == 1 and any(s[0] != 'en' for s in spans):
+            spans = [('ru' if lang == 'en' else lang, start, end, k) for (lang, start, end, k) in spans]
     if not any(lang == 'en' for lang, _, _, _ in spans):
         return None
     out, pos = [], 0

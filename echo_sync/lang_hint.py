@@ -121,7 +121,9 @@ class TurnLang:
 
 
 def lang_spans(text):
-    """[(lang, start, end, words)]: runs of one language; a single word joins its neighbour, words with no vote join the run before."""
+    """[(lang, start, end, words)]: runs of one language; a single word joins its neighbour, words with no vote join the run before.
+    U251: a lone Latin word inside a Russian phrase is Russian — an ``en`` run holding exactly one Latin token is folded into its
+    neighbour (or reclassified ``ru`` when it is the whole text), so «Ваша salary.» produces no en-US span."""
     runs = []
     for start, end, word in _words(text):
         lang = word_lang(word)
@@ -142,7 +144,28 @@ def lang_spans(text):
             merged[-1][2], merged[-1][3] = run[2], merged[-1][3] + run[3]
         else:
             merged.append(run)
-    return [tuple(r) for r in merged]
+    # U251: a single-word ``en`` run inside a Russian phrase is Russian, not English.
+    text = str(text or '')
+    for i, run in enumerate(merged):
+        if run[0] == 'en' and len(_TOKEN.findall(text[run[1]:run[2]])) == 1:
+            if len(merged) > 1:
+                # fold into a neighbour, preferring a Russian one
+                if i > 0:
+                    merged[i - 1][2], merged[i - 1][3] = run[2], merged[i - 1][3] + run[3]
+                else:
+                    merged[i + 1][1], merged[i + 1][3] = run[1], merged[i + 1][3] + run[3]
+                merged[i] = None
+            else:
+                run[0] = 'ru'
+    merged = [r for r in merged if r is not None]
+    # re-stitch adjacent runs of the same language left by a fold
+    stitched = []
+    for run in merged:
+        if stitched and stitched[-1][0] == run[0]:
+            stitched[-1][2], stitched[-1][3] = run[2], stitched[-1][3] + run[3]
+        else:
+            stitched.append(run)
+    return [tuple(r) for r in stitched]
 
 
 _CYR2LAT = dict(zip('абвгдеёжзийклмнопрстуфхцчшщъыьэюя', ['a', 'b', 'v', 'g', 'd', 'e', 'e', 'zh', 'z', 'i', 'i', 'k', 'l', 'm', 'n', 'o', 'p', 'r', 's', 't', 'u', 'f', 'h', 'ts', 'ch', 'sh', 'sh', '', 'y', '', 'e', 'yu', 'ya']))
