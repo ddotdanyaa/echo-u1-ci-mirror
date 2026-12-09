@@ -1,0 +1,26 @@
+diff --git a/tests/verify/replay/test_v_U218.py b/tests/verify/replay/test_v_U218.py
+index 81d25f3..1a18217 100644
+--- a/tests/verify/replay/test_v_U218.py
++++ b/tests/verify/replay/test_v_U218.py
+@@ -45,7 +45,9 @@ def test_update_with_u218_key_emits_table_with_real_replay14_shas_and_14_of_14(m
+     def _capture():
+         captured.append(_I4_TABLE)
+ 
+-    monkeypatch.setattr('echo_sync.row_status._write_i4_record', _capture)
++    # подмена в пространстве имён самой update: строковый путь 'echo_sync.row_status' не находился, когда соседний тест
++    # пересобрал пакет echo_sync (trunk-ci b21e8099: no attribute 'row_status') - падение зависело от порядка тестов
++    monkeypatch.setitem(update.__globals__, '_write_i4_record', _capture)
+     update({"id": "U218.2.4"}, {})
+ 
+     assert captured, "update(key=U218.2.4) не выпустил таблицу"
+@@ -75,7 +77,9 @@ def test_update_with_u218_key_emits_multiple_known_failure_rows(monkeypatch):
+     def _capture():
+         captured.append(_I4_TABLE)
+ 
+-    monkeypatch.setattr('echo_sync.row_status._write_i4_record', _capture)
++    # подмена в пространстве имён самой update: строковый путь 'echo_sync.row_status' не находился, когда соседний тест
++    # пересобрал пакет echo_sync (trunk-ci b21e8099: no attribute 'row_status') - падение зависело от порядка тестов
++    monkeypatch.setitem(update.__globals__, '_write_i4_record', _capture)
+     update({"id": "U218.2.4"}, {})
+ 
+     assert captured, "update(key=U218.2.4) не выпустил таблицу"
