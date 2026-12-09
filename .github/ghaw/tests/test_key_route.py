@@ -138,7 +138,7 @@ def test_mini_client_waits_out_the_minute_window():
     m = re.search(r"MSWEA_MODEL_RETRY_STOP_AFTER_ATTEMPT=(\d+)", MSWEA)
     assert m, "не задан MSWEA_MODEL_RETRY_STOP_AFTER_ATTEMPT"
     waits = [min(max(2 ** i, 4), 60) for i in range(1, int(m.group(1)))]
-    assert 60 <= sum(waits) <= 300, waits
+    assert 60 <= sum(waits) <= 600, waits   # fac-202: 300 -> 600, см. test_starvation_budget
     assert all("rpm" in p for g, p in GIGA), "у каждого ключа GigaChat свой rpm - потолок вызовов к ключу при любых повторах клиента"
 
 
