@@ -1,50 +1,34 @@
+"""E60 — the ear's prefetch accepts a text without a question form («доля принятых заделов»).
+
+The ear hears a full utterance whose text is no question (no question word, no «?»);
+the cloud's open turn has only its head so far. The ear feed must still hand that
+text to the early lookup (a lookup is prepared, nothing is said). RED on the
+current code: ``prefetch_candidate`` refuses such a text, so no lookup is made."""
 import pytest
-from answer_kit import WIDE, call, TICK
+
+from answer_kit import call, TICK                                   # noqa: F401 - call is the fixture
+from echo_sync.native_prefetch import question_key
 from test_h4_ear_first import speaks
 
-# Acceptance E60: the ear prefetch must accept texts even without a question form.
 
 @pytest.fixture
 def rig(call):
-    """Rig with ear prefetch enabled."""
-    r = call(**WIDE)
-    # Enable early lookup (ear prefetch)
+    """A call with the fast text channel and the early lookup switch on."""
+    r = call(**{'fast_text': 'on'})
     r.w.wire.early.enabled = True
     return r
 
-def test_v_E60_non_question_prefetch_accepted(rig):
-    """
-    Acceptance: «доля принятых заделов».
-    The ear's text «курс доллара банка россии» does not have a question form 
-    (no question word, no question mark), but it should be accepted for lookup.
-    """
-    # u1: a phrase without question form
-    speaks(rig, 'курс доллара банка россии', turn='u1', announced=1.0, speech=1.5, partial='Курс')
-    
-    # Wait for the ear feed to settle and trigger lookup
-    rig.pump(0.45)
-    
-    # Check if a lookup was initiated. 
-    # In the current code, this is expected to be EMPTY (RED test).
-    assert len(rig.w.lookup_calls) > 0, "E60: Non-question ear text should trigger a lookup prefetch"
-    
-    # Ensure nothing was actually said yet (it's just a prefetch)
-    assert rig.said() == []
 
-def test_v_E60_question_vs_non_question_prefetch(rig):
-    """
-    Acceptance: «доля принятых заделов».
-    Both question-form and non-question-form should be accepted.
-    """
-    # 1. Question form
-    speaks(rig, 'какая сегодня погода', turn='u1', announced=1.0, speech=1.2, partial='Какая')
-    rig.pump(0.45)
-    questions_accepted = len(rig.w.lookup_calls)
-    assert questions_accepted >= 1, "Precondition: Question form should be accepted"
+EAR_TEXT = 'курс доллара банка россии'       # no question word, no «?» — a plain utterance
 
-    # 2. Non-question form
-    speaks(rig, 'котировки акций газпрома', turn='u2', announced=1.0, speech=1.2, partial='Котировки')
+
+def test_v_E60_non_question_ear_text_is_accepted(rig):
+    """Acceptance «доля принятых заделов»: the ear's text is no question, yet the ear feed prepares it as a lookup.
+    The lookup that is prepared must be the ear's own text (not the cloud's partial head), and nothing is said before the final."""
+    speaks(rig, EAR_TEXT, turn='u1', announced=1.0, speech=1.5, partial='Курс')
     rig.pump(0.45)
-    
-    # The total number of lookups should increase
-    assert len(rig.w.lookup_calls) > questions_accepted, "E60: Non-question ear text should also be accepted for lookup"
+
+    assert rig.w.lookup_calls, 'E60: the ear text without a question form was not accepted as a prefetch'
+    assert question_key(rig.w.lookup_calls[0]) == question_key(EAR_TEXT), \
+        'E60: the prepared lookup must be the ear text, not the cloud partial'
+    assert rig.said() == [], 'E60: a prefetch says nothing before the final'
