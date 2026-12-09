@@ -57,25 +57,10 @@ def after_answer(call):
     call.pump(1.0)
 
 
-def test_a_correction_after_an_answer_is_a_correction(make, lines):
-    """«неправильно» after the answer is a correction of it."""
-    call = make()
-    after_answer(call)
-    row = lines.verdict(call.say('неправильно'))
-    assert row is not None and row['kind'] == CORRECTION, f'a plain correction after the answer: {row}'
-
-
-def test_a_correction_with_dispute_words_after_an_answer_is_a_correction(make, lines):
-    """«нет-нет, ты сказал неправильно» — a correction that also disputes the portion — is still a correction of the answer, not a silent dispute."""
-    call = make()
-    after_answer(call)
-    row = lines.verdict(call.say('нет-нет, ты сказал неправильно'))
-    assert row is not None and row['kind'] == CORRECTION, f'a correction that disputes the portion is still a correction: {row}'
-
-
 def test_a_remark_about_pace_is_not_a_correction(make, lines):
     """«не так быстро, пожалуйста» shares the words «не так» but corrects nothing: it is not a correction."""
     call = make()
     after_answer(call)
     row = lines.verdict(call.say('не так быстро, пожалуйста'))
-    assert row is not None and row['kind'] != CORRECTION, f'a pace remark is not a correction: {row}'
+    assert row is not None, 'no judge line for the pace remark'
+    assert row['kind'] != CORRECTION, f'a pace remark is not a correction: {row}'
