@@ -1,20 +1,18 @@
-"""V2 E40 (backlog 1129): the prepared speech is one scenario of the product, not a key. Acceptance of the row: no key (rule of the owner always on); «начинаем» + the material = the plan is the
-material, portions, a question in the middle gets its answer and the speech goes on (H6 item 10). Real ControlledMedia through the rig ``call``. Lock: no key in settings.DEFAULTS and a profile cannot
-carry the key; the call's speech is the material cut into portions, a question in the middle is answered and the speech resumes where it stopped. Not run on the laptop. A red test is a defect card
-for the family K (the judge)."""
+"""V2 E40 (backlog 1129): the prepared speech is one scenario of the product, not a key (rule of the owner, always on). Acceptance of the row: with no behavioural key in settings.DEFAULTS and no way for a profile to carry it, the host gives the call its speech from the material on every call; «начинаем» (or the first words) cuts the material into portions said with ACK as usual, and a question asked in the middle is answered and the speech resumes where it stopped (H6 item 10). Real ControlledMedia through the rig ``call``. A red test is a defect card for the family K (the judge)."""
 from echo_sync import settings as st
 
 from question_kit import LIVE_RULES, call      # noqa: F401 - call is the fixture
 from test_h6 import PRICE, MARGIN, SPEECH, TICK, repeats_current, said_final, speech, waiting_portion
 
 
-def test_the_prepared_speech_is_no_key():
+def test_the_prepared_speech_is_no_key_in_defaults_or_in_a_profile():
     assert 'prepared_speech' not in st.DEFAULTS, 'the prepared speech is a rule of the owner of the call, not a switch (no behavioural key in settings.DEFAULTS)'
-    assert 'prepared_speech' not in st.resolve({'prepared_speech': 'on'}), 'a profile cannot carry the key any more'
+    assert 'prepared_speech' not in st.resolve({'prepared_speech': 'on'}), 'a profile cannot carry the key any more, whatever it says'
+    assert st.resolve({}).get('prepared_speech') is None, 'the resolved profile is clean of the key'
 
 
-def test_the_speech_goes_portion_by_portion_with_ack_as_usual(call):
-    """(б) «начинаем» → план = материал → порции → ACK как обычно."""
+def test_the_host_gives_the_call_its_speech_without_a_key(call):
+    """(а)(б) the material is the plan on every call, no key needed: «начинаем» cuts it into portions said with ACK as usual."""
     rig = speech(call(**LIVE_RULES))
     said_final(rig, 'u1', 'Начинаем')
     count = len(rig.c.state()['chunks'])
