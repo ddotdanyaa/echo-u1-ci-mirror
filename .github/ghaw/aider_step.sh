@@ -6,7 +6,7 @@ code_step() { CODE=("${CODE0[@]}")
   mapfile -t TIMP < <(python3 -I "$W/test_imports.py" "${TF[@]}" 2>/dev/null)
   # бюджет контекста Aider (замер 06.12, 23 запуска rc=124: запрос 170-280 тыс. токенов - все импорты теста целиком, 8-36 файлов, 429 по токенам в минуту):
   # импорты теста - пока сумма не больше AIDER_FILES_BYTES; остальные Aider добавит сам по упоминанию (--yes-always)
-  local used=0 sz f bud=${AIDER_FILES_BYTES:-90000}
+  local used=0 sz f bud=${AIDER_FILES_BYTES:-130000}
   # fac-200: один отбор code_rank по всем кандидатам (файлы карточки и импорты теста с помощниками); прежний порядок открытия занимал бюджет
   # мелкими помощниками (__init__, settings, diagnostics), а правимый большой файл (controlled_media.py, 170 КБ) в чат не попадал
   pick_code_files "$bud"
@@ -34,7 +34,7 @@ code_step() { CODE=("${CODE0[@]}")
 pick_code_files() {
   local bud=$1 f ALL=("${CODE[@]}") CR=()
   for f in "${TIMP[@]}"; do f=${f//[[:cntrl:]]/}; [ -n "$f" ] || continue; case " ${ALL[*]} " in *" $f "*) ;; *) ALL+=("$f");; esac; done
-  [ ${#ALL[@]} -gt 1 ] && mapfile -t CR < <(code_rank "$bud" "${#TF[@]}" "${#CODE[@]}" "${TF[@]}" "${ALL[@]}" | tr -d '')
+  [ ${#ALL[@]} -gt 1 ] && mapfile -t CR < <(code_rank "$bud" "${#TF[@]}" "${#CODE[@]}" "${TF[@]}" "${ALL[@]}" | tr -d '\r')
   if [ ${#CR[@]} -gt 0 ]; then CODE=("${CR[@]}"); else CODE=("${ALL[@]}"); fi
 }
 

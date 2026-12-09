@@ -60,3 +60,10 @@ def test_a_card_file_bigger_than_the_budget_still_goes_first(tmp_path):
     (tmp_path / "echo_sync" / "cm_kind.py").write_text("def kind(t):\n    return t\n" + "# pad\n" * 40000, encoding="utf-8")   # карточка прямо называет его: он правится
     picked = _pick(tmp_path, ["echo_sync/cm_kind.py"])
     assert picked[0] == "echo_sync/cm_kind.py", picked
+
+
+def test_aider_step_has_no_raw_cr_or_lf_inside_tr_quotes():
+    # fac-204: сырой CR в кавычках tr читает Python (текстовый режим) как LF и склеивает пути; нужна запись из двух символов \r
+    raw = open(os.path.join(os.path.dirname(__file__), "..", "aider_step.sh"), "rb").read()
+    assert b"\r" not in raw
+    assert b"tr -d '\r')" in raw
