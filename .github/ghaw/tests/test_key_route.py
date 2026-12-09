@@ -130,10 +130,16 @@ def test_clients_use_only_proxy_groups(name, text):
         assert host not in text, (name, host)
 
 
-def test_mini_client_retries_few_times_proxy_waits():
+def test_mini_client_waits_out_the_minute_window():
+    # Прокси не ждёт: предел rpm выбран - 429 за 0,1 с до вызова ключа (проба 48184100369: p50 0,1 с у 429; docs.litellm.ai/docs/routing
+    # «There is no wait queue ... handle the 429 in the caller»). 09.12: mini с 3 попытками (ожидание 4+4 с) сдался в 18 из 24 запусков.
+    # Повтор клиента бьёт только в местный прокси, к ключу идёт не чаще rpm развёртывания - лавины нет. Ожидание tenacity в mini:
+    # wait_exponential(min=4, max=60) - 4, 4, 8, 16, 32, 60...; сумма ожиданий должна перекрыть минуту окна и уложиться в срок ступени.
     m = re.search(r"MSWEA_MODEL_RETRY_STOP_AFTER_ATTEMPT=(\d+)", MSWEA)
     assert m, "не задан MSWEA_MODEL_RETRY_STOP_AFTER_ATTEMPT"
-    assert int(m.group(1)) <= 3
+    waits = [min(max(2 ** i, 4), 60) for i in range(1, int(m.group(1)))]
+    assert 60 <= sum(waits) <= 300, waits
+    assert all("rpm" in p for g, p in GIGA), "у каждого ключа GigaChat свой rpm - потолок вызовов к ключу при любых повторах клиента"
 
 
 @pytest.mark.parametrize("lock", sorted(LOCKS))

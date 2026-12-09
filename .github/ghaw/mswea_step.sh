@@ -38,7 +38,7 @@ mswea_code() {
     echo; echo "Порядок работы: 1) воспроизведи падение одной командой python -m pytest -x -q ${TF[*]} из корня репозитория; 2) найди место в коде (grep -n, sed -n 'N,Mp', файлы читай по частям); 3) правь файл продукта; 4) перепроверь тем же тестом."
     echo "Когда тест зелёный, отправь итог командой: echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT"; } > "$W/ms_task.txt"
   # повторы и ожидание окон rpm/остывание ключей - дело прокси LiteLLM; клиент делает только 3 подряд повтора (fac-193)
-  MSWEA_MODEL_RETRY_STOP_AFTER_ATTEMPT=3 MSWEA_CONFIGURED=true MSWEA_COST_TRACKING=ignore_errors PAGER=cat timeout "$mt" "$T/vm/bin/mini" -c mini_textbased.yaml \
+  MSWEA_MODEL_RETRY_STOP_AFTER_ATTEMPT=7 MSWEA_CONFIGURED=true MSWEA_COST_TRACKING=ignore_errors PAGER=cat timeout "$mt" "$T/vm/bin/mini" -c mini_textbased.yaml \
     -c agent.step_limit=40 -c agent.cost_limit=0 -c model.cost_tracking=ignore_errors -y --exit-immediately -o "$W/ms_traj.json" \
     --model-class litellm_textbased -m openai/coder -c model.model_kwargs.custom_llm_provider=openai \
     -c model.model_kwargs.api_base=http://127.0.0.1:4000/v1 -c model.model_kwargs.drop_params=true -c model.model_kwargs.timeout=300 \
