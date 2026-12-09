@@ -16,6 +16,8 @@
   "target": "claude/one",
   "order": 50,
   "rejected_sig": "",
-  "status": "ready",
-  "tries_infra": 1
+  "status": "deferred",
+  "tries_infra": 1,
+  "triage": "exhausted",
+  "slots": 3
 }
