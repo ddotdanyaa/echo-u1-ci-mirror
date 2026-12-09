@@ -160,7 +160,7 @@ jobs:
           for r in gen:
               g = guard[key(r)]; cid = "ROW-%s.v%d" % (r, vmax[r] + 1)
               json.dump({"card_id": cid, "source_row": r, "title": "%s: строка по готовому охранному тесту %s" % (r, os.path.basename(g)),
-                         "description": ("Строка %s целиком.\n" % r) + blocks.get(r, "").strip()[:1500],
+                         "description": ("Строка %s целиком.\n" % r) + blocks.get(r, "").strip()[:1500] + ("\n[текст строки обрезан на 1500 символах (предел payload gh-aw); ориентир - охранный тест]" if len(blocks.get(r, "").strip()) > 1500 else ""),
                          "details": "Тест строки - готовый %s (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. "
                                     "Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй." % g,
                          "testStrategy": "pytest %s - все тесты файла зелёные, пропусков 0" % g, "affected_tests": [g], "priority": "low" if deadv[r] else "high",
