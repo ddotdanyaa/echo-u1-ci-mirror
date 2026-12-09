@@ -1,20 +1,22 @@
 {
- "card_id": "ROW-R31-6.v9",
- "source_row": "R31-6",
- "title": "R31-6: строка по готовому охранному тесту test_v_R31_6.py",
- "description": "Строка R31-6 целиком.\nИсточник: `BACKLOG_ECHO.md:1629`. ID: R31-6. Приоритет: P1. Порядок: 40.\n\nПр.: P1\nПричина: [открыто — сверка 06.12 16:50: код] код и тест влиты переносом (PR 311, aa1d54aca6d4: repeat_rule.last_words_command, landmark_command; tests/test_card_port_r31_6_1_r31_6_last_words.py через стенд repeat_scenes и настоящий ControlledMedia); но в рабочем профиле repeat_rule и dictation = 'off' (settings.py:117, 119) — на звонке функция не работает («тень» ID не закрывает); нужна правка: правило хозяина без ключа — [открыто — сверка 06.12 13:26:10: код] Открыто: «повтори последние N слов» как команда landmark_command, тест через ControlledMedia. — «Повтори последние N слов» — функции нет; просьба может уйти в «Угу» (content_policy.py:66) или в команду повтора порции («повтори» в списке подтверждений, controlled_media.py:438)\nДоказано / гипотеза: док. (код); звонок с тестом «20 слов» в журналах не найден\nПредлагаемое решение (по классу): Кодом по дисковому журналу звонка, без модели; голоса на одном микрофоне не различаются — записать ограничение\nПроверка: юнит + реплей\nСостояние: открыто · [sync17.11] внесено, ждёт облачного прогона: w5/P 85472470 («повтори последние N слов» = команда landmark_command), tests/test_r31_6_last_words.py (repeat_scenes, настоящий ControlledMedia); r5/P.md, r6/P.md",
- "details": "Тест строки - готовый tests/verify/portion/test_v_R31_6.py (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
- "testStrategy": "pytest tests/verify/portion/test_v_R31_6.py - все тесты файла зелёные, пропусков 0",
- "affected_tests": [
-  "tests/verify/portion/test_v_R31_6.py"
- ],
- "priority": "low",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 50,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-R31-6.v9",
+  "source_row": "R31-6",
+  "title": "R31-6: строка по готовому охранному тесту test_v_R31_6.py",
+  "description": "Строка R31-6 целиком.\nИсточник: `BACKLOG_ECHO.md:1629`. ID: R31-6. Приоритет: P1. Порядок: 40.\n\nПр.: P1\nПричина: [открыто — сверка 06.12 16:50: код] код и тест влиты переносом (PR 311, aa1d54aca6d4: repeat_rule.last_words_command, landmark_command; tests/test_card_port_r31_6_1_r31_6_last_words.py через стенд repeat_scenes и настоящий ControlledMedia); но в рабочем профиле repeat_rule и dictation = 'off' (settings.py:117, 119) — на звонке функция не работает («тень» ID не закрывает); нужна правка: правило хозяина без ключа — [открыто — сверка 06.12 13:26:10: код] Открыто: «повтори последние N слов» как команда landmark_command, тест через ControlledMedia. — «Повтори последние N слов» — функции нет; просьба может уйти в «Угу» (content_policy.py:66) или в команду повтора порции («повтори» в списке подтверждений, controlled_media.py:438)\nДоказано / гипотеза: док. (код); звонок с тестом «20 слов» в журналах не найден\nПредлагаемое решение (по классу): Кодом по дисковому журналу звонка, без модели; голоса на одном микрофоне не различаются — записать ограничение\nПроверка: юнит + реплей\nСостояние: открыто · [sync17.11] внесено, ждёт облачного прогона: w5/P 85472470 («повтори последние N слов» = команда landmark_command), tests/test_r31_6_last_words.py (repeat_scenes, настоящий ControlledMedia); r5/P.md, r6/P.md",
+  "details": "Тест строки - готовый tests/verify/portion/test_v_R31_6.py (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+  "testStrategy": "pytest tests/verify/portion/test_v_R31_6.py - все тесты файла зелёные, пропусков 0",
+  "affected_tests": [
+    "tests/verify/portion/test_v_R31_6.py"
+  ],
+  "priority": "low",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 50,
+  "rejected_sig": "",
+  "status": "deferred",
+  "triage": "exhausted",
+  "slots": 3
 }
