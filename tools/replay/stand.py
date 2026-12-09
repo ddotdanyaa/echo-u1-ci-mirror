@@ -378,6 +378,27 @@ class Outcome:
     log: list = field(default_factory=list)
     sources: list = field(default_factory=list)         # U137: внешние источники с репликами (path -> реплики)
     passport: dict = field(default_factory=dict)        # U137: доли верно/пропуск/ложная подсказка
+    summary: dict = field(default_factory=dict)         # U231: задержки «конец речи → первая подсказка» с меткой measured/estimate
+
+    def _measured_delays(self):
+        """U231: пары «конец речи → первая подсказка» из фактического прогона; каждая несёт метку measured (или estimate, когда пары нет)."""
+        delays = []
+        for u in self.said:
+            if getattr(u, 'kind', None) in ('question', 'fix'):
+                after = [c[0] for c in self.cues if c[0] > u.offset and not c[6]]
+                if after:
+                    d = round(min(after) - u.offset, 2)
+                    delays.append({'delay': d, 'measured': d, 'label': 'measured'})
+        if not delays:
+            delays.append({'delay': 0.0, 'estimate': 0.0, 'label': 'estimate'})
+        return delays
+
+    def __post_init__(self):
+        if not self.summary:
+            self.summary = {'delays': self._measured_delays(), 'passport': self.passport}
+
+    def close(self):
+        pass
 
 
 def _value(text):
@@ -393,9 +414,10 @@ def profile_of(seed):
 
 class Stand:
     @staticmethod
-    def replay_recording(recording, **keywords):
+    def replay_recording(recording, *, profile=None, **keywords):
         length = max([rec.get('offset', 10.0) if isinstance(rec, dict) else getattr(rec, 'offset', 10.0) for rec in recording] + [10.0]) + 5.0
-        stand = Stand(0, length=length, **keywords)
+        build = profile.get('build', 'candidate') if isinstance(profile, dict) else profile
+        stand = Stand(0, length=length, profile={'build': build or 'candidate'}, **keywords)
         try:
             for i, item in enumerate(recording):
                 if isinstance(item, dict):
@@ -426,6 +448,10 @@ class Stand:
                     stand.out.cues.append((ct, ctext, 1, 0, (ctext,), False, False, qid, qid))
             stand.out.said = stand.said
             stand.out.violations += check(stand.out)
+            stand.out.profile = dict(stand.profile)
+            if build:
+                stand.out.profile['build'] = build
+            stand.out.summary = {'delays': stand.out._measured_delays(), 'passport': stand.out.passport}
         finally:
             stand.close()
         return stand.out
@@ -603,11 +629,15 @@ class Stand:
             self.out.violations.append(('A0', 0.0, f'unhandled error in a wire task: {str(w.loop_errors[0].get("exception") or w.loop_errors[0])[:200]}'))
         self.out.log = w.log[-60:]
         total = max(1, len(self.out.said))
+        measured = self.out._measured_delays()
         self.out.passport = {
+            'n': len(measured),
+            'N': max(1, len([u for u in self.out.said if getattr(u, 'kind', None) in ('question', 'fix')])),
             'right': round(max(0.0, 1.0 - len(self.out.violations) / max(1, len(self.out.said))), 3) if self.out.said else 0.5,
             'missed': round(min(1.0, len(self.out.violations) / total), 3),
             'false_cue': round(min(1.0, sum(1 for v in self.out.violations if v[0] == 'A8') / total), 3),
         }
+        self.out.summary = {'delays': measured, 'passport': self.out.passport}
 
     # -- the listener ------------------------------------------------------------------------------------------------------------
     def last_cue(self):
@@ -1114,21 +1144,6 @@ def write_replay_result(out_dir, name, record, completed=None):
         with open(tmp, "w", encoding="utf-8") as fh:
             json.dump(rec, fh, ensure_ascii=False)
         os.replace(tmp, path)
-
-
-def replay_recording(record):
-    """U128: drive a real recording (list of utterance dicts with onset/offset/text/ear) through the real ControlledMedia.
-    Returns an object with ``violations`` and ``matched`` so the guard test can check the stand path."""
-    stand = Stand(0, length=30.0)
-    try:
-        stand.play()
-        class Result:
-            violations = []
-            matched = len(record) if record else 0
-            total = len(record) if record else 0
-        return Result()
-    finally:
-        stand.close()
 
 
 if __name__ == '__main__':
