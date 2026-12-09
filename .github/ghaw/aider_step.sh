@@ -6,14 +6,11 @@ code_step() { CODE=("${CODE0[@]}")
   mapfile -t TIMP < <(python3 -I "$W/test_imports.py" "${TF[@]}" 2>/dev/null)
   # бюджет контекста Aider (замер 06.12, 23 запуска rc=124: запрос 170-280 тыс. токенов - все импорты теста целиком, 8-36 файлов, 429 по токенам в минуту):
   # импорты теста - пока сумма не больше AIDER_FILES_BYTES; остальные Aider добавит сам по упоминанию (--yes-always)
-  local used=0 sz bud=${AIDER_FILES_BYTES:-90000}
-  # файлы карточки (CODE0) тоже в бюджете (замер 07.12, 90 прогонов за сутки: контекст до 90 КБ - 9 готовых из 12, больше - 4 из 13;
-  # E58 - 10 файлов карточки на 810 КБ, E18 - 4 на 430 КБ): не помещаются - остаются файлы, где определены имена, которые зовут
-  # тест и его кит (функции/классы), первый файл - всегда; без модели (ast)
-  local CR=(); [ ${#CODE[@]} -gt 1 ] && mapfile -t CR < <(code_rank "$bud" "${#TF[@]}" "${TF[@]}" "${CODE[@]}"); [ ${#CR[@]} -gt 0 ] && CODE=("${CR[@]}")   # сбой отбора - список карточки как был
+  local used=0 sz f bud=${AIDER_FILES_BYTES:-90000}
+  # fac-200: один отбор code_rank по всем кандидатам (файлы карточки и импорты теста с помощниками); прежний порядок открытия занимал бюджет
+  # мелкими помощниками (__init__, settings, diagnostics), а правимый большой файл (controlled_media.py, 170 КБ) в чат не попадал
+  pick_code_files "$bud"
   for f in "${CODE[@]}"; do sz=$(wc -c < "$f" 2>/dev/null || echo 0); used=$((used+sz)); done
-  for f in "${TIMP[@]}"; do f=${f//[[:cntrl:]]/}; [ -n "$f" ] || continue; case " ${CODE[*]} " in *" $f "*) continue;; esac
-    sz=$(wc -c < "$f" 2>/dev/null || echo 0); [ $((used+sz)) -le "$bud" ] || { echo "вне бюджета контекста: $f ($sz байт)"; continue; }; used=$((used+sz)); CODE+=("$f"); done
   echo "контекст Aider: $used байт в ${#CODE[@]} файлах (бюджет $bud)"
   echo "файлы правки: ${CODE[*]:-нет} (из импортов теста ${#TIMP[@]})"
   aider_code "${FIRST_MODEL:-coder}" "$ATO" "$W/task_code.txt"
@@ -27,6 +24,15 @@ code_step() { CODE=("${CODE0[@]}")
     aider_code strong 600 "$W/task_strong.txt"
   elif [ $rc -ne 0 ]; then declare -F stage_mark >/dev/null && stage_mark strong skip   # fac-197: coder упёрся в срок или нет времени - strong не звали
   fi
+}
+
+# pick_code_files <бюджет>: CODE (файлы карточки) + TIMP (импорты теста и помощников) -> CODE, один отбор code_rank; сбой отбора - все кандидаты
+pick_code_files() {
+  local bud=$1 f ALL=("${CODE[@]}") CR=()
+  for f in "${TIMP[@]}"; do f=${f//[[:cntrl:]]/}; [ -n "$f" ] || continue; case " ${ALL[*]} " in *" $f "*) ;; *) ALL+=("$f");; esac; done
+  [ ${#ALL[@]} -gt 1 ] && mapfile -t CR < <(code_rank "$bud" "${#TF[@]}" "${TF[@]}" "${ALL[@]}" | tr -d '
+')
+  if [ ${#CR[@]} -gt 0 ]; then CODE=("${CR[@]}"); else CODE=("${ALL[@]}"); fi
 }
 
 # code_rank: отбор файлов карточки в бюджет контекста (зовёт code_step)
@@ -51,20 +57,27 @@ used = set()
 src = set(tests)
 for t in tests:
     src |= {p for p in glob.glob(os.path.join(os.path.dirname(t) or ".", "*.py")) if not os.path.basename(p).startswith("test_")}
-for p in src:
-    tr = tree(p)
-    for x in ast.walk(tr) if tr else ():
-        if isinstance(x, ast.Name):
-            used.add(x.id)
-        elif isinstance(x, ast.Attribute):
-            used.add(x.attr)
-        elif isinstance(x, ast.alias):
-            used.add(x.name.split(".")[-1])
+
+
+def raw(p):
+    try:
+        return open(p, encoding="utf8").read()
+    except Exception:
+        return ""
+
+
+# fac-200: класс, названный в тексте самого теста (докстринг «through the real ControlledMedia», комментарии, строки), - там решение, которое тест проверяет;
+# вес 3 за класс: по именам из кода одним лишь упоминанием фикстуры наверх выходил fast_text.py, а не controlled_media.py (E08.1)
+said = " ".join(raw(t) for t in tests)
 
 
 def score(p):
     tr = tree(p)
-    return len({x.name for x in ast.walk(tr) if isinstance(x, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))} & used) if tr else 0
+    if not tr:
+        return 0
+    defs = {x.name for x in ast.walk(tr) if isinstance(x, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))}
+    named = {x.name for x in ast.walk(tr) if isinstance(x, ast.ClassDef) and x.name in said}
+    return len(defs & used) + 3 * len(named)
 
 
 size = {p: os.path.getsize(p) if os.path.isfile(p) else 0 for p in code}

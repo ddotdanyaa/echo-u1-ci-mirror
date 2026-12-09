@@ -72,7 +72,7 @@ def helpers(t, tree):
     for mods, _ in modules(tree):
         for m in mods:
             top = m.split(".")[0]
-            if top == "echo_sync" or top.startswith("test_") or top == "conftest":
+            if top == "echo_sync" or top == "conftest":
                 continue
             for c in (os.path.join(d, top + ".py"), os.path.join("tests", top + ".py")):
                 if os.path.isfile(c):
@@ -91,6 +91,12 @@ for t in sys.argv[1:]:
     echo_files(tree)
     string_paths(tree)
     later += [h for h in helpers(t, tree) if h not in later and h not in sys.argv[1:]]
+# fac-200: помощники помощников - ещё один уровень, включая test_*.py, которые кит берёт как общую фикстуру (kind_a_kit -> test_h3_tempo: call
+# поднимает ControlledMedia; прямого импорта продукта у кита нет). Замер 09.12: 25 из 39 несовпадений SEARCH Aider - в controlled_media.py вне чата
+for h in list(later):
+    tree = parse(h)
+    if tree is not None:
+        later += [x for x in helpers(h, tree) if x not in later and x not in sys.argv[1:]]
 for h in later:
     tree = parse(h)
     if tree is not None:
