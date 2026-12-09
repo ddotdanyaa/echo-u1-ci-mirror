@@ -271,12 +271,88 @@ def _named_extract(extract):
     return run
 
 
+def _existing_material(home):
+    """``(body, sources)`` of the profile's current ``context.md``: the plain text and its manifest sources, or ``('', [])`` when
+    there is no usable material (placeholder, empty, broken or missing). The previous lecture stays available this way."""
+    path = Path(home).expanduser().resolve() / 'materials' / 'context.md'
+    try:
+        content = read_material_context(path)
+    except (OSError, UnicodeError, ValueError):
+        return '', []
+    body = material_body(content)
+    if not body.strip() or ' '.join(body.split()) == ' '.join(PLACEHOLDER_CONTEXT.split()):
+        return '', []
+    try:
+        header = content.split('\n', 1)[0]
+        manifest = json.loads(header[len(MANIFEST_PREFIX):-4]) if header.startswith(MANIFEST_PREFIX) and header.endswith(' -->') else {}
+        sources = manifest.get('sources') if isinstance(manifest, dict) else None
+        if not isinstance(sources, list) or not sources:
+            sources = []
+    except (ValueError, TypeError, AttributeError, IndexError):
+        sources = []
+    return body, sources
+
+
+def _append_materials(files, home, *, extract=None, config=None):
+    """Like ``import_materials`` but KEEP the profile's existing material: the new sources' text is appended to the current body
+    and their entries to its manifest. All-or-nothing: when a file cannot be imported, nothing at all has changed."""
+    existing_body, existing_sources = _existing_material(home)
+    parts = [existing_body] if existing_body.strip() else []
+    sources = list(existing_sources)
+    for source in files:
+        path = Path(source).expanduser().resolve(strict=True)
+        if not path.is_file() or path.stat().st_size > 50 * 1024 * 1024:
+            raise ValueError('Each source must be a regular file no larger than 50 MiB.')
+        source_hash = hashlib.sha256(path.read_bytes()).hexdigest()
+        suffix = path.suffix.lower()
+        if suffix in {'.txt', '.md'}:
+            if path.stat().st_size > MAX_CHARS * 4 + 4:
+                raise ValueError('Material exceeds the 180000 character limit; nothing changed.')
+            data = path.read_bytes()
+            body = data.decode('utf-16' if data.startswith((b'\xff\xfe', b'\xfe\xff')) else 'utf-8-sig')
+        elif suffix in DOCUMENTS:
+            try:
+                settings = (config or _safe_config)()
+                safe = isinstance(settings, dict) and isinstance(settings.get('file_tools'), dict) and settings['file_tools'].get('hosted_ocr') is False
+            except Exception as exc:
+                raise ValueError('Cannot verify file_tools.hosted_ocr: false; refusing document extraction.') from exc
+            if not safe:
+                raise ValueError('Set file_tools.hosted_ocr: false in this Hermes profile before document extraction.')
+            body = (extract or _host_extract)(path)
+        else:
+            raise ValueError('Supported files: TXT, MD, DOCX; PDF/PPTX with existing optional parser.')
+        if not isinstance(body, str) or not body.strip():
+            raise ValueError(f'No extractable text in {path.name}; nothing changed.')
+        body = body.replace('\r\n', '\n').replace('\r', '\n')
+        if '[NEEDS OCR' in body or '[EXTRACTION COVERAGE WARNING' in body:
+            raise ValueError(f'OCR/text coverage is incomplete in {path.name}; nothing changed.')
+        if hashlib.sha256(path.read_bytes()).hexdigest() != source_hash:
+            raise ValueError('Source changed during extraction; nothing changed. Retry with a stable file.')
+        sources.append({'material_id': 'sha256:' + source_hash, 'source_name': path.name,
+                        'source_uri': 'urn:sha256:' + source_hash, 'source_hash': source_hash,
+                        'extracted_text_hash': hashlib.sha256(body.strip().encode('utf-8')).hexdigest(),
+                        'format': suffix[1:], 'characters': len(body.strip())})
+        parts.append(f'# Source: {path.name}\n\n{body.strip()}\n')
+        if sum(map(len, parts)) + 2 * (len(parts) - 1) > MAX_CHARS:
+            raise ValueError('Combined context exceeds 180000 characters; nothing changed. Split materials explicitly.')
+    content = '\n\n'.join(parts)
+    manifest = {'schema_version': 1, 'updated_at': datetime.now(timezone.utc).isoformat(),
+                'context_hash': hashlib.sha256(content.encode('utf-8')).hexdigest(), 'sources': sources}
+    manifest['manifest_hash'] = _manifest_digest(manifest)
+    content = MANIFEST_PREFIX + json.dumps(manifest, ensure_ascii=False, separators=(',', ':')) + ' -->\n' + content
+    if len(content) > MAX_CHARS:
+        raise ValueError('Combined context and provenance exceed 180000 characters; nothing changed.')
+    dest, backup = _publish_context(home, content)
+    return {'files': len(files), 'characters': len(content), 'path': dest, 'backup': backup, 'manifest': manifest}
+
+
 def load_folder(folder, home, *, extract=None, config=None):
-    """Make the profile ``home`` hold exactly what is in ``folder``: ТЕМА.txt (if there is one) becomes the subject, audience
-    and style of ``materials/echo_settings.json`` (other keys untouched; an empty line removes its key), every .txt / .md /
-    .docx / .pdf / .pptx file goes through ``import_materials`` into ``materials/context.md`` (sorted by name), and a folder with no
-    such file clears the material (the old one is kept as a .bak). The materials come first and are all-or-nothing: when a file
-    cannot be imported, nothing at all has changed. Returns a dict of what was done, for ``format_report``."""
+    """Make the profile ``home`` hold the folder's files ADDED to what it already holds (the previous lecture stays available):
+    ТЕМА.txt (if there is one) becomes the subject, audience and style of ``materials/echo_settings.json`` (other keys untouched;
+    an empty line removes its key), every .txt / .md / .docx / .pdf / .pptx file goes through ``_append_materials`` into
+    ``materials/context.md`` (sorted by name, appended to the existing material), and a folder with no such file clears the
+    material (the old one is kept as a .bak). The materials come first and are all-or-nothing: when a file cannot be imported,
+    nothing at all has changed. Returns a dict of what was done, for ``format_report``."""
     folder, home = Path(folder), Path(home).expanduser().resolve()
     if not folder.is_dir():
         raise ValueError(f'Папка не найдена: {folder}')
@@ -291,12 +367,12 @@ def load_folder(folder, home, *, extract=None, config=None):
     context = cleared = saved = None
     report = []
     if files:
-        imported = import_materials(files, home, extract=_named_extract(extract), config=config)
+        imported = _append_materials(files, home, extract=_named_extract(extract), config=config)
         body = squeeze_blank_lines(material_body(read_material_context(imported['path']))).strip()
         context = {'path': imported['path'], 'sha256': imported['manifest']['context_hash'], 'chars': len(body),
                    'backup': imported['backup']}
         report = [{'name': path.name, 'bytes': path.stat().st_size, 'chars': source['characters'], 'sha256': source['source_hash']}
-                  for path, source in zip(files, imported['manifest']['sources'])]
+                  for path, source in zip(files, imported['manifest']['sources'][-len(files):])]
     else:
         cleared = clear_materials(home)
     if topic is not None:
