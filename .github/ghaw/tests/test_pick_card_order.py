@@ -63,7 +63,7 @@ def test_a_card_file_bigger_than_the_budget_still_goes_first(tmp_path):
 
 
 def test_aider_step_has_no_raw_cr_or_lf_inside_tr_quotes():
-    # fac-204: сырой CR в кавычках tr читает Python (текстовый режим) как LF и склеивает пути; нужна запись из двух символов \r
+    # fac-204: сырой CR в кавычках tr читает Python (текстовый режим) как LF и склеивает пути; нужна запись из двух символов: обратная косая и r
     raw = open(os.path.join(os.path.dirname(__file__), "..", "aider_step.sh"), "rb").read()
     assert b"\r" not in raw
-    assert b"tr -d '\r')" in raw
+    assert b"tr -d '" + bytes([92, 114]) + b"')" in raw
