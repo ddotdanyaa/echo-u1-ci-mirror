@@ -309,7 +309,11 @@ def who_closed(error,closing):
     return 'host',None
 
 async def serve(ws,*,api,profile,home):
-    home=Path(home);helper_path=Path(api.__file__).parent/'watch_audio_helper.py'
+    home=Path(home);addr_file=home/'echo-sync'/'server-address'
+    if not addr_file.is_file():
+        addr_file.parent.mkdir(parents=True,exist_ok=True)
+        addr_file.write_text(uuid.uuid4().hex,encoding='utf-8')
+    helper_path=Path(api.__file__).parent/'watch_audio_helper.py'
     selected=api._watch_audio_runtime.python()
     if not selected:raise RuntimeError('Prepared native audio runtime unavailable')
     bridge=None
