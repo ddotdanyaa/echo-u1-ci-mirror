@@ -34,8 +34,7 @@ code_step() { CODE=("${CODE0[@]}")
 pick_code_files() {
   local bud=$1 f ALL=("${CODE[@]}") CR=()
   for f in "${TIMP[@]}"; do f=${f//[[:cntrl:]]/}; [ -n "$f" ] || continue; case " ${ALL[*]} " in *" $f "*) ;; *) ALL+=("$f");; esac; done
-  [ ${#ALL[@]} -gt 1 ] && mapfile -t CR < <(code_rank "$bud" "${#TF[@]}" "${#CODE[@]}" "${TF[@]}" "${ALL[@]}" | tr -d '
-')
+  [ ${#ALL[@]} -gt 1 ] && mapfile -t CR < <(code_rank "$bud" "${#TF[@]}" "${#CODE[@]}" "${TF[@]}" "${ALL[@]}" | tr -d '')
   if [ ${#CR[@]} -gt 0 ]; then CODE=("${CR[@]}"); else CODE=("${ALL[@]}"); fi
 }
 
