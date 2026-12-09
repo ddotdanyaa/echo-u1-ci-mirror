@@ -444,7 +444,8 @@ class Stand:
         self.said, self.current, self.stopped, self.following = [], None, False, False
         self.free = 0.0                   # the listener may speak again from here
         self._original = {}
-        host = {'repeat_seconds': self.settings['repeat_seconds'], 'max_auto_repeats': self.settings['max_auto_repeats'], 'fast_text': self.settings['fast_text']}
+        host = {'repeat_seconds': self.settings['repeat_seconds'], 'max_auto_repeats': self.settings['max_auto_repeats'], 'fast_text': self.settings['fast_text'],
+                'settings': controller_settings(self.profile)}
         original = S.host_kwargs
         self._original['host_kwargs'] = original
         S.host_kwargs = lambda: {**original(), **host}
