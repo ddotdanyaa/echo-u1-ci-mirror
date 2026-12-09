@@ -35,7 +35,7 @@ def normalize(text):
 
 
 def load(path):
-    """The bank {normalized ru: en}; None when the file is missing or broken (the call goes on without the mode)."""
+    """The bank {normalized ru: en or [en, ...]}; None when the file is missing or broken (the call goes on without the mode)."""
     try:
         with open(path, encoding='utf-8') as handle:
             data = json.load(handle)
@@ -45,7 +45,16 @@ def load(path):
             for entry in section.get(kind) or []:
                 ru, en = entry.get('ru'), entry.get('en')
                 if ru and en:
-                    bank.setdefault(normalize(ru), en)
+                    key = normalize(ru)
+                    if key in bank:
+                        existing = bank[key]
+                        if isinstance(existing, list):
+                            if en not in existing:
+                                existing.append(en)
+                        else:
+                            bank[key] = [existing, en] if en != existing else existing
+                    else:
+                        bank[key] = en
         return bank
     except Exception:
         import logging
@@ -54,12 +63,20 @@ def load(path):
 
 
 def answer(bank, text):
-    """The English form of a spoken Russian word or phrase: the exact entry, else the only entry holding all the spoken words; or None."""
+    """The English form of a spoken Russian word or phrase: the exact entry, else the only entry holding all the spoken words.
+    When several translations match, a short question asking for the context ('Job или work?'); None when none matches."""
     if not bank:
         return None
     said = normalize(text)
     if said in bank:
-        return bank[said]
+        value = bank[said]
+        if isinstance(value, list):
+            return ' или '.join(value) + '?'
+        return value
     words = set(said.split())
     found = {en for ru, en in bank.items() if words and words <= set(ru.split())}
-    return found.pop() if len(found) == 1 else None
+    if len(found) == 1:
+        return found.pop()
+    if len(found) > 1:
+        return ' или '.join(sorted(found)) + '?'
+    return None
