@@ -250,6 +250,14 @@ stage0b_check() {
   echo "тесты патча: ${TF0[*]:-нет}; помощники тестов: ${HF[*]:-нет}"
   if git diff --name-only --diff-filter=MDR HEAD~1 HEAD -- tests | grep -E '(^|/)test_[^/]*\.py$' | grep -v '^tests/verify/' | grep -vxFf "$W/old_tests.lst" | grep -q .; then
     PORT_MSG="port:old_test_changed"; return 11; fi   # готовый патч не правит существующие тесты (old_tests - только у карточек шага кода)
+  # fac-196: патч только с кодом - охранный тест строки лежит в verify ветки factory-gates (ROW-U249.v4, прогон 48220749476: port:no_tests, машина
+  # занята ~8 мин, попытка списана). Тот же card2task.py, что у ступени 1 (card_prepare), накладывает verify в дерево, и ступень 0b гонит этот тест.
+  # Нет теста и там - отказ port:no_tests, как раньше. Наложенные файлы убирает stage0_try после проверки.
+  if [ ${#TF0[@]} -eq 0 ] && [ ${#HF[@]} -eq 0 ] && [ -z "$(git diff --name-only --diff-filter=D HEAD~1 HEAD)" ]; then
+    flock /tmp/card2task.lock python3 -I "$W/card2task.py" --card "$W/card.json" --tree . --hint "$W/hint.patch" --task-test "$W/s0_tt.txt" --task-code "$W/s0_tc.txt" --meta "$W/s0_meta.json" > "$W/s0_c2t.txt" 2>&1
+    mapfile -t TF0 < <(python3 -I -c 'import json,sys;m=json.load(open(sys.argv[1]));print(chr(10).join(m["test_files"]) if m.get("mode")=="patch" else "")' "$W/s0_meta.json" 2>/dev/null | grep .)
+    [ ${#TF0[@]} -gt 0 ] && echo "тесты строки из verify factory-gates: ${TF0[*]}"
+  fi
   if [ ${#TF0[@]} -gt 0 ]; then
     pytest_lock timeout 900 python -m pytest -q -p no:cacheprovider -n auto "${TF0[@]}" > "$W/port_t.txt" 2>&1; rc=$?; tail -n 15 "$W/port_t.txt"
     [ $rc -eq 0 ] || { PORT_MSG="port:card_tests_red rc=$rc"; return 10; }
@@ -283,6 +291,7 @@ stage0_try() {
     # конфликт со свежими вливаниями: готовый патч - в Aider на перенос на текущую базу
     stage0_reset; S0_MODE=patch_merge; echo "stage0=patch_merge: git apply --3way не принял готовый патч, он уйдёт в Aider на перенос на текущую базу"; return 1; fi
   PORT_MSG=; stage0b_check; r=$?
+  git clean -fdq -- tests/verify   # файлы verify, наложенные для проверки (в коммите патча их нет)
   case $r in
     0) echo "ghaw-status port ok card=$ID" | tee -a "$GITHUB_STEP_SUMMARY"; STATUS=ready; return 0;;
     10) echo "::notice::$PORT_MSG -> Aider patch_merge"; echo "ghaw-status port $PORT_MSG -> aider card=$ID" | tee -a "$GITHUB_STEP_SUMMARY"; stage0_reset; S0_MODE=patch_merge; return 1;;
