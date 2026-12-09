@@ -107,6 +107,21 @@ def answer(bank, text):
     return None
 
 
+def hint(bank, text):
+    """U258: a single word the bank does not know is answered with the hint «Как по-английски …?» instead of «в банке нет».
+    None for anything else (a bank hit, a multi-word реплика, a mode command) — those go their own way."""
+    if not bank:
+        return None
+    said = normalize(text)
+    words = said.split()
+    if len(words) != 1:
+        return None
+    word = words[0]
+    if word in bank or command(text) is not None:
+        return None
+    return f'Как по-английски {word}?'
+
+
 def prefix(bank, text):
     """Is ``text`` (normalized) a proper prefix of some bank entry's Russian words? A fragment of a phrase the owner is still saying."""
     if not bank:

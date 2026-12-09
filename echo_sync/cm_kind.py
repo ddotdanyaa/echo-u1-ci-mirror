@@ -757,11 +757,19 @@ class KindMixin:
                 return True
             else:
                 self.english_held = None
-                folded = re.sub(r'[^\w\s]|_', ' ', str(c.text or '').casefold().replace('ё', 'е').replace('-', ' '))
-                folded = ' '.join(folded.split())
-                if any(folded.startswith(prefix + ' ') for prefix in english_practice._PREFIXES):
+                said = english_practice.normalize(c.text or '')
+                if len(said.split()) == 1:
+                    hint = english_practice.hint(self.english_bank, c.text)
+                    if hint:
+                        c.local = hint
+                    else:
+                        c.local = 'в банке нет'
+                else:
+                    folded = re.sub(r'[^\w\s]|_', ' ', str(c.text or '').casefold().replace('ё', 'е').replace('-', ' '))
+                    folded = ' '.join(folded.split())
+                    if any(folded.startswith(prefix + ' ') for prefix in english_practice._PREFIXES):
+                        return False
                     return False
-                c.local = 'в банке нет'
         else:
             return False
         c.decision = Decision(QUESTION, 'english', c.text, None)
