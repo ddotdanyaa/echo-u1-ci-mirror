@@ -100,5 +100,5 @@ def test_submit_uses_the_hold():
 
 def test_contract_installs_litellm_for_router_mock_tests():
     wf = (GHAW.parent / "workflows" / "factory-contract.yml").read_text(encoding="utf-8")
-    pin = re.search(r"litellm\[?\w*\]?==(\S+)", (GHAW.parent / "workflows" / "ghaw-echo-worker.md").read_text(encoding="utf-8")).group(1)
+    pin = re.search(r"litellm\[proxy\]==([0-9.]+)", (GHAW.parent / "workflows" / "ghaw-echo-worker.md").read_text(encoding="utf-8")).group(1)
     assert "litellm==" + pin in wf, "версия litellm в контракте = версия в исполнителе"

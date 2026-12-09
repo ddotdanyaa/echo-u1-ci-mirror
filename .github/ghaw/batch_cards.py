@@ -68,3 +68,18 @@ def group_cards(items, k=None, run="0"):
         else:
             batches.append([it])
     return batches
+
+
+def hold_same_file(items, live_cards):
+    """G7 (09.12): карточки, правящие один файл, идут по очереди. Карточка ждёт (в журнал не подаётся, подача идёт каждые 15 минут и по
+    освобождению машины), если названный в ней файл продукта уже правит живая карточка очереди (live_cards) или карточка, поданная в этом проходе
+    раньше (по приоритету). Без названных файлов не ждёт. Возвращает (подать, ждут)."""
+    taken = set()
+    for c in live_cards:
+        taken |= files_of(c)
+    go, held = [], []
+    for it in sorted(items, key=lambda x: x["pr"]):
+        fs = files_of(it["card"])
+        if fs & taken: held.append(it)
+        else: go.append(it); taken |= fs
+    return go, held

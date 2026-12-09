@@ -390,10 +390,29 @@ batch_run() {
   for i in "${LIVE[@]}"; do git worktree remove --force "/tmp/wt_c$i" 2>/dev/null; done   # ветки ghaw/<id> остаются в репозитории для PR
 }
 
+# G7 (09.12, прогон 48296237864): база claude/one ушла вперёд, пока карточка шла, и безопасные выходы gh-aw не смогли переложить коммит
+# (конфликт echo_sync/cm_kind.py после PR 953 и 955) - зелёный результат пропал, карточка вернулась только через reconciler и прогон с нуля.
+# Перекладываем ветку карточки на свежую claude/one здесь, до PR: 0 - ветка на свежей базе (список файлов пересчитан), 3 - конфликт.
+fresh_base() {
+  local w=$1 br
+  br=$(cat "$w/branch" 2>/dev/null) || return 0
+  [ -n "$br" ] || return 0
+  git fetch -q origin claude/one 2>/dev/null || return 0   # нет ответа - не мешаем, остаётся возврат через reconciler
+  git merge-base --is-ancestor FETCH_HEAD "$br" 2>/dev/null && return 0
+  git checkout -q "$br" 2>/dev/null && git "${GIT_ID[@]}" rebase -q FETCH_HEAD >/dev/null 2>&1 || { git rebase --abort >/dev/null 2>&1; return 3; }
+  git diff --name-only FETCH_HEAD "$br" > "$w/files"
+}
+
 # итог пачки: results.json для обвязки (Stage 2), имя артефакта улик. 1 - в пачке нет ни одной готовой карточки, а часть упала по сбою трубы:
 # шаг красный, попытка не списывается (сбой трубы никогда не списывает попытку карточки)
 batch_results() {
   local out cnt
+  local i n; n=$(cat "$BUNDLE/n")
+  for i in $(seq 1 "$n"); do   # G7: готовая карточка на устаревшей базе с конфликтом - сбой трубы (попытка не списывается), а не отказ карточки
+    [ "$(cat "/tmp/ghaw-c$i/status" 2>/dev/null)" = ready ] || continue
+    fresh_base "/tmp/ghaw-c$i"
+    [ $? -eq 3 ] && { echo "infra:stale_base" > "/tmp/ghaw-c$i/status"; echo "ghaw-status stale_base card=$(cat "$BUNDLE/$i/id")" | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
+  done
   out=$(python3 -I - "$BUNDLE" /tmp/gh-aw/agent/results.json <<'PY'
 import json, os, sys
 b, res = sys.argv[1], sys.argv[2]; n = int(open(b + "/n").read()); out = []; cnt = {"ready": 0, "already_done": 0, "infra": 0, "failed": 0}
