@@ -993,12 +993,38 @@ def replay_recording(recording, **keywords):
     return Stand.replay_recording(recording, **keywords)
 
 
+def _working_profile(seed):
+    """U41: the stand's profile comes from the working-profile file the host gives (ECHO_REPLAY_PROFILE, 65 keys),
+    not from the stand defaults of ``profile_of``; ECHO_REPLAY_SET (JSON) applies on the same grounds."""
+    profile = dict(profile_of(seed))
+    path = os.environ.get('ECHO_REPLAY_PROFILE')
+    if path:
+        try:
+            file_profile = json.loads(Path(path).read_text(encoding='utf-8'))
+        except Exception:
+            file_profile = {}
+        if isinstance(file_profile, dict):
+            profile.update(file_profile)
+    replay_set = os.environ.get('ECHO_REPLAY_SET')
+    if replay_set:
+        try:
+            set_profile = json.loads(replay_set)
+        except Exception:
+            set_profile = {}
+        if isinstance(set_profile, dict):
+            profile.update(set_profile)
+    return profile
+
+
 def run(seed, *, recording=None, external_dialogs=None, sources=None, **keywords):
     if recording is not None:
         return replay_recording(recording, **keywords)
     if external_dialogs is None:
         external_dialogs = sources
-    stand = Stand(seed, external_dialogs=external_dialogs, **keywords)
+    profile = keywords.pop('profile', None)
+    if profile is None:
+        profile = _working_profile(seed)
+    stand = Stand(seed, profile=profile, external_dialogs=external_dialogs, **keywords)
     completed = False
     try:
         try:
