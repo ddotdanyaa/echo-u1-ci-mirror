@@ -14,9 +14,9 @@ KINDS=set('CAPEQORpexX')
 # stdin never lets drain() return). Audio flows at 48 kB/s and the transport buffers 64 kB, so a pending write means the helper has not
 # read for at least a second; 5 s later the conversation is dead anyway (nothing the listener says reaches the cloud).
 HELPER_WRITE_TIMEOUT_S=5.0
-# The most bytes that may wait un-written: 1 MiB is 21 s of 24 kHz 16-bit PCM, several times what can pile up while a stalled write is
-# still inside its timeout, so only a stall can overflow it. Overflow is a stall too (bounded memory, and not a queue that grows for ever).
-HELPER_QUEUE_MAX_BYTES=1<<20
+# The most bytes that may wait un-written: 3.5 s of 48 kHz audio (48000 B/s) is 168000 bytes.
+# Overflow is a stall too (bounded memory, and not a queue that grows for ever).
+HELPER_QUEUE_MAX_BYTES=3*48000
 # close(): how long the quit frame may take to be written (a helper that stopped reading never takes it), how long the helper then has
 # to leave by itself, and how long it has to die after terminate() (then kill()).
 CLOSE_QUIT_S=1.0
