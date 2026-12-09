@@ -155,6 +155,13 @@ router_settings:
   # Aider и mini получали мгновенные отказы сотнями и жгли шаги (прогон 47867350767: 846 отказов при 5 ответах GigaChat).
   retry_after: 10       # нет retry-after в ответе (пустой роутер) - ждать 5 с; GigaChat шлёт retry-after сам, он главнее
   retry_policy: {RateLimitErrorRetries: 6}   # «No deployments available» (rpm машины выбран) - ждать окно минуты (6 x 10 с), а не уходить в fallbacks с суточными пределами
+  # model_group_retry_policy (docs.litellm.ai/docs/router/learn/reliability, «same per model group»): strong/strong-pro - суточная квота Gemini
+  # (остывание 21600 с), ожидание окна минуты её не вернёт. Замер 09.12 00:33-02:20 UTC (прогон 48204091369): ступень strong при пустой квоте
+  # шла 1,7-5 мин на карточку без единого ответа. 0 повторов - сразу fallbacks группы.
+  model_group_retry_policy:
+    strong: {RateLimitErrorRetries: 0}
+    strong-pro: {RateLimitErrorRetries: 0}
+    gemini-flash-lite: {RateLimitErrorRetries: 0}   # то же: первый 429 остужает её развёртывания больше чем на час (RateLimitErrorAllowedFails 0)
   allowed_fails: 2
   cooldown_time: 60      # короткий на минутный 429; суточное исчерпание - длинный cooldown_time на самом развёртывании
   allowed_fails_policy:  # поля из docs.litellm.ai/docs/proxy/config_settings

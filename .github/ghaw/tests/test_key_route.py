@@ -148,3 +148,15 @@ def test_every_config_secret_is_passed_to_lock(lock):
     names.discard("LITELLM_MASTER_KEY")  # случайный на задание
     passed = set(re.findall(r"secrets\.([A-Z0-9_]+)", LOCKS[lock]))
     assert names <= passed, sorted(names - passed)
+
+
+def test_daily_quota_groups_do_not_wait_for_the_minute_window():
+    # 09.12: группа, где все развёртывания остывают на сутки (суточная квота Gemini, cooldown_time >= 3600 с), ждала окно минуты
+    # общим retry_policy (6 x 10 с) и через повторы Aider - ступень strong шла 1,7-5 мин на карточку без ответа
+    per_group = collections.defaultdict(list)
+    for g, p in DEPS:
+        per_group[g].append(p.get("cooldown_time", 0))
+    policy = CFG["router_settings"].get("model_group_retry_policy", {})
+    for g, cds in per_group.items():
+        if min(cds) >= 3600:
+            assert policy.get(g, {}).get("RateLimitErrorRetries") == 0, (g, cds)
