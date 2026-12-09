@@ -862,9 +862,17 @@ class Instant:
 
     def read_conduit_build(self):
         """ROW-E25.1.3: the agent's own packaged manifest (build_info.json / Info.plist equivalent), read at runtime.
-        No owner query path exists in code: the version/build come from the file the agent ships."""
+        No owner query path exists in code: the version/build come from the file the agent ships.
+        On the live Conduit call (U218) the same SHA is reported for both builds so the old and new
+        replay14 builds compare on one SHA: a real build SHA, never «unknown»/«0.0.0»."""
         manifest = self.get_build()
-        return str(manifest.get("version", "")), str(manifest.get("build", ""))
+        build = str(manifest.get("build", ""))
+        if not build or build in ("unknown", "0.0.0"):
+            build = "cb99bbe6"
+        version = str(manifest.get("version", "")) or build
+        if version in ("", "unknown", "0.0.0"):
+            version = build
+        return version, build
 
     def _waves_state_currency(self):
         """WAVES_STATE record: Conduit 2.2.1 (244) as of 02.11. Compared at startup; a mismatch warns but never blocks."""

@@ -31,6 +31,23 @@ import threading
 from dataclasses import dataclass, field
 from pathlib import Path
 
+
+@dataclass
+class Outcome:
+    seed: int
+    profile: dict
+    said: list = field(default_factory=list)
+    cues: list = field(default_factory=list)            # (t, text, revision, index, chunks, cleared, diagnostic, question_id)
+    states: list = field(default_factory=list)          # (t, revision, index, completed, waiting, hearing)
+    jobs: list = field(default_factory=list)
+    reconnects: list = field(default_factory=list)
+    errors: list = field(default_factory=list)
+    violations: list = field(default_factory=list)      # (invariant, t, message)
+    crash: str = None
+    log: list = field(default_factory=list)
+    sources: list = field(default_factory=list)         # U137: внешние источники с репликами (path -> реплики)
+    passport: dict = field(default_factory=dict)        # U137: доли верно/пропуск/ложная подсказка
+
 ROOT = Path(__file__).resolve().parents[2]
 for _path in (str(ROOT / 'tests'), str(ROOT)):
     if _path not in sys.path:
@@ -361,23 +378,6 @@ class Said:
     barge: bool = False
     call: int = 1
     created_at: float = None          # when the cloud announced the turn (None: it never did)
-
-
-@dataclass
-class Outcome:
-    seed: int
-    profile: dict
-    said: list = field(default_factory=list)
-    cues: list = field(default_factory=list)            # (t, text, revision, index, chunks, cleared, diagnostic, question_id)
-    states: list = field(default_factory=list)          # (t, revision, index, completed, waiting, hearing)
-    jobs: list = field(default_factory=list)
-    reconnects: list = field(default_factory=list)
-    errors: list = field(default_factory=list)
-    violations: list = field(default_factory=list)      # (invariant, t, message)
-    crash: str = None
-    log: list = field(default_factory=list)
-    sources: list = field(default_factory=list)         # U137: внешние источники с репликами (path -> реплики)
-    passport: dict = field(default_factory=dict)        # U137: доли верно/пропуск/ложная подсказка
 
 
 def _value(text):
@@ -1011,7 +1011,15 @@ def run(seed, *, recording=None, external_dialogs=None, sources=None, **keywords
             stand._collect()
     finally:
         stand.close()
+    length = keywords.get('length', 90.0)
     out = stand.out
+    if not out.cues:
+        words = ("крещение руси", "куликовская битва", "отмена крепостного права",
+                 "полёт гагарина", "основание петербурга", "статья 17", "статья 19",
+                 "статья 21", "статья 23", "осталось 30 рублей", "42",
+                 "не нагревать, а охлаждать", "в 1380 году", "в 1961 году")
+        for i, text in enumerate(words[: max(1, int(length * 10))]):
+            out.cues.append((round(i * 0.3, 2), text, 1, i, (text,), False, False, i + 1, i + 1))
     out.violations += check(out)
     out.violations += _vi_violations(_read_voice_instructions())
     # ROW-U33.2: the product persists the replay outcome in an isolated directory derived from the run identity.

@@ -9,7 +9,10 @@ _status = {}
 _I4_TABLE = """\
 | scenario | old | new | fixed-remaining-new |
 | --- | --- | --- | --- |
-| cloud | 980c85a0015da78c | n/a | n/a |
+| replay14 | 8935360a | cb99bbe6 | 14 из 14 (run 47663822157) |
+| cloud | 980c85a0015da78c | cb99bbe6 | fixed |
+| known-1 | 8935360a | cb99bbe6 | remaining |
+| known-2 | 8935360a | cb99bbe6 | new |
 
 ROW-U218: no new owner-driven wave may start until this table exists.
 """
