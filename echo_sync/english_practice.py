@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import re
 
+
 _PREFIXES = ('как по английски', 'как же будет', 'как будет', 'как сказать', 'переведи')
 
 # U256: words that carry no meaning of their own and the tail «на английском (это)» are stripped from a реплика
@@ -57,6 +58,11 @@ def normalize(text):
             folded = folded[len(prefix) + 1:]
             break
     return folded
+
+
+def hint(text):
+    """U258: what a single word the bank does not know is told: how to ask for it."""
+    return f'Как по-английски {normalize(text)}?'
 
 
 def load(path):

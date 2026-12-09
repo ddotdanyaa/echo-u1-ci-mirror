@@ -70,6 +70,6 @@ def test_english_practice_phrase_lookup_and_honest_empty(call, tmp_path):
     before = len(rig.said())
     _feed(rig, 'u5', 'фузз')
     new_said = rig.said()[before:]
-    assert 'в банке нет' in new_said, f'U250: expected "в банке нет" in {new_said}'
+    assert len(new_said) == 1 and 'по-английски' in new_said[0].casefold(), f'U250/U258: expected the hint «Как по-английски …?» in {new_said}'     # U258: was «в банке нет»
     assert 'Salary' not in new_said and 'A big dream' not in new_said and 'Accept terms' not in new_said, \
         f'U250: unknown word must not produce a translation, got {new_said}'

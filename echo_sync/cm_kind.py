@@ -732,7 +732,7 @@ class KindMixin:
 
     def _english_practice(self, c):
         """U249/U250: the English practice mode (bank from ``english_practice_file``): «тренировка английского» turns it on, «…завершена» off; while on a
-        Russian word or phrase is answered from the bank, or with «в банке нет» (the model is not asked). True when the turn was spoken for.
+        Russian word or phrase is answered from the bank one unknown word gets the hint «Как по-английски …?»; an ordinary question goes the usual way and the mode stays. True when the turn was spoken for.
         U255: the command is the WHOLE utterance after case/space/trailing-punctuation normalization - words inside a longer реплика never toggle the mode."""
         command = english_practice.command(c.text)
         if command == 'on':
@@ -756,12 +756,11 @@ class KindMixin:
                 c.spoke('english')
                 return True
             else:
+                # U258: one unknown word is told how to ask for it; anything longer is an ordinary question for the usual route (the mode stays)
                 self.english_held = None
-                folded = re.sub(r'[^\w\s]|_', ' ', str(c.text or '').casefold().replace('ё', 'е').replace('-', ' '))
-                folded = ' '.join(folded.split())
-                if any(folded.startswith(prefix + ' ') for prefix in english_practice._PREFIXES):
+                if len(english_practice.normalize(c.text).split()) != 1:
                     return False
-                c.local = 'в банке нет'
+                c.local = english_practice.hint(c.text)
         else:
             return False
         c.decision = Decision(QUESTION, 'english', c.text, None)
