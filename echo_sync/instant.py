@@ -1205,10 +1205,15 @@ def _correct_answer(memory):
     for role, text in reversed(turns):
         if role == "assistant" and text:
             return text
-    q = getattr(memory, "current_question", None) or {}
-    options = q.get("options") or []
-    if options:
-        return options[-1]
+    q = getattr(memory, "current_question", None)
+    if isinstance(q, tuple) and len(q) >= 2:
+        opts = q[1] or []
+        if opts:
+            return opts[-1]
+    elif isinstance(q, dict):
+        opts = q.get("options") or []
+        if opts:
+            return opts[-1]
     return ""
 
 
@@ -1233,6 +1238,6 @@ def handle_input(text, memory=None):
     else:
         reply = _correct_answer(memory) if text == "А?" else text
 
-    memory.add_utterance("user", text)
-    memory.add_utterance("assistant", reply)
+    memory.add_utterance({"role": "user", "text": text})
+    memory.add_utterance({"role": "assistant", "text": reply})
     return reply
