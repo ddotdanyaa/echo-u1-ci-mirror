@@ -157,7 +157,7 @@ jobs:
               if "doneP" in st and "doneB" not in st:   # Completion красного прогона без PR у карточки: сбой трубы, попытка не списывается (tries_infra не больше 3)
                   nk.write(c + " " + fresh + chr(10)); infra.write(c + chr(10)); continue
               if "doneB" in st:   # пачка завершилась Completion, PR у карточки нет (иначе выше): её попытка не удалась; работ меньше 2 - заново, иначе в триаж
-                  if len(st) < 2: nk.write(c + " " + fresh + chr(10))
+                  if len(st) < 2 or rx: nk.write(c + " " + fresh + chr(10))   # resubmit_exhausted: как у снятых (canc), заново, не в триаж
                   else: subj.write(c + chr(10))
                   if c in crun: doneb.write(c + " " + crun[c] + chr(10))   # fac-183: была ли она already_done - по results.json пачки (ниже)
                   continue
