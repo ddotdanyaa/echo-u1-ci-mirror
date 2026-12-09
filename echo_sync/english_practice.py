@@ -63,7 +63,7 @@ def load(path):
 
 
 def answer(bank, text):
-    """The English form of a spoken Russian word or phrase: the exact entry, else the only entry holding all the spoken words.
+    """The English form of a spoken Russian word or phrase: the exact entry, else the only entry holding exactly the spoken words.
     When several translations match, a short question asking for the context ('Job или work?'); None when none matches."""
     if not bank:
         return None
@@ -74,9 +74,24 @@ def answer(bank, text):
             return ' или '.join(value) + '?'
         return value
     words = set(said.split())
-    found = {en for ru, en in bank.items() if words and words <= set(ru.split())}
+    found = {en for ru, en in bank.items() if words and words == set(ru.split())}
     if len(found) == 1:
         return found.pop()
     if len(found) > 1:
         return ' или '.join(sorted(found)) + '?'
     return None
+
+
+def prefix(bank, text):
+    """Is ``text`` (normalized) a proper prefix of some bank entry's Russian words? A fragment of a phrase the owner is still saying."""
+    if not bank:
+        return False
+    said = normalize(text)
+    if not said or said in bank:
+        return False
+    words = said.split()
+    for ru in bank:
+        ru_words = ru.split()
+        if len(words) < len(ru_words) and words == ru_words[:len(words)]:
+            return True
+    return False
