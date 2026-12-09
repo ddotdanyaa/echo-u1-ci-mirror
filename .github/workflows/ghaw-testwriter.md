@@ -190,7 +190,9 @@ pre-agent-steps:
           f = c.find("failure")
           if f is not None:
               fails += 1; body = (f.get("message") or "") + "\n" + (f.text or "")
-              if BAD.search(body): out(False, "not_assert", body[-1500:])
+              # тип ошибки - из message и строк «E », не из исходника теста в трассе (U249 09.12)
+              errl = (f.get("message") or "") + "\n" + "\n".join(l for l in (f.text or "").splitlines() if l.startswith("E "))
+              if BAD.search(errl): out(False, "not_assert", body[-1500:])
               if not re.search(r"AssertionError|^E +assert |assert ", body, re.M): out(False, "not_assert", body[-1500:])
       if fails == 0: out(False, "green_on_base", "все тесты зелёные на claude/one: охранный тест должен быть красным до правки продукта")
       out(True, "red_by_assert", "упало по assert: %d из %d" % (fails, len(cases)))
