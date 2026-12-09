@@ -750,7 +750,11 @@ class KindMixin:
                 folded = ' '.join(folded.split())
                 if any(folded.startswith(prefix + ' ') for prefix in english_practice._PREFIXES):
                     return False
-                c.local = 'в банке нет'
+                # U258: a single unknown word gets the hint; an ordinary multi-word question goes the usual route
+                if len(folded.split()) == 1:
+                    c.local = f'Как по-английски {folded}?'
+                else:
+                    return False
         else:
             return False
         c.decision = Decision(QUESTION, 'english', c.text, None)
