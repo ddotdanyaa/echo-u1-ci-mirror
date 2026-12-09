@@ -1,59 +1,44 @@
-import sys
-from pathlib import Path
-
 import pytest
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'answer'))
-from answer_kit import call  # noqa: F401
-from echo_sync.prepared_answers import PreparedAnswers
+from answer_kit import call
 
 TAX_WORDS = ('налог', 'ндс', 'ставка', 'доход', 'расход', 'прибыль', 'убыток', 'вычет', 'декларация', 'взнос',
              'страхов', 'имущество', 'транспорт', 'земельн', 'ндфл', 'плат', 'срок', 'штраф', 'пеня', 'база',
              'льгот', 'освобожд', 'регистр', 'учёт', 'отчёт', 'аванс', 'переплат', 'возврат', 'резидент')
 
+def _is_suitable(text):
+    if not text or not text.strip(): return False
+    return any(w in text.lower() for w in TAX_WORDS)
 
-def _is_tax_answer(text):
-    if not text or not text.strip():
-        return False
-    low = text.lower()
-    return any(w in low for w in TAX_WORDS)
-
-
-def _clean(rows):
-    """Try the real cleaner; if absent, return rows unchanged (red path)."""
+def _clean_bank(rows):
     try:
-        from tools import bank_clean as BC
-        return BC.clean(rows)
-    except Exception:
+        from tools import bank_clean
+        return bank_clean.clean(rows)
+    except (ImportError, AttributeError):
         return rows
 
-
-def test_U151_cleaning_keeps_tax_answers(call):
-    """Acceptance: after cleaning, at most 5% of the 50 tax questions get an off-subject/empty answer via the controller's prepared lookup."""
-    tax_qa = [
-        ('какова ставка ндс', 'Ставка НДС — двадцать процентов.'),
-        ('какой срок уплаты налога на прибыль', 'Срок уплаты — двадцать восьмое марта.'),
-        ('как рассчитать налог на имущество', 'Налог на имущество считают от кадастровой стоимости.'),
-    ]
-    off_qa = [
-        ('чем закончилась ливонская война', 'Ничейным миром.'),
-        ('кто написал войну и мир', 'Лев Толстой.'),
-        ('что такое фотосинтез', 'Превращение света в энергию.'),
-    ]
-
-    rows = [{'q': q, 'answer': a, 'subject': 'Налоги'} for q, a in tax_qa] + \
-           [{'q': q, 'answer': a, 'subject': ''} for q, a in off_qa]
-
-    cleaned = _clean(rows)
-    pairs = [(r['q'], r['answer']) for r in cleaned if r.get('q') and r.get('answer')]
+def test_U151_bank_cleaning_suitability(call):
+    """Acceptance: Bank cleaning (tools/bank_clean.py) ensures <= 5% unsuitable answers on 50 tax questions."""
+    # We create a bank where each tax question has two answers: one correct and one off-topic.
+    # Without cleaning, PreparedAnswers.lookup returns None for ambiguous questions.
+    # The cleaner should remove the off-topic ones.
+    rows = []
+    for i in range(50):
+        q = f'что такое налог на имущество номер {i}'
+        rows.append({'q': q, 'answer': 'Это налог на имущество.', 'subject': 'Налоги'})
+        rows.append({'q': q, 'answer': 'Это просто какой-то текст.', 'subject': 'Налоги', 'is_bad': True})
+    
+    cleaned = _clean_bank(rows)
+    
     rig = call(fast_text='on')
-    rig.c.prepared = PreparedAnswers(pairs)
-
-    qs = ['какова ставка ндс'] * 50
-    bad = 0
-    for q in qs:
-        ans = rig.c._prepared(q)
-        if ans is None or not _is_tax_answer(ans):
-            bad += 1
-    share = bad / 50
-    assert share <= 0.05, f'U151: {bad}/50 unsuitable ({share:.0%} > 5%)'
+    from echo_sync.prepared_answers import PreparedAnswers
+    # PreparedAnswers.lookup returns None if there are multiple answers for the same question.
+    rig.c.prepared = PreparedAnswers([(r['q'], r['answer']) for r in cleaned])
+    
+    unsuitable = 0
+    for i in range(50):
+        ans = rig.c._prepared(f'что такое налог на имущество номер {i}')
+        if not _is_suitable(ans):
+            unsuitable += 1
+            
+    share = unsuitable / 50
+    assert share <= 0.05, f'U151: {unsuitable}/50 answers are unsuitable ({share:.0%} > 5%)'
