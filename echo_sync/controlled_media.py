@@ -1335,6 +1335,8 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
         private=self.fast_private and not self._split_after(tid) and not self.public_lookup_allowed(part) and not needs_verification(part,history) and not (self.fast_call and needs_current_data(part,history))      # G38 cut 3 (after G32): the gate refuses its lookup at once and ``no_search`` releases the job: the one prepared stays; c24-b: not when the cloud opened a turn after it (seed 1029: «Нет, не 40, а 50.» got the job of the question before, A7)
         return cut+[{'type':'lookup','epoch':self.epoch,'question':part,'lookup_question':lookup_question,'input_turn_id':tid}]+([] if private else self._fast_drop())
 
+    english_bank=None     # U249: ``english_practice.load`` bank (controlled_host sets it); None: no English practice mode
+    english_on=False      # U249: the mode is on by voice «тренировка английского», off by «…завершена»
     prepared=None         # W2: ``prepared_answers.PreparedAnswers`` (controlled_host sets it): the owner's list and the long cache are a hit of the base too
     lead_cue=False        # W5-lead: set from the profile's ``lead_cue`` = "on" (controlled_host), like ``quick_math``
     quick_math=False      # Q1: set from the profile's ``quick_math`` = "on" (controlled_host): a plain sum, product, quotient or percent is a hit of the base too (``quick_math.answer``)

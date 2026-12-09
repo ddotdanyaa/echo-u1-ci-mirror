@@ -344,6 +344,8 @@ async def serve(ws,*,api,profile,home):
     from .prepared_answers import PreparedAnswers,load as load_prepared      # W2: prepared answers without the model (prepared_answers.py): the owner's list, when a file is set, and the long cache
     cache=home/'echo-sync/prepared-answers-cache.json';listing=profile_settings['prepared_answers_file']
     controller.prepared=load_prepared(listing,cache_path=cache) if listing else PreparedAnswers(cache_path=cache)
+    from . import english_practice      # U249: the English practice bank of the owner (a missing or broken file: no mode, the call goes on)
+    controller.english_bank=english_practice.load(profile_settings['english_practice_file']) if profile_settings['english_practice_file'] else None
     if profile_settings['instant']=='on':     # W5: the bank, the laws, the chart and the material in one index, built off the loop; the call does not wait for it
         async def build_instant():
             controller.instant=await asyncio.to_thread(instant.for_home,profile_settings,home)
