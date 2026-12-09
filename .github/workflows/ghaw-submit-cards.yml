@@ -38,9 +38,21 @@ jobs:
           ref: factory-gates
           sparse-checkout: |
             queue/cards
+            queue/patches
             intake
-      - uses: actions/checkout@v4   # дерево claude/one: проверка «у карточки есть готовый тест» тем же card2task.py, что у исполнителя
-        with: {ref: claude/one, path: one, sparse-checkout: tests, persist-credentials: false}
+      - uses: actions/checkout@v4   # дерево claude/one: проверка «у карточки есть готовый тест и область правки» тем же card2task.py и test_imports.py, что у исполнителя
+        with:
+          ref: claude/one
+          path: one
+          persist-credentials: false
+          sparse-checkout: |
+            tests
+            echo_sync
+            scripts
+            tools
+            nodes
+            artifacts
+            cloud_context
       - uses: actions/checkout@v4
         with: {ref: main, path: m, sparse-checkout: .github/ghaw, persist-credentials: false}
       - name: gh-aw ${{ env.GHAW_VERSION }} (sha256 по checksums.txt релиза)
@@ -218,13 +230,28 @@ jobs:
           open("/tmp/anc_closed.txt", "w").write(str(anc))
           PY
           echo "карточек закрытых строк: $(grep -c . /tmp/closed_cards.txt) (из них без своей строки, предок закрыт: $(cat /tmp/anc_closed.txt))"
+          # fac-196: карточка до машины. ok - в бой; no_test - ни теста в дереве, ни в patch, ни в verify factory-gates (карточка с патчем без тестов
+          # раньше шла к машине: ROW-U249.v4 кончилась port:no_tests); no_scope - карточка без готового патча, у которой нет ни code_files, ни модулей из
+          # импортов теста (card2task + test_imports.py, как у шага кода): Aider видел одну карту репозитория - 6 из 7 таких строк (U129, U148, U162,
+          # U165, U189, U59) дошли до v7-v8 с отказами на каждой версии. Патч с тестами или удалениями проверяет ступень 0b исполнителя.
+          card_scope() { local f=$1 hp hf=/dev/null m
+            hp=$(jq -r '.patch // empty' "$f"); [ -n "$hp" ] && [ -f "$hp" ] && hf=$hp
+            if [ "$hf" != /dev/null ] && grep -qE '^diff --git a/tests/[^ ]+\.py |^deleted file mode' "$hf"; then echo ok; return; fi
+            python3 -I m/.github/ghaw/card2task.py --card "$f" --tree one --hint "$hf" --task-test /tmp/tt.txt --task-code /tmp/tc.txt --meta /tmp/meta.json >/dev/null 2>&1 || { echo ok; return; }
+            m=$(jq -r .mode /tmp/meta.json)
+            [ "$m" = none ] && { echo no_test; return; }
+            [ "$hf" != /dev/null ] && { echo ok; return; }
+            [ -n "$(jq -r '.code_files[]?' /tmp/meta.json)" ] && { echo ok; return; }
+            [ -n "$(cd one && python3 -I ../m/.github/ghaw/test_imports.py $(jq -r '.test_files[]' /tmp/meta.json) 2>/dev/null)" ] && { echo ok; return; }
+            echo no_scope; }
           ok=0; skip=0; bad=0
           : > /tmp/sel.tsv
           for f in queue/cards/*.json; do
             id=$(jq -r '.card_id // empty' "$f") || { bad=$((bad+1)); continue; }
             [ -n "$id" ] || { bad=$((bad+1)); continue; }
             [ -z "$ONLY" ] || case " $ONLY " in *" $id "*) ;; *) continue;; esac
-            if grep -qxF "$id" /tmp/closed_cards.txt && [ "$(jq -r '.status // "ready"' "$f")" != done ]; then
+            # fac-196: карточка починки охранного теста закрытой строки (repair_closed: true) в бой идёт - строка остаётся закрытой, правится сам тест (флак test_v_U218, PR 886 влит руками)
+            if grep -qxF "$id" /tmp/closed_cards.txt && [ "$(jq -r '.status // "ready"' "$f")" != done ] && [ "$(jq -r '.repair_closed // false' "$f")" != true ]; then
               if [ "$DRY" = true ]; then echo "(dry) строка закрыта: $id"
               else jq '.status = "done" | .outcome = "row_closed"' "$f" > /tmp/t.json && mv /tmp/t.json "$f"; echo "$id row_closed" >> /tmp/triage.log; fi
               skip=$((skip+1)); continue
@@ -255,8 +282,7 @@ jobs:
             tri=""
             if grep -qxF "$id" /tmp/subj.txt 2>/dev/null; then tri=exhausted
             elif grep -qxF "$id" /tmp/infra.txt 2>/dev/null && [ "$(jq -r '.tries_infra // 0' "$f")" -ge 3 ]; then tri=infra_exhausted
-            elif [ -z "$(jq -r '.patch // empty' "$f")" ] && python3 -I m/.github/ghaw/card2task.py --card "$f" --tree one --hint /dev/null --task-test /tmp/tt.txt --task-code /tmp/tc.txt --meta /tmp/meta.json >/dev/null 2>&1 \
-                 && [ "$(jq -r .mode /tmp/meta.json)" = none ]; then tri=no_test; fi   # без готового теста карточка в бой не идёт (31 % отказов воркера, замер 06.12)
+            elif sc=$(card_scope "$f"); [ "$sc" != ok ]; then tri=$sc; fi   # без готового теста (31 % отказов воркера, замер 06.12) и без области правки карточка в бой не идёт (fac-196)
             if [ -n "$tri" ]; then
               if [ "$DRY" = true ]; then echo "(dry) триаж $id: $tri"
               else jq --arg r "$tri" '.status = "deferred" | .triage = $r | (if $r == "exhausted" then .slots = 3 else . end)' "$f" > /tmp/t.json && mv /tmp/t.json "$f"; echo "$id $tri" >> /tmp/triage.log; fi

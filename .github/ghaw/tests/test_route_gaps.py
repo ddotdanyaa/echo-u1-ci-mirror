@@ -103,12 +103,12 @@ def test_stage0b_no_test_anywhere_still_fails_before_model(tmp_path):
 
 
 def test_submit_prefilter_covers_cards_with_patch():
-    # проверка «у карточки есть тест» (card2task, режим none -> триаж no_test) раньше шла только при пустом patch
-    m = re.search(r"tri=no_test|tri=exhausted.*?\n(.*?)fi\n", SUBMIT, re.S)
-    assert m
+    # проверка «у карточки есть тест и область правки» (card2task + test_imports.py) раньше шла только при пустом patch, область правки не проверялась
     block = SUBMIT[SUBMIT.index('if grep -qxF "$id" /tmp/subj.txt'):SUBMIT.index('if [ -n "$tri" ]')]
     assert "-z \"$(jq -r '.patch // empty' \"$f\")\"" not in block, "условие «без патча» осталось: карточка с патчем без тестов идёт к машине"
-    assert '--hint "$hp"' in block and "diff --git a/tests/" in block, block
+    fn = SUBMIT[SUBMIT.index("card_scope() {"):SUBMIT.index("echo no_scope; }")]
+    assert '--hint "$hf"' in fn and "diff --git a/tests/" in fn and "test_imports.py" in fn, fn
+    assert "queue/patches" in SUBMIT.split("- name: gh-aw")[0], "патчи карточек не в sparse-checkout подачи: проверка не увидит патч"
 
 
 def test_submit_lets_repair_card_of_closed_row_through():
