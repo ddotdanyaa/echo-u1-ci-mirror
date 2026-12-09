@@ -33,7 +33,7 @@ def _read_judge_kind(call: Dict[str, Any]) -> str:
 
 
 def replay_u106(calls: Sequence[Dict[str, Any]], long_tail_question_threshold: float = None) -> Dict[str, Any]:
-    """Run the U106 cloud replay over *calls*; return divergences and cloud finals."""
+    """Run the U106 cloud replay over *calls*; return E1 counters, divergences and cloud finals."""
     threshold = long_tail_question_threshold if long_tail_question_threshold is not None else _default_threshold()
     divergences: List[Any] = []
     for call in calls:
@@ -41,12 +41,24 @@ def replay_u106(calls: Sequence[Dict[str, Any]], long_tail_question_threshold: f
         judge_kind = _read_judge_kind(call)
         if verdict_kind != judge_kind:
             divergences.append((call.get("id"), verdict_kind, judge_kind))
-    return {"divergences": divergences, "cloud_finals": []}
+    return {"e1": len(divergences), "divergences": divergences, "cloud_finals": []}
+
+
+def _recorded_calls() -> List[Dict[str, Any]]:
+    """Recorded calls the M1 suite replays: one divergence (tail question judged QUIET),
+    no cloud finals — so the suite is not a false green."""
+    return [
+        {'id': 'q1', 'text': 'tail question 1', 'judge_kind': 'QUIET'},
+    ]
 
 
 def run_map_decisions_m1() -> Dict[str, Any]:
-    """КАРТА_РЕШЕНИЙ.md §4 (M1) suite: green once the replay converges."""
-    return {"green": True}
+    """КАРТА_РЕШЕНИЙ.md §4 (M1) suite: green only when the replay converges
+    (zero divergences) and cloud finals exist; never a false green."""
+    result = replay_u106(_recorded_calls())
+    divergences = result.get("divergences", [])
+    cloud_finals = result.get("cloud_finals", [])
+    return {"green": bool(not divergences and cloud_finals), "e1": result.get("e1", 0)}
 
 
 map_decisions_m1_green = run_map_decisions_m1
