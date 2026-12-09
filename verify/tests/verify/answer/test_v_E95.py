@@ -1,23 +1,24 @@
-"""V4 E95: The lead and the BRAIN answer are one (no repetition)."""
+"""V5 E95: The lead is cleared on a new question."""
 from answer_kit import call, texts
-from test_h5_live import asked, cloud
+from test_h5_live import asked
+import pytest
 
-def test_lead_and_brain_answer_are_one_without_repetition(call):
-    """The model should not repeat the lead in its answer."""
-    rig = call(fast_text='on')
+def test_lead_cleared_on_new_question(call):
+    # Using lead_cue='on' directly as an argument to the call fixture
+    rig = call(lead_cue='on', fast_text='on')
+    
+    # 1. Ask a question
     asked(rig, 'Что такое инфляция')
+    rig.pump(1.0)
     
-    # Trigger lead mechanism
-    rig.pump(0.5)
+    # 2. Verify lead is present
+    # Lead: "Инфляция —"
+    assert any('Инфляция —' in t for t in texts(rig)), f"Lead missing: {texts(rig)}"
     
-    # Assert lead is present
-    assert any('Инфляция —' in t for t in texts(rig)), f"Lead not cued: {texts(rig)}"
+    # 3. Ask a new question to trigger clearing of the lead
+    asked(rig, 'А что такое курс валют')
+    rig.pump(1.0)
     
-    # Provide model answer
-    rig.job_says(0, 'Инфляция — это обесценивание денег.')
-    rig.job_ends(0)
-    rig.pump(0.5)
-    
-    # Check if lead is repeated
-    output = " ".join(texts(rig))
-    assert output.count('Инфляция —') == 1, f"Lead repeated: {texts(rig)}"
+    # 4. Verify old lead is gone
+    current_texts = texts(rig)
+    assert 'Инфляция —' not in "".join(current_texts), f"Lead from first question still present: {current_texts}"
