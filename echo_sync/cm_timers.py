@@ -57,7 +57,7 @@ class TimersMixin:
         return (syllables if isinstance(syllables,(int,float)) else 0)*resolve(self.settings)['sec_per_syllable']
     def _rule_no_to_the_cue(self,c):
         if not c.tail and not c.utterance and self._no_to_the_cue(c.text,self.tempo_began if self.tempo_began is not None else self.clock(),c.state):      # c25-a: the model is asked for another answer to the question in play
-            self._no_taken(c.state);c.text=NO_ANOTHER;c.turn={**c.turn,'text':c.text};c.spoke('no_to_the_cue')
+            self._no_taken(c.state);c.text=c.text + ". " + NO_ANOTHER;c.turn={**c.turn,'text':c.text};c.spoke('no_to_the_cue')
     def reconnect_notes(self):
         """Ruling 5b: the transport has just opened the cloud session of a call. When this session's map holds entries newer than
         ``resume_window_s`` (the newest MAP_ROWS of them; a stale one is never sent: the phone's session id is the same constant every
