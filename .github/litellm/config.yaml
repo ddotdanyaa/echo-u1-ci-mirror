@@ -43,31 +43,33 @@ model_list:
 # 09.12 05:40 (fac-185, замер ночи 00:33-02:20 UTC, 12 прогонов исполнителя): машина делала 0,9-4,0 ответа GigaChat/мин (медиана ~1,9),
 #  местных отказов группы coder 0 - предел машины 9/мин не работал, станок стоял на пределе 9 машин. rpm 2 на ключ (проба 48184094792: 6/мин
 #  с машины) и 13 машин: 13 x 2 = 26 на ключ (25 + 10 %), с машины 6 <= 10; машин с моделью больше на 44 %.
+# 09.12 17:00 (fac-202, круг 2): rpm 3 на ключ и 9 машин (см. test_starvation_budget): три цепочки машины на mini зовут модель 9-10 раз в минуту (замер волны 3589255a:
+#  3,0-3,3 вызова/мин на цепочку), при rpm 2 x 3 ключа = 6 mini снимался RateLimitError у 3 из 7 карточек; у GigaChat своих 429 0 на 77 ответов. 3 x 9 = 9 <= 10 с адреса, 3 x 9 машин = 27 на ключ.
   # coder: GigaChat (order 1), Gemma для мелких запросов (order 2)
   - model_name: coder
-    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY, timeout: 240, rpm: 2, cooldown_time: 15, order: 1}
+    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY, timeout: 240, rpm: 3, cooldown_time: 15, order: 1}
   - model_name: coder
-    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY_KIRA, timeout: 240, rpm: 2, cooldown_time: 15, order: 1}
+    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY_KIRA, timeout: 240, rpm: 3, cooldown_time: 15, order: 1}
   - model_name: coder
-    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY_3, timeout: 240, rpm: 2, cooldown_time: 15, order: 1}
+    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY_3, timeout: 240, rpm: 3, cooldown_time: 15, order: 1}
   - model_name: coder
-    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY_4, timeout: 240, rpm: 2, cooldown_time: 15, order: 1}
+    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY_4, timeout: 240, rpm: 3, cooldown_time: 15, order: 1}
   - model_name: coder
-    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY_5, timeout: 240, rpm: 2, cooldown_time: 15, order: 1}
+    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY_5, timeout: 240, rpm: 3, cooldown_time: 15, order: 1}
   - model_name: coder
-    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY_6, timeout: 240, rpm: 2, cooldown_time: 15, order: 1}
+    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY_6, timeout: 240, rpm: 3, cooldown_time: 15, order: 1}
   - model_name: coder
-    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY_7, timeout: 240, rpm: 2, cooldown_time: 15, order: 1}
+    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY_7, timeout: 240, rpm: 3, cooldown_time: 15, order: 1}
   - model_name: coder
-    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY_8, timeout: 240, rpm: 2, cooldown_time: 15, order: 1}
+    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY_8, timeout: 240, rpm: 3, cooldown_time: 15, order: 1}
   - model_name: coder
-    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY_9, timeout: 240, rpm: 2, cooldown_time: 15, order: 1}
+    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY_9, timeout: 240, rpm: 3, cooldown_time: 15, order: 1}
   - model_name: coder
-    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY_10, timeout: 240, rpm: 2, cooldown_time: 15, order: 1}
+    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY_10, timeout: 240, rpm: 3, cooldown_time: 15, order: 1}
   - model_name: coder
-    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY_11, timeout: 240, rpm: 2, cooldown_time: 15, order: 1}
+    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY_11, timeout: 240, rpm: 3, cooldown_time: 15, order: 1}
   - model_name: coder
-    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY_12, timeout: 240, rpm: 2, cooldown_time: 15, order: 1}
+    litellm_params: {model: openai/GigaChat-4-708B-A41B, api_base: 'https://api.aistudio.giga.chat/v1', api_key: os.environ/GIGACHAT_API_KEY_12, timeout: 240, rpm: 3, cooldown_time: 15, order: 1}
   - model_name: coder
     litellm_params: {model: gemini/gemma-4-31b-it, api_key: os.environ/GEMINI_API_KEY, rpm: 3, tpm: 15000, cooldown_time: 60, order: 2}
   - model_name: coder
