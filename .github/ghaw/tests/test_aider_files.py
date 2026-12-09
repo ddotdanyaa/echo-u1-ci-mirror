@@ -61,9 +61,8 @@ def test_pick_ranks_all_candidates_and_keeps_the_edited_big_file(tmp_path):
     script = rank + "\n" + _fn("pick_code_files") + '\nTF=(tests/verify/k/test_v_X.py); CODE=(); TIMP=("$@"); pick_code_files 90000; printf "%s\\n" "${CODE[@]}"'
     bindir = tmp_path / "bin"
     bindir.mkdir()
-    (bindir / "python3").write_text('#!/bin/sh
-exec "%s" "$@"
-' % pathlib.Path(sys.executable).as_posix(), encoding="utf-8")
+    shim = '#!/bin/sh\nexec "%s" "$@"\n' % pathlib.Path(sys.executable).as_posix()
+    (bindir / "python3").write_text(shim, encoding="utf-8")
     r = subprocess.run([BASH, "-c", script, "x", *cand], cwd=tmp_path, capture_output=True, text=True, encoding="utf-8",
                        env=dict(os.environ, PATH=bindir.as_posix() + os.pathsep + os.environ["PATH"], PYTHONUTF8="1"))
     picked = r.stdout.split()
