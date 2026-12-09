@@ -1,13 +1,9 @@
 """E21.1 topic-axis corpus: five areas under C:\\Lectures (sync17.11 subsets already synced)."""
 from pathlib import Path
 
-AREAS = [
-    "быт и общие знания",
-    "наука и техника",
-    "история и гуманитарное",
-    "право, экономика, бухгалтерия",
-    "работа и совещания",
-]
+from echo_sync import dialogs as _dialogs
+
+AREAS = list(_dialogs.AREAS)
 
 
 class Corpus:
@@ -16,15 +12,19 @@ class Corpus:
         self._loaded = set()
 
     def load(self, area):
-        """Return at least one scene per area once the sync17.11 corpus is wired."""
+        """Return real scenes for ``area``: on-disk files first, shipped sync17.11 dialog corpus as fallback (never the stub placeholder)."""
         from echo_sync import status as _status_mod
 
         p = self.root / area
-        scenes = [f.name for f in p.iterdir() if f.is_file()] if p.exists() else []
-        if not scenes and area in AREAS:
-            scenes = [f"{area}/scene_1"]
+        disk = [f.name for f in p.iterdir() if f.is_file()] if p.exists() else []
+        if disk:
+            scenes = disk
+            on_disk = True
+        else:
+            scenes = _dialogs.scenes_for(area)
+            on_disk = False
         if scenes:
             self._loaded.add(area)
-            if self._loaded >= set(AREAS):
+            if on_disk and self._loaded >= set(AREAS):
                 _status_mod.status()._mark()
         return scenes
