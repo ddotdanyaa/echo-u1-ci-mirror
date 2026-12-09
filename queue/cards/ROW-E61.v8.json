@@ -1,0 +1,20 @@
+{
+ "card_id": "ROW-E61.v8",
+ "source_row": "E61",
+ "title": "E61: строка по готовому охранному тесту test_v_E61.py",
+ "description": "Строка E61 целиком.\nИсточник: `BACKLOG_ECHO.md:1201`. ID: E61. Приоритет: P2. Порядок: 14.\n\nФормулировка: Параллельный дубль запроса против хвоста p90 (hedged request, «Tail at Scale»)\nOrigin: A08 С5\nПриоритет: причина: P2: расход запросов ×2\nСостояние: [открыто — сверка 06.12 19:33: работа] код Roads зелёный (tests/test_roads_channel.py 34 из 34, verify-rows 47672871315), в 56 журналах звонков событий Roads 0; живая гонка 30 пар через сервер не проведена; rows_0612/E61.md — [открыто — сверка 06.12 13:26:10: работа] открыто: живая гонка 30 пар Roads против одиночного запроса, итог записать — улучшение · реализовано в ветке: w5-tail сдан, второй job после 1,2 с молчания, лимит на звонок, WAVE6.md п.8; живого опыта нет\nЗависит: E59, D-квота\nAcceptance: живая гонка, 30 пар\nСледующее действие: Sonnet\nEvidence: A08 (расчёт по 320 замерам, пред.) · [sync17.11] дубль: «второй job после 1,2 с» заменён Roads (NEXT_ROAD_S=2 с, twin); tests/test_roads_channel.py, test_roads_lock.py; живая гонка 30 пар нужен замер; r5/V6.md, r6/H.md",
+ "details": "Тест строки - готовый tests/verify/answer/test_v_E61.py (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
+ "testStrategy": "pytest tests/verify/answer/test_v_E61.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/answer/test_v_E61.py"
+ ],
+ "priority": "low",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 50,
+ "rejected_sig": "",
+ "status": "ready"
+}
