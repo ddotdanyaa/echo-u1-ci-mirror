@@ -40,6 +40,7 @@ from tools.replay import external_sources as ES                                 
 import helpers_s6_state as S                                                          # noqa: E402
 from echo_sync import ear_shadow                                                      # noqa: E402
 from echo_sync import fast_text as FT                                                 # noqa: E402
+from echo_sync import native_media_socket as _nms                                    # noqa: E402
 from echo_sync.controlled_media import ANSWER_WAIT_SECONDS, HEARING_SECONDS          # noqa: E402
 from echo_sync.native_media_socket import ONSET_HOLD_MAX_S                            # noqa: E402
 from echo_sync.quick_math import spell                                                # noqa: E402
@@ -442,11 +443,17 @@ class Stand:
         self.runs, self.call = {}, 1
         self.said, self.current, self.stopped, self.following = [], None, False, False
         self.free = 0.0                   # the listener may speak again from here
-        self._original = S.host_kwargs, FT.threading
+        self._original = {}
         host = {'repeat_seconds': self.settings['repeat_seconds'], 'max_auto_repeats': self.settings['max_auto_repeats'], 'fast_text': self.settings['fast_text']}
         original = S.host_kwargs
+        self._original['host_kwargs'] = original
         S.host_kwargs = lambda: {**original(), **host}
+        self._original['fast_text_threading'] = FT.threading
         FT.threading = Threads(self._born)
+        # R31-1: snapshot the third substitution (echo_sync.native_media_socket.time / asyncio) BEFORE
+        # World() swaps them, so close() can return the originals even when World.close() never runs.
+        self._original['nms_time'] = _nms.time
+        self._original['nms_asyncio'] = _nms.asyncio
         self.w = S.World(session_id=f'a1-{seed}')
         self.w.wire.synthesize = voice
         self.zero = self.w.clock.now()
@@ -532,7 +539,20 @@ class Stand:
             for run in self.runs.values():
                 run.thread.join(1)
         finally:
-            S.host_kwargs, FT.threading = self._original
+            original = self._original
+            if isinstance(original, dict):
+                if 'host_kwargs' in original:
+                    S.host_kwargs = original['host_kwargs']
+                if 'fast_text_threading' in original:
+                    FT.threading = original['fast_text_threading']
+                # R31-1: return the third substitution (nms.time / nms.asyncio) ourselves,
+                # not relying on World.close() having run.
+                if 'nms_time' in original:
+                    _nms.time = original['nms_time']
+                if 'nms_asyncio' in original:
+                    _nms.asyncio = original['nms_asyncio']
+            else:
+                S.host_kwargs, FT.threading = original
 
     # -- time ----------------------------------------------------------------------------------------------------------------------
     def now(self):
