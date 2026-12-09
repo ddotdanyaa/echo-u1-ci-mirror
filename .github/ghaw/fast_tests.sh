@@ -13,10 +13,16 @@ PYB=(python -m pytest -q --continue-on-collection-errors -rfE --timeout=30 -o ti
 PYT=("${PYB[@]}" -p no:cacheprovider)
 
 # id теста из строки итога «FAILED <id> - <сообщение>»: в id параметров бывают пробелы ([a b]); порядок - байтовый для comm
-ids_of() { python3 -I -c 'import re,sys;[print(m.group(1)) for l in open(sys.argv[1],encoding="utf8",errors="replace") for m in [re.match(r"(?:FAILED|ERROR) (.+?)(?: - .*)?$",l.rstrip())] if m]' "$1" | grep . | LC_ALL=C sort -u; }
+# fac-199: только строки сводки pytest «FAILED|ERROR <путь>.py[::тест] [- сообщение]»; строка журнала «ERROR    asyncio:base_events.py:1833 ...» (после ERROR пробелы
+# и имя логгера, а не путь к .py) id не даёт. Замер 09.12 (13 событий breaks_fast_tests): в 3 из них такие строки шли как «id» (3680 у U94.6) и уходили mini как имена тестов
+ids_of() { python3 -I -c 'import re,sys;[print(m.group(1)) for l in open(sys.argv[1],encoding="utf8",errors="replace") for m in [re.match(r"(?:FAILED|ERROR) ([^\s:]+\.py(?:::.*?)?)(?: - .*)?$",l.rstrip())] if m]' "$1" | grep . | LC_ALL=C sort -u; }
 
-# медленные (>= 1 с) и отдельные машины Trunk (g3, roads) - вне быстрого набора
-slow_args() { python3 -I -c 'import json,sys;d=json.load(open(sys.argv[1],encoding="utf8"));print("--ignore=tests/test_g3_matrix.py\n--ignore=tests/test_roads_lock.py");[print("--deselect="+k) for k,v in d.items() if v>=1]' .echo/test_durations > "$W/slow.args" 2>/dev/null; }
+# медленные (>= 1 с) и отдельные машины Trunk (g3, roads) - вне быстрого набора.
+# fac-199: один список для --ignore и для фильтра соседей: файл, названный в аргументах pytest явно (@aff.lst), --ignore обходит; g3_matrix попадал в соседи,
+# не шёл на базе (там --ignore работает, каталог tests), считался «новым красным», а его повтор без итога шёл 300 с (7 из 13 событий breaks_fast_tests)
+OWN_MACHINE_TESTS=(tests/test_g3_matrix.py tests/test_roads_lock.py)
+drop_own_machines() { local f=$1; grep -vxFf <(printf '%s\n' "${OWN_MACHINE_TESTS[@]}") "$f" > "$f.own" || true; mv "$f.own" "$f"; }
+slow_args() { python3 -I -c 'import json,sys;d=json.load(open(sys.argv[1],encoding="utf8"));[print("--ignore="+a) for a in sys.argv[2:]];[print("--deselect="+k) for k,v in d.items() if v>=1]' .echo/test_durations "${OWN_MACHINE_TESTS[@]}" > "$W/slow.args" 2>/dev/null; }
 
 # полный быстрый прогон пишет кэш pytest вне дерева ($W/pc): по нему база прогоняет только упавшие (--lf)
 # срок - штатный --session-timeout готового pytest-timeout (2.4.0 в .echo/requirements.txt): pytest с xdist сам останавливается
@@ -170,6 +176,7 @@ fast_check() {
   [ "$SECONDS" -lt 3000 ] || { echo "card:fast_tests_no_time ${SECONDS} c - без проверки соседей PR не уходит"; rc=10; return 0; }
   local st0 n tgt=tests
   if aff_tests; then
+    drop_own_machines "$W/aff.lst"
     if [ -s "$W/aff.lst" ]; then tgt="@$W/aff.lst"; echo "быстрые тесты: соседи правки по графу ruff - $(grep -c . "$W/aff.lst") файлов тестов"
     else echo "быстрые тесты: изменённый код не импортирует ни один тест (граф ruff, файлов кода $(grep -c . "$W/changed.lst"))"; return 0; fi
   else echo "быстрые тесты: граф ruff не построен - весь быстрый набор"; tail -n 3 "$W/graph.err"; fi
