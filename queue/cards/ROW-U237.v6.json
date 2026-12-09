@@ -18,5 +18,6 @@
   "rejected_sig": "",
   "status": "deferred",
   "triage": "exhausted",
-  "slots": 3
+  "slots": 3,
+  "tries_infra": 1
 }
