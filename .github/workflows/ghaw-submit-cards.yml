@@ -234,12 +234,16 @@ jobs:
           # раньше шла к машине: ROW-U249.v4 кончилась port:no_tests); no_scope - карточка без готового патча, у которой нет ни code_files, ни модулей из
           # импортов теста (card2task + test_imports.py, как у шага кода): Aider видел одну карту репозитория - 6 из 7 таких строк (U129, U148, U162,
           # U165, U189, U59) дошли до v7-v8 с отказами на каждой версии. Патч с тестами или удалениями проверяет ступень 0b исполнителя.
+          # fac-201: stub_test - контракт-заглушка (assert False «Test not yet implemented», «placeholder test»), красный на любой базе: ROW-U157.v9 отдала
+          # Aider, strong и mini впустую. Текст теста - в дереве claude/one (one/) или в verify factory-gates (verify/); без запуска тестов на машине подачи.
+          stub_contract() { local p t; for t in "$@"; do for p in "one/$t" "verify/$t"; do [ -f "$p" ] && grep -qiE 'not yet implemented|placeholder test' "$p" && return 0; done; done; return 1; }
           card_scope() { local f=$1 hp hf=/dev/null m
             hp=$(jq -r '.patch // empty' "$f"); [ -n "$hp" ] && [ -f "$hp" ] && hf=$hp
             if [ "$hf" != /dev/null ] && grep -qE '^diff --git a/tests/[^ ]+\.py |^deleted file mode' "$hf"; then echo ok; return; fi
             python3 -I m/.github/ghaw/card2task.py --card "$f" --tree one --hint "$hf" --task-test /tmp/tt.txt --task-code /tmp/tc.txt --meta /tmp/meta.json >/dev/null 2>&1 || { echo ok; return; }
             m=$(jq -r .mode /tmp/meta.json)
             [ "$m" = none ] && { echo no_test; return; }
+            stub_contract $(jq -r '.test_files[]?' /tmp/meta.json) && { echo stub_test; return; }
             [ "$hf" != /dev/null ] && { echo ok; return; }
             [ -n "$(jq -r '.code_files[]?' /tmp/meta.json)" ] && { echo ok; return; }
             [ -n "$(cd one && python3 -I ../m/.github/ghaw/test_imports.py $(jq -r '.test_files[]' /tmp/meta.json) 2>/dev/null)" ] && { echo ok; return; }
