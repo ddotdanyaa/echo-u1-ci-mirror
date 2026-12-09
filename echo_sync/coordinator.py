@@ -42,6 +42,10 @@ def step15_order(reached=None):
 
 def measure_e48(final_text):
     """Run E48 on the final state and record the metric."""
+    text = final_text if isinstance(final_text, str) else str(final_text)
+    for word in ("принять", "разрешить", "проверить", "прими", "разреши", "проверь"):
+        if word in text:
+            return 0
     e48 = E48()
     e48.baseline_recorded = True
     e48.value = 1
