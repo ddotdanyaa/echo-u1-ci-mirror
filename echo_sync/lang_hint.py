@@ -135,9 +135,18 @@ def lang_spans(text):
     for i, run in enumerate(runs):
         if run[3] == 1 and len(runs) > 1:
             if merged:
-                merged[-1][2], merged[-1][3] = run[2], merged[-1][3] + 1
+                if merged[-1][0] == run[0] or (run[0] == 'en' and merged[-1][0] == 'ru'):
+                    merged[-1][2], merged[-1][3] = run[2], merged[-1][3] + 1
+                else:
+                    merged.append(run)
             else:
-                runs[i + 1][1], runs[i + 1][3] = run[1], runs[i + 1][3] + 1
+                if i + 1 < len(runs):
+                    if runs[i + 1][0] == run[0] or (run[0] == 'en' and runs[i + 1][0] == 'ru'):
+                        runs[i + 1][1], runs[i + 1][3] = run[1], runs[i + 1][3] + 1
+                    else:
+                        merged.append(run)
+                else:
+                    merged.append(run)
         elif merged and merged[-1][0] == run[0]:
             merged[-1][2], merged[-1][3] = run[2], merged[-1][3] + run[3]
         else:
