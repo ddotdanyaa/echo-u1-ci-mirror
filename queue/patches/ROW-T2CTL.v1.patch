@@ -1,6 +1,0 @@
-diff --git a/echo_sync/t2ctl_unused.py b/echo_sync/t2ctl_unused.py
-new file mode 100644
---- /dev/null
-+++ b/echo_sync/t2ctl_unused.py
-@@ -0,0 +1 @@
-+X = 1
