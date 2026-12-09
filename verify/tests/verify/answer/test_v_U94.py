@@ -6,30 +6,37 @@ are scripted; the controller and the wire are the product's). Red on the current
 does not open a new job (``rig.fake.runs`` stays at 1)."""
 from answer_kit import LIVE, call, texts
 
-QUESTION = 'Что такое солнечное затмение?'
-PORTION = 'Солнечное затмение — это когда Луна закрывает Солнце от наблюдателя на Земле.'
-NEW_TALK = 'Солнечное затмение длится несколько минут или дольше'
+# The question has a content stem ("работ") the portion does not carry.
+QUESTION = 'Как работает квантовый компьютер?'
+# The waiting portion is short and does not include "работает".
+PORTION = 'Квантовый компьютер использует кубиты.'
+# The new thematic utterance is long (no question word), carries "работ" (the question's own topic),
+# is not an attempt at the portion (much longer than it), and has verbs.
+NEW_TALK = 'Работа квантового компьютера основана на кубитах которые решают задачи быстрее'
 
-
-def test_v_U94_new_utterance_opens_its_own_job(call):
-    """After a portion waits (nobody repeated it), a new utterance on the same theme
-    (no question word) must reach the model: a new job opens. The waiting portion must not sound over it."""
+def test_v_U94_thematic_utterance_while_waiting_opens_new_job(call):
+    """After a portion waits (the job said it but is not finished), a new utterance on the same theme
+    (no question word) must reach the model: a new job opens."""
     rig = call(**LIVE)
+
+    # Step 1: Ask the first question
     rig.says(QUESTION, speech=1.0)
     rig.pump(2.0)
+
     assert rig.fake.runs, 'precondition: the first question opened a job'
     before = len(rig.fake.runs)
 
-    # the job says the portion and finishes
+    # Step 2: The job says a portion but does NOT finish - the portion waits
     last = len(rig.fake.runs) - 1
     rig.fake.run(last).say(PORTION)
-    rig.fake.run(last).finish()
     rig.pump(3.0)
-    said = texts(rig)
-    assert said, f'precondition: the first portion was not said: {said}'
 
-    # a new utterance on the same theme, no question word
+    said = texts(rig)
+    assert any(PORTION in t for t in said), f'precondition: the first portion was not spoken: {said}'
+
+    # Step 3: a new utterance on the same theme, no question word
     rig.says(NEW_TALK, speech=1.0)
     rig.pump(2.0)
+
     after = len(rig.fake.runs)
-    assert before < after, f'U94: the new utterance never reached the model ({before} -> {after})'
+    assert before < after, f'U94: the new thematic utterance did not open a new job ({before} -> {after})'
