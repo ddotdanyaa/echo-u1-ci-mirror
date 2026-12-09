@@ -1,0 +1,24 @@
+{
+ "card_id": "ROW-U256.v2",
+ "source_row": "U256",
+ "title": "U256: Тренировка английского: слова-паразиты и «на английском (это)» не прячут запись банка (охранный тест test_v_U256.py)",
+ "description": "Реальные реплики пробного звонка с ChatGPT (ECHO_chat_export.txt, 09.12 10:51): «Так, партнерство на английском, но...», «Подпись на английском это», «Закон на английском это», «Так, как же будет подпись». english_practice.normalize знает 4 приставки, любая другая обвязка даёт «в банке нет». Нужно искать слово банка в реплике после снятия обвязки.\nГотовое: ГОТОВОЕ: pymorphy3/snowballstemmer/razdel (уже в проекте); список слов-паразитов свой не писать — убирать то, что не входит в запись банка и не несёт значения (общее решение с U254).\nПриёмка: tests/verify/answer/test_v_U256.py зелёный целиком.",
+ "details": "Тест строки - готовый tests/verify/answer/test_v_U256.py (охранный тест через настоящий код продукта, стенд call()); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй. Тесты U248..U252 и test_v_U249/U250 должны остаться зелёными. Порядок правок одного файла english_practice/cm_kind: U253 → U255 → U256 → U257 → U258 → U259; каждая карточка не должна ломать зелёные тесты соседей. Прошлая попытка (PR #949) сломала соседние тесты: tests/test_card_row_w11_3.py::test_skip_win_not_counted - Failed: summarize_scenarios has no series-time metric yet (red before code change). Они зелёные на claude/one и должны остаться зелёными; правка не должна менять их поведение.",
+ "testStrategy": "pytest tests/verify/answer/test_v_U256.py - все тесты файла зелёные, пропусков 0",
+ "affected_tests": [
+  "tests/verify/answer/test_v_U256.py"
+ ],
+ "priority": "high",
+ "dependencies": [],
+ "parent_task": null,
+ "origin": "verify",
+ "round": 0,
+ "target": "claude/one",
+ "order": 50,
+ "rejected_sig": "",
+ "status": "pending",
+ "patch": "queue/patches/ROW-U256.v1.patch",
+ "keep_green": [
+  "tests/test_card_row_w11_3.py::test_skip_win_not_counted"
+ ]
+}
