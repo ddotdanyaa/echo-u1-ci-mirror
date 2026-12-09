@@ -87,6 +87,12 @@ class EchoPlugin:
         except Exception:
             logger.warning('Echo turn failed locally; refusing provider fall-through')
             return raw_response(SILENT, model)
+        finally:
+            # ROW-R31-3: the cheap Stop-hook without a model — the capture is
+            # cleared when the turn ends (recursion protection on replay).
+            if session_id and turn_id:
+                with self._lock:
+                    self._texts.pop((session_id, turn_id), None)
 
 
 def register(ctx):
