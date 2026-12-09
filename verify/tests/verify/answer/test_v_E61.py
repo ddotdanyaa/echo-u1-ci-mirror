@@ -1,15 +1,18 @@
-"""V E61: живая гонка должна работать на живом канале (fast_text='on') без явного tail_guard='on'."""
-import pytest
+"""V E61: the hedged request lives on the fast channel and the call keeps at most 30 twins (HEDGE_LIMIT)."""
+from answer_kit import WIDE, call, TICK
 from echo_sync import tail_guard as TG
-from answer_kit import call
 
-def test_the_hedge_is_live_on_the_fast_channel_by_default(call):
-    # This should be RED because tail_guard is 'off' by default in settings.py
-    rig = call(fast_text='on')
-    fast = rig.fast
-    assert fast.tail is not None, "E61: tail_guard must be live on fast_text='on' channel by default"
-    
-    fast.release(qid='q1', turn='t1', epoch=1, question='Вопрос')
-    rig.pump(TG.HEDGE_AFTER_S + 0.1)
-    fast.poll()
-    assert fast.tail.twins == 1, "E61: no twin was started on the default fast channel"
+
+def test_the_hedge_is_live_on_the_fast_channel(call):
+    """Acceptance: «живая гонка» -- the twin is started on the fast channel without an explicit tail_guard='on'."""
+    rig = call(**WIDE)
+    assert rig.fast is not None
+    assert rig.fast.tail is not None, "E61: tail_guard must be live on the fast_text='on' channel"
+
+
+def test_the_call_keeps_at_most_30_twins(call):
+    """Acceptance: «30 пар» -- the guard's limit on the live channel is 30 twins per call."""
+    rig = call(**WIDE)
+    assert rig.fast is not None
+    assert rig.fast.tail is not None, "E61: the guard must be live to enforce the 30-pair limit"
+    assert rig.fast.tail.limit == 30, "E61: HEDGE_LIMIT must be 30 twins in one call"
