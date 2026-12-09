@@ -15,22 +15,27 @@ import subprocess
 import sys
 
 GHAW = pathlib.Path(__file__).resolve().parents[1]
-BASH = shutil.which("bash") or r"C:\Program Files\Git\bin\bash.exe"
+_GB = r"C:\Program Files\Git\bin\bash.exe"
+BASH = _GB if os.path.exists(_GB) else shutil.which("bash")   # на ноутбуке shutil.which находит WSL bash без дистрибутива
 CA = (GHAW / "card_attempt.sh").read_text(encoding="utf-8")
 FT = (GHAW / "fast_tests.sh").read_text(encoding="utf-8")
 MS = (GHAW / "mswea_step.sh").read_text(encoding="utf-8")
 
 
 def fn(src, name):
-    m = re.search(r"(?ms)^%s\(\) \{.*?^\}|^%s\(\) \{[^\n]*\}$" % (name, name), src)
+    m = re.search(r"^%s\(\) \{[^\n]*\}$|^%s\(\) \{(?:(?!^\}).)*^\}" % (name, name), src, re.M | re.S)
     assert m, f"нет функции {name}"
     return m.group(0)
 
 
 def bash(tmp, script, *args, cwd=None):
     b = tmp / "bin"; b.mkdir(exist_ok=True)
+    exe = pathlib.Path(sys.executable).as_posix()
+    (b / "python").write_text('#!/bin/sh\nexec "%s" "$@"\n' % exe, encoding="utf-8")
+    # python.exe на Windows печатает CRLF; в CI (Linux) tr ничего не меняет
+    (b / "python3").write_text('#!/bin/sh\n"%s" "$@" | tr -d "\\r"\n' % exe, encoding="utf-8")
     for n in ("python", "python3"):
-        s = b / n; s.write_text('#!/bin/sh\nexec "%s" "$@"\n' % pathlib.Path(sys.executable).as_posix(), encoding="utf-8"); s.chmod(0o755)
+        (b / n).chmod(0o755)
     env = dict(os.environ, PATH=b.as_posix() + os.pathsep + os.environ["PATH"], PYTHONUTF8="1")
     return subprocess.run([BASH, "-c", script, "x", *args], capture_output=True, text=True, env=env, encoding="utf-8", cwd=cwd)
 
@@ -76,9 +81,9 @@ def test_conflicting_branch_stays_untouched_when_card_test_goes_red(tmp_path):
 # ---------- (б) повтор новых красных и ступень mini ----------
 def test_repeat_of_new_reds_runs_parallel_and_survives_usage_error(tmp_path):
     fake = tmp_path / "fakepytest.sh"
-    fake.write_text('#!/bin/sh\necho "$@" >> "$ARGLOG"\nfor a in "$@"; do case "$a" in @*) echo "ERROR: not found"; exit 4;; esac; done\n'
+    fake.write_text('#!/bin/sh\nprintf "%s " "$@" >> "$ARGLOG"; echo >> "$ARGLOG"\nfor a in "$@"; do case "$a" in @*) echo "ERROR: not found"; exit 4;; esac; done\n'
                     'echo "FAILED tests/a.py::t1 - x"; echo "1 failed in 1s"; exit 1\n', encoding="utf-8"); fake.chmod(0o755)
-    W = tmp_path / "W"; W.mkdir(); (W / "new.ids").write_text("tests/a.py::t1\ntests/a.py::t2\n")
+    W = tmp_path / "W"; W.mkdir(); (W / "new.ids").write_bytes(b"tests/a.py::t1\ntests/a.py::t2\n")
     log = tmp_path / "args.log"
     s = f'W={W.as_posix()}\nPYT=({fake.as_posix()})\nexport ARGLOG={log.as_posix()}\n' + fn(FT, "ids_of") + "\n" + fn(FT, "repeat_new") + '\nrepeat_new; echo rc=$?; cat "$W/new.ids"'
     r = bash(tmp_path, s)

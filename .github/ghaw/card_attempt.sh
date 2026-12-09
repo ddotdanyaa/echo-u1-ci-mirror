@@ -80,6 +80,10 @@ card_main() {
   STATUS=failed; echo "sig=card:no_slot_won infra_slots=$ninfra"; return 0
 }
 
+# fac-205 (круг 4, ROW-U129.v9: «1 passed, 1 error», RuntimeError в teardown фикстуры): тест красный на базе не по assert, а по ошибке setup/teardown
+# при прошедшем теле - правкой кода продукта это не лечится, три ступени уходят впустую. Отказ сразу, без модели.
+bad_test_base() { grep -qE 'ERROR at (setup|teardown) of' "$1" && ! grep -qE '^FAILED ' "$1" && grep -qE '[0-9]+ passed' "$1"; }
+
 card_attempt() {
 AH=${AH:-/tmp/aider}; BRN=${BRN:-ghaw/$ID}; mkdir -p "$AH"
 AOPT=(--model openai/coder --weak-model openai/fast --edit-format diff --no-show-model-warnings --yes-always --no-auto-commits --no-show-release-notes
@@ -127,6 +131,7 @@ if [ -z "$STATUS" ]; then
     python -m pytest -x -q -p no:cacheprovider "${TF[@]}" > "$W/base.txt" 2>&1; rc=$?; tail -n 15 "$W/base.txt"
     uses_project "$TEST_PATH" || { echo "card:test_without_project_code_after_fix"; STATUS=failed; }
   fi
+  if [ "$STATUS" != failed ] && [ $rc -ne 0 ] && bad_test_base "$W/base.txt"; then echo "card:bad_test teardown_or_setup_error_on_base"; echo "sig=card:bad_test"; STATUS=failed; fi
   if [ "$STATUS" = failed ]; then :
   elif [ $rc -eq 0 ] && ! grep -qiE 'skipped|xfail|xpass' "$W/base.txt"; then STATUS=already_done
     # стык 2: тест строки из verify (factory-gates) зелёный на базе - в PR уходит сам охранный тест с китом (строка закрывается коммитом с тестом)
@@ -399,8 +404,21 @@ fresh_base() {
   [ -n "$br" ] || return 0
   git fetch -q origin claude/one 2>/dev/null || return 0   # нет ответа - не мешаем, остаётся возврат через reconciler
   git merge-base --is-ancestor FETCH_HEAD "$br" 2>/dev/null && return 0
-  git checkout -q "$br" 2>/dev/null && git "${GIT_ID[@]}" rebase -q FETCH_HEAD >/dev/null 2>&1 || { git rebase --abort >/dev/null 2>&1; return 3; }
+  local orig; orig=$(git rev-parse "$br")
+  if ! { git checkout -q "$br" 2>/dev/null && git "${GIT_ID[@]}" rebase -q FETCH_HEAD >/dev/null 2>&1; }; then
+    # fac-205 (круг 4, ROW-U159.v9: final:ready, но конфликт со свежей базой - зелёная правка пропала): штатный `git rebase -X theirs` кладёт строки карточки
+    # на место конфликтных; результат принимается только если тест карточки на новой базе зелёный (stale_card_green), пачку проверит Trunk. Иначе - как раньше (3), ветка не тронута.
+    git rebase --abort >/dev/null 2>&1; git checkout -q --detach "$orig" 2>/dev/null
+    { git checkout -q "$br" 2>/dev/null && git "${GIT_ID[@]}" rebase -q -X theirs FETCH_HEAD >/dev/null 2>&1 && stale_card_green "$w"; } \
+      || { git rebase --abort >/dev/null 2>&1; git checkout -q --detach "$orig" 2>/dev/null; git branch -q -f "$br" "$orig"; return 3; }
+  fi
   git diff --name-only FETCH_HEAD "$br" > "$w/files"
+}
+
+# fac-205: тест карточки на новой базе (список - affected_tests из aider_meta.json карточки); нет списка - не принимаем
+stale_card_green() {
+  local t; mapfile -t t < <(python3 -I -c 'import json,sys;print(chr(10).join(json.load(open(sys.argv[1])).get("affected_tests") or []))' "$1/aider_meta.json" 2>/dev/null | grep .)
+  [ ${#t[@]} -gt 0 ] && timeout 600 python -m pytest -x -q -p no:cacheprovider "${t[@]}" > "$1/stale_t.txt" 2>&1
 }
 
 # итог пачки: results.json для обвязки (Stage 2), имя артефакта улик. 1 - в пачке нет ни одной готовой карточки, а часть упала по сбою трубы:
