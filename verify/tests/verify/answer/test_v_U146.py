@@ -1,4 +1,3 @@
-"""U146 (backlog 1803): the mode «like GPT-Live» — on any question there is an answer, no empty «не знаю» when the road is alive."""
 import os
 import sys
 
@@ -8,17 +7,14 @@ for _p in (_TESTS, os.path.join(_TESTS, 'break', 'answer_route')):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+import pytest
 from bk_common import local_call
 from helpers_always_answer import Stand, ok, run_stand, text_of, heard, open_local, QUESTIONS
 
-# Cycle the 4 questions to 32 (the row says 32 exist)
-QA_SET = []
-for _ in range(8):
-    QA_SET.extend(QUESTIONS)
-
+QA_SET = QUESTIONS * 8  # 32 questions
 
 def test_u146_questions_answered_in_local_mode(tmp_path):
-    """U146: replay of 32 ordinary questions through the real host in local mode: ≥98% answered, silence 0."""
+    """U146: replay of 32 ordinary questions through the real host in local mode: 100% answered."""
     stand = Stand({'codex': ok(), 'groq1': ok(), 'groq2': ok(), 'gemini': ok()})
 
     async def body(host, stand):
@@ -39,3 +35,4 @@ def test_u146_questions_answered_in_local_mode(tmp_path):
     pct = 100.0 * answered / len(results) if results else 0.0
     assert pct >= 98.0, f'U146: only {pct:.0f}% answered ({answered}/{len(results)}); silent: {silent[:8]}'
     assert not silent, f'U146: silence on: {silent[:8]}'
+
