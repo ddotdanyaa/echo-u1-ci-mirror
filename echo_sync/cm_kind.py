@@ -737,15 +737,26 @@ class KindMixin:
         command = english_practice.command(c.text)
         if command == 'on':
             self.english_on = True
+            self.english_held = None
             c.local = 'Тренировка английского: говорите слово по-русски'
         elif command == 'off':
             self.english_on = False
+            self.english_held = None
             c.local = 'Тренировка английского завершена'
         elif getattr(self, 'english_on', False):
-            ans = english_practice.answer(self.english_bank, c.text)
+            held = getattr(self, 'english_held', None)
+            joined = ' '.join(filter(None, [held, c.text])) if held else c.text
+            ans = english_practice.answer(self.english_bank, joined)
             if ans is not None:
+                self.english_held = None
                 c.local = ans
+            elif english_practice.prefix(self.english_bank, joined):
+                self.english_held = joined
+                c.decision = Decision(QUESTION, 'english', c.text, None)
+                c.spoke('english')
+                return True
             else:
+                self.english_held = None
                 folded = re.sub(r'[^\w\s]|_', ' ', str(c.text or '').casefold().replace('ё', 'е').replace('-', ' '))
                 folded = ' '.join(folded.split())
                 if any(folded.startswith(prefix + ' ') for prefix in english_practice._PREFIXES):
