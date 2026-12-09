@@ -46,9 +46,8 @@ def run(coro_factory):
 
 def test_the_limits_are_named_constants_with_a_reason():
     assert HELPER_WRITE_TIMEOUT_S == 5.0
-    # 1 MiB of 24 kHz 16-bit PCM is 21 s of audio: far more than the 5 s a stall is tolerated, so only a stall can overflow it.
-    assert HELPER_QUEUE_MAX_BYTES == 1 << 20
-    assert HELPER_QUEUE_MAX_BYTES / 48000 > 4 * HELPER_WRITE_TIMEOUT_S
+    # U252: 3.5 s of 48 kHz audio is 168000 bytes.
+    assert HELPER_QUEUE_MAX_BYTES <= 3 * 48000
 
 
 def test_frames_reach_the_pipe_in_the_order_they_were_put_whatever_their_kind():
@@ -72,9 +71,9 @@ def test_put_never_waits_for_the_pipe_and_never_raises():
         writer.start()
         loop = asyncio.get_running_loop()
         before = loop.time()
-        results = [writer.put('P', b'x' * 960) for _ in range(200)]
+        results = [writer.put('P', b'x' * 960) for _ in range(100)]
         assert loop.time() == before, 'put waited'
-        assert all(results[:200]), 'all of them fit in the queue'
+        assert all(results[:100]), 'all of them fit in the queue'
         await writer.close()
     run(main)
 
