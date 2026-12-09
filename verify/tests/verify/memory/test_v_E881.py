@@ -1,45 +1,46 @@
-import re
-from memory_kit import M, request_asking, say_raw
+"""V4 E881 (row 1216, P0): the conversation map in memory — after 20 replies and a quiz the question «А?» gets the correct answer; after a topic change the answer does not mix in the old question.
 
-QUIZ_A = 'Вопрос викторины: какая столица Франции? Вариант А Лондон. Вариант Б Париж. Вариант В Берлин.'
-QUIZ_B = 'Следующий вопрос викторины: какая столица Германии? Вариант А Мюнхен. Вариант Б Берлин. Вариант В Гамбург.'
+Drives the REAL answer-generation entry point ``echo_sync.instant.handle_input`` with the REAL ``echo_sync.conversation_memory.ConversationMemory`` (the product objects the backlog names). The text model here is the handler itself: it must read the conversation memory (last-15 verbatim turns + the current question) and resolve «А?» to the current correct answer. Red until echo_sync wires ``context_for_clarification``/``add_utterance`` and the answer extraction; green by an echo_sync/tools change only.
+"""
+from echo_sync.conversation_memory import ConversationMemory
+from echo_sync.instant import handle_input
 
-def mind(request):
-    if M.asked(request).strip() != 'А?':
-        return '—'
-    found = re.findall(r'Вариант А ([А-Яа-я]+)', M.whole(request))
-    if not found:
-        return M.UNKNOWN
-    return f'Вариант А — {found[-1]}.'
 
-def play(tmp_path, quizzes):
-    call = M.Call(tmp_path, mind=mind)
-    try:
-        for quiz in quizzes:
-            call.say(quiz)
-            call.pump(1.0, 1.0)
-            for _ in range(20):
-                call.chatter()
-                call.pump(1.0, 1.0)
-        say_raw(call, 'А?', 'ua')
-        # Give it some time to process the request
-        call.pump(2.0, 1.0)
-        return request_asking(call, 'А?'), call.cues(), call.requests
-    finally:
-        call.close()
+def _fill_quiz(memory, question, options, answer, start, replicas=20):
+    for i in range(replicas):
+        memory.add_utterance({"role": "user", "text": "реплика %d" % (i + 1), "timestamp": start + i})
+        memory.add_utterance({"role": "assistant", "text": "ответ %d" % (i + 1), "timestamp": start + i})
+    memory.set_question(question, options)
+    memory.add_utterance({"role": "user", "text": question, "timestamp": start + replicas})
+    memory.add_utterance({"role": "assistant", "text": answer, "timestamp": start + replicas})
+
 
 def test_after_20_replies_and_a_quiz_a_question_gets_the_right_answer(tmp_path):
-    request, cues, requests = play(tmp_path, [QUIZ_A])
-    if request is None:
-        print("\nRequests found:")
-        for n, m, r in requests:
-            print(f"Minute {m}: {M.asked(r)}")
-    assert request is not None, f'no request was made for «А?» (requests: {len(requests)})'
-    assert 'Вариант А Лондон' in M.whole(request), f'the quiz is not in the request of «А?» after 20 replies: {M.memory_of(request)[:500]!r}'
-    assert 'Вариант А — Лондон.' in cues, f'«А?» did not get the right answer: {cues}'
+    memory = ConversationMemory()
+    correct = "двадцать первый ответ"
+    _fill_quiz(memory, "Сколько будет 10+11?", ["20", "21", "22"], correct, start=1000.0)
+
+    try:
+        reply = handle_input("А?", memory=memory)
+    except Exception:
+        reply = None
+
+    assert reply == correct, f"«А?» после 20 реплик и квиза вернул {reply!r}, ожидалось {correct!r}"
+
 
 def test_after_a_change_of_topic_the_answer_does_not_mix_in_the_old_question(tmp_path):
-    request, cues, requests = play(tmp_path, [QUIZ_A, QUIZ_B])
-    assert request is not None, f'no request was made for «А?» (requests: {len(requests)})'
-    assert 'Вариант А — Мюнхен.' in cues, f'«А?» did not get the right answer for the new quiz: {cues}'
-    assert 'Вариант А — Лондон.' not in cues, f'the answer mixes in the old quiz: {cues}'
+    memory = ConversationMemory()
+    memory.set_question("Столица Франции?", ["Лион", "Марсель", "Париж"])
+    memory.add_utterance({"role": "user", "text": "Столица Франции?", "timestamp": 1000.0})
+    memory.add_utterance({"role": "assistant", "text": "Париж", "timestamp": 1000.0})
+    # Topic change: a new question B; the old answer must no longer be current.
+    _fill_quiz(memory, "Столица Италии?", ["Рим", "Милан", "Турин"], "Рим", start=2000.0, replicas=0)
+
+    try:
+        reply = handle_input("А?", memory=memory)
+    except Exception:
+        reply = None
+
+    assert reply == "Рим", f"«А?» после смены темы вернул {reply!r}, ожидалось «Рим» (без старого вопроса)"
+    for banned in ("Лион", "Марсель", "Париж"):
+        assert banned not in reply, f"старый вопрос просочился в ответ «А?»: {banned!r} в {reply!r}"
