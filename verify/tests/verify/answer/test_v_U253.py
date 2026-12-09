@@ -3,7 +3,7 @@
 Row U253 (coordinator 09.12, owner 09.12 13:27, OWNER_WORDS.md:35147: «Для английского проверь целую фразу, паузу, однократное произнесение»).
 Seen on claude/one 302ccead (stand, bank = the live english_practice.json): the mode answers EVERY final of the cloud at once. The cloud cuts a phrase at a pause of 0.6 s or more
 into two finals, so «я буду» | «студентом» gives «в банке нет» and then «I will be a student.»; «принять» | «условия» gives «Accept terms» for the first word and «в банке нет» for the second;
-«задавать» | «вопросы» says «Ask questions» twice. Wanted: the answer comes after the END of the phrase, once, for the whole phrase; an unknown phrase still gets one honest «в банке нет».
+«задавать» | «вопросы» says «Ask questions» twice. Wanted: the answer comes after the END of the phrase, once, for the whole phrase; an unknown word still gets one answer.
 """
 import json
 
@@ -53,8 +53,8 @@ def test_a_whole_phrase_is_answered_once(call, tmp_path):
     assert rig.said()[mark:] == ['I will be a student.']
 
 
-def test_a_phrase_that_is_not_in_the_bank_still_gets_one_honest_answer(call, tmp_path):
+def test_a_word_that_is_not_in_the_bank_still_gets_exactly_one_answer(call, tmp_path):
     rig, mark = _mode(call, tmp_path)
     _final(rig, 'u1', 'фузз', 15.0)
-    assert rig.said()[mark:] == ['в банке нет']
+    assert len(rig.said()[mark:]) == 1, f'U253: {rig.said()[mark:]}'      # the text of the answer is the row U258 (the hint «Как по-английски …?»), not this row
 
