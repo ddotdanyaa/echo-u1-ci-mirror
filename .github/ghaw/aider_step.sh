@@ -25,6 +25,7 @@ code_step() { CODE=("${CODE0[@]}")
     { cat "$W/task_code.txt"; echo; echo "Прошлая попытка другой модели не сделала тест зелёным. Его падение сейчас:"
       grep -E '^E  |Error|assert|FAILED' "$W/after.txt" | head -20; echo "Правки прошлой попытки уже в файлах - исправь или замени их."; } > "$W/task_strong.txt"
     aider_code strong 600 "$W/task_strong.txt"
+  elif [ $rc -ne 0 ]; then declare -F stage_mark >/dev/null && stage_mark strong skip   # fac-197: coder упёрся в срок или нет времени - strong не звали
   fi
 }
 
@@ -96,6 +97,7 @@ aider_code() { local m=$1 t=$2 msg=$3 a ao=("${AOPT[@]/openai\/coder/openai\/$1}
   LAST_ARC=$a; [ $a -eq 0 ] || echo "aider rc=$a ($m)"
   rm -rf .aider* 2>/dev/null; find . -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null
   python -m pytest -x -q -p no:cacheprovider "${TF[@]}" > "$W/after.txt" 2>&1; rc=$?; tail -n 15 "$W/after.txt"
+  declare -F stage_mark >/dev/null && stage_mark "$m" "$([ $rc -eq 0 ] && echo green || { [ $a -eq 124 ] && echo timeout || echo red; })"   # fac-197: исход ступени coder/strong
 }
 
 # stage0=patch_merge (владелец 06.12: «применить именно этот готовый diff на текущую базу, а не придумывать решение заново»): ступень 0 не наложила

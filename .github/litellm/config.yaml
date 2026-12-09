@@ -162,6 +162,8 @@ router_settings:
     strong: {RateLimitErrorRetries: 0}
     strong-pro: {RateLimitErrorRetries: 0}
     gemini-flash-lite: {RateLimitErrorRetries: 0}   # то же: первый 429 остужает её развёртывания больше чем на час (RateLimitErrorAllowedFails 0)
+    openrouter-free: {RateLimitErrorRetries: 0}   # fac-197: суточный предел (около 50 запросов): хвост до coder не ждёт окно минуты
+    cohere: {RateLimitErrorRetries: 0}            # fac-197: суточный предел (около 30 запросов), то же
   allowed_fails: 2
   cooldown_time: 60      # короткий на минутный 429; суточное исчерпание - длинный cooldown_time на самом развёртывании
   allowed_fails_policy:  # поля из docs.litellm.ai/docs/proxy/config_settings
@@ -169,13 +171,13 @@ router_settings:
     TimeoutErrorAllowedFails: 0
     InternalServerErrorAllowedFails: 0
   fallbacks:
-    - coder: [gemini-flash-lite, openrouter-free, strong, cohere]   # GigaChat - order 1 самого coder: отдельной группы на тех же ключах нет (09.12)
+    - coder: [openrouter-free, cohere]   # GigaChat - order 1 самого coder: отдельной группы на тех же ключах нет (09.12). fac-197: Gemini-групп здесь нет - их хвост теперь coder, а цепочки без циклов (test_key_route); Gemini и так идёт ступенью strong (aider_step.sh) и после сброса суточной квоты
     - gemma: [gemini-flash-lite, openrouter-free, cohere]
-    - gemini-flash-lite: [openrouter-free, cohere]
+    - gemini-flash-lite: [openrouter-free, cohere, coder]   # fac-197: хвост - GigaChat (те же развёртывания и rpm, что у coder): при суточной квоте Gemini 0 запрос сразу идёт к GigaChat, 429 до Aider не доходит
     - openrouter-free: [cohere]
     - fast: [gemini-flash-lite, cohere]
-    - strong: [strong-pro, openrouter-free, cohere]   # 09.12: без giga - GigaChat это coder (ступень 1 той же попытки); coder -> strong уже есть, обратная ссылка дала бы цикл
-    - strong-pro: [openrouter-free, cohere]
+    - strong: [strong-pro, openrouter-free, cohere, coder]   # fac-197: хвост coder = GigaChat (замер 09.12: strong 516 событий «No deployments available ... 21600 seconds», coder 0). 09.12: без giga - GigaChat это coder (ступень 1 той же попытки); coder -> strong уже есть, обратная ссылка дала бы цикл
+    - strong-pro: [openrouter-free, cohere, coder]   # fac-197: то же, что у strong
   context_window_fallbacks:
     - coder: [gemini-flash-lite]
     - fast: [gemini-flash-lite]
