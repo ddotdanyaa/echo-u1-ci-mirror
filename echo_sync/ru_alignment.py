@@ -78,7 +78,7 @@ _OPTIONAL_LEADING=frozenset({'и','а','ну','вот','э','эм'})
 # U16: «XIII–XV веках», «1941–1945 годах», «3–4» are written ranges. razdel keeps such a range as ONE token, which can never be
 # the words said. While RANGES is on (``set_ranges``; off = the behaviour before U16) INT–INT and ROMAN–ROMAN are split around a
 # protected '~' atom and the ends before a plural «веках»/«годах» are ordinals (``ru_numbers.range_end_ordinal``).
-RANGES=False
+RANGES=True
 _RANGE_DASHES='-–—−‐‑'
 _RANGE_SPLIT=re.compile(r'((?:0|[1-9]\d*)|[ivxlcdm]+)['+_RANGE_DASHES+r']((?:0|[1-9]\d*)|[ivxlcdm]+)')
 
