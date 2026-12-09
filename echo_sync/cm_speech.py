@@ -17,9 +17,9 @@ class SpeechMixin:
             logger.info('echo-sync decision kind=next reason=held_cue_said_meanwhile revision=%s index=%s',mark[0],mark[1]);self.portion_tries=(where,[said]);self.go_on=where;return []
         return None
     def _end_of(self,last):
-        """E76: ``{'end':'fall'}`` for the cue of the LAST portion of an answer (its stream is closed and this is its final portion), when the profile has
-        ``end_intonation`` on; ``{}`` for every other cue, so a middle portion is spoken exactly as before."""
-        return {'end':'fall'} if last and (self.settings or {}).get('end_intonation')=='fall' else {}
+        """E76: ``{'end':'fall'}`` for the cue of the LAST portion of an answer (its stream is closed and this is its final portion) — the default when the profile does not set
+        ``end_intonation`` (absent key), and when it is explicitly ``'fall'``; ``{}`` for every other cue (a middle portion, or an explicit ``'off'``), so a middle portion is spoken exactly as before."""
+        return {'end':'fall'} if last and (self.settings or {}).get('end_intonation', 'fall')=='fall' else {}
     def authorized(self,cue):
         state=self.state()
         if not (state and cue.get('nonce')==self.nonce and cue.get('epoch')==self.epoch and cue.get('revision')==state['revision']):
