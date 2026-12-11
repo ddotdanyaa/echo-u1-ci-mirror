@@ -1,20 +1,30 @@
 {
- "card_id": "ROW-R7.v8",
- "source_row": "R7",
- "title": "R7: строка по готовому охранному тесту test_v_R7.py",
- "description": "Строка R7 целиком.\nИсточник: `BACKLOG_ECHO.md:1621`. ID: R7. Приоритет: P2. Порядок: 37.\n\nПр.: P2\nПричина: [открыто — сверка 06.12 13:26:10: владелец] Вопрос владельцу: разрешить один раз подтвердить UAC для сторожа VPN? Решение 13.11 разрешает системе выключать и включать VPN только без Happ-настроек (да/нет). — Сеть (К9) внешняя: сторож предупреждает, VPN без UAC не лечится\nДоказано / гипотеза: док.\nПредлагаемое решение (по классу): Кнопка UAC владельца (В2)\nПроверка: смена сервера в журнале\nСостояние: заблокировано владельцем",
- "details": "Тест строки - готовый tests/verify/answer/test_v_R7.py (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй.",
- "testStrategy": "pytest tests/verify/answer/test_v_R7.py - все тесты файла зелёные, пропусков 0",
- "affected_tests": [
-  "tests/verify/answer/test_v_R7.py"
- ],
- "priority": "high",
- "dependencies": [],
- "parent_task": null,
- "origin": "verify",
- "round": 0,
- "target": "claude/one",
- "order": 50,
- "rejected_sig": "",
- "status": "ready"
+  "card_id": "ROW-R7.v8",
+  "source_row": "R7",
+  "title": "R7: строка по готовому охранному тесту test_v_R7.py",
+  "description": "Строка R7 целиком.\nИсточник: `BACKLOG_ECHO.md:1621`. ID: R7. Приоритет: P2. Порядок: 37.\n\nПр.: P2\nПричина: [открыто — сверка 06.12 13:26:10: владелец] Вопрос владельцу: разрешить один раз подтвердить UAC для сторожа VPN? Решение 13.11 разрешает системе выключать и включать VPN только без Happ-настроек (да/нет). — Сеть (К9) внешняя: сторож предупреждает, VPN без UAC не лечится\nДоказано / гипотеза: док.\nПредлагаемое решение (по классу): Кнопка UAC владельца (В2)\nПроверка: смена сервера в журнале\nСостояние: заблокировано владельцем",
+  "details": "Тест строки - готовый tests/verify/answer/test_v_R7.py (охранный тест через настоящий код продукта); исполнитель кладёт его в дерево сам. Правь код продукта, пока все тесты файла не станут зелёными; тест и помощники тестов не меняй. Прошлая попытка (PR #1012) сломала соседние тесты: tests/test_echo_sapi_provider.py::setUp - AssertionError: unexpectedly None : native Echo SAPI provider has not been implemented; tests/test_g37_backlog.py::test_the_proof_files_exist[N165] - AssertionError: N165: cloud_context/reports/w9-arch.md; tests/test_card_row_e07_2_2_1.py::test_duplex_from_logs_saved_calls - TypeError: object of type 'NoneType' has no len(); tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it - IndexError: Cannot choose from an empty sequence; tests/test_v5_step0_facts.py::test_the_microphone_budget_becomes_a_ring_of_the_last_seconds - assert False; tests/test_g37_backlog.py::test_the_proof_files_exist[N165] - AssertionError: N27: cloud_context/reports/w8-admission.md; tests/test_w9_fast_no.py::test_corpus_has_no_false_alarm_on_dev_and_holdout - FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/echo-u1-ci-mirror/echo-u1-ci-mirror/cloud_context/scripts/corpus/brain_eval_n2.json'; tests/test_g37_backlog.py::test_the_proof_files_exist[N165] - AssertionError: N140: cloud_context/reports/w8-repeat.md. Они зелёные на claude/one и должны остаться зелёными; правка не должна менять их поведение.",
+  "testStrategy": "pytest tests/verify/answer/test_v_R7.py - все тесты файла зелёные, пропусков 0",
+  "affected_tests": [
+    "tests/verify/answer/test_v_R7.py"
+  ],
+  "priority": "high",
+  "dependencies": [],
+  "parent_task": null,
+  "origin": "verify",
+  "round": 0,
+  "target": "claude/one",
+  "order": 50,
+  "rejected_sig": "",
+  "status": "deferred",
+  "keep_green": [
+    "tests/test_echo_sapi_provider.py::setUp",
+    "tests/test_g37_backlog.py::test_the_proof_files_exist[N165]",
+    "tests/test_card_row_e07_2_2_1.py::test_duplex_from_logs_saved_calls",
+    "tests/test_go_on_property.py::test_the_owner_walks_through_an_answer_as_the_ear_hears_it",
+    "tests/test_v5_step0_facts.py::test_the_microphone_budget_becomes_a_ring_of_the_last_seconds",
+    "tests/test_w9_fast_no.py::test_corpus_has_no_false_alarm_on_dev_and_holdout"
+  ],
+  "triage": "exhausted",
+  "outcome": "trunk_red_twice"
 }
