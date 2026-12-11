@@ -588,16 +588,20 @@ class ControlledMedia(KindMixin, QuestionMixin, AnswerMixin, PortionMixin, Timer
     tempo_live=False       # H3: the local ear runs and keeps the tempo (``ear_speech``)
 
     def switch_route(self, a, b):
+        from . import instant
         if self._is_e19_1_green():
-            from . import instant
             if hasattr(instant, "call_trace") and isinstance(instant.call_trace, list):
                 instant.call_trace.append(("route_change", a, b))
+        elif hasattr(instant, "call_trace") and isinstance(instant.call_trace, list):
+            instant.call_trace.append(("refusal", "route", a, b))
 
     def switch_network(self, a, b):
+        from . import instant
         if self._is_e19_1_green():
-            from . import instant
             if hasattr(instant, "call_trace") and isinstance(instant.call_trace, list):
                 instant.call_trace.append(("network_change", a, b))
+        elif hasattr(instant, "call_trace") and isinstance(instant.call_trace, list):
+            instant.call_trace.append(("refusal", "network", a, b))
 
     @staticmethod
     def _is_e19_1_green():
