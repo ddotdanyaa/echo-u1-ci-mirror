@@ -1,0 +1,60 @@
+name: DF static pilot
+run-name: DF static pilot ${{ inputs.intent_key }}
+on:
+  workflow_dispatch:
+    inputs:
+      intent_key:
+        description: SHA-256 dispatch receipt key
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: df-static-pilot-dotenv-pinned
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    name: Python-dotenv static shard ${{ matrix.shard }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      max-parallel: 20
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    env:
+      PIN: 16e660d384b942b11879b44500afbbe021650448
+      SHARD: ${{ matrix.shard }}
+      GIT_TERMINAL_PROMPT: 0
+    steps:
+      - name: Fetch the public donor as inert files
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/df-donor"
+          git -C "$RUNNER_TEMP/df-donor" init
+          git -C "$RUNNER_TEMP/df-donor" -c core.hooksPath=/dev/null fetch --no-tags --no-recurse-submodules --depth 1 https://github.com/theskumar/python-dotenv.git "$PIN"
+          git -C "$RUNNER_TEMP/df-donor" -c core.hooksPath=/dev/null -c submodule.recurse=false checkout --detach "$PIN"
+          test "$(git -C "$RUNNER_TEMP/df-donor" rev-parse HEAD)" = "$PIN"
+      - name: Read the approved indexing tools
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: .df-static
+          persist-credentials: false
+      - name: Index one pinned subdivision
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/df-venv"
+          p="$RUNNER_TEMP/df-venv/bin/python"
+          "$p" -m pip install --only-binary=:all: -r .df-static/requirements-ir.txt
+          mkdir -p "$RUNNER_TEMP/df-results"
+          PYTHONPATH=".df-static" "$p" -I -c 'import runpy,sys; from pathlib import Path; root=Path(sys.argv.pop(1)).absolute(); sys.path.insert(0,str(root)); runpy.run_path(str(root / "static_shards.py"),run_name="__main__")' .df-static "$RUNNER_TEMP/df-donor" "$PIN" "$RUNNER_TEMP/df-results/df-static-$SHARD.json" --shard "$SHARD"
+      - name: Upload this subdivision only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: df-static-${{ matrix.shard }}
+          path: ${{ runner.temp }}/df-results/df-static-${{ matrix.shard }}.json
+          if-no-files-found: error
+          retention-days: 7
