@@ -21,6 +21,7 @@ REPO=re.compile(r'[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9_.-]{1,100}', re.ASCII
 CAP_PATHS=60000
 CAP_TOTAL=450*1024*1024
 CAP_BLOB=20*1024*1024
+CAP_GENERATED_AST=2*1024*1024
 CAP_MEDIA_BLOB=100*1024*1024
 CAP_MEDIA_TOTAL=160*1024*1024
 CAP_TEXT_TOTAL=192*1024*1024
@@ -50,7 +51,9 @@ def large_data_path(path):
     if (parents==('dist',) and lower.endswith(('.js.map','.mjs.map','.cjs.map'))
             or parents==('packages','core') and lower=='models.json'):
         return 'structured_json_text'
-    if parents==('src','main','webapp','js') and lower.endswith('.min.js'):
+    if (parents==('src','main','webapp','js') and lower.endswith('.min.js')
+            or parents==('crates','goose-mcp','src','autovisualiser','templates','assets')
+                and lower=='mermaid.min.js'):
         return 'generated_text'
     if (parents==('website','public','debate_intermediates') and suffix=='.json'
             or parents==('data','cassettes') and suffix in {'.yaml','.yml'}
@@ -102,9 +105,13 @@ def scope_sizes(inventory):
         n=int(size)
         rows[path]=(mode,obj,n)
         total+=n
-        if n>CAP_BLOB:
+        data_kind=large_data_path(path) if n>CAP_GENERATED_AST else None
+        # A pinned generated bundle can blow up in projection even when its
+        # raw bytes fit the ordinary per-file cap. Verify its bytes before
+        # admitting it to chunk-only review rather than expanding its AST.
+        bounded_generated=(n>CAP_GENERATED_AST and mode=='100644' and data_kind=='generated_text')
+        if n>CAP_BLOB or bounded_generated:
             # Executable mode is deliberately not eligible for skipping.
-            data_kind=large_data_path(path)
             require(mode=='100644' and n<=CAP_MEDIA_BLOB and
                     (PurePosixPath(path).suffix.lower() in CANDIDATE_SUFFIXES or data_kind is not None),
                     'capacity: unclassified or over-limit large blob')
