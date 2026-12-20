@@ -78,7 +78,11 @@ def projection_groups(projection, *, budget, hard_limit=None):
         related=graph.get(row['path'],[])
         # Stable upper estimate for the actual canonical arrays; full bytes are checked below.
         add=len(sp.canonical(row))+1+sum(len(sp.canonical(e))+1 for e in related)
-        require(add<=hard_limit,'transport: a single path projection exceeds sharding budget')
+        if add>hard_limit:
+            path_hash=sha256(row['path'].encode('utf-8')).hexdigest()
+            require(False,'transport: a single path projection exceeds sharding budget '
+                    f'path_sha256={path_hash} projection_bytes={add} '
+                    f'source_bytes={row["bytes"]} limit={hard_limit}')
         if paths and n+add>budget:
             yield paths, edges
             paths=[];edges=[];n=0
