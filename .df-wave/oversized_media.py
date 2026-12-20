@@ -1,7 +1,7 @@
 """Conservative container recognition; pure bytes, no decoder, no donor execution."""
 from pathlib import PurePosixPath
 
-CANDIDATE_SUFFIXES = frozenset({'.gif', '.mp4'})
+CANDIDATE_SUFFIXES = frozenset({'.gif', '.mp4', '.jpg', '.jpeg'})
 MP4_BRANDS = {b'isom', b'iso2', b'iso3', b'iso4', b'iso5', b'iso6', b'mp41',
               b'mp42', b'avc1', b'dash', b'M4V ', b'MSNV'}
 
@@ -113,6 +113,82 @@ def _mp4(data):
         return False
     return video and payload
 
+def _jpeg(data):
+    """Recognize bounded JPEG marker framing only, without decoding coefficients."""
+    if len(data)<12 or data[:2]!=b'\xff\xd8':
+        return False
+    p=2
+    frames=0
+    scans=0
+    budget=200000
+    in_scan=False
+    scan_bytes=0
+    frame_components=set()
+    allowed_sof={0xc0,0xc1,0xc2}
+    while p<len(data):
+        budget-=1
+        if budget<0:
+            return False
+        if in_scan:
+            mark=data.find(b'\xff',p)
+            if mark<0:
+                return False
+            scan_bytes+=mark-p
+            p=mark
+        elif data[p]!=0xff:
+            return False
+        while p<len(data) and data[p]==0xff:
+            p+=1
+        if p>=len(data):
+            return False
+        kind=data[p];p+=1
+        if in_scan and kind==0:
+            scan_bytes+=1
+            continue
+        if in_scan and 0xd0<=kind<=0xd7:
+            continue
+        if in_scan and scan_bytes==0:
+            return False
+        in_scan=False
+        if kind==0xd9:
+            return frames==1 and scans>0 and p==len(data)
+        if kind not in allowed_sof|{0xc4,0xda,0xdb,0xdd,0xfe}|set(range(0xe0,0xf0)):
+            return False
+        if p+2>len(data):
+            return False
+        size=int.from_bytes(data[p:p+2],'big')
+        end=p+size
+        if size<2 or end>len(data):
+            return False
+        pos=p+2
+        if kind in allowed_sof:
+            if frames or end-pos<9:
+                return False
+            h=int.from_bytes(data[pos+1:pos+3],'big')
+            width=int.from_bytes(data[pos+3:pos+5],'big')
+            n=data[pos+5]
+            if data[pos]!=8 or min(h,width)<1 or not 1<=n<=4 or end-pos!=6+3*n:
+                return False
+            frame_components={data[pos+6+3*i] for i in range(n)}
+            if len(frame_components)!=n:
+                return False
+            frames=1
+        elif kind==0xda:
+            if not frames or end-pos<6:
+                return False
+            count=data[pos]
+            if not 1<=count<=len(frame_components) or end-pos!=4+2*count:
+                return False
+            found={data[pos+1+2*i] for i in range(count)}
+            if len(found)!=count or not found<=frame_components:
+                return False
+            scans+=1
+            in_scan=True
+            scan_bytes=0
+        p=end
+    return False
+
+
 def container_kind(path, content):
     """Recognize only supported media framing; never claim decodability/safety."""
     suffix = PurePosixPath(path).suffix.lower()
@@ -120,4 +196,6 @@ def container_kind(path, content):
         return 'gif'
     if suffix == '.mp4' and _mp4(content):
         return 'mp4_video'
+    if suffix in {'.jpg','.jpeg'} and _jpeg(content):
+        return 'jpeg'
     return None
