@@ -11,9 +11,10 @@ from ir_scan import scan_tree, PINS, canonical_id
 from oversized_media import CANDIDATE_SUFFIXES, container_kind
 from packed_transport import emit
 from pin import pin_checkout
+from git_object_checkout import materialize
 from merge import canonical, require, sha
 
-RECIPE_FILES=('pin.py','ir_scan.py','requirements-ir.txt','merge.py','static_wave_plan.py','packed_wave_worker.py','oversized_media.py','packed_transport.py','semantic_pack.py','unit_index.py')
+RECIPE_FILES=('pin.py','ir_scan.py','requirements-ir.txt','merge.py','static_wave_plan.py','packed_wave_worker.py','oversized_media.py','packed_transport.py','semantic_pack.py','unit_index.py','git_object_checkout.py')
 REPO=re.compile(r'[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9_.-]{1,100}', re.ASCII)
 CAP_PATHS=60000
 CAP_TOTAL=450*1024*1024
@@ -99,7 +100,7 @@ def materialize_and_scan(repo,rev,*,packed_packet=None):
         original_tree=git(env,src,'rev-parse',rev+'^{tree}').decode().strip()
         rows,candidates=scope_sizes([r for r in inventory if r])
         media=verify_media(env,src,candidates)
-        git(env,src,'checkout','--detach',rev)
+        materialize(env,src,rev,rows,git)
         pin=pin_checkout(src,rev,d/'snap')
         pinned={r['path']:r for r in pin['files']}
         require(pin['revision']==rev and pin['tree']==original_tree and
