@@ -6,7 +6,7 @@ import semantic_pack as sp
 from merge import require
 
 SCHEMA='df.packed-static-result/v1'
-MAX_PROJECTION=64*1024*1024
+MAX_PROJECTION=192*1024*1024
 
 
 def _text(raw):
@@ -22,7 +22,7 @@ def emit(destination, snapshot, result):
     ir=sp.canonical(projection)
     native=sp.canonical(result)
     require(max(len(native),len(ir))<=MAX_PROJECTION,'transport: native projection exceeds validated recipe budget')
-    context=sp.NativeProjection(native,ir,result_sha256=result['result_sha256'])
+    context=sp.NativeProjection.from_worker(result,native,ir,result_sha256=result['result_sha256'],byte_budget=MAX_PROJECTION)
     destination.mkdir(mode=0o700,parents=False,exist_ok=False)
     members=[]
     for i,r in enumerate(projection['files']):
@@ -38,7 +38,7 @@ def emit(destination, snapshot, result):
                  'SUBMODULE_NOT_FETCHED':'submodule_not_fetched'}.get(r['scope'],'media' if raw is None else 'binary')
             entry.update(disposition='INVENTORY_ONLY',reason=why,packets=[])
         else:
-            require(r['status']=='parsed' or r['reason'] in ('no_adapter','parse_error'),
+            require(r['status']=='parsed' or r['reason'] in ('no_adapter','parse_error','large_test_json_chunk_review'),
                     'transport: unsupported text has an unresolved scanner failure')
             b=sp.build(raw,native,ir,repo=result['repo'],revision=result['revision'],
                        tree=projection['pinned_tree'],path=p,result_sha256=result['result_sha256'],

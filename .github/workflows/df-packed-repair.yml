@@ -1,0 +1,79 @@
+name: DF packed static wave
+run-name: DF packed static wave ${{ github.sha }}
+on:
+  push:
+    branches: [df-packed-wave-01-repair-20261220]
+    paths: ['.df-packed-wave/wave-request.json']
+permissions:
+  contents: read
+concurrency:
+  group: df-static-wave-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      wave_sha256: ${{ steps.plan.outputs.wave_sha256 }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: .df-packed-wave
+          persist-credentials: false
+      - name: Validate the complete wave and pinned recipe
+        id: plan
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd .df-packed-wave
+          read -r EXPECTED < wave-request.sha256
+          python3 -B static_wave_plan.py plan --approved-repos approved-repos.json --expected-wave-sha256 "$EXPECTED" < wave-request.json > "$RUNNER_TEMP/plan.json"
+          python3 -B - "$RUNNER_TEMP/plan.json" <<'PY'
+          import json, os, sys
+          from pathlib import Path
+          from static_wave_worker import recipe
+          d = json.loads(Path(sys.argv[1]).read_bytes())
+          approved = json.loads(Path('approved-pins.json').read_bytes())
+          h = recipe(Path('.'))
+          for row in d['matrix']['include']:
+              if row['recipe_sha256'] != h or row['revision'] not in approved.get(row['repo'], []):
+                  raise SystemExit('unapproved recipe or revision')
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as out:
+              print('matrix=' + json.dumps(d['matrix'], separators=(',', ':')), file=out)
+              print('wave_sha256=' + d['wave_sha256'], file=out)
+          PY
+
+  scan:
+    needs: plan
+    name: DF static ${{ matrix.repo }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      max-parallel: 20
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: .df-packed-wave
+          persist-credentials: false
+      - name: Index public pinned bytes without running donor code
+        env:
+          PACKET: ${{ toJSON(matrix) }}
+          WAVE_SHA256: ${{ needs.plan.outputs.wave_sha256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd .df-packed-wave
+          python3 -m venv "$RUNNER_TEMP/df-venv"
+          p="$RUNNER_TEMP/df-venv/bin/python"
+          "$p" -m pip install --only-binary=:all: -r requirements-ir.txt
+          "$p" -B static_wave_worker.py --packet "$PACKET" --wave "$WAVE_SHA256" --packed-output "$RUNNER_TEMP/packed-result"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: df-packed-${{ matrix.packet_sha256 }}
+          path: ${{ runner.temp }}/packed-result/
+          if-no-files-found: error
+          retention-days: 7

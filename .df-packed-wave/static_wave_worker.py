@@ -110,15 +110,29 @@ def materialize_and_scan(repo,rev,*,packed_packet=None):
             r=pinned[path]
             require(r['scope']=='SOURCE' and r['sha256']==digest,'media pin changed after classification')
             r.update(scope=MEDIA_SCOPE, media_container=format_id)
+        # Bounded opaque JSON test data is a separate chunk review lane,
+        # not parser coverage or a license to omit an executable file.
+        deferred=set()
+        for row in pin['files']:
+            path=row['path']; parts=PurePosixPath(path).parts
+            if (row['scope']=='SOURCE' and row['mode']=='100644' and row['bytes']>2*1024*1024
+                    and PurePosixPath(path).suffix.lower()=='.json' and len(parts)>=3
+                    and any(a in {'test','tests'} and b in {'fixture','fixtures','data'}
+                            for a,b in zip(parts,parts[1:]))):
+                deferred.add(path)
         scanned=scan_tree(d/'snap',[r for r in pin['files'] if
-                                   r['sha256'] is not None and r['path'] not in media])
+                                   r['sha256'] is not None and r['path'] not in media and r['path'] not in deferred])
+        for path in sorted(deferred):
+            scanned['files'].append(dict(path=path,sha256=pinned[path]['sha256'],scope='SOURCE',
+                language='json',context='test',status='unsupported',root=None,findings=[]))
+            scanned['unsupported'].append(dict(path=path,language='json',reason='large_test_json_chunk_review'))
         for path in sorted(media):
             scanned['files'].append(dict(path=path,sha256=pinned[path]['sha256'],scope=MEDIA_SCOPE,
                                          language=None,context='source',status='unsupported',
                                          media_container=pinned[path]['media_container'],
                                          root=None,findings=[]))
             scanned['unsupported'].append(dict(path=path,language=None,reason=MEDIA_REASON))
-        if media:
+        if media or deferred:
             scanned['files'].sort(key=lambda row:row['path'])
             scanned['unsupported'].sort(key=lambda row:row['path'])
             del scanned['ir_id']

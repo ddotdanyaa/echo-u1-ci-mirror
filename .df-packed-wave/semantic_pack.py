@@ -140,6 +140,26 @@ class NativeProjection:
         payload = {k:v for k,v in result.items() if k != 'result_sha256'}
         need(result.get('result_sha256') == result_sha256 == digest(canonical(payload)),
              'native result digest mismatch')
+        self._bind(result, projected, result_bytes, ir_bytes, result_sha256)
+
+    @classmethod
+    def from_worker(cls,result,result_bytes,ir_bytes,*,result_sha256,byte_budget):
+        """For an in-process pinned scan only, never on a downloaded JSON blob."""
+        need(type(byte_budget) is int and 0<byte_budget<=192*1024*1024
+             and all(type(b) is bytes and 0<len(b)<=byte_budget for b in (result_bytes,ir_bytes)),
+             'trusted worker projection bound exceeded')
+        projected=result.get('output') if type(result) is dict else None
+        need(type(projected) is dict and projected.get('semantic_completeness') is False
+             and result_bytes==canonical(result) and ir_bytes==canonical(projected),
+             'worker byte representation disagrees with constructed scan')
+        payload={k:v for k,v in result.items() if k!='result_sha256'}
+        need(result.get('result_sha256')==result_sha256==digest(canonical(payload)),
+             'worker payload digest mismatch')
+        context=cls.__new__(cls)
+        context._bind(result,projected,result_bytes,ir_bytes,result_sha256)
+        return context
+
+    def _bind(self,result,projected,result_bytes,ir_bytes,result_sha256):
         self.__bound = (result_bytes, ir_bytes, result_sha256)
         self.__native = (result.get('repo'),result.get('revision'),projected.get('pinned_tree'),
                          result.get('packet_sha256'),projected.get('source_canonical_ir_id'),
