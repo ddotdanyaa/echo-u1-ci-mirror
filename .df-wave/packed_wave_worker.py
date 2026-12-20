@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 from ir_scan import scan_tree, PINS, canonical_id
 from oversized_media import CANDIDATE_SUFFIXES, container_kind
-from packed_transport import emit
+from packed_transport import emit, projection_result_sha
 from pin import pin_checkout
 from git_object_checkout import materialize
 from merge import canonical, require, sha
@@ -146,7 +146,7 @@ def materialize_and_scan(repo,rev,*,packed_packet=None):
         if packed_packet is not None:
             header, destination=packed_packet
             result=dict(header,output=public_projection(pin,scanned))
-            result['result_sha256']=sha(result)
+            result['result_sha256']=projection_result_sha(result)
             emit(destination,d/'snap',result)
         return pin,scanned
 

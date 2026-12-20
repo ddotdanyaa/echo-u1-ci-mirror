@@ -1,6 +1,7 @@
 """Public static transport: no donor source bytes, destinations or snippets."""
 from pathlib import PurePosixPath
 from collections import defaultdict
+from hashlib import sha256
 import unicodedata
 
 import semantic_pack as sp
@@ -10,7 +11,7 @@ from unit_index import index_file
 SCHEMA='df.packed-static-result/v2'
 MAX_PROJECTION=192*1024*1024
 SHARD_BUDGET=64*1024*1024
-MAX_ROOT_PROJECTION=768*1024*1024
+MAX_ROOT_PROJECTION=3*1024*1024*1024
 
 
 def _text(raw):
@@ -19,6 +20,44 @@ def _text(raw):
                    for c in raw.decode('utf-8'))
     except UnicodeError:
         return False
+
+
+def canonical_fragments(value):
+    """Same canonical JSON, with bounded fragments for the large owned arrays."""
+    require(type(value) is dict,'canonical transport root must be an object')
+    yield b'{'
+    for i,k in enumerate(sorted(value)):
+        if i:
+            yield b','
+        yield sp.canonical(k)
+        yield b':'
+        item=value[k]
+        if k=='output' and type(item) is dict:
+            yield from canonical_fragments(item)
+        elif k in {'files','unresolved_candidates'} and type(item) is list:
+            yield b'['
+            for j,row in enumerate(item):
+                if j:
+                    yield b','
+                yield sp.canonical(row)
+            yield b']'
+        else:
+            yield sp.canonical(item)
+    yield b'}'
+
+
+def bounded_measure(data, *, limit):
+    total=0
+    digest=sha256()
+    for part in canonical_fragments(data):
+        total+=len(part)
+        require(total<=limit,'transport: root projection exceeds bounded streaming route')
+        digest.update(part)
+    return total,digest.hexdigest()
+
+
+def projection_result_sha(payload):
+    return bounded_measure(payload,limit=MAX_ROOT_PROJECTION)[1]
 
 
 def projection_groups(projection, *, budget, hard_limit=None):
@@ -76,14 +115,17 @@ def verified_groups(result, *, root_projection_sha256, root_result_bytes_sha256,
 
 def emit(destination, snapshot, result):
     projection=result['output']
-    ir=sp.canonical(projection)
-    native=sp.canonical(result)
-    require(max(len(native),len(ir))<=MAX_ROOT_PROJECTION,'transport: root projection exceeds bounded sharding route')
-    root_projection_sha256=sp.digest(ir)
-    root_result_bytes_sha256=sp.digest(native)
-    partition=max(len(native),len(ir))>MAX_PROJECTION
+    projection_size,root_projection_sha256=bounded_measure(projection,limit=MAX_ROOT_PROJECTION)
+    native_size,root_result_bytes_sha256=bounded_measure(result,limit=MAX_ROOT_PROJECTION)
+    partition=max(native_size,projection_size)>MAX_PROJECTION
     if partition:
         native=None;ir=None
+    else:
+        ir=sp.canonical(projection)
+        native=sp.canonical(result)
+        require(len(ir)==projection_size and len(native)==native_size and
+                sp.digest(ir)==root_projection_sha256 and sp.digest(native)==root_result_bytes_sha256,
+                'canonical streaming and bounded bytes disagree')
     destination.mkdir(mode=0o700,parents=False,exist_ok=False)
     members=[]
     unit_counts={}
