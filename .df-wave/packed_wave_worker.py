@@ -55,6 +55,10 @@ def large_data_path(path):
             or ('data' in parts and rel.suffix.lower()=='.csv')
             or ('memory-tests' in parts and lower.endswith(('-chat-session.json','-transcript.json')))):
         return 'text_data'
+    if parents==('tests','features','data') and lower.startswith('test_mesh_') and suffix=='.stl':
+        return 'stl_fixture_opaque'
+    if (parents[-2:]==('migration','test-files') and lower=='sqlite.db'):
+        return 'sqlite_fixture_opaque'
     if 'models' in parts and rel.suffix.lower()=='.onnx':
         return 'onnx_opaque'
     if ('blobs' in parts and any(x.startswith('models--') and x.endswith('-onnx') for x in parts)
@@ -109,6 +113,29 @@ def scope_sizes(inventory):
     require(text_total<=CAP_TEXT_TOTAL,'capacity: aggregate structured text limit')
     return rows,candidates
 
+def _binary_stl_framed(raw):
+    # The fixture remains opaque; never interpret triangle records.
+    if len(raw)<84 or raw.startswith((b'\x7fELF',b'MZ',b'#!',b'PK\x03\x04')):
+        return False
+    triangles=int.from_bytes(raw[80:84],'little')
+    return triangles>0 and len(raw)==84+50*triangles
+
+
+def _sqlite_fixture_framed(raw):
+    # Read only fixed header fields; never open the database or its pages.
+    if len(raw)<100 or raw[:16]!=b'SQLite format 3\0':
+        return False
+    u=lambda a,b:int.from_bytes(raw[a:b],'big')
+    page=u(16,18)
+    if page==1:
+        page=65536
+    return (512<=page<=65536 and page & (page-1)==0 and len(raw)%page==0
+            and u(28,32)==len(raw)//page and raw[24:28]==raw[92:96]
+            and raw[18] in (1,2) and raw[19] in (1,2) and page-raw[20]>=480
+            and raw[21:24]==bytes((64,32,32)) and u(44,48) in (1,2,3,4)
+            and u(56,60) in (1,2,3) and raw[72:92]==bytes(20))
+
+
 def classify_large_candidate(path, raw):
     # The caller has already checked ordinary non-executable mode, the
     # supported media suffix, the Git object id, and bounded byte counts.
@@ -129,6 +156,10 @@ def classify_large_candidate(path, raw):
         except UnicodeDecodeError:
             return None
         return data_kind
+    if data_kind=='stl_fixture_opaque':
+        return 'opaque_binary' if _binary_stl_framed(raw) else None
+    if data_kind=='sqlite_fixture_opaque':
+        return 'opaque_binary' if _sqlite_fixture_framed(raw) else None
     if data_kind=='onnx_opaque':
         return 'opaque_binary' if b'\0' in raw else None
     if data_kind=='content_addressed_onnx_opaque':
