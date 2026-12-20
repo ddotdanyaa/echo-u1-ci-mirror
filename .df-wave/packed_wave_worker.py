@@ -6,7 +6,9 @@ import json
 import os
 import re
 import subprocess
+import sys
 import tempfile
+from time import monotonic_ns
 from ir_scan import scan_tree, PINS, canonical_id
 from oversized_media import CANDIDATE_SUFFIXES, container_kind
 from packed_transport import emit, projection_result_sha
@@ -193,6 +195,11 @@ def verify_media(env,src,candidates):
 def materialize_and_scan(repo,rev,*,packed_packet=None):
     require(REPO.fullmatch(repo) and repo.split('/')[1] not in {'.','..'} and not repo.lower().endswith('.git'),'invalid public repository')
     require(re.fullmatch(r'[0-9a-f]{40}',rev),'40-character pin required')
+    started=monotonic_ns()
+    def progress(phase, **counts):
+        event=dict(phase=phase,elapsed_ms=(monotonic_ns()-started)//1_000_000,**counts)
+        print('DF_PROGRESS '+canonical(event).decode('utf-8'),file=sys.stderr,flush=True)
+
     env={k:os.environ[k] for k in ('PATH','LANG','LC_ALL','TZ') if k in os.environ}
     env.update(GIT_CONFIG_NOSYSTEM='1',GIT_CONFIG_GLOBAL='/dev/null',GIT_TERMINAL_PROMPT='0',GIT_ALLOW_PROTOCOL='https')
     with tempfile.TemporaryDirectory(prefix='df-public-donor-') as name:
@@ -200,13 +207,17 @@ def materialize_and_scan(repo,rev,*,packed_packet=None):
         home=d/'home'; home.mkdir()
         env.update(HOME=str(home),XDG_CONFIG_HOME=str(home))
         git(env,src,'init')
+        progress('fetch_started')
         git(env,src,'fetch','--no-tags','--no-recurse-submodules','--depth','1',
             'https://github.com/'+repo+'.git',rev)
         require(git(env,src,'rev-parse','FETCH_HEAD').decode().strip()==rev,'fetched revision changed')
+        progress('fetch_verified')
         inventory=git(env,src,'ls-tree','-rlz','--full-tree',rev).split(b'\0')
         original_tree=git(env,src,'rev-parse',rev+'^{tree}').decode().strip()
         rows,candidates=scope_sizes([r for r in inventory if r])
+        progress('inventory_checked',tracked_paths=len(rows),large_candidates=len(candidates))
         media=verify_media(env,src,candidates)
+        progress('large_objects_verified',large_candidates=len(media))
         materialize(env,src,rev,rows,git)
         pin=pin_checkout(src,rev,d/'snap')
         pinned={r['path']:r for r in pin['files']}
@@ -214,6 +225,7 @@ def materialize_and_scan(repo,rev,*,packed_packet=None):
                 len(pinned)==len(pin['files']) and set(pinned)==set(rows) and
                 all((pinned[p]['mode'],pinned[p]['git_object'],pinned[p]['bytes'])==row
                     for p,row in rows.items()),'checkout does not match exact inventory')
+        progress('checkout_pinned',tracked_paths=len(pinned))
         deferred_large={}
         for path,(digest,format_id) in list(media.items()):
             r=pinned[path]
@@ -233,6 +245,7 @@ def materialize_and_scan(repo,rev,*,packed_packet=None):
                     and any(a in {'test','tests'} and b in {'fixture','fixtures','data'}
                             for a,b in zip(parts,parts[1:]))):
                 deferred.add(path)
+        progress('scan_started',deferred_text=len(deferred),opaque_or_media=len(media))
         scanned=scan_tree(d/'snap',[r for r in pin['files'] if
                                    r['sha256'] is not None and r['path'] not in media and r['path'] not in deferred])
         for path in sorted(deferred):
@@ -264,11 +277,14 @@ def materialize_and_scan(repo,rev,*,packed_packet=None):
                 'scanner coverage differs from verified tree')
         require(scanned['parser_bundle']==PINS,'missing or changed parser bundle')
         require(not any(r['reason']=='sha256_mismatch' for r in scanned['unsupported']),'observed bytes changed')
+        progress('scan_finished',scanned_records=len(scanned['files']),unsupported=len(scanned['unsupported']))
         if packed_packet is not None:
+            progress('pack_started')
             header, destination=packed_packet
             result=dict(header,output=public_projection(pin,scanned))
             result['result_sha256']=projection_result_sha(result)
             emit(destination,d/'snap',result)
+            progress('pack_finished')
         return pin,scanned
 
 def public_projection(pin,scan):
