@@ -3,7 +3,7 @@ from pathlib import PurePosixPath
 import re
 
 MP4_SUFFIXES = frozenset({'.mp4', '.m4v'})
-CANDIDATE_SUFFIXES = frozenset({'.gif', '.jpg', '.jpeg', '.pdf'}) | MP4_SUFFIXES
+CANDIDATE_SUFFIXES = frozenset({'.gif', '.jpg', '.jpeg', '.pdf', '.webp'}) | MP4_SUFFIXES
 MP4_BRANDS = {b'isom', b'iso2', b'iso3', b'iso4', b'iso5', b'iso6', b'mp41',
               b'mp42', b'avc1', b'dash', b'M4V ', b'MSNV'}
 
@@ -207,6 +207,87 @@ def _pdf(data):
             or re.match(rb'[1-9][0-9]{0,11} [0-9]{1,6} obj(?:[ \t\r\n])',head) is not None)
 
 
+def _webp(data):
+    """Recognize bounded RIFF/WebP framing per RFC 9649, not bitstream decodability."""
+    n = len(data)
+    if n < 20 or data[:4] != b'RIFF' or data[8:12] != b'WEBP':
+        return False
+
+    def uint(start, length):
+        return int.from_bytes(data[start:start+length], 'little')
+
+    if uint(4,4)+8 != n:
+        return False
+
+    def chunks(start, stop, budget):
+        pos = start
+        while pos < stop:
+            if budget == 0 or stop-pos < 8:
+                raise ValueError('WEBP chunk budget or header')
+            budget -= 1
+            base = pos+8
+            size = uint(pos+4,4)
+            end = base+size
+            nxt = end+(size & 1)
+            if nxt > stop or size & 1 and data[end] != 0:
+                raise ValueError('WEBP chunk extent or pad')
+            yield data[pos:pos+4],base,size
+            pos = nxt
+
+    def image(tag, pos, size):
+        if tag == b'VP8L':
+            return size > 5 and data[pos] == 0x2f and not data[pos+4] & 0xe0
+        if tag == b'VP8 ':
+            return (size > 10 and not data[pos] & 1 and data[pos+3:pos+6] == b'\x9d\x01\x2a'
+                    and bool(uint(pos+6,2)&0x3fff) and bool(uint(pos+8,2)&0x3fff))
+        return False
+
+    try:
+        top = iter(chunks(12,n,65536))
+        first = next(top,None)
+        if first is None:
+            return False
+        tag, pos, size = first
+        if tag != b'VP8X':
+            return image(tag,pos,size) and next(top,None) is None
+        if size != 10 or data[pos] & 0xc1 or data[pos+1:pos+4] != bytes(3):
+            return False
+        animated = bool(data[pos] & 2)
+        width,height = uint(pos+4,3)+1,uint(pos+7,3)+1
+        if width*height >= 1<<32:
+            return False
+        seen = set()
+        found = False
+        for tag,pos,size in top:
+            if tag == b'ANMF':
+                if not animated or b'ANIM' not in seen or size < 24 or data[pos+15] & 0xfc:
+                    return False
+                if (2*uint(pos,3)+uint(pos+6,3)+1 > width
+                        or 2*uint(pos+3,3)+uint(pos+9,3)+1 > height):
+                    return False
+                frame = list(chunks(pos+16,pos+size,2))
+                ids = tuple(q[0] for q in frame)
+                if ids not in ((b'VP8 ',),(b'VP8L',),(b'ALPH',b'VP8 ')) or not image(*frame[-1]):
+                    return False
+                if ids[0] == b'ALPH' and frame[0][2] == 0:
+                    return False
+                found = True
+                continue
+            if tag in seen or tag not in {b'ICCP',b'ANIM',b'ALPH',b'VP8 ',b'VP8L',b'EXIF',b'XMP '}:
+                return False
+            seen.add(tag)
+            if tag == b'ANIM' and (not animated or found or size != 6):
+                return False
+            if tag in {b'ALPH',b'VP8 ',b'VP8L'} and (animated or found or size == 0):
+                return False
+            if tag in {b'VP8 ',b'VP8L'}:
+                if not image(tag,pos,size) or tag == b'VP8L' and b'ALPH' in seen:
+                    return False
+                found = True
+        return found
+    except ValueError:
+        return False
+
 def container_kind(path, content):
     """Recognize only supported media framing; never claim decodability/safety."""
     suffix = PurePosixPath(path).suffix.lower()
@@ -216,6 +297,8 @@ def container_kind(path, content):
         return 'mp4_video'
     if suffix in {'.jpg','.jpeg'} and _jpeg(content):
         return 'jpeg'
+    if suffix == '.webp' and _webp(content):
+        return 'webp_image'
     if suffix=='.pdf' and _pdf(content):
         return 'pdf_document'
     return None
