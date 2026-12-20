@@ -29,7 +29,7 @@ jobs:
           set -euo pipefail
           cd .df-wave
           read -r EXPECTED < production-wave.sha256
-          python3 -B static_wave_plan.py plan --approved-repos production-approved-repos.json --expected-wave-sha256 "$EXPECTED" < production-wave.json > "$RUNNER_TEMP/plan.json"
+          python3 -B production_plan.py --approved-repos production-approved-repos.json --expected-wave-sha256 "$EXPECTED" < production-wave.json > "$RUNNER_TEMP/plan.json"
           python3 -B - "$RUNNER_TEMP/plan.json" <<'PY'
           import json, os, sys
           from pathlib import Path
@@ -71,9 +71,43 @@ jobs:
           p="$RUNNER_TEMP/df-venv/bin/python"
           "$p" -m pip install --only-binary=:all: -r requirements-ir.txt
           "$p" -B packed_wave_worker.py --packet "$PACKET" --wave "$WAVE_SHA256" --packed-output "$RUNNER_TEMP/packed-result"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - id: upload_index
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: df-packed-${{ matrix.packet_sha256 }}
           path: ${{ runner.temp }}/packed-result/
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 30
+
+      - name: Seal a compact receipt from the pinned manifest and provider digest
+        env:
+          ARCHIVE_ID: ${{ steps.upload_index.outputs.artifact-id }}
+          ARCHIVE_SHA256: ${{ steps.upload_index.outputs.artifact-digest }}
+        run: |
+          set -euo pipefail
+          cd .df-wave
+          python3 -B production_receipt.py "$RUNNER_TEMP/packed-result/manifest.json" "$ARCHIVE_ID" "$ARCHIVE_SHA256" "$RUNNER_TEMP/${{ matrix.packet_sha256 }}.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: df-receipt-${{ matrix.packet_sha256 }}
+          path: ${{ runner.temp }}/${{ matrix.packet_sha256 }}.json
+          if-no-files-found: error
+          retention-days: 30
+
+  receipts:
+    if: ${{ always() && needs.plan.result == 'success' }}
+    needs: [plan, scan]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: df-receipt-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/compact-receipts
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: df-compact-receipts-${{ needs.plan.outputs.wave_sha256 }}
+          path: ${{ runner.temp }}/compact-receipts/*.json
+          if-no-files-found: error
+          retention-days: 30
