@@ -49,7 +49,8 @@ def large_data_path(path):
     lower=rel.name.lower()
     suffix=rel.suffix.lower()
     if (parents==('dist',) and lower.endswith(('.js.map','.mjs.map','.cjs.map'))
-            or parents==('packages','core') and lower=='models.json'):
+            or parents==('packages','core') and lower=='models.json'
+            or rel.parts==('tests','e2e','api','collections','provider-harness.json')):
         return 'structured_json_text'
     if (parents==('src','main','webapp','js') and lower.endswith('.min.js')
             or parents==('crates','goose-mcp','src','autovisualiser','templates','assets')
