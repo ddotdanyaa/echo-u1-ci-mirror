@@ -23,6 +23,8 @@ CAP_MEDIA_BLOB=100*1024*1024
 CAP_MEDIA_TOTAL=160*1024*1024
 MEDIA_SCOPE='VERIFIED_OVERSIZE_MEDIA'
 MEDIA_REASON='verified_oversize_media_not_parsed'
+OPAQUE_SCOPE='VERIFIED_OVERSIZE_OPAQUE'
+OPAQUE_REASON='verified_oversize_opaque_binary_not_parsed'
 
 def recipe(root):
     return sha({n:sha256((root/n).read_bytes()).hexdigest() for n in RECIPE_FILES})
@@ -71,6 +73,18 @@ def scope_sizes(inventory):
     require(media_total<=CAP_MEDIA_TOTAL,'capacity: aggregate media verification limit')
     return rows,candidates
 
+def classify_large_candidate(path, raw):
+    # The caller has already checked ordinary non-executable mode, the
+    # supported media suffix, the Git object id, and bounded byte counts.
+    kind=container_kind(path,raw)
+    if kind is not None:
+        return kind
+    # A NUL-containing blob is not text input. Keep it as opaque binary in
+    # inventory, not as verified JPEG or MP4. Never execute/decode it.
+    if b'\0' in raw and PurePosixPath(path).suffix.lower() in CANDIDATE_SUFFIXES:
+        return 'opaque_binary'
+    return None
+
 def verify_media(env,src,candidates):
     result={}
     for path,(obj,n) in sorted(candidates.items()):
@@ -78,7 +92,7 @@ def verify_media(env,src,candidates):
         h=sha1(f'blob {n}\0'.encode())
         h.update(raw)
         require(len(raw)==n and h.hexdigest()==obj,'exact media object verification failed')
-        format_id=container_kind(path,raw)
+        format_id=classify_large_candidate(path,raw)
         require(format_id is not None,'capacity: large blob has untrusted media framing')
         result[path]=(sha256(raw).hexdigest(),format_id)
     return result
@@ -110,7 +124,7 @@ def materialize_and_scan(repo,rev,*,packed_packet=None):
         for path,(digest,format_id) in media.items():
             r=pinned[path]
             require(r['scope']=='SOURCE' and r['sha256']==digest,'media pin changed after classification')
-            r.update(scope=MEDIA_SCOPE, media_container=format_id)
+            r.update(scope=OPAQUE_SCOPE if format_id=='opaque_binary' else MEDIA_SCOPE, media_container=format_id)
         # Bounded opaque JSON test data is a separate chunk review lane,
         # not parser coverage or a license to omit an executable file.
         deferred=set()
@@ -128,11 +142,12 @@ def materialize_and_scan(repo,rev,*,packed_packet=None):
                 language='json',context='test',status='unsupported',root=None,findings=[]))
             scanned['unsupported'].append(dict(path=path,language='json',reason='large_test_json_chunk_review'))
         for path in sorted(media):
-            scanned['files'].append(dict(path=path,sha256=pinned[path]['sha256'],scope=MEDIA_SCOPE,
+            scope=pinned[path]['scope']
+            scanned['files'].append(dict(path=path,sha256=pinned[path]['sha256'],scope=scope,
                                          language=None,context='source',status='unsupported',
                                          media_container=pinned[path]['media_container'],
                                          root=None,findings=[]))
-            scanned['unsupported'].append(dict(path=path,language=None,reason=MEDIA_REASON))
+            scanned['unsupported'].append(dict(path=path,language=None,reason=OPAQUE_REASON if scope==OPAQUE_SCOPE else MEDIA_REASON))
         if media or deferred:
             scanned['files'].sort(key=lambda row:row['path'])
             scanned['unsupported'].sort(key=lambda row:row['path'])
@@ -166,12 +181,14 @@ def public_projection(pin,scan):
         require((r['sha256'],r['scope'])==(p['sha256'],p['scope']),'pin/scan mismatch')
         why=issues.pop(name,None)
         require((why is not None)==(r['status']=='unsupported'),'unsupported inventory mismatch')
-        if p['scope']==MEDIA_SCOPE or why and why['reason']==MEDIA_REASON:
-            require(p['scope']==MEDIA_SCOPE and why and why['reason']==MEDIA_REASON and
+        binary_routes={MEDIA_SCOPE:MEDIA_REASON, OPAQUE_SCOPE:OPAQUE_REASON}
+        if p['scope'] in binary_routes or why and why['reason'] in binary_routes.values():
+            require(p['scope'] in binary_routes and why and why['reason']==binary_routes[p['scope']] and
                     p['mode']=='100644' and CAP_BLOB<p['bytes']<=CAP_MEDIA_BLOB and
                     p['media_container']==r.get('media_container') and
+                    ((p['scope']==OPAQUE_SCOPE)==(p['media_container']=='opaque_binary')) and
                     r['root'] is None and r['findings']==[],
-                    'unsafe media projection')
+                    'unsafe media/binary projection')
         rows.append(dict(**p,status=r['status'],language=r['language'],context=r['context'],root=r['root'],
                          reason=why['reason'] if why else None,
                          findings=[{k:v[k] for k in ('id','kind','node_type','span','owner')} for v in r['findings']]))

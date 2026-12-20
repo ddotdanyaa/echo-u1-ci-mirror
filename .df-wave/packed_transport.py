@@ -147,7 +147,7 @@ def emit(destination, snapshot, result):
                 raw=(snapshot/p).read_bytes()
                 require(sp.digest(raw)==r['sha256'] and len(raw)==r['bytes'],'packing: source pin changed')
             if raw is None or not _text(raw):
-                why={'VERIFIED_OVERSIZE_MEDIA':'verified_media','SYMLINK_NOT_FOLLOWED':'symlink_not_followed',
+                why={'VERIFIED_OVERSIZE_MEDIA':'verified_media','VERIFIED_OVERSIZE_OPAQUE':'verified_opaque_binary','SYMLINK_NOT_FOLLOWED':'symlink_not_followed',
                      'SUBMODULE_NOT_FETCHED':'submodule_not_fetched'}.get(r['scope'],'media' if raw is None else 'binary')
                 entry.update(disposition='INVENTORY_ONLY',reason=why,packets=[])
             else:
