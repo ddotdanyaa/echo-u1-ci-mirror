@@ -21,10 +21,12 @@ CAP_TOTAL=450*1024*1024
 CAP_BLOB=20*1024*1024
 CAP_MEDIA_BLOB=100*1024*1024
 CAP_MEDIA_TOTAL=160*1024*1024
+CAP_TEXT_TOTAL=192*1024*1024
 MEDIA_SCOPE='VERIFIED_OVERSIZE_MEDIA'
 MEDIA_REASON='verified_oversize_media_not_parsed'
 OPAQUE_SCOPE='VERIFIED_OVERSIZE_OPAQUE'
 OPAQUE_REASON='verified_oversize_opaque_binary_not_parsed'
+DATA_REASON='large_structured_data_chunks_only'
 
 def recipe(root):
     return sha({n:sha256((root/n).read_bytes()).hexdigest() for n in RECIPE_FILES})
@@ -34,9 +36,22 @@ def git(env, cwd, *args):
         '-c','credential.helper=','-c','http.followRedirects=false','-c','core.autocrlf=false',
         '-c','submodule.recurse=false',*args], env=env, stderr=subprocess.PIPE,timeout=140)
 
+def large_data_path(path):
+    rel=PurePosixPath(path)
+    parts={v.lower() for v in rel.parts[:-1]}
+    lower=rel.name.lower()
+    if ('versioned_docs' in parts and lower=='api-typedoc.json') or ('data' in parts and rel.suffix.lower()=='.csv'):
+        return 'text_data'
+    if 'models' in parts and rel.suffix.lower()=='.onnx':
+        return 'onnx_opaque'
+    if 'data' in parts and lower.endswith('-idx3-ubyte'):
+        return 'idx3_opaque'
+    return None
+
 def scope_sizes(inventory):
     total=0
     media_total=0
+    text_total=0
     rows={}
     candidates={}
     require(len(inventory)<=CAP_PATHS,'capacity: too many tracked paths for this worker')
@@ -64,18 +79,39 @@ def scope_sizes(inventory):
         total+=n
         if n>CAP_BLOB:
             # Executable mode is deliberately not eligible for skipping.
+            data_kind=large_data_path(path)
             require(mode=='100644' and n<=CAP_MEDIA_BLOB and
-                    PurePosixPath(path).suffix.lower() in CANDIDATE_SUFFIXES,
+                    (PurePosixPath(path).suffix.lower() in CANDIDATE_SUFFIXES or data_kind is not None),
                     'capacity: unclassified or over-limit large blob')
-            media_total+=n
+            if data_kind=='text_data':
+                text_total+=n
+            else:
+                media_total+=n
             candidates[path]=(obj,n)
     require(total<=CAP_TOTAL,'capacity: oversize tree; no partial success')
     require(media_total<=CAP_MEDIA_TOTAL,'capacity: aggregate media verification limit')
+    require(text_total<=CAP_TEXT_TOTAL,'capacity: aggregate structured text limit')
     return rows,candidates
 
 def classify_large_candidate(path, raw):
     # The caller has already checked ordinary non-executable mode, the
     # supported media suffix, the Git object id, and bounded byte counts.
+    data_kind=large_data_path(path)
+    if data_kind=='text_data':
+        if b'\0' in raw:
+            return None
+        try:
+            raw.decode('utf-8')
+        except UnicodeDecodeError:
+            return None
+        return 'text_data'
+    if data_kind=='onnx_opaque':
+        return 'opaque_binary' if b'\0' in raw else None
+    if data_kind=='idx3_opaque':
+        if len(raw)<16 or raw[:4]!=bytes((0,0,8,3)):
+            return None
+        dims=[int.from_bytes(raw[i:i+4],'big') for i in (4,8,12)]
+        return 'opaque_binary' if all(dims) and dims[0]*dims[1]*dims[2]==len(raw)-16 else None
     kind=container_kind(path,raw)
     if kind is not None:
         return kind
@@ -121,13 +157,18 @@ def materialize_and_scan(repo,rev,*,packed_packet=None):
                 len(pinned)==len(pin['files']) and set(pinned)==set(rows) and
                 all((pinned[p]['mode'],pinned[p]['git_object'],pinned[p]['bytes'])==row
                     for p,row in rows.items()),'checkout does not match exact inventory')
-        for path,(digest,format_id) in media.items():
+        deferred_large=set()
+        for path,(digest,format_id) in list(media.items()):
             r=pinned[path]
-            require(r['scope']=='SOURCE' and r['sha256']==digest,'media pin changed after classification')
-            r.update(scope=OPAQUE_SCOPE if format_id=='opaque_binary' else MEDIA_SCOPE, media_container=format_id)
+            require(r['scope']=='SOURCE' and r['sha256']==digest,'large blob pin changed after classification')
+            if format_id=='text_data':
+                deferred_large.add(path)
+                del media[path]
+            else:
+                r.update(scope=OPAQUE_SCOPE if format_id=='opaque_binary' else MEDIA_SCOPE, media_container=format_id)
         # Bounded opaque JSON test data is a separate chunk review lane,
         # not parser coverage or a license to omit an executable file.
-        deferred=set()
+        deferred=set(deferred_large)
         for row in pin['files']:
             path=row['path']; parts=PurePosixPath(path).parts
             if (row['scope']=='SOURCE' and row['mode']=='100644' and row['bytes']>2*1024*1024
@@ -138,9 +179,15 @@ def materialize_and_scan(repo,rev,*,packed_packet=None):
         scanned=scan_tree(d/'snap',[r for r in pin['files'] if
                                    r['sha256'] is not None and r['path'] not in media and r['path'] not in deferred])
         for path in sorted(deferred):
+            if path in deferred_large:
+                language=PurePosixPath(path).suffix.lower().removeprefix('.')
+                source_context='generated_data' if language=='json' else 'data'
+                reason=DATA_REASON
+            else:
+                language='json';source_context='test';reason='large_test_json_chunk_review'
             scanned['files'].append(dict(path=path,sha256=pinned[path]['sha256'],scope='SOURCE',
-                language='json',context='test',status='unsupported',root=None,findings=[]))
-            scanned['unsupported'].append(dict(path=path,language='json',reason='large_test_json_chunk_review'))
+                language=language,context=source_context,status='unsupported',root=None,findings=[]))
+            scanned['unsupported'].append(dict(path=path,language=language,reason=reason))
         for path in sorted(media):
             scope=pinned[path]['scope']
             scanned['files'].append(dict(path=path,sha256=pinned[path]['sha256'],scope=scope,

@@ -151,7 +151,7 @@ def emit(destination, snapshot, result):
                      'SUBMODULE_NOT_FETCHED':'submodule_not_fetched'}.get(r['scope'],'media' if raw is None else 'binary')
                 entry.update(disposition='INVENTORY_ONLY',reason=why,packets=[])
             else:
-                require(r['status']=='parsed' or r['reason'] in ('no_adapter','parse_error','large_test_json_chunk_review'),
+                require(r['status']=='parsed' or r['reason'] in ('no_adapter','parse_error','large_test_json_chunk_review','large_structured_data_chunks_only'),
                         'transport: unsupported text has an unresolved scanner failure')
                 b=sp.build(raw,native,ir,repo=result['repo'],revision=result['revision'],
                            tree=projection['pinned_tree'],path=p,result_sha256=group_result_sha,
