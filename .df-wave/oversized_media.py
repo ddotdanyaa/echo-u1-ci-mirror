@@ -2,7 +2,8 @@
 from pathlib import PurePosixPath
 import re
 
-CANDIDATE_SUFFIXES = frozenset({'.gif', '.mp4', '.jpg', '.jpeg', '.pdf'})
+MP4_SUFFIXES = frozenset({'.mp4', '.m4v'})
+CANDIDATE_SUFFIXES = frozenset({'.gif', '.jpg', '.jpeg', '.pdf'}) | MP4_SUFFIXES
 MP4_BRANDS = {b'isom', b'iso2', b'iso3', b'iso4', b'iso5', b'iso6', b'mp41',
               b'mp42', b'avc1', b'dash', b'M4V ', b'MSNV'}
 
@@ -211,7 +212,7 @@ def container_kind(path, content):
     suffix = PurePosixPath(path).suffix.lower()
     if suffix == '.gif' and _gif(content):
         return 'gif'
-    if suffix == '.mp4' and _mp4(content):
+    if suffix in MP4_SUFFIXES and _mp4(content):
         return 'mp4_video'
     if suffix in {'.jpg','.jpeg'} and _jpeg(content):
         return 'jpeg'
