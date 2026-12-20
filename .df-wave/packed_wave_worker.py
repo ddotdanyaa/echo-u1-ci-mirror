@@ -30,7 +30,7 @@ OPAQUE_SCOPE='VERIFIED_OVERSIZE_OPAQUE'
 OPAQUE_REASON='verified_oversize_opaque_binary_not_parsed'
 DATA_REASON='large_structured_data_chunks_only'
 GENERATED_REASON='large_generated_code_chunks_only'
-LARGE_TEXT_KINDS=frozenset({'text_data','generated_text'})
+LARGE_TEXT_KINDS=frozenset({'text_data','generated_text','structured_json_text'})
 TEXT_CONTROLS=re.compile(rb'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]')
 
 def recipe(root):
@@ -47,6 +47,9 @@ def large_data_path(path):
     parts=set(parents)
     lower=rel.name.lower()
     suffix=rel.suffix.lower()
+    if (parents==('dist',) and lower.endswith(('.js.map','.mjs.map','.cjs.map'))
+            or parents==('packages','core') and lower=='models.json'):
+        return 'structured_json_text'
     if parents==('src','main','webapp','js') and lower.endswith('.min.js'):
         return 'generated_text'
     if (parents==('website','public','debate_intermediates') and suffix=='.json'
@@ -143,6 +146,12 @@ def classify_large_candidate(path, raw):
     # supported media suffix, the Git object id, and bounded byte counts.
     data_kind=large_data_path(path)
     if data_kind in LARGE_TEXT_KINDS:
+        if data_kind=='structured_json_text':
+            # Classify framing only; do not parse or claim JSON validity.
+            head=raw[:4096].removeprefix(b'\xef\xbb\xbf').lstrip()[:1]
+            tail=raw[-4096:].rstrip()[-1:]
+            if (head,tail) not in {(b'{',b'}'),(b'[',b']')}:
+                return None
         if data_kind=='generated_text':
             # Generated JavaScript can embed an occasional literal control
             # character. Do not treat binary-like content as a text bundle.
@@ -252,7 +261,8 @@ def materialize_and_scan(repo,rev,*,packed_packet=None):
             if deferred_large.get(path)=='generated_text':
                 language='javascript';source_context='generated_code';reason=GENERATED_REASON
             elif path in deferred_large:
-                language=PurePosixPath(path).suffix.lower().removeprefix('.')
+                language=('json' if deferred_large[path]=='structured_json_text' else
+                          PurePosixPath(path).suffix.lower().removeprefix('.'))
                 source_context='generated_data' if language=='json' else 'data'
                 reason=DATA_REASON
             else:
