@@ -49,7 +49,7 @@ jobs:
     needs: plan
     name: DF static ${{ matrix.repo }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 18
     strategy:
       max-parallel: 20
       fail-fast: false
