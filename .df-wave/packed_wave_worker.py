@@ -40,10 +40,15 @@ def large_data_path(path):
     rel=PurePosixPath(path)
     parts={v.lower() for v in rel.parts[:-1]}
     lower=rel.name.lower()
-    if ('versioned_docs' in parts and lower=='api-typedoc.json') or ('data' in parts and rel.suffix.lower()=='.csv'):
+    if (('versioned_docs' in parts and lower=='api-typedoc.json')
+            or ('data' in parts and rel.suffix.lower()=='.csv')
+            or ('memory-tests' in parts and lower.endswith(('-chat-session.json','-transcript.json')))):
         return 'text_data'
     if 'models' in parts and rel.suffix.lower()=='.onnx':
         return 'onnx_opaque'
+    if ('blobs' in parts and any(x.startswith('models--') and x.endswith('-onnx') for x in parts)
+            and re.fullmatch(r'[0-9a-f]{64}',lower)):
+        return 'content_addressed_onnx_opaque'
     if 'data' in parts and lower.endswith('-idx3-ubyte'):
         return 'idx3_opaque'
     return None
@@ -107,6 +112,8 @@ def classify_large_candidate(path, raw):
         return 'text_data'
     if data_kind=='onnx_opaque':
         return 'opaque_binary' if b'\0' in raw else None
+    if data_kind=='content_addressed_onnx_opaque':
+        return 'opaque_binary' if b'\0' in raw and sha256(raw).hexdigest()==PurePosixPath(path).name.lower() else None
     if data_kind=='idx3_opaque':
         if len(raw)<16 or raw[:4]!=bytes((0,0,8,3)):
             return None

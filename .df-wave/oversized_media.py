@@ -1,7 +1,8 @@
 """Conservative container recognition; pure bytes, no decoder, no donor execution."""
 from pathlib import PurePosixPath
+import re
 
-CANDIDATE_SUFFIXES = frozenset({'.gif', '.mp4', '.jpg', '.jpeg'})
+CANDIDATE_SUFFIXES = frozenset({'.gif', '.mp4', '.jpg', '.jpeg', '.pdf'})
 MP4_BRANDS = {b'isom', b'iso2', b'iso3', b'iso4', b'iso5', b'iso6', b'mp41',
               b'mp42', b'avc1', b'dash', b'M4V ', b'MSNV'}
 
@@ -189,6 +190,22 @@ def _jpeg(data):
     return False
 
 
+def _pdf(data):
+    """Recognize header, final EOF and xref position; never parse PDF content."""
+    if len(data)<32 or not re.match(rb'%PDF-(?:1\.[0-7]|2\.0)(?:\r\n|\r|\n)',data[:20]):
+        return False
+    tail=data[-4096:]
+    m=re.search(rb'(?:\r\n|\r|\n)startxref[ \t\r\n]{1,16}([0-9]{1,12})[ \t\r\n]{1,16}%%EOF[ \t\r\n]{0,2048}\Z',tail)
+    if m is None:
+        return False
+    offset=int(m[1])
+    if not 8 <= offset < len(data)-len(tail)+m.start():
+        return False
+    head=data[offset:offset+160]
+    return (re.match(rb'xref[ \t\r\n]',head) is not None
+            or re.match(rb'[1-9][0-9]{0,11} [0-9]{1,6} obj(?:[ \t\r\n])',head) is not None)
+
+
 def container_kind(path, content):
     """Recognize only supported media framing; never claim decodability/safety."""
     suffix = PurePosixPath(path).suffix.lower()
@@ -198,4 +215,6 @@ def container_kind(path, content):
         return 'mp4_video'
     if suffix in {'.jpg','.jpeg'} and _jpeg(content):
         return 'jpeg'
+    if suffix=='.pdf' and _pdf(content):
+        return 'pdf_document'
     return None
