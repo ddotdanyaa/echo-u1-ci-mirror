@@ -1,0 +1,205 @@
+"""One bounded anonymous public-source scan. Never executes donor code."""
+import argparse
+from hashlib import sha1, sha256
+from pathlib import Path, PurePosixPath
+import json
+import os
+import re
+import subprocess
+import tempfile
+from ir_scan import scan_tree, PINS, canonical_id
+from oversized_media import CANDIDATE_SUFFIXES, container_kind
+from packed_transport import emit
+from pin import pin_checkout
+from merge import canonical, require, sha
+
+RECIPE_FILES=('pin.py','ir_scan.py','requirements-ir.txt','merge.py','static_wave_plan.py','packed_wave_worker.py','oversized_media.py','packed_transport.py','semantic_pack.py','unit_index.py')
+REPO=re.compile(r'[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9_.-]{1,100}', re.ASCII)
+CAP_PATHS=60000
+CAP_TOTAL=450*1024*1024
+CAP_BLOB=20*1024*1024
+CAP_MEDIA_BLOB=32*1024*1024
+CAP_MEDIA_TOTAL=96*1024*1024
+MEDIA_SCOPE='VERIFIED_OVERSIZE_MEDIA'
+MEDIA_REASON='verified_oversize_media_not_parsed'
+
+def recipe(root):
+    return sha({n:sha256((root/n).read_bytes()).hexdigest() for n in RECIPE_FILES})
+
+def git(env, cwd, *args):
+    return subprocess.check_output(['git','-C',str(cwd),'-c','core.hooksPath=/dev/null',
+        '-c','credential.helper=','-c','http.followRedirects=false','-c','core.autocrlf=false',
+        '-c','submodule.recurse=false',*args], env=env, stderr=subprocess.PIPE,timeout=140)
+
+def scope_sizes(inventory):
+    total=0
+    media_total=0
+    rows={}
+    candidates={}
+    require(len(inventory)<=CAP_PATHS,'capacity: too many tracked paths for this worker')
+    for line in inventory:
+        fields=line.split(b'\t',1)
+        require(len(fields)==2,'unrecognized inventory record')
+        head,path=fields
+        meta=head.decode('ascii').split()
+        require(len(meta)==4,'unrecognized inventory record')
+        mode,kind,obj,size=meta
+        path=path.decode('utf-8')
+        require(path not in rows and '\\' not in path and
+                not re.match(r'^[A-Za-z]:',path) and
+                all(x.casefold() not in {'','.','..','.git'} for x in path.split('/')),
+                'unrecognized or duplicate inventory path')
+        require(re.fullmatch(r'[0-9a-f]{40}',obj),'unrecognized object identity')
+        if kind=='commit':
+            require(mode=='160000' and size=='-','unrecognized gitlink record')
+            rows[path]=(mode,obj,None)
+            continue
+        require(kind=='blob' and mode in {'100644','100755','120000'} and
+                re.fullmatch(r'[0-9]+',size),'unrecognized blob record')
+        n=int(size)
+        rows[path]=(mode,obj,n)
+        total+=n
+        if n>CAP_BLOB:
+            # Executable mode is deliberately not eligible for skipping.
+            require(mode=='100644' and n<=CAP_MEDIA_BLOB and
+                    PurePosixPath(path).suffix.lower() in CANDIDATE_SUFFIXES,
+                    'capacity: unclassified or over-limit large blob')
+            media_total+=n
+            candidates[path]=(obj,n)
+    require(total<=CAP_TOTAL,'capacity: oversize tree; no partial success')
+    require(media_total<=CAP_MEDIA_TOTAL,'capacity: aggregate media verification limit')
+    return rows,candidates
+
+def verify_media(env,src,candidates):
+    result={}
+    for path,(obj,n) in sorted(candidates.items()):
+        raw=git(env,src,'cat-file','blob',obj)
+        h=sha1(f'blob {n}\0'.encode())
+        h.update(raw)
+        require(len(raw)==n and h.hexdigest()==obj,'exact media object verification failed')
+        format_id=container_kind(path,raw)
+        require(format_id is not None,'capacity: large blob has untrusted media framing')
+        result[path]=(sha256(raw).hexdigest(),format_id)
+    return result
+
+def materialize_and_scan(repo,rev,*,packed_packet=None):
+    require(REPO.fullmatch(repo) and repo.split('/')[1] not in {'.','..'} and not repo.lower().endswith('.git'),'invalid public repository')
+    require(re.fullmatch(r'[0-9a-f]{40}',rev),'40-character pin required')
+    env={k:os.environ[k] for k in ('PATH','LANG','LC_ALL','TZ') if k in os.environ}
+    env.update(GIT_CONFIG_NOSYSTEM='1',GIT_CONFIG_GLOBAL='/dev/null',GIT_TERMINAL_PROMPT='0',GIT_ALLOW_PROTOCOL='https')
+    with tempfile.TemporaryDirectory(prefix='df-public-donor-') as name:
+        d=Path(name);src=d/'src'; src.mkdir()
+        home=d/'home'; home.mkdir()
+        env.update(HOME=str(home),XDG_CONFIG_HOME=str(home))
+        git(env,src,'init')
+        git(env,src,'fetch','--no-tags','--no-recurse-submodules','--depth','1',
+            'https://github.com/'+repo+'.git',rev)
+        require(git(env,src,'rev-parse','FETCH_HEAD').decode().strip()==rev,'fetched revision changed')
+        inventory=git(env,src,'ls-tree','-rlz','--full-tree',rev).split(b'\0')
+        original_tree=git(env,src,'rev-parse',rev+'^{tree}').decode().strip()
+        rows,candidates=scope_sizes([r for r in inventory if r])
+        media=verify_media(env,src,candidates)
+        git(env,src,'checkout','--detach',rev)
+        pin=pin_checkout(src,rev,d/'snap')
+        pinned={r['path']:r for r in pin['files']}
+        require(pin['revision']==rev and pin['tree']==original_tree and
+                len(pinned)==len(pin['files']) and set(pinned)==set(rows) and
+                all((pinned[p]['mode'],pinned[p]['git_object'],pinned[p]['bytes'])==row
+                    for p,row in rows.items()),'checkout does not match exact inventory')
+        for path,(digest,format_id) in media.items():
+            r=pinned[path]
+            require(r['scope']=='SOURCE' and r['sha256']==digest,'media pin changed after classification')
+            r.update(scope=MEDIA_SCOPE, media_container=format_id)
+        # Bounded opaque JSON test data is a separate chunk review lane,
+        # not parser coverage or a license to omit an executable file.
+        deferred=set()
+        for row in pin['files']:
+            path=row['path']; parts=PurePosixPath(path).parts
+            if (row['scope']=='SOURCE' and row['mode']=='100644' and row['bytes']>2*1024*1024
+                    and PurePosixPath(path).suffix.lower()=='.json' and len(parts)>=3
+                    and any(a in {'test','tests'} and b in {'fixture','fixtures','data'}
+                            for a,b in zip(parts,parts[1:]))):
+                deferred.add(path)
+        scanned=scan_tree(d/'snap',[r for r in pin['files'] if
+                                   r['sha256'] is not None and r['path'] not in media and r['path'] not in deferred])
+        for path in sorted(deferred):
+            scanned['files'].append(dict(path=path,sha256=pinned[path]['sha256'],scope='SOURCE',
+                language='json',context='test',status='unsupported',root=None,findings=[]))
+            scanned['unsupported'].append(dict(path=path,language='json',reason='large_test_json_chunk_review'))
+        for path in sorted(media):
+            scanned['files'].append(dict(path=path,sha256=pinned[path]['sha256'],scope=MEDIA_SCOPE,
+                                         language=None,context='source',status='unsupported',
+                                         media_container=pinned[path]['media_container'],
+                                         root=None,findings=[]))
+            scanned['unsupported'].append(dict(path=path,language=None,reason=MEDIA_REASON))
+        if media or deferred:
+            scanned['files'].sort(key=lambda row:row['path'])
+            scanned['unsupported'].sort(key=lambda row:row['path'])
+            del scanned['ir_id']
+            scanned['ir_id']=canonical_id(scanned)
+        require(len(scanned['files'])==sum(r['sha256'] is not None for r in pin['files']) and
+                {r['path'] for r in scanned['files']}=={r['path'] for r in pin['files'] if r['sha256'] is not None},
+                'scanner coverage differs from verified tree')
+        require(scanned['parser_bundle']==PINS,'missing or changed parser bundle')
+        require(not any(r['reason']=='sha256_mismatch' for r in scanned['unsupported']),'observed bytes changed')
+        if packed_packet is not None:
+            header, destination=packed_packet
+            result=dict(header,output=public_projection(pin,scanned))
+            result['result_sha256']=sha(result)
+            emit(destination,d/'snap',result)
+        return pin,scanned
+
+def public_projection(pin,scan):
+    """Retain precise structural coordinates but never republish donor snippets or targets."""
+    by_path={r['path']:r for r in scan['files']}
+    issues={r['path']:r for r in scan['unsupported']}
+    require(len(by_path)==len(scan['files']) and len(issues)==len(scan['unsupported']),'duplicate scanner path')
+    rows=[]
+    for p in pin['files']:
+        name=p['path']
+        if p['sha256'] is None:
+            require(p['scope']=='SUBMODULE_NOT_FETCHED' and name not in by_path,'unresolved inventory mismatch')
+            rows.append(dict(**p,status='unsupported',reason='submodule_not_fetched',findings=[]))
+            continue
+        r=by_path.pop(name)
+        require((r['sha256'],r['scope'])==(p['sha256'],p['scope']),'pin/scan mismatch')
+        why=issues.pop(name,None)
+        require((why is not None)==(r['status']=='unsupported'),'unsupported inventory mismatch')
+        if p['scope']==MEDIA_SCOPE or why and why['reason']==MEDIA_REASON:
+            require(p['scope']==MEDIA_SCOPE and why and why['reason']==MEDIA_REASON and
+                    p['mode']=='100644' and CAP_BLOB<p['bytes']<=CAP_MEDIA_BLOB and
+                    p['media_container']==r.get('media_container') and
+                    r['root'] is None and r['findings']==[],
+                    'unsafe media projection')
+        rows.append(dict(**p,status=r['status'],language=r['language'],context=r['context'],root=r['root'],
+                         reason=why['reason'] if why else None,
+                         findings=[{k:v[k] for k in ('id','kind','node_type','span','owner')} for v in r['findings']]))
+    require(not by_path and not issues,'unbound path in scanner output')
+    links=[{k:v[k] for k in ('id','path','evidence_id','kind','status','reason')} for v in scan['dependencies']]
+    return dict(pinned_tree=pin['tree'],source_canonical_ir_id=scan['ir_id'],parser_bundle=scan['parser_bundle'],
+                files=rows,unresolved_candidates=links,semantic_completeness=False)
+
+if __name__=='__main__':
+    a=argparse.ArgumentParser()
+    a.add_argument('--recipe',action='store_true')
+    a.add_argument('--packet')
+    a.add_argument('--wave')
+    a.add_argument('--output',type=Path)
+    a.add_argument('--packed-output',type=Path)
+    p=a.parse_args()
+    root=Path(__file__).parent
+    if p.recipe:
+        print(recipe(root))
+    else:
+        packet=json.loads(p.packet)
+        require(packet['recipe_sha256']==recipe(root),'published recipe does not match packet')
+        require(re.fullmatch(r'[0-9a-f]{64}',p.wave) and re.fullmatch(r'[0-9a-f]{64}',packet['packet_sha256']),'missing versioned identity')
+        data=dict(wave_sha256=p.wave,**packet)
+        require((p.output is None)!=(p.packed_output is None),'select exactly one output mode')
+        if p.packed_output is not None:
+            materialize_and_scan(packet['repo'],packet['revision'],packed_packet=(data,p.packed_output))
+        else:
+            pin,scan=materialize_and_scan(packet['repo'],packet['revision'])
+            data['output']=public_projection(pin,scan)
+            data['result_sha256']=sha(data)
+            p.output.write_bytes(canonical(data)+b'\n')
