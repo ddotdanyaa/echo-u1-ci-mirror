@@ -27,6 +27,9 @@ MEDIA_REASON='verified_oversize_media_not_parsed'
 OPAQUE_SCOPE='VERIFIED_OVERSIZE_OPAQUE'
 OPAQUE_REASON='verified_oversize_opaque_binary_not_parsed'
 DATA_REASON='large_structured_data_chunks_only'
+GENERATED_REASON='large_generated_code_chunks_only'
+LARGE_TEXT_KINDS=frozenset({'text_data','generated_text'})
+TEXT_CONTROLS=re.compile(rb'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]')
 
 def recipe(root):
     return sha({n:sha256((root/n).read_bytes()).hexdigest() for n in RECIPE_FILES})
@@ -38,8 +41,16 @@ def git(env, cwd, *args):
 
 def large_data_path(path):
     rel=PurePosixPath(path)
-    parts={v.lower() for v in rel.parts[:-1]}
+    parents=tuple(v.lower() for v in rel.parts[:-1])
+    parts=set(parents)
     lower=rel.name.lower()
+    suffix=rel.suffix.lower()
+    if parents==('src','main','webapp','js') and lower.endswith('.min.js'):
+        return 'generated_text'
+    if (parents==('website','public','debate_intermediates') and suffix=='.json'
+            or parents==('data','cassettes') and suffix in {'.yaml','.yml'}
+            or parents[:3]==('tests','docs','listings') and suffix=='.csv'):
+        return 'text_data'
     if (('versioned_docs' in parts and lower=='api-typedoc.json')
             or ('data' in parts and rel.suffix.lower()=='.csv')
             or ('memory-tests' in parts and lower.endswith(('-chat-session.json','-transcript.json')))):
@@ -88,7 +99,7 @@ def scope_sizes(inventory):
             require(mode=='100644' and n<=CAP_MEDIA_BLOB and
                     (PurePosixPath(path).suffix.lower() in CANDIDATE_SUFFIXES or data_kind is not None),
                     'capacity: unclassified or over-limit large blob')
-            if data_kind=='text_data':
+            if data_kind in LARGE_TEXT_KINDS:
                 text_total+=n
             else:
                 media_total+=n
@@ -102,14 +113,22 @@ def classify_large_candidate(path, raw):
     # The caller has already checked ordinary non-executable mode, the
     # supported media suffix, the Git object id, and bounded byte counts.
     data_kind=large_data_path(path)
-    if data_kind=='text_data':
-        if b'\0' in raw:
+    if data_kind in LARGE_TEXT_KINDS:
+        if data_kind=='generated_text':
+            # Generated JavaScript can embed an occasional literal control
+            # character. Do not treat binary-like content as a text bundle.
+            if b'\0' in raw:
+                return None
+            control_limit=len(raw)//1024
+            if any(i>=control_limit for i,_ in enumerate(TEXT_CONTROLS.finditer(raw))):
+                return None
+        elif TEXT_CONTROLS.search(raw) is not None:
             return None
         try:
             raw.decode('utf-8')
         except UnicodeDecodeError:
             return None
-        return 'text_data'
+        return data_kind
     if data_kind=='onnx_opaque':
         return 'opaque_binary' if b'\0' in raw else None
     if data_kind=='content_addressed_onnx_opaque':
@@ -164,16 +183,16 @@ def materialize_and_scan(repo,rev,*,packed_packet=None):
                 len(pinned)==len(pin['files']) and set(pinned)==set(rows) and
                 all((pinned[p]['mode'],pinned[p]['git_object'],pinned[p]['bytes'])==row
                     for p,row in rows.items()),'checkout does not match exact inventory')
-        deferred_large=set()
+        deferred_large={}
         for path,(digest,format_id) in list(media.items()):
             r=pinned[path]
             require(r['scope']=='SOURCE' and r['sha256']==digest,'large blob pin changed after classification')
-            if format_id=='text_data':
-                deferred_large.add(path)
+            if format_id in LARGE_TEXT_KINDS:
+                deferred_large[path]=format_id
                 del media[path]
             else:
                 r.update(scope=OPAQUE_SCOPE if format_id=='opaque_binary' else MEDIA_SCOPE, media_container=format_id)
-        # Bounded opaque JSON test data is a separate chunk review lane,
+        # Bounded text fixtures and generated bundles enter complete chunk review,
         # not parser coverage or a license to omit an executable file.
         deferred=set(deferred_large)
         for row in pin['files']:
@@ -186,7 +205,9 @@ def materialize_and_scan(repo,rev,*,packed_packet=None):
         scanned=scan_tree(d/'snap',[r for r in pin['files'] if
                                    r['sha256'] is not None and r['path'] not in media and r['path'] not in deferred])
         for path in sorted(deferred):
-            if path in deferred_large:
+            if deferred_large.get(path)=='generated_text':
+                language='javascript';source_context='generated_code';reason=GENERATED_REASON
+            elif path in deferred_large:
                 language=PurePosixPath(path).suffix.lower().removeprefix('.')
                 source_context='generated_data' if language=='json' else 'data'
                 reason=DATA_REASON
